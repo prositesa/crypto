@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_core_desk import _bootstrap_component, _counts, owner
 from tests.unit.promo.test_promo_desk import POLICY
 from trader.learn.promote.desk import CorePromotionDesk
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 __all__ = ["owner"]
 
 
-async def test_criterion_snapshot_excludes_only_account_bounds_before_zero_order_approval(
+async def _case_test_criterion_snapshot_excludes_only_account_bounds_before_zero_order_approval(
     owner: WriterThread,
 ) -> None:
     evaluation, registry, family, policy = await _bootstrap_component(
@@ -52,8 +53,15 @@ async def test_criterion_snapshot_excludes_only_account_bounds_before_zero_order
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
-@pytest.mark.parametrize("key", ["promo.ci_level", "promo.persistence_windows"])
-async def test_other_effective_h_criteria_still_require_the_exact_original_projection(
+def test_criterion_snapshot_excludes_only_account_bounds_before_zero_order_approval(
+    owner: WriterThread,
+) -> None:
+    run_case(
+        _case_test_criterion_snapshot_excludes_only_account_bounds_before_zero_order_approval(owner)
+    )
+
+
+async def _case_test_other_effective_h_criteria_still_require_the_exact_original_projection(
     owner: WriterThread, key: str
 ) -> None:
     evaluation, registry, family, policy = await _bootstrap_component(owner)
@@ -73,3 +81,14 @@ async def test_other_effective_h_criteria_still_require_the_exact_original_proje
     assert isinstance(result, CorePromotionUnavailable)
     assert result.reason == "EFFECTIVE_POLICY_EVIDENCE_REQUIRED"
     assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+@pytest.mark.parametrize("key", ["promo.ci_level", "promo.persistence_windows"])
+def test_other_effective_h_criteria_still_require_the_exact_original_projection(
+    owner: WriterThread, key: str
+) -> None:
+    run_case(
+        _case_test_other_effective_h_criteria_still_require_the_exact_original_projection(
+            owner, key
+        )
+    )

@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_original_owners import WAIT_NS, adapter, case, runtime
 from tests.unit.promo.test_promotion_policy import _config
 from trader.learn.promote.desk import CorePromotionDesk
@@ -90,7 +91,7 @@ def assert_observe_assignment(result: ObserveStartResult, recorded_ns: int) -> N
     assert not any(row.name == "observe_readiness" for row in result.decision.record.rows)
 
 
-async def test_public_default_policy_bootstrap_creates_original_observe_cut_and_recovers(
+async def _case_test_public_default_policy_bootstrap_creates_original_observe_cut_and_recovers(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -188,7 +189,17 @@ async def test_public_default_policy_bootstrap_creates_original_observe_cut_and_
         reopened.close()
 
 
-async def test_public_bootstrap_original_approval_switch_holds_lab_assessment_without_human_port(
+def test_public_default_policy_bootstrap_creates_original_observe_cut_and_recovers(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_public_default_policy_bootstrap_creates_original_observe_cut_and_recovers(
+            runtime
+        )
+    )
+
+
+async def _case_public_bootstrap_original_approval_switch_holds_lab_assessment_without_human_port(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     # Original audited Settings-row DATA fixture, never a production HUMAN receipt.
@@ -239,7 +250,17 @@ async def test_public_bootstrap_original_approval_switch_holds_lab_assessment_wi
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_actual_wrong_registration_is_rejected_by_original_typed_command_boundary(
+def test_public_bootstrap_original_approval_switch_holds_lab_assessment_without_human_port(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_public_bootstrap_original_approval_switch_holds_lab_assessment_without_human_port(
+            runtime
+        )
+    )
+
+
+async def _case_test_actual_wrong_registration_is_rejected_by_original_typed_command_boundary(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -263,7 +284,15 @@ async def test_actual_wrong_registration_is_rejected_by_original_typed_command_b
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_public_bootstrap_rejects_a_subset_of_the_actual_whole_family(
+def test_actual_wrong_registration_is_rejected_by_original_typed_command_boundary(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_actual_wrong_registration_is_rejected_by_original_typed_command_boundary(runtime)
+    )
+
+
+async def _case_test_public_bootstrap_rejects_a_subset_of_the_actual_whole_family(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -283,8 +312,13 @@ async def test_public_bootstrap_rejects_a_subset_of_the_actual_whole_family(
     assert effects(runtime) == ((0,) * 9,)
 
 
-@pytest.mark.parametrize(("revision", "niche_revision"), [(1, 0), (0, 1)])
-async def test_public_bootstrap_preserves_native_candidate_and_niche_cas(
+def test_public_bootstrap_rejects_a_subset_of_the_actual_whole_family(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_public_bootstrap_rejects_a_subset_of_the_actual_whole_family(runtime))
+
+
+async def _case_test_public_bootstrap_preserves_native_candidate_and_niche_cas(
     runtime: ExecutionStoreRuntime,
     revision: int,
     niche_revision: int,
@@ -303,7 +337,20 @@ async def test_public_bootstrap_preserves_native_candidate_and_niche_cas(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_public_observe_bootstrap_does_not_skip_paper_or_shadow_with_missing_owner_ports(
+@pytest.mark.parametrize(("revision", "niche_revision"), [(1, 0), (0, 1)])
+def test_public_bootstrap_preserves_native_candidate_and_niche_cas(
+    runtime: ExecutionStoreRuntime,
+    revision: int,
+    niche_revision: int,
+) -> None:
+    run_case(
+        _case_test_public_bootstrap_preserves_native_candidate_and_niche_cas(
+            runtime, revision, niche_revision
+        )
+    )
+
+
+async def _case_public_observe_bootstrap_does_not_skip_paper_or_shadow_with_missing_owner_ports(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -348,3 +395,13 @@ async def test_public_observe_bootstrap_does_not_skip_paper_or_shadow_with_missi
         wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     ) == [("LAB", "OBSERVE")]
     assert effects(runtime) == ((0,) * 9,)
+
+
+def test_public_observe_bootstrap_does_not_skip_paper_or_shadow_with_missing_owner_ports(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_public_observe_bootstrap_does_not_skip_paper_or_shadow_with_missing_owner_ports(
+            runtime
+        )
+    )

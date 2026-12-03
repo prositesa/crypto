@@ -20,6 +20,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.learn import test_adapt as data
 from tests.unit.learn.runtime.test_adapt_runtime import genesis
 from tests.unit.learn.runtime.test_rule_version_custody import _publish
+from tests.unit.promo.async_support import run_case
 from trader.learn.promote.models import SourceDocument, SourceKind, SourceReference
 from trader.store import WriterConnection, core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
@@ -133,7 +134,7 @@ async def _register(
     )
 
 
-async def test_original_definition_and_specific_rule_audit_commit_full_as_lab_data(
+async def _case_test_original_definition_and_specific_rule_audit_commit_full_as_lab_data(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule, manifest = _rule(), genesis()
@@ -213,7 +214,15 @@ async def test_original_definition_and_specific_rule_audit_commit_full_as_lab_da
     runtime.core_writer.call(original, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
-async def test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head(
+def test_original_definition_and_specific_rule_audit_commit_full_as_lab_data(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_original_definition_and_specific_rule_audit_commit_full_as_lab_data(runtime)
+    )
+
+
+async def _case_test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     rule = _rule()
@@ -241,7 +250,17 @@ async def test_reopen_preserves_exact_receipt_and_original_source_not_global_sta
         restarted.close()
 
 
-async def test_same_content_replay_preserves_original_provenance_before_later_source_lookup(
+def test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    run_case(
+        _case_test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head(
+            runtime, tmp_path
+        )
+    )
+
+
+async def _case_test_same_content_replay_preserves_original_provenance_before_later_source_lookup(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule = _rule()
@@ -261,7 +280,17 @@ async def test_same_content_replay_preserves_original_provenance_before_later_so
     assert _counts(runtime) == before
 
 
-async def test_concurrent_same_writer_requests_publish_one_original_registration(
+def test_same_content_replay_preserves_original_provenance_before_later_source_lookup(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_same_content_replay_preserves_original_provenance_before_later_source_lookup(
+            runtime
+        )
+    )
+
+
+async def _case_test_concurrent_same_writer_requests_publish_one_original_registration(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule = _rule()
@@ -274,7 +303,13 @@ async def test_concurrent_same_writer_requests_publish_one_original_registration
     assert _counts(runtime) == (before[0] + 1, before[1] + 1)
 
 
-async def test_real_eight_character_sha_collision_refuses_different_full_content(
+def test_concurrent_same_writer_requests_publish_one_original_registration(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_concurrent_same_writer_requests_publish_one_original_registration(runtime))
+
+
+async def _case_test_real_eight_character_sha_collision_refuses_different_full_content(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule = _rule()
@@ -302,7 +337,13 @@ async def test_real_eight_character_sha_collision_refuses_different_full_content
     )
 
 
-async def test_missing_original_publication_leaves_no_registration_or_audit(
+def test_real_eight_character_sha_collision_refuses_different_full_content(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_real_eight_character_sha_collision_refuses_different_full_content(runtime))
+
+
+async def _case_test_missing_original_publication_leaves_no_registration_or_audit(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     before = _counts(runtime)
@@ -312,8 +353,13 @@ async def test_missing_original_publication_leaves_no_registration_or_audit(
     assert await _repository(runtime).read("absent@v1.0#01234567", deadline_ns=_WAIT_NS) is None
 
 
-@pytest.mark.parametrize("field", ["lineage_id", "change_class", "risk_plan_ref", "param_values"])
-async def test_original_published_rule_must_match_shared_definition_fields(
+def test_missing_original_publication_leaves_no_registration_or_audit(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_missing_original_publication_leaves_no_registration_or_audit(runtime))
+
+
+async def _case_test_original_published_rule_must_match_shared_definition_fields(
     runtime: ExecutionStoreRuntime, field: str
 ) -> None:
     rule = _rule()
@@ -333,7 +379,14 @@ async def test_original_published_rule_must_match_shared_definition_fields(
     assert _counts(runtime) == before
 
 
-async def test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults(
+@pytest.mark.parametrize("field", ["lineage_id", "change_class", "risk_plan_ref", "param_values"])
+def test_original_published_rule_must_match_shared_definition_fields(
+    runtime: ExecutionStoreRuntime, field: str
+) -> None:
+    run_case(_case_test_original_published_rule_must_match_shared_definition_fields(runtime, field))
+
+
+async def _case_test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     specification = data.spec()
@@ -358,6 +411,12 @@ async def test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults(
     assert receipt.definition_bytes == definition.content_bytes()
 
 
+def test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults(runtime))
+
+
 def _publish_parent_and_child(runtime: ExecutionStoreRuntime) -> tuple[RuleVersion, RuleVersion]:
     parent = _rule()
     child = data.changed(
@@ -380,7 +439,7 @@ def _publish_parent_and_child(runtime: ExecutionStoreRuntime) -> tuple[RuleVersi
     return parent, child
 
 
-async def test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent(
+async def _case_test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     parent, child = _publish_parent_and_child(runtime)
@@ -394,7 +453,15 @@ async def test_explicit_parent_binds_actual_registered_parent_and_original_rule_
     assert child_receipt.registration.rule_source.rule_version_id == child.rule_version_id
 
 
-async def test_original_rule_parent_does_not_invent_a_registered_strategy_parent(
+def test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent(runtime)
+    )
+
+
+async def _case_test_original_rule_parent_does_not_invent_a_registered_strategy_parent(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, child = _publish_parent_and_child(runtime)
@@ -402,7 +469,13 @@ async def test_original_rule_parent_does_not_invent_a_registered_strategy_parent
     assert receipt.registration.parent_strategy_version_id is None
 
 
-async def test_missing_or_unrelated_registered_parent_refuses_without_writes(
+def test_original_rule_parent_does_not_invent_a_registered_strategy_parent(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_original_rule_parent_does_not_invent_a_registered_strategy_parent(runtime))
+
+
+async def _case_test_missing_or_unrelated_registered_parent_refuses_without_writes(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     parent, child = _publish_parent_and_child(runtime)
@@ -417,7 +490,13 @@ async def test_missing_or_unrelated_registered_parent_refuses_without_writes(
     assert _counts(runtime) == before
 
 
-async def test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads(
+def test_missing_or_unrelated_registered_parent_refuses_without_writes(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_missing_or_unrelated_registered_parent_refuses_without_writes(runtime))
+
+
+async def _case_test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule = _rule()
@@ -436,6 +515,14 @@ async def test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_re
     receipt = await _register(runtime, definition)
     with pytest.raises(StrategyStoreError, match="DEFINITION_SIZE_OR_STORAGE_REFUSED"):
         await small.read(receipt.registration.strategy_version_id, deadline_ns=_WAIT_NS)
+
+
+def test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads(runtime)
+    )
 
 
 def test_pending_registration_joins_the_real_caller_transaction_and_rollback_is_atomic(
@@ -513,7 +600,7 @@ def test_pending_registration_refuses_another_physical_writer(
         foreign.close()
 
 
-async def test_original_deadline_ends_inside_original_rule_read_and_rolls_back(
+async def _case_test_original_deadline_ends_inside_original_rule_read_and_rolls_back(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rule = _rule()
@@ -538,7 +625,17 @@ async def test_original_deadline_ends_inside_original_rule_read_and_rolls_back(
     assert _counts(runtime) == before
 
 
-async def test_deadline_after_insert_rolls_back_audit_and_registration_together(
+def test_original_deadline_ends_inside_original_rule_read_and_rolls_back(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_original_deadline_ends_inside_original_rule_read_and_rolls_back(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_deadline_after_insert_rolls_back_audit_and_registration_together(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rule = _rule()
@@ -560,7 +657,17 @@ async def test_deadline_after_insert_rolls_back_audit_and_registration_together(
     assert _counts(runtime) == before
 
 
-async def test_completed_full_result_survives_clock_expiry_after_commit(
+def test_deadline_after_insert_rolls_back_audit_and_registration_together(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_deadline_after_insert_rolls_back_audit_and_registration_together(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_completed_full_result_survives_clock_expiry_after_commit(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rule = _rule()
@@ -589,7 +696,15 @@ async def test_completed_full_result_survives_clock_expiry_after_commit(
     assert saved == receipt
 
 
-async def test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt(
+def test_completed_full_result_survives_clock_expiry_after_commit(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_completed_full_result_survives_clock_expiry_after_commit(runtime, monkeypatch)
+    )
+
+
+async def _case_test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rule = _rule()
@@ -632,7 +747,17 @@ async def test_cancellation_drains_original_admitted_commit_and_recovers_saved_r
     assert await _register(runtime, definition) == restored
 
 
-async def test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes(
+def test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule = _rule()
@@ -674,3 +799,13 @@ async def test_pending_read_preserves_caller_physical_budget_and_replay_never_gr
 
     runtime.core_writer.call(transaction, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     assert checks
+
+
+def test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes(
+            runtime
+        )
+    )

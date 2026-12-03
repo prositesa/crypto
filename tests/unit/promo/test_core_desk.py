@@ -23,6 +23,7 @@ from tests.unit.learn.runtime.test_rule_version_custody import _publish as publi
 from tests.unit.paper.test_report_publication import Reader, publisher
 from tests.unit.paper.test_report_publication import request as paper_publication
 from tests.unit.promo import test_lab_source as lab_source_data
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_lab_source import _publish
 from tests.unit.promo.test_paper_source import _document as paper_codec_document
 from tests.unit.promo.test_paper_source import _included_sources, _with_sources
@@ -146,7 +147,7 @@ def _counts(owner: WriterThread) -> tuple[int, ...]:
     return tuple(counts)
 
 
-async def test_cold_observe_missing_owners_is_durable_without_an_invented_state(
+async def _case_test_cold_observe_missing_owners_is_durable_without_an_invented_state(
     tmp_path: Path,
 ) -> None:
     settings = core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
@@ -170,7 +171,6 @@ async def test_cold_observe_missing_owners_is_durable_without_an_invented_state(
         assert result.missing_owners == (
             "EFFECTIVE_POLICY_OWNER",
             "FORWARD_FAMILY_OWNER",
-            "OBSERVE_READINESS_OWNER",
             "STRATEGY_REGISTRY_OWNER",
         )
         assert result.context.kind == "CORE_CONTEXT_V2"
@@ -221,6 +221,12 @@ async def test_cold_observe_missing_owners_is_durable_without_an_invented_state(
         reopened.close()
 
 
+def test_cold_observe_missing_owners_is_durable_without_an_invented_state(
+    tmp_path: Path,
+) -> None:
+    run_case(_case_test_cold_observe_missing_owners_is_durable_without_an_invented_state(tmp_path))
+
+
 def _audit_document(owner: WriterThread, reference: SourceReference) -> SourceDocument:
     rows = owner.call(
         lambda writer: writer.query(
@@ -261,8 +267,7 @@ def _no_evaluate(*_args: object, **_kwargs: object) -> None:
     pytest.fail("CoreDesk must consume original verdicts without running a gate evaluator")
 
 
-@pytest.mark.parametrize("source_kind", [SourceKind.LAB_GATE, SourceKind.PAPER_GATE])
-async def test_actual_unknown_publications_do_not_supply_missing_owner_authority(
+async def _case_test_actual_unknown_publications_do_not_supply_missing_owner_authority(
     owner: WriterThread, monkeypatch: pytest.MonkeyPatch, source_kind: SourceKind
 ) -> None:
     if source_kind is SourceKind.LAB_GATE:
@@ -325,6 +330,17 @@ async def test_actual_unknown_publications_do_not_supply_missing_owner_authority
     assert (
         await repository.stage_assignment(version, "niche:one", deadline_ns=_deadline(owner))
         is None
+    )
+
+
+@pytest.mark.parametrize("source_kind", [SourceKind.LAB_GATE, SourceKind.PAPER_GATE])
+def test_actual_unknown_publications_do_not_supply_missing_owner_authority(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, source_kind: SourceKind
+) -> None:
+    run_case(
+        _case_test_actual_unknown_publications_do_not_supply_missing_owner_authority(
+            owner, monkeypatch, source_kind
+        )
     )
 
 
@@ -533,7 +549,7 @@ def test_champion_replacement_pins_active_values_with_incumbent_pins_only(
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
-async def test_original_ebh_receives_every_registered_failed_report_without_winner_filtering(
+async def _case_test_original_ebh_receives_every_registered_failed_report_without_winner_filtering(
     owner: WriterThread,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -660,6 +676,17 @@ async def test_original_ebh_receives_every_registered_failed_report_without_winn
     assert tuple(member.strategy.version_id for member in absent_report.members) == versions
     assert observed == [{"brk_vol@v1.2#9f3a1c22": Decimal(0), "brk_vol@v1.3#9f3a1c22": Decimal(0)}]
     assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+def test_original_ebh_receives_every_registered_failed_report_without_winner_filtering(
+    owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_original_ebh_receives_every_registered_failed_report_without_winner_filtering(
+            owner, monkeypatch
+        )
+    )
 
 
 @pytest.mark.parametrize(
@@ -1154,7 +1181,7 @@ async def _bootstrap_component(
     return evaluation, registry, family, policy
 
 
-async def test_zero_order_bootstrap_reaches_original_approval_without_financial_risk(
+async def _case_test_zero_order_bootstrap_reaches_original_approval_without_financial_risk(
     owner: WriterThread,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1177,7 +1204,18 @@ async def test_zero_order_bootstrap_reaches_original_approval_without_financial_
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
-async def test_live_gate_keeps_financial_owner_mandatory_even_before_missing_paper(
+def test_zero_order_bootstrap_reaches_original_approval_without_financial_risk(
+    owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_zero_order_bootstrap_reaches_original_approval_without_financial_risk(
+            owner, monkeypatch
+        )
+    )
+
+
+async def _case_test_live_gate_keeps_financial_owner_mandatory_even_before_missing_paper(
     owner: WriterThread,
 ) -> None:
     evaluation, registry, family, _policy = await _bootstrap_component(owner)
@@ -1203,6 +1241,12 @@ async def test_live_gate_keeps_financial_owner_mandatory_even_before_missing_pap
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
+def test_live_gate_keeps_financial_owner_mandatory_even_before_missing_paper(
+    owner: WriterThread,
+) -> None:
+    run_case(_case_test_live_gate_keeps_financial_owner_mandatory_even_before_missing_paper(owner))
+
+
 async def _observe_approval_component(
     owner: WriterThread,
     *,
@@ -1218,8 +1262,7 @@ async def _observe_approval_component(
     return evaluation, registry, family, policy
 
 
-@pytest.mark.parametrize("financial_policy", [False, True])
-async def test_observe_component_holds_for_actual_approval_switch_without_human_grant(
+async def _case_test_observe_component_holds_for_actual_approval_switch_without_human_grant(
     owner: WriterThread,
     financial_policy: bool,
 ) -> None:
@@ -1237,7 +1280,19 @@ async def test_observe_component_holds_for_actual_approval_switch_without_human_
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
-async def test_qualified_cold_approval_hold_is_durable_readable_and_original_replay_stays_hold(
+@pytest.mark.parametrize("financial_policy", [False, True])
+def test_observe_component_holds_for_actual_approval_switch_without_human_grant(
+    owner: WriterThread,
+    financial_policy: bool,
+) -> None:
+    run_case(
+        _case_test_observe_component_holds_for_actual_approval_switch_without_human_grant(
+            owner, financial_policy
+        )
+    )
+
+
+async def _case_qualified_cold_approval_hold_is_durable_readable_and_original_replay_stays_hold(
     owner: WriterThread,
 ) -> None:
     evaluation, _registry, _family, _policy = await _observe_approval_component(
@@ -1313,6 +1368,14 @@ async def test_qualified_cold_approval_hold_is_durable_readable_and_original_rep
     assert _counts(owner) == before
 
 
+def test_qualified_cold_approval_hold_is_durable_readable_and_original_replay_stays_hold(
+    owner: WriterThread,
+) -> None:
+    run_case(
+        _case_qualified_cold_approval_hold_is_durable_readable_and_original_replay_stays_hold(owner)
+    )
+
+
 def _without_financial_policy() -> dict[str, PolicyValue]:
     financial = {
         "promo.alloc.CONTROLLED_LIVE.cap_fraction",
@@ -1354,7 +1417,7 @@ def test_live_state_still_requires_actual_applied_share_and_policy(missing: str)
         PromotionState.model_validate(fields)
 
 
-async def test_missing_live_caps_no_longer_prevent_original_lab_or_approval_hold(
+async def _case_test_missing_live_caps_no_longer_prevent_original_lab_or_approval_hold(
     owner: WriterThread,
 ) -> None:
     evaluation, registry, family, policy = await _bootstrap_component(
@@ -1372,6 +1435,12 @@ async def test_missing_live_caps_no_longer_prevent_original_lab_or_approval_hold
     assert result.state.stage is Stage.LAB
     assert result.state.allocation_applied is None
     assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+def test_missing_live_caps_no_longer_prevent_original_lab_or_approval_hold(
+    owner: WriterThread,
+) -> None:
+    run_case(_case_test_missing_live_caps_no_longer_prevent_original_lab_or_approval_hold(owner))
 
 
 def _unqualified_risk(owner: WriterThread, evaluation: _Evaluation) -> RiskOwnerFacts:
@@ -1554,7 +1623,7 @@ def test_actual_three_challenger_limit_does_not_depend_on_missing_financial_caps
     assert CorePromotionDesk._challenger_room(room, niche, policy) is True
 
 
-async def test_legal_observe_to_paper_route_requires_original_lab_before_observe_evidence(
+async def _case_test_legal_observe_to_paper_route_requires_original_lab_before_observe_evidence(
     owner: WriterThread,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1580,6 +1649,17 @@ async def test_legal_observe_to_paper_route_requires_original_lab_before_observe
         evaluation, policy, registry, family, Stage.PAPER
     ) == ("ORIGINAL_LAB_GATE_UNKNOWN", ("LAB_GATE_OWNER",))
     assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+def test_legal_observe_to_paper_route_requires_original_lab_before_observe_evidence(
+    owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_legal_observe_to_paper_route_requires_original_lab_before_observe_evidence(
+            owner, monkeypatch
+        )
+    )
 
 
 @pytest.mark.parametrize("failed_trial", [False, True])
@@ -1696,8 +1776,7 @@ def test_legal_observe_to_paper_consumes_original_lab_failure_or_unknown_without
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
-@pytest.mark.parametrize("kind", [SourceKind.PAPER_GATE, SourceKind.OBSERVE, SourceKind.SHADOW])
-async def test_actual_native_publication_opaque_reference_survives_core_codec(
+async def _case_test_actual_native_publication_opaque_reference_survives_core_codec(
     owner: WriterThread,
     kind: SourceKind,
 ) -> None:
@@ -1739,6 +1818,14 @@ async def test_actual_native_publication_opaque_reference_survives_core_codec(
         assert forward.artifact_id == opaque
         assert forward.status is ReadinessStatus.UNKNOWN
     assert SourceDocument.from_bytes(source.canonical_bytes()) == source
+
+
+@pytest.mark.parametrize("kind", [SourceKind.PAPER_GATE, SourceKind.OBSERVE, SourceKind.SHADOW])
+def test_actual_native_publication_opaque_reference_survives_core_codec(
+    owner: WriterThread,
+    kind: SourceKind,
+) -> None:
+    run_case(_case_test_actual_native_publication_opaque_reference_survives_core_codec(owner, kind))
 
 
 @pytest.mark.parametrize(

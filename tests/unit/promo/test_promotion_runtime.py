@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_original_bootstrap import counts, effects
 from tests.unit.promo.test_original_owners import BOUND, WAIT_NS, case, runtime
 from tests.unit.promo.test_promotion_policy import _config
@@ -30,10 +31,13 @@ __all__ = ["runtime"]
 
 
 def composition(
-    store: ExecutionStoreRuntime, *, current: PromotionOwnerPorts | None = None
+    store: ExecutionStoreRuntime,
+    *,
+    current: PromotionOwnerPorts | None = None,
+    owner: WriterThread | None = None,
 ) -> PromotionRuntime:
     return PromotionRuntime(
-        store.core_writer,
+        store.core_writer if owner is None else owner,
         max_definition_bytes=BOUND,
         max_audit_rows=4096,
         max_origin_records=64,
@@ -88,12 +92,13 @@ class CurrentMissingSources:
         return self.facts
 
 
-async def test_constructor_only_composes_same_original_objects_without_writer_job_or_effect(
+async def _case_test_constructor_only_composes_same_original_objects_without_writer_job_or_effect(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     await case(runtime)
     before, financial = counts(runtime), effects(runtime)
+    owner = runtime.core_writer
 
     def forbidden(*_args: object, **_kwargs: object) -> None:
         pytest.fail("PromotionRuntime construction opened a Store job")
@@ -101,7 +106,7 @@ async def test_constructor_only_composes_same_original_objects_without_writer_jo
     with monkeypatch.context() as patch:
         patch.setattr(WriterThread, "call", forbidden)
         patch.setattr(WriterThread, "run", forbidden)
-        composed = composition(runtime)
+        composed = composition(runtime, owner=owner)
     owners = composed.desk.owners
     assert isinstance(owners, OriginalPromotionOwners)
     assert composed.owner is composed.desk.repository.owner is runtime.core_writer
@@ -117,7 +122,18 @@ async def test_constructor_only_composes_same_original_objects_without_writer_jo
     assert effects(runtime) == financial
 
 
-async def test_public_composed_desk_bootstrap_and_original_status_reopen_without_orders(
+def test_constructor_only_composes_same_original_objects_without_writer_job_or_effect(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_constructor_only_composes_same_original_objects_without_writer_job_or_effect(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_public_composed_desk_bootstrap_and_original_status_reopen_without_orders(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -185,7 +201,15 @@ async def test_public_composed_desk_bootstrap_and_original_status_reopen_without
         reopened.close()
 
 
-async def test_composed_approval_required_hold_has_original_proposal_but_no_human_applicability(
+def test_public_composed_desk_bootstrap_and_original_status_reopen_without_orders(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_public_composed_desk_bootstrap_and_original_status_reopen_without_orders(runtime)
+    )
+
+
+async def _case_composed_approval_required_hold_has_original_proposal_but_no_human_applicability(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _config(runtime, "promo.require_user_approval", "true")
@@ -232,7 +256,17 @@ async def test_composed_approval_required_hold_has_original_proposal_but_no_huma
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_current_ports_survive_and_native_approval_applicability_is_read_on_same_full(
+def test_composed_approval_required_hold_has_original_proposal_but_no_human_applicability(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_composed_approval_required_hold_has_original_proposal_but_no_human_applicability(
+            runtime
+        )
+    )
+
+
+async def _case_test_current_ports_survive_and_native_approval_applicability_is_read_on_same_full(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -291,3 +325,14 @@ async def test_current_ports_survive_and_native_approval_applicability_is_read_o
     assert "HUMAN_PROMOTION_APPROVAL_OWNER" in missing
     assert "UNRESOLVED_EXTERNAL_APPROVAL" not in missing
     assert effects(runtime) == ((0,) * 9,)
+
+
+def test_current_ports_survive_and_native_approval_applicability_is_read_on_same_full(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_current_ports_survive_and_native_approval_applicability_is_read_on_same_full(
+            runtime, monkeypatch
+        )
+    )

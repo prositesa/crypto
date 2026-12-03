@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_approval_assessment import _counts, _pending_hold, runtime
 from trader.learn.promote.approval_effect import approved_effect_operation_id
 from trader.learn.promote.models import PromotionResult
@@ -38,7 +39,7 @@ def test_effect_identity_is_stable_and_binds_every_original_receipt_coordinate(f
     assert first != approved_effect_operation_id(changed)
 
 
-async def test_derived_identifier_never_rewrites_or_replays_a_completed_hold_as_an_effect(
+async def _case_test_derived_identifier_never_rewrites_or_replays_a_completed_hold_as_an_effect(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, original, digest = await _pending_hold(runtime)
@@ -65,4 +66,14 @@ async def test_derived_identifier_never_rewrites_or_replays_a_completed_hold_as_
             lambda writer: writer.query("SELECT seq FROM audit_log WHERE actor='HUMAN'")
         )
         == []
+    )
+
+
+def test_derived_identifier_never_rewrites_or_replays_a_completed_hold_as_an_effect(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_derived_identifier_never_rewrites_or_replays_a_completed_hold_as_an_effect(
+            runtime
+        )
     )

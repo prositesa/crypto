@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_promotion_read_budget import owner
 from trader.store.audit_db import AuditLog
 from trader.store.repos.promotion import PromotionRepository
@@ -30,7 +31,7 @@ _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 _WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
 
-async def test_lookup_expiring_behind_original_full_never_begins_sqlite_transaction(
+async def _case_test_lookup_expiring_behind_original_full_never_begins_sqlite_transaction(
     owner: WriterThread, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     repo, clock = PromotionRepository(owner), owner.clock
@@ -106,4 +107,14 @@ async def test_lookup_expiring_behind_original_full_never_begins_sqlite_transact
             "queued-original-missing-operation", deadline_ns=clock.monotonic_ns() + _WAIT_NS
         )
         is None
+    )
+
+
+def test_lookup_expiring_behind_original_full_never_begins_sqlite_transaction(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_lookup_expiring_behind_original_full_never_begins_sqlite_transaction(
+            owner, monkeypatch
+        )
     )

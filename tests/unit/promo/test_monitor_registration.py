@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_original_bootstrap import counts, effects, startup_baseline
 from tests.unit.promo.test_original_owners import WAIT_NS, case, runtime
 from tests.unit.promo.test_promotion_policy import _config
@@ -96,7 +97,7 @@ def original_header(store: ExecutionStoreRuntime, sequence: int) -> tuple[str, s
     return digest, record_hash, timestamp
 
 
-async def test_original_promote_read_retains_actual_audit_cut_and_reopens_without_effects(
+async def _case_test_original_promote_read_retains_actual_audit_cut_and_reopens_without_effects(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, result, repo = await promoted(runtime)
@@ -149,7 +150,17 @@ async def test_original_promote_read_retains_actual_audit_cut_and_reopens_withou
         reopened.close()
 
 
-async def test_original_registered_revisions_survive_a_later_real_hold(
+def test_original_promote_read_retains_actual_audit_cut_and_reopens_without_effects(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_original_promote_read_retains_actual_audit_cut_and_reopens_without_effects(
+            runtime
+        )
+    )
+
+
+async def _case_test_original_registered_revisions_survive_a_later_real_hold(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, result, repo = await promoted(runtime)
@@ -172,8 +183,13 @@ async def test_original_registered_revisions_survive_a_later_real_hold(
     assert await repo.enrollment(held.operation_id, deadline_ns=WAIT_NS) is None
 
 
-@pytest.mark.parametrize("kind", ["approval_hold", "uninitialized"])
-async def test_original_hold_or_uninitialized_operation_is_not_an_enrollment(
+def test_original_registered_revisions_survive_a_later_real_hold(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_original_registered_revisions_survive_a_later_real_hold(runtime))
+
+
+async def _case_test_original_hold_or_uninitialized_operation_is_not_an_enrollment(
     runtime: ExecutionStoreRuntime, kind: str
 ) -> None:
     if kind == "approval_hold":
@@ -201,6 +217,15 @@ async def test_original_hold_or_uninitialized_operation_is_not_an_enrollment(
     assert await repo.enrollment(result.operation_id, deadline_ns=WAIT_NS) is None
     assert await repo.enrollment("operation-never-published", deadline_ns=WAIT_NS) is None
     assert counts(runtime) == before
+
+
+@pytest.mark.parametrize("kind", ["approval_hold", "uninitialized"])
+def test_original_hold_or_uninitialized_operation_is_not_an_enrollment(
+    runtime: ExecutionStoreRuntime, kind: str
+) -> None:
+    run_case(
+        _case_test_original_hold_or_uninitialized_operation_is_not_an_enrollment(runtime, kind)
+    )
 
 
 async def storage_change(
@@ -251,8 +276,7 @@ async def storage_change(
     return changed
 
 
-@pytest.mark.parametrize("demote", [False, True])
-async def test_current_roster_or_demotion_does_not_rewrite_original_promote_source(
+async def _case_test_current_roster_or_demotion_does_not_rewrite_original_promote_source(
     runtime: ExecutionStoreRuntime, demote: bool
 ) -> None:
     original, result, repo = await promoted(runtime)
@@ -271,7 +295,18 @@ async def test_current_roster_or_demotion_does_not_rewrite_original_promote_sour
     assert await repo.enrollment(changed.operation_id, deadline_ns=WAIT_NS) is None
 
 
-async def test_pending_read_reuses_caller_full_lease_and_rolls_back_with_caller(
+@pytest.mark.parametrize("demote", [False, True])
+def test_current_roster_or_demotion_does_not_rewrite_original_promote_source(
+    runtime: ExecutionStoreRuntime, demote: bool
+) -> None:
+    run_case(
+        _case_test_current_roster_or_demotion_does_not_rewrite_original_promote_source(
+            runtime, demote
+        )
+    )
+
+
+async def _case_test_pending_read_reuses_caller_full_lease_and_rolls_back_with_caller(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _original, result, repo = await promoted(runtime)
@@ -314,8 +349,17 @@ async def test_pending_read_reuses_caller_full_lease_and_rolls_back_with_caller(
         )
 
 
-@pytest.mark.parametrize("change", ["input", "byte_bound", "record_hash"])
-async def test_bounded_original_record_rejects_conflicting_input_or_oversized_projection(
+def test_pending_read_reuses_caller_full_lease_and_rolls_back_with_caller(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_pending_read_reuses_caller_full_lease_and_rolls_back_with_caller(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_bounded_original_record_rejects_conflicting_input_or_oversized_projection(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
     original, result, repo = await promoted(runtime)
@@ -347,7 +391,18 @@ async def test_bounded_original_record_rejects_conflicting_input_or_oversized_pr
         await repo.enrollment(result.operation_id, deadline_ns=WAIT_NS)
 
 
-async def test_original_deadline_is_checked_after_metadata_before_source_decode(
+@pytest.mark.parametrize("change", ["input", "byte_bound", "record_hash"])
+def test_bounded_original_record_rejects_conflicting_input_or_oversized_projection(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    run_case(
+        _case_test_bounded_original_record_rejects_conflicting_input_or_oversized_projection(
+            runtime, monkeypatch, change
+        )
+    )
+
+
+async def _case_test_original_deadline_is_checked_after_metadata_before_source_decode(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _original, result, repo = await promoted(runtime)
@@ -368,7 +423,17 @@ async def test_original_deadline_is_checked_after_metadata_before_source_decode(
         await repo.enrollment("missing-operation", deadline_ns=WAIT_NS)
 
 
-async def test_enrollment_expiring_in_the_original_queue_never_begins_a_transaction(
+def test_original_deadline_is_checked_after_metadata_before_source_decode(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_original_deadline_is_checked_after_metadata_before_source_decode(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_enrollment_expiring_in_the_original_queue_never_begins_a_transaction(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _original, result, repo = await promoted(runtime)
@@ -418,7 +483,17 @@ async def test_enrollment_expiring_in_the_original_queue_never_begins_a_transact
     assert counts(runtime) == before
 
 
-async def test_cancelled_original_read_drains_its_job_and_releases_the_writer(
+def test_enrollment_expiring_in_the_original_queue_never_begins_a_transaction(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_enrollment_expiring_in_the_original_queue_never_begins_a_transaction(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_cancelled_original_read_drains_its_job_and_releases_the_writer(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _original, result, repo = await promoted(runtime)
@@ -449,3 +524,13 @@ async def test_cancelled_original_read_drains_its_job_and_releases_the_writer(
         if not task.done():
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+
+
+def test_cancelled_original_read_drains_its_job_and_releases_the_writer(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_cancelled_original_read_drains_its_job_and_releases_the_writer(
+            runtime, monkeypatch
+        )
+    )

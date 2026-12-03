@@ -11,6 +11,7 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.learn import test_adapt as data
 from tests.unit.learn.runtime.test_adapt_runtime import genesis
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_strategy_registration import _definition, _rule, runtime
 from trader.store import WriterConnection
 from trader.store.audit_db import AuditContext, AuditLog
@@ -138,7 +139,7 @@ def full_baseline() -> tuple[ParamValue, ...]:
     )
 
 
-async def test_full_original_baseline_closes_exact_native_parameters_and_reopens(
+async def _case_test_full_original_baseline_closes_exact_native_parameters_and_reopens(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     baseline = full_baseline()
@@ -181,7 +182,13 @@ async def test_full_original_baseline_closes_exact_native_parameters_and_reopens
         reopened.close()
 
 
-async def test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(
+def test_full_original_baseline_closes_exact_native_parameters_and_reopens(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_full_original_baseline_closes_exact_native_parameters_and_reopens(runtime))
+
+
+async def _case_test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, members = await original_candidates(
@@ -217,8 +224,13 @@ async def test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(
     )
 
 
-@pytest.mark.parametrize("baseline_wire", ["absent", "null"])
-async def test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
+def test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(runtime))
+
+
+async def _case_test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
     runtime: ExecutionStoreRuntime, baseline_wire: Literal["absent", "null"]
 ) -> None:
     source, members = await original_candidates(
@@ -238,7 +250,18 @@ async def test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
     assert saved.artifact.request.source == source
 
 
-async def test_actual_full_closes_every_original_candidate_and_recovers_exact_receipt(
+@pytest.mark.parametrize("baseline_wire", ["absent", "null"])
+def test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
+    runtime: ExecutionStoreRuntime, baseline_wire: Literal["absent", "null"]
+) -> None:
+    run_case(
+        _case_test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
+            runtime, baseline_wire
+        )
+    )
+
+
+async def _case_test_actual_full_closes_every_original_candidate_and_recovers_exact_receipt(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, members = await original_candidates(runtime)
@@ -295,8 +318,15 @@ async def test_actual_full_closes_every_original_candidate_and_recovers_exact_re
         reopened.close()
 
 
-@pytest.mark.parametrize("change", ["omit", "reorder", "duplicate"])
-async def test_original_plan_rejects_winner_subset_reordering_or_duplicate_version(
+def test_actual_full_closes_every_original_candidate_and_recovers_exact_receipt(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_actual_full_closes_every_original_candidate_and_recovers_exact_receipt(runtime)
+    )
+
+
+async def _case_test_original_plan_rejects_winner_subset_reordering_or_duplicate_version(
     runtime: ExecutionStoreRuntime, change: str
 ) -> None:
     source, members = await original_candidates(runtime)
@@ -317,7 +347,18 @@ async def test_original_plan_rejects_winner_subset_reordering_or_duplicate_versi
         )
 
 
-async def test_registered_member_must_match_its_actual_grid_parameters(
+@pytest.mark.parametrize("change", ["omit", "reorder", "duplicate"])
+def test_original_plan_rejects_winner_subset_reordering_or_duplicate_version(
+    runtime: ExecutionStoreRuntime, change: str
+) -> None:
+    run_case(
+        _case_test_original_plan_rejects_winner_subset_reordering_or_duplicate_version(
+            runtime, change
+        )
+    )
+
+
+async def _case_test_registered_member_must_match_its_actual_grid_parameters(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, members = await original_candidates(runtime)
@@ -337,7 +378,13 @@ async def test_registered_member_must_match_its_actual_grid_parameters(
         )
 
 
-async def test_pending_original_full_rolls_back_the_cohort_with_its_caller(
+def test_registered_member_must_match_its_actual_grid_parameters(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_registered_member_must_match_its_actual_grid_parameters(runtime))
+
+
+async def _case_test_pending_original_full_rolls_back_the_cohort_with_its_caller(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, members = await original_candidates(runtime)
@@ -362,7 +409,13 @@ async def test_pending_original_full_rolls_back_the_cohort_with_its_caller(
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == before
 
 
-async def test_deadline_after_original_append_rolls_back_new_cohort(
+def test_pending_original_full_rolls_back_the_cohort_with_its_caller(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_pending_original_full_rolls_back_the_cohort_with_its_caller(runtime))
+
+
+async def _case_test_deadline_after_original_append_rolls_back_new_cohort(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     source, members = await original_candidates(runtime)
@@ -391,7 +444,13 @@ async def test_deadline_after_original_append_rolls_back_new_cohort(
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == before
 
 
-async def test_exhausted_original_audit_allocation_does_not_publish_or_claim_absence(
+def test_deadline_after_original_append_rolls_back_new_cohort(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(_case_test_deadline_after_original_append_rolls_back_new_cohort(runtime, monkeypatch))
+
+
+async def _case_test_exhausted_original_audit_allocation_does_not_publish_or_claim_absence(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, members = await original_candidates(runtime)
@@ -404,3 +463,11 @@ async def test_exhausted_original_audit_allocation_does_not_publish_or_claim_abs
             members=members,
             deadline_ns=WAIT_NS,
         )
+
+
+def test_exhausted_original_audit_allocation_does_not_publish_or_claim_absence(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_exhausted_original_audit_allocation_does_not_publish_or_claim_absence(runtime)
+    )

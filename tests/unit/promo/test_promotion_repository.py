@@ -10,6 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from trader.learn.promote.models import (
     AllocationPolicy,
     CoreAllocationData,
@@ -163,7 +164,7 @@ async def _evaluate(
     return result
 
 
-async def test_actual_full_commit_replay_and_new_repository_recovery(
+async def _case_test_actual_full_commit_replay_and_new_repository_recovery(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -187,7 +188,13 @@ async def test_actual_full_commit_replay_and_new_repository_recovery(
     ) == [(0,)]
 
 
-async def test_stage_assignment_reads_original_stage_and_record_without_writing(
+def test_actual_full_commit_replay_and_new_repository_recovery(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_actual_full_commit_replay_and_new_repository_recovery(runtime))
+
+
+async def _case_test_stage_assignment_reads_original_stage_and_record_without_writing(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -222,7 +229,13 @@ async def test_stage_assignment_reads_original_stage_and_record_without_writing(
     assert after == before
 
 
-async def test_stage_assignment_missing_version_has_no_default_or_effect(
+def test_stage_assignment_reads_original_stage_and_record_without_writing(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_stage_assignment_reads_original_stage_and_record_without_writing(runtime))
+
+
+async def _case_test_stage_assignment_missing_version_has_no_default_or_effect(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     repository = PromotionRepository(runtime.core_writer)
@@ -241,7 +254,13 @@ async def test_stage_assignment_missing_version_has_no_default_or_effect(
     assert before == after
 
 
-async def test_stage_assignment_joins_latest_niche_to_the_versions_original_record(
+def test_stage_assignment_missing_version_has_no_default_or_effect(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_stage_assignment_missing_version_has_no_default_or_effect(runtime))
+
+
+async def _case_test_stage_assignment_joins_latest_niche_to_the_versions_original_record(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -271,8 +290,15 @@ async def test_stage_assignment_joins_latest_niche_to_the_versions_original_reco
     assert assignment.prm_record_id == first.decision.record.record_id
 
 
-@pytest.mark.parametrize("missing", ["record", "niche", "record_binding"])
-async def test_stage_assignment_refuses_contradictory_original_metadata(
+def test_stage_assignment_joins_latest_niche_to_the_versions_original_record(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_stage_assignment_joins_latest_niche_to_the_versions_original_record(runtime)
+    )
+
+
+async def _case_test_stage_assignment_refuses_contradictory_original_metadata(
     runtime: ExecutionStoreRuntime, missing: str
 ) -> None:
     """Native malformed-row fixture; no in-process publisher or authority is fabricated."""
@@ -370,7 +396,14 @@ async def test_stage_assignment_refuses_contradictory_original_metadata(
     assert after == before
 
 
-async def test_stage_assignment_rechecks_the_original_deadline_after_the_clock_read(
+@pytest.mark.parametrize("missing", ["record", "niche", "record_binding"])
+def test_stage_assignment_refuses_contradictory_original_metadata(
+    runtime: ExecutionStoreRuntime, missing: str
+) -> None:
+    run_case(_case_test_stage_assignment_refuses_contradictory_original_metadata(runtime, missing))
+
+
+async def _case_test_stage_assignment_rechecks_the_original_deadline_after_the_clock_read(
     tmp_path: Path,
 ) -> None:
     class ExpiresAtReceiptClock(ManualClock):
@@ -410,7 +443,15 @@ async def test_stage_assignment_rechecks_the_original_deadline_after_the_clock_r
         await asyncio.to_thread(store.close)
 
 
-async def test_original_core_file_reopen_recovers_the_same_operation(tmp_path: Path) -> None:
+def test_stage_assignment_rechecks_the_original_deadline_after_the_clock_read(
+    tmp_path: Path,
+) -> None:
+    run_case(
+        _case_test_stage_assignment_rechecks_the_original_deadline_after_the_clock_read(tmp_path)
+    )
+
+
+async def _case_test_original_core_file_reopen_recovers_the_same_operation(tmp_path: Path) -> None:
     def opened() -> ExecutionStoreRuntime:
         store = ExecutionStoreRuntime(
             ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
@@ -456,7 +497,11 @@ async def test_original_core_file_reopen_recovers_the_same_operation(tmp_path: P
         await asyncio.to_thread(restarted.close)
 
 
-async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_transition(
+def test_original_core_file_reopen_recovers_the_same_operation(tmp_path: Path) -> None:
+    run_case(_case_test_original_core_file_reopen_recovers_the_same_operation(tmp_path))
+
+
+async def _case_test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_transition(
     tmp_path: Path,
 ) -> None:
     def opened() -> ExecutionStoreRuntime:
@@ -577,7 +622,17 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
         await asyncio.to_thread(restarted.close)
 
 
-async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
+def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_transition(
+    tmp_path: Path,
+) -> None:
+    run_case(
+        _case_test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_transition(
+            tmp_path
+        )
+    )
+
+
+async def _case_test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -623,7 +678,13 @@ async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
     assert events[0].audit_sequence == result.audit_sequence + 1
 
 
-async def test_exact_operation_replay_refuses_changed_input_and_both_stale_revisions(
+def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(runtime))
+
+
+async def _case_test_exact_operation_replay_refuses_changed_input_and_both_stale_revisions(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -645,7 +706,15 @@ async def test_exact_operation_replay_refuses_changed_input_and_both_stale_revis
         )
 
 
-async def test_original_source_hash_and_as_of_are_required_before_evaluation(
+def test_exact_operation_replay_refuses_changed_input_and_both_stale_revisions(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_exact_operation_replay_refuses_changed_input_and_both_stale_revisions(runtime)
+    )
+
+
+async def _case_test_original_source_hash_and_as_of_are_required_before_evaluation(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -662,7 +731,13 @@ async def test_original_source_hash_and_as_of_are_required_before_evaluation(
     )
 
 
-async def test_oversized_original_artifact_is_refused_before_source_decoding(
+def test_original_source_hash_and_as_of_are_required_before_evaluation(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_original_source_hash_and_as_of_are_required_before_evaluation(runtime))
+
+
+async def _case_test_oversized_original_artifact_is_refused_before_source_decoding(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -694,8 +769,13 @@ async def test_oversized_original_artifact_is_refused_before_source_decoding(
         await _evaluate(repository, oversized)
 
 
-@pytest.mark.parametrize("entry_point", ["capture", "operation", "evaluate", "stage_assignment"])
-async def test_existing_deadline_aborts_unverified_audit_history(
+def test_oversized_original_artifact_is_refused_before_source_decoding(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_oversized_original_artifact_is_refused_before_source_decoding(runtime))
+
+
+async def _case_test_existing_deadline_aborts_unverified_audit_history(
     tmp_path: Path, entry_point: str
 ) -> None:
     class ProgressClock(ManualClock):
@@ -757,7 +837,14 @@ async def test_existing_deadline_aborts_unverified_audit_history(
         await asyncio.to_thread(runtime.close)
 
 
-async def test_deadline_after_evaluation_rolls_back_all_records_and_audit(
+@pytest.mark.parametrize("entry_point", ["capture", "operation", "evaluate", "stage_assignment"])
+def test_existing_deadline_aborts_unverified_audit_history(
+    tmp_path: Path, entry_point: str
+) -> None:
+    run_case(_case_test_existing_deadline_aborts_unverified_audit_history(tmp_path, entry_point))
+
+
+async def _case_test_deadline_after_evaluation_rolls_back_all_records_and_audit(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -796,7 +883,13 @@ async def test_deadline_after_evaluation_rolls_back_all_records_and_audit(
     assert await repository.operation("operation1", deadline_ns=_WAIT_NS * 2) is None
 
 
-async def test_cancellation_drains_the_original_commit_and_recovery_keeps_its_result(
+def test_deadline_after_evaluation_rolls_back_all_records_and_audit(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_deadline_after_evaluation_rolls_back_all_records_and_audit(runtime))
+
+
+async def _case_test_cancellation_drains_the_original_commit_and_recovery_keeps_its_result(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -833,6 +926,14 @@ async def test_cancellation_drains_the_original_commit_and_recovery_keeps_its_re
     result = await repository.operation("operation1", deadline_ns=_WAIT_NS)
     assert isinstance(result, PromotionResult)
     assert result.decision.record.verdict is DeskVerdict.HOLD
+
+
+def test_cancellation_drains_the_original_commit_and_recovery_keeps_its_result(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_cancellation_drains_the_original_commit_and_recovery_keeps_its_result(runtime)
+    )
 
 
 def test_codec_refuses_duplicate_json_extra_members_and_incomplete_family() -> None:
@@ -965,7 +1066,7 @@ def _start_observe(
     )
 
 
-async def test_start_observe_persists_a_distinct_real_entry_cut_and_original_receipts(
+async def _case_test_start_observe_persists_a_distinct_real_entry_cut_and_original_receipts(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _observe_request(runtime, complete=True)
@@ -1014,7 +1115,15 @@ async def test_start_observe_persists_a_distinct_real_entry_cut_and_original_rec
     ) == [("LAB", "OBSERVE")]
 
 
-async def test_uninitialized_hold_is_durable_without_any_invented_state_or_effect(
+def test_start_observe_persists_a_distinct_real_entry_cut_and_original_receipts(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_start_observe_persists_a_distinct_real_entry_cut_and_original_receipts(runtime)
+    )
+
+
+async def _case_test_uninitialized_hold_is_durable_without_any_invented_state_or_effect(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _observe_request(runtime, complete=False)
@@ -1081,7 +1190,13 @@ async def test_uninitialized_hold_is_durable_without_any_invented_state_or_effec
     )
 
 
-async def test_start_observe_refuses_a_backdated_assignment_without_partial_records(
+def test_uninitialized_hold_is_durable_without_any_invented_state_or_effect(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_uninitialized_hold_is_durable_without_any_invented_state_or_effect(runtime))
+
+
+async def _case_test_start_observe_refuses_a_backdated_assignment_without_partial_records(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _observe_request(runtime, complete=True)
@@ -1114,7 +1229,15 @@ async def test_start_observe_refuses_a_backdated_assignment_without_partial_reco
     )
 
 
-async def test_unavailable_new_policy_preserves_actual_old_state_and_only_resets_persistence(
+def test_start_observe_refuses_a_backdated_assignment_without_partial_records(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_start_observe_refuses_a_backdated_assignment_without_partial_records(runtime)
+    )
+
+
+async def _case_test_unavailable_new_policy_preserves_actual_old_state_and_only_resets_persistence(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -1176,6 +1299,16 @@ async def test_unavailable_new_policy_preserves_actual_old_state_and_only_resets
     assert held.decision.state == first.decision.state.model_copy(update={"persistence_count": 0})
     assert held.decision.state.policy_ref == "policy1"
     assert held.decision.niche == first.decision.niche
+
+
+def test_unavailable_new_policy_preserves_actual_old_state_and_only_resets_persistence(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_unavailable_new_policy_preserves_actual_old_state_and_only_resets_persistence(
+            runtime
+        )
+    )
 
 
 _CHAMPION = "champion@v1.0#abcdef01"
@@ -1320,7 +1453,7 @@ def _handover(
     )
 
 
-async def test_participant_handover_is_one_original_audit_cas_and_recoverable_stage_cut(
+async def _case_test_participant_handover_is_one_original_audit_cas_and_recoverable_stage_cut(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     repository, request = await _handover_fixture(runtime)
@@ -1378,7 +1511,15 @@ async def test_participant_handover_is_one_original_audit_cas_and_recoverable_st
     )
 
 
-async def test_stale_participant_cas_refuses_the_whole_bundle_without_partial_effects(
+def test_participant_handover_is_one_original_audit_cas_and_recoverable_stage_cut(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_participant_handover_is_one_original_audit_cas_and_recoverable_stage_cut(runtime)
+    )
+
+
+async def _case_test_stale_participant_cas_refuses_the_whole_bundle_without_partial_effects(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     repository, request = await _handover_fixture(runtime)
@@ -1414,6 +1555,14 @@ async def test_stale_participant_cas_refuses_the_whole_bundle_without_partial_ef
         lambda writer: writer.query("SELECT COUNT(*) FROM promotion_record"),
         wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     ) == [(2,)]
+
+
+def test_stale_participant_cas_refuses_the_whole_bundle_without_partial_effects(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_stale_participant_cas_refuses_the_whole_bundle_without_partial_effects(runtime)
+    )
 
 
 def test_legacy_gate_records_keep_their_original_canonical_shape_and_identity() -> None:
@@ -1525,7 +1674,7 @@ def test_native_strategy_reference_is_scoped_to_its_original_source_kind() -> No
         )
 
 
-async def test_participant_new_pin_still_requires_its_own_demote_verdict(
+async def _case_test_participant_new_pin_still_requires_its_own_demote_verdict(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     repository, request = await _handover_fixture(runtime)
@@ -1576,7 +1725,13 @@ async def test_participant_new_pin_still_requires_its_own_demote_verdict(
     ) == [(0,)]
 
 
-async def test_file_restart_recovers_participant_pin_and_preserves_it_at_next_paper_demotion(
+def test_participant_new_pin_still_requires_its_own_demote_verdict(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_participant_new_pin_still_requires_its_own_demote_verdict(runtime))
+
+
+async def _case_test_file_restart_recovers_participant_pin_and_preserves_it_at_next_paper_demotion(
     tmp_path: Path,
 ) -> None:
     store = ExecutionStoreRuntime(ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
@@ -1687,8 +1842,17 @@ async def test_file_restart_recovers_participant_pin_and_preserves_it_at_next_pa
         reopened.close()
 
 
-@pytest.mark.parametrize("allocation", [Decimal("0.05"), Decimal("0.2")])
-async def test_same_rung_participant_hold_can_reduce_allocation_but_cannot_raise_it(
+def test_file_restart_recovers_participant_pin_and_preserves_it_at_next_paper_demotion(
+    tmp_path: Path,
+) -> None:
+    run_case(
+        _case_test_file_restart_recovers_participant_pin_and_preserves_it_at_next_paper_demotion(
+            tmp_path
+        )
+    )
+
+
+async def _case_test_same_rung_participant_hold_can_reduce_allocation_but_cannot_raise_it(
     runtime: ExecutionStoreRuntime,
     allocation: Decimal,
 ) -> None:
@@ -1750,6 +1914,18 @@ async def test_same_rung_participant_hold_can_reduce_allocation_but_cannot_raise
         assert participant.state.allocation_applied == allocation
         assert participant.state.pins == ()
         assert participant.state.last_demotion_ns is None
+
+
+@pytest.mark.parametrize("allocation", [Decimal("0.05"), Decimal("0.2")])
+def test_same_rung_participant_hold_can_reduce_allocation_but_cannot_raise_it(
+    runtime: ExecutionStoreRuntime,
+    allocation: Decimal,
+) -> None:
+    run_case(
+        _case_test_same_rung_participant_hold_can_reduce_allocation_but_cannot_raise_it(
+            runtime, allocation
+        )
+    )
 
 
 def _current_context(runtime: ExecutionStoreRuntime, *, native: bool) -> CoreEvaluationContext:
@@ -1839,8 +2015,7 @@ def _context_hold(context: CoreEvaluationContext) -> PromotionEvaluator:
     return hold
 
 
-@pytest.mark.parametrize("native", [False, True])
-async def test_file_restart_preserves_current_owner_context_and_cold_hold_without_legacy_defaults(
+async def _case_file_restart_preserves_current_owner_context_and_cold_hold_without_legacy_defaults(
     tmp_path: Path,
     native: bool,
 ) -> None:
@@ -1939,24 +2114,38 @@ async def test_file_restart_preserves_current_owner_context_and_cold_hold_withou
         reopened.close()
 
 
-async def test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction(
+@pytest.mark.parametrize("native", [False, True])
+def test_file_restart_preserves_current_owner_context_and_cold_hold_without_legacy_defaults(
+    tmp_path: Path,
+    native: bool,
+) -> None:
+    run_case(
+        _case_file_restart_preserves_current_owner_context_and_cold_hold_without_legacy_defaults(
+            tmp_path, native
+        )
+    )
+
+
+async def _case_test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
     repository = PromotionRepository(runtime.core_writer)
     result = await _evaluate(repository, request)
+    owner = repository.owner
+    deadline = runtime.clock.monotonic_ns() + _WAIT_NS
 
     def pending(writer: WriterConnection) -> None:
         with writer.transaction():
-            assert runtime.core_writer.audit_connection_is_owned(writer)
+            assert owner.audit_connection_is_owned(writer)
             before = AuditLog(writer, runtime.clock).head()
             snapshot = repository.capture_pending(
                 writer,
                 request.version_id,
                 request.niche_id,
-                deadline_ns=_WAIT_NS,
+                deadline_ns=deadline,
             )
-            original = repository.operation_pending(writer, "operation1", deadline_ns=_WAIT_NS)
+            original = repository.operation_pending(writer, "operation1", deadline_ns=deadline)
             assert isinstance(snapshot, PromotionSnapshot)
             assert snapshot.state == result.decision.state
             assert original == result
@@ -1965,32 +2154,43 @@ async def test_public_pending_reads_reuse_the_same_original_caller_full_job_and_
             )  # No nested transaction was opened or caller commit ended.
             assert AuditLog(writer, runtime.clock).head() == before
 
-    runtime.core_writer.call(pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    owner.call(pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     with pytest.raises(PromotionStoreError, match="CALLER_FULL_TRANSACTION_REQUIRED"):
-        runtime.core_writer.call(
+        owner.call(
             lambda writer: repository.capture_pending(
                 writer,
                 request.version_id,
                 request.niche_id,
-                deadline_ns=_WAIT_NS,
+                deadline_ns=deadline,
             ),
             wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
+
+    expired_deadline = runtime.clock.monotonic_ns()
 
     def expired(writer: WriterConnection) -> None:
         with writer.transaction():
             repository.operation_pending(
                 writer,
                 "operation1",
-                deadline_ns=runtime.clock.monotonic_ns(),
+                deadline_ns=expired_deadline,
             )
 
     with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
-        runtime.core_writer.call(expired, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        owner.call(expired, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
-@pytest.mark.parametrize("mismatch", ["missing_original", "original_hash", "deadline"])
-async def test_current_core_source_association_and_original_deadline_are_checked_before_effects(
+def test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction(
+            runtime
+        )
+    )
+
+
+async def _case_current_core_source_association_and_original_deadline_are_checked_before_effects(
     runtime: ExecutionStoreRuntime,
     mismatch: str,
 ) -> None:
@@ -2003,23 +2203,39 @@ async def test_current_core_source_association_and_original_deadline_are_checked
         reference = reference.model_copy(update={"audit_sequence": reference.audit_sequence + 1})
     elif mismatch == "original_hash":
         reference = reference.model_copy(update={"payload_sha256": "f" * 64})
-    else:
-        context = context.model_copy(update={"deadline_ns": _WAIT_NS + 1})
     if mismatch != "deadline":
         current = current.model_copy(update={"source": CoreAuditOwnerSource(reference=reference)})
         context = context.model_copy(update={"current_owners": (current,)})
     repository = PromotionRepository(runtime.core_writer)
-    expected = AuditIntegrityError if mismatch == "original_hash" else PromotionStoreError
-    with pytest.raises(expected, match=r"CURRENT_OWNER_ORIGINAL|CONTEXT_DEADLINE"):
-        await repository.evaluate(
-            request,
-            operation_id="unbound-current-context",
-            expected_revision=0,
-            expected_niche_revision=0,
-            evaluator=_context_hold(context),
-            deadline_ns=_WAIT_NS,
-        )
+    if mismatch == "deadline":
+        with pytest.raises(ValidationError, match="PROMOTION_CURRENT_OWNER_DEADLINE_MISMATCH"):
+            CoreEvaluationContext.model_validate(
+                {**context.model_dump(mode="python"), "deadline_ns": _WAIT_NS + 1}
+            )
+    else:
+        expected = AuditIntegrityError if mismatch == "original_hash" else PromotionStoreError
+        with pytest.raises(expected, match=r"CURRENT_OWNER_ORIGINAL|CONTEXT_DEADLINE"):
+            await repository.evaluate(
+                request,
+                operation_id="unbound-current-context",
+                expected_revision=0,
+                expected_niche_revision=0,
+                evaluator=_context_hold(context),
+                deadline_ns=_WAIT_NS,
+            )
     assert await repository.operation("unbound-current-context", deadline_ns=_WAIT_NS) is None
     assert await repository.capture(request.version_id, request.niche_id, deadline_ns=_WAIT_NS) == (
         PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
+    )
+
+
+@pytest.mark.parametrize("mismatch", ["missing_original", "original_hash", "deadline"])
+def test_current_core_source_association_and_original_deadline_are_checked_before_effects(
+    runtime: ExecutionStoreRuntime,
+    mismatch: str,
+) -> None:
+    run_case(
+        _case_current_core_source_association_and_original_deadline_are_checked_before_effects(
+            runtime, mismatch
+        )
     )

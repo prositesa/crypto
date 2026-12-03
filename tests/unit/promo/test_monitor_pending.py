@@ -21,6 +21,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.domain.test_learn_monitor_policy import major, rollback
 from tests.unit.learn import test_learn_rollback as original
 from tests.unit.learn.runtime.test_major_inputs import source as major_source
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_monitor_registration import original_header, promoted
 from tests.unit.promo.test_original_bootstrap import counts, effects, startup_baseline
 from tests.unit.promo.test_original_owners import WAIT_NS, case, runtime
@@ -184,13 +185,12 @@ class UnitObservations:
         documents = tuple(
             major_source(
                 payload,
-                source_ref=event_id + ":" + str(index),
                 change_ref=registered.prm_record_id,
                 version_ref=registered.version_id,
                 observed_ns=utc,
                 available_ns=utc,
             )
-            for index, payload in enumerate(payloads[:1] if partial else payloads)
+            for payload in (payloads[:1] if partial else payloads)
         )
         self.references[event_id] = publish(
             self.store,
@@ -325,7 +325,7 @@ async def observe(
     return result
 
 
-async def test_unwired_and_cold_registration_remain_honest_holds(
+async def _case_test_unwired_and_cold_registration_remain_honest_holds(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original_case = await case(runtime)
@@ -374,7 +374,13 @@ async def test_unwired_and_cold_registration_remain_honest_holds(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_postappend_registration_source_replay_and_native_reopen(
+def test_unwired_and_cold_registration_remain_honest_holds(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_unwired_and_cold_registration_remain_honest_holds(runtime))
+
+
+async def _case_test_postappend_registration_source_replay_and_native_reopen(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, registered, monitor, policies, _observations = await register(runtime)
@@ -433,8 +439,13 @@ async def test_postappend_registration_source_replay_and_native_reopen(
         reopened.close()
 
 
-@pytest.mark.parametrize("kind", ["NONE", "MISSING"])
-async def test_original_observation_absence_keeps_native_missing_names(
+def test_postappend_registration_source_replay_and_native_reopen(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_postappend_registration_source_replay_and_native_reopen(runtime))
+
+
+async def _case_test_original_observation_absence_keeps_native_missing_names(
     runtime: ExecutionStoreRuntime,
     kind: str,
 ) -> None:
@@ -483,7 +494,15 @@ async def test_original_observation_absence_keeps_native_missing_names(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_observation_uses_current_policy_and_retains_partial_native_unknown(
+@pytest.mark.parametrize("kind", ["NONE", "MISSING"])
+def test_original_observation_absence_keeps_native_missing_names(
+    runtime: ExecutionStoreRuntime,
+    kind: str,
+) -> None:
+    run_case(_case_test_original_observation_absence_keeps_native_missing_names(runtime, kind))
+
+
+async def _case_test_observation_uses_current_policy_and_retains_partial_native_unknown(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, registered, monitor, policies, observations = await register(runtime)
@@ -524,7 +543,13 @@ async def test_observation_uses_current_policy_and_retains_partial_native_unknow
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_duplicate_and_actual_clear_never_ack_original_pending(
+def test_observation_uses_current_policy_and_retains_partial_native_unknown(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_observation_uses_current_policy_and_retains_partial_native_unknown(runtime))
+
+
+async def _case_test_duplicate_and_actual_clear_never_ack_original_pending(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, registered, monitor, _policies, observations = await register(runtime)
@@ -561,7 +586,13 @@ async def test_duplicate_and_actual_clear_never_ack_original_pending(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep(
+def test_duplicate_and_actual_clear_never_ack_original_pending(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_duplicate_and_actual_clear_never_ack_original_pending(runtime))
+
+
+async def _case_test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, registered, monitor, _policies, observations = await register(runtime)
@@ -594,7 +625,15 @@ async def test_queued_native_monitor_keeps_original_utc_through_wall_clock_backs
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_original_public_desk_hold_preserves_all_pending_sources(
+def test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep(runtime)
+    )
+
+
+async def _case_test_original_public_desk_hold_preserves_all_pending_sources(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, registered, monitor, _policies, observations = await register(runtime)
@@ -630,6 +669,12 @@ async def test_original_public_desk_hold_preserves_all_pending_sources(
     )
     assert held.decision.record.monitor is None
     assert effects(runtime) == ((0,) * 9,)
+
+
+def test_original_public_desk_hold_preserves_all_pending_sources(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_original_public_desk_hold_preserves_all_pending_sources(runtime))
 
 
 def test_old_state_wire_and_new_input_forbid_caller_decisions_or_packets() -> None:
@@ -718,7 +763,7 @@ def test_old_state_wire_and_new_input_forbid_caller_decisions_or_packets() -> No
             PromotionMonitorInput.model_validate(fields | {key: True}, strict=True)
 
 
-async def test_real_cas_and_operation_source_conflicts_preserve_original_pending(
+async def _case_test_real_cas_and_operation_source_conflicts_preserve_original_pending(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source, registered, monitor, _policies, observations = await register(runtime)
@@ -757,7 +802,13 @@ async def test_real_cas_and_operation_source_conflicts_preserve_original_pending
     assert capture.state == result.decision.state
 
 
-async def test_same_full_pending_rolls_back_without_nested_job(
+def test_real_cas_and_operation_source_conflicts_preserve_original_pending(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_real_cas_and_operation_source_conflicts_preserve_original_pending(runtime))
+
+
+async def _case_test_same_full_pending_rolls_back_without_nested_job(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _original, source, repo = await promoted(runtime)
@@ -806,7 +857,13 @@ async def test_same_full_pending_rolls_back_without_nested_job(
         )
 
 
-async def test_policy_read_expiry_rolls_back_original_operation(
+def test_same_full_pending_rolls_back_without_nested_job(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(_case_test_same_full_pending_rolls_back_without_nested_job(runtime, monkeypatch))
+
+
+async def _case_test_policy_read_expiry_rolls_back_original_operation(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _original, source, repo = await promoted(runtime)
@@ -840,7 +897,13 @@ async def test_policy_read_expiry_rolls_back_original_operation(
     assert counts(runtime) == before
 
 
-async def test_cancelled_monitor_retains_completed_native_result(
+def test_policy_read_expiry_rolls_back_original_operation(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_policy_read_expiry_rolls_back_original_operation(runtime))
+
+
+async def _case_test_cancelled_monitor_retains_completed_native_result(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _original, source, repo = await promoted(runtime)
@@ -886,3 +949,9 @@ async def test_cancelled_monitor_retains_completed_native_result(
         if not task.done():
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+
+
+def test_cancelled_monitor_retains_completed_native_result(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_cancelled_monitor_retains_completed_native_result(runtime))

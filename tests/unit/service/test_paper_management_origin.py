@@ -879,6 +879,73 @@ async def _cross_actual_entry(owner: NativePaperExecution, peer: market_peer._Cr
         await asyncio.sleep(0.01)
 
 
+async def _wait_original_market_after_ack(
+    owner: NativePaperExecution,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    symbol: str,
+    deadline_ns: int,
+) -> None:
+    """Wait for the original peer/Hub worker and its completed management binding.
+
+    Forwarding observers run in the original worker Task. They neither call a
+    financial source from this scenario nor supply a frame, fill or completion.
+    """
+    before = owner._last_market
+    before_book = owner._hub.view.book(symbol, 1)
+    assert before is not None
+    assert before_book is not None
+    completed = asyncio.Event()
+    failures: list[BaseException] = []
+    original_market, original_bind = owner._observe_market, owner._bind_management
+
+    async def observe_market(bound: int) -> None:
+        try:
+            await original_market(bound)
+        except BaseException as failure:
+            if asyncio.current_task() is owner._market:
+                failures.append(failure)
+                completed.set()
+            raise
+
+    async def observe_binding(bound: int) -> None:
+        try:
+            await original_bind(bound)
+        except BaseException as failure:
+            if asyncio.current_task() is owner._market:
+                failures.append(failure)
+                completed.set()
+            raise
+        latest = owner._last_market
+        if (
+            asyncio.current_task() is not owner._market
+            or latest is None
+            or latest.revision <= before.revision
+        ):
+            return
+        (engine,) = (
+            engine
+            for engine in latest.transition.state.engines
+            if engine.profile.key.symbol == symbol
+        )
+        if engine.book_update_id is not None and engine.book_update_id > before_book.last_update_id:
+            completed.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(owner, "_observe_market", observe_market)
+        patch.setattr(owner, "_bind_management", observe_binding)
+        remaining = deadline_ns - owner._clock.monotonic_ns()
+        assert remaining > 0, "the original management wait expired before its next market frame"
+        try:
+            async with asyncio.timeout(remaining / 1_000_000_000):
+                await completed.wait()
+        except TimeoutError as failure:
+            _raise_actual_retained_native_errors(owner, failure)
+            raise
+    if failures:
+        raise failures[0]
+
+
 def _raise_actual_retained_native_errors(
     owner: NativePaperExecution, observed: BaseException | None = None
 ) -> None:
@@ -1733,8 +1800,9 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                     assert finished.pending[0].cumulative_filled == 0
                     # Native accept preserves the real configured exchange latency.
                     # Its next genuine market frame, not an ACK, supplies fills.
-                    async with owner._lock:
-                        await owner._observe_market(handle_deadline)
+                    await _wait_original_market_after_ack(
+                        owner, monkeypatch, symbol=entry.symbol, deadline_ns=handle_deadline
+                    )
                     finished = await manager.recover(
                         trade.trade_ref, journal_deadline_ns=handle_deadline
                     )

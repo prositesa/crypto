@@ -165,20 +165,23 @@ def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:
         raise AttestError("HELD_APPROVAL_KEY") from None
 
 
-def checked_frame(raw: bytes) -> wire.AttestFrame:
+def checked_frame(raw: bytes) -> wire.NativeAttestFrame:
     if type(raw) is not bytes or not 0 < len(raw) <= MAX_CALL_BYTES:
         raise AttestError
     try:
-        frame = wire.decode(wire.AttestFrame, raw)
+        frame = wire.decode_attest(raw)
         for value in (
             frame.provider_id,
             frame.call_id,
-            frame.episode_id,
             frame.role,
             frame.model,
             frame.cli_version,
         ):
             token(value)
+        if isinstance(frame, wire.ArmingAttestFrame):
+            hash_text(frame.arming_operation_record_hash)
+        else:
+            token(frame.episode_id)
         for value in (
             frame.charter_core_sha256,
             frame.system_sha256,
@@ -205,7 +208,7 @@ class StoredAttestation:
 
     def ack(self) -> dict[str, object]:
         frame = checked_frame(self.frame)
-        return {
+        answer = {
             "type": "attest.ack",
             "format": 1,
             "call_id": frame.call_id,
@@ -221,6 +224,10 @@ class StoredAttestation:
             "recv_ns": self.recv_ns,
             "approval_sha256": self.approval_sha256,
         }
+
+        if isinstance(frame, wire.ArmingAttestFrame):
+            answer["arming_operation_record_hash"] = frame.arming_operation_record_hash
+        return answer
 
 
 def seed_initial_schema(transaction: LedgerTransaction) -> None:

@@ -77,6 +77,11 @@ _CALL_EXPORT_FIELDS: Final = frozenset(
         "invocation_record_hash",
     }
 )
+_ARMING_EXPORT_FIELDS: Final = _CALL_EXPORT_FIELDS | {
+    "arming_operation_record_hash",
+    "planned_record_hash",
+    "request_id",
+}
 _WORK_EXPORT_FIELDS: Final = _CALL_EXPORT_FIELDS | {
     "work_declared_record_hash",
     "work_id",
@@ -200,6 +205,7 @@ def read_call_export(data: bytes) -> dict[str, object]:
     if type(data) is not bytes or not 0 < len(data) <= CALL_EXPORT_MAX_BYTES:
         raise ValueError("CALL_EXPORT_REFUSED")
     value = loads_strict(data)
+    arming = type(value) is dict and value.get("format") == "brain.account-arming-call-context.v1"
     work = type(value) is dict and value.get("format") == "brain.account-work-call-context.v1"
     coordinator = (
         type(value) is dict and value.get("format") == "brain.account-coordinator-call-context.v1"
@@ -208,17 +214,35 @@ def read_call_export(data: bytes) -> dict[str, object]:
         type(value) is not dict
         or set(value)
         != (
-            _WORK_EXPORT_FIELDS
+            _ARMING_EXPORT_FIELDS
+            if arming
+            else _WORK_EXPORT_FIELDS
             if work
             else _COORDINATOR_EXPORT_FIELDS
             if coordinator
             else _CALL_EXPORT_FIELDS
         )
         or call_export_bytes(value) != data
-        or (not work and not coordinator and value["format"] != "brain.account-call-context.v1")
+        or (
+            not work
+            and not coordinator
+            and not arming
+            and value["format"] != "brain.account-call-context.v1"
+        )
     ):
         raise ValueError("CALL_EXPORT_REFUSED")
     row = cast("dict[str, object]", value)
+    if arming and (
+        any(
+            type(row[name]) is not str or _SHA256.fullmatch(cast("str", row[name])) is None
+            for name in ("arming_operation_record_hash", "planned_record_hash")
+        )
+        or type(row["request_id"]) is not str
+        or re.fullmatch(r"req_[0-9A-HJKMNP-TV-Z]{26}", row["request_id"]) is None
+        or row["kind"] not in ("RISK", "ARMING")
+        or row["episode_id"] is not None
+    ):
+        raise ValueError("CALL_EXPORT_REFUSED")
     if work or coordinator:
         _extended_export_fields(row, coordinator=coordinator)
     for field, pattern in (
@@ -256,7 +280,7 @@ def read_call_export(data: bytes) -> dict[str, object]:
 class InvocationKind(StrEnum):
     """Only kinds with an existing native Core request/schema producer.
 
-    ARMING, DRILL_CONSENT and CODE_REVIEW need their own real lifecycle/schema
+    DRILL_CONSENT and CODE_REVIEW need their own real lifecycle/schema
     producers; a FINAL role is never silently reinterpreted as one of them.
     """
 
@@ -266,13 +290,20 @@ class InvocationKind(StrEnum):
     BEAR = "BEAR"
     RISK = "RISK"
     FINAL = "FINAL"
+    ARMING = "ARMING"
     PROBE = "PROBE"
     STATUS = "STATUS"
     VERSION = "VERSION"
 
 
 ATTESTED_INVOCATION_KINDS: Final = frozenset(
-    {InvocationKind.BULL, InvocationKind.BEAR, InvocationKind.RISK, InvocationKind.FINAL}
+    {
+        InvocationKind.BULL,
+        InvocationKind.BEAR,
+        InvocationKind.RISK,
+        InvocationKind.FINAL,
+        InvocationKind.ARMING,
+    }
 )
 PROBE_INVOCATION_KINDS: Final = frozenset(
     {InvocationKind.PROBE, InvocationKind.STATUS, InvocationKind.VERSION}
@@ -285,6 +316,7 @@ INVOCATION_ROLES: Final = MappingProxyType(
         InvocationKind.BEAR: frozenset({Role.BEAR}),
         InvocationKind.RISK: frozenset({Role.RISK}),
         InvocationKind.FINAL: frozenset({Role.FINAL}),
+        InvocationKind.ARMING: frozenset({Role.FINAL}),
         InvocationKind.PROBE: frozenset({Role.FORECASTER}),
         InvocationKind.STATUS: frozenset({Role.FORECASTER}),
         InvocationKind.VERSION: frozenset({Role.FORECASTER}),
@@ -298,6 +330,7 @@ INVOCATION_SCHEMAS: Final = MappingProxyType(
         InvocationKind.BEAR: "brain.advisor.v1",
         InvocationKind.RISK: "brain.advisor.v1",
         InvocationKind.FINAL: "brain.decision.v1",
+        InvocationKind.ARMING: "arming.v1",
         InvocationKind.PROBE: "brain.canary.v1",
         InvocationKind.STATUS: "brain.status.v1",
         InvocationKind.VERSION: "brain.version.v1",

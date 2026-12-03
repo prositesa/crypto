@@ -9,16 +9,20 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_records import (
     AiCallPlannedRecord,
+    AiCallRecordV3,
     AiDispatchRecordV3,
     AiInvocationRecordV3,
+    ArmingOperationRecordV1,
     CandidateRecord,
+    CheckStatus,
     CycleStartedRecordV3,
     EpisodeOpenedRecord,
 )
 from trader_domain.brain_wire import CallPurpose
+from trader_domain.canonical_json import loads_strict
 
 if TYPE_CHECKING:
     from trader_domain.brain_invocation import OriginalCallWindowV1
@@ -57,6 +61,15 @@ def _scope_window(
     debit: AiDispatchRecordV3,
 ) -> OriginalCallWindowV1 | None:
     start = started[1].record
+    if plan.arming is not None:
+        if (
+            isinstance(start, ArmingOperationRecordV1)
+            and debit.arming == plan.arming
+            and invocation.context.arming_operation_record_hash == plan.started_record_hash
+            and invocation.context.scope_record_hash == plan.started_record_hash
+        ):
+            return start.original_call_window
+        return None
     if not isinstance(start, CycleStartedRecordV3):
         return None
     if plan.episode_opened_record_hash is None:
@@ -107,8 +120,15 @@ def ordinary_native_binding(
     started = index.get(plan.started_record_hash)
     if (
         started is None
-        or not isinstance(started[1].record, CycleStartedRecordV3)
-        or started[1].record.cycle_id != debit.cycle_id
+        or not isinstance(started[1].record, (CycleStartedRecordV3, ArmingOperationRecordV1))
+        or (
+            started[1].record.operation_id
+            if isinstance(started[1].record, ArmingOperationRecordV1)
+            else started[1].record.cycle_id
+        )
+        != debit.cycle_id
+        or (plan.arming is not None and arming_plan_operation(entries, plan) is None)
+        or (plan.arming is None and isinstance(started[1].record, ArmingOperationRecordV1))
         or not started[0] < planned[0] < dispatch_position < invocation_position
         or invocation.call_payload_sha256 is None
         or context.work_declared_record_hash is not None
@@ -146,3 +166,58 @@ def ordinary_completion_matches(
         binding is not None
         and binding.invocation.call_payload_sha256 == completion.call_payload_sha256
     )
+
+
+def arming_plan_operation(  # noqa: PLR0911 -- Missing external journal joins fail independently without inventing proof.
+    entries: tuple[JournalEntry, ...], plan: AiCallPlannedRecord
+) -> ArmingOperationRecordV1 | None:
+    """Join the actual operation and prior checked RISK record; DATA is not authority."""
+    scope = plan.arming
+    if scope is None:
+        return None
+    index = {entry.record_hash: (i, entry) for i, entry in enumerate(entries)}
+    opened = index.get(scope.operation_record_hash)
+    if opened is None or not isinstance(opened[1].record, ArmingOperationRecordV1):
+        return None
+    operation = opened[1].record
+    if (
+        plan.started_record_hash != opened[1].record_hash
+        or (operation.operation_id, operation.pack_sha256, operation.pack_ref, operation.selection)
+        != (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref, scope.selection)
+        or plan.provider_id
+        not in operation.original_routing.to_routing().chains.get(plan.request.role, ())
+        or plan.original_deadline
+        != (operation.risk_deadline if plan.request.role is Role.RISK else operation.final_deadline)
+    ):
+        return None
+    planned = [i for i, entry in enumerate(entries) if entry.record == plan]
+    if planned and (len(planned) != 1 or opened[0] >= planned[0]):
+        return None
+    if plan.request.role is Role.RISK:
+        return operation if scope.risk_call_record_hash is None else None
+    risk = index.get(scope.risk_call_record_hash or "")
+    if risk is None or not isinstance(risk[1].record, AiCallRecordV3):
+        return None
+    record = risk[1].record
+    if (
+        record.role is not Role.RISK
+        or record.check is not CheckStatus.PARSED
+        or record.arming is None
+        or record.arming.operation_record_hash != scope.operation_record_hash
+        or record.arming.selection != scope.selection
+        or record.cycle_id != operation.operation_id
+        or record.result.output_json is None
+        or record.pack_sha256 != operation.pack_sha256
+        or not opened[0] < risk[0]
+        or (planned and risk[0] >= planned[0])
+    ):
+        return None
+    annex = loads_strict(scope.annex_document.encode("ascii"))
+    if not isinstance(annex, dict) or not isinstance(annex.get("arming_section"), dict):
+        return None
+    if annex["arming_section"].get("risk") != {
+        "call_record_hash": risk[1].record_hash,
+        "output_json": record.result.output_json,
+    }:
+        return None
+    return operation

@@ -153,7 +153,7 @@ def _work_output_fields(
     return {}
 
 
-def result_from_output(  # noqa: C901, PLR0912, PLR0913 -- One normalization boundary retains scope, sealed bytes and the caller's actual clock chronology.
+def result_from_output(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One normalization boundary retains scope, sealed bytes and the caller's actual clock chronology.
     request: NativeBrainRequest,
     output: CallOutput,
     stdout: bytes,
@@ -164,6 +164,7 @@ def result_from_output(  # noqa: C901, PLR0912, PLR0913 -- One normalization bou
     operation_start: ClockBracketRead | None = None,
     ordinary_window: OriginalCallWindowV1 | None = None,
     native_completion: NativeCallCompletionV1 | None = None,
+    arming_operation_record_hash: str | None = None,
 ) -> BrainCallResult:
     """Keep caller UTC observations and its measured MONO operation span.
 
@@ -174,6 +175,8 @@ def result_from_output(  # noqa: C901, PLR0912, PLR0913 -- One normalization bou
     """
     if type(output) is not CallOutput:
         raise AttestOutputError("native output and request required")
+    if output.arming_operation_record_hash != arming_operation_record_hash:
+        raise AttestOutputError("native output ARMING operation differs")
     try:
         request = native_request(request)
     except (ValueError, TypeError):

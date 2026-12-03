@@ -869,6 +869,9 @@ class InvocationMetadataV2(WireModel):
     coordinator_declared_record_hash: Sha256Hex | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    arming_operation_record_hash: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -880,6 +883,15 @@ class InvocationMetadataV2(WireModel):
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _metadata_consistent(self)
+        if self.arming_operation_record_hash is not None and (
+            self.arming_operation_record_hash != self.scope_record_hash
+            or self.kind not in (InvocationKind.RISK, InvocationKind.ARMING)
+            or self.original_call_window is None
+            or self.work_declared_record_hash is not None
+            or self.coordinator_declared_record_hash is not None
+            or self.probe_only
+        ):
+            raise ValueError("closed ARMING invocation context differs")
         if self.kind in PROBE_INVOCATION_KINDS:
             raise ValueError("charter-bound invocation is a decision only")
         if self.work_declared_record_hash is not None and (
@@ -913,7 +925,15 @@ def _metadata_consistent(context: NativeInvocationMetadata) -> None:
     probe = context.kind in PROBE_INVOCATION_KINDS
     if context.probe_only != probe or (probe and context.episode_id is not None):
         raise ValueError("probe scope differs")
-    discussion = context.kind not in PROBE_INVOCATION_KINDS | {InvocationKind.FORECASTER}
+    arming = (
+        isinstance(context, InvocationMetadataV2)
+        and context.arming_operation_record_hash is not None
+    )
+    if context.kind is InvocationKind.ARMING and not arming:
+        raise ValueError("ARMING needs its closed native operation context")
+    discussion = (
+        context.kind not in PROBE_INVOCATION_KINDS | {InvocationKind.FORECASTER} and not arming
+    )
     if discussion != (context.episode_id is not None):
         raise ValueError("discussion episode required exactly for a discussion")
     if not probe and context.scope_record_hash is None:

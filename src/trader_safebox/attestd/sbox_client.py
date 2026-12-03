@@ -317,6 +317,8 @@ class SboxClient:
             "recv_ns": received,
             "approval_sha256": fingerprint,
         }
+        if isinstance(frame, wire.ArmingAttestFrame):
+            expected["arming_operation_record_hash"] = frame.arming_operation_record_hash
         if canonical(answer) != canonical(expected):
             raise SboxError(_REFUSED)
 
@@ -333,8 +335,8 @@ class SboxClient:
         if canonical(answer) != canonical(expected):
             raise SboxError(_REFUSED)
 
-    async def submit(self, frame: wire.AttestFrame) -> bool:
-        if type(frame) is not wire.AttestFrame:
+    async def submit(self, frame: wire.NativeAttestFrame) -> bool:
+        if type(frame) not in (wire.AttestFrame, wire.ArmingAttestFrame):
             raise SboxError(_REFUSED)
         raw = wire.encode(frame)
         checked_frame(raw)

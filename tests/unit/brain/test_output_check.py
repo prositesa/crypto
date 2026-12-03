@@ -23,6 +23,7 @@ from tests.unit.brain.pack_builders import (
 )
 from tests.unit.brain.record_builders import call_result
 from trader.agent.brain.check import OutputCheck
+from trader_domain.arming_output import ArmingOutput
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_outputs import (
     Abstain,
@@ -85,7 +86,7 @@ def _check(
     return checker, clock, call
 
 
-def _reason(outcome: Parsed | Abstain, expected: BrainReason) -> Abstain:
+def _reason(outcome: Parsed | ArmingOutput | Abstain, expected: BrainReason) -> Abstain:
     assert isinstance(outcome, Abstain)
     assert outcome.reason is expected
     assert all(0x20 <= ord(char) <= 0x7E for char in outcome.message)

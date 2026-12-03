@@ -148,9 +148,9 @@ class Sink:
         self.started = asyncio.Event()
         self.hold: asyncio.Event | None = None
         self.answer: object = True
-        self.change: Callable[[wire.AttestFrame], None] | None = None
+        self.change: Callable[[wire.NativeAttestFrame], None] | None = None
 
-    async def submit(self, value: wire.AttestFrame) -> bool:
+    async def submit(self, value: wire.NativeAttestFrame) -> bool:
         self.events.append("attest")
         self.started.set()
         if self.hold is not None:

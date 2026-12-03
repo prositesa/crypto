@@ -28,6 +28,7 @@ from trader_safebox.attestd.protocol import (
     MAX_CALL_BYTES,
     BoundCall,
     CallRunKind,
+    CallRunV2,
     ProtocolError,
     encode_call,
     is_attested,
@@ -165,19 +166,36 @@ class PreSpawnFault:
     role: str | None = None
     model: str | None = None
 
+    arming_operation_record_hash: str | None = None
+
     def __post_init__(self) -> None:
         _text(self.provider_id, _TOKEN)
         _runner_uid(self.runner_uid)
         if type(self.code) is not PreSpawnCode:
             raise ProtocolError("unknown pre-spawn code")
-        identity = (self.call_id, self.episode_id, self.kind, self.role, self.model)
+        identity = (
+            self.call_id,
+            self.episode_id,
+            self.kind,
+            self.role,
+            self.model,
+            self.arming_operation_record_hash,
+        )
         if self.code in ADMISSION_CODES:
             if any(value is not None for value in identity):
                 raise ProtocolError("an admission refusal names no call")
             return
         _text(self.call_id, _TOKEN)
         kind = _kind_member(self.kind)
-        validate_episode_id(self.episode_id, kind)
+        validate_episode_id(
+            self.episode_id,
+            kind,
+            arming_operation_record_hash=self.arming_operation_record_hash,
+        )
+        if self.arming_operation_record_hash is not None and (
+            (kind.value, self.role) not in (("RISK", "RISK"), ("ARMING", "FINAL"))
+        ):
+            raise ProtocolError("closed ARMING stage differs")
         _text(self.role, _ROLE)
         _text(self.model, _TOKEN)
 
@@ -206,6 +224,9 @@ def prespawn_fault_for_call(call: BoundCall, code: PreSpawnCode) -> PreSpawnFaul
         request.kind,
         request.role,
         request.model,
+        arming_operation_record_hash=(
+            request.arming_operation_record_hash if isinstance(request, CallRunV2) else None
+        ),
     )
 
 
@@ -243,7 +264,12 @@ def _load(data: bytes, fields: frozenset[str], kind: str) -> dict[str, object]:
         )
     except (UnicodeError, ValueError, RecursionError):
         raise ProtocolError("invalid reply JSON") from None
-    if type(value) is not dict or set(value) != fields:
+    expected = (
+        fields | {"arming_operation_record_hash"}
+        if isinstance(value, dict) and "arming_operation_record_hash" in value
+        else fields
+    )
+    if type(value) is not dict or set(value) != expected:
         raise ProtocolError("missing or unknown reply field")
     row = cast("dict[str, object]", value)
     if row["type"] != kind or row["version"] != _VERSION:
@@ -267,6 +293,11 @@ def encode_prespawn(fault: PreSpawnFault) -> bytes:
             "kind": None if fault.kind is None else fault.kind.value,
             "role": fault.role,
             "model": fault.model,
+            **(
+                {"arming_operation_record_hash": fault.arming_operation_record_hash}
+                if fault.arming_operation_record_hash is not None
+                else {}
+            ),
         }
     )
 
@@ -288,6 +319,7 @@ def decode_prespawn(data: bytes) -> PreSpawnFault:
         None if kind is None else _kind(kind),
         cast("str | None", row["role"]),
         cast("str | None", row["model"]),
+        arming_operation_record_hash=cast("str | None", row.get("arming_operation_record_hash")),
     )
     if encode_prespawn(fault) != data:
         raise ProtocolError("pre-spawn fault is not canonical")
@@ -319,12 +351,23 @@ class CallOutput:
     attested: bool
     answer_sha256: str | None
 
+    arming_operation_record_hash: str | None = None
+
     def __post_init__(self) -> None:
         for value in (self.provider_id, self.call_id, self.model):
             _text(value, _TOKEN)
         _text(self.cli_version, _TOKEN)
         _runner_uid(self.runner_uid)
-        validate_episode_id(self.episode_id, _kind_member(self.kind))
+        validate_episode_id(
+            self.episode_id,
+            _kind_member(self.kind),
+            arming_operation_record_hash=self.arming_operation_record_hash,
+        )
+        if self.arming_operation_record_hash is not None and (
+            (_kind_member(self.kind).value, self.role)
+            not in (("RISK", "RISK"), ("ARMING", "FINAL"))
+        ):
+            raise ProtocolError("closed ARMING stage differs")
         _text(self.role, _ROLE)
         exit_code = _optional_count(self.exit_code, 0, MAX_EXIT_CODE)
         signal = _optional_count(self.signal, 1, MAX_SIGNAL)
@@ -380,6 +423,11 @@ def encode_output(output: CallOutput) -> bytes:
             "schema_sha256": output.schema_sha256,
             "attested": output.attested,
             "answer_sha256": output.answer_sha256,
+            **(
+                {"arming_operation_record_hash": output.arming_operation_record_hash}
+                if output.arming_operation_record_hash is not None
+                else {}
+            ),
         }
     )
 
@@ -413,6 +461,7 @@ def decode_output(data: bytes) -> CallOutput:
         cast("str | None", row["schema_sha256"]),
         cast("bool", row["attested"]),
         cast("str | None", row["answer_sha256"]),
+        arming_operation_record_hash=cast("str | None", row.get("arming_operation_record_hash")),
     )
     if encode_output(output) != data:
         raise ProtocolError("call output is not canonical")

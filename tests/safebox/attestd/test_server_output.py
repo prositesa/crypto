@@ -160,7 +160,7 @@ def test_an_attested_answer_is_submitted_once_then_handed_over_sealed(
     kind: wire.CallKind,
 ) -> None:
     server, pool, backend, sink, profile = service()
-    frames: list[wire.AttestFrame] = []
+    frames: list[wire.NativeAttestFrame] = []
     sink.change = frames.append
     before = descriptors()
     data, fds, error = asyncio.run(exchange(server, profile, request(kind)))

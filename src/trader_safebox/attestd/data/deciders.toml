@@ -107,9 +107,9 @@ sign_in_prompts = []
 
 [schemas]
 # Schema ids each call kind may carry (S2). Empty: no schema is admitted, so a kind whose
-# template needs one stays HELD (ARMING, DRILL_CONSENT, CODE_REVIEW have no schema yet).
+# template needs one stays HELD (DRILL_CONSENT and CODE_REVIEW have no schema yet).
 ADVISOR = ["brain.advisor.v1"]
-ARMING = []
+ARMING = ["arming.v1"]
 BEAR = ["brain.advisor.v1"]
 BULL = ["brain.advisor.v1"]
 CODE_REVIEW = []

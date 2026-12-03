@@ -64,6 +64,7 @@ _LOCAL_KIND: Final[Mapping[InvocationKind, CallKind | RunKind]] = MappingProxyTy
         InvocationKind.BEAR: CallKind.BEAR,
         InvocationKind.RISK: CallKind.RISK,
         InvocationKind.FINAL: CallKind.FINAL,
+        InvocationKind.ARMING: CallKind.ARMING,
         InvocationKind.PROBE: RunKind.PROBE,
         InvocationKind.STATUS: RunKind.STATUS,
         InvocationKind.VERSION: RunKind.VERSION,
@@ -167,6 +168,11 @@ def context_of(invocation: NativeBrainInvocation) -> CallContext:
         executed_metadata=native.context if isinstance(native, WorkInvocationV2) else None,
         ordinary_window=(
             native.context.original_call_window if isinstance(native, BrainInvocationV2) else None
+        ),
+        arming_operation_record_hash=(
+            native.context.arming_operation_record_hash
+            if isinstance(native, BrainInvocationV2)
+            else None
         ),
     )
 

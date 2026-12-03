@@ -8,6 +8,7 @@ No timer, account switching, provider call, readiness or second database owner.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal, overload
 
 from trader.agent.brain.completion import ordinary_completion_matches, ordinary_native_invoked
@@ -52,7 +53,7 @@ from trader_domain.clock import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
 SlotLifetime = Literal["LEGACY_UTC", "LIVE", "EXPIRED", "UNKNOWN"]
 
@@ -112,7 +113,7 @@ def _require_work_completion(
         raise JournalBrokenError
 
 
-def _debits(
+def _debits(  # noqa: C901 -- Same original debit/result ledger plus one closed ARMING identity join.
     entries: tuple[JournalEntry, ...],
 ) -> tuple[dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
     dispatched: dict[str, NativeAiDispatch] = {}
@@ -144,6 +145,13 @@ def _debits(
             ):
                 completed[record.request_id] = record
         elif isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)):
+            original = dispatched.get(record.request_id)
+            if (
+                isinstance(record, (AiCallRecord, AiCallRecordV3))
+                and isinstance(original, (AiDispatchRecord, AiDispatchRecordV3))
+                and record.arming != original.arming
+            ):
+                raise JournalBrokenError
             if record.request_id in result_ids:
                 raise JournalBrokenError
             result_ids.add(record.request_id)
@@ -278,6 +286,22 @@ def _ramp_stage(started: int, at: int, stage: int) -> tuple[int, int]:
     return started, stage
 
 
+@dataclass(frozen=True, slots=True)
+class ArmingQuota:
+    """Explicit original K18 allocation facts, never inferred from provider caps."""
+
+    max_calls_day: int
+    reserved_calls_day: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.max_calls_day) is not int
+            or type(self.reserved_calls_day) is not int
+            or not 0 <= self.reserved_calls_day <= self.max_calls_day
+        ):
+            raise ValueError("BRAIN_ARMING_ALLOCATION_REFUSED")
+
+
 class CallBudget:
     def __init__(
         self,
@@ -287,12 +311,16 @@ class CallBudget:
         *,
         management_slot: Callable[[NativeAiDispatch, tuple[JournalEntry, ...]], SlotLifetime]
         | None = None,
+        arming_budget: Mapping[ProviderId, ArmingQuota] | None = None,
     ) -> None:
         if type(journal) is not BrainJournal or type(settings) is not BrainSettings:
             raise ValueError("BRAIN_BUDGET_OWNER_REQUIRED")
         self._journal = journal
         self._clock = clock
         self._management_slot = management_slot
+        self._arming_budget = (
+            None if arming_budget is None else MappingProxyType(dict(arming_budget))
+        )
         self._settings = BrainSettings(
             settings.budgets,
             settings.enabled,
@@ -442,6 +470,46 @@ class CallBudget:
                 occupied.append((debit, state))
         return tuple(occupied)
 
+    def require_arming_policy(self, provider: ProviderId) -> ArmingQuota:
+        policy = self._arming_budget
+        quota = None if policy is None else policy.get(provider)
+        if quota is None:
+            raise BudgetRefusedError(BrainReason.DISABLED)
+        limits = self._settings.budget(provider)
+        if quota.max_calls_day > limits.max_calls_day:
+            raise ValueError("BRAIN_ARMING_ALLOCATION_EXCEEDS_PROVIDER")
+        return quota
+
+    def _arming_reservation(
+        self,
+        record: NativeAiDispatch,
+        dispatched: dict[str, NativeAiDispatch],
+        completed: dict[str, NativeAiCall],
+        now: int,
+    ) -> None:
+        arming = isinstance(record, AiDispatchRecordV3) and record.arming is not None
+        policy = self._arming_budget
+        if not arming and (policy is None or record.provider_id not in policy):
+            return
+        quota = self.require_arming_policy(record.provider_id)
+        calls = self._calls(record.provider_id, dispatched, completed)
+        used = sum(
+            row.provider_id is record.provider_id
+            and isinstance(row, AiDispatchRecordV3)
+            and row.arming is not None
+            and now - row.at_utc_ns < _DAY_NS
+            for row in dispatched.values()
+        )
+        if arming:
+            if used >= quota.max_calls_day:
+                raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
+        else:
+            remaining = self._settings.budget(record.provider_id).max_calls_day - sum(
+                now - at < _DAY_NS for at in calls
+            )
+            if remaining <= max(0, quota.reserved_calls_day - used):
+                raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
+
     def view(self, provider: ProviderId) -> BudgetView:
         limits = self._settings.budget(provider)
         now = self._now()
@@ -569,6 +637,7 @@ class CallBudget:
             {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
         )
         limits = self._settings.budget(held.provider_id)
+        self._arming_reservation(held, dispatched, completed, now)
         if isinstance(held, AiDispatchRecordV4):
             self._work_plan(held, entries)
         if isinstance(held, AiDispatchRecordV4) and (

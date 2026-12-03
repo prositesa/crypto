@@ -139,11 +139,13 @@ class FaultReply:
     provider_id: ProviderId
     runner_uid: int
     call_id: str
-    episode_id: str
+    episode_id: str | None
     kind: CallKind
     role: str
     model: str
     code: FaultCode
+
+    arming_operation_record_hash: str | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -155,7 +157,17 @@ class FaultReply:
         ):
             raise ClientHeldError("invalid fault fields")
         _uid(self.runner_uid)
-        for value in (self.call_id, self.episode_id, self.model):
+        if self.arming_operation_record_hash is not None:
+            if (
+                self.episode_id is not None
+                or re.fullmatch(r"[0-9a-f]{64}", self.arming_operation_record_hash) is None
+                or (self.kind, self.role)
+                not in ((CallKind.RISK, "RISK"), (CallKind.ARMING, "FINAL"))
+            ):
+                raise ClientHeldError("closed ARMING fault differs")
+        else:
+            _token(self.episode_id)
+        for value in (self.call_id, self.model):
             _token(value)
 
 
@@ -172,6 +184,11 @@ def _fault_bytes(fault: FaultReply) -> bytes:
         "role": fault.role,
         "model": fault.model,
         "code": fault.code.value,
+        **(
+            {"arming_operation_record_hash": fault.arming_operation_record_hash}
+            if fault.arming_operation_record_hash is not None
+            else {}
+        ),
     }
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
@@ -191,7 +208,12 @@ def decode_fault_payload(data: bytes) -> FaultReply:
         )
     except (UnicodeError, ValueError, RecursionError):
         raise ClientHeldError("invalid fault JSON") from None
-    if type(value) is not dict or set(value) != _FIELDS:
+    fields = (
+        _FIELDS | {"arming_operation_record_hash"}
+        if isinstance(value, dict) and "arming_operation_record_hash" in value
+        else _FIELDS
+    )
+    if type(value) is not dict or set(value) != fields:
         raise ClientHeldError("missing or unknown fault field")
     row = cast("dict[str, object]", value)
     if row["type"] != "call.fault" or row["version"] != "1":
@@ -206,11 +228,12 @@ def decode_fault_payload(data: bytes) -> FaultReply:
         provider,
         _uid(row["runner_uid"]),
         _token(row["call_id"]),
-        _token(row["episode_id"]),
+        None if row["episode_id"] is None else _token(row["episode_id"]),
         kind,
         _text(row["role"], _MAX_ROLE_BYTES),
         _token(row["model"]),
         code,
+        arming_operation_record_hash=cast("str | None", row.get("arming_operation_record_hash")),
     )
     if _fault_bytes(fault) != data:
         raise ClientHeldError("fault is not canonical")
@@ -241,6 +264,7 @@ class CallContext:
     expected_charter_sha256: str | None = None
     executed_metadata: InvocationMetadataV2 | None = None
     ordinary_window: OriginalCallWindowV1 | None = None
+    arming_operation_record_hash: str | None = None
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -343,6 +367,17 @@ class CallContext:
                 raise ClientHeldError("schema must be an object")
 
     def _check_episode(self) -> None:
+        if self.arming_operation_record_hash is not None:
+            if (
+                re.fullmatch(r"[0-9a-f]{64}", self.arming_operation_record_hash) is None
+                or self.episode_id is not None
+                or self.ordinary_window is None
+                or self.expected_charter_sha256 is None
+                or (self.kind.value, self.request.role.value, self.request.output_schema_id)
+                not in (("RISK", "RISK", "brain.advisor.v1"), ("ARMING", "FINAL", "arming.v1"))
+            ):
+                raise ClientHeldError("closed ARMING invocation required")
+            return
         if self.episode_id is None:
             if type(self.kind) is not RunKind or self.kind not in (
                 RunKind.FORECASTER,
@@ -404,6 +439,8 @@ class CallContext:
             )
         ):
             raise ClientHeldError("fault is not bound to this invocation")
+        if fault.arming_operation_record_hash != self.arming_operation_record_hash:
+            raise ClientHeldError("fault ARMING operation differs")
         fault.__post_init__()
 
     def require_output(self, output: attest_output.CallOutput) -> None:
@@ -426,6 +463,8 @@ class CallContext:
             self.request.model_id,
         ):
             raise ClientHeldError("output is not bound to this invocation")
+        if output.arming_operation_record_hash != self.arming_operation_record_hash:
+            raise ClientHeldError("output ARMING operation differs")
         output.__post_init__()
         expected = (
             None
@@ -447,7 +486,11 @@ class CallContext:
                 for value in (fault.call_id, fault.episode_id, fault.kind, fault.role, fault.model)
             ):
                 raise ClientHeldError("admission refusal carries a call identity")
+            if fault.arming_operation_record_hash is not None:
+                raise ClientHeldError("admission refusal carries an ARMING identity")
             return
+        if fault.arming_operation_record_hash != self.arming_operation_record_hash:
+            raise ClientHeldError("pre-spawn ARMING operation differs")
         if (
             fault.call_id,
             fault.episode_id,
@@ -487,6 +530,8 @@ def encode_call_payload(context: CallContext, request: NativeBrainRequest) -> by
     if context.expected_charter_sha256 is not None:
         value["version"] = "2"
         value["expected_charter_sha256"] = context.expected_charter_sha256
+    if context.arming_operation_record_hash is not None:
+        value["arming_operation_record_hash"] = context.arming_operation_record_hash
     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
     )
@@ -1154,6 +1199,7 @@ class AttestCallClient(AttestFaultClient):
             executed_metadata=context.executed_metadata,
             operation_start=operation_start,
             ordinary_window=context.ordinary_window,
+            arming_operation_record_hash=context.arming_operation_record_hash,
             native_completion=completion,
         )
         if self._native_completion is not None:

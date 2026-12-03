@@ -54,7 +54,10 @@ from trader_safebox.attestd.local_render_protocol import (
     LocalRenderRequestV1,
     encode_local_rendered,
 )
-from trader_safebox.attestd.native_terminal_contract_proposal import from_closed_execution
+from trader_safebox.attestd.native_terminal_contract_proposal import (
+    NativeCallTerminalV1,
+    from_closed_execution,
+)
 from trader_safebox.attestd.output import OutputError, seal_output
 from trader_safebox.attestd.output import digest as sha256_hex
 from trader_safebox.attestd.protocol import (
@@ -197,7 +200,7 @@ class LocalRenderPort(Protocol):
 class AttestationPort(Protocol):
     """Return exactly True only after the actual trusted receiver acknowledges these fields."""
 
-    async def submit(self, frame: wire.AttestFrame) -> bool: ...
+    async def submit(self, frame: wire.NativeAttestFrame) -> bool: ...
 
 
 class _PeerSocket(Protocol):
@@ -266,14 +269,20 @@ async def read_request(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -
         return decode_request(await reader.readexactly(length))
 
 
-def _checked_frame(call: BoundCall, value: wire.AttestFrame) -> wire.AttestFrame:
-    if type(value) is not wire.AttestFrame:
+def _checked_frame(call: BoundCall, value: wire.NativeAttestFrame) -> wire.NativeAttestFrame:
+    if type(value) not in (wire.AttestFrame, wire.ArmingAttestFrame):
         raise ServiceRefusedError("invalid backend result")
     if not call.request.attested:
         # P78-2 R1: a FORECASTER/ADVISOR/PROBE/STATUS/VERSION run never reaches attest.sock.
         raise ServiceRefusedError("a non-attested call kind has no attest frame")
-    frame = wire.decode(wire.AttestFrame, wire.encode(value))
+    frame = wire.decode_attest(wire.encode(value))
     request = call.request
+    operation = request.arming_operation_record_hash if isinstance(request, CallRunV2) else None
+    if (
+        isinstance(frame, wire.ArmingAttestFrame)
+        and frame.arming_operation_record_hash != operation
+    ) or (not isinstance(frame, wire.ArmingAttestFrame) and operation is not None):
+        raise ServiceRefusedError("backend ARMING operation differs")
     if (
         frame.provider_id,
         frame.call_id,
@@ -307,7 +316,7 @@ def _checked_frame(call: BoundCall, value: wire.AttestFrame) -> wire.AttestFrame
     return frame
 
 
-def _frame_payload(frame: wire.AttestFrame) -> bytes:
+def _frame_payload(frame: wire.NativeAttestFrame) -> bytes:
     payload = wire.encode(frame)
     if len(payload) > MAX_CALL_BYTES:
         raise ServiceRefusedError("backend frame exceeds transport bound")
@@ -384,6 +393,72 @@ def _close_quietly(descriptor: int) -> None:
         os.close(descriptor)
     except OSError:
         return
+
+
+def _admitted_error(
+    primary: BaseException | None,
+    interrupted: asyncio.CancelledError | None,
+    errors: list[BaseException],
+) -> BaseException | None:
+    if interrupted is not None and not isinstance(primary, asyncio.CancelledError):
+        if primary is None:
+            primary = interrupted
+        else:
+            errors = [*errors, interrupted]
+    if primary is not None:
+        return (
+            BaseExceptionGroup("admitted call and owned cleanup", [primary, *errors])
+            if errors
+            else primary
+        )
+    if len(errors) == 1:
+        return errors[0]
+    return BaseExceptionGroup("admitted owned cleanup", errors) if errors else None
+
+
+async def _join_admitted(
+    work: asyncio.Task[_Reply],
+    disconnect: asyncio.Task[bytes],
+) -> tuple[asyncio.CancelledError | None, tuple[BaseException, ...]]:
+    """Join the same owned children without forwarding caller cancellation twice."""
+
+    def cancel_owned(task: asyncio.Task[object]) -> tuple[object, int] | None:
+        if task.done() or task.cancelling():
+            return None
+        token = object()
+        if task.cancel(token):
+            return token, task.cancelling()
+        return None
+
+    def failure(
+        task: asyncio.Task[object],
+        issued: tuple[object, int] | None,
+    ) -> BaseException | None:
+        try:
+            task.result()
+        except BaseException as error:  # noqa: BLE001 -- Every actual child failure is returned to the original owner.
+            if (
+                isinstance(error, asyncio.CancelledError)
+                and issued is not None
+                and error.args == (issued[0],)
+                and task.cancelling() == issued[1]
+            ):
+                return None
+            return error
+        return None
+
+    work_cancel, disconnect_cancel = cancel_owned(work), cancel_owned(disconnect)
+    joined = asyncio.gather(work, disconnect, return_exceptions=True)
+    cancelled: asyncio.CancelledError | None = None
+    while not joined.done():
+        try:
+            await asyncio.shield(joined)
+        except asyncio.CancelledError as error:
+            if cancelled is None:
+                cancelled = error
+    joined.result()
+    errors = (failure(work, work_cancel), failure(disconnect, disconnect_cancel))
+    return cancelled, tuple(error for error in errors if error is not None)
 
 
 async def _send_with_descriptor(writer: asyncio.StreamWriter, frame: bytes, fd: int) -> None:
@@ -501,12 +576,31 @@ class AttestServer:
             )
         answer_sha256: str | None = None
         kind = request.kind
+        operation = request.arming_operation_record_hash if isinstance(request, CallRunV2) else None
         if answer is not None and found is not None and isinstance(kind, wire.CallKind):
-            if request.episode_id is None:
-                raise ServiceRefusedError("an attested answer requires its actual episode")
-            frame = _checked_frame(
-                call,
-                wire.AttestFrame(
+            frame: wire.NativeAttestFrame
+            if operation is not None:
+                frame = wire.ArmingAttestFrame(
+                    provider_id=profile.provider,
+                    call_id=request.call_id,
+                    episode_id=None,
+                    call_kind=kind,
+                    role=request.role,
+                    model=request.model,
+                    cli_version=profile.version,
+                    charter_core_sha256=found.charter_core_sha256,
+                    system_sha256=found.system_sha256,
+                    prompt_sha256=found.prompt_sha256,
+                    answer_sha256=sha256_hex(answer),
+                    answer_bytes=answer.decode("ascii"),
+                    t_start_ns=value.t_start_ns,
+                    t_end_ns=value.t_end_ns,
+                    arming_operation_record_hash=operation,
+                )
+            else:
+                if request.episode_id is None:
+                    raise ServiceRefusedError("an attested answer requires its actual episode")
+                frame = wire.AttestFrame(
                     provider_id=profile.provider,
                     call_id=request.call_id,
                     episode_id=request.episode_id,
@@ -521,8 +615,8 @@ class AttestServer:
                     answer_bytes=answer.decode("ascii"),
                     t_start_ns=value.t_start_ns,
                     t_end_ns=value.t_end_ns,
-                ),
-            )
+                )
+            frame = _checked_frame(call, frame)
             payload = _frame_payload(frame)
             acknowledged = await attestation.submit(frame)
             if acknowledged is not True or wire.encode(frame) != payload:
@@ -549,6 +643,7 @@ class AttestServer:
             None if found is None else found.schema_sha256,
             answer_sha256 is not None,
             answer_sha256,
+            arming_operation_record_hash=operation,
         )
         data = encode_output(output)
         # No await after the descriptor exists: it is returned or never created.
@@ -560,7 +655,7 @@ class AttestServer:
         value: ExecutedCall,
         attestation: AttestationPort,
         *,
-        retain_terminal: Callable[[bytes], None],
+        retain_terminal: Callable[[NativeCallTerminalV1], None] | None,
     ) -> ClosedExecutedReply:
         """Keep one original output/ack and the actual successful Root retirement.
 
@@ -569,7 +664,8 @@ class AttestServer:
         # The original call owner must retain this exact pre-attestation proof
         # before an additional await. It is not a completed model/financial result.
         terminal_before_attestation = from_closed_execution(call, value, None)
-        retain_terminal(terminal_before_attestation.completion_document())
+        if retain_terminal is not None:
+            retain_terminal(terminal_before_attestation)
         try:
             body, descriptor = await self._executed(call, value, attestation)
         except _UnacknowledgedError:
@@ -609,19 +705,19 @@ class AttestServer:
         call: BoundCall,
         value: ExecutedCall,
         attestation: AttestationPort,
+        *,
+        retain_terminal: Callable[[NativeCallTerminalV1], None] | None = None,
     ) -> _Reply:
         if (
             value.terminal_receipt is not None
-            and value.account_context_format == "brain.account-call-context.v1"
+            and value.account_context_format
+            in {
+                "brain.account-call-context.v1",
+                "brain.account-arming-call-context.v1",
+            }
             and isinstance(call.request, CallRunV2)
             and call.request.body.schema_id != "review.v2"
         ):
-            retained_terminal: bytes | None = None
-
-            def retain_terminal(document: bytes) -> None:
-                nonlocal retained_terminal
-                retained_terminal = document
-
             closed = await self._executed_with_terminal(
                 call, value, attestation, retain_terminal=retain_terminal
             )
@@ -630,7 +726,12 @@ class AttestServer:
             return closed.terminal_document, closed.output_descriptor
         return await self._executed(call, value, attestation)
 
-    async def _reply(self, call: BoundCall) -> _Reply:
+    async def _reply(
+        self,
+        call: BoundCall,
+        *,
+        retain_terminal: Callable[[NativeCallTerminalV1], None] | None = None,
+    ) -> _Reply:
         """The reply payload and, for CallOutput only, the sealed output descriptor."""
         self._ready()
         execution, attestation = self._execution, self._attestation
@@ -651,7 +752,9 @@ class AttestServer:
                     return encode_prespawn(admission_fault(call.profile, value.code)), None
                 return encode_prespawn(prespawn_fault_for_call(call, value.code)), None
             if isinstance(value, ExecutedCall):
-                return await self._executed_reply(call, value, attestation)
+                return await self._executed_reply(
+                    call, value, attestation, retain_terminal=retain_terminal
+                )
             frame = _checked_frame(call, value)
             payload = _frame_payload(frame)
             acknowledged = await attestation.submit(frame)
@@ -697,30 +800,63 @@ class AttestServer:
             call = bind_call(request, peer_uid=profile.runner_uid, profiles=self._profiles)
             if call.profile is not profile:
                 raise ServiceRefusedError("profile changed during admission")
-            work = asyncio.create_task(self._reply(call))
-            disconnect = asyncio.create_task(reader.read(1))
+            retained_terminal: NativeCallTerminalV1 | None = None
+
+            def retain_terminal(terminal: NativeCallTerminalV1) -> None:
+                nonlocal retained_terminal
+                retained_terminal = terminal
+
+            work, disconnect = (
+                asyncio.create_task(self._reply(call, retain_terminal=retain_terminal)),
+                asyncio.create_task(reader.read(1)),
+            )
             reply: _Reply | None = None
+            send_started = False
+            primary: BaseException | None = None
             try:
                 done, _ = await asyncio.wait(
                     (work, disconnect), return_when=asyncio.FIRST_COMPLETED
                 )
                 if disconnect in done:
-                    raise ServiceRefusedError("peer closed or sent another frame")
-                reply = work.result()
-                await self._send(writer, reply, timeout_ms)
-            finally:
-                work.cancel()
-                disconnect.cancel()
-                await asyncio.gather(work, disconnect, return_exceptions=True)
-                if (
-                    reply is None
-                    and work.done()
-                    and not work.cancelled()
-                    and work.exception() is None
-                ):
+                    primary = ServiceRefusedError("peer closed or sent another frame")
+                else:
                     reply = work.result()
+                    send_started = True
+                    await self._send(writer, reply, timeout_ms)
+            except BaseException as error:  # noqa: BLE001 -- Preserve the original handler failure through all owned cleanup.
+                primary = error
+            interrupted, child_errors = await _join_admitted(work, disconnect)
+            errors = [error for error in child_errors if error is not primary]
+            cancelled = primary if isinstance(primary, asyncio.CancelledError) else interrupted
+            if reply is None and work.done() and not work.cancelled() and work.exception() is None:
+                reply = work.result()
+            try:
+                if (
+                    cancelled is not None
+                    and retained_terminal is not None
+                    and not send_started
+                    and disconnect.cancelled()
+                    and not reader.at_eof()
+                ):
+                    retained_reply = reply or (
+                        retained_terminal.document(
+                            unavailable_reason=BrainReason.CANCELLED,
+                            unavailable_code="native_output_unavailable",
+                        ),
+                        None,
+                    )
+                    await self._send(writer, retained_reply, timeout_ms)
+            except BaseException as cleanup:  # noqa: BLE001 -- A failed/partial delivery never erases the primary or child cleanup failures.
+                errors.append(cleanup)
+            finally:
                 if reply is not None and reply[1] is not None:
-                    _close_quietly(reply[1])
+                    try:
+                        os.close(reply[1])
+                    except OSError as cleanup:
+                        errors.append(cleanup)
+            failure = _admitted_error(primary, interrupted, errors)
+            if failure is not None:
+                raise failure
         finally:
             self._slots.release(lease)
 

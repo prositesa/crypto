@@ -595,6 +595,47 @@ class AttestFrame:
             raise WireError("an attested answer is at most 64 KiB")
 
 
+SHA256_HEX_CHARS: Final = 64
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ArmingAttestFrame:
+    """Closed native ARMING DATA; its reference never grants financial authority."""
+
+    provider_id: str
+    call_id: str
+    episode_id: str | None
+    call_kind: CallKind
+    role: str
+    model: str
+    cli_version: str
+    charter_core_sha256: str
+    system_sha256: str
+    prompt_sha256: str
+    answer_sha256: str
+    answer_bytes: str
+    t_start_ns: int
+    t_end_ns: int
+    arming_operation_record_hash: str
+
+    def __post_init__(self) -> None:
+        if len(_text(self.answer_bytes).encode("utf-8")) > MAX_ANSWER_BYTES:
+            raise WireError("an attested answer is at most 64 KiB")
+        reference: object = self.arming_operation_record_hash
+        if (
+            self.episode_id is not None
+            or (self.call_kind, self.role)
+            not in ((CallKind.RISK, "RISK"), (CallKind.ARMING, "FINAL"))
+            or not isinstance(reference, str)
+            or len(reference) != SHA256_HEX_CHARS
+            or any(char not in "0123456789abcdef" for char in reference)
+        ):
+            raise WireError("closed ARMING operation reference required")
+
+
+type NativeAttestFrame = AttestFrame | ArmingAttestFrame
+
+
 RECORD_TYPES: Final = (
     LadderStep,
     LiquidityLimits,
@@ -619,6 +660,7 @@ RECORD_TYPES: Final = (
     GateOutcome,
     AuthorityStatementV1,
     AttestFrame,
+    ArmingAttestFrame,
 )
 """Every wire record, in definition order: the only types ``encode`` and ``decode`` accept."""
 
@@ -932,3 +974,11 @@ def decode[RecordT](record_type: type[RecordT], data: bytes) -> RecordT:
     if encode(value) != data:
         raise WireError("the bytes are not the canonical form of the record")
     return value
+
+
+def decode_attest(data: bytes) -> NativeAttestFrame:
+    """Select one closed shape, then use the unchanged original wire decoder."""
+    value = _loads_strict(data)
+    if isinstance(value, dict) and "arming_operation_record_hash" in value:
+        return decode(ArmingAttestFrame, data)
+    return decode(AttestFrame, data)

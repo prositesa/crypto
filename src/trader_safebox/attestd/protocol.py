@@ -89,8 +89,18 @@ def is_attested(kind: object) -> bool:
     return type(kind) is wire.CallKind
 
 
-def validate_episode_id(value: object, kind: CallRunKind) -> None:
+def validate_episode_id(
+    value: object, kind: CallRunKind, *, arming_operation_record_hash: str | None = None
+) -> None:
     """A cycle/probe has no invented discussion episode; every attested call has one."""
+    if arming_operation_record_hash is not None:
+        if (
+            value is not None
+            or kind not in (wire.CallKind.RISK, wire.CallKind.ARMING)
+            or _SHA256.fullmatch(arming_operation_record_hash) is None
+        ):
+            raise ProtocolError("closed ARMING operation required")
+        return
     if (
         value is None
         and type(kind) is RunKind
@@ -204,7 +214,11 @@ class _CallFields:
 
     def __post_init__(self) -> None:
         _token(self.call_id)
-        validate_episode_id(self.episode_id, self.kind)
+        validate_episode_id(
+            self.episode_id,
+            self.kind,
+            arming_operation_record_hash=getattr(self, "arming_operation_record_hash", None),
+        )
         _token(self.model)
         _check_kind_role(self.kind, self.role)
         if type(self.body) is not CallBody:
@@ -228,9 +242,15 @@ class CallRunV2(_CallFields):
 
     expected_charter_sha256: str
     version: Literal["2"] = "2"
+    arming_operation_record_hash: str | None = None
 
     def __post_init__(self) -> None:
         _CallFields.__post_init__(self)
+        if self.arming_operation_record_hash is not None and (
+            (self.kind.value, self.role, self.body.schema_id)
+            not in (("RISK", "RISK", "brain.advisor.v1"), ("ARMING", "FINAL", "arming.v1"))
+        ):
+            raise ProtocolError("closed ARMING stage differs")
         if type(self.version) is not str or self.version != "2":
             raise ProtocolError("native call version2 required")
         if (
@@ -303,6 +323,8 @@ def encode_call(request: NativeCallRun) -> bytes:
     if isinstance(request, CallRunV2):
         value["version"] = request.version
         value["expected_charter_sha256"] = request.expected_charter_sha256
+        if request.arming_operation_record_hash is not None:
+            value["arming_operation_record_hash"] = request.arming_operation_record_hash
     encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
     )
@@ -326,7 +348,15 @@ def decode_call(data: bytes) -> NativeCallRun:
     except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise ProtocolError("invalid call JSON") from None
     versioned = type(value) is dict and "version" in value
-    row = _fields(value, _V2_FIELDS if versioned else _FIELDS)
+    arming = type(value) is dict and "arming_operation_record_hash" in value
+    row = _fields(
+        value,
+        (_V2_FIELDS | {"arming_operation_record_hash"})
+        if arming
+        else (_V2_FIELDS if versioned else _FIELDS),
+    )
+    if arming and not versioned:
+        raise ProtocolError("ARMING requires the original version2 call")
     body = _body_fields(row["body"])
     kind = _kind(_token(row["kind"]))
     schema_id = body.get("schema_id")
@@ -349,7 +379,11 @@ def decode_call(data: bytes) -> NativeCallRun:
         if type(row["version"]) is not str or row["version"] != "2":
             raise ProtocolError("native call version2 required")
         request = CallRunV2(
-            *fields, expected_charter_sha256=_text(row["expected_charter_sha256"], 64)
+            *fields,
+            expected_charter_sha256=_text(row["expected_charter_sha256"], 64),
+            arming_operation_record_hash=(
+                _text(row["arming_operation_record_hash"], 64) if arming else None
+            ),
         )
     else:
         request = CallRun(*fields)
@@ -411,14 +445,25 @@ class CallFault:
     provider_id: str
     runner_uid: int
     call_id: str
-    episode_id: str
+    episode_id: str | None
     kind: wire.CallKind
     role: str
     model: str
     code: CallFaultCode
 
+    arming_operation_record_hash: str | None = None
+
     def __post_init__(self) -> None:
-        for value in (self.provider_id, self.call_id, self.episode_id, self.model):
+        validate_episode_id(
+            self.episode_id,
+            self.kind,
+            arming_operation_record_hash=self.arming_operation_record_hash,
+        )
+        if self.arming_operation_record_hash is not None and (
+            (self.kind.value, self.role) not in (("RISK", "RISK"), ("ARMING", "FINAL"))
+        ):
+            raise ProtocolError("closed ARMING fault differs")
+        for value in (self.provider_id, self.call_id, self.model):
             _token(value)
         _fault_uid(self.runner_uid)
         if (
@@ -444,7 +489,10 @@ def fault_for_call(call: BoundCall) -> CallFault:
     call.profile.check_model(call.request.model)
     kind = call.request.kind
     episode_id = call.request.episode_id
-    if not isinstance(kind, wire.CallKind) or episode_id is None:
+    operation = (
+        call.request.arming_operation_record_hash if isinstance(call.request, CallRunV2) else None
+    )
+    if not isinstance(kind, wire.CallKind) or (episode_id is None and operation is None):
         raise ProtocolError("a tool fault v1 names an attested kind with its episode only")
     return CallFault(
         call.profile.provider,
@@ -455,6 +503,7 @@ def fault_for_call(call: BoundCall) -> CallFault:
         call.request.role,
         call.request.model,
         CallFaultCode.TOOL_EVENT,
+        arming_operation_record_hash=operation,
     )
 
 
@@ -474,6 +523,11 @@ def encode_fault(fault: CallFault) -> bytes:
         "role": fault.role,
         "model": fault.model,
         "code": fault.code.value,
+        **(
+            {"arming_operation_record_hash": fault.arming_operation_record_hash}
+            if fault.arming_operation_record_hash is not None
+            else {}
+        ),
     }
     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
@@ -496,7 +550,12 @@ def decode_fault(data: bytes) -> CallFault:
         )
     except (UnicodeError, ValueError, RecursionError):
         raise ProtocolError("invalid fault JSON") from None
-    row = _fields(value, _FAULT_FIELDS)
+    fields = (
+        _FAULT_FIELDS | {"arming_operation_record_hash"}
+        if isinstance(value, dict) and "arming_operation_record_hash" in value
+        else _FAULT_FIELDS
+    )
+    row = _fields(value, fields)
     if row["type"] != _FAULT_TYPE or row["version"] != _FAULT_VERSION:
         raise ProtocolError("unknown fault protocol")
     try:
@@ -508,11 +567,16 @@ def decode_fault(data: bytes) -> CallFault:
         _token(row["provider_id"]),
         _fault_uid(row["runner_uid"]),
         _token(row["call_id"]),
-        _token(row["episode_id"]),
+        None if row["episode_id"] is None else _token(row["episode_id"]),
         kind,
         _text(row["role"], MAX_ROLE_BYTES),
         _token(row["model"]),
         code,
+        arming_operation_record_hash=(
+            _text(row["arming_operation_record_hash"], 64)
+            if "arming_operation_record_hash" in row
+            else None
+        ),
     )
     if encode_fault(fault) != data:
         raise ProtocolError("fault is not canonical")

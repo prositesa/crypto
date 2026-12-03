@@ -662,3 +662,11 @@ No native model/repository is cloned. P6 registry/CoreServer/same-owner factory
 injection is still pending; the public API honestly refuses when unregistered.
 P7 released only candidate client/GET hunks, now under construction/review;
 no new permission, HUMAN/effect, actual producer or runtime credit is inferred.
+
+P14 frozen fixture correction de0c60c772 is now consumed only at
+_test_learning_view._register plus paired unused imports. Exact file724838da
+matches its owner offer; all other named test bodies remain identical. It keeps
+the original nested RollbackPolicy/specification objects through model_copy,
+then original bind; no production model, registration policy or source fact is
+relaxed. Ruff/format PASS and owner static proof reused on exact bytes; seven
+previously blocked deadline cases and affected Learning checks remain to run.

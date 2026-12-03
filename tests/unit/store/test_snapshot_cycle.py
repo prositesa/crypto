@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import errno
 import os
+import stat
 from pathlib import Path
 from threading import Event
 from typing import TYPE_CHECKING
@@ -101,7 +102,15 @@ def _run(case: Case, instant: int) -> tuple[SnapshotResult, ...]:
 def test_cycle_provisions_fixed_children_and_publishes_original_checked_sqlite(case: Case) -> None:
     cycle, clock, settings, schema, backups, sqlite = case
     assert tuple(backups.iterdir()) == ()
-    results = cycle.run_due(now_utc_ms=_NOW_MS, interval_h=6, budget=_budget(clock))
+    previous_umask = os.umask(0o022)
+    try:
+        results = cycle.run_due(now_utc_ms=_NOW_MS, interval_h=6, budget=_budget(clock))
+    finally:
+        os.umask(previous_umask)
+    for result in results:
+        assert stat.S_IMODE(result.path.stat().st_mode) == 0o600
+        complete = result.path.with_name(marker_name(result.path.name))
+        assert stat.S_IMODE(complete.stat().st_mode) == 0o600
     assert tuple(result.marker.kind for result in results) == (
         SnapshotKind.RECENT_6H,
         SnapshotKind.DAILY,

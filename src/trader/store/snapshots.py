@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, Protocol, Self
 
 from trader.store.connection import CheckpointMode
-from trader.store.constants import CORE_DB_FILENAME, DATABASE_FILE_MODE
+from trader.store.constants import CORE_DB_FILENAME
 from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.migrate import schema_digest
 from trader.store.settings import DatabaseSettings
@@ -331,9 +331,7 @@ def _opened(directory: Directory, name: str, *, create: bool = False) -> Iterato
     _entry(name)
     directory.check()
     owner = _Descriptor(
-        os.open(
-            name, _CREATE_FLAGS if create else _READ_FLAGS, DATABASE_FILE_MODE, dir_fd=directory.fd
-        )
+        os.open(name, _CREATE_FLAGS if create else _READ_FLAGS, 0o600, dir_fd=directory.fd)
     )
     with _cleanup_after(owner.close):
         fd = owner.fd

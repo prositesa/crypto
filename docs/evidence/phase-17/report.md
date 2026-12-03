@@ -414,3 +414,17 @@ old8d/6784 packet. It measures Node87/browser85/fixture90/union94 and95 unique
 Git inputs; replacement Node profilef8f861c5 changes two data fields only.
 The newer browser/fixture sources need their own additional data association,
 without claiming a product or browser pass from either static packet.
+
+That additional association is now sealed for exact94d/treec54 in input
+child6cccae9a. Node87 and profilef8 remain byte-identical to19de; browser85,
+fixture90, union94 and95 unique Git inputs retain their existing scopes.
+Controller patch740c54cc changes only two captured-data constants. All old
+framework and product-input packets remain immutable; behavior is UNRUN.
+
+P7's frozen timed-discussion supplier9ea45/b7ad is compared against the real
+receiver. P9 has released only the neutral timing DATA closure frome4523cc0:
+the original timing/deadline/final-origin models and required observation
+wrappers, plus OwnedExchangeObservation DATA projection. The bounded model,
+DTO and frontend consumer composition is claimed before source work. No
+journal family/map, reader revision, clock provider or native producer is
+adopted by this release, and absent server facts still refuse truthfully.

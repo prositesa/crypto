@@ -8,7 +8,7 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Concrete original native owners, never a caller-supplied port.
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Never, cast
 
@@ -25,6 +25,10 @@ from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
+from trader_domain.exchange_models import AlgoStatus, OrderStatus
+from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.paper_protection import terminal_child_fill_prefix
+from trader_domain.user_events import AlgoEvent, OrderEvent
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -41,6 +45,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.venue_models import OrderRequest, VenueFill
 
 
 class _NoEntry:
@@ -364,24 +369,33 @@ class NativePaperProtection:
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RETAINED_RECEIVER_REQUIRED")
         stage = None
         failure: BaseException | None = None
-        try:
-            if await source_module.delivery_receipt(owner.binding, captured) is not None:
-                return
-            stage, event, fills = await source_module.begin_market_stage(
-                owner.binding,
-                captured,
-                owner.desk,
-            )
-            await owner.desk.on_native_event(stage.origin.trade_id, event, fills)
-            # Desk's intermediate checkpoints never consume this delivery. The
-            # original Source issues its terminal capture only after processing.
-            await source_module.finish_market_stage(stage, captured)
-        except BaseException as error:
-            failure = error
-            owner.failures.append(error)
-            raise
-        finally:
-            await _retire_protection(owner, stage, retained, failure)
+        async with AsyncExitStack() as lifetime:
+            try:
+                if await source_module.delivery_receipt(owner.binding, captured) is not None:
+                    return
+                stage, event, fills = await source_module.begin_market_stage(
+                    owner.binding,
+                    captured,
+                    owner.desk,
+                )
+                await lifetime.enter_async_context(
+                    owner.desk.native_operation(
+                        stage.origin.trade_id, deadline_ns=stage.deadline_ns
+                    )
+                )
+                child, fills = _stop_child_progress(stage, event, fills)
+                await owner.desk.on_native_event(
+                    stage.origin.trade_id, event, fills, working_child=child
+                )
+                # Desk's intermediate checkpoints never consume this delivery. The
+                # original Source issues its terminal capture only after processing.
+                await source_module.finish_market_stage(stage, captured)
+            except BaseException as error:
+                failure = error
+                owner.failures.append(error)
+                raise
+            finally:
+                await _retire_protection(owner, stage, retained, failure)
 
     async def close(self) -> None:
         owner = self._owner
@@ -394,6 +408,43 @@ class NativePaperProtection:
         await source_module.quiesce(owner.binding.source)
         if owner.pending or any(isinstance(result, BaseException) for result in results):
             raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
+
+
+def _stop_child_progress(
+    stage: source_module._ProtectionStage,
+    event: AlgoEvent | OrderEvent,
+    fills: tuple[VenueFill, ...],
+) -> tuple[OrderRequest | None, tuple[VenueFill, ...]]:
+    """Read actual child progress at this ordinal of the original Saved delivery."""
+    data = stage.delivery
+    if data is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DELIVERY_REQUIRED")
+    if isinstance(event, OrderEvent):
+        if event.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+            return None, fills
+        child_id = event.order_id
+    else:
+        if event.status is not AlgoStatus.TRIGGERED or event.child_order_id is None:
+            return None, fills
+        child_id = event.child_order_id
+    for engine in data.saved.transition.state.engines:
+        if engine.profile.key != event.key:
+            continue
+        for order in engine.orders:
+            if (
+                order.order_id != child_id
+                or order.request.dispatch_key.purpose is not DispatchPurpose.PROTECT_STOP
+            ):
+                continue
+            if order.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+                return order.request, fills
+            if isinstance(event, OrderEvent):
+                prefix = terminal_child_fill_prefix(
+                    event, order, fills, data.saved.transition.events[data.event_ordinal + 1 :]
+                )
+                source_module._stage_current(stage)
+                return order.request, fills[:prefix]
+    return None, fills
 
 
 async def _retire_protection(

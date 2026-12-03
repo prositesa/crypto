@@ -20,6 +20,7 @@ from trader_domain.brain_pack import EvidencePack
 
 if TYPE_CHECKING:
     from trader.agent.brain.accounts import AccountBook
+    from trader_domain.brain_records import RecordedClockObservationV1
 
 DISCUSSION_SEAT_ROLES: Final = (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
 
@@ -107,3 +108,24 @@ def decision_seat_state(
         return None
     account = accounts.account(provider, account_id)
     return None if account is None else SeatState(ready=True, plan=account.plan)
+
+
+def live_decision_seat_state(
+    accounts: "AccountBook", route: DecisionRoute, observed: "RecordedClockObservationV1"
+) -> SeatState | None:
+    """Join the current original native route to the same physical account prefix.
+
+    This is DATA eligibility, not readiness or invocation authority. The Runtime
+    caller separately owns original-scope/current-domain and status/canary checks.
+    """
+    active = accounts.live_current(route.provider_id, observed)
+    if active is None or (active.account_id, active.record_hash, active.generation) != (
+        route.account_id,
+        route.activation_sha256,
+        route.context_generation,
+    ):
+        return None
+    account = accounts.account(route.provider_id, route.account_id)
+    if account is None or account.removed_utc_ns is not None:
+        return None
+    return SeatState(ready=True, plan=account.plan)

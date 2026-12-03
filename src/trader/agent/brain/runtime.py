@@ -28,6 +28,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifeti
 from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.completion import ordinary_native_binding
+from trader.agent.brain.duration_projection import DurationProjection, DurationProjectionError
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.providers_state import ProviderBook
@@ -68,6 +69,7 @@ from trader_domain.brain_outputs import (
 )
 from trader_domain.brain_pack import EvidencePack, pack_bytes
 from trader_domain.brain_records import (
+    GENESIS_HASH,
     AiCallPlannedRecord,
     AiCallPlannedRecordV2,
     AiCallRecord,
@@ -109,6 +111,7 @@ from trader_domain.brain_records import (
     OriginalDeadlineV1,
     ProviderBookState,
     ProviderStateRecord,
+    RecordedClockObservationV1,
     SecurityEventKind,
     SecurityEventRecord,
     WorkCheckedCompletionV1,
@@ -354,6 +357,7 @@ class _Queued:
     job: BrainJob
     future: asyncio.Future[CallReceipt]
     retry_utc_ns: int = 0
+    retry_mono_ns: int | None = None
     charter_deadline_mono_ns: int | None = None
     planned_record_hash: str | None = None
     final_origin: FinalDecisionOrigin | None = None
@@ -1171,7 +1175,12 @@ class BrainRuntime:
         self._invocations: CoreInvocationProducer | None = None
         self.book = ProviderBook(journal)
         self.budget = CallBudget(
-            journal, clock, settings, management_slot=self._management_slot_lifetime
+            journal,
+            clock,
+            settings,
+            management_slot=self._management_slot_lifetime,
+            clock_observation=self.capture_clock_observation,
+            ordinary_clock=self._ordinary_budget_clock,
         )
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
@@ -1981,7 +1990,63 @@ class BrainRuntime:
         order = RoleRouting().chain(Role.FORECASTER, states)
         return tuple(routes[provider] for provider in order)
 
+    def capture_clock_observation(self) -> RecordedClockObservationV1 | None:
+        """Capture the original event point using the SAME native publisher."""
+        prefix = self.journal.tip
+        captured = self._invocations.capture_completion_clock() if self._invocations else None
+        if captured is None:
+            return None
+        reading, boot, namespace = captured
+        return RecordedClockObservationV1(
+            monotonic_before_ns=reading.monotonic_before_ns,
+            host_utc_ns=reading.host_utc_ns,
+            monotonic_after_ns=reading.monotonic_after_ns,
+            boot_id=boot,
+            time_namespace=namespace,
+            prefix_hash=prefix,
+        )
+
+    def current_account_prefix(
+        self,
+    ) -> tuple[AccountBook, RecordedClockObservationV1]:
+        """The same actual native-observed physical prefix, never readiness."""
+        observed = self.capture_clock_observation()
+        if observed is None:
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        entries = self.journal.replay()
+        if observed.prefix_hash != (entries[-1].record_hash if entries else GENESIS_HASH):
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        return AccountBook(entries), observed
+
+    def decision_routes_for_opening(
+        self, role: Role, opening_record_hash: str
+    ) -> tuple[tuple[DecisionRoute, ...], RecordedClockObservationV1]:
+        entries = self.journal.replay()
+        opening = next((e for e in entries if e.record_hash == opening_record_hash), None)
+        if opening is None or not isinstance(opening.record, EpisodeOpenedRecord):
+            raise RuntimeRefusedError("ORIGINAL_CALL_SCOPE_UNAVAILABLE")
+        window = opening.record.original_call_window
+        if window is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_SCOPE_UNAVAILABLE")
+        self.original_opening_remaining(opening.record_hash, opening.record.deadline)
+        observed = self.capture_clock_observation()
+        if observed is None or (observed.boot_id, observed.time_namespace) != (
+            window.boot_id,
+            window.time_namespace,
+        ):
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        try:
+            routes = self._decision_routes(role, observed)
+        except DurationProjectionError as error:
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE") from error
+        return routes, observed
+
     def decision_routes(self, role: Role) -> tuple[DecisionRoute, ...]:
+        return self._decision_routes(role, None)
+
+    def _decision_routes(
+        self, role: Role, observed: RecordedClockObservationV1 | None
+    ) -> tuple[DecisionRoute, ...]:
         """Current candidates for a DECISION role, independent of budget pacing.
 
         Reuse the original P9 route primitive against this runtime's actual
@@ -2012,7 +2077,11 @@ class BrainRuntime:
             except InstallationHeldError:
                 continue
             session = self._sessions.get(provider)
-            current = accounts.current(provider, self.clock.now_utc_ns())
+            current = (
+                accounts.current(provider, self.clock.now_utc_ns())
+                if observed is None
+                else accounts.live_current(provider, observed)
+            )
             model, spec = self._models.get((provider, group)), self._specs.get(provider)
             if session is None or current is None or model is None or spec is None:
                 continue
@@ -2029,8 +2098,10 @@ class BrainRuntime:
             ):
                 continue
             try:
-                self._eligible_state(provider, native.account_id)
-                activation, generation = self._activation(provider, native.account_id)
+                self._eligible_state(provider, native.account_id, observation=observed)
+                activation, generation = self._activation(
+                    provider, native.account_id, observation=observed
+                )
                 routes.append(
                     DecisionRoute(provider, native.account_id, model, activation, generation)
                 )
@@ -2215,9 +2286,19 @@ class BrainRuntime:
             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
         self._wake.set()
 
-    def _activation(self, provider: ProviderId, account: str) -> tuple[str, int]:
+    def _activation(
+        self,
+        provider: ProviderId,
+        account: str,
+        *,
+        observation: RecordedClockObservationV1 | None = None,
+    ) -> tuple[str, int]:
         book = AccountBook.of(self.journal)
-        current = book.current(provider, self.clock.now_utc_ns())
+        current = (
+            book.current(provider, self.clock.now_utc_ns())
+            if observation is None
+            else book.live_current(provider, observation)
+        )
         row = book.account(provider, account)
         if (
             current is None
@@ -3166,6 +3247,40 @@ class BrainRuntime:
             remaining = tuple(i for i in remaining if i.work_id != item.work_id)
         return self.work_evidence(declaration_record_hash)
 
+    def _queued_observation(self, queued: _Queued) -> RecordedClockObservationV1 | None:
+        window = queued.original_call_window
+        if window is None:
+            return None
+        self._ordinary_remaining(queued.job.plan, window)
+        point = self.capture_clock_observation()
+        if point is None or (point.boot_id, point.time_namespace) != (
+            window.boot_id,
+            window.time_namespace,
+        ):
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        return point
+
+    def _budget_refusal(self, queued: _Queued, error: BudgetRefusedError) -> bool:
+        if error.retry_mono_ns is not None:
+            if (
+                queued.original_call_window is not None
+                and queued.charter_deadline_mono_ns is not None
+                and self.clock.monotonic_ns()
+                < error.retry_mono_ns
+                < queued.charter_deadline_mono_ns
+            ):
+                queued.retry_mono_ns = error.retry_mono_ns
+                queued.retry_utc_ns = 0
+                return False
+        elif (
+            error.retry_utc_ns is not None
+            and error.retry_utc_ns <= queued.job.request.deadline_utc_ns
+        ):
+            queued.retry_utc_ns = error.retry_utc_ns
+            return False
+        self._refuse(queued, error.reason.value)
+        return True
+
     def _prepare(  # noqa: C901 -- One pre-debit recheck retains the closed ordinary, management and WORK branches.
         self, queued: _Queued, *, charter: CharterDigest | None = None
     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
@@ -3183,11 +3298,12 @@ class BrainRuntime:
             _STATUS_HOST_CAP, self.settings.max_concurrent_calls
         ):
             raise _StatusCapacityError
-        self._eligible_state(provider, request.account_id)
+        observation = self._queued_observation(queued)
+        self._eligible_state(provider, request.account_id, observation=observation)
         activation, generation = (
             self._probe_context(provider, request.account_id)
             if request.purpose is CallPurpose.PROBE
-            else self._activation(provider, request.account_id)
+            else self._activation(provider, request.account_id, observation=observation)
         )
         group = (
             "forecaster"
@@ -3316,10 +3432,19 @@ class BrainRuntime:
             )
         }
 
-    def _eligible_state(self, provider: ProviderId, account_id: str) -> None:
+    def _eligible_state(
+        self,
+        provider: ProviderId,
+        account_id: str,
+        *,
+        observation: RecordedClockObservationV1 | None = None,
+    ) -> None:
         self.check_account_operation_idle(provider)
         self.book.rebuild()
         now = self.clock.now_utc_ns()
+        projection = (
+            None if observation is None else DurationProjection(self.journal.replay(), observation)
+        )
         for account in (None, account_id):
             state = self.book.state_record(provider, account)
             if state is not None and state.state in {
@@ -3332,7 +3457,7 @@ class BrainRuntime:
                 state is not None
                 and state.state is ProviderBookState.ERROR
                 and state.until_utc_ns is not None
-                and now < state.until_utc_ns
+                and (now < state.until_utc_ns if projection is None else projection.parked(state))
             ):
                 raise BudgetRefusedError(BrainReason.CLI_ERROR, state.until_utc_ns)
 
@@ -3360,11 +3485,7 @@ class BrainRuntime:
         except (InstallationHeldError, _StatusCapacityError):
             return False
         except BudgetRefusedError as error:
-            if error.retry_utc_ns is not None and error.retry_utc_ns <= request.deadline_utc_ns:
-                queued.retry_utc_ns = error.retry_utc_ns
-                return False
-            self._refuse(queued, error.reason.value)
-            return True
+            return self._budget_refusal(queued, error)
         except (RuntimeRefusedError, ValueError) as error:
             if (
                 queued.job.provider_id in self._installation_waiting
@@ -3387,9 +3508,15 @@ class BrainRuntime:
             self.book.rebuild()
             previous = self.book.state_record(debit.provider_id, debit.account_id)
             if previous is None or previous.state is not ProviderBookState.CHECKING:
+                observed_state = self.capture_clock_observation()
                 self.journal.append(
                     ProviderStateRecord(
-                        at_utc_ns=self.clock.now_utc_ns(),
+                        at_utc_ns=(
+                            self.clock.now_utc_ns()
+                            if observed_state is None
+                            else observed_state.host_utc_ns
+                        ),
+                        clock_observation=observed_state,
                         provider_id=debit.provider_id,
                         account_id=debit.account_id,
                         previous=None if previous is None else previous.state,
@@ -3470,7 +3597,14 @@ class BrainRuntime:
                         and queued.job.request.deadline_utc_ns < now
                     ):
                         self._refuse(queued, "DEADLINE_ELAPSED")
-                    elif queued.retry_utc_ns > now or not await self._one(queued):
+                    elif (
+                        queued.retry_utc_ns > now
+                        or (
+                            queued.retry_mono_ns is not None
+                            and queued.retry_mono_ns > self.clock.monotonic_ns()
+                        )
+                        or not await self._one(queued)
+                    ):
                         continue
                     # New submissions may have changed the heap minimum during I/O.
                     # The original row remained in this queue until its own retirement.
@@ -3531,8 +3665,15 @@ class BrainRuntime:
                     and (cap := self._ordinary_cap(pending)) is not None
                     and cap > self.clock.monotonic_ns()
                 ]
+                retry_now_mono = self.clock.monotonic_ns()
                 waits = (
-                    ordinary_waits
+                    [
+                        row[3].retry_mono_ns - retry_now_mono
+                        for row in self._queue
+                        if row[3].retry_mono_ns is not None
+                        and row[3].retry_mono_ns > retry_now_mono
+                    ]
+                    + ordinary_waits
                     + ([max(0, min(deadlines) - now)] if deadlines else [])
                     + [
                         max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
@@ -3844,13 +3985,23 @@ class BrainRuntime:
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
         self._output_guard_owner()
         capturing = self._pending.get(result.request_id)
+        receipt_prefix = self.journal.tip
         captured = (
             self._invocations.capture_completion_clock()
-            if self._invocations is not None
-            and capturing is not None
-            and self._native_management_pending(capturing)
+            if self._invocations is not None and capturing is not None
             else None
         )
+        clock_observation = None
+        if captured is not None:
+            reading, boot, namespace = captured
+            clock_observation = RecordedClockObservationV1(
+                monotonic_before_ns=reading.monotonic_before_ns,
+                host_utc_ns=reading.host_utc_ns,
+                monotonic_after_ns=reading.monotonic_after_ns,
+                boot_id=boot,
+                time_namespace=namespace,
+                prefix_hash=receipt_prefix,
+            )
         received = self.observe_timing()
         native = BrainCallResult.model_validate(
             result.model_dump(mode="python", warnings="error"), strict=True
@@ -3974,7 +4125,12 @@ class BrainRuntime:
             {
                 **management_fields,
                 **timing_fields,
-                "at_utc_ns": self.clock.now_utc_ns(),
+                "at_utc_ns": (
+                    self.clock.now_utc_ns()
+                    if clock_observation is None
+                    else clock_observation.host_utc_ns
+                ),
+                "clock_observation": clock_observation,
                 "request_id": debit.request_id,
                 "cycle_id": debit.cycle_id,
                 "episode_id": debit.episode_id,
@@ -3997,7 +4153,13 @@ class BrainRuntime:
         )
         return self._complete_call(pending, native, parsed, record)
 
-    def _probe(self, pending: _Pending, result: BrainCallResult) -> bool:
+    def _probe(
+        self,
+        pending: _Pending,
+        result: BrainCallResult,
+        *,
+        clock_observation: RecordedClockObservationV1 | None = None,
+    ) -> bool:
         good = False
         if (
             result.outcome is CallOutcome.OK
@@ -4019,7 +4181,7 @@ class BrainRuntime:
             if pending.debit.context_generation > 0:
                 # Only a canary in an activation's context admits DECISION calls.
                 self._canaries.add((result.provider_id, result.account_id, result.model))
-            self._transition(result, ProviderBookState.OK)
+            self._transition(result, ProviderBookState.OK, clock_observation=clock_observation)
             return True
         return False
 
@@ -4031,6 +4193,7 @@ class BrainRuntime:
         until: int | None = None,
         disabled: DisabledReason | None = None,
         faults: int = 0,
+        clock_observation: RecordedClockObservationV1 | None = None,
     ) -> None:
         self._set_state(
             result.provider_id,
@@ -4040,9 +4203,10 @@ class BrainRuntime:
             disabled=disabled,
             cause=result.reason,
             faults=faults,
+            clock_observation=clock_observation,
         )
 
-    def _set_state(
+    def _set_state(  # noqa: PLR0913 -- Original transition data plus its original received observation.
         self,
         provider: ProviderId,
         account: str,
@@ -4052,15 +4216,25 @@ class BrainRuntime:
         disabled: DisabledReason | None = None,
         cause: BrainReason | None = None,
         faults: int = 0,
+        clock_observation: RecordedClockObservationV1 | None = None,
     ) -> None:
         """One PROVIDER_STATE record per TRANSITION, never one per failure or admin repeat."""
         self.book.rebuild()
         old = self.book.state_record(provider, account)
         if old is not None and old.state is state:
             return
+        if clock_observation is None and until is None:
+            # A previously computed expiry without its original event point
+            # cannot acquire a later bracket and a shorter relative cooldown.
+            clock_observation = self.capture_clock_observation()
         self.journal.append(
             ProviderStateRecord(
-                at_utc_ns=self.clock.now_utc_ns(),
+                at_utc_ns=(
+                    self.clock.now_utc_ns()
+                    if clock_observation is None
+                    else clock_observation.host_utc_ns
+                ),
+                clock_observation=clock_observation,
                 provider_id=provider,
                 account_id=account,
                 previous=None if old is None else old.state,
@@ -4073,15 +4247,27 @@ class BrainRuntime:
         )
         self.book.rebuild()
 
-    def _state(self, result: BrainCallResult) -> None:
+    def _state(
+        self,
+        result: BrainCallResult,
+        *,
+        clock_observation: RecordedClockObservationV1 | None = None,
+    ) -> None:
         reason = result.reason
         if reason is None:
             return
         effect = reason.state_effect
         if effect is StateEffect.QUOTA:
-            self._transition(result, ProviderBookState.QUOTA, until=result.quota_until_utc_ns)
+            self._transition(
+                result,
+                ProviderBookState.QUOTA,
+                until=result.quota_until_utc_ns,
+                clock_observation=clock_observation,
+            )
         elif effect is StateEffect.SIGN_IN_NEEDED:
-            self._transition(result, ProviderBookState.SIGN_IN_NEEDED)
+            self._transition(
+                result, ProviderBookState.SIGN_IN_NEEDED, clock_observation=clock_observation
+            )
         elif effect is StateEffect.DISABLE:
             disabled = {
                 BrainReason.ACCOUNT_BLOCKED: DisabledReason.BLOCKED,
@@ -4089,7 +4275,12 @@ class BrainRuntime:
                 BrainReason.VERSION_MISMATCH: DisabledReason.VERSION,
                 BrainReason.AUTH_METHOD_REFUSED: DisabledReason.AUTH_METHOD,
             }.get(reason, DisabledReason.POLICY)
-            self._transition(result, ProviderBookState.DISABLED, disabled=disabled)
+            self._transition(
+                result,
+                ProviderBookState.DISABLED,
+                disabled=disabled,
+                clock_observation=clock_observation,
+            )
         elif effect is StateEffect.FAULT:
             faults = 0
             for entry in reversed(self.journal.replay()):
@@ -4115,9 +4306,14 @@ class BrainRuntime:
                 self._transition(
                     result,
                     ProviderBookState.ERROR,
-                    until=self.clock.now_utc_ns()
+                    until=(
+                        self.clock.now_utc_ns()
+                        if clock_observation is None
+                        else clock_observation.host_utc_ns
+                    )
                     + min(3600, 900 * 2 ** min(2, faults - _FAULT_TRIP)) * NS_PER_S,
                     faults=faults,
+                    clock_observation=clock_observation,
                 )
         if effect is not StateEffect.NONE:
             self._canaries.discard((result.provider_id, result.account_id, result.model))
@@ -4642,6 +4838,37 @@ class BrainRuntime:
             return "UNKNOWN"
         return "LIVE" if timing.state is CallTimingState.IN_WINDOW else "UNKNOWN"
 
+    def _ordinary_budget_clock(
+        self, debit: AiDispatchRecordV3, entries: tuple[JournalEntry, ...]
+    ) -> RecordedClockObservationV1 | None:
+        if self._ordinary_admission(debit, entries) != "LIVE":
+            return None
+        plans = [
+            e.record
+            for e in entries
+            if e.record_hash == debit.planned_record_hash
+            and isinstance(e.record, AiCallPlannedRecord)
+        ]
+        if len(plans) != 1:
+            return None
+        try:
+            window = _saved_plan_window(entries, plans[0])
+            cap = self._original_cap(plans[0], window)
+            observed = self.capture_clock_observation()
+            if (
+                observed is None
+                or observed.prefix_hash != (entries[-1].record_hash if entries else GENESIS_HASH)
+                or (observed.boot_id, observed.time_namespace)
+                != (window.boot_id, window.time_namespace)
+                or debit.dispatched.observation is None
+                or observed.monotonic_before_ns < debit.dispatched.observation.monotonic_ns
+                or observed.monotonic_after_ns >= cap
+            ):
+                return None
+        except (RuntimeRefusedError, ValueError):
+            return None
+        return observed
+
     def _management_slot_lifetime(  # noqa: PLR0911 -- Closed WORK lifetime precedes the unchanged legacy/management proof branches.
         self, debit: NativeAiDispatch, entries: tuple[JournalEntry, ...]
     ) -> SlotLifetime:
@@ -4795,6 +5022,11 @@ class BrainRuntime:
         parsed: Parsed | Abstain | None,
         record: NativeAiCall,
     ) -> CallReceipt:
+        clock_observation = (
+            record.clock_observation
+            if isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
+            else None
+        )
         entry = self.journal.append(record)
         refused = isinstance(record, AiCallRecordV4) or (
             isinstance(record, AiCallRecordV5)
@@ -4803,10 +5035,14 @@ class BrainRuntime:
         if refused:
             self._canaries.discard((native.provider_id, native.account_id, native.model))
         if pending.debit.purpose is CallPurpose.PROBE:
-            accepted = False if refused else self._probe(pending, native)
+            accepted = (
+                False
+                if refused
+                else self._probe(pending, native, clock_observation=clock_observation)
+            )
             if pending.debit.output_schema_id == CANARY_SCHEMA_ID:
                 self._record_canary_verdict(pending, entry, accepted=accepted)
-        self._state(native)
+        self._state(native, clock_observation=clock_observation)
         del self._pending[native.request_id]
         if self._canary_event is not None:
             self._canary_event.set()

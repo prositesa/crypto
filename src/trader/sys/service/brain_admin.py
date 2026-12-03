@@ -882,8 +882,14 @@ class BrainAdmin:
         ):
             # Section 5.4: set before enable, and never unset while enabled.
             raise ActionRefusedError("MODEL_REQUIRED")
+        observed_clock = self._runtime.capture_clock_observation()
         record = BrainAdminRecord(
-            at_utc_ns=self._runtime.clock.now_utc_ns(),
+            at_utc_ns=(
+                self._runtime.clock.now_utc_ns()
+                if observed_clock is None
+                else observed_clock.host_utc_ns
+            ),
+            clock_observation=observed_clock,
             verb=native.verb,
             actor="HUMAN",
             device_id=native.device_id,
@@ -1180,7 +1186,8 @@ class BrainAdmin:
         account, reason = native.account_id, native.switch_reason
         if account is None or reason is None:
             raise ActionRefusedError("ACCOUNT_REFUSED")
-        now = runtime.clock.now_utc_ns()
+        observed_clock = runtime.capture_clock_observation()
+        now = runtime.clock.now_utc_ns() if observed_clock is None else observed_clock.host_utc_ns
         book = AccountBook.of(runtime.journal)
         row = book.account(provider, account)
         current, waiting = book.current(provider, now), book.waiting(provider, now)
@@ -1205,6 +1212,7 @@ class BrainAdmin:
             raise ActionRefusedError("ACCOUNT_REFUSED")
         candidate = BrainAdminRecord(
             at_utc_ns=now,
+            clock_observation=observed_clock,
             verb=AdminVerb.ACCOUNT_ACTIVATE,
             actor="HUMAN",
             device_id=native.device_id,

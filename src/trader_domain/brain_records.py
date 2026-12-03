@@ -485,6 +485,37 @@ class RecordModel(BaseModel):
     )
 
 
+class RecordedClockObservationV1(RecordModel):
+    """Original Core observation DATA; neither an expiry nor authority.
+
+    The prefix_hash is the actual same-journal prefix captured before the
+    observation. A later observation can bound an earlier untimed event; it
+    never assigns a timestamp or kernel lifetime to that historical event.
+    """
+
+    monotonic_before_ns: UtcNs
+    host_utc_ns: UtcNs
+    monotonic_after_ns: UtcNs
+    boot_id: Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")]
+    time_namespace: Annotated[
+        StrictStr, Field(pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
+    ]
+    prefix_hash: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.monotonic_before_ns > self.monotonic_after_ns:
+            raise ValueError("recorded clock observation is reversed")
+        return self
+
+    def reading(self) -> ClockBracketRead:
+        return ClockBracketRead(
+            monotonic_before_ns=self.monotonic_before_ns,
+            host_utc_ns=self.host_utc_ns,
+            monotonic_after_ns=self.monotonic_after_ns,
+        )
+
+
 class JournalRecord(RecordModel):
     """Strict common record data; an exact native kind/model is still required by the owner.
 
@@ -715,6 +746,10 @@ class AiDispatchRecord(BrainRecord):
     context_sha256: Sha256Hex
     deadline_utc_ns: UtcNs
 
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _dispatch_scope_rules(self)
@@ -853,6 +888,10 @@ class AiCallRecord(BrainRecord):
     check_reason: BrainReason | None
     check_message: MessageText | None
 
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         if self.output_schema_id == "review.v2":
@@ -985,6 +1024,10 @@ class AiDispatchRecordV2(JournalRecord):
     scope_kind: Literal["MANAGEMENT"]
     scope: ManagementScopeV1
 
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         if type(self.v) is not int or type(self.round_no) is not int:
@@ -1106,6 +1149,10 @@ class AiCallRecordV2(JournalRecord):
     scope_kind: Literal["MANAGEMENT"]
     scope: ManagementScopeV1
     completion_receipt: ManagementCompletionReceiptV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    clock_observation: RecordedClockObservationV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -2078,6 +2125,10 @@ class ProviderStateRecord(BrainRecord):
     cause: BrainReason | None
     consecutive_faults: Count
 
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         if self.previous is self.state:
@@ -2109,6 +2160,10 @@ class BrainAdminRecord(BrainRecord):
     terms_status: TermsStatus | None
     switch_reason: SwitchReason | None
     code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
+
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2145,6 +2200,10 @@ class BrainAdminRecordV2(JournalRecord):
     switch_reason: SwitchReason | None
     code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
     plan: VendorPlan
+
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -3239,6 +3298,10 @@ class AiDispatchRecordV3(JournalRecord):
         default=None, exclude_if=lambda value: value is None
     )
 
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _dispatch_scope_rules(self)
@@ -3273,6 +3336,10 @@ class AiCallRecordV3(JournalRecord):
     check_message: MessageText | None
     dispatch_record_hash: Sha256Hex
     received: ExchangeTimingV1
+
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -3445,6 +3512,10 @@ class AiDispatchRecordV4(JournalRecord):
     context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
     context_sha256: Sha256Hex
     call_window: OriginalCallWindowV1
+
+    clock_observation: RecordedClockObservationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def request_id(self) -> str:

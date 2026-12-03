@@ -10,8 +10,13 @@ import hashlib
 from dataclasses import dataclass, replace
 from typing import cast
 
-from trader.agent.brain.accounts import AccountBook
-from trader.agent.brain.runtime import BrainRuntime, CurrentStatusIntent, Session, StatusIntent
+from trader.agent.brain.runtime import (
+    BrainRuntime,
+    CurrentStatusIntent,
+    RuntimeRefusedError,
+    Session,
+    StatusIntent,
+)
 from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
 from trader.sys.service.brain_installation import decode_specs, installed_snapshot
 from trader.sys.service.brain_installation_history import NativeHistory
@@ -272,8 +277,11 @@ class CoreStatusCurrentProducer:
         now = self._runtime.clock.now_utc_ns()
         if type(now) is not int or not 0 <= now <= MAX_INT64:
             raise StatusCurrentUnavailableError
-        book = AccountBook.of(self._runtime.journal)
-        active = book.current(session.provider_id, now)
+        try:
+            book, observed = self._runtime.current_account_prefix()
+            active = book.live_current(session.provider_id, observed)
+        except (RuntimeRefusedError, ValueError) as error:
+            raise StatusCurrentUnavailableError from error
         if active is None or active.generation < 1:
             raise StatusCurrentUnavailableError
         account = book.account(session.provider_id, active.account_id)

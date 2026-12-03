@@ -42,6 +42,7 @@ from trader.agent.brain.routing import (
     DISCUSSION_SEAT_ROLES,
     DecisionRoute,
     decision_seat_state,
+    live_decision_seat_state,
 )
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.timing import deadline_at_exchange, deadline_within
@@ -108,7 +109,7 @@ from trader_domain.risk_intent import RiskBook
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from trader_domain.brain_records import OriginalSingleScopeV1
+    from trader_domain.brain_records import OriginalSingleScopeV1, RecordedClockObservationV1
     from trader_domain.clock import Clock
 
 _PERIOD_MS: Final = 900_000
@@ -440,12 +441,19 @@ class DiscussionEngine:
         exchange_ms: Callable[[], int],
         load_pack: Callable[[str], EvidencePack | None],
         policy: EnsemblePolicy,
+        original_routes: Callable[
+            [Role, str],
+            tuple[tuple[DecisionRoute, ...], RecordedClockObservationV1],
+        ]
+        | None = None,
         routing: RoleRouting = DEFAULT_ROUTING,
         drift_sigma: Decimal = DEFAULT_DRIFT_SIGMA,
         final_book: RiskBook | None = None,
         cleanup_timeout_ms: int = 2000,
     ) -> None:
         if type(policy) is not EnsemblePolicy:
+            raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
+        if original_routes is not None and not callable(original_routes):
             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
         if not all(callable(port) for port in (marks, exchange_ms, load_pack)):
             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
@@ -461,6 +469,7 @@ class DiscussionEngine:
         self._final_book = final_book
         self.runtime, self.clock = runtime, clock
         self._seats, self._prepare, self._marks = seats, prepare, marks
+        self._original_routes = original_routes
         self._exchange, self._load, self._policy, self._routing = (
             exchange_ms,
             load_pack,
@@ -654,6 +663,7 @@ class DiscussionEngine:
         *,
         original: RoleRouting | None = None,
         single: OriginalSingleScopeV1 | None = None,
+        opening_record_hash: str | None = None,
     ) -> tuple[RoleRouting, dict[ProviderId, SeatState], dict[tuple[Role, ProviderId], _Route]]:
         accounts = AccountBook(entries)
         now = self._utc()
@@ -661,7 +671,27 @@ class DiscussionEngine:
         states: dict[ProviderId, SeatState] = {}
         chains: dict[Role, tuple[ProviderId, ...]] = {}
         for role in DISCUSSION_SEAT_ROLES:
-            for route in self._seats.decision_routes(role):
+            if opening_record_hash is None:
+                candidates = tuple(
+                    (
+                        route,
+                        decision_seat_state(accounts, route.provider_id, route.account_id, now),
+                    )
+                    for route in self._seats.decision_routes(role)
+                )
+            else:
+                if self._original_routes is None:
+                    raise DiscussionRefusedError("ORIGINAL_ROUTE_OWNER_UNAVAILABLE")
+                native_candidates, route_observation = self._original_routes(
+                    role, opening_record_hash
+                )
+                if route_observation.prefix_hash != entries[-1].record_hash:
+                    raise DiscussionRefusedError("DISCUSSION_ROUTE_PREFIX_CHANGED")
+                candidates = tuple(
+                    (route, live_decision_seat_state(accounts, route, route_observation))
+                    for route in native_candidates
+                )
+            for route, state in candidates:
                 if single is not None and (
                     not isinstance(route, DecisionRoute)
                     or (
@@ -683,7 +713,6 @@ class DiscussionEngine:
                 key = (role, route.provider_id)
                 if key in routes:
                     raise DiscussionRefusedError("DISCUSSION_DUPLICATE_ROUTE")
-                state = decision_seat_state(accounts, route.provider_id, route.account_id, now)
                 if state is None:
                     raise DiscussionRefusedError("DISCUSSION_ROUTE_ACCOUNT_REFUSED")
                 routes[key] = _Route(route.provider_id, route.account_id, route.model_id)
@@ -1141,6 +1170,11 @@ class DiscussionEngine:
                 else None,
                 single=opened.original_single_scope
                 if isinstance(opened, EpisodeOpenedRecord)
+                else None,
+                opening_record_hash=opening.record_hash
+                if opening is not None
+                and isinstance(opened, EpisodeOpenedRecord)
+                and opened.original_call_window is not None
                 else None,
             )
             facts = pack.facts_of(episode.symbol)

@@ -216,6 +216,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             runtime,
             runtime.clock,
             seats=runtime,
+            original_routes=runtime.decision_routes_for_opening,
             prepare=prepare_discussion,
             marks=marks,
             exchange_ms=exchange_ms,

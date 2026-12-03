@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, overload
 
 from trader.agent.brain.completion import ordinary_completion_matches, ordinary_native_invoked
+from trader.agent.brain.duration_projection import DurationProjection, DurationProjectionError
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
 from trader_domain.brain_catalog import ProviderId, Role
@@ -38,6 +39,7 @@ from trader_domain.brain_records import (
     NativeAiDispatch,
     ProviderBookState,
     ProviderStateRecord,
+    RecordedClockObservationV1,
     WorkDeclaredRecordV1,
     read_entry,
 )
@@ -66,6 +68,7 @@ class BudgetRefusedError(RuntimeError):
     def __init__(self, reason: BrainReason, retry_utc_ns: int | None = None) -> None:
         self.reason = reason
         self.retry_utc_ns = retry_utc_ns
+        self.retry_mono_ns: int | None = None
         super().__init__(reason.value)
 
 
@@ -287,12 +290,19 @@ class CallBudget:
         *,
         management_slot: Callable[[NativeAiDispatch, tuple[JournalEntry, ...]], SlotLifetime]
         | None = None,
+        clock_observation: Callable[[], RecordedClockObservationV1 | None] | None = None,
+        ordinary_clock: Callable[
+            [AiDispatchRecordV3, tuple[JournalEntry, ...]], RecordedClockObservationV1 | None
+        ]
+        | None = None,
     ) -> None:
         if type(journal) is not BrainJournal or type(settings) is not BrainSettings:
             raise ValueError("BRAIN_BUDGET_OWNER_REQUIRED")
         self._journal = journal
         self._clock = clock
         self._management_slot = management_slot
+        self._clock_observation = clock_observation
+        self._ordinary_clock = ordinary_clock
         self._settings = BrainSettings(
             settings.budgets,
             settings.enabled,
@@ -318,8 +328,12 @@ class CallBudget:
         )
         self._settings = fresh
 
-    def _now(self) -> int:
-        utc, mono = _time(self._clock.now_utc_ns()), _time(self._clock.monotonic_ns())
+    def _now(self, captured: RecordedClockObservationV1 | None = None) -> int:
+        utc, mono = (
+            (_time(self._clock.now_utc_ns()), _time(self._clock.monotonic_ns()))
+            if captured is None
+            else (_time(captured.host_utc_ns), _time(captured.monotonic_after_ns))
+        )
         if self._last_mono is not None and (
             mono < self._last_mono or self._last_utc is None or utc < self._last_utc
         ):
@@ -465,6 +479,31 @@ class CallBudget:
             self._cadence(provider, limits, entries, now),
         )
 
+    def view_observed(
+        self, provider: ProviderId, observation: RecordedClockObservationV1
+    ) -> BudgetView:
+        """Same original counters at a supplied owner-observed prefix, no grant."""
+        try:
+            entries = self._journal.replay()
+            projection = DurationProjection(entries, observation)
+            dispatched, completed = _debits(entries)
+            calls = self._charge_entries(provider, entries, dispatched, completed)
+            counts = tuple(
+                sum((age := projection.age_lower(entry)) is None or age < window for entry in calls)
+                for window in (_HOUR_NS, 5 * _HOUR_NS, _DAY_NS, _WEEK_NS)
+            )
+            pending = sum(
+                row.provider_id is provider
+                for row, _ in self._occupied_owned(dispatched, completed)
+            )
+            cadence = self._cadence_owned(
+                provider, self._settings.budget(provider), entries, projection
+            )
+        except DurationProjectionError as error:
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE) from error
+        hour, five_hours, day, week = counts
+        return BudgetView(provider, hour, five_hours, day, week, pending, cadence)
+
     def check_probe_availability(self, provider: ProviderId, account: str) -> None:
         """Inspect original PROBE limits without admission or a durable effect.
 
@@ -548,7 +587,13 @@ class CallBudget:
             and type(held) is not AiDispatchRecordV4
         ):
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
-        now = self._now()
+        entries = self._journal.replay()
+        owned = self._owned_observation(held, entries)
+        if owned is not None:
+            original, owned_clock = owned
+            return self._reserve_owned(original, entries, owned_clock)
+        captured = self._clock_observation() if self._clock_observation else None
+        now = self._now(captured)
         entries, dispatched, completed = self._ledger(now)
         ordinary = (
             self._management_slot(held, entries)
@@ -568,6 +613,7 @@ class CallBudget:
         held = type(record).model_validate(
             {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
         )
+        held = self._stamp_dispatch(held, entries, captured)
         limits = self._settings.budget(held.provider_id)
         if isinstance(held, AiDispatchRecordV4):
             self._work_plan(held, entries)
@@ -637,6 +683,257 @@ class CallBudget:
             or not any(item == record.binding.definition.work for item in declaration.graph.items)
         ):
             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+
+    def _owned_observation(
+        self, held: NativeAiDispatch, entries: tuple[JournalEntry, ...]
+    ) -> tuple[AiDispatchRecordV3, RecordedClockObservationV1] | None:
+        if not isinstance(held, AiDispatchRecordV3) or held.coordinator_call_window is not None:
+            return None
+        state = (
+            self._management_slot(held, entries)
+            if self._management_slot is not None
+            else "LEGACY_UTC"
+        )
+        if state == "UNKNOWN":
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+        if state != "LIVE":
+            return None
+        point = self._ordinary_clock(held, entries) if self._ordinary_clock else None
+        if point is None:
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+        return held, point
+
+    @staticmethod
+    def _stamp_dispatch(
+        held: NativeAiDispatch,
+        entries: tuple[JournalEntry, ...],
+        captured: RecordedClockObservationV1 | None,
+    ) -> NativeAiDispatch:
+        if captured is None:
+            return held
+        if captured.prefix_hash != (entries[-1].record_hash if entries else GENESIS_HASH):
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+        return type(held).model_validate(
+            {**held.model_dump(mode="python"), "clock_observation": captured}, strict=True
+        )
+
+    def _parked_owned(
+        self,
+        provider: ProviderId,
+        account: str,
+        entries: tuple[JournalEntry, ...],
+        projection: DurationProjection,
+    ) -> None:
+        states: dict[str | None, ProviderStateRecord] = {}
+        for entry in entries:
+            row = entry.record
+            if (
+                isinstance(row, ProviderStateRecord)
+                and row.provider_id is provider
+                and row.account_id in {None, account}
+            ):
+                states[row.account_id] = row
+        for row in states.values():
+            if projection.parked(row):
+                raise self._owned_refusal(
+                    BrainReason.QUOTA_EXHAUSTED
+                    if row.state is ProviderBookState.QUOTA
+                    else BrainReason.CLI_ERROR
+                )
+
+    @staticmethod
+    def _occupied_owned(
+        dispatched: dict[str, NativeAiDispatch], completed: dict[str, NativeAiCall]
+    ) -> tuple[tuple[NativeAiDispatch, SlotLifetime], ...]:
+        # Established completed contracts remain exactly _debits'. No unfinished
+        # debit is retired by a wall label or by a logical role/legacy expiry.
+        return tuple(
+            (debit, "UNKNOWN") for key, debit in dispatched.items() if key not in completed
+        )
+
+    @staticmethod
+    def _charge_entries(
+        provider: ProviderId,
+        entries: tuple[JournalEntry, ...],
+        dispatched: dict[str, NativeAiDispatch],
+        completed: dict[str, NativeAiCall],
+    ) -> tuple[JournalEntry, ...]:
+        charges: list[JournalEntry] = []
+        for entry in entries:
+            row = entry.record
+            if isinstance(
+                row, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiDispatchRecordV4)
+            ):
+                if row.provider_id is provider:
+                    charges.append(entry)
+            elif (
+                isinstance(row, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
+                and row.result.provider_id is provider
+                and row.request_id not in dispatched
+                and completed.get(row.request_id) == row
+            ):
+                charges.append(entry)
+        return tuple(charges)
+
+    @staticmethod
+    def _owned_refusal(reason: BrainReason, retry_mono_ns: int | None = None) -> BudgetRefusedError:
+        error = BudgetRefusedError(reason)
+        error.retry_mono_ns = retry_mono_ns
+        return error
+
+    def _cadence_owned(
+        self,
+        provider: ProviderId,
+        limits: ProviderBudget,
+        entries: tuple[JournalEntry, ...],
+        projection: DurationProjection,
+    ) -> int | None:
+        enabled = [
+            (index, entry)
+            for index, entry in enumerate(entries)
+            if isinstance(entry.record, BrainAdminRecord)
+            and entry.record.provider_id is provider
+            and entry.record.verb is AdminVerb.PROVIDER_ENABLE
+        ]
+        if not enabled:
+            return None
+        if not limits.ramp:
+            return self._settings.configured_cadence_s
+        enabled_index, origin = enabled[-1]
+        stage = 0
+        started = projection.upper_bound(origin)
+        for entry in entries[enabled_index + 1 :]:
+            row = entry.record
+            if (
+                isinstance(row, ProviderStateRecord)
+                and row.provider_id is provider
+                and row.state is ProviderBookState.QUOTA
+            ):
+                at = projection.upper_bound(entry)
+                before = projection.lower_bound(entry)
+                # Prove the full interval with quota-before minus enable-after.
+                # A later prefix can bound an old event's age, not its earliest
+                # occurrence; bracket uncertainty cannot accelerate the ramp.
+                if before is not None and started is not None and before >= started:
+                    _, stage = _ramp_stage(started, before, stage)
+                stage = max(0, stage - 1)
+                started = at
+        if started is not None:
+            if projection.current.monotonic_before_ns < started:
+                raise DurationProjectionError("MONOTONIC_RAMP_REGRESSED")
+            _, stage = _ramp_stage(started, projection.current.monotonic_before_ns, stage)
+        return max(
+            self._settings.configured_cadence_s,
+            (3600, 1800, self._settings.configured_cadence_s)[stage],
+        )
+
+    def _windows_owned(
+        self,
+        limits: ProviderBudget,
+        calls: tuple[JournalEntry, ...],
+        projection: DurationProjection,
+    ) -> None:
+        retries: list[int] = []
+        uncertain = False
+        caps = (
+            limits.max_calls_hour,
+            limits.max_calls_5h,
+            limits.max_calls_day,
+            limits.max_calls_week,
+        )
+        for cap, window in zip(caps, (_HOUR_NS, 5 * _HOUR_NS, _DAY_NS, _WEEK_NS), strict=True):
+            active = [
+                entry
+                for entry in calls
+                if (age := projection.age_lower(entry)) is None or age < window
+            ]
+            if cap == 0:
+                raise self._owned_refusal(BrainReason.PACING_DEFERRED)
+            if cap is not None and len(active) >= cap:
+                expiries = [projection.ready_mono(entry, window) for entry in active]
+                uncertain = uncertain or any(at is None for at in expiries)
+                known = sorted(at for at in expiries if at is not None)
+                if not uncertain:
+                    retries.append(known[len(active) - cap])
+        gap = limits.min_gap_s * NS_PER_S
+        if gap:
+            for entry in calls:
+                age = projection.age_lower(entry)
+                if age is None or age < gap:
+                    ready = projection.ready_mono(entry, gap)
+                    if ready is None:
+                        uncertain = True
+                    else:
+                        retries.append(ready)
+        if uncertain or retries:
+            raise self._owned_refusal(
+                BrainReason.PACING_DEFERRED,
+                None if uncertain else max(retries),
+            )
+
+    def _reserve_owned(
+        self,
+        held: AiDispatchRecordV3,
+        entries: tuple[JournalEntry, ...],
+        captured: RecordedClockObservationV1,
+    ) -> AiDispatchRecordV3:
+        """All original K18 checks over the same physical ledger and owned time."""
+        try:
+            projection = DurationProjection(entries, captured)
+            dispatched, completed = _debits(entries)
+            provider, account = held.provider_id, held.account_id
+            limits = self._settings.budget(provider)
+            if provider not in self._settings.enabled:
+                raise self._owned_refusal(BrainReason.DISABLED)
+            if held.request_id in dispatched or held.request_id in completed:
+                raise self._owned_refusal(BrainReason.PACING_DEFERRED)
+            self._parked_owned(provider, account, entries, projection)
+            calls = self._charge_entries(provider, entries, dispatched, completed)
+            self._windows_owned(limits, calls, projection)
+            pending = self._occupied_owned(dispatched, completed)
+            if (
+                len(pending) >= self._settings.max_concurrent_calls
+                or sum(row.provider_id is provider for row, _ in pending) >= limits.max_parallel
+            ):
+                # Native logical time does not imply physical retirement.
+                raise self._owned_refusal(BrainReason.SLOT_BUSY)
+            cadence = self._cadence_owned(provider, limits, entries, projection)
+            if cadence is None:
+                raise self._owned_refusal(BrainReason.DISABLED)
+            repair = _invalid_repair(held, dispatched, completed)
+            if held.role is Role.FORECASTER and held.attempt == 1 and not repair:
+                raise self._owned_refusal(BrainReason.PACING_DEFERRED)
+            forecasts = tuple(
+                entry
+                for entry in entries
+                if isinstance(
+                    entry.record,
+                    (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiDispatchRecordV4),
+                )
+                and entry.record.provider_id is provider
+                and entry.record.purpose is CallPurpose.DECISION
+                and entry.record.role is Role.FORECASTER
+            )
+            if held.role is Role.FORECASTER and not repair:
+                for entry in forecasts:
+                    age = projection.age_lower(entry)
+                    if age is None or age < cadence * NS_PER_S:
+                        raise self._owned_refusal(
+                            BrainReason.PACING_DEFERRED,
+                            projection.ready_mono(entry, cadence * NS_PER_S),
+                        )
+            native = AiDispatchRecordV3.model_validate(
+                {
+                    **held.model_dump(mode="python"),
+                    "at_utc_ns": captured.host_utc_ns,
+                    "clock_observation": captured,
+                },
+                strict=True,
+            )
+        except DurationProjectionError as error:
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE) from error
+        self._journal.append(native)
+        return native
 
     @staticmethod
     def _windows(limits: ProviderBudget, calls: tuple[int, ...], now: int) -> None:

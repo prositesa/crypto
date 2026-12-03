@@ -19,6 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, cast
 
+from trader.agent.brain.duration_projection import DurationProjection
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader_domain.brain_ids import ACCOUNT_PREFIX, SIGNIN_SESSION_PREFIX
 from trader_domain.brain_records import (
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
 
     from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
+    from trader_domain.brain_records import RecordedClockObservationV1
 
 type _Admin = BrainAdminRecord | BrainAdminRecordV2
 _ADMIN_TYPES: Final = (BrainAdminRecord, BrainAdminRecordV2)
@@ -506,6 +508,81 @@ class AccountBook:
     def last_recorded(self, provider: ProviderId) -> Activation | None:
         history = self._activations.get(provider, ())
         return history[-1] if history else None
+
+    def live_current(
+        self,
+        provider: ProviderId,
+        observation: RecordedClockObservationV1 | None = None,
+    ) -> Activation | None:
+        """Physical current selection, not a historical as-of or readiness grant.
+
+        An external QUOTA UTC label is not a proved reset axis. Waiting C13
+        requests with an unknown reset wait for an actual non-QUOTA transition.
+        A published reset does not mature from an early clear or a moving wall;
+        it still needs its original proved reset axis. BLOCKED
+        remains immediate. Historical current/_at are deliberately unchanged.
+        """
+        if observation is not None:
+            DurationProjection(self._entries, observation)
+        originals = {
+            activation.record_hash: activation for activation in self._activations.get(provider, ())
+        }
+        current: Activation | None = None
+        waiting: Activation | None = None
+        old_account: str | None = None
+        published_reset = False
+        states: dict[str | None, ProviderStateRecord] = {}
+
+        def parked(account: str) -> bool:
+            return any(
+                state.state is ProviderBookState.QUOTA
+                for key, state in states.items()
+                if key in {None, account}
+            )
+
+        for entry in self._entries:
+            record = entry.record
+            if isinstance(record, ProviderStateRecord) and record.provider_id is provider:
+                states[record.account_id] = record
+                if (
+                    waiting is not None
+                    and old_account is not None
+                    and not published_reset
+                    and not parked(old_account)
+                ):
+                    current = replace(waiting, effective_utc_ns=record.at_utc_ns)
+                    waiting, old_account = None, None
+            elif (
+                isinstance(record, _ADMIN_TYPES)
+                and record.provider_id is provider
+                and record.verb is AdminVerb.ACCOUNT_ACTIVATE
+            ):
+                activation = originals.get(entry.record_hash)
+                if activation is None:
+                    raise JournalBrokenError
+                # A later HUMAN request supersedes any still-pending switch.
+                waiting, old_account = None, None
+                published_reset = False
+                if (
+                    record.switch_reason is SwitchReason.BLOCKED
+                    or current is None
+                    or not parked(current.account_id)
+                ):
+                    current = replace(activation, effective_utc_ns=record.at_utc_ns)
+                else:
+                    waiting, old_account = activation, current.account_id
+                    quotas = [
+                        state
+                        for key, state in states.items()
+                        if key in {None, current.account_id}
+                        and state.state is ProviderBookState.QUOTA
+                    ]
+                    published_reset = all(state.until_utc_ns is not None for state in quotas)
+        if current is not None:
+            row = self.account(provider, current.account_id)
+            if row is None or row.removed_utc_ns is not None:
+                return None
+        return current
 
     def current(self, provider: ProviderId, now: int) -> Activation | None:
         """The activation in effect at ``now``; a superseded waiting switch never applies."""

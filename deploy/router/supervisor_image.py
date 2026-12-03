@@ -4461,22 +4461,33 @@ def _release_live(k: Kernel) -> bool | None:
     return _release_core_read(k, "live.status", _release_core_budget(k)).live
 
 
-# P6R-08 first activation. Core's bootstrap data_dir (core.db, market.db and everything else Core
-# keeps) is the managed STATE/core, disjoint from its logs_dir STATE/core-logs; a test pins it to
-# the image's /etc/trader/bootstrap.toml template.
-CORE_DATA: Final = STATE / "core"
+# P6R-08 first activation. Core opens core.db and market.db directly in its bootstrap data_dir,
+# which the image's /etc/trader/bootstrap.toml template sets to STATE (pinned by a test, measured
+# on x86 DIAG-P6-FIXCHECK-E80C); STATE also holds clock.mark and the managed core/ and core-logs/
+# leaves. So the proof looks for the database files themselves.
+CORE_STORE: Final = STATE
+STORE_FILES: Final = tuple(
+    name + suffix
+    for name in ("core.db", "market.db")
+    for suffix in ("", "-wal", "-shm", "-journal")
+)
 # The facts of a store that does not exist yet. With no core.db no durable LIVE authorization
 # (lva_) can exist to restore, and 0 names an absent database.
 BOOTSTRAP_SCHEMAS: Final = (("core.db", 0), ("market.db", 0))
 
 
 def _core_store_empty(k: Kernel) -> bool:
-    data = k.SafeDirectory(CORE_DATA, CORE_UID)
+    """No store file of either database exists (any entry kind, a dangling link included)."""
+    data = k.SafeDirectory(CORE_STORE, CORE_UID)
     try:
-        with os.scandir(data.fd) as entries:
-            empty = next(entries, None) is None
+        for name in STORE_FILES:
+            try:
+                os.stat(name, dir_fd=data.fd, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            return False
         data.check()
-        return empty
+        return True
     finally:
         data.close()
 

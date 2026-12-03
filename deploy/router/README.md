@@ -17,8 +17,8 @@ image/target/schemas, same interpreter) and atomically replaces the deploy-owned
 current link, keeping the old one as previous; `rollback` flips back under the same
 checks. Root's facts normally come from the running Core. For the first install and
 activation, when no current link exists (so no Core is declared or can start before the
-flip takes effect), the native census shows no Core process and Core's data_dir
-/data/state/core is empty, Root answers
+flip takes effect), the native census shows no Core process and no core.db/market.db
+file (nor its -wal/-shm/-journal) exists in Core's data_dir /data/state, Root answers
 BOOTSTRAP_EMPTY_STORE instead: both schemas 0 (no database yet, so the release must
 declare a range that starts at 0) and no LIVE authorization (no durable lva_ can exist
 without core.db). An existing store, or a declared release, with no running Core keeps

@@ -5,7 +5,8 @@
 Without a running Core the native facts were always unknown, so no release could ever be
 installed or activated and Core could never start. Root now answers BOOTSTRAP_EMPTY_STORE only
 while no release is declared (so no Core row exists or can start before the flip takes effect),
-the native census shows no Core process and Core's data directory is empty, each read twice: both
+the native census shows no Core process and no store file exists in Core's data_dir, each read
+twice: both
 schemas 0 (no database yet) and no LIVE authorization (no durable lva_ can exist without core.db).
 These are synthetic DATA controls of each layer; the installed observation belongs to the native
 packet.
@@ -135,7 +136,7 @@ class _DataDirectory:
 
 def _kernel(data: Path, *, core_running: bool) -> image.Kernel:
     def directory(path: Path, uid: int) -> _DataDirectory:
-        assert (path, uid) == (image.CORE_DATA, image.CORE_UID)
+        assert (path, uid) == (image.CORE_STORE, image.CORE_UID)
         return _DataDirectory(data)
 
     return cast(
@@ -154,14 +155,18 @@ def undeclared(monkeypatch: pytest.MonkeyPatch) -> list[bool]:
 
 def test_the_checked_store_is_cores_bootstrap_data_dir() -> None:
     # Core opens data_dir/core.db and data_dir/market.db; the image installs this public template
-    # as /etc/trader/bootstrap.toml. Its data and log paths are the two disjoint managed leaves.
+    # as /etc/trader/bootstrap.toml (x86 DIAG-P6-FIXCHECK-E80C measured data_dir /data/state).
     template = Path(image.__file__).with_name("bootstrap.example.toml")
     paths = tomllib.loads(template.read_text(encoding="utf-8"))["paths"]
-    assert Path(paths["data_dir"]) == image.CORE_DATA == image.STATE / "core"
-    assert Path(paths["logs_dir"]) == image.STATE / "core-logs"
+    assert Path(paths["data_dir"]) == image.CORE_STORE == image.STATE
     assert {name for name, _version in image.BOOTSTRAP_SCHEMAS} == {
         CORE_DB_FILENAME,
         MARKET_DB_FILENAME,
+    }
+    assert set(image.STORE_FILES) == {
+        name + suffix
+        for name in (CORE_DB_FILENAME, MARKET_DB_FILENAME)
+        for suffix in ("", "-wal", "-shm", "-journal")
     }
 
 
@@ -169,6 +174,10 @@ def test_root_reports_bootstrap_facts_only_without_core_and_with_an_empty_store(
     tmp_path: Path, undeclared: list[bool]
 ) -> None:
     assert image.BOOTSTRAP_SCHEMAS == (("core.db", 0), ("market.db", 0))
+    # The image's own entries in /data/state are not a store.
+    (tmp_path / "clock.mark").write_bytes(b"")
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core-logs").mkdir()
     k = _kernel(tmp_path, core_running=False)
     assert image._release_bootstrap(k) == (False, (("core.db", 0), ("market.db", 0)))
     assert undeclared == [False]
@@ -188,8 +197,8 @@ def test_a_declared_release_keeps_the_facts_unknown(tmp_path: Path, undeclared: 
     assert image._release_bootstrap(_kernel(tmp_path, core_running=False)) is None
 
 
-@pytest.mark.parametrize("entry", ["core.db", "market.db", "core.db-wal", "emergency", "anything"])
-def test_any_store_entry_keeps_the_facts_unknown(
+@pytest.mark.parametrize("entry", image.STORE_FILES)
+def test_any_store_file_keeps_the_facts_unknown(
     tmp_path: Path, undeclared: list[bool], entry: str
 ) -> None:
     assert undeclared == [False]
@@ -228,7 +237,7 @@ def test_each_fact_is_read_twice_and_a_change_on_the_second_pass_holds(
         return True
 
     def directory(path: Path, uid: int) -> _DataDirectory:
-        assert (path, uid) == (image.CORE_DATA, image.CORE_UID)
+        assert (path, uid) == (image.CORE_STORE, image.CORE_UID)
         listings.append(len(listings))
         if len(listings) == 2:  # Core created its store between the two passes.
             (tmp_path / "core.db-wal").write_bytes(b"")

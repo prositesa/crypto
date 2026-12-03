@@ -120,11 +120,14 @@ LabModel parent roundtrip, remain Linux UNRUN. The old source witness 89060dddd3
 is retained without any before/after runtime claim. The native immutable policy
 publisher/effective H configuration capture, P16 enrollment and actual restriction
 effects remain missing or owner integrations; a packet cannot replace those facts.
-The missing rollback H key declarations are now a bounded P14 candidate task in
-NEW config/learn_policy_keys.py and its direct control only. Their accepted values
-come from PLAN5.7/section7; original key factories and the existing H/AI-NEVER namespace
-are reused. Central registry/default export/consistency and the native configuration
-reader stay owner-held until their specific integration release.
+The eight missing rollback H key declarations are now built in config/learn_policy_keys.py
+through the original factory callbacks, without a parser or import cycle. The typed
+projection requires validated values and an explicit policy hash; the frequency check
+preserves partial-registry behavior. Accepted literals and bounds come from PLAN5.7/
+section7 and OriginalRollbackPolicy. Source a5adeb641e is reviewed C0/static-pass with
+45 cases Linux UNRUN. Central registry/default export/consistency wiring and the native
+configuration reader remain owner-held; these definitions are not activated defaults
+or a native policy publisher.
 
 MINOR and MAJOR consumers now share the original five-field action identity, status
 priority and pending-action reducer in gate/actions.py. ChangeGate delegates its

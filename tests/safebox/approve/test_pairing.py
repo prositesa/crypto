@@ -52,10 +52,18 @@ def security(b: Book) -> list[str]:
     return [str(fields["reason"]) for _, fields in b.ledger.rows(LedgerKind.SECURITY_EVENT)]
 
 
+def root_args(p: Pairing, code: object) -> dict[str, object]:
+    """The root wrapper's decision arguments: the code and its previewed request reference."""
+    rows = must(p.list_root({}))["pending"]
+    assert isinstance(rows, list)
+    [row] = [row for row in rows if row["display_id"] == code]
+    return {"display_id": code, "expected_ref": row["expected_ref"]}
+
+
 def paired(p: Pairing, source: str = PHONE) -> tuple[str, str]:
     started = must(p.start({"source": source, "device": "iPhone Safari"}))
     code, pre = str(started["display_id"]), str(started["pre"])
-    assert must(p.approve_root({"display_id": code}))["decision"] == "APPROVED"
+    assert must(p.approve_root(root_args(p, code)))["decision"] == "APPROVED"
     return code, pre
 
 
@@ -72,11 +80,18 @@ def test_start_status_approve_and_finish_store_only_the_hash_of_each_token(
         assert len(pre) >= 43  # 256 random bits, url-safe base64
         assert must(p.status({"pre": pre})) == {"display_id": code, "state": "PENDING"}
         assert must(p.finish({"pre": pre, "source": PHONE})) == {"refused": "STATE"}
+        root_rows = must(p.list_root({}))["pending"]
+        assert isinstance(root_rows, list)
+        assert len(root_rows) == 1
+        reference = root_rows[0]["expected_ref"]
+        assert re.fullmatch(r"prq_[0-9a-f]{16}", reference)
         assert must(p.list_root({})) == {
             "pending": [{"display_id": code, "source": PHONE, "device": "iPhone Safari",
-                         "age_s": 0}]
+                         "age_s": 0, "expected_ref": reference}]
         }  # fmt: skip
-        decided = must(p.approve_root({"display_id": code.replace("-", "").lower()}))
+        decided = must(
+            p.approve_root({"display_id": code.replace("-", "").lower(), "expected_ref": reference})
+        )
         assert decided == {
             "decision": "APPROVED", "device": "iPhone Safari", "display_id": code,
             "source": PHONE,
@@ -134,12 +149,13 @@ def test_a_stolen_pre_pair_token_used_while_pending_voids_the_request_before_its
         p, devices = pairing(b)
         started = must(p.start({"source": PHONE, "device": "iPhone Safari"}))
         code, pre = str(started["display_id"]), str(started["pre"])
+        previewed = root_args(p, code)
         assert must(p.finish({"pre": pre, "source": LAPTOP})) == {"refused": "PAIR"}
         assert security(b) == ["PAIR_THEFT"]
         assert must(p.status({"pre": pre}))["state"] == "REJECTED"
         assert must(p.list_root({})) == {"pending": []}
         # The owner's later approval finds nothing to approve, so the thief cannot race him.
-        assert must(p.approve_root({"display_id": code})) == {"refused": "UNKNOWN"}
+        assert must(p.approve_root(previewed)) == {"refused": "UNKNOWN"}
         assert must(p.finish({"pre": pre, "source": PHONE})) == {"refused": "STATE"}
         assert must(p.finish({"pre": pre, "source": LAPTOP})) == {"refused": "PAIR"}
         assert security(b) == ["PAIR_THEFT", "PAIR_THEFT"]
@@ -176,10 +192,10 @@ def test_pending_request_flooding_is_capped_at_three_and_ten_starts_an_hour(
         assert len(codes) == PENDING_MAX  # unique among pending
         assert must(p.start({"source": LAPTOP, "device": "b"})) == {"refused": "CAP"}
         for code in codes:
-            assert must(p.reject_root({"display_id": code}))["decision"] == "REJECTED"
+            assert must(p.reject_root(root_args(p, code)))["decision"] == "REJECTED"
         for _ in range(STARTS_PER_HOUR - PENDING_MAX - 1):
             started = must(p.start({"source": PHONE, "device": "a"}))
-            must(p.reject_root({"display_id": started["display_id"]}))
+            must(p.reject_root(root_args(p, started["display_id"])))
         assert "display_id" in must(p.start({"source": PHONE, "device": "a"}))  # the tenth
         b.clock.advance(PAIR_TTL_NS)  # the tenth expires; the hour has not passed
         assert must(p.start({"source": PHONE, "device": "a"})) == {"refused": "RATE"}
@@ -199,8 +215,9 @@ def test_a_request_expires_after_600_s_even_when_approved(tmp_path: Path) -> Non
         assert must(p.status({"pre": pre})) == {"display_id": code, "state": "EXPIRED"}
         assert must(p.finish({"pre": pre, "source": PHONE})) == {"refused": "STATE"}
         started = must(p.start({"source": PHONE, "device": "a"}))
+        previewed = root_args(p, started["display_id"])
         b.clock.advance(PAIR_TTL_NS)
-        assert must(p.approve_root({"display_id": started["display_id"]})) == {"refused": "UNKNOWN"}
+        assert must(p.approve_root(previewed)) == {"refused": "UNKNOWN"}
         p.close()
         devices.close()
 
@@ -252,7 +269,7 @@ def test_pairing_is_served_without_a_device_and_header_only_with_one(tmp_path: P
             assert CODE.fullmatch(str(started["display_id"]))
             header = ask(sbweb, "view", {"args": {"section": "header"}, "cookie": "forged"})
             assert header == {"refused": "DEVICE"}
-            must(chain.pairing.approve_root({"display_id": started["display_id"]}))
+            must(chain.pairing.approve_root(root_args(chain.pairing, started["display_id"])))
             finish = {"args": {"pre": started["pre"], "source": INSIDE}}
             cookie = str(ask(sbweb, "pair.finish", finish)["device"])  # type: ignore[index]
             header = ask(sbweb, "view", {"args": {"section": "header"}, "cookie": cookie})

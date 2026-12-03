@@ -1,9 +1,9 @@
-"""Fixed keyless read/stream transport; expected-peer DATA never approves a slot.
+"""Fixed keyless purpose transport; expected-peer DATA never approves a slot.
 
 Only the image composition supplies ChannelProfileSource. Absence refuses before
 socket I/O. Peer PID may be zero across native container namespaces (PA1); this
 transport never adopts, signals or fabricates process identity. The first wire
-frame remains the original gate.read or stream.attach, with no invented HELLO.
+frame uses its original verb, with no invented HELLO.
 """
 
 from __future__ import annotations
@@ -27,7 +27,12 @@ from trader.adapters.base.sbox_client import (
     ImagePeerPin,
     PeerMode,
 )
-from trader.adapters.base.sbox_verbs import FRAME_CAP_BYTES, StreamLink, VerbRefusedError
+from trader.adapters.base.sbox_verbs import (
+    FRAME_CAP_BYTES,
+    SboxGateReader,
+    StreamLink,
+    VerbRefusedError,
+)
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE as _BINANCE_ROWS
 from trader.adapters.bybit.trade_endpoints import WRITE_TABLE as _BYBIT_ROWS
 from trader.adapters.okx.trade_endpoints import WRITE_TABLE as _OKX_ROWS
@@ -42,6 +47,7 @@ from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from trader.adapters.base.sbox_client import ChannelProfileSource
+    from trader.adapters.base.sbox_verbs import SboxConnectionLease
     from trader_domain.clock import Clock
 
 _SOCKET = Path("/run/trader-sbox/sbox.sock")
@@ -66,22 +72,92 @@ _POLICY_DIRECTORY_MODE: Final = 0o750
 _POLICY_FILE_MODE: Final = 0o440
 
 
-def _policy_body() -> dict[str, object]:
+def _policy_body(
+    *,
+    write_status: bool = True,
+    extended: bool = False,
+    session_liveness: bool = False,
+    mail: bool = False,
+) -> dict[str, object]:
+    if extended and not write_status:
+        raise ValueError("extended policy requires write.status")
+    if session_liveness and not extended:
+        raise ValueError("session liveness requires extended policy")
+    if mail and not extended:
+        raise ValueError("mail requires extended policy")
     return {
-        "format": "trader.sbox-channel.policy.v1",
+        "format": (
+            "trader.sbox-channel.policy.v5"
+            if mail
+            else "trader.sbox-channel.policy.v4"
+            if session_liveness
+            else "trader.sbox-channel.policy.v3"
+            if extended
+            else "trader.sbox-channel.policy.v2"
+            if write_status
+            else "trader.sbox-channel.policy.v1"
+        ),
         "peer_mode": "uid",
         "peer_uid": 1010,
         "socket_path": str(_SOCKET),
         "frame_deadline_ms": 1000,
         "max_frame_bytes": FRAME_CAP_BYTES,
         "core_connections": 6,
-        "purposes": ["gate.read", "stream.attach"],
+        "purposes": (
+            [
+                "gate.read",
+                "stream.attach",
+                "write.status",
+                "charter.get",
+                "guard.facts",
+                "guard.leverage_bound",
+                "ceilings.get",
+            ]
+            + (["stream.session"] if session_liveness else [])
+            + (["mail.send"] if mail else [])
+            if extended
+            else ["gate.read", "stream.attach", "write.status"]
+            if write_status
+            else ["gate.read", "stream.attach"]
+        ),
     }
 
 
-def _policy_bytes(raw: bytes) -> bool:
-    # Exact canonical bytes also refuse bool/int aliases and every extra field.
-    return type(raw) is bytes and raw == canonical_bytes(_policy_body()) + b"\n"
+_MAIL_POLICY: Final = canonical_bytes(_policy_body(extended=True, mail=True)) + b"\n"
+_SESSION_MAIL_POLICY: Final = (
+    canonical_bytes(_policy_body(extended=True, session_liveness=True, mail=True)) + b"\n"
+)
+_SESSION_POLICY: Final = canonical_bytes(_policy_body(extended=True, session_liveness=True)) + b"\n"
+_EXTENDED_POLICY: Final = canonical_bytes(_policy_body(extended=True)) + b"\n"
+_STATUS_POLICY: Final = canonical_bytes(_policy_body()) + b"\n"
+_LEGACY_POLICY: Final = canonical_bytes(_policy_body(write_status=False)) + b"\n"
+
+
+def _policy_bytes(
+    raw: bytes, *, require_write_status: bool = False, purpose: str | None = None
+) -> bool:
+    if type(raw) is not bytes or (purpose is not None and type(purpose) is not str):
+        return False
+    if purpose not in {
+        None,
+        "gate.read",
+        "stream.attach",
+        "write.status",
+        "charter.get",
+        "mail.send",
+    }:
+        return False
+    if purpose == "mail.send":
+        return raw in (_MAIL_POLICY, _SESSION_MAIL_POLICY)
+    if purpose == "charter.get":
+        return raw in (_MAIL_POLICY, _SESSION_MAIL_POLICY, _SESSION_POLICY, _EXTENDED_POLICY)
+    return raw in (
+        _MAIL_POLICY,
+        _SESSION_MAIL_POLICY,
+        _SESSION_POLICY,
+        _EXTENDED_POLICY,
+        _STATUS_POLICY,
+    ) or (not require_write_status and purpose != "write.status" and raw == _LEGACY_POLICY)
 
 
 def _fixed_policy_read() -> bytes | None:  # noqa: C901, PLR0912, PLR0915 -- One fixed native FD lifetime with independent cleanup.
@@ -192,7 +268,9 @@ class NativeImageChannelProfile:
     def closed_now(self) -> bool:
         return self._closed
 
-    async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
+    async def channel_profile(
+        self, *, deadline_ns: int, require_write_status: bool = False, purpose: str | None = None
+    ) -> ChannelProfile | None:
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise VerbRefusedError("SBOX_PROFILE_DEADLINE_REFUSED")
         if self.closed_now():
@@ -215,7 +293,13 @@ class NativeImageChannelProfile:
                     await job.collect(deadline_ns=end)
                 job.start(_fixed_policy_read, deadline_ns=end)
                 raw = await job.collect(deadline_ns=end)
-                if self.closed_now() or raw is None or not _policy_bytes(raw):
+                if (
+                    self.closed_now()
+                    or raw is None
+                    or not _policy_bytes(
+                        raw, require_write_status=require_write_status, purpose=purpose
+                    )
+                ):
                     return None
                 return ChannelProfile(
                     ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(duration, 1000, FRAME_CAP_BYTES)
@@ -350,7 +434,7 @@ class NativeGateWriteProfile:
 
 
 class NativeReadOpener:
-    """One fixed endpoint and one closed read purpose; no write connection escape.
+    """One fixed endpoint and one closed native purpose; no generic connection escape.
 
     A profile is expected identity/limits DATA. Genuine installed IMAGE provenance
     belongs to its actual production source, while active-slot state remains a
@@ -363,9 +447,23 @@ class NativeReadOpener:
         *,
         profile_source: ChannelProfileSource | None,
         purpose: str,
+        nonprotective_reader: SboxGateReader | None = None,
     ) -> None:
-        if type(purpose) is not str or purpose not in {"gate.read", "stream.attach"}:
+        if type(purpose) is not str or purpose not in {
+            "gate.read",
+            "stream.attach",
+            "write.status",
+            "charter.get",
+            "mail.send",
+        }:
             raise VerbRefusedError("SBOX_READ_PURPOSE_REFUSED")
+        if purpose == "mail.send":
+            if type(nonprotective_reader) is not SboxGateReader:
+                raise VerbRefusedError("SBOX_MAIL_ADMISSION_REQUIRED")
+        elif nonprotective_reader is not None:
+            raise VerbRefusedError("SBOX_MAIL_ADMISSION_UNEXPECTED")
+        self._nonprotective_reader = nonprotective_reader
+        self._open_cleanup_error: BaseException | None = None
         self._clock, self._source, self._purpose = clock, profile_source, purpose
         self._last = -1
         self._closed = False
@@ -375,7 +473,13 @@ class NativeReadOpener:
 
     def sample(self) -> int:
         now = self._clock.monotonic_ns()
-        if self._closed or type(now) is not int or now < 0 or now < self._last:
+        if (
+            self._closed
+            or self._open_cleanup_error is not None
+            or type(now) is not int
+            or now < 0
+            or now < self._last
+        ):
             raise VerbRefusedError("SBOX_READ_CLOCK_OR_LIFETIME_REFUSED")
         self._last = now
         return now
@@ -426,11 +530,18 @@ class NativeReadOpener:
                 await task.result().close()
             raise
 
-    async def _open(self, *, deadline_ns: int) -> _PurposeLink:
+    async def _open(self, *, deadline_ns: int) -> _PurposeLink:  # noqa: C901, PLR0912 -- One native open retains its exact slot and partial-close debt.
         if sys.platform != "linux" or self._source is None:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
         async with asyncio.timeout(self.remaining(deadline_ns)):
-            profile = await self._source.channel_profile(deadline_ns=deadline_ns)
+            if self._purpose in {"write.status", "charter.get", "mail.send"}:
+                if type(self._source) is not NativeImageChannelProfile:
+                    raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
+                profile = await self._source.channel_profile(
+                    deadline_ns=deadline_ns, purpose=self._purpose
+                )
+            else:
+                profile = await self._source.channel_profile(deadline_ns=deadline_ns)
         if type(profile) is not ChannelProfile:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
         pin, limits = profile.peer_pin, profile.limits
@@ -445,22 +556,46 @@ class NativeReadOpener:
         self.remaining(deadline_ns)
         endpoint = _Endpoint(pin)
         link = None
+        nonprotective_lease = None
         try:
             endpoint.check()
+            if self._nonprotective_reader is not None:
+                nonprotective_lease = (
+                    await self._nonprotective_reader.acquire_nonprotective_connection(
+                        deadline_ns=deadline_ns
+                    )
+                )
             async with asyncio.timeout(
                 min(self.remaining(deadline_ns), limits.connect_timeout_ms / 1000)
             ):
                 reader, writer = await asyncio.open_unix_connection(str(_SOCKET))
-            link = _PurposeLink(self, reader, writer, endpoint, pin, limits, deadline_ns)
+            link = _PurposeLink(
+                self,
+                reader,
+                writer,
+                endpoint,
+                pin,
+                limits,
+                deadline_ns,
+                nonprotective_lease=nonprotective_lease,
+            )
             self._links.add(link)
             _peer(writer, pin)
             endpoint.check()
             self.remaining(deadline_ns)
-        except BaseException:
+        except BaseException as original:
             if link is not None:
                 await link.close()
             else:
-                endpoint.close()
+                try:
+                    endpoint.close()
+                except BaseException as cleanup:  # noqa: BLE001 -- Unknown native cleanup retains the same resource and error.
+                    self._open_cleanup_error = cleanup
+                    raise BaseExceptionGroup(
+                        "SBOX_OPEN_AND_ENDPOINT_RETIREMENT_UNCONFIRMED", [original, cleanup]
+                    ) from None
+                if nonprotective_lease is not None:
+                    nonprotective_lease.release()
             raise
         else:
             return link
@@ -469,6 +604,7 @@ class NativeReadOpener:
     def release_ready(self) -> bool:
         return (
             self._closed
+            and self._open_cleanup_error is None
             and not self._links
             and not self._opening
             and (
@@ -493,6 +629,8 @@ class NativeReadOpener:
             await asyncio.gather(*tuple(self._opening), return_exceptions=True)
         if self._links:
             failures.append(VerbRefusedError("SBOX_READ_LINKS_REMAIN_HELD"))
+        if self._open_cleanup_error is not None:
+            failures.append(self._open_cleanup_error)
         if failures:
             raise BaseExceptionGroup("SBOX_READ_RETIREMENT_UNCONFIRMED", failures)
 
@@ -505,7 +643,7 @@ class NativeReadOpener:
 
 
 class _PurposeLink:
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- One link retains its socket, endpoint, peer and original Reader resource.
         self,
         owner: NativeReadOpener,
         reader: asyncio.StreamReader,
@@ -514,7 +652,10 @@ class _PurposeLink:
         pin: ImagePeerPin,
         limits: ChannelLimits,
         deadline: int,
+        *,
+        nonprotective_lease: SboxConnectionLease | None = None,
     ) -> None:
+        self._nonprotective_lease = nonprotective_lease
         self._owner, self._writer, self._endpoint = owner, writer, endpoint
         self._pin, self._limits, self._deadline = pin, limits, deadline
         self._frames = StreamLink(reader, writer)
@@ -565,7 +706,16 @@ class _PurposeLink:
             body = await self._frames.receive()
         if len(body) > self._limits.reply_cap_bytes:
             raise VerbRefusedError("SBOX_READ_REPLY_REFUSED")
-        self._check()
+        if self._owner._purpose == "mail.send":
+            # A complete received queue reply is a fact even when H was reached.
+            # No further frame I/O is permitted; current ownership/peer still bind it.
+            if self._closing is not None:
+                raise VerbRefusedError("SBOX_READ_LINK_CLOSED")
+            self._owner.sample()
+            _peer(self._writer, self._pin)
+            self._endpoint.check()
+        else:
+            self._check()
         return body
 
     async def _retire(self) -> None:
@@ -582,6 +732,9 @@ class _PurposeLink:
             failures.append(error)
         if failures:
             raise BaseExceptionGroup("SBOX_READ_LINK_RETIREMENT_UNCONFIRMED", failures)
+        if self._nonprotective_lease is not None:
+            self._nonprotective_lease.release()
+            self._nonprotective_lease = None
         self._owner._links.discard(self)
 
     async def close(self) -> None:

@@ -10,7 +10,14 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
-from trader_domain.clock import ClockOffsetPolicy, ClockOffsetState, OffsetEstimate, OffsetReason
+from trader_domain.clock import (
+    ClockOffsetPolicy,
+    ClockOffsetState,
+    OffsetEstimate,
+    OffsetObservation,
+    OffsetReason,
+    OffsetSample,
+)
 from trader_domain.venues import VenueId
 
 
@@ -78,6 +85,47 @@ class OwnedClockRound:
         if type(self.stop) is not OwnedRoundStop:
             raise TypeError("round stop must be a native OwnedRoundStop")
         object.__setattr__(self, "estimate", _copy_estimate(self.estimate))
+
+
+@dataclass(frozen=True, slots=True)
+class OwnedExchangeObservation:
+    """One actual source and detached point projection, not ENTRY authority.
+
+    The host readings retain their actual sequential observation; they are not
+    simultaneous. A missing selected sample stays missing, including its
+    original estimate/reasons. No current clock read or fallback occurs here.
+    """
+
+    source: VenueId
+    point: OffsetObservation
+
+    def __post_init__(self) -> None:
+        if type(self.source) is not VenueId:
+            raise TypeError("observation source must be an exact VenueId")
+        point = self.point
+        if type(point) is not OffsetObservation:
+            raise TypeError("an exact OffsetObservation is required")
+        if type(point.host_utc_ns) is not int or type(point.monotonic_ns) is not int:
+            raise TypeError("observation host readings must be native integer nanoseconds")
+        sample = point.selected_sample
+        if sample is not None:
+            if type(sample) is not OffsetSample:
+                raise TypeError("observation sample must be an exact OffsetSample or None")
+            sample = OffsetSample(
+                sample.offset_ns,
+                sample.rtt_ns,
+                sample.uncertainty_ns,
+                sample.anchor_utc_ns,
+                sample.anchor_mono_ns,
+                sample.server_time_ms,
+            )
+        object.__setattr__(
+            self,
+            "point",
+            OffsetObservation(
+                point.host_utc_ns, point.monotonic_ns, sample, _copy_estimate(point.estimate)
+            ),
+        )
 
 
 class OwnedExchangeTime(Protocol):

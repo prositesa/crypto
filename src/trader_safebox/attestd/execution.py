@@ -9,6 +9,7 @@ HOME custody. No credential file is opened and no approval flag is used.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, Protocol
@@ -25,7 +26,7 @@ from trader_safebox.attestd.helper_client import (
     validate_account_binding,
 )
 from trader_safebox.attestd.live_watch import watch_for
-from trader_safebox.attestd.protocol import BoundCall, bind_call
+from trader_safebox.attestd.protocol import BoundCall, CallRunV2, bind_call
 from trader_safebox.attestd.render import (
     MAX_CHARTER_BYTES,
     PromptTooLargeError,
@@ -39,6 +40,7 @@ from trader_safebox.attestd.spawn_profile import (
     SCHEMALESS_KIND_NAMES,
     LaunchProfile,
     ProfileTable,
+    RunKind,
 )
 
 if TYPE_CHECKING:
@@ -175,12 +177,19 @@ class HelperExecution:
         if call.request.kind.value in SCHEMALESS_KIND_NAMES:
             call.profile.frozen_command(call.request.kind.value)
             return None
+        decision = call.request.kind is not RunKind.PROBE
+        if decision and type(call.request) is not CallRunV2:
+            raise HelperHeldError("CHARTER_BINDING_REFUSED")
         if self.charter is None:
             raise HelperHeldError("authenticated sbox charter.get producer unavailable")
         async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
             raw = await self.charter.charter_core()
         if type(raw) is not bytes or not 0 < len(raw) <= MAX_CHARTER_BYTES:
             raise HelperHeldError("authenticated charter bytes refused")
+        if isinstance(call.request, CallRunV2) and (
+            hashlib.sha256(raw).hexdigest() != call.request.expected_charter_sha256
+        ):
+            raise HelperHeldError("CHARTER_BINDING_REFUSED")
         try:
             text = raw.decode("utf-8")
         except UnicodeError:
@@ -259,6 +268,7 @@ class HelperExecution:
                 "NOT_SIGNED_IN",
                 "ACCOUNT_METADATA_REFUSED",
                 "PROFILE_HELD",
+                "SPAWN_FAILED",
             }:
                 raise
             return PreSpawnRefusal(PreSpawnCode(error.code))

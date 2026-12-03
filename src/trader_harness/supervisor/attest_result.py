@@ -15,7 +15,14 @@ from trader_domain.brain_cli import (
     version_reason,
 )
 from trader_domain.brain_specs import StatusParser, spec_of
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_wire import (
+    BrainCallResult,
+    BrainReason,
+    CallOutcome,
+    ManagementCallRequest,
+    NativeBrainRequest,
+    native_request,
+)
 from trader_domain.clock import Clock
 from trader_harness.supervisor.attest_output import (
     AttestOutputError,
@@ -102,14 +109,24 @@ class ProbeOutput:
 
 
 def result_from_output(
-    request: BrainCallRequest,
+    request: NativeBrainRequest,
     output: CallOutput,
     stdout: bytes,
     stderr: bytes,
     clock: Clock,
 ) -> BrainCallResult:
-    if type(request) is not BrainCallRequest or type(output) is not CallOutput:
+    if type(output) is not CallOutput:
         raise AttestOutputError("native output and request required")
+    try:
+        request = native_request(request)
+    except (ValueError, TypeError):
+        raise AttestOutputError("native output and request required") from None
+    if isinstance(request, ManagementCallRequest) and (
+        output.kind is not CallKind.FINAL
+        or output.episode_id != request.scope.episode_id
+        or output.model != request.model_id
+    ):
+        raise AttestOutputError("management output belongs to another invocation")
     if type(output.kind) not in (CallKind, RunKind) or (
         type(output.kind) is RunKind and output.kind in (RunKind.STATUS, RunKind.VERSION)
     ):

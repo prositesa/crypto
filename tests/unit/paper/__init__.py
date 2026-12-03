@@ -96,7 +96,7 @@ class Inputs:
         self.book_id = 1
         self.mark = D(100)
         self.asks = ((D(101), D(1)),)
-        self.bids = ((D(99), D(100)),)
+        self.bids: tuple[tuple[Decimal, Decimal], ...] = ((D(99), D(100)),)
         self.received = clock.monotonic_ns()
         self.native_ms = clock.now_utc_ns() // 1_000_000
         self.state = DataState.FRESH

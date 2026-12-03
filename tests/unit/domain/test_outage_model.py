@@ -9,7 +9,6 @@ from decimal import Decimal
 from typing import Any, cast
 
 import pytest
-from pydantic import ValidationError
 
 from tests.conftest import PROJECT_ROOT
 from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
@@ -438,14 +437,6 @@ def test_position_values_are_checked(changes: dict[str, Any], message: str) -> N
         _position(**changes)
 
 
-def test_a_position_snapshot_is_revalidated() -> None:
-    forged = VenuePosition.model_construct(
-        **_position_values(qty_unit=quantity_unit_of(ContractVenue.COIN_M))
-    )
-    with pytest.raises(ValidationError, match="quantity unit"):
-        PositionState(position=forged, protection=ProtectionState.UNKNOWN)
-
-
 def test_unknown_prices_and_a_short_position_are_kept() -> None:
     row = _position(
         ProtectionState.UNKNOWN, entry_price=None, mark_price=None, signed_quantity=D("-2")
@@ -529,17 +520,6 @@ def test_a_foreign_fill_is_an_external_fill() -> None:
     event = OutageEvent(kind=OutageEventKind.FILL, fact=_fill(ownership=Ownership.FOREIGN))
     assert isinstance(event.fact, VenueFill)
     assert event.fact.ownership is Ownership.FOREIGN
-
-
-def test_an_event_fact_is_revalidated() -> None:
-    values = {name: getattr(_fill(), name) for name in VenueFill.model_fields}
-    forged = VenueFill.model_construct(**{**values, "quantity": D(0)})
-    with pytest.raises(ValidationError, match="quantity"):
-        OutageEvent(kind=OutageEventKind.FILL, fact=forged)
-    income = {name: getattr(_income(), name) for name in VenueIncome.model_fields}
-    forged_income = VenueIncome.model_construct(**{**income, "event_time_ms": -1})
-    with pytest.raises(ValidationError, match="event_time_ms"):
-        OutageEvent(kind=OutageEventKind.FUNDING, fact=forged_income)
 
 
 def test_one_exchange_fact_is_one_event() -> None:

@@ -160,7 +160,8 @@ def test_target_reference_remains_strict_text(bad: object) -> None:
 
 
 def test_legacy_and_no_target_keep_original_ids_and_canonical_payloads() -> None:
-    entry = make_intent()
+    # Retain the original wire input independently of the current registry default.
+    entry = make_intent(sizing={"basis": "RISK_FRACTION", "value": "0.005"})
     assert entry.target_ref == NO_TARGET
     assert entry.intent_id == "ti_J02WC314PP7HE3S7PNVZS58E0F"
     assert hashlib.sha256(canonical_json(entry).encode()).hexdigest() == (

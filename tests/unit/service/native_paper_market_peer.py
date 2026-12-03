@@ -97,6 +97,7 @@ def crossing_peer(
     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> Iterator[_CrossingPeer]:
     peer = _CrossingPeer()
+    current_stream = peer
     frames, depth = actor_cases._declared_native_frame, actor_cases._declared_native_depth_route
 
     def frame_factory(
@@ -104,17 +105,24 @@ def crossing_peer(
         books: dict[tuple[str, int], actor_cases._DeclaredNativeBook],
         original: Callable[[str, int, int], str | None],
     ) -> Callable[[str, int, int], str | None]:
-        peer.bind(books["BTCUSDT", 1])
+        stream = current_stream
+        stream.bind(books["BTCUSDT", 1])
         actual = frames(active, books, original)
-        return lambda name, now, counter: peer.frame(name, actual(name, now, counter))
+        return lambda name, now, counter: stream.frame(name, actual(name, now, counter))
 
     def depth_factory(
         initial: InitialInputs,
         books: dict[tuple[str, int], actor_cases._DeclaredNativeBook],
         tags: dict[str, int],
     ) -> Callable[[Recorded], Reply]:
+        nonlocal current_stream
+        if current_stream.original is not None:
+            # Each stream gets its own binding and update IDs. The external
+            # exchange continues to quote the last crossed levels after reopen.
+            current_stream = _CrossingPeer(crossed=current_stream.crossed)
+        stream = current_stream
         actual = depth(initial, books, tags)
-        return lambda request: peer.snapshot(request, actual(request))
+        return lambda request: stream.snapshot(request, actual(request))
 
     monkeypatch.setattr(actor_cases, "_declared_native_frame", frame_factory)
     monkeypatch.setattr(actor_cases, "_declared_native_depth_route", depth_factory)

@@ -84,17 +84,17 @@
 # ai.health.evidence_max_age_s: class H, AI reach NEVER; readme-answers AI-HEALTH-PRODUCER-20261121: age limit of a brain's last good answer
 "ai.health.evidence_max_age_s" = 90000
 
-# notify.toast.enabled: class H, AI reach NEVER; DP section 6, GL D-38
+# notify.toast.enabled: class H, AI reach NEVER; P17 FN12: local notices; e-mail setup is separate
 "notify.toast.enabled" = true
 # notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram
 "notify.telegram.enabled" = false
-# notify.email.enabled: class H, AI reach NEVER; user20261021: e-mail required; P17 FN12 pending
+# notify.email.enabled: class H, AI reach NEVER; P17 FN0/FN12: e-mail off until safe-box setup; MONITOR-ALERT-EARLY heartbeat is separate
 "notify.email.enabled" = false
-# notify.offpc.accepted: class H, AI reach NEVER; legacy flag; required e-mail; no extra GO LIVE consent
+# notify.offpc.accepted: class H, AI reach NEVER; legacy flag; router e-mail/external heartbeat setup is separate; no GO LIVE consent
 "notify.offpc.accepted" = false
 
-# ui.locale: class H, AI reach NEVER; DP section 6, RD-Q-40: English now; Arabic right-to-left follows later
-"ui.locale" = "en"
+# ui.locale: class H, AI reach NEVER; P17 PHASE-1-4-GAPS-20261126; PORTAL-DESIGN-CONTINUITY-20261108: Arabic RTL first
+"ui.locale" = "ar"
 
 # setup.complete: class H, AI reach NEVER; DP section 6, AR-M-06: core stays in STARTING until RUN
 "setup.complete" = false
@@ -261,8 +261,8 @@
 # intel.history.concurrency: class H, AI reach NEVER; Phase 3 plan task T14: how many series the bootstrap reads at the same time (the pages of one series are fetched one after the other, newest first). 16 is an engineering bound
 "intel.history.concurrency" = 4
 
-# risk.limits.max_risk_per_trade_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Ten full losses cost about 5%, half the drawdown limit
-"risk.limits.max_risk_per_trade_fraction" = "0.005"
+# risk.limits.max_risk_per_trade_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: HUMAN ceiling; the per-venue working ladder starts at 0.5%
+"risk.limits.max_risk_per_trade_fraction" = "0.10"
 # risk.limits.initial_risk_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The bootstrap size until 50 closed trades show a positive 90% lower-bound edge (M44); the 10% drawdown is then 40R
 "risk.limits.initial_risk_fraction" = "0.0025"
 # risk.limits.probe_risk_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The NO_EDGE size in SIMULATION and PAPER only, so learning continues (M52); LIVE uses 0
@@ -289,8 +289,8 @@
 "risk.limits.max_sector_risk_fraction" = "0.0075"
 # risk.limits.allowed_families: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). All the families: the bot trades every pair of the four groups (user decisions of 2026-10-10 and 2026-10-15); a non-empty subset, never UNKNOWN
 "risk.limits.allowed_families" = ["CRYPTO_PERPETUAL", "QUARTERLY_DELIVERY", "TRADIFI_PERPETUAL", "COIN_M_PERPETUAL", "COIN_M_DELIVERY"]
-# risk.limits.max_open_positions: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The open risk divided by the bootstrap risk
-"risk.limits.max_open_positions" = 6
+# risk.limits.max_open_positions: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: ten open positions per venue
+"risk.limits.max_open_positions" = 10
 # risk.limits.max_portfolio_cvar_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). alpha 0.975, one day, filtered historical simulation over up to 499 days
 "risk.limits.max_portfolio_cvar_fraction" = "0.04"
 # risk.limits.max_stress_loss_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). If every stop failed on a 2025-10-10-type day the book loses at most 12%: beyond the drawdown trip, far from ruin
@@ -309,16 +309,16 @@
 "risk.limits.family.coin_m_perpetual.max_risk_fraction" = "0.0075"
 # risk.limits.family.coin_m_delivery.max_risk_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Inverse and delivery mechanics together
 "risk.limits.family.coin_m_delivery.max_risk_fraction" = "0.005"
-# risk.limits.family.crypto_perpetual.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The global leverage cap
-"risk.limits.family.crypto_perpetual.max_leverage" = 5
-# risk.limits.family.quarterly_delivery.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The global leverage cap
-"risk.limits.family.quarterly_delivery.max_leverage" = 5
-# risk.limits.family.tradifi_perpetual.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). TradFi reopening gaps and the EWMA mark price of a closed session
-"risk.limits.family.tradifi_perpetual.max_leverage" = 3
-# risk.limits.family.coin_m_perpetual.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The COIN-M inverse liquidation lies nearer and its formula is derived
-"risk.limits.family.coin_m_perpetual.max_leverage" = 3
-# risk.limits.family.coin_m_delivery.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The COIN-M inverse liquidation lies nearer and its formula is derived
-"risk.limits.family.coin_m_delivery.max_leverage" = 3
+# risk.limits.family.crypto_perpetual.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: HUMAN ceiling; the engine chooses leverage per trade
+"risk.limits.family.crypto_perpetual.max_leverage" = 50
+# risk.limits.family.quarterly_delivery.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: HUMAN ceiling; the engine chooses leverage per trade
+"risk.limits.family.quarterly_delivery.max_leverage" = 50
+# risk.limits.family.tradifi_perpetual.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: HUMAN ceiling; the engine chooses leverage per trade
+"risk.limits.family.tradifi_perpetual.max_leverage" = 50
+# risk.limits.family.coin_m_perpetual.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: HUMAN ceiling; the engine chooses leverage per trade
+"risk.limits.family.coin_m_perpetual.max_leverage" = 50
+# risk.limits.family.coin_m_delivery.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: HUMAN ceiling; the engine chooses leverage per trade
+"risk.limits.family.coin_m_delivery.max_leverage" = 50
 # risk.limits.family.crypto_perpetual.max_spread_bps: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Plan amendment 1: no entry above this best bid and ask spread (15 crypto perpetuals, 25 quarterly, 30 TradFi, 20 COIN-M)
 "risk.limits.family.crypto_perpetual.max_spread_bps" = "15"
 # risk.limits.family.quarterly_delivery.max_spread_bps: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Plan amendment 1: no entry above this best bid and ask spread (15 crypto perpetuals, 25 quarterly, 30 TradFi, 20 COIN-M)
@@ -329,8 +329,8 @@
 "risk.limits.family.coin_m_perpetual.max_spread_bps" = "20"
 # risk.limits.family.coin_m_delivery.max_spread_bps: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Plan amendment 1: no entry above this best bid and ask spread (15 crypto perpetuals, 25 quarterly, 30 TradFi, 20 COIN-M)
 "risk.limits.family.coin_m_delivery.max_spread_bps" = "20"
-# risk.limits.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). A 5x linear long liquidates about 19.7% away; M45 asks for sustainable compounding, not the most leverage; the engine chooses the leverage below this cap (plan decision D-04)
-"risk.limits.max_leverage" = 5
+# risk.limits.max_leverage: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). P4 AMENDMENT 7: HUMAN ceiling; choose the lowest leverage fitting the trade and the unchanged liquidation-distance protections
+"risk.limits.max_leverage" = 50
 # risk.limits.min_liq_buffer_ratio: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Liquidation at least 3 stop distances away, slippage included
 "risk.limits.min_liq_buffer_ratio" = "3.0"
 # risk.limits.min_liq_sigma_multiple: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Liquidation at least 4 daily sigmas away (BTC about 7.2%)
@@ -339,12 +339,12 @@
 "risk.limits.min_liq_distance_fraction" = "0.08"
 # risk.limits.allowed_margin_types: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). A liquidated isolated position loses only its margin; CROSSED lets one wick drain the pool. The user may widen it (readme-answers 'Phase 4 plan and its defaults')
 "risk.limits.allowed_margin_types" = ["ISOLATED"]
-# risk.limits.daily_loss_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). 4R at full size, 8R at bootstrap; a latch released at 00:00 UTC (plan decision D-06)
-"risk.limits.daily_loss_fraction" = "0.02"
-# risk.limits.max_drawdown_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Measured from the high-water mark of the marked equity
-"risk.limits.max_drawdown_fraction" = "0.10"
-# risk.limits.drawdown_breach_action: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Survival first; the user may choose BLOCK_ONLY (readme-answers 'Phase 4 plan and its defaults')
-"risk.limits.drawdown_breach_action" = "FLATTEN"
+# risk.limits.daily_loss_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). RISK-LIMITS-USER-20261127: per-venue closed net results only; UTC-day latch
+"risk.limits.daily_loss_fraction" = "0.20"
+# risk.limits.max_drawdown_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). RISK-LIMITS-USER-20261127: per-venue flow-adjusted high-water mark
+"risk.limits.max_drawdown_fraction" = "0.25"
+# risk.limits.drawdown_breach_action: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). RISK-LIMITS-USER-20261127: block new risk; retain open positions and their protection
+"risk.limits.drawdown_breach_action" = "BLOCK_ONLY"
 # risk.limits.loss_velocity_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Within risk.limits.loss_velocity_window_s; catches a cascade before the daily limit
 "risk.limits.loss_velocity_fraction" = "0.015"
 # risk.limits.loss_velocity_window_s: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The window of the loss velocity trip
@@ -866,3 +866,61 @@
 "ai.pack.bars.4h" = 30
 # ai.pack.bars.1d: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
 "ai.pack.bars.1d" = 30
+
+# runtime.dash.allowed_clients: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. FN2 exact client allow-list; never an unrestricted listener
+"runtime.dash.allowed_clients" = ["192.168.0.100", "10.77.0.2"]
+# runtime.dash.device_idle_days: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.device_idle_days" = 30
+# runtime.dash.device_max_days: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.device_max_days" = 180
+# runtime.dash.max_devices: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126
+"runtime.dash.max_devices" = 4
+# runtime.dash.pair_code_ttl_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.pair_code_ttl_s" = 600
+# runtime.dash.pair_max_failures: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126
+"runtime.dash.pair_max_failures" = 5
+# runtime.dash.pair_lockout_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.pair_lockout_s" = 900
+# runtime.dash.sse.max_hz_desktop: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.max_hz_desktop" = 5
+# runtime.dash.sse.max_hz_phone: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.max_hz_phone" = 2
+# runtime.dash.sse.heartbeat_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.heartbeat_s" = 5
+# runtime.dash.sse.client_dead_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.client_dead_s" = 15
+# runtime.dash.stale_ms.mark: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.stale_ms.mark" = 3000
+# runtime.dash.stale_ms.book: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.stale_ms.book" = 2000
+# runtime.dash.view_watch.max_symbols: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126
+"runtime.dash.view_watch.max_symbols" = 2
+# runtime.dash.view_watch.lease_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.view_watch.lease_s" = 60
+# runtime.dash.chart.weight_per_min: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.chart.weight_per_min" = 120
+
+# exec.manual.confirm_dialog: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. FN6 preview confirmation
+"exec.manual.confirm_dialog" = true
+# exec.manual.max_per_min: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"exec.manual.max_per_min" = 20
+
+# ui.numerals: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. Latin numerals inside isolated financial text
+"ui.numerals" = "latn"
+# ui.timezone: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. Display zone only; financial day boundaries remain UTC
+"ui.timezone" = "Asia/Riyadh"
+# ui.theme: class H, AI reach NEVER; PORTAL-DESIGN-CONTINUITY-20261108: selected light design; optional dark mode
+"ui.theme" = "light"
+# ui.trade_theme: class H, AI reach NEVER; PORTAL-DESIGN-CONTINUITY-20261108 supersedes FN0 dark default; same selected light design
+"ui.trade_theme" = "light"
+# ui.color_up: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. Preserve approved green/red trading safety colours
+"ui.color_up" = "green"
+
+# bench.daily_pct: class H, AI reach NEVER; BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority
+"bench.daily_pct" = "10"
+# bench.target_equity_usd: class H, AI reach NEVER; BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority
+"bench.target_equity_usd" = "30000000"
+
+
+# adapt.active_set: class S, AI reach NEVER; learning PLAN LE0: immutable AdaptationSet pointer; SYSTEM via AdaptActivator or HUMAN
+"adapt.active_set" = "genesis"

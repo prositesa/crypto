@@ -49,6 +49,7 @@ FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 @dataclass
 class _PeerInputs:
     predicted: str = "0.00010000"
+    emitting_mark: bool = True
 
 
 @dataclass
@@ -100,7 +101,11 @@ async def _actual_wire(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Case]:
                 if counter != 1 and previous is not None and now_mono - previous < NS_PER_S:
                     return None
                 last_mark_ns[0] = now_mono
-            raw = original_frame(name, now_ms, counter)
+            raw = (
+                original_frame(name, now_ms, counter)
+                if inputs.emitting_mark or name != "!markPrice@arr@1s"
+                else None
+            )
             if raw is None or name != "!markPrice@arr@1s":
                 return raw
             document = json.loads(raw)

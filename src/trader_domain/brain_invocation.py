@@ -115,5 +115,20 @@ def invocation_id_of(dispatch_record_hash: str, request_sha256: str, kind: Invoc
 def invocation_schema_allowed(kind: InvocationKind, schema_id: str) -> bool:
     """V2 is an explicit non-LIVE FINAL, never a reinterpretation of the legacy schema."""
     return schema_id == INVOCATION_SCHEMAS[kind] or (
-        kind is InvocationKind.FINAL and schema_id == "brain.decision.v2"
+        kind is InvocationKind.FINAL and schema_id in {"brain.decision.v2", "review.v2"}
     )
+
+
+@dataclass(frozen=True, slots=True)
+class InvocationPublication:
+    """Original export DATA; no execution or completion authority."""
+
+    context_ref: str
+    context_sha256: str
+    call_payload_sha256: str
+    dispatch_record_hash: str
+    invocation_record_hash: str
+    issued_mono_ns: int
+    expires_mono_ns: int
+    boot_id: str
+    time_namespace: str

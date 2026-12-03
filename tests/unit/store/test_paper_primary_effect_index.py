@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+from contextlib import AsyncExitStack
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -316,7 +317,12 @@ def _synthetic_completions(
 
 
 async def _actual_prefix_scenario(inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch) -> None:
-    async with market_cases._actual_primary(inputs, monkeypatch) as actual:
+    async with AsyncExitStack() as stack:
+        # Defer the first zero-fill ACK QUERY only during the genuine submit.
+        with observed_cases._defer_zero_fill_primary_query(monkeypatch):
+            actual = await stack.enter_async_context(
+                market_cases._actual_primary(inputs, monkeypatch)
+            )
         paper = actual.original.active.case.paper
         debts = await actual.records.pending_primary_effects(
             deadline_ns=market_cases._deadline(actual)

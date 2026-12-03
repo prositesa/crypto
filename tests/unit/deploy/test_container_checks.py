@@ -244,7 +244,8 @@ def test_manifest_detects_changed_source_and_changed_build_artifact(
 ) -> None:
     path = pinned_manifest(tmp_path, monkeypatch)
     files, artifacts = checks.manifest(path, IMAGE)
-    assert len(files) == 21
+    # All reviewed IMAGE sources, including the original Root CLI installer and web child.
+    assert len(files) == 29
     assert artifacts[0][2] == "BUILD_LOG"
     artifacts[0][0].write_text("changed", encoding="utf-8")
     with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):
@@ -1307,6 +1308,9 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
         "safe-box-wheels/safebox.lock",
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
         "sbox-bootstrap/source.json",
+        "sbox-bootstrap/release.tar",
+        "sbox-bootstrap/MANIFEST.toml",
+        "sbox-bootstrap/release.json",
         "core-builder-subsets.json",
     ]
     wheels = [f"public_fixture_{i}-0-py3-none-any.whl" for i in range(4)]
@@ -1317,6 +1321,8 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
     baked["/opt/wheels/safebox.lock"] = SOURCE
     baked["/opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl"] = SOURCE
     baked["/opt/sbox-bootstrap/source.json"] = SOURCE
+    for name in ("release.tar", "MANIFEST.toml", "release.json"):
+        baked["/opt/sbox-bootstrap/" + name] = SOURCE
     baked["/opt/sbox-bootstrap/core-builder-subsets.json"] = SOURCE
     return {
         "source_head": "a" * 40,
@@ -1328,7 +1334,18 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
 
 
 @pytest.mark.parametrize(
-    "mutation", ["none", "wheel_missing", "size_bool", "alias", "head_bool", "source", "extra"]
+    "mutation",
+    [
+        "none",
+        "wheel_missing",
+        "release_missing",
+        "release_unmeasured",
+        "size_bool",
+        "alias",
+        "head_bool",
+        "source",
+        "extra",
+    ],
 )
 def test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases(mutation: str) -> None:
     binding, pins = context_report_data()
@@ -1337,6 +1354,10 @@ def test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases(mutatio
         return
     if mutation == "wheel_missing":
         del binding["files"]["safe-box-wheels/public_fixture_0-0-py3-none-any.whl"]
+    elif mutation == "release_missing":
+        del binding["files"]["sbox-bootstrap/release.tar"]
+    elif mutation == "release_unmeasured":
+        del binding["baked"]["/opt/sbox-bootstrap/MANIFEST.toml"]
     elif mutation == "size_bool":
         binding["files"]["Dockerfile"]["size"] = True
     elif mutation == "alias":
@@ -1375,10 +1396,20 @@ def test_legacy_manifest_cannot_start_current_image_controls(
 
 
 @pytest.mark.parametrize(
-    "mutation", ["none", "missing_bootstrap", "missing_core_subsets", "unmeasured_copy"]
+    "mutation",
+    [
+        "none",
+        "missing_bootstrap",
+        "missing_release",
+        "missing_release_manifest",
+        "missing_release_identity",
+        "missing_core_subsets",
+        "missing_manifest",
+        "unmeasured_copy",
+    ],
 )
-def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> None:
-    """Actual Docker producer, all eight public artifact DATA; no wheel/build acceptance."""
+def test_copy_census_includes_original_release_and_every_fixed_context_input(mutation: str) -> None:
+    """Actual Docker producer with original release artifact DATA; no wheel/build acceptance."""
     root = Path(__file__).resolve().parents[3]
     files = {
         name.removeprefix("deploy/router/"): b"public source fixture"
@@ -1388,15 +1419,28 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
     artifacts = {
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl": b"public bootstrap fixture",
         "sbox-bootstrap/source.json": b"public census fixture",
+        "sbox-bootstrap/release.tar": b"public original release archive fixture",
+        "sbox-bootstrap/MANIFEST.toml": b"public original manifest fixture",
+        "sbox-bootstrap/release.json": b"public frozen release identity fixture",
         "safe-box-wheels/safebox.lock": b"public lock fixture",
         "core-builder-subsets.json": b"public generated subset fixture",
     }
     artifacts.update({f"safe-box-wheels/public_{i}.whl": bytes([i]) for i in range(4)})
     files.update(artifacts)
+    # The generated context manifest the Dockerfile COPYs into /opt/trader (a BAKED_FILES row).
+    files["context-manifest.json"] = b"public generated manifest fixture"
     if mutation == "missing_bootstrap":
         del files["sbox-bootstrap/source.json"]
+    elif mutation == "missing_release":
+        del files["sbox-bootstrap/release.tar"]
+    elif mutation == "missing_release_manifest":
+        del files["sbox-bootstrap/MANIFEST.toml"]
+    elif mutation == "missing_release_identity":
+        del files["sbox-bootstrap/release.json"]
     elif mutation == "missing_core_subsets":
         del files["core-builder-subsets.json"]
+    elif mutation == "missing_manifest":
+        del files["context-manifest.json"]
     elif mutation == "unmeasured_copy":
         files["Dockerfile"] += b"\nCOPY --chmod=0444 source.json /opt/unmeasured.json\n"
     if mutation != "none":
@@ -1417,5 +1461,14 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
     expected.update(
         {f"/opt/wheels/safebox/public_{i}.whl": checks.digest(bytes([i])) for i in range(4)}
     )
+    expected.update(
+        {
+            "/opt/sbox-bootstrap/" + name: checks.digest(artifacts["sbox-bootstrap/" + name])
+            for name in ("release.tar", "MANIFEST.toml", "release.json")
+        }
+    )
     assert {name: observed[name] for name in expected} == expected
+    assert observed["/opt/trader/context-manifest.json"] == checks.digest(
+        b"public generated manifest fixture"
+    )
     assert len(observed) == len(checks.BAKED_FILES) + len(expected)

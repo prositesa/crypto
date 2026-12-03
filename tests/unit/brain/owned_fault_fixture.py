@@ -13,9 +13,9 @@ import os
 import socket
 from contextlib import suppress
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Final
 
-from tests.conftest import PROJECT_ROOT
 from trader_harness.supervisor.attest_client import FaultReply, decode_fault_payload
 from trader_safebox import wire
 from trader_safebox.attestd.call_fault_execution import (
@@ -26,6 +26,8 @@ from trader_safebox.attestd.call_fault_execution import (
 from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun
 from trader_safebox.attestd.spawn_profile import load_profiles
 from trader_safebox.attestd.tool_watch import Framing, WatchLimits
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # The already accepted component-test fixture limits, not product defaults.
 _LIMITS: Final = WatchLimits(4096, 1024, 16, 1)

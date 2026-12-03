@@ -35,7 +35,7 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Final
+from typing import Final, cast
 
 from trader_safebox import venues as allow
 from trader_safebox import wire
@@ -45,26 +45,35 @@ from trader_safebox.gate.journal import WriteKey
 from trader_safebox.gate.server import OrderFacts
 from trader_safebox.guard.accounting import (
     ArmingDay,
+    FastHeld,
     KrakenFlex,
     Leg,
     PoolBalance,
     adverse_rate_exact,
+    daily_headroom,
+    drawdown_headroom,
+    fast_used,
     leg_notional,
+    venue_equity,
+    venue_total_headroom,
     w_exact_legs,
 )
 from trader_safebox.guard.canary import CanaryBook
+from trader_safebox.guard.closed_results import Instrument as EconomicInstrument
 from trader_safebox.guard.cover import (
     Conditional,
     HeldPosition,
     StopExecution,
     StopKind,
     TriggerSource,
+    x_pos,
 )
-from trader_safebox.guard.latches import LatchMachine
+from trader_safebox.guard.latches import LatchMachine, VenueCondition
 from trader_safebox.guard.leverage import LeverageBook, LeverageEvent
 from trader_safebox.guard.market import MarketBook
-from trader_safebox.guard.money import GuardInputError, Side, up
+from trader_safebox.guard.money import GuardInputError, Side, exact_decimal, rational, up, whole
 from trader_safebox.guard.nav import NavLedger
+from trader_safebox.guard.position_risk import ProtectionTerms
 from trader_safebox.guard.rules import (
     GUARD_LANE_MAX,
     WINDOW_MS,
@@ -97,12 +106,14 @@ from trader_safebox.guard.staleness import (
     VenueSnapshot,
     freshness_refusal,
 )
-from trader_safebox.guard.steps import LadderState
+from trader_safebox.guard.steps import LadderState, VenueLoss
 from trader_safebox.wire import (
     AuthorityKind,
+    CeilingKey,
     CeilingView,
     Family,
     GateEffect,
+    Ladder,
     MarginMode,
     PermissionState,
     RegisteredAuthority,
@@ -283,6 +294,7 @@ class PositionRead:
     margin_usd: Decimal
     leverage: int | None
     margin_mode: MarginMode | None
+    mark: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -292,6 +304,15 @@ class EquityRead:
     pools: tuple[PoolBalance, ...]
     flex: KrakenFlex | None
     other_assets: frozenset[str]
+
+
+@dataclass(frozen=True, slots=True)
+class AccountValuation:
+    """The guard's own wallet and marked equity in one accepted native read."""
+
+    at_ns: int
+    wallet: Fraction
+    equity: Decimal
 
 
 def _document(body: bytes | str) -> object:
@@ -356,34 +377,65 @@ def _side(fields: PositionFields, row: Mapping[str, object], qty: Decimal) -> Si
     return fields.sides[text]
 
 
-def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]:
+def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]:  # noqa: C901, PLR0912 -- Validate each of the four original venue formats in one complete position read.
     """The open positions of one venue from its own signed read (zero rows dropped)."""
     fields = POSITION_FIELDS[venue]
+    document = _document(body)
+    if venue is Venue.BYBIT:
+        result = _walk(document, ("result",))
+        if not isinstance(result, dict) or result.get("nextPageCursor") != "":
+            raise ViewError("the position read is not a complete native page")
     found: list[PositionRead] = []
-    for row in _rows(_document(body), fields.rows):
+    symbols: set[str] = set()
+    for row in _rows(document, fields.rows):
         symbol = row.get(fields.symbol)
         if not isinstance(symbol, str) or not symbol:
             raise ViewError("a position names its symbol")
+        if venue is Venue.BINANCE and row.get("positionSide") != "BOTH":
+            raise ViewError("the position side is not one-way")
+        if venue is Venue.BYBIT and (
+            type(row.get("positionIdx")) is not int or row["positionIdx"] != 0
+        ):
+            raise ViewError("the position index is not one-way")
+        if venue is Venue.OKX and row.get("posSide") != "net":
+            raise ViewError("the position side is not net")
         qty = _required(row, fields.qty)
+        if fields.side is not None and qty < 0:
+            raise ViewError("a position's unsigned size is negative")
         side = _side(fields, row, qty)
         if qty == 0 or side is None:
             continue
+        if symbol in symbols:
+            raise ViewError("a position read repeats an open symbol")
+        symbols.add(symbol)
+        entry = _required(row, fields.entry)
+        if entry <= 0:
+            raise ViewError("an open position needs a positive entry")
         leverage = _number(row, fields.leverage)
         mode_text = None if fields.margin_mode is None else row.get(fields.margin_mode)
         mode = None
         if fields.margin_mode is not None:
             mode = MarginMode.ISOLATED if mode_text == fields.isolated else MarginMode.CROSSED
         liquidation = _number(row, fields.liquidation)
+        mark_field = {
+            Venue.BINANCE: "markPrice",
+            Venue.BYBIT: "markPrice",
+            Venue.OKX: "markPx",
+        }.get(venue)
+        mark = _number(row, mark_field)
+        if mark is not None and mark <= 0:
+            raise ViewError("a position mark is positive")
         found.append(
             PositionRead(
                 symbol=symbol,
                 side=side,
                 qty=abs(qty),
-                entry=_required(row, fields.entry),
+                entry=entry,
                 liquidation=None if liquidation is None or liquidation <= 0 else liquidation,
                 margin_usd=_number(row, fields.margin) or Decimal(0),
                 leverage=None if leverage is None else int(leverage),
                 margin_mode=mode,
+                mark=mark,
             )
         )
     return tuple(found)
@@ -728,6 +780,24 @@ class FlowBook:
         return amount_usd
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RealizedClose:
+    """One independently owned partial or full exit, net of its allocated fees/funding."""
+
+    row_id: str
+    closed_ns: int
+    net_usd: Decimal
+    arming: bool = False
+
+    def __post_init__(self) -> None:
+        if type(self.row_id) is not str or not self.row_id:
+            raise ViewError("a realized close has a nonempty identity")
+        whole(self.closed_ns, "closed_ns")
+        rational(self.net_usd, "closed net")
+        if type(self.arming) is not bool:
+            raise ViewError("the close's ARMING ownership is boolean")
+
+
 # ---------------------------------------------------------------------------------------------
 # One venue
 # ---------------------------------------------------------------------------------------------
@@ -740,6 +810,7 @@ class SymbolMeta:
     family: Family
     coin: str
     instrument: Instrument
+    economic: EconomicInstrument | None = None
 
 
 @dataclass(slots=True)
@@ -789,10 +860,12 @@ class VenueRuntime:
     flex: KrakenFlex | None = None
     other_assets: frozenset[str] = frozenset()
     positions: dict[str, PositionRead] = field(default_factory=dict)
+    position_revision: int = 0
     ours: set[str] = field(default_factory=set)
     declared: dict[str, Decimal] = field(default_factory=dict)
     stars: dict[str, Decimal] = field(default_factory=dict)
     stops: dict[str, tuple[Conditional, ...]] = field(default_factory=dict)
+    uncertain_protect: set[str] = field(default_factory=set)
     grew_at: dict[str, int] = field(default_factory=dict)
     arming: set[str] = field(default_factory=set)
     orders: dict[str, OrderRecord] = field(default_factory=dict)
@@ -801,6 +874,7 @@ class VenueRuntime:
     pending_signed: dict[str, Pending] = field(default_factory=dict)
     """Each pending entry as signed (whole quantity); ``pending`` holds its unfilled share."""
     meta: dict[str, SymbolMeta] = field(default_factory=dict)
+    protection_terms: dict[str, ProtectionTerms] = field(default_factory=dict)
     margin_modes: dict[str, MarginMode] = field(default_factory=dict)
     flows: FlowBook = field(default_factory=FlowBook)
     nav: NavLedger | None = None
@@ -812,6 +886,17 @@ class VenueRuntime:
     last_fresh_ns: int | None = None
     last_fresh_equity_usd: Decimal | None = None
     reference_usd: Decimal | None = None
+    realized_day_net_usd: Decimal | None = None
+    """Closed net stays unknown until sbox's own complete UTC-day history is rebuilt."""
+    realized_closes: dict[str, RealizedClose] = field(default_factory=dict)
+    economic_tracking: bool = False
+    economic_pending: bool = False
+    economic_generation: int = 0
+    economic_source_revision: int = 0
+    before_wallet_change: AccountValuation | None = None
+    economic_start_seq: int = 0
+    economic_genesis_allowed: bool = True
+    economic_source_pending: bool = False
     arming_day: ArmingDay = field(
         default_factory=lambda: ArmingDay(
             realized_pnl_usd=Decimal(0), fees_usd=Decimal(0), funding_usd=Decimal(0)
@@ -824,6 +909,7 @@ class VenueRuntime:
     gap_snapshot_usd: Decimal | None = None
     journal_pairs: int = 0
     journal_writable: bool = True
+    star_writable: bool = True
     fee_sample: Decimal | None = None
     """G6K: the newest percentageFee of an sbox-signed Kraken fill (its own executions read)."""
     p_last: Decimal | None = None
@@ -870,22 +956,45 @@ class VenueRuntime:
     # --- reads ---------------------------------------------------------------------------------
 
     def equity_read(self, read: EquityRead, at_ns: int) -> None:
-        self.pools, self.flex, self.other_assets = read.pools, read.flex, read.other_assets
-        self.equity_at_ns = at_ns
+        self.set_equity(read, at_ns)
         self.round_equity_ns = at_ns
         if read.flex is not None:
             self.kraken_margin_at_ns = at_ns
         self._after_fresh(at_ns)
 
+    def set_equity(self, read: EquityRead, at_ns: int) -> None:
+        """Install accepted native balances and invalidate history on wallet changes."""
+        before = self._wallet_terms()
+        previous = (
+            None
+            if self.equity_at_ns is None or not self.economic_tracking
+            else AccountValuation(self.equity_at_ns, self.wallet_total(), self.equity_basis())
+        )
+        self.pools, self.flex, self.other_assets = read.pools, read.flex, read.other_assets
+        if previous is not None and before != self._wallet_terms():
+            self.before_wallet_change = previous
+            self.require_economic_source()
+        self.equity_at_ns = at_ns
+
     def positions_read(self, read: tuple[PositionRead, ...], at_ns: int) -> None:
-        self.positions = {item.symbol: item for item in read}
+        self.set_positions({item.symbol: item for item in read}, at_ns)
+        self.round_positions_ns = at_ns
+        self._after_fresh(at_ns)
+
+    def set_positions(self, positions: dict[str, PositionRead], at_ns: int) -> None:
+        """Install accepted native positions and invalidate history on inventory changes."""
+        before = {(name, row.side, row.qty, row.entry) for name, row in self.positions.items()}
+        self.positions = positions
+        after = {(name, row.side, row.qty, row.entry) for name, row in self.positions.items()}
+        if before != after:
+            self.position_revision += 1
+        if self.economic_tracking and self.positions_at_ns is not None and before != after:
+            self.require_economic_source()
         for symbol in list(self.ours):
             if symbol not in self.positions:
                 self.ours.discard(symbol)
                 self.grew_at.pop(symbol, None)
         self.positions_at_ns = at_ns
-        self.round_positions_ns = at_ns
-        self._after_fresh(at_ns)
 
     def protect_read(self, stops: Mapping[str, tuple[Conditional, ...]], at_ns: int) -> None:
         self.stops = dict(stops)
@@ -914,6 +1023,29 @@ class VenueRuntime:
     def _fresh_limit_ns(self) -> int:
         return EQUITY_EXPOSED_NS if (self.ours or self.pending) else EQUITY_FLAT_NS
 
+    def _wallet_terms(self) -> tuple[object, ...]:
+        if self.flex is not None:
+            return (self.flex.balance_value,)
+        return tuple(sorted((pool.pool_id, pool.wallet_usd) for pool in self.pools))
+
+    def require_economic_source(self) -> None:
+        """A real fill, cash or position change awaits its own independent history result."""
+        self.economic_source_revision += 1
+        self.economic_source_pending = True
+        self.realized_day_net_usd = None
+        self.mark_economic()
+
+    def _advance_nav(self, equity: Decimal) -> bool:
+        if self.economic_source_pending:
+            return False
+        if self.nav is None:
+            if not self.economic_genesis_allowed:
+                return False
+            self.nav = NavLedger.activate(equity)
+        else:
+            self.nav = self.nav.read(equity)
+        return True
+
     def _after_fresh(self, at_ns: int) -> None:
         if self.equity_at_ns is None or self.positions_at_ns is None:
             return
@@ -921,8 +1053,11 @@ class VenueRuntime:
             self._restored()
         # E_v as the guard counts it: an unclassified deposit stays held back (never PnL).
         equity = self.equity_basis() - self.flows.held_usd
-        if self.nav is None:
-            self.nav = NavLedger.activate(equity)
+        if at_ns - min(self.equity_at_ns, self.positions_at_ns) > self._fresh_limit_ns():
+            return
+        before = (self.nav, self.day_index, self.day_start_usd, self.reference_usd)
+        if not self._advance_nav(equity):
+            return  # existing signed placements without their economic checkpoint stay unknown
         if self.reference_usd is None:
             self.reference_usd = equity
         day = at_ns // DAY_NS
@@ -934,23 +1069,91 @@ class VenueRuntime:
             spanned = (
                 previous is not None
                 and not self.unrestored
-                and midnight - previous <= self._fresh_limit_ns()
+                and 0 < midnight - previous <= self._fresh_limit_ns()
                 and at_ns - midnight <= self._fresh_limit_ns()
             )
             self.day_index = day
+            self.realized_day_net_usd = None
+            self.arming_day = ArmingDay(
+                realized_pnl_usd=Decimal(0), fees_usd=Decimal(0), funding_usd=Decimal(0)
+            )
+            self.realized_closes = {
+                key: row
+                for key, row in self.realized_closes.items()
+                if row.closed_ns // DAY_NS == day
+            }
             if spanned and self.last_fresh_equity_usd is not None:
                 # Fresh across 00:00: E_v^day is the last read before it (never later, so a
                 # loss after that read counts today).
                 self.day_start_usd, self.day_unbuilt = self.last_fresh_equity_usd, False
             else:
                 self.day_start_usd, self.day_unbuilt = None, True
-        if not self.day_unbuilt:
+        # A missed midnight keeps that day's base unknown. Its later fresh reads
+        # still provide the original pre-midnight observation for the following day.
+        if self.last_fresh_ns is None or at_ns >= self.last_fresh_ns:
             self.last_fresh_ns, self.last_fresh_equity_usd = at_ns, equity
+        if before != (self.nav, self.day_index, self.day_start_usd, self.reference_usd):
+            self.mark_economic()
+
+    def mark_economic(self) -> None:
+        """A real economic state change waits for its external FULL owner before admission."""
+        if self.economic_tracking:
+            self.economic_generation += 1
+            self.economic_pending = True
 
     def day_rebuilt(self, day_index: int, day_start_usd: Decimal) -> None:
         """GV-0 rule 5: the ledger rebuilt E_v^day of ``day_index`` by time window."""
         if self.day_index == day_index:
             self.day_start_usd, self.day_unbuilt = day_start_usd, False
+            self.mark_economic()
+
+    def restore_realized_day(
+        self, day_index: int, rows: tuple[RealizedClose, ...], *, covered_through_ns: int
+    ) -> None:
+        """Apply a complete own-ledger UTC-day prefix, retaining newer completed exits.
+
+        The venue reader must prove complete pagination and ownership before calling this.
+        A partial page or a wallet delta cannot establish that a missing closed result is zero.
+        """
+        whole(day_index, "day_index")
+        whole(covered_through_ns, "covered_through_ns")
+        if covered_through_ns // DAY_NS != day_index or self.day_index != day_index:
+            raise ViewError("realized history belongs to the current UTC day")
+        combined: dict[str, RealizedClose] = {}
+        for row in rows:
+            if row.closed_ns // DAY_NS != day_index or row.closed_ns > covered_through_ns:
+                raise ViewError("a close lies outside the proven history prefix")
+            if row.row_id in combined and combined[row.row_id] != row:
+                raise ViewError("a close identity changed in history")
+            combined[row.row_id] = row
+        for key, previous in self.realized_closes.items():
+            if previous.closed_ns // DAY_NS != day_index:
+                continue
+            if previous.closed_ns <= covered_through_ns:
+                if combined.get(key) != previous:
+                    raise ViewError("complete history omitted or changed an observed close")
+            else:
+                combined[key] = previous
+        self.realized_closes = combined
+        self._sum_realized()
+        self.mark_economic()
+
+    def record_realized_close(self, row: RealizedClose) -> None:
+        """One own completed partial/full exit; replay is idempotent and conflicts stay visible."""
+        if self.day_index is None or row.closed_ns // DAY_NS != self.day_index:
+            raise ViewError("the realized close belongs to the current UTC day")
+        prior = self.realized_closes.get(row.row_id)
+        if prior is not None and prior != row:
+            raise ViewError("the realized close identity changed")
+        self.realized_closes[row.row_id] = row
+        if self.realized_day_net_usd is not None:
+            self._sum_realized()
+        self.mark_economic()
+
+    def _sum_realized(self) -> None:
+        self.realized_day_net_usd = exact_decimal(
+            sum((Fraction(row.net_usd) for row in self.realized_closes.values()), Fraction(0))
+        )
 
     # --- the Kraken guard inputs (6.D) ---------------------------------------------------------
 
@@ -1003,7 +1206,13 @@ class VenueRuntime:
         """E_v before any adjustment (KRAKEN min(collateralValue, marginEquity))."""
         if self.flex is not None:
             return min(self.flex.collateral_value, self.flex.margin_equity)
-        return sum((pool.wallet_usd for pool in self.pools), Decimal(0))
+        return venue_equity(self.pools)
+
+    def wallet_total(self) -> Fraction:
+        """Own native cash, independently of unrealized position valuation."""
+        if self.flex is not None:
+            return Fraction(self.flex.balance_value)
+        return sum((Fraction(pool.wallet_usd) for pool in self.pools), Fraction(0))
 
     def flow(self, amount_usd: Decimal) -> None:
         """A classified deposit (+) or withdrawal (-): NAV units, E_v^day and R_v move with it."""
@@ -1014,6 +1223,7 @@ class VenueRuntime:
             self.day_start_usd += amount_usd
         if self.reference_usd is not None:
             self.reference_usd += amount_usd
+        self.mark_economic()
 
     def journal_snapshot(self, at_risk_usd: Decimal, fast_used_usd: Decimal, at_ns: int) -> None:
         """GV-0 rule 2: at each fresh read sbox journals v's snapshot."""
@@ -1551,15 +1761,10 @@ def _binance_account(item: VenueRuntime, document: Mapping[str, object], at_ns: 
     if pooled is None or held is None:
         return
     if balances:
-        item.pools, item.other_assets = pooled
-        item.equity_at_ns = at_ns
+        pools, assets = pooled
+        item.set_equity(EquityRead(pools=pools, flex=item.flex, other_assets=assets), at_ns)
     if positions:
-        item.positions = held
-        for symbol in list(item.ours):
-            if symbol not in held:
-                item.ours.discard(symbol)
-                item.grew_at.pop(symbol, None)
-        item.positions_at_ns = at_ns
+        item.set_positions(held, at_ns)
     if balances or positions:
         item.stream_state(at_ns)
 
@@ -1635,11 +1840,15 @@ def _binance_algo(
     if not (isinstance(client, str) and isinstance(symbol, str) and isinstance(status, str)):
         return
     stops = item.stops.get(symbol, ())
-    if not any(stop.client_id == client for stop in stops):
-        return  # not one of our stops: foreign conditionals are never touched
+    known_stop = any(stop.client_id == client for stop in stops)
+    guard_stop = symbol in item.ours and client.startswith("gps") and _own_client_id(client)
     terminal = ALGO_TERMINAL.get(status)
-    if terminal is None:
+    if terminal is None or not (known_stop or guard_stop):
         return
+    item.order_state(
+        client,
+        OrderRecord(symbol=symbol, state=terminal, risk_increasing_entry=False, reduce_only=True),
+    )
     item.stops[symbol] = tuple(stop for stop in stops if stop.client_id != client)
     notices.append(
         Notice(
@@ -1712,6 +1921,9 @@ class GuardRuntime:
         self.cited: CitedLookup = _no_citation
         self.notices: list[Notice] = []
         self._clock = clock
+        self._human_start_sequences: dict[Venue, int] = {}
+        self._human_switch_sequences: dict[Venue, int] = {}
+        self._entry_recorder: Callable[[wire.WriteRequest, Pending], None] | None = None
 
     # --- the view ------------------------------------------------------------------------------
 
@@ -1722,6 +1934,30 @@ class GuardRuntime:
     def locked(self) -> threading.RLock:
         """The runtime's lock, for a shell applying a read to a venue's state."""
         return self._lock
+
+    def note_user_start(self, venue: Venue, sequence: int) -> None:
+        """An explicit committed START intent, retained until the FULL economic owner applies it."""
+        whole(sequence, "start sequence")
+        with self._lock:
+            if sequence >= self._human_switch_sequences.get(venue, 0):
+                self._human_start_sequences[venue] = sequence
+                self._human_switch_sequences[venue] = sequence
+
+    def cancel_user_start(self, venue: Venue, sequence: int) -> None:
+        """A later durable STOP/switch replaces any uncompleted earlier START intent."""
+        whole(sequence, "switch sequence")
+        with self._lock:
+            if sequence >= self._human_switch_sequences.get(venue, 0):
+                self._human_start_sequences[venue] = 0
+                self._human_switch_sequences[venue] = sequence
+
+    def pending_user_start(self, venue: Venue) -> int:
+        with self._lock:
+            return self._human_start_sequences.get(venue, 0)
+
+    def bind_entry_recorder(self, recorder: Callable[[wire.WriteRequest, Pending], None]) -> None:
+        """The existing signed-entry owner commits original lineage before the socket send."""
+        self._entry_recorder = recorder
 
     def _freshness(self, item: VenueRuntime, symbol: str | None, now_ns: int) -> VenueFreshness:
         exposed = bool(item.ours or item.pending)
@@ -1740,8 +1976,18 @@ class GuardRuntime:
             mark=mark,
             funding_age_ms=funding,
             needs_funding=True,
-            unrestored=item.unrestored or item.day_unbuilt,
-            journal_writable=item.journal_writable,
+            unrestored=(
+                item.unrestored
+                or item.day_unbuilt
+                or item.economic_pending
+                or item.economic_source_pending
+                or (
+                    item.economic_tracking
+                    and symbol is not None
+                    and (symbol not in item.meta or item.meta[symbol].economic is None)
+                )
+            ),
+            journal_writable=item.journal_writable and item.star_writable,
             kraken_margin_view_age_ms=_age_ms(item.kraken_margin_at_ns, now_ns),
         )
 
@@ -1786,6 +2032,9 @@ class GuardRuntime:
         fresh = (
             not item.unrestored
             and not item.day_unbuilt
+            and not item.economic_pending
+            and not item.economic_source_pending
+            and item.nav is not None
             and item.equity_at_ns is not None
             and item.positions_at_ns is not None
             and freshness_refusal(item.venue, self._freshness(item, None, now)) is None
@@ -1859,6 +2108,7 @@ class GuardRuntime:
             since=item.since,
             gap_snapshot_usd=item.gap_snapshot_usd,
             journal_pairs=item.journal_pairs,
+            realized_day_net_usd=item.realized_day_net_usd,
         )
 
     def view(self, symbol: str | None = None, venue: Venue | None = None) -> GuardView:
@@ -1871,6 +2121,11 @@ class GuardRuntime:
                 if self.permissions.state(v, clock.now_ns) is not PermissionState.NOT_CONNECTED
                 or v is venue
             }
+            if self._observe_controls(venues, clock):
+                venues = {
+                    v: self._venue_view(self.venues[v], symbol if v is venue else None, clock)
+                    for v in venues
+                }
             return GuardView(
                 venues=MappingProxyType(venues),
                 live_on=self.switches.live_on,
@@ -1881,6 +2136,128 @@ class GuardRuntime:
                 human_resumes=self.permissions.human_resumes(),
                 authorities=MappingProxyType(dict(self.authorities)),
             )
+
+    def _observe_controls(self, venues: Mapping[Venue, VenueView], clock: CorrectedClock) -> bool:
+        """Observe each venue's actual fresh terms under the runtime lock, without I/O."""
+        if not clock.trusted():
+            return False
+        conditions: dict[Venue, VenueCondition] = {}
+        losses: dict[Venue, VenueLoss | None] = {}
+        for venue, item in venues.items():
+            if not item.fresh:
+                continue
+            equity = exact_decimal(
+                Fraction(self.venues[venue].equity_basis()) + Fraction(item.equity_adjustment_usd)
+            )
+            net = item.realized_day_net_usd
+            daily = (
+                None
+                if net is None
+                else daily_headroom(
+                    step=min(
+                        self.steps.step(venue, Ladder.DAILY_LOSS),
+                        cast("Decimal", self.ceilings.values[CeilingKey.DAILY_LOSS]),
+                    ),
+                    day_start=item.day_start_usd,
+                    realized_net=net,
+                )
+            )
+            drawdown = drawdown_headroom(
+                equity=equity,
+                step=min(
+                    self.steps.step(venue, Ladder.DRAWDOWN),
+                    cast("Decimal", self.ceilings.values[CeilingKey.DRAWDOWN_FLATTEN]),
+                ),
+                hwm_nav=item.nav.hwm_nav,
+                units=item.nav.units,
+            )
+            held = tuple(
+                FastHeld(
+                    x_pos_usd=x_pos(
+                        holding.position,
+                        f_v=self.ceilings.f_v[venue],
+                        a=self.ceilings.slippage_allowance,
+                        now_ns=clock.now_ns,
+                    ),
+                    arming=holding.arming,
+                )
+                for holding in item.holdings
+            )
+            fast_step = min(
+                self.steps.step(venue, Ladder.FAST),
+                cast("Decimal", self.ceilings.values[CeilingKey.FAST_DAILY_LOSS]),
+            )
+            fast = Fraction(fast_step) * Fraction(item.day_start_usd)
+            fast -= Fraction(fast_used(day=item.arming_day, held=held))
+            conditions[venue] = VenueCondition(
+                daily_headroom=daily,
+                drawdown_headroom=drawdown,
+                total_headroom=venue_total_headroom(
+                    equity=equity,
+                    high_equity=item.nav.total_hwm_equity(),
+                    total_loss=cast("Decimal", self.ceilings.values[CeilingKey.TOTAL_LOSS]),
+                ),
+                fast_headroom=exact_decimal(fast),
+                fresh=True,
+                estimated=item.estimated,
+                flat=not item.holdings and not item.pending and not item.unresolved,
+            )
+            losses[venue] = (
+                None
+                if net is None or item.day_start_usd <= 0
+                else VenueLoss(
+                    day_loss=up(max(Fraction(0), -Fraction(net)) / Fraction(item.day_start_usd)),
+                    drawdown=item.nav.drawdown(equity),
+                )
+            )
+        observed, fired = self.latches.observe(
+            conditions=conditions,
+            total_headroom=Decimal(0),
+            fast_total_headroom=Decimal(0),
+            every_venue_fresh=False,
+            any_without_snapshot=False,
+            now_ns=clock.now_ns,
+            rest_s=int(self.ceilings.values[CeilingKey.DRAWDOWN_REST_S]),
+        )
+        observed, rebased = observed.expire(clock, conditions=conditions)
+        changed = observed != self.latches
+        previous_latches = self.latches
+        self.latches = observed
+        for event in fired:
+            self.steps = self.steps.reset(event.reset, event.venue, losses, clock.now_ns)
+        for venue in rebased:
+            runtime = self.venues[venue]
+            if runtime.nav is not None:
+                runtime.nav = runtime.nav.rebase(
+                    exact_decimal(
+                        Fraction(runtime.equity_basis()) - Fraction(runtime.flows.held_usd)
+                    )
+                )
+        for venue, runtime in self.venues.items():
+            if previous_latches.venues.get(venue) != observed.venues.get(venue) or venue in rebased:
+                runtime.mark_economic()
+        return changed or bool(fired) or bool(rebased)
+
+    def resume_total(self, venue: Venue) -> bool:
+        """His explicit per-venue resume; fresh own facts and a trusted clock are required."""
+        clock = self._clock()
+        with self._lock:
+            runtime = self.venues.get(venue)
+            if runtime is None or runtime.nav is None or not clock.trusted():
+                return False
+            view = self._venue_view(runtime, None, clock)
+            if not view.fresh:
+                return False
+            latches, accepted = self.latches.clear_total(clock, venue=venue)
+            if not accepted:
+                return False
+            equity = exact_decimal(
+                Fraction(runtime.equity_basis()) - Fraction(runtime.flows.held_usd)
+            )
+            runtime.nav = runtime.nav.resume_total(equity)
+            self.latches = latches
+            runtime.mark_economic()
+            return True
 
     def state(self) -> GuardState:
         with self._lock:
@@ -2051,6 +2428,13 @@ class GuardRuntime:
             return
         with self._lock:
             self.venues[request.venue].entry_signed(request.client_id, entry)
+        try:
+            if self._entry_recorder is not None:
+                self._entry_recorder(request, entry)
+        except BaseException:
+            with self._lock:
+                self.venues[request.venue].entry_unsent(request.client_id)
+            raise
 
     def entry_answered(self, request: wire.WriteRequest, *, placed: bool | None) -> None:
         """The signed write's answer: False (NOT_SENT or a venue refusal) drops the pending
@@ -2163,9 +2547,23 @@ class GuardRuntime:
         if not (isinstance(client, str) and isinstance(symbol, str) and isinstance(state, str)):
             return
         known = item.orders.get(client)
-        if known is None and client not in item.pending_signed:
-            return  # not one of ours: foreign orders are never adopted here
         reduce_only = order.get("R") is True or order.get("cp") is True
+        if known is None and client not in item.pending_signed:
+            if (
+                symbol in item.ours
+                and reduce_only
+                and client.startswith("gfl")
+                and _own_client_id(client)
+                and state not in OPEN_ORDER_STATES
+            ):
+                # A terminal private report can arrive before the signed close response.
+                item.order_state(
+                    client,
+                    OrderRecord(
+                        symbol=symbol, state=state, risk_increasing_entry=False, reduce_only=True
+                    ),
+                )
+            return
         record = OrderRecord(
             symbol=symbol,
             state=state,

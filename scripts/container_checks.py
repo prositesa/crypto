@@ -75,6 +75,7 @@ SOURCE_FILES: Final = (
     "deploy/router/bootstrap.example.toml",
     "deploy/router/brain_spawn_helper.py",
     "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_cli_install.py",
     "deploy/router/brain_release.py",
     "deploy/router/brain_account_homes.py",
     "deploy/router/brain_account_operations.py",
@@ -83,7 +84,14 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_startup.py",
     "deploy/router/brain_startup_coordinator.py",
     "deploy/router/release_manifest.py",
+    "deploy/router/trader_release.py",
+    "deploy/router/portal_tls.py",
     "deploy/router/safebox_state.py",
+    "deploy/router/safebox_tls.py",
+    "deploy/router/safebox_web.py",
+    "deploy/router/sbox_release.py",
+    "deploy/router/sbox_tls_control.py",
+    "deploy/router/sbox_health.py",
 )
 BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
@@ -97,6 +105,7 @@ BAKED_FILES: Final = {
     "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.example.toml",
     "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",
     "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
+    "/usr/local/lib/trader-vps/brain_cli_install.py": "deploy/router/brain_cli_install.py",
     "/usr/local/lib/trader-vps/brain_release.py": "deploy/router/brain_release.py",
     "/usr/local/lib/trader-vps/brain_account_homes.py": "deploy/router/brain_account_homes.py",
     "/usr/local/lib/trader-vps/brain_account_operations.py": (
@@ -109,8 +118,26 @@ BAKED_FILES: Final = {
         "deploy/router/brain_startup_coordinator.py"
     ),
     "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
-    "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py",
+    "/usr/local/sbin/trader-safebox": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-release": "deploy/router/trader_release.py",
+    "/usr/local/lib/trader-vps/trader_release.py": "deploy/router/trader_release.py",
+    "/usr/local/lib/trader-vps/release_manifest.py": "deploy/router/release_manifest.py",
+    "/usr/local/lib/python3.14/site-packages/deploy/router/trader_release.py": (
+        "deploy/router/trader_release.py"
+    ),
+    "/usr/local/lib/python3.14/site-packages/deploy/router/release_manifest.py": (
+        "deploy/router/release_manifest.py"
+    ),
+    # The generated context manifest itself (Dockerfile COPY into /opt/trader); its digest is
+    # measured from the complete context and is never written back into that manifest.
+    "/opt/trader/context-manifest.json": "deploy/router/context-manifest.json",
+    "/usr/local/lib/trader-vps/portal_tls.py": "deploy/router/portal_tls.py",
     "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",
+    "/usr/local/lib/trader-vps/safebox_tls.py": "deploy/router/safebox_tls.py",
+    "/usr/local/lib/trader-vps/safebox_web.py": "deploy/router/safebox_web.py",
+    "/usr/local/lib/trader-vps/sbox_release.py": "deploy/router/sbox_release.py",
+    "/usr/local/lib/trader-vps/sbox_tls_control.py": "deploy/router/sbox_tls_control.py",
+    "/usr/local/bin/trader-sbox-health": "deploy/router/sbox_health.py",
 }
 RUN_LABEL: Final = "crypto.image-controls.run"
 OWNER_LABEL: Final = "crypto.image-controls.source"
@@ -555,7 +582,7 @@ def _context_tree(directory: Path) -> dict[str, bytes]:
 
 
 def _context_baked(files: Mapping[str, bytes]) -> dict[str, str]:
-    """Closed COPY census, including every wrapper alias and all eight artifacts."""
+    """Closed COPY census, including every wrapper alias and original release artifacts."""
     expected = {path: name.removeprefix("deploy/router/") for path, name in BAKED_FILES.items()}
     wheels = sorted(
         name for name in files if name.startswith("safe-box-wheels/") and name.endswith(".whl")
@@ -568,6 +595,8 @@ def _context_baked(files: Mapping[str, bytes]) -> dict[str, str]:
     expected["/opt/wheels/safebox.lock"] = "safe-box-wheels/safebox.lock"
     expected["/opt/bootstrap/" + WHEEL_NAME] = "sbox-bootstrap/" + WHEEL_NAME
     expected["/opt/sbox-bootstrap/source.json"] = "sbox-bootstrap/source.json"
+    for name in ("release.tar", "MANIFEST.toml", "release.json"):
+        expected["/opt/sbox-bootstrap/" + name] = "sbox-bootstrap/" + name
     expected["/opt/sbox-bootstrap/" + context_builder.CORE_SUBSETS] = context_builder.CORE_SUBSETS
     observed: dict[str, str] = {}
     for line in files["Dockerfile"].decode("utf-8").splitlines():
@@ -1910,6 +1939,9 @@ def _report_context(value: object, pins: Mapping[str, object]) -> None:
             "safe-box-wheels/safebox.lock",
             "sbox-bootstrap/" + WHEEL_NAME,
             "sbox-bootstrap/source.json",
+            "sbox-bootstrap/release.tar",
+            "sbox-bootstrap/MANIFEST.toml",
+            "sbox-bootstrap/release.json",
             context_builder.CORE_SUBSETS,
         }
         | wheels
@@ -1929,6 +1961,8 @@ def _report_context(value: object, pins: Mapping[str, object]) -> None:
     baked["/opt/wheels/safebox.lock"] = checked["safe-box-wheels/safebox.lock"]
     baked["/opt/bootstrap/" + WHEEL_NAME] = checked["sbox-bootstrap/" + WHEEL_NAME]
     baked["/opt/sbox-bootstrap/source.json"] = checked["sbox-bootstrap/source.json"]
+    for name in ("release.tar", "MANIFEST.toml", "release.json"):
+        baked["/opt/sbox-bootstrap/" + name] = checked["sbox-bootstrap/" + name]
     baked["/opt/sbox-bootstrap/" + context_builder.CORE_SUBSETS] = checked[
         context_builder.CORE_SUBSETS
     ]

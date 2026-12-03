@@ -77,6 +77,7 @@ def numbers_answer(consent: Consent) -> dict[str, object]:
     view = consent.ceilings.current()
     return {
         "numbers": document_of(consent.ceilings.numbers()),
+        "effective": {"brain_charter_max_bytes": consent.ceilings.charter_max_bytes()},
         "sha256": view.sha256,
         "version": view.version,
     }

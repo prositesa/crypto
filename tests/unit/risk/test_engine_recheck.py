@@ -70,10 +70,13 @@ from trader_domain.guard_wire import (
     VenueSwitch,
     VenueSwitchState,
 )
+from trader_domain.risk_aggregate import AggregatePolicy
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import EvaluationPolicy
+from trader_domain.risk_evaluate import AggregateContext, EvaluationPolicy
 from trader_domain.risk_inputs import CanaryOtherVenues, RiskInputs
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
+from trader_domain.risk_limits import LockScope
 from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.risk_records import RiskCheckRecord, plain_object
 from trader_domain.risk_reservations import (
@@ -106,9 +109,12 @@ type Move = Callable[[Rig, TradeIntent, GateAnswer], None]
 # --- helpers ----------------------------------------------------------------------------------
 
 
-def _approved(*, owned_ms: int | None = None) -> tuple[Rig, TradeIntent, GateAnswer]:
+def _approved(
+    *, owned_ms: int | None = None, fast: bool = False
+) -> tuple[Rig, TradeIntent, GateAnswer]:
     """A two-coin SIMULATION book whose first coin's entry is APPROVED and reserved."""
-    rig = _rig(_simulation_world(2), owned_ms=owned_ms)
+    world = _simulation_world(2)
+    rig = _rig(replace(world, policy=replace(world.policy, fast=fast)), owned_ms=owned_ms)
     intent = rig.world.intents[0]
     prior = asyncio.run(rig.engine.evaluate(intent))
     assert prior.verdict.decision in APPROVED
@@ -332,7 +338,7 @@ def _guard_halt(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
 
 def _guard_total_latch(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
     del intent, prior
-    _guard_with(rig, total_latch=True)
+    _policy(rig, guard=_venue_with(rig.world.policy, total_latch=True).guard)
 
 
 def _guard_entry_blocked(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
@@ -385,9 +391,7 @@ def _guard_steps(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
 
 def _fast_step(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
     del intent, prior
-    guard = rig.world.policy.guard
-    assert guard is not None
-    _guard_with(rig, steps=replace(guard.steps, fast=guard.steps.fast / 2))
+    _policy(rig, guard=_fast(rig.world.policy).guard)
 
 
 def _guard_ceiling(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
@@ -446,7 +450,6 @@ MOVES: dict[str, Move] = {
     "ceiling-set": _ceiling_set,
     "guard-ceiling-set": _guard_ceiling,
     "guard-steps": _guard_steps,
-    "guard-fast-step": _fast_step,
     "instrument-state": _instrument_state,
     "instrument-filter": _instrument_filter,
     "symbol-excluded": _symbol_excluded,
@@ -594,9 +597,8 @@ KILL_TERMS: dict[str, PolicyEdit] = {
     "origin-canary-policy": _canary_policy,
     "live-on": _flipped("live_on"),
     "halt": _flipped("halt"),
-    "total-latch": _flipped("total_latch"),
+    "total-latch": _venue_flipped("total_latch"),
     "sbox-unstable": _flipped("sbox_unstable"),
-    "fast-latch-total": _flipped("fast_latch_total"),
     "entry-blocked": _venue_flipped("entry_blocked"),
     "unrestored": _venue_flipped("unrestored"),
     "stale": _venue_flipped("stale"),
@@ -678,9 +680,9 @@ def _b3(**update: Any) -> PolicyEdit:
 
 
 def _fast(policy: EvaluationPolicy) -> EvaluationPolicy:
-    assert policy.guard is not None
-    steps = policy.guard.steps
-    return replace(policy, guard=replace(policy.guard, steps=replace(steps, fast=steps.fast / 2)))
+    step = _venue_facts(policy).fast_step
+    assert step is not None
+    return _venue_with(policy, fast_step=step / 2)
 
 
 def _policy_ceiling(policy: EvaluationPolicy) -> EvaluationPolicy:
@@ -705,9 +707,141 @@ STEP_TERMS: dict[str, PolicyEdit] = {
 @pytest.mark.parametrize("name", list(STEP_TERMS))
 def test_each_ceiling_and_step_term_alone_moves_the_guard_terms(name: str) -> None:
     """P4:1776: the ceiling set and every guard step (global, per venue, pending, B3)."""
-    policy = _simulation_world(1).policy
-    base = engine_module._guard_terms(policy)
-    assert engine_module._guard_terms(STEP_TERMS[name](policy)) != base
+    world = _simulation_world(1)
+    policy, intent = world.policy, world.intents[0]
+    if name == "fast-step":
+        policy = replace(policy, fast=True)
+    base = engine_module._guard_terms(policy, intent)
+    assert engine_module._guard_terms(STEP_TERMS[name](policy), intent) != base
+
+
+@pytest.mark.parametrize("fast", [False, True])
+@pytest.mark.parametrize("changed", ["total", "fast", "ladder"])
+def test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval(
+    changed: str,
+    fast: bool,
+) -> None:
+    world = _simulation_world(2)
+    guard = world.policy.guard
+    assert type(guard) is GuardFacts
+    foreign = replace(guard.venues[VenueId.BINANCE])
+    guard = replace(guard, venues={**guard.venues, VenueId.BYBIT: foreign})
+    rig = _rig(replace(world, policy=replace(world.policy, guard=guard, fast=fast)))
+    intent = rig.world.intents[0]
+    prior = asyncio.run(rig.engine.evaluate(intent))
+    assert prior.approval is not None
+    retained = _evaluation(rig, intent)
+    ledger = _ledger(rig)
+    record_count = len(rig.tap.records)
+    if changed == "total":
+        edited = replace(
+            guard,
+            total_latch=True,
+            venues={**guard.venues, VenueId.BYBIT: replace(foreign, total_latch=True)},
+        )
+    elif changed == "fast":
+        edited = replace(
+            guard,
+            fast_latch_total=True,
+            venues={**guard.venues, VenueId.BYBIT: replace(foreign, fast_latch=True)},
+        )
+    else:
+        edited = replace(
+            guard,
+            steps=replace(guard.steps, fast=guard.steps.fast / 2),
+            venues={
+                **guard.venues,
+                VenueId.BYBIT: replace(
+                    foreign,
+                    fast_step=D(".01"),
+                    steps=replace(foreign.steps, daily_loss=D(".20")),
+                ),
+            },
+        )
+    _policy(rig, guard=edited)
+    assert _recheck(rig, intent, prior) == prior
+    assert _successor(rig, intent, retained) is None
+    assert _ledger(rig) == ledger
+    assert len(rig.tap.records) == record_count
+
+
+def test_the_selected_venue_total_loss_stop_still_revokes_its_own_approval() -> None:
+    rig, intent, prior = _approved()
+    _policy(rig, guard=_venue_with(rig.world.policy, total_latch=True).guard)
+    answer = _recheck(rig, intent, prior)
+    assert answer.approval is None
+    assert RiskCode("NTC.GUARD_BLOCKED") in answer.verdict.reason_codes
+
+
+def test_selected_fast_step_rechecks_only_the_actual_fast_entry() -> None:
+    for fast in (False, True):
+        rig, intent, prior = _approved(fast=fast)
+        retained = _evaluation(rig, intent)
+        _fast_step(rig, intent, prior)
+        answer = _recheck(rig, intent, prior)
+        if fast:
+            assert _successor(rig, intent, retained) is not None
+        else:
+            assert answer == prior
+            assert _successor(rig, intent, retained) is None
+
+
+def test_missing_selected_fast_step_revokes_its_fast_approval() -> None:
+    rig, intent, prior = _approved(fast=True)
+    _policy(rig, guard=_venue_with(rig.world.policy, fast_step=None).guard)
+    answer = _recheck(rig, intent, prior)
+    assert answer.approval is None
+    assert RiskCode("NTC.GUARD_BLOCKED") in answer.verdict.reason_codes
+
+
+def test_complete_replay_context_changes_without_foreign_loss_or_clock_becoming_authority() -> None:
+    world = _simulation_world(1)
+    now = world.inputs.now_utc_ns
+    own = world.state
+    foreign = RiskState.start(
+        book=own.book,
+        scope=RiskScope.of_venue(VenueId.BYBIT),
+        equity=D(1000),
+        durable=False,
+        now_ns=now,
+    )
+    aggregate = AggregateContext(
+        policy=AggregatePolicy(
+            one_venue_per_underlying=True,
+            lock_scope=LockScope.UNDERLYING,
+            trading_enabled=dict.fromkeys(VenueId, True),
+        ),
+        venues=(VenueId.BINANCE, VenueId.BYBIT),
+        states=(own, foreign),
+    )
+    stopped = foreign.model_copy(
+        update={
+            "trips": (
+                Trip(
+                    trip_id="foreign-total",
+                    kind=TripKind.TOTAL_LOSS,
+                    source=TripSource.ENGINE,
+                    scope=foreign.scope,
+                    started_ns=now,
+                ),
+            ),
+            "working": foreign.working.model_copy(update={"daily_loss": D(".10")}),
+        }
+    )
+    marked = own.model_copy(
+        update={"last_observed_ns": now + 1, "ledger": own.ledger.mark(D(9999))}
+    )
+    changed = aggregate.with_states((marked, stopped))
+    assert changed.content_hash != aggregate.content_hash
+    assert engine_module._aggregate_governing(changed, world.intents[0]) == (
+        engine_module._aggregate_governing(aggregate, world.intents[0])
+    )
+    unknown = aggregate.with_states(
+        (own, foreign.model_copy(update={"status": StateStatus.UNRESTORED}))
+    )
+    assert engine_module._aggregate_governing(unknown, world.intents[0]) != (
+        engine_module._aggregate_governing(aggregate, world.intents[0])
+    )
 
 
 def test_a_prior_that_cannot_be_compared_is_not_kept(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1764,3 +1898,7 @@ def test_the_engine_is_a_risk_gate_and_refuses_malformed_requests() -> None:
         asyncio.run(rig.engine.recheck(plain_object(intent), prior))  # type: ignore[arg-type]
     with pytest.raises(TypeError):
         asyncio.run(rig.engine.recheck(intent, plain_object(prior)))  # type: ignore[arg-type]
+
+
+def test_guard_block_recheck_reason_code() -> None:
+    assert RiskCode.GUARD_BLOCKED.value == "NTC.GUARD_BLOCKED"

@@ -1196,6 +1196,9 @@ class PaperRepository:
             or self._native_machine_commits.get(work, (None, None))[1] is not work._machine_snapshot
             or receipt.calculation.step is None
             or receipt.digest != sha256(receipt.calculation.step).hexdigest()
+            or (source_commit := self._native_journal_sources.get(work)) is None
+            or source_commit[0] is not receipt.source
+            or (receipt.source is None) != (source_commit[1] is not None)
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_REGISTRY_RECEIPT_REQUIRED")
 
@@ -2497,34 +2500,44 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
-                # Context return proves actual FULL. Issue/account BEFORE any
-                # fallible replay, caller observation, expiry or cancellation.
+                # Context return proves actual FULL. Retain a post-FULL source
+                # failure until the original receipt has accounted committed finance.
+                post_source = None
+                post_error: BaseException | None = None
+                try:
+                    after = self._fingerprint(writer)
+                    if (
+                        trusted is not None
+                        and self._trust is trusted
+                        and trusted.writer() is writer
+                        and trusted.fingerprint == before
+                        and after[1] == before[1]
+                    ):
+                        # This Writer's own FULL append extends the verified prefix;
+                        # unchanged sync verifies every newly committed row once.
+                        self._trust = _Trust(weakref.ref(writer), after)
+                    else:
+                        self._trust = None
+                    self._sync(writer, self._financial_scopes)
+                    if retired is not None:
+                        self._install_retired(retired)
+                    post_cut = self._financial_cut
+                    if post_cut is None:
+                        raise RepositoryError("PAPER_NATIVE_POST_FULL_SOURCE_REQUIRED")  # noqa: TRY301 -- Account the actual FULL before re-raising this same failure.
+                    post_source = journal.capture_source(writer, post_cut)
+                except BaseException as error:  # noqa: BLE001 -- A completed FULL survives replay/read failure and observer loss.
+                    post_error = error
                 receipt = _issue_native_paper_commit(
-                    work, captured, calculated, owner, publication_id
+                    work, captured, calculated, owner, publication_id, source=post_source
                 )
                 self._native_commits[work] = receipt
                 self._native_machine_commits[work] = receipt, checkpoint
+                self._native_journal_sources[work] = post_source, post_error
                 work._machine_snapshot = checkpoint
                 work._physical_commit = receipt
                 captured.owner._account_physical(work, receipt)
-                after = self._fingerprint(writer)
-                if (
-                    trusted is not None
-                    and self._trust is trusted
-                    and trusted.writer() is writer
-                    and trusted.fingerprint == before
-                    and after[1] == before[1]
-                ):
-                    # Only this original Writer's confirmed FULL append extended the verified
-                    # prefix (no other connection committed: data_version unchanged); the
-                    # unchanged sync verifies every new row once instead of replaying the whole
-                    # history again (measured 1063-1077 ms after a decision FULL).
-                    self._trust = _Trust(weakref.ref(writer), after)
-                else:
-                    self._trust = None
-                self._sync(writer, self._financial_scopes)
-                if retired is not None:
-                    self._install_retired(retired)
+                if post_error is not None:
+                    raise post_error
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut
@@ -2760,7 +2773,7 @@ class PaperRepository:
                 trusted if incremental and self._protection_replay_trust is None else None
             )
             self._trust = None
-            audit = AuditLog(writer, self.owner.clock)
+            audit = AuditLog(writer, self.owner.clock, abort_check=writer.check_read_budget)
             if incremental:
                 audit.verify_new()
             else:
@@ -3299,7 +3312,7 @@ class PaperRepository:
         while not chain.revisions[first].checkpoint:
             writer.check_read_budget()
             first -= 1
-        audit = AuditLog(writer, self.owner.clock)
+        audit = AuditLog(writer, self.owner.clock, abort_check=writer.check_read_budget)
         obj: JsonObject | None = None
         result: list[PaperSaved] = []
         for index in range(first, stop):
@@ -3650,9 +3663,9 @@ class PaperRepository:
         self.owner.call(_in_job_scope(write))
 
     def result_batches(
-        self, scope: VenueScope, *, after: int, limit: int
+        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int | None = None
     ) -> tuple[PaperResultBatch, ...]:
-        """The PAPER result export: quality always travels with the actual cuts."""
+        """Original result/gap export, optionally bounded by the unchanged read horizon."""
         if (
             type(after) is not int
             or after < 0
@@ -3660,27 +3673,51 @@ class PaperRepository:
             or not 1 <= limit <= _BATCH
         ):
             raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
+        if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
+            raise RepositoryError("PAPER_RESULT_ORIGINAL_READ_DEADLINE_REQUIRED")
+        owner, clock = self.owner, self.owner.clock
 
         def read(writer: WriterConnection) -> tuple[PaperResultBatch, ...]:
-            self._sync(writer, self._scopes(scope))
-            chain = self._chains.get(_scope(scope))
-            if chain is None:
-                return ()
-            start = bisect_right(chain.sequences, after)
-            stop = min(start + limit, len(chain.revisions))
-            if start >= stop:
-                return ()
-            return tuple(
-                result_batch(
-                    saved,
-                    from_utc_ns=chain.genesis.transition.utc_ns,
-                    gaps=tuple(self._result_gaps),
-                    coverage_complete=self._result_coverage_complete,
-                )
-                for saved in self._rebuild(writer, chain, start, stop)
-            )
+            def check() -> None:
+                if (
+                    self.owner is not owner
+                    or owner.clock is not clock
+                    or not owner.audit_connection_is_owned(writer)
+                ):
+                    raise RepositoryError("PAPER_RESULT_ORIGINAL_WRITER_REQUIRED")
+                if deadline_ns is not None and clock.monotonic_ns() >= deadline_ns:
+                    raise TimeoutError("PAPER_RESULT_ORIGINAL_READ_DEADLINE_EXPIRED")
 
-        return self.owner.call(read)
+            with nullcontext() if deadline_ns is None else writer.read_budget(check):
+                writer.check_read_budget()
+                self._sync(writer, self._scopes(scope))
+                writer.check_read_budget()
+                chain = self._chains.get(_scope(scope))
+                if chain is None:
+                    return ()
+                start = bisect_right(chain.sequences, after)
+                stop = min(start + limit, len(chain.revisions))
+                if start >= stop:
+                    return ()
+                gaps = []
+                for gap in self._result_gaps:
+                    writer.check_read_budget()
+                    gaps.append(gap)
+                result = []
+                for saved in self._rebuild(writer, chain, start, stop):
+                    writer.check_read_budget()
+                    result.append(
+                        result_batch(
+                            saved,
+                            from_utc_ns=chain.genesis.transition.utc_ns,
+                            gaps=tuple(gaps),
+                            coverage_complete=self._result_coverage_complete,
+                        )
+                    )
+                    writer.check_read_budget()
+                return tuple(result)
+
+        return owner.call(_in_job_scope(read))
 
     def learning_batches(
         self, scope: VenueScope, *, after: int, limit: int

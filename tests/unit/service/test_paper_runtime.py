@@ -5,6 +5,7 @@ import gc
 import sqlite3
 import sys
 import threading
+import traceback
 import weakref
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -73,6 +74,7 @@ from trader_domain.paper_financial import (
     encode_financial,
 )
 from trader_domain.paper_ports import PaperTransition
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_state import StateStatus
@@ -422,54 +424,66 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: 
 
 
 def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    settings = _functional_paper_runtime_settings(
-        tmp_path / "settings",
-        (
-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
-            EXEC_REPORT_WAIT_MS,
-        ),
-    )
-    with _financial(tmp_path) as (paper, clock_config):
+    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original factory imports this module's support.
 
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
-            try:
-                owner = await _started(runtime)
-                assert owner is not None
-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
-                engine = RiskEngine(owner, _UnavailablePreview())
-                answer = await engine.evaluate(intent)
-                assert answer.approval is None
-                assert answer.protection_approval is None
-                receipt = owner.lookup(EvaluationRequest(intent))
-                assert receipt is not None
-                assert receipt.answer == answer
-                assert receipt.after.revision == receipt.before.revision + 1 == 1
-                assert len(receipt.records) == 1
-                assert engine.audit_failures == 0
-                snapshot = owner.read(RiskBook.PAPER)
-                assert snapshot is not None
-                source = await owner.capture_source_async(snapshot.stamp)
-                assert source.risk_revision == 1
-                assert source.risk_audit_head == receipt.records[-1].record_hash
-                assert source.economic_source == native_source()
-                assert all(row.status is StateStatus.UNRESTORED for row in snapshot.states)
-                # Original idempotence: no second publication/record for the same intent.
-                assert await engine.evaluate(intent) == answer
-                assert owner.read(RiskBook.PAPER) == snapshot
-            finally:
-                await runtime.close()
-            assert _physical_reaped(runtime)
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert type(runtime) is NativePaperRuntime
+            owner = runtime.require_started_repository()
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
 
-        asyncio.run(scenario())
-        assert paper.owner.call(
-            lambda writer: writer.query(
-                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
-            ),
-            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-        ) == [(2,)]
+            # An independent committed Writer read before evaluating the intent.
+            predecessor = (await paper.native_flat_history()).risk
+            assert predecessor is not None
+            initial = owner.read(RiskBook.PAPER)
+            assert initial is not None
+            assert initial.states
+            assert all(
+                row.status is StateStatus.RESTORED
+                and row.day.start_equity is not None
+                and row.ledger.total_hwm_nav is not None
+                for row in initial.states
+            )
+            assert initial.stamp.revision == predecessor.risk_revision
+            assert initial.stamp.audit_head == predecessor.risk_audit_head
+
+            intent = on_book(entry_case(), RiskBook.PAPER)[0]
+            request = EvaluationRequest(intent)
+            assert owner.lookup(request) is None
+            engine = RiskEngine(owner, _UnavailablePreview())
+            answer = await engine.evaluate(intent)
+            assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+            assert answer.approval is None
+            assert answer.protection_approval is None
+            receipt = owner.lookup(request)
+            assert receipt is not None
+            assert receipt.answer == answer
+            assert receipt.after.revision == receipt.before.revision + 1
+            assert len(receipt.records) == 1
+            assert engine.audit_failures == 0
+
+            snapshot = owner.read(RiskBook.PAPER)
+            assert snapshot is not None
+            source = await owner.capture_source_async(snapshot.stamp)
+            assert source.risk_revision == receipt.after.revision
+            assert source.risk_audit_head == receipt.records[-1].record_hash
+            assert source.economic_source == predecessor.economic_source
+            assert source.economic_event_id == predecessor.economic_event_id
+            assert source.economic_audit_sequence == predecessor.economic_audit_sequence
+            assert await engine.evaluate(intent) == answer
+            assert owner.read(RiskBook.PAPER) == snapshot
+            repeated = (await paper.native_flat_history()).risk
+            assert repeated is not None
+            assert repeated.risk_publication_id == source.risk_publication_id
+            assert repeated.risk_revision == source.risk_revision
+            assert repeated.risk_audit_head == source.risk_audit_head
+        assert _physical_reaped(runtime)
+
+    asyncio.run(scenario())
 
 
 def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all(
@@ -480,13 +494,8 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
     the whole history (measured 1063-1077 ms after a decision FULL, DIAG-PATHNEXT-ec82b564-B2).
     The committed state read back is the same: receipt, revision, audit head and idempotence.
     Mutant: drop the trust extension (full replay after every FULL) -> the reset count is RED."""
-    settings = _functional_paper_runtime_settings(
-        tmp_path / "settings",
-        (
-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
-            EXEC_REPORT_WAIT_MS,
-        ),
-    )
+    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original service fixture imports this test module's support.
+
     resets: list[str] = []
     original_reset = PaperRepository._reset
 
@@ -494,76 +503,62 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
         resets.append(threading.current_thread().name)
         original_reset(self)
 
-    with _financial(tmp_path) as (paper, clock_config):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
-            try:
-                owner = await _started(runtime)
-                assert owner is not None
-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
-                engine = RiskEngine(owner, _UnavailablePreview())
-                monkeypatch.setattr(PaperRepository, "_reset", counted_reset)
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert type(runtime) is NativePaperRuntime
+            owner = runtime.require_started_repository()
+            intent = on_book(entry_case(), RiskBook.PAPER)[0]
+            engine = RiskEngine(owner, _UnavailablePreview())
+            with monkeypatch.context() as patch:
+                patch.setattr(PaperRepository, "_reset", counted_reset)
                 answer = await engine.evaluate(intent)
-                monkeypatch.setattr(PaperRepository, "_reset", original_reset)
-                assert resets == []
-                receipt = owner.lookup(EvaluationRequest(intent))
-                assert receipt is not None
-                assert receipt.answer == answer
-                assert receipt.after.revision == receipt.before.revision + 1 == 1
-                snapshot = owner.read(RiskBook.PAPER)
-                assert snapshot is not None
-                source = await owner.capture_source_async(snapshot.stamp)
-                assert source.risk_revision == 1
-                assert source.risk_audit_head == receipt.records[-1].record_hash
-                assert await engine.evaluate(intent) == answer
-            finally:
-                await runtime.close()
-            assert _physical_reaped(runtime)
+            assert resets == []
+            receipt = owner.lookup(EvaluationRequest(intent))
+            assert receipt is not None
+            assert receipt.answer == answer
+            assert receipt.after.revision == receipt.before.revision + 1
+            snapshot = owner.read(RiskBook.PAPER)
+            assert snapshot is not None
+            source = await owner.capture_source_async(snapshot.stamp)
+            assert source.risk_revision == receipt.after.revision
+            assert source.risk_audit_head == receipt.records[-1].record_hash
+            assert await engine.evaluate(intent) == answer
+        assert _physical_reaped(runtime)
 
-        asyncio.run(scenario())
+    asyncio.run(scenario())
 
 
 def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122: the TX1 plan, its later currentness check and
     the pre-entry setting compare the Root's financial content and the durable financial
     coordinate, not the Root pointer (84b1e2e5b3 measured "root_ne= True" alone refusing the first
     TX1 plan). A real clock publication replaces the Root and still proceeds; a real financial
     FULL (a committed decision) refuses. Mutant: pointer identity -> the second assertion is RED."""
+    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original service fixture imports this test module's support.
     from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
 
-    settings = _functional_paper_runtime_settings(
-        tmp_path / "settings",
-        (
-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
-            EXEC_REPORT_WAIT_MS,
-        ),
-    )
-    with _financial(tmp_path) as (paper, financial_clock):
-        system_clock = financial_clock.clock
-        assert type(system_clock) is SystemClock
-        clock_config = replace(financial_clock, time_source=_DeclaredPublicClock(system_clock))
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert type(runtime) is NativePaperRuntime
+            owner = runtime.require_started_repository()
+            root, coordinate = owner._root_and_coordinate()
+            assert plans_module._financially_unmoved(owner, root, coordinate)
+            await owner.clock_source().probe_once()
+            assert owner._capture_root() is not root  # a real volatile replacement
+            assert plans_module._financially_unmoved(owner, root, coordinate)
+            intent = on_book(entry_case(), RiskBook.PAPER)[0]
+            answer = await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
+            receipt = owner.lookup(EvaluationRequest(intent))
+            assert receipt is not None
+            assert receipt.answer == answer
+            assert not plans_module._financially_unmoved(owner, root, coordinate)
+        assert _physical_reaped(runtime)
 
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
-            try:
-                owner = await _started(runtime)
-                assert owner is not None
-                root, coordinate = owner._root_and_coordinate()
-                assert plans_module._financially_unmoved(owner, root, coordinate)
-                await owner.clock_source().probe_once()
-                assert owner._capture_root() is not root  # a real volatile replacement
-                assert plans_module._financially_unmoved(owner, root, coordinate)
-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
-                await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
-                assert not plans_module._financially_unmoved(owner, root, coordinate)
-            finally:
-                await runtime.close()
-            assert _physical_reaped(runtime)
-
-        asyncio.run(scenario())
+    asyncio.run(scenario())
 
 
 def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
@@ -595,6 +590,14 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
             assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             engine = RiskEngine(owner, _UnavailablePreview())
             task = asyncio.create_task(engine.evaluate(on_book(entry_case(), RiskBook.PAPER)[0]))
+
+            task.add_done_callback(
+                lambda finished: (
+                    traceback.print_exception(failure)
+                    if not finished.cancelled() and (failure := finished.exception()) is not None
+                    else None
+                )
+            )
             try:
                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                     while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
@@ -670,6 +673,14 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
             task = asyncio.create_task(
                 RiskEngine(owner, _UnavailablePreview()).evaluate(
                     on_book(entry_case(), RiskBook.PAPER)[0],
+                )
+            )
+
+            task.add_done_callback(
+                lambda finished: (
+                    traceback.print_exception(failure)
+                    if not finished.cancelled() and (failure := finished.exception()) is not None
+                    else None
                 )
             )
             try:

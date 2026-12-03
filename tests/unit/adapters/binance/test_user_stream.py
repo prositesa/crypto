@@ -25,6 +25,7 @@ import pytest
 from tests.contract.venue.binance_venue import FakeBinance
 from tests.contract.venue.fixtures import algo_request, order_request, world
 from tests.contract.venue.wire_facts import WireRequest
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.adapters.base.sbox_verbs import (
     CORE_SBOX_CONNECTIONS,
     READ_CONNECTIONS_MAX,
@@ -677,7 +678,9 @@ class GatedOpener:
         return GatedLink(self)
 
 
-def test_reads_never_hold_more_than_three_connections_so_writes_keep_room() -> None:
+def test_reads_never_hold_more_than_three_connections_so_writes_keep_room(  # noqa: PLR0915 -- Original cap and the same shared-mail resource schedule.
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     peers = Path(__file__).parents[4] / "src/trader_safebox/data/peers.toml"
     core = tomllib.loads(peers.read_text(encoding="utf-8"))["sockets"]["sbox.sock"]["peers"]["core"]
     assert core["max_connections"] == CORE_SBOX_CONNECTIONS
@@ -706,6 +709,73 @@ def test_reads_never_hold_more_than_three_connections_so_writes_keep_room() -> N
     assert after == 0
     with pytest.raises(ValueError, match="connections"):
         SboxGateReader(GatedOpener(), CLOCK, max_connections=4)
+
+    async def shared_mail_scenario() -> None:
+        stream_link = MemoryLink()
+        stream_opener = MemoryOpener(stream_link)
+        hub = StreamHub(stream_opener, CLOCK)
+        subscription = hub.subscribe(VenueId.BINANCE)
+        stream_task = asyncio.create_task(hub.run())
+        opener = GatedOpener()
+        reader = SboxGateReader(opener, CLOCK)
+        two_reads, three_reads = asyncio.Event(), asyncio.Event()
+        original_open = opener.open
+
+        async def observed_open(*, deadline_ns: int) -> GatedLink:
+            link = await original_open(deadline_ns=deadline_ns)
+            if opener.live == 2:
+                two_reads.set()
+            if opener.live == 3:
+                three_reads.set()
+            return link
+
+        monkeypatch.setattr(opener, "open", observed_open)
+        horizon = CLOCK.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        mail_resource = await reader.acquire_nonprotective_connection(deadline_ns=horizon)
+        reads = [
+            asyncio.create_task(
+                reader.read(
+                    GateReadRequest(
+                        f"mail-shared.{n}", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}
+                    ),
+                    deadline_ns=horizon,
+                )
+            )
+            for n in range(7)
+        ]
+        returned = False
+        try:
+            assert await asyncio.wait_for(subscription.get(), FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+            await asyncio.wait_for(two_reads.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+            assert hub.connections_opened == len(stream_opener.opened) == 1
+            assert not bool(stream_link.closed)
+            assert opener.live == 2
+            assert reader.connections == READ_CONNECTIONS_MAX
+            assert CORE_SBOX_CONNECTIONS - hub.connections_opened - reader.connections == 2
+            # A mail borrower returns the same resource only after its own close.
+            mail_resource.release()
+            returned = True
+            await asyncio.wait_for(three_reads.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+            assert opener.live == reader.connections == READ_CONNECTIONS_MAX
+            assert CORE_SBOX_CONNECTIONS - hub.connections_opened - reader.connections == 2
+            opener.go.set()
+            await asyncio.gather(*reads)
+            assert reader.connections == 0
+            with pytest.raises(RuntimeError, match="RESOURCE_ALREADY_RETURNED"):
+                mail_resource.release()
+        finally:
+            if not returned:
+                mail_resource.release()
+            opener.go.set()
+            await asyncio.gather(*reads, return_exceptions=True)
+            subscription.close()
+            hub.close()
+            stream_task.cancel()
+            await asyncio.gather(stream_task, return_exceptions=True)
+        assert stream_link.closed
+        assert reader.connections == 0
+
+    asyncio.run(shared_mail_scenario())
 
 
 def test_a_read_that_waits_for_a_slot_past_its_deadline_sends_nothing() -> None:

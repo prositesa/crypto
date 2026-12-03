@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.unit.service import test_native_paper_market_refresh as market_cases
+from tests.unit.service.native_paper_ack_proof import assert_ack_query_full
 from tests.unit.store import test_paper_primary_effect_completion as model_cases
 from tests.unit.store import test_paper_protection_checkpoint as cover_cases
 from trader.store.audit_db import AuditIntegrityError
@@ -23,6 +24,7 @@ from trader.store.repos import paper_protection as protection
 from trader.store.repos.events import OutboxEvent
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskRepository
 from trader_domain.canonical_json import loads_strict
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_records import plain_object
 
 if TYPE_CHECKING:
@@ -88,7 +90,9 @@ async def _actual_no_fill_history(inputs: InitialInputs, monkeypatch: pytest.Mon
         debts = await actual.records.pending_primary_effects(
             deadline_ns=market_cases._deadline(actual)
         )
-        assert debts
+        assert debts == ()
+        key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        completions = await assert_ack_query_full(paper, key)
         calls = []
 
         def pending_must_not_run(*_args: object) -> object:
@@ -102,12 +106,17 @@ async def _actual_no_fill_history(inputs: InitialInputs, monkeypatch: pytest.Mon
             with monkeypatch.context() as patch:
                 patch.setattr(PaperRiskRepository, "primary_effects_pending", pending_must_not_run)
                 # The genuine ACKED/no-fill source remains refused, regardless of pending status.
-                with pytest.raises(
-                    AuditIntegrityError, match="PAPER_PROTECTION_EFFECT_COORDINATES_CHANGED"
-                ):
-                    protection._protection_origin_at(
-                        paper, writer, debts[0].publication_id, debts[0].event_ordinal, current
-                    )
+                for completion in completions:
+                    with pytest.raises(
+                        AuditIntegrityError, match="PAPER_PROTECTION_EFFECT_COORDINATES_CHANGED"
+                    ):
+                        protection._protection_origin_at(
+                            paper,
+                            writer,
+                            completion.publication_id,
+                            completion.event_ordinal,
+                            current,
+                        )
             assert calls == []
 
         await paper.owner.run(examine)

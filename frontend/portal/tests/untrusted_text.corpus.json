@@ -1,0 +1,1341 @@
+{
+  "schema": "p18.strip-untrusted-cases.v1",
+  "reference": {
+    "commit": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+    "path": "src/trader/obs/untrusted_text.py",
+    "git_blob": "d390e8e925ebaf97eea726b4e97e78bb444fa246",
+    "sha256": "c4cd933fbbd8dcd8c0620896be36f864dd50b98e0607394a055a7bc1df6e0caa"
+  },
+  "oracle": "Explicit documented code points and independently assigned outputs/counts; no subject function executed.",
+  "removed_code_points": {
+    "bidi": [
+      1564,
+      8206,
+      8207,
+      8234,
+      8235,
+      8236,
+      8237,
+      8238,
+      8294,
+      8295,
+      8296,
+      8297
+    ],
+    "zero_width": [
+      8203,
+      8204,
+      8205,
+      8288,
+      65279
+    ],
+    "control": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159
+    ]
+  },
+  "documented_class_counts": {
+    "bidi": 12,
+    "zero_width": 5,
+    "control": 63,
+    "total": 80
+  },
+  "cases": [
+    {
+      "id": "bidi-U+061C",
+      "input": "\u0623\u0628\u061c\ud83d\udd11\u061c\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+200E",
+      "input": "\u0623\u0628\u200e\ud83d\udd11\u200e\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+200F",
+      "input": "\u0623\u0628\u200f\ud83d\udd11\u200f\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+202A",
+      "input": "\u0623\u0628\u202a\ud83d\udd11\u202a\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+202B",
+      "input": "\u0623\u0628\u202b\ud83d\udd11\u202b\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+202C",
+      "input": "\u0623\u0628\u202c\ud83d\udd11\u202c\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+202D",
+      "input": "\u0623\u0628\u202d\ud83d\udd11\u202d\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+202E",
+      "input": "\u0623\u0628\u202e\ud83d\udd11\u202e\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+2066",
+      "input": "\u0623\u0628\u2066\ud83d\udd11\u2066\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+2067",
+      "input": "\u0623\u0628\u2067\ud83d\udd11\u2067\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+2068",
+      "input": "\u0623\u0628\u2068\ud83d\udd11\u2068\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "bidi-U+2069",
+      "input": "\u0623\u0628\u2069\ud83d\udd11\u2069\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 2,
+          "zero_width": 0,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "zero-width-U+200B",
+      "input": "\u0623\u0628\u200b\ud83d\udd11\u200b\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 2,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "zero-width-U+200C",
+      "input": "\u0623\u0628\u200c\ud83d\udd11\u200c\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 2,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "zero-width-U+200D",
+      "input": "\u0623\u0628\u200d\ud83d\udd11\u200d\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 2,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "zero-width-U+2060",
+      "input": "\u0623\u0628\u2060\ud83d\udd11\u2060\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 2,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "zero-width-U+FEFF",
+      "input": "\u0623\u0628\ufeff\ud83d\udd11\ufeff\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 2,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0000",
+      "input": "\u0623\u0628\u0000\ud83d\udd11\u0000\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0001",
+      "input": "\u0623\u0628\u0001\ud83d\udd11\u0001\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0002",
+      "input": "\u0623\u0628\u0002\ud83d\udd11\u0002\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0003",
+      "input": "\u0623\u0628\u0003\ud83d\udd11\u0003\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0004",
+      "input": "\u0623\u0628\u0004\ud83d\udd11\u0004\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0005",
+      "input": "\u0623\u0628\u0005\ud83d\udd11\u0005\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0006",
+      "input": "\u0623\u0628\u0006\ud83d\udd11\u0006\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0007",
+      "input": "\u0623\u0628\u0007\ud83d\udd11\u0007\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0008",
+      "input": "\u0623\u0628\b\ud83d\udd11\b\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+000B",
+      "input": "\u0623\u0628\u000b\ud83d\udd11\u000b\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+000C",
+      "input": "\u0623\u0628\f\ud83d\udd11\f\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+000D",
+      "input": "\u0623\u0628\r\ud83d\udd11\r\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+000E",
+      "input": "\u0623\u0628\u000e\ud83d\udd11\u000e\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+000F",
+      "input": "\u0623\u0628\u000f\ud83d\udd11\u000f\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0010",
+      "input": "\u0623\u0628\u0010\ud83d\udd11\u0010\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0011",
+      "input": "\u0623\u0628\u0011\ud83d\udd11\u0011\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0012",
+      "input": "\u0623\u0628\u0012\ud83d\udd11\u0012\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0013",
+      "input": "\u0623\u0628\u0013\ud83d\udd11\u0013\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0014",
+      "input": "\u0623\u0628\u0014\ud83d\udd11\u0014\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0015",
+      "input": "\u0623\u0628\u0015\ud83d\udd11\u0015\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0016",
+      "input": "\u0623\u0628\u0016\ud83d\udd11\u0016\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0017",
+      "input": "\u0623\u0628\u0017\ud83d\udd11\u0017\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0018",
+      "input": "\u0623\u0628\u0018\ud83d\udd11\u0018\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0019",
+      "input": "\u0623\u0628\u0019\ud83d\udd11\u0019\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+001A",
+      "input": "\u0623\u0628\u001a\ud83d\udd11\u001a\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+001B",
+      "input": "\u0623\u0628\u001b\ud83d\udd11\u001b\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+001C",
+      "input": "\u0623\u0628\u001c\ud83d\udd11\u001c\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+001D",
+      "input": "\u0623\u0628\u001d\ud83d\udd11\u001d\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+001E",
+      "input": "\u0623\u0628\u001e\ud83d\udd11\u001e\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+001F",
+      "input": "\u0623\u0628\u001f\ud83d\udd11\u001f\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+007F",
+      "input": "\u0623\u0628\u007f\ud83d\udd11\u007f\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0080",
+      "input": "\u0623\u0628\u0080\ud83d\udd11\u0080\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0081",
+      "input": "\u0623\u0628\u0081\ud83d\udd11\u0081\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0082",
+      "input": "\u0623\u0628\u0082\ud83d\udd11\u0082\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0083",
+      "input": "\u0623\u0628\u0083\ud83d\udd11\u0083\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0084",
+      "input": "\u0623\u0628\u0084\ud83d\udd11\u0084\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0085",
+      "input": "\u0623\u0628\u0085\ud83d\udd11\u0085\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0086",
+      "input": "\u0623\u0628\u0086\ud83d\udd11\u0086\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0087",
+      "input": "\u0623\u0628\u0087\ud83d\udd11\u0087\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0088",
+      "input": "\u0623\u0628\u0088\ud83d\udd11\u0088\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0089",
+      "input": "\u0623\u0628\u0089\ud83d\udd11\u0089\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+008A",
+      "input": "\u0623\u0628\u008a\ud83d\udd11\u008a\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+008B",
+      "input": "\u0623\u0628\u008b\ud83d\udd11\u008b\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+008C",
+      "input": "\u0623\u0628\u008c\ud83d\udd11\u008c\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+008D",
+      "input": "\u0623\u0628\u008d\ud83d\udd11\u008d\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+008E",
+      "input": "\u0623\u0628\u008e\ud83d\udd11\u008e\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+008F",
+      "input": "\u0623\u0628\u008f\ud83d\udd11\u008f\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0090",
+      "input": "\u0623\u0628\u0090\ud83d\udd11\u0090\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0091",
+      "input": "\u0623\u0628\u0091\ud83d\udd11\u0091\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0092",
+      "input": "\u0623\u0628\u0092\ud83d\udd11\u0092\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0093",
+      "input": "\u0623\u0628\u0093\ud83d\udd11\u0093\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0094",
+      "input": "\u0623\u0628\u0094\ud83d\udd11\u0094\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0095",
+      "input": "\u0623\u0628\u0095\ud83d\udd11\u0095\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0096",
+      "input": "\u0623\u0628\u0096\ud83d\udd11\u0096\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0097",
+      "input": "\u0623\u0628\u0097\ud83d\udd11\u0097\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0098",
+      "input": "\u0623\u0628\u0098\ud83d\udd11\u0098\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+0099",
+      "input": "\u0623\u0628\u0099\ud83d\udd11\u0099\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+009A",
+      "input": "\u0623\u0628\u009a\ud83d\udd11\u009a\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+009B",
+      "input": "\u0623\u0628\u009b\ud83d\udd11\u009b\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+009C",
+      "input": "\u0623\u0628\u009c\ud83d\udd11\u009c\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+009D",
+      "input": "\u0623\u0628\u009d\ud83d\udd11\u009d\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+009E",
+      "input": "\u0623\u0628\u009e\ud83d\udd11\u009e\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "control-U+009F",
+      "input": "\u0623\u0628\u009f\ud83d\udd11\u009f\u062c",
+      "expected": {
+        "text": "\u0623\u0628\ud83d\udd11\u062c",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "all-three-classes-once",
+      "input": "\u0633\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200b\u200c\u200d\u2060\ufeff\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u0639\u0631",
+      "expected": {
+        "text": "\u0633\u0639\u0631",
+        "counts": {
+          "bidi": 12,
+          "zero_width": 5,
+          "control": 63,
+          "total": 80
+        }
+      }
+    },
+    {
+      "id": "mixed-original-python-control",
+      "input": "\ufeff\u0633\u0639\u0631\u200f \u202eBTC\u202c\u200b = 1\u0000\u001b[0m\r\n",
+      "expected": {
+        "text": "\u0633\u0639\u0631 BTC = 1[0m\n",
+        "counts": {
+          "bidi": 3,
+          "zero_width": 2,
+          "control": 3,
+          "total": 8
+        }
+      }
+    },
+    {
+      "id": "arabic-joining-marks",
+      "input": "\u0645\u0631\u200d\u062d\u0628\u200c\u0627",
+      "expected": {
+        "text": "\u0645\u0631\u062d\u0628\u0627",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 2,
+          "control": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "input": "",
+      "expected": {
+        "text": "",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "arabic-preserved",
+      "input": "\u0627\u0644\u0633\u0644\u0627\u0645 \u0639\u0644\u064a\u0643\u0645\u060c \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062d\u0627\u0644\u064a",
+      "expected": {
+        "text": "\u0627\u0644\u0633\u0644\u0627\u0645 \u0639\u0644\u064a\u0643\u0645\u060c \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062d\u0627\u0644\u064a",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "ordinary-identifiers",
+      "input": "dec_00000000000000000000000000 BTCUSDT row-42",
+      "expected": {
+        "text": "dec_00000000000000000000000000 BTCUSDT row-42",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "normalization-is-not-performed",
+      "input": "\u00e9 e\u0301 \uff21\u2460\u3300",
+      "expected": {
+        "text": "\u00e9 e\u0301 \uff21\u2460\u3300",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "html-is-not-escaped",
+      "input": "<img src=x onerror=alert(1)>&amp;\"<script>text</script>",
+      "expected": {
+        "text": "<img src=x onerror=alert(1)>&amp;\"<script>text</script>",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "newline-tab-and-range-neighbours",
+      "input": "\n\t \u00a0\u061b\u061d\u200a\u2010\u2029\u202f\u2061\u2065\u206a\ufefe\uff00",
+      "expected": {
+        "text": "\n\t \u00a0\u061b\u061d\u200a\u2010\u2029\u202f\u2061\u2065\u206a\ufefe\uff00",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "astral-code-points",
+      "input": "\ud83d\udd11\ud83d\ude80\ud800\udf48",
+      "expected": {
+        "text": "\ud83d\udd11\ud83d\ude80\ud800\udf48",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "variation-selectors-are-kept",
+      "input": "\u2708\ufe0f\udb40\udd00",
+      "expected": {
+        "text": "\u2708\ufe0f\udb40\udd00",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "lone-high-surrogate",
+      "input": "\ud800",
+      "expected": {
+        "text": "\ud800",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "lone-low-surrogate",
+      "input": "\udfff",
+      "expected": {
+        "text": "\udfff",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "separated-lone-surrogates",
+      "input": "\ud800X\udfff",
+      "expected": {
+        "text": "\ud800X\udfff",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "surrogate-pair-code-units",
+      "input": "\ud83d\udd11",
+      "expected": {
+        "text": "\ud83d\udd11",
+        "counts": {
+          "bidi": 0,
+          "zero_width": 0,
+          "control": 0,
+          "total": 0
+        }
+      }
+    }
+  ]
+}

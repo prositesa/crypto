@@ -29,6 +29,7 @@ from trader.store.repos.models import (
     TradeIntentRow,
 )
 from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.primary_recovery import recovered_from_audit
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
@@ -55,6 +56,7 @@ if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
     from trader_domain.exec_machine import OrderRecord
+    from trader_domain.recovered_primary import RecoveredPrimary
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +70,7 @@ class NativeReconInventory:
     quarantines: tuple[QuarantineRow, ...]
     fills: tuple[FillRow, ...]
     guard_jobs: tuple[GuardJobRow, ...]
+    recovered: tuple[RecoveredPrimary, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -330,6 +333,11 @@ class NativeReconRepository:
                 tuple(quarantines),
                 fills,
                 tuple(guard_jobs),
+                tuple(
+                    row
+                    for row in recovered_from_audit(audit)
+                    if (row.order.scope.book, row.order.scope.venue_id) == (book, venue_id)
+                ),
             )
 
     def _fill_observation_owned(  # noqa: C901 -- Join native reception times on one retained history.
@@ -1247,7 +1255,8 @@ def encode_local_state(state: ReconLocalState) -> bytes:
     """
     if type(state) is not ReconLocalState:
         raise TypeError("RECON_LOCAL_STATE_REQUIRED")
-    return canonical_bytes(loads_strict(_STATE_CODEC.dump_json(state)))
+    encoded = _STATE_CODEC.dump_json(state, exclude={"recovered"} if not state.recovered else None)
+    return canonical_bytes(loads_strict(encoded))
 
 
 def decode_local_state(data: bytes) -> ReconLocalState:

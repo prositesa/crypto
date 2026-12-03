@@ -129,6 +129,8 @@ def rig(
     for venue in found:
         # A clean start is restored from the ledger; an unclean one waits for two full reads.
         item = VenueRuntime(venue=venue, unrestored=unrestored)
+        # This fixture's genesis is a new empty bot ledger, rather than missing history.
+        item.realized_day_net_usd = D(0)
         item.meta[SYMBOL] = SymbolMeta(
             family=Family.CRYPTO_PERPETUAL,
             coin="BTC",

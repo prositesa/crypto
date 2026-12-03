@@ -233,15 +233,18 @@ class NotReadyReason(StrEnum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LadderStep:
-    """The step in force of one ladder; ``scope`` is a venue, or GLOBAL for the fast ladder."""
+    """The step in force of one venue's ladder, including FAST."""
 
     scope: Venue | LadderScope
     ladder: Ladder
     step: Decimal
 
     def __post_init__(self) -> None:
-        if (self.ladder is Ladder.FAST) != (self.scope is LadderScope.GLOBAL):
-            raise WireError("the fast ladder is GLOBAL and every other ladder is per venue")
+        scope: object = self.scope
+        if not isinstance(scope, Venue) and not (
+            scope is LadderScope.GLOBAL and self.ladder is Ladder.FAST
+        ):
+            raise WireError("every risk ladder belongs to one venue")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -396,6 +399,34 @@ class VenueGuardFacts:
     leverage_in_force: Mapping[str, int]
     canary: CanaryFacts
     state_age_ms: int
+    total_hwm_nav: Decimal | None = None
+    total_latch: bool = False
+    headroom_total_usd: Decimal | None = None
+    open_count: int | None = None
+    gap_exposure_usd: Decimal | None = None
+    headroom_gap_usd: Decimal | None = None
+    realized_day_net_usd: Decimal | None = None
+    fast_step: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        step = typing.cast("object", self.fast_step)
+        if step is not None and (
+            not isinstance(step, Decimal) or not step.is_finite() or not 0 < step <= 1
+        ):
+            raise WireError("a known venue FAST step lies in (0, 1]")
+
+
+_VENUE_FINANCIAL_FIELDS: Final = frozenset(
+    {
+        "total_hwm_nav",
+        "total_latch",
+        "headroom_total_usd",
+        "open_count",
+        "gap_exposure_usd",
+        "headroom_gap_usd",
+        "realized_day_net_usd",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -728,9 +759,22 @@ def _plain(value: object, hint: object, depth: int) -> object:
     if _is_record_type(hint):
         if type(value) is not hint:
             raise WireError(f"a {type(value).__name__} where a {hint!r} is expected")
+        legacy = (
+            isinstance(value, VenueGuardFacts)
+            and not value.total_latch
+            and all(
+                getattr(value, name) is None for name in _VENUE_FINANCIAL_FIELDS - {"total_latch"}
+            )
+        )
         return {
             name: _plain(getattr(value, name), field_hint, depth + 1)
             for name, field_hint in _hints(typing.cast("type", hint)).items()
+            if not (legacy and name in _VENUE_FINANCIAL_FIELDS)
+            and not (
+                isinstance(value, VenueGuardFacts)
+                and name == "fast_step"
+                and value.fast_step is None
+            )
         }
     return _plain_scalar(value, hint)
 
@@ -865,9 +909,16 @@ def _record_from(plain: object, record_type: type, depth: int) -> object:
     if not isinstance(plain, dict):
         raise WireError(f"a {record_type.__name__} is a JSON object")
     hints = _hints(record_type)
-    if set(plain) != set(hints):
+    financial_fields = set(hints) - {"fast_step"}
+    compatible = record_type is VenueGuardFacts and (
+        set(plain) - {"fast_step"} in (financial_fields, financial_fields - _VENUE_FINANCIAL_FIELDS)
+        and set(plain) <= set(hints)
+    )
+    if set(plain) != set(hints) and not compatible:
         raise WireError(f"the fields of {record_type.__name__} are exactly its schema")
-    values = {name: _build(plain[name], hint, depth + 1) for name, hint in hints.items()}
+    values = {
+        name: _build(plain[name], hint, depth + 1) for name, hint in hints.items() if name in plain
+    }
     constructor: Callable[..., object] = record_type
     try:
         return constructor(**values)

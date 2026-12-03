@@ -23,6 +23,6 @@ The canary schema of task B6 is kept apart, because the canary is a probe and no
 from the code on 2026-10-29 (P78-3), and `tests/unit/brain/test_outputs_canary.py` pins its bytes
 and SHA-256 the same way.
 
-`account_entry_matrix.json` is not a schema: it is the account-metadata oracle matrix of the
-Claude and agy homes (task B6, AMENDMENT 6; P78-2 design T3), read by
-`tests/unit/brain/test_account_matrix.py` and, later, by the IMAGE helper's test.
+`account_entry_matrix.json` carries the Claude and agy account-metadata cases from task B6
+(AMENDMENT 6, P78-2 design T3). The IMAGE helper test reads the expected helper decisions.
+`tests/unit/brain/test_account_matrix.py` retains Gemini's real filesystem checks.

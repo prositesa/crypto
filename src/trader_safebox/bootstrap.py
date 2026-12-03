@@ -1,11 +1,16 @@
-"""IMAGE bootstrap entry: native1010 key custody and maintenance ONLY.
+"""IMAGE bootstrap entry: native1010 key custody, the SI9 binding verifier and selector.
 
-This is neither initialization nor active-slot approval. Even valid existing private
-files cannot select normal serve here. The original tvk1 parser owns FIFO3.
+This is neither initialization nor active-slot approval. Valid existing private files
+alone never select normal serve: only the Root-finalized held records on slots 4/5/6
+(INIT_INTENT, pins.json, INIT_BASIS) whose authenticated binding matches the existing
+vault and sbox.db genesis do (``init_owner.verify_bound_state``); anything else keeps the
+existing UNRESTORED maintenance with the explicit import and init owners. A matching
+binding is never READY. The original tvk1 parser owns FIFO3.
 """
 
 from __future__ import annotations
 
+import errno
 import fcntl
 import os
 import stat
@@ -15,15 +20,77 @@ from pathlib import Path
 
 from trader_safebox import sbx
 from trader_safebox.vault.clock import SystemClock
+from trader_safebox.vault.errors import VaultError
+from trader_safebox.vault.filekeys import FileKeys, derive_intake
 from trader_safebox.vault.import_legacy import ImportOwner
-from trader_safebox.vault.vaultkey import read_key_intake
+from trader_safebox.vault.init_owner import (
+    SBOX_UID,
+    TARGET,
+    BoundState,
+    InitOwner,
+    verify_bound_state,
+)
+from trader_safebox.vault.tls_owner import TlsInitOwner
+from trader_safebox.vault.vaultkey import KeyIntake, read_key_intake
 
 _UID = 1010
 _FD = 3
 _STATUS_LIMIT = 65536
+_METADATA_FDS = (4, 5, 6)
+_METADATA_MODE = 0o400
+_METADATA_OWNER = (0, 0)  # root:root, the Root-held records' only owner
 
 
-def _native_process() -> None:
+def _metadata_slots() -> tuple[int, int, int] | None:
+    """Root's read-only metadata slots: all three, or none (the no-binding IMAGE start).
+
+    Incomplete or foreign slots are closed and never select normal serve; the full record
+    checks belong to the verifier.
+    """
+    present: list[int] = []
+    for descriptor in _METADATA_FDS:
+        try:
+            info = os.fstat(descriptor)
+        except OSError as error:
+            if error.errno != errno.EBADF:
+                raise
+            continue
+        present.append(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid, info.st_nlink) != (*_METADATA_OWNER, 1)
+            or stat.S_IMODE(info.st_mode) != _METADATA_MODE
+            or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
+        ):
+            present.append(-1)
+    if not present:
+        return None
+    if present != list(_METADATA_FDS):
+        for descriptor in present:
+            if descriptor >= 0:
+                with suppress(OSError):
+                    os.close(descriptor)
+        return None
+    return _METADATA_FDS
+
+
+def _bound(intake: KeyIntake, metadata: tuple[int, int, int]) -> BoundState | None:
+    """The verified existing state, or None (STUCK: the existing maintenance start)."""
+    keys: FileKeys | None = None
+    try:
+        keys = derive_intake(intake)
+        return verify_bound_state(metadata, keys, state=TARGET, uid=SBOX_UID, clock=SystemClock())
+    except (OSError, ValueError, VaultError):
+        sys.stderr.write("SBOX_BINDING_UNVERIFIED\n")
+        return None
+    finally:
+        keys = None
+        for descriptor in metadata:
+            with suppress(OSError):
+                os.close(descriptor)
+
+
+def _native_process() -> tuple[int, int, int] | None:
     if (
         sys.platform != "linux"
         or os.getresuid() != (_UID, _UID, _UID)
@@ -55,32 +122,90 @@ def _native_process() -> None:
         or fcntl.fcntl(_FD, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
     ):
         raise ValueError("sbox bootstrap key transport refused")
+    return _metadata_slots()
+
+
+def _start(
+    intake: KeyIntake,
+    metadata: tuple[int, int, int] | None,
+    owner: ImportOwner,
+    initializer: InitOwner,
+    tls_owner: TlsInitOwner | None = None,
+    *,
+    setup_only: bool = False,
+) -> int:
+    """Normal serve only with a verified binding; every other start is the maintenance path."""
+    if setup_only:
+        for descriptor in metadata or ():
+            os.close(descriptor)
+        return sbx.bootstrap_maintenance(
+            import_owner=owner, init_owner=initializer, tls_owner=tls_owner
+        )
+    if metadata is not None:
+        bound = _bound(intake, metadata)
+        if bound is not None:
+            return sbx.bootstrap_bound(bound, tls_owner=tls_owner)
+    return sbx.bootstrap_maintenance(
+        import_owner=owner, init_owner=initializer, tls_owner=tls_owner
+    )
+
+
+def _close_owners(
+    tls_owner: TlsInitOwner | None, initializer: InitOwner | None, owner: ImportOwner | None
+) -> None:
+    try:
+        if tls_owner is not None:
+            tls_owner.close()
+    finally:
+        try:
+            if initializer is not None:
+                initializer.close()
+        finally:
+            if owner is not None:
+                owner.close()
 
 
 def main() -> int:
     intake = None
     owner = None
+    initializer = None
+    tls_owner = None
     owned_fd = True
+    owners_unretired = False
     try:
-        if len(sys.argv) != 1:
+        if tuple(sys.argv[1:]) not in {(), ("--tls-setup",)}:
             return 78
-        _native_process()
+        metadata = _native_process()
         owned_fd = False  # The existing parser owns/closes this exact descriptor on every path.
         intake = read_key_intake(_FD)
         # Missing/malformed keys never authorize normal mode or private state creation.
         owner = ImportOwner(intake, SystemClock())
-        return sbx.bootstrap_maintenance(import_owner=owner)
-    except (OSError, ValueError):
+        initializer = InitOwner(intake, SystemClock())
+        tls_owner = TlsInitOwner(intake, SystemClock())
+        return _start(
+            intake,
+            metadata,
+            owner,
+            initializer,
+            tls_owner,
+            setup_only=tuple(sys.argv[1:]) == ("--tls-setup",),
+        )
+    except BaseException as error:
+        owners_unretired = sbx.bootstrap_retirement_unconfirmed(error)
+        if owners_unretired or not isinstance(error, (OSError, ValueError)):
+            raise
         return 78
     finally:
         try:
-            if owner is not None:
-                owner.close()
+            if not owners_unretired:
+                try:
+                    _close_owners(tls_owner, initializer, owner)
+                finally:
+                    if intake is not None:
+                        for key in (intake.current, intake.next):
+                            if key is not None:
+                                key.wipe()
         finally:
-            if intake is not None:
-                for key in (intake.current, intake.next):
-                    if key is not None:
-                        key.wipe()
             if owned_fd:
                 with suppress(OSError):
                     os.close(_FD)

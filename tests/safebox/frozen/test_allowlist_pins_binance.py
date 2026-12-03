@@ -19,7 +19,7 @@ from typing import Any
 
 BOUND = Path(__file__).resolve().parents[3] / "src" / "trader_safebox" / "data" / "allowlist"
 BOUND_FILE = BOUND / "binance.json"
-PINNED_SHA256 = "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b"
+PINNED_SHA256 = "2a8245521e4d9a8fef97807a7dba60a1d35ed967016aa423692e3e3471646d4a"
 PROSE = ("why", "weight_source")
 
 
@@ -2552,6 +2552,32 @@ PINNED: dict[str, Any] = {
                 "TRADIFI_PERPETUAL",
                 "COIN_M_PERPETUAL",
                 "COIN_M_DELIVERY",
+            ],
+            "slot": "MAIN",
+            "licensed": True,
+            "enabled": True,
+            "minter": "ANY",
+            "pool": "IP",
+            "weight": 1,
+            "weight_without_symbol": None,
+            "body": "DEFAULT",
+            "params": None,
+            "headers": {},
+            "rules": [],
+            "protect_forms": [],
+        },
+        {
+            "id": "BN-R-UM-EXCHANGE-INFO",
+            "kind": "READ",
+            "method": "GET",
+            "segments": [
+                "USD_M",
+            ],
+            "path": "/fapi/v1/exchangeInfo",
+            "families": [
+                "CRYPTO_PERPETUAL",
+                "QUARTERLY_DELIVERY",
+                "TRADIFI_PERPETUAL",
             ],
             "slot": "MAIN",
             "licensed": True,

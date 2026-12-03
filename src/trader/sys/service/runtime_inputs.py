@@ -100,7 +100,7 @@ from trader_domain.risk_inputs import (
     WorkingEntry,
     WorkingEntryState,
 )
-from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
+from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
@@ -351,7 +351,9 @@ class NativeMarketPlans(PlanInputs):
             scope=self._scope,
             capabilities=capabilities,
             dispatch_key=key,
-            role=ClientIdRole.ENT,
+            role=ClientIdRole.MAN
+            if approved.provenance is not None and approved.provenance.origin is IntentOrigin.MANUAL
+            else ClientIdRole.ENT,
             revision=0,
             reference_price=mark.mark,
             mark_price=mark.mark,

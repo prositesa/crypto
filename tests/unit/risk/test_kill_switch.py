@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from decimal import Decimal
+from fractions import Fraction
 
 import pytest
 
@@ -122,18 +123,26 @@ def test_loss_streak_resumes_after_24_hours_and_breakeven_does_not_erase_it() ->
     assert boundary.consecutive_losses == 0
 
 
-def test_drawdown_flattens_then_24_hour_resume_rebases_hwm_but_never_reference() -> None:
-    stopped = evaluate_trips(state(), observation(equity=D(169), positions_open=True), POLICY)
-    assert any(command.kind is KillCommand.FLATTEN for command in stopped.commands)
-    trip = stopped.state.trip(TripKind.DRAWDOWN)
-    assert trip is not None
+def test_drawdown_blocks_then_flat_24_hour_resume_rebases_only_drawdown_high() -> None:
+    stopped = evaluate_trips(state(), observation(equity=D(149), positions_open=True), POLICY)
+    assert not any(command.kind is KillCommand.FLATTEN for command in stopped.commands)
+    first_flat = NOW + 1
+    flat = evaluate_trips(
+        stopped.state, observation(now_ns=first_flat, equity=D(149)), POLICY
+    ).state
+    assert flat.trip(TripKind.DRAWDOWN) is not None
     early = evaluate_trips(
-        stopped.state, observation(now_ns=NOW + DAY_NS - 1, equity=D(169)), POLICY
+        flat,
+        observation(now_ns=first_flat + DAY_NS - 1, equity=D(149), day_opening_equity=D(149)),
+        POLICY,
     ).state
     assert early.trip(TripKind.DRAWDOWN) is not None
-    resumed = evaluate_trips(early, observation(now_ns=NOW + DAY_NS, equity=D(169)), POLICY).state
+    resumed = evaluate_trips(
+        early, observation(now_ns=first_flat + DAY_NS, equity=D(149)), POLICY
+    ).state
     assert resumed.trip(TripKind.DRAWDOWN) is None
     assert resumed.ledger.drawdown == 0
+    assert resumed.ledger.total_drawdown == Fraction(51, 200)
     assert resumed.ledger.reference_capital == D(200)
     assert resumed.working.risk_per_trade == D(".005")
 
@@ -141,10 +150,7 @@ def test_drawdown_flattens_then_24_hour_resume_rebases_hwm_but_never_reference()
 @pytest.mark.parametrize(
     ("kind", "human_kind"),
     [
-        (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
         (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
-        (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
-        (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
         (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
         (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
     ],
@@ -177,12 +183,12 @@ def test_human_only_stops_require_the_matching_safe_box_act(
 
 def test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases() -> None:
     stopped = evaluate_trips(
-        state(), observation(active_conditions=(TripKind.ENGINE_FAULT,)), POLICY
+        state(), observation(active_conditions=(TripKind.USER_STOP,)), POLICY
     ).state
-    trip = stopped.trip(TripKind.ENGINE_FAULT)
+    trip = stopped.trip(TripKind.USER_STOP)
     assert trip is not None
     good = HumanResume(
-        resume_id="hr", kind=HumanResumeKind.ENGINE_FAULT, scope=tuple(VenueId), at_ns=NOW + 1
+        resume_id="hr", kind=HumanResumeKind.STOP_LIVE, scope=tuple(VenueId), at_ns=NOW + 1
     )
     for bad in (
         replace(good, kind=HumanResumeKind.TOTAL_LOSS),
@@ -203,9 +209,9 @@ def test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases() -> None:
     )
     cleared = resume(stopped, ResumeActor.HUMAN_SAFEBOX, trip.trip_id, "reason", facts).state
     future = evaluate_trips(
-        cleared, observation(now_ns=NOW + 2, active_conditions=(TripKind.ENGINE_FAULT,)), POLICY
+        cleared, observation(now_ns=NOW + 2, active_conditions=(TripKind.USER_STOP,)), POLICY
     ).state
-    next_trip = future.trip(TripKind.ENGINE_FAULT)
+    next_trip = future.trip(TripKind.USER_STOP)
     assert next_trip is not None
     with pytest.raises(ResumeRefusedError):
         resume(
@@ -317,8 +323,15 @@ def test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_fa
 
 
 def test_total_guard_latch_needs_human_evidence_even_when_facts_turn_false() -> None:
-    live = state(book=RiskBook.LIVE, scope=RiskScope.aggregate())
+    live = state(book=RiskBook.LIVE)
     active = guard(total_latch=True)
+    active = replace(
+        active,
+        venues={
+            **active.venues,
+            VenueId.BINANCE: replace(active.venues[VenueId.BINANCE], total_latch=True),
+        },
+    )
     mirrored = mirror_guard(live, active, now_ns=NOW).state
     cleared_fact = guard(facts_seq=2, as_of_ns=NOW + 1)
     held = mirror_guard(mirrored, cleared_fact, now_ns=NOW + 1).state
@@ -333,9 +346,17 @@ def test_total_guard_latch_needs_human_evidence_even_when_facts_turn_false() -> 
 
 
 def test_one_safe_box_act_clears_both_total_sources_but_never_a_future_trip() -> None:
-    live = state(book=RiskBook.LIVE, scope=RiskScope.aggregate())
+    live = state(book=RiskBook.LIVE)
     engine = evaluate_trips(live, observation(equity=D(119)), POLICY).state
-    both = mirror_guard(engine, guard(total_latch=True), now_ns=NOW).state
+    active = guard(total_latch=True)
+    active = replace(
+        active,
+        venues={
+            **active.venues,
+            VenueId.BINANCE: replace(active.venues[VenueId.BINANCE], total_latch=True),
+        },
+    )
+    both = mirror_guard(engine, active, now_ns=NOW).state
     record = HumanResume(
         resume_id="total_both", kind=HumanResumeKind.TOTAL_LOSS, scope=tuple(VenueId), at_ns=NOW + 1
     )
@@ -352,7 +373,9 @@ def test_one_safe_box_act_clears_both_total_sources_but_never_a_future_trip() ->
     cleared_both = mirror_guard(cleared_engine, facts, now_ns=NOW + 1).state
     assert cleared_both.trip(TripKind.TOTAL_LOSS) is None
     assert cleared_both.trip(TripKind.TOTAL_LOSS, TripSource.GUARD) is None
-    future = evaluate_trips(cleared_both, observation(now_ns=NOW + 2, equity=D(119)), POLICY).state
+    assert cleared_both.ledger.total_drawdown == 0
+    assert cleared_both.ledger.drawdown > 0
+    future = evaluate_trips(cleared_both, observation(now_ns=NOW + 2, equity=D(70)), POLICY).state
     future_trip = future.trip(TripKind.TOTAL_LOSS)
     assert future_trip is not None
     with pytest.raises(ResumeRefusedError):
@@ -365,7 +388,7 @@ def test_one_safe_box_act_clears_both_total_sources_but_never_a_future_trip() ->
         )
 
 
-@pytest.mark.parametrize(("equity", "expected"), [("160", ".225"), ("168", ".20"), ("152", ".25")])
+@pytest.mark.parametrize(("equity", "expected"), [("160", ".25"), ("168", ".25"), ("152", ".25")])
 def test_reset_floor_keeps_headroom_instead_of_resetting_to_start(
     equity: str, expected: str
 ) -> None:
@@ -381,7 +404,7 @@ def test_reset_floor_keeps_headroom_instead_of_resetting_to_start(
     recovered = evaluate_trips(
         result.state, observation(now_ns=NOW + 1, equity=D("175.2")), POLICY
     ).state
-    assert recovered.working.drawdown == D(".15")
+    assert recovered.working.drawdown == D(".25")
     fell_again = evaluate_trips(recovered, observation(now_ns=NOW + 2, equity=D(160)), POLICY).state
     assert fell_again.working.drawdown <= recovered.working.drawdown
 
@@ -426,7 +449,7 @@ def test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm() -> None:
         update={
             "working": WorkingLimits(daily_loss=D(".20"), drawdown=D(".25")),
             "ledger": ledger,
-            "day": DayLedger.start(now_ns=NOW, nav=ledger.nav),
+            "day": DayLedger.start(now_ns=NOW, nav=ledger.nav, equity=ledger.equity),
             "equity_points": (),
         }
     )
@@ -444,7 +467,7 @@ def test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm() -> None:
     assert stale.working_reset_pending
     assert stale.ledger.hwm_nav.fraction == 1
     fresh = evaluate_trips(stale, observation(now_ns=NOW + 2, equity=D(160)), POLICY)
-    assert fresh.state.working.drawdown == D(".225")
+    assert fresh.state.working.drawdown == D(".25")
     assert not any(command.kind is KillCommand.FLATTEN for command in fresh.commands)
     assert fresh.state.trip(TripKind.DRAWDOWN) is None
 
@@ -487,7 +510,7 @@ def test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fre
         update={
             "working": WorkingLimits(daily_loss=D(".20"), drawdown=D(".25"), fast=D(".10")),
             "ledger": ledger,
-            "day": DayLedger.start(now_ns=NOW, nav=ledger.nav),
+            "day": DayLedger.start(now_ns=NOW, nav=ledger.nav, equity=ledger.equity),
             "equity_points": (),
         }
     )
@@ -525,7 +548,7 @@ def test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fre
     assert resumed.working.fast == D(".10")
     assert resumed.working_reset_pending
     fresh = evaluate_trips(resumed, observation(now_ns=resumed_at + 1, equity=D(160)), POLICY)
-    assert fresh.state.working.drawdown == D(".225")
+    assert fresh.state.working.drawdown == D(".25")
     assert not fresh.state.working_reset_pending
     assert fresh.state.trip(TripKind.DRAWDOWN) is None
     assert not any(command.kind is KillCommand.FLATTEN for command in fresh.commands)
@@ -569,24 +592,25 @@ def test_fast_guard_latch_resets_fast_working_limit() -> None:
     assert stopped.fast_step_reset
 
 
-def test_drawdown_resume_waits_for_fresh_equity_before_rebasing() -> None:
-    stopped = evaluate_trips(state(), observation(equity=D(169)), POLICY).state
+def test_drawdown_resume_waits_for_a_new_full_flat_window_after_estimated_equity() -> None:
+    stopped = evaluate_trips(state(), observation(equity=D(149)), POLICY).state
     assert stopped.trip(TripKind.DRAWDOWN) is not None
     after_cooldown = NOW + (POLICY.drawdown_cool_s + 1) * NS_PER_S
     stale = evaluate_trips(
-        stopped,
-        observation(now_ns=after_cooldown, equity=D(400), estimated=True),
-        POLICY,
+        stopped, observation(now_ns=after_cooldown, equity=D(400), estimated=True), POLICY
     ).state
     assert stale.trip(TripKind.DRAWDOWN) is not None
     assert stale.ledger.hwm_nav.fraction == 1
-    fresh = evaluate_trips(stale, observation(now_ns=after_cooldown + 1, equity=D(169)), POLICY)
-    assert fresh.state.trip(TripKind.DRAWDOWN) is None
-    unchanged = evaluate_trips(
-        fresh.state, observation(now_ns=after_cooldown + 2, equity=D(169)), POLICY
+    first_fresh = after_cooldown + 1
+    fresh = evaluate_trips(stale, observation(now_ns=first_fresh, equity=D(149)), POLICY).state
+    assert fresh.trip(TripKind.DRAWDOWN) is not None
+    resumed = evaluate_trips(
+        fresh,
+        observation(now_ns=first_fresh + DAY_NS, equity=D(149), day_opening_equity=D(149)),
+        POLICY,
     )
-    assert unchanged.state.trip(TripKind.DRAWDOWN) is None
-    assert not any(command.kind is KillCommand.FLATTEN for command in unchanged.commands)
+    assert resumed.state.trip(TripKind.DRAWDOWN) is None
+    assert not any(command.kind is KillCommand.FLATTEN for command in resumed.commands)
 
 
 def test_daily_release_refuses_time_before_the_latest_guard_observation() -> None:
@@ -595,4 +619,88 @@ def test_daily_release_refuses_time_before_the_latest_guard_observation() -> Non
     current = mirror_guard(live, guard(), now_ns=later).state
     with pytest.raises(StateError, match="latest corrected observation"):
         release_daily_latch(current, now_ns=DAY_NS, nav=current.ledger.nav, policy=POLICY)
-    assert current.day.latched
+    assert current.day.day_key == 0
+
+
+@pytest.mark.parametrize(
+    ("kind", "check"),
+    [
+        (TripKind.ENGINE_FAULT, "engine_restart_checked"),
+        (TripKind.RECON_UNRESOLVED, "reconciliation_corrected"),
+        (TripKind.LIQUIDATION, "liquidation_reviewed"),
+    ],
+)
+def test_recoverable_faults_need_their_own_completed_checks_and_resume_automatically(
+    kind: TripKind, check: str
+) -> None:
+    stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+    held = evaluate_trips(stopped, observation(now_ns=NOW + 1), POLICY).state
+    assert held.trip(kind) is not None
+    resumed = evaluate_trips(held, observation(now_ns=NOW + 2, **{check: True}), POLICY)
+    assert resumed.state.trip(kind) is None
+    assert resumed.state.resume_remaining == 5
+    assert resumed.state.resume_multiplier == D(".5")
+    assert resumed.events
+    assert not resumed.state.consumed_resumes
+
+
+def test_open_book_drawdown_recovers_under_25_percent_without_rebasing_total_high() -> None:
+    stopped = evaluate_trips(state(), observation(equity=D(149), positions_open=True), POLICY).state
+    assert stopped.trip(TripKind.DRAWDOWN) is not None
+    still = evaluate_trips(
+        stopped, observation(now_ns=NOW + 1, equity=D(150), positions_open=True), POLICY
+    ).state
+    assert still.trip(TripKind.DRAWDOWN) is not None
+    resumed = evaluate_trips(
+        still, observation(now_ns=NOW + 2, equity=D(151), positions_open=True), POLICY
+    ).state
+    assert resumed.trip(TripKind.DRAWDOWN) is None
+    assert resumed.ledger.hwm_nav.fraction == 1
+    assert resumed.ledger.total_hwm_nav is not None
+    assert resumed.ledger.total_hwm_nav.fraction == 1
+
+
+def test_drawdown_flat_cooldown_starts_at_first_proved_flat_after_a_long_open_period() -> None:
+    stopped = evaluate_trips(state(), observation(equity=D(149), positions_open=True), POLICY).state
+    first_flat = NOW + DAY_NS
+    flat = evaluate_trips(
+        stopped, observation(now_ns=first_flat, equity=D(149), day_opening_equity=D(149)), POLICY
+    ).state
+    trip = flat.trip(TripKind.DRAWDOWN)
+    assert trip is not None
+    assert trip.flat_since_ns == first_flat
+    early = evaluate_trips(
+        flat, observation(now_ns=first_flat + DAY_NS - 1, equity=D(149)), POLICY
+    ).state
+    assert early.trip(TripKind.DRAWDOWN) is not None
+    resumed = evaluate_trips(
+        early,
+        observation(now_ns=first_flat + DAY_NS, equity=D(149), day_opening_equity=D(149)),
+        POLICY,
+    ).state
+    assert resumed.trip(TripKind.DRAWDOWN) is None
+    assert resumed.ledger.drawdown == 0
+    assert resumed.ledger.total_drawdown == Fraction(51, 200)
+
+
+def test_a_fast_summary_from_another_venue_never_creates_an_aggregate_trip() -> None:
+    facts = guard(fast_latch_total=True)
+    facts = replace(
+        facts,
+        venues={
+            **facts.venues,
+            VenueId.BINANCE: replace(facts.venues[VenueId.BINANCE], fast_latch=True),
+        },
+    )
+    bybit = state(book=RiskBook.LIVE, scope=RiskScope.of_venue(VenueId.BYBIT))
+    mirrored = mirror_guard(bybit, facts, now_ns=NOW).state
+    assert mirrored.trip(TripKind.FAST_TOTAL_LOSS, TripSource.GUARD) is None
+    assert mirrored.trip(TripKind.FAST_LOSS, TripSource.GUARD) is None
+
+
+def test_kill_switch_trip_values_and_utc_day_length() -> None:
+    assert HumanResumeKind.STOP_LIVE.value == "STOP_LIVE"
+    assert TripKind.ENGINE_FAULT.value == "ENGINE_FAULT"
+    assert TripKind.RECON_UNRESOLVED.value == "RECON_UNRESOLVED"
+    assert TripKind.LIQUIDATION.value == "LIQUIDATION"
+    assert DAY_NS == 86_400_000_000_000

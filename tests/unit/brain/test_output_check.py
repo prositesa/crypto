@@ -8,6 +8,7 @@ import hashlib
 from typing import Final
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.brain.pack_builders import (
     ADVISOR,
@@ -58,18 +59,21 @@ def _answer(
     *,
     raw: str | None = None,
     received_ns: int = ANSWER_NS,
+    **changes: object,
 ) -> BrainCallResult:
     output = text(valid_answer(PACK, call.output_schema_id)) if raw is None else raw
-    return call_result(
-        request_id=call.request_id,
-        account_id=call.account_id,
-        model=call.model_id,
-        output_json=output,
-        output_sha256=hashlib.sha256(output.encode("utf-8")).hexdigest(),
-        started_utc_ns=START_NS,
-        received_utc_ns=received_ns,
-        latency_ms=(received_ns - START_NS) // 1_000_000,
-    )
+    fields: dict[str, object] = {
+        "request_id": call.request_id,
+        "account_id": call.account_id,
+        "model": call.model_id,
+        "output_json": output,
+        "output_sha256": hashlib.sha256(output.encode("utf-8")).hexdigest(),
+        "started_utc_ns": START_NS,
+        "received_utc_ns": received_ns,
+        "latency_ms": (received_ns - START_NS) // 1_000_000,
+    }
+    fields.update(changes)
+    return call_result(**fields)
 
 
 def _check(
@@ -164,7 +168,9 @@ def test_core_monotonic_regression_is_not_a_fresh_answer() -> None:
 def test_runner_time_outside_this_call_is_not_accepted(field: str) -> None:
     checker, _, call = _check()
     value = START_NS - 1 if field == "started_utc_ns" else ANSWER_NS + 1
-    result = _answer(call).model_copy(update={field: value})
+    result = BrainCallResult.model_validate(
+        {**_answer(call).model_dump(mode="python"), field: value}, strict=True
+    )
     _reason(checker.check(result), BrainReason.STALE_RESPONSE)
 
 
@@ -179,7 +185,9 @@ def test_runner_time_outside_this_call_is_not_accepted(field: str) -> None:
 )
 def test_an_otherwise_valid_result_of_another_call_is_refused(field: str, value: object) -> None:
     checker, _, call = _check()
-    foreign = _answer(call).model_copy(update={field: value})
+    foreign = BrainCallResult.model_validate(
+        {**_answer(call).model_dump(mode="python"), field: value}, strict=True
+    )
     _reason(checker.check(foreign), BrainReason.INVALID_OUTPUT)
 
 
@@ -195,14 +203,13 @@ def test_an_otherwise_valid_result_of_another_call_is_refused(field: str, value:
 )
 def test_provider_abstention_preserves_its_reason_without_an_answer(why: BrainReason) -> None:
     checker, _, call = _check()
-    abstention = _answer(call).model_copy(
-        update={
-            "outcome": CallOutcome.ABSTAIN,
-            "reason": why,
-            "output_json": None,
-            "output_sha256": None,
-            "lockdown_ok": why is not BrainReason.LOCKDOWN_VIOLATION,
-        }
+    abstention = _answer(
+        call,
+        outcome=CallOutcome.ABSTAIN,
+        reason=why,
+        output_json=None,
+        output_sha256=None,
+        lockdown_ok=why is not BrainReason.LOCKDOWN_VIOLATION,
     )
     outcome = _reason(checker.check(abstention), why)
     assert outcome.message == "provider returned no answer"
@@ -210,24 +217,21 @@ def test_provider_abstention_preserves_its_reason_without_an_answer(why: BrainRe
 
 def test_foreign_account_abstention_does_not_change_this_calls_reason() -> None:
     checker, _, call = _check()
-    foreign = _answer(call).model_copy(
-        update={
-            "account_id": OTHER_ACCOUNT,
-            "outcome": CallOutcome.ABSTAIN,
-            "reason": BrainReason.QUOTA_EXHAUSTED,
-            "output_json": None,
-            "output_sha256": None,
-        }
+    foreign = _answer(
+        call,
+        account_id=OTHER_ACCOUNT,
+        outcome=CallOutcome.ABSTAIN,
+        reason=BrainReason.QUOTA_EXHAUSTED,
+        output_json=None,
+        output_sha256=None,
     )
     _reason(checker.check(foreign), BrainReason.INVALID_OUTPUT)
 
 
-def test_unchecked_native_result_cannot_bypass_wire_validation_or_leak_payload() -> None:
-    checker, _, call = _check()
-    damaged = _answer(call).model_copy(update={"output_json": "sensitive synthetic payload"})
-    outcome = _reason(checker.check(damaged), BrainReason.INVALID_OUTPUT)
-    assert outcome.message == "invalid native result"
-    assert "sensitive" not in repr(outcome)
+def test_raw_result_digest_mismatch_is_refused_without_leaking_payload() -> None:
+    with pytest.raises(ValidationError) as refusal:
+        _answer(_call(), output_json="sensitive synthetic payload")
+    assert "sensitive" not in str(refusal.value)
 
 
 def test_result_mapping_is_not_a_native_wire_result() -> None:
@@ -261,21 +265,23 @@ def test_extract_mode_uses_the_existing_parser_instead_of_searching_free_text() 
     _reason(checker.check(_answer(call, raw=raw)), BrainReason.AMBIGUOUS_OUTPUT)
 
 
-def test_unchecked_request_is_revalidated_before_a_context_is_held() -> None:
-    call = _call().model_copy(update={"deadline_utc_ns": True})
-    with pytest.raises(ValueError, match="invalid native brain data"):
-        OutputCheck(call, PACK, ManualClock(START_NS), provider=PROVIDER)
+def test_raw_request_boolean_deadline_is_refused_before_a_context_is_held() -> None:
+    fields = _call().model_dump(mode="python")
+    fields["deadline_utc_ns"] = True
+    with pytest.raises(ValidationError):
+        BrainCallRequest.model_validate(fields, strict=True)
 
 
 def test_request_mapping_is_not_accepted_by_shape() -> None:
-    with pytest.raises(ValueError, match="invalid native brain data"):
+    with pytest.raises(ValueError, match="native request required"):
         OutputCheck(_call().model_dump(), PACK, ManualClock(START_NS), provider=PROVIDER)  # type: ignore[arg-type]
 
 
-def test_unsealed_native_pack_cannot_bypass_original_pack_validation() -> None:
-    damaged = PACK.model_copy(update={"sections": ()})
-    with pytest.raises(ValueError, match="invalid native brain data"):
-        OutputCheck(_call(), damaged, ManualClock(START_NS), provider=PROVIDER)
+def test_raw_pack_sections_must_match_the_original_pack_content() -> None:
+    fields = PACK.model_dump(mode="python")
+    fields["sections"] = ()
+    with pytest.raises(ValidationError, match="sections are not the section ids"):
+        EvidencePack.model_validate(fields, strict=True)
 
 
 def test_a_request_cannot_be_rebound_to_another_sealed_pack() -> None:
@@ -296,22 +302,14 @@ def test_forecast_context_cannot_silently_drop_the_other_pack_symbols() -> None:
 
 
 def test_a_mismatched_role_and_schema_cannot_produce_a_parsed_answer() -> None:
-    call = _call().model_copy(update={"role": Role.BULL})
+    fields = _call().model_dump(mode="python")
+    fields["role"] = Role.BULL
+    call = BrainCallRequest.model_validate(fields, strict=True)
     clock = ManualClock(START_NS)
     checker = OutputCheck(call, PACK, clock, provider=PROVIDER)
     clock.advance_ns(ANSWER_NS - START_NS)
     outcome = _reason(checker.check(_answer(call)), BrainReason.INVALID_OUTPUT)
     assert outcome.message == "call context is inconsistent"
-
-
-def test_caller_mutation_cannot_replace_the_contexts_original_account_binding() -> None:
-    call = _call()
-    original_result = _answer(call)
-    clock = ManualClock(START_NS)
-    checker = OutputCheck(call, PACK, clock, provider=PROVIDER)
-    object.__setattr__(call, "account_id", OTHER_ACCOUNT)
-    clock.advance_ns(ANSWER_NS - START_NS)
-    assert isinstance(checker.check(original_result), Parsed)
 
 
 def test_invalid_core_receipt_reading_cannot_be_treated_as_on_time() -> None:

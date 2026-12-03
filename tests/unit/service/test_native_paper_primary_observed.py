@@ -2,8 +2,8 @@
 
 The original controlled peer provides declared market DATA. Native P4, settings,
 TX1/TX2, venue reception and financial FULL producers remain original. Nonempty
-effects are deliberately pending debt; these cases never claim protected/ACTIVE
-recovery or effect-owner completion.
+effects remain visible in their scalar observations. The native QUERY and its
+audited FULL discharge the original zero-fill acknowledgement.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ from tests.unit.service import test_native_paper_fresh_bootstrap as original_boo
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.native_paper_ack_proof import assert_ack_query_full
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.engine import retry_observation
@@ -54,6 +55,7 @@ from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import note_payload
 from trader_domain.exec_machine import (
+    EffectKind,
     EvidenceSource,
     LocalAction,
     LocalEvidence,
@@ -69,6 +71,7 @@ from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_records import canonical_json
 from trader_domain.risk_reservations import ReservationPhase, reservation_views
+from trader_domain.user_events import OrderEvent
 from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
 from trader_domain.venues import InstrumentKey, VenueId
 
@@ -83,7 +86,6 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskEvent
     from trader_domain.exec_journal import DispatchRecord
-    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_reservations import ReservationItem
     from trader_domain.risk_verdict import ApprovedOrderIntent
@@ -94,24 +96,13 @@ __all__ = ["initial_inputs"]
 
 @dataclass(frozen=True)
 class _CompletedPrimary:
+    key: DispatchKey
+    ack_receipts: tuple[bytes, ...]
     saved: PaperSaved
     financial: bytes
     root: bytes
     machine: NativePaperMachineSnapshot
     debts: tuple[PaperPrimaryEffectDebt, ...]
-
-
-def _completed_primary(
-    saved: PaperSaved,
-    financial: PaperFinancialCut | None,
-    root: bytes,
-    machine: NativePaperMachineSnapshot,
-    debts: tuple[PaperPrimaryEffectDebt, ...],
-    digest: str,
-) -> _CompletedPrimary:
-    assert financial is not None
-    assert machine.risk_digest == digest
-    return _CompletedPrimary(saved, encode_financial(financial), root, machine, debts)
 
 
 def _assert_authoritative_core_projection(
@@ -243,24 +234,6 @@ def _assert_scalar_history(
     return scalar
 
 
-def _assert_effect_debts(
-    debts: tuple[PaperPrimaryEffectDebt, ...],
-    scalar: tuple[tuple[str, PaperRiskEvent, dict[str, Any]], ...],
-    key: DispatchKey,
-) -> None:
-    expected = tuple(
-        (
-            event_id,
-            TypeAdapter(tuple[OrderEffect, ...]).validate_json(origin["effects_json"], strict=True),
-        )
-        for event_id, _value, origin in scalar
-        if loads_strict(origin["effects_json"].encode("ascii"))
-    )
-    assert tuple((debt.publication_id, debt.effects) for debt in debts) == expected
-    assert debts, "real NEW verification effects must remain honest unconsumed debt"
-    assert all(debt.dispatch_key == key for debt in debts)
-
-
 async def _assert_repeat_is_readonly(
     actual: system_cases._ActualSettingChain,
     deadline: int,
@@ -382,6 +355,64 @@ async def _assert_setting_graph_and_publication(
     assert case.owner._digest == graph_before
     assert case.owner.machine_snapshot().risk_digest == graph_before
     assert case.owner.machine_snapshot().publication_id == machine.publication_id
+
+
+@contextmanager
+def _defer_zero_fill_primary_query(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Test-only fault: leave one genuine zero-fill ACK debt for a later receiver.
+
+    This does not prove successful production delivery. The original method is restored
+    before the receiver is used, and all other deliveries retain their original behavior.
+    """
+    original = defining_source.NativePaperFinancialSource._verify_protected_primary_delivery
+    deferred: list[PaperPrimaryEffectDebt] = []
+
+    async def verify(
+        source: defining_source.NativePaperFinancialSource,
+        completed: defining_source._PrimaryCompletion,
+        key: DispatchKey,
+        publication_id: str,
+    ) -> None:
+        received = completed.progress.pending
+        event = None if received is None else received.event
+        if (
+            not deferred
+            and isinstance(event, OrderEvent)
+            and event.execution_type == "NEW"
+            and event.status is OrderStatus.NEW
+            and event.cumulative_quantity == 0
+            and event.trade_id is None
+        ):
+            assert received is not None
+            machine = completed.operation.binding.owners.repository.machine_snapshot()
+            assert machine.publication_id == publication_id
+            order = TypeAdapter(OrderRecord).validate_json(dict(machine.orders)[key], strict=True)
+            assert order.state is OrderState.ACKED
+            assert order.cumulative_quantity == 0
+            debts = await source.primary_effect_debts(
+                completed.operation.actor, deadline_ns=completed.deadline_ns
+            )
+            matching = tuple(
+                debt
+                for debt in debts
+                if debt.publication_id == publication_id
+                and debt.dispatch_key == key
+                and debt.saved_sequence == received.saved.sequence
+                and debt.event_ordinal == received.ordinal
+            )
+            assert len(matching) == 1
+            assert any(effect.kind is EffectKind.VERIFY_ORDER for effect in matching[0].effects)
+            assert all(effect.kind is not EffectKind.PROTECT_FILL for effect in matching[0].effects)
+            deferred.append(matching[0])
+            return
+        await original(source, completed, key, publication_id)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            defining_source.NativePaperFinancialSource, "_verify_protected_primary_delivery", verify
+        )
+        yield
+    assert len(deferred) == 1, "the original zero-fill ACK query was not deferred"
 
 
 async def _submit_primary_after_setting_as_production(
@@ -530,7 +561,13 @@ async def _actual_primary_scenario(
             == sha256(encode_transition(saved.transition)).hexdigest()
         )
         debts = await actual.records.pending_primary_effects(deadline_ns=deadline)
-        _assert_effect_debts(debts, scalar, key)
+        assert debts == ()
+        completions = await assert_ack_query_full(case.paper, key)
+        assert tuple((row.publication_id, row.effects_json) for row in completions) == tuple(
+            (event_id, origin["effects_json"])
+            for event_id, _event, origin in scalar
+            if loads_strict(origin["effects_json"].encode("ascii"))
+        )
         reservations = _assert_primary_reservation_lineage(actual, approval, record, order)
         assert reservations[0].known_filled_units == order.cumulative_quantity
         machine = case.owner.machine_snapshot()
@@ -541,13 +578,16 @@ async def _actual_primary_scenario(
             "the genuine final PRIMARY observation must install its own post-FULL source"
         )
         await _assert_repeat_is_readonly(actual, deadline, machine, events, debts)
-        return _completed_primary(
+        assert history.financial is not None
+        assert machine.risk_digest == case.owner._digest
+        return _CompletedPrimary(
+            key,
+            tuple(receipt.to_bytes() for receipt in completions),
             saved,
-            history.financial,
+            encode_financial(history.financial),
             encode_paper_root(case.owner._capture_root()),
             machine,
             debts,
-            case.owner._digest,
         )
 
 
@@ -570,8 +610,9 @@ async def _assert_primary_reopen(
         debts = await case.paper.owner.run(
             lambda writer: case.paper._native_primary_effects(writer, machine)
         )
-        assert debts == completed.debts
-        assert debts
+        assert debts == completed.debts == ()
+        completions = await assert_ack_query_full(case.paper, completed.key)
+        assert tuple(receipt.to_bytes() for receipt in completions) == completed.ack_receipts
         assert not case.owner._works
         assert not case.paper._native_commits
         before_market = case.public_source._controller._repository._capture_root().market
@@ -598,7 +639,7 @@ async def _assert_primary_reopen(
                     await asyncio.sleep(0.02)
                 with pytest.raises(
                     NativePaperFinancialUnavailableError,
-                    match="PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE",
+                    match=r"^PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE$",
                 ):
                     await case.runtime.restore_initial_risk()
         finally:
@@ -607,7 +648,7 @@ async def _assert_primary_reopen(
         assert case.owner.machine_snapshot() is machine
 
 
-def test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt(
+def test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     completed = asyncio.run(_actual_primary_scenario(initial_inputs, monkeypatch))

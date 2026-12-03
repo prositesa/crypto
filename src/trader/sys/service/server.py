@@ -11,6 +11,7 @@ import os
 import socket
 import stat
 import struct
+import sys
 from collections import deque
 from collections.abc import Awaitable, Callable, Collection
 from contextlib import suppress
@@ -20,17 +21,30 @@ from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
     from trader.sys.service.tool_intake import ToolIntake
+    from contextlib import AbstractAsyncContextManager
 
+    from trader.sys.service.paper_account_events import PaperAccountEventStream
+
+from trader.admin.api.portal_accounts import PortalAccountReadApi
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
 from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
 from trader.sys.service.brain_admin import BrainAdmin
+from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
+from trader_domain import portal_account_wire as paw
+from trader_domain import portal_paper_events_wire as pew
+from trader_domain import portal_learning_wire as plw
+from trader_domain import portal_paper_wire as papw
+from trader_domain import portal_promotion_wire as ppw
+from trader_domain import portal_recovery_wire as prw
 from trader_domain import trade_display as td
+from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
+from trader_domain.canonical_json import CanonicalJsonError, loads_strict
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
     MAX_FRAME_BYTES,
@@ -114,6 +128,216 @@ class AdminHandler(Protocol):
     async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
 
 
+class PortalPaperHandler(Protocol):
+    async def handle_paper_v2(
+        self, uid: int, request: papw.PaperAccountRequestV2
+    ) -> papw.PaperAccountResponseV2: ...
+
+
+class PortalAccountHandler(Protocol):
+    async def handle_account_v2(
+        self, uid: int, request: paw.AccountReadRequestV2
+    ) -> paw.AccountReadResponseV2: ...
+
+
+class PortalPaperEventsHandler(Protocol):
+    def open_paper_events(
+        self, uid: int, request: pew.PaperAccountSubscribeV2
+    ) -> "AbstractAsyncContextManager[PaperAccountEventStream]": ...
+
+
+class PortalLearningHandler(Protocol):
+    async def handle_learning_v2(
+        self, uid: int, request: plw.LearningReadRequestV2
+    ) -> plw.LearningReadResponseV2: ...
+
+
+class PortalRecoveryHandler(Protocol):
+    async def handle_recovery_v2(
+        self, uid: int, request: prw.RecoveryReadRequestV2
+    ) -> prw.RecoveryReadResponseV2: ...
+
+
+class PortalPromotionHandler(Protocol):
+    async def handle_promotion_v2(
+        self, uid: int, request: ppw.PromotionReadRequestV2
+    ) -> ppw.PromotionReadResponseV2: ...
+
+
+def _promotion_unavailable(request: ppw.PromotionReadRequestV2) -> ppw.PromotionReadRefusedV2:
+    return ppw.PromotionReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        request_verb="promotion.catalogue",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+def _promotion_request(frame: bytes) -> ppw.PromotionReadRequestV2 | None:
+    """Select only the closed catalogue verb, preserving other promotion families."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid promotion discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid promotion discriminator")
+    if value["verb"] == "promotion.catalogue":
+        return ppw.decode_promotion_request(frame)
+    return None
+
+
+def _recovery_unavailable(request: prw.RecoveryReadRequestV2) -> prw.RecoveryReadRefusedV2:
+    return prw.RecoveryReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        request_verb="recovery.observations",
+        book="PAPER",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+def _recovery_request(frame: bytes) -> prw.RecoveryReadRequestV2 | None:
+    """A malformed recovery family cannot fall through to another codec or an action."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid recovery discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid recovery discriminator")
+    if value["verb"].startswith("recovery."):
+        return prw.decode_recovery_request(frame)
+    return None
+
+
+def _learning_unavailable(request: plw.LearningReadRequestV2) -> plw.LearningReadRefusedV2:
+    return plw.LearningReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+def _learning_request(frame: bytes) -> plw.LearningReadRequestV2 | None:
+    """A malformed known learning family never falls through to an admin or write codec."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid learning discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid learning discriminator")
+    if value["verb"].startswith("learn."):
+        return plw.decode_learning_request(frame)
+    return None
+
+
+def _paper_unavailable(request: papw.PaperAccountRequestV2) -> papw.PaperAccountRefusedV2:
+    return papw.PaperAccountRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        book="PAPER",
+        query_sha256=request.query_sha256(),
+        code="SOURCE_UNAVAILABLE",
+    )
+
+
+def _paper_request(frame: bytes) -> papw.PaperAccountRequestV2 | None:
+    """Only V2/PAPER snapshot is new; original V1 snapshot stays on its original route."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid PAPER account discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid PAPER account discriminator")
+    if value["verb"] != admin_wire.AdminVerb.ACCOUNT_SNAPSHOT.value:
+        return None
+    version = value.get("v")
+    if type(version) is int and version == 1:
+        return None
+    if (
+        type(version) is not int
+        or version != papw.PAPER_ACCOUNT_WIRE_VERSION
+        or value.get("book") != "PAPER"
+    ):
+        raise WireError("invalid PAPER account discriminator")
+    return papw.decode_paper_account_request(frame)
+
+
+def _account_unavailable(request: paw.AccountReadRequestV2) -> paw.AccountReadRefusedV2:
+    return paw.AccountReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+class PortalAccountDispatcher:
+    """Actual account API and its existing Core Writer clock; one finite read deadline."""
+
+    def __init__(self, api: PortalAccountReadApi, *, request_wait_ns: int) -> None:
+        if type(request_wait_ns) is not int or not 0 < request_wait_ns <= 2**63 - 1:
+            raise ValueError("the account request needs its registered finite wait")
+        self._api = api
+        self._clock = api.repository.owner.clock
+        self._request_wait_ns = request_wait_ns
+        self._closed = False
+
+    def close(self) -> None:
+        """Withdraw this read lifetime; an in-flight result cannot restore it."""
+        self._closed = True
+
+    def _current(self) -> bool:
+        return not self._closed
+
+    async def handle_account_v2(
+        self, uid: int, request: paw.AccountReadRequestV2
+    ) -> paw.AccountReadResponseV2:
+        if not self._current():
+            return _account_unavailable(request)
+        admitted = self._clock.monotonic_ns()
+        if type(admitted) is not int or admitted < 0:
+            return _account_unavailable(request)
+        deadline = admitted + self._request_wait_ns
+        reply = await self._api.handle(uid, request, deadline_ns=deadline)
+        finished = self._clock.monotonic_ns()
+        if type(finished) is int and admitted <= finished < deadline and self._current():
+            return reply
+        return _account_unavailable(request)
+
+
+def _account_request(frame: bytes) -> paw.AccountReadRequestV2 | None:
+    """Select the account family before decoding; malformed known shapes cannot fall through."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid account discriminator") from None
+    if type(value) is not dict:
+        raise WireError("invalid account discriminator")
+    verb = value.get("verb")
+    if type(verb) is not str:
+        raise WireError("invalid account discriminator")
+    legacy = (
+        type(value.get("v")) is int
+        and value["v"] == 1
+        and verb
+        in {
+            admin_wire.AdminVerb.ACCOUNT_SNAPSHOT.value,
+            admin_wire.AdminVerb.ACCOUNT_SUBSCRIBE.value,
+        }
+    )
+    if verb.startswith("account.") and not legacy:
+        return paw.decode_account_request(frame)
+    return None
+
+
 class PeerSocket(Protocol):
     def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
 
@@ -154,10 +378,23 @@ async def _close_writer(writer: asyncio.StreamWriter) -> None:
         writer.transport.abort()
 
 
+def _paper_subscription_request(frame: bytes) -> pew.PaperAccountSubscribeV2 | None:
+    try:
+        document = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError) as error:
+        raise WireError("PAPER subscription document refused") from error
+    if not isinstance(document, dict) or document.get("verb") != "account.subscribe":
+        return None
+    version = document.get("v")
+    if type(version) is int and version == 1:
+        return None
+    return pew.decode_paper_subscribe(frame)
+
+
 class CoreServer:
     """One owner, one event loop. start/close never start/stop the supplied hub."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Explicit original owners for the separate closed read families.
         self,
         hub: PublicMarketHub,
         health: Callable[[], CoreHealth],
@@ -166,6 +403,12 @@ class CoreServer:
         socket_gid: int,
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
         admin: AdminHandler | None = None,
+        portal_paper: PortalPaperHandler | None = None,
+        portal_paper_events: PortalPaperEventsHandler | None = None,
+        portal_accounts: PortalAccountHandler | None = None,
+        portal_learning: PortalLearningHandler | None = None,
+        portal_recovery: PortalRecoveryHandler | None = None,
+        portal_promotion: PortalPromotionHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -185,6 +428,12 @@ class CoreServer:
         self._gid = socket_gid
         self._allowed = allowed_uids
         self._admin = admin
+        self._portal_paper = portal_paper
+        self._portal_paper_events = portal_paper_events
+        self._portal_accounts = portal_accounts
+        self._portal_learning = portal_learning
+        self._portal_recovery = portal_recovery
+        self._portal_promotion = portal_promotion
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
@@ -199,6 +448,36 @@ class CoreServer:
         self._before_disposal: Callable[[], Awaitable[None]] | None = None
         self._dependents_registered = False
 
+    def bind_portal_paper_events(self, handler: PortalPaperEventsHandler) -> None:
+        if self._start_attempted or self._closing or self._portal_paper_events is not None:
+            raise RuntimeError("PAPER event handler already bound, started or closed")
+        self._portal_paper_events = handler
+
+    def bind_portal_paper(self, handler: PortalPaperHandler) -> None:
+        if self._portal_paper is not None or self._closing or self._start_attempted:
+            raise ValueError("the PAPER account read owner must bind once before start")
+        self._portal_paper = handler
+
+    def bind_portal_accounts(self, handler: PortalAccountHandler) -> None:
+        if self._portal_accounts is not None or self._closing or self._start_attempted:
+            raise ValueError("the account read owner must bind once before start")
+        self._portal_accounts = handler
+
+    def bind_portal_learning(self, handler: PortalLearningHandler) -> None:
+        if self._portal_learning is not None or self._closing or self._start_attempted:
+            raise ValueError("the learning read owner must bind once before start")
+        self._portal_learning = handler
+
+    def bind_portal_recovery(self, handler: PortalRecoveryHandler) -> None:
+        if self._portal_recovery is not None or self._closing or self._start_attempted:
+            raise ValueError("the recovery read owner must bind once before start")
+        self._portal_recovery = handler
+
+    def bind_portal_promotion(self, handler: PortalPromotionHandler) -> None:
+        if self._portal_promotion is not None or self._closing or self._start_attempted:
+            raise ValueError("the promotion read owner must bind once before start")
+        self._portal_promotion = handler
+
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
             type(self) is not CoreServer
@@ -210,7 +489,13 @@ class CoreServer:
         self._brain_admin = admin
 
     async def _admin_frame(
-        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+        self,
+        frame: bytes,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        writer: asyncio.StreamWriter,
+        *,
+        reader: asyncio.StreamReader | None = None,
     ) -> bool:
         if not aw.is_brain_frame(frame):
             return False
@@ -219,6 +504,9 @@ class CoreServer:
         if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
             return True
         request = aw.decode_request(frame)
+        if isinstance(request, aw.AdminSignInSubscribeV2) and reader is not None:
+            await self._signin_stream(reader, writer, native, identity, request)
+            return True
         reply: aw.AdminReply
         if self._brain_admin is None:
             if request.v == 1:
@@ -239,10 +527,168 @@ class CoreServer:
             reply = self._brain_admin.handle(request)
         if peer_identity(native) != identity:
             return True
-        writer.write(aw.encode_reply(reply))
+        try:
+            data = aw.encode_reply(reply)
+        except aw.DiscussionFrameSizeError:
+            if not isinstance(request, aw.AdminDiscussionReadV2):
+                raise
+            data = aw.encode_reply(
+                aw.AdminRefusedV2(
+                    v=2,
+                    request_id=request.request_id,
+                    verb="brain.refused",
+                    code="CAPABILITY_UNAVAILABLE",
+                )
+            )
+        writer.write(data)
         async with asyncio.timeout(WRITE_TIMEOUT_S):
             await writer.drain()
         return True
+
+    def _signin_current(self, native: PeerSocket, identity: PeerIdentity) -> bool:
+        return not self._closing and peer_identity(native) == identity
+
+    async def _signin_send(
+        self,
+        writer: asyncio.StreamWriter,
+        native: PeerSocket,
+        identity: PeerIdentity,
+        reply: aw.AdminSignInEventV2 | aw.AdminRefusedV2,
+    ) -> bool:
+        if not self._signin_current(native, identity):
+            return False
+        writer.write(aw.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+        return self._signin_current(native, identity)
+
+    @staticmethod
+    async def _retire_signin_waits[T](
+        disconnect: asyncio.Task[bytes],
+        changed: asyncio.Task[T] | None,
+    ) -> None:
+        owned = (disconnect,) if changed is None else (disconnect, changed)
+        for task in owned:
+            if not task.done():
+                task.cancel()
+        results = await asyncio.gather(*owned, return_exceptions=True)
+        failures = [
+            result
+            for result in results
+            if isinstance(result, BaseException) and not isinstance(result, asyncio.CancelledError)
+        ]
+        if failures:
+            first = failures[0]
+            if len(failures) > 1:
+                first.__cause__ = BaseExceptionGroup(
+                    "Other private sign-in wait errors", failures[1:]
+                )
+            raise first
+
+    async def _signin_stream(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        native: PeerSocket,
+        identity: PeerIdentity,
+        request: aw.AdminSignInSubscribeV2,
+    ) -> None:
+        """Latest original sign-in facts; one wake has no queue or scalar command ownership."""
+        disconnect = asyncio.create_task(reader.read(1))
+        changed: asyncio.Task[bool] | None = None
+        sequence = 0
+        try:
+            while not self._closing:
+                if peer_identity(native) != identity:
+                    return
+                if disconnect.done():
+                    disconnect.result()
+                    return
+                admin = self._brain_admin
+                if admin is None:
+                    await self._signin_send(
+                        writer,
+                        native,
+                        identity,
+                        aw.AdminRefusedV2(
+                            v=2,
+                            request_id=request.request_id,
+                            verb="brain.refused",
+                            code="CAPABILITY_UNAVAILABLE",
+                        ),
+                    )
+                    return
+                observed = admin.signin_observation(request)
+                if isinstance(observed, aw.AdminRefusedV2):
+                    await self._signin_send(writer, native, identity, observed)
+                    return
+                event = aw.AdminSignInEventV2(
+                    v=2,
+                    request_id=request.request_id,
+                    verb="brain.signin.view",
+                    projection="private-signin/v1",
+                    provider_id=request.provider_id,
+                    account_id=request.account_id,
+                    session_id=request.session_id,
+                    sequence=sequence,
+                    as_of_utc_ns=observed.as_of_utc_ns,
+                    code_submissions=observed.code_submissions,
+                    signin=observed.signin,
+                    terminal=observed.terminal,
+                )
+                wake, terminal = observed.changed, observed.terminal
+                del observed
+                try:
+                    sent = await self._signin_send(writer, native, identity, event)
+                finally:
+                    del event
+                if not sent or terminal:
+                    return
+                sequence += 1
+                changed = asyncio.create_task(wake.wait())
+                del wake
+                done, _pending = await asyncio.wait(
+                    (disconnect, changed), return_when=asyncio.FIRST_COMPLETED
+                )
+                if disconnect in done:
+                    disconnect.result()
+                    return
+                changed.result()
+                changed = None
+        finally:
+            await self._finish_signin_waits(disconnect, changed, sys.exception())
+
+    async def _finish_signin_waits[T](
+        self,
+        disconnect: asyncio.Task[bytes],
+        changed: asyncio.Task[T] | None,
+        primary: BaseException | None,
+    ) -> None:
+        """Join completed results even if the caller cancels again during retirement."""
+        cleanup = asyncio.create_task(self._retire_signin_waits(disconnect, changed))
+        cancelled = False
+        try:
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    cancelled = True
+            cleanup.result()
+        except BaseException as error:
+            if primary is None:
+                raise
+            if error is not primary:
+                prior = primary.__cause__
+                primary.__cause__ = (
+                    error
+                    if prior is None
+                    else BaseExceptionGroup(
+                        "Private sign-in cleanup and original cause", [prior, error]
+                    )
+                )
+                primary.add_note("Private sign-in wait cleanup: " + type(error).__name__)
+        if cancelled and primary is None:
+            raise asyncio.CancelledError
 
     def own_shutdown(
         self, callback: Callable[[], None], *, before: Callable[[], None] | None = None
@@ -491,7 +937,13 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
-            if await self._admin_frame(frame, identity, native, writer):
+            paper_subscription = _paper_subscription_request(frame)
+            if paper_subscription is not None:
+                await self._answer_paper_events(reader, writer, identity, native, paper_subscription)
+                return
+            if await self._portal_read_frame(frame, writer, identity, native):
+                return
+            if await self._admin_frame(frame, identity, native, writer, reader=reader):
                 return
             try:
                 request = decode_request(frame)
@@ -517,6 +969,91 @@ class CoreServer:
         finally:
             self._writers.discard(writer)
             await _close_writer(writer)
+
+    async def _paper_events_refused(
+        self, writer: asyncio.StreamWriter, native: PeerSocket, identity: PeerIdentity,
+        request: pew.PaperAccountSubscribeV2, code: admin_wire.RefusalCode,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        reply = admin_wire.RefusedReply(
+            v=1, request_id=request.request_id, verb="refused", code=code
+        )
+        writer.write(admin_wire.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    async def _answer_paper_events(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
+        identity: PeerIdentity, native: PeerSocket, request: pew.PaperAccountSubscribeV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        rule = admin_wire.rule_of(admin_wire.AdminVerb.ACCOUNT_SUBSCRIBE.value)
+        if rule.kind is not admin_wire.VerbKind.READ or identity.uid not in rule.peers:
+            await self._paper_events_refused(
+                writer, native, identity, request, admin_wire.RefusalCode.PEER_REFUSED
+            )
+            return
+        handler = self._portal_paper_events
+        if handler is None:
+            await self._paper_events_refused(
+                writer, native, identity, request, admin_wire.RefusalCode.UNAVAILABLE
+            )
+            return
+        disconnect = asyncio.create_task(reader.read(1))
+        changed: asyncio.Task[admin_wire.AccountUpdate] | None = None
+        sequence = 0
+        try:
+            async with handler.open_paper_events(identity.uid, request) as source:
+                while self._account_current(native, identity):
+                    changed = asyncio.create_task(source.next())
+                    done, _pending = await asyncio.wait(
+                        (disconnect, changed), return_when=asyncio.FIRST_COMPLETED
+                    )
+                    if disconnect in done:
+                        disconnect.result()
+                        return
+                    reply = changed.result()
+                    changed = None
+                    if not self._account_current(native, identity):
+                        return
+                    pew.paper_update_generation(request, reply, expected_seq=sequence)
+                    writer.write(admin_wire.encode_reply(reply))
+                    async with asyncio.timeout(WRITE_TIMEOUT_S):
+                        await writer.drain()
+                    sequence += 1
+        finally:
+            await self._finish_signin_waits(disconnect, changed, sys.exception())
+
+    async def _portal_read_frame(
+        self,
+        frame: bytes,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+    ) -> bool:
+        paper = _paper_request(frame)
+        if paper is not None:
+            await self._answer_portal_paper(writer, identity, native, paper)
+            return True
+        account = _account_request(frame)
+        if account is not None:
+            await self._answer_portal_accounts(writer, identity, native, account)
+            return True
+        learning = _learning_request(frame)
+        if learning is not None:
+            await self._answer_portal_learning(writer, identity, native, learning)
+            return True
+        recovery = _recovery_request(frame)
+        if recovery is not None:
+            await self._answer_portal_recovery(writer, identity, native, recovery)
+            return True
+        promotion = _promotion_request(frame)
+        if promotion is not None:
+            await self._answer_portal_promotion(writer, identity, native, promotion)
+            return True
+        return False
 
     async def _public_request(
         self,
@@ -596,6 +1133,170 @@ class CoreServer:
         return HealthReply(
             v=1, request_id=request_id, verb="health", health=self._health(), market=market
         )
+
+    async def _answer_portal_paper(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: papw.PaperAccountRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        rule = admin_wire.rule_of(admin_wire.AdminVerb.ACCOUNT_SNAPSHOT.value)
+        handler = self._portal_paper
+        if rule is None or rule.kind is not admin_wire.VerbKind.READ:
+            reply: papw.PaperAccountResponseV2 = _paper_unavailable(request)
+        elif identity.uid not in rule.peers:
+            reply = papw.PaperAccountRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                book="PAPER",
+                query_sha256=request.query_sha256(),
+                code="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _paper_unavailable(request)
+        else:
+            reply = await handler.handle_paper_v2(identity.uid, request)
+        papw.validate_paper_account_response(request, reply)
+        encoded = papw.encode_paper_account_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    async def _answer_portal_accounts(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: paw.AccountReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.ACCOUNT_INCOME].peers
+        handler = self._portal_accounts
+        if identity.uid not in peers:
+            reply: paw.AccountReadResponseV2 = paw.AccountReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _account_unavailable(request)
+        else:
+            reply = await handler.handle_account_v2(identity.uid, request)
+        paw.validate_account_response(request, reply)
+        encoded = paw.encode_account_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    def _account_current(self, native: PeerSocket, identity: PeerIdentity) -> bool:
+        return not self._closing and peer_identity(native) == identity
+
+    async def _answer_portal_learning(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: plw.LearningReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.LEARN_STATUS].peers
+        handler = self._portal_learning
+        if identity.uid not in peers:
+            reply: plw.LearningReadResponseV2 = plw.LearningReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _learning_unavailable(request)
+        else:
+            reply = await handler.handle_learning_v2(identity.uid, request)
+        plw.validate_learning_response(request, reply)
+        encoded = plw.encode_learning_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    async def _answer_portal_recovery(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: prw.RecoveryReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.RECOVERY_OBSERVATIONS].peers
+        handler = self._portal_recovery
+        if identity.uid not in peers:
+            reply: prw.RecoveryReadResponseV2 = prw.RecoveryReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                request_verb="recovery.observations",
+                book="PAPER",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _recovery_unavailable(request)
+        else:
+            reply = await handler.handle_recovery_v2(identity.uid, request)
+        prw.validate_recovery_response(request, reply)
+        encoded = prw.encode_recovery_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    async def _answer_portal_promotion(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: ppw.PromotionReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.PROMOTION_CATALOGUE].peers
+        handler = self._portal_promotion
+        if identity.uid not in peers:
+            reply: ppw.PromotionReadResponseV2 = ppw.PromotionReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                request_verb="promotion.catalogue",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _promotion_unavailable(request)
+        else:
+            reply = await handler.handle_promotion_v2(identity.uid, request)
+        ppw.validate_promotion_response(request, reply)
+        encoded = ppw.encode_promotion_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
 
     async def _answer_admin(
         self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest
@@ -960,6 +1661,21 @@ class BrainServer(CoreServer):
         self._connections: dict[int, tuple[Session, _BrainChannel, asyncio.Task[None]]] = {}
         self._retirements: set[asyncio.Task[None]] = set()
         self._cleanups: set[asyncio.Task[None]] = set()
+        self._current_status_owner: CurrentStatusOwner | None = None
+
+    def bind_current_status(self, owner: CurrentStatusOwner) -> None:
+        if (
+            type(owner) is not CurrentStatusOwner
+            or owner.runtime is not self.runtime
+            or self._current_status_owner is not None
+            or self._server is not None
+            or self._tasks
+            or self._writers
+            or self._closing
+        ):
+            raise RuntimeRefusedError("CORE_CURRENT_STATUS_OWNER_REQUIRED")
+        CurrentStatusOwner.check_binding(owner)
+        self._current_status_owner = owner
 
     def bind_installation(self, owner: "BrainServer.InstallationOwner") -> None:
         if (
@@ -1001,6 +1717,23 @@ class BrainServer(CoreServer):
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
         records = tuple(self._owned_connection(session) for session in sessions)
         return all(not channel.lock.locked() for _session, channel, _task in records)
+
+    def installation_retired(
+        self, providers: frozenset[ProviderId], *, owner: "BrainServer.InstallationOwner"
+    ) -> bool:
+        """Exact target native registries; an empty Runtime map is insufficient."""
+        if self._installation is None or owner is not self._installation:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        return not (
+            self._retirements
+            or self._cleanups
+            or any(
+                session.provider_id in providers
+                for session, _channel, _task in self._connections.values()
+            )
+            or any(RUNNER_UID_OF[provider] in self._peers for provider in providers)
+            or any(provider in self.runtime._sessions for provider in providers)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        )
 
     async def _retire_connection(
         self, record: tuple[Session, _BrainChannel, asyncio.Task[None]]
@@ -1118,6 +1851,8 @@ class BrainServer(CoreServer):
             )
         elif type(body) is bw.AccountStatusReportV1:
             self.runtime.account_status(session, body)
+        elif type(body) is bw.AccountStatusReportV2:
+            self.runtime.account_current_status(session, body)
         elif type(body) is bw.ProviderStatusReport:
             self.runtime.status(session, body)
         elif type(body) is bw.SignInEvent:
@@ -1161,6 +1896,8 @@ class BrainServer(CoreServer):
                 raise RuntimeRefusedError("HELLO_REFUSED")
             session = await self._admit_hello(uid, hello.body, channel)
             await channel.write(first)
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.notify_startup(self._current_status_owner, session)
             while not self._closing and (raw := await self._next_frame(reader)) is not None:
                 channel.current()
                 channel.take()

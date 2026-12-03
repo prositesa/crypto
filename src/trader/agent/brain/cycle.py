@@ -39,7 +39,6 @@ from trader_domain.brain_records import (
     ForecastCall,
     JournalEntry,
     PredictionRecord,
-    read_entry,
 )
 from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallOutcome, CallPurpose
 from trader_domain.clock import NS_PER_S
@@ -181,7 +180,7 @@ class BrainCycleEngine:
         self.last_refusal: str | None = None
 
     def _entries(self) -> tuple[JournalEntry, ...]:
-        return tuple(read_entry(entry.line()) for entry in self.runtime.journal.replay())
+        return self.runtime.journal.replay()
 
     def _utc(self) -> int:
         return _integer(self.clock.now_utc_ns(), 0, MAX_INT64)

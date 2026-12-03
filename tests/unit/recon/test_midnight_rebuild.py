@@ -21,6 +21,7 @@ from trader.recon.recovery import (
 )
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_book import RiskScope
+from trader_domain.risk_inputs import RealizedResult
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_state import (
     DAY_NS,
@@ -97,6 +98,15 @@ def facts(**changes: object) -> BookFacts:
         "unrealized_now": D(-10),
         "unrealized_at_midnight": D(5),
         "income": ROWS,
+        "realized_results": (
+            RealizedResult(
+                event_id="closed-p-1",
+                book=RiskBook.LIVE,
+                venue=VenueId.BINANCE,
+                at_ns=MIDNIGHT + 10 * 60 * S,
+                pnl_net=D(-31),
+            ),
+        ),
     }
     fields.update(changes)
     return BookFacts(**fields)  # type: ignore[arg-type]
@@ -115,7 +125,7 @@ def test_a_midnight_spanning_outage_counts_the_loss_after_midnight() -> None:
     assert state.status is StateStatus.RESTORED
     assert state.day.day_key == DAY + 1
     assert state.ledger.equity == D(957)
-    assert state.day.loss(state.ledger.nav) == Fraction(46, 1003)
+    assert state.day.loss(state.ledger.nav) == Fraction(31, 1003)
     assert not state.blocks(IntentEffect.RISK_REDUCING)
 
 
@@ -128,6 +138,7 @@ def test_without_the_rebuild_the_book_stays_unrestored() -> None:
         {"income": (*ROWS, income("SOMETHING_NEW", "-1", MIDNIGHT + S, "u-1"))},
         {"income": (*ROWS, income("REALIZED_PNL", "-1", MIDNIGHT + S, "b-1", asset="BTC"))},
         {"reconciled": False},
+        {"realized_results": None},
     ):
         restored = restore_state(record, fallback=fallback(), now_ns=RESTART)
         state = restore_book(restored, facts=facts(**changes)).state
@@ -143,7 +154,7 @@ def test_a_transfer_after_midnight_is_a_flow_not_a_loss() -> None:
     state = restore_book(restored, facts=facts(income=rows, equity_now=D(1057))).state
     assert state.status is StateStatus.RESTORED
     assert day_start_equity(facts(income=rows, equity_now=D(1057))) == D(1003)
-    assert state.day.loss(state.ledger.nav) == Fraction(46, 1003)
+    assert state.day.loss(state.ledger.nav) == Fraction(31, 1103)
 
 
 def test_a_same_day_restart_keeps_the_day_and_marks_the_reconciled_equity() -> None:
@@ -151,11 +162,32 @@ def test_a_same_day_restart_keeps_the_day_and_marks_the_reconciled_equity() -> N
     same_day = SAVED + 5 * 60 * S
     restored = restore_state(record, fallback=fallback(same_day), now_ns=same_day)
     state = restore_book(
-        restored, facts=facts(corrected_now_ns=same_day, equity_now=D(990), income=ROWS[:1])
+        restored,
+        facts=facts(
+            corrected_now_ns=same_day, equity_now=D(990), income=ROWS[:1], realized_results=()
+        ),
     ).state
     assert state.status is StateStatus.RESTORED
     assert state.day == saved_state().day
     assert state.ledger.equity == D(990)
+
+
+def test_a_same_timestamp_transfer_is_unitized_once_across_repeated_restore() -> None:
+    original = saved_state()
+    transfer = income("TRANSFER", "100", SAVED, "FLOW:once")
+    current = facts(
+        corrected_now_ns=SAVED,
+        equity_now=D(1100),
+        unrealized_now=D(0),
+        income=(transfer,),
+        realized_results=(),
+    )
+    first = restore_book(StateTransition(state=original), facts=current).state
+    repeated = restore_book(StateTransition(state=first), facts=current).state
+    assert first.flow_ids == ("FLOW:once",)
+    assert repeated.ledger.units == first.ledger.units
+    assert repeated.day.start_equity == first.day.start_equity == D(1100)
+    assert repeated.ledger.drawdown == 0
 
 
 def test_an_unreadable_record_engages_engine_fault() -> None:

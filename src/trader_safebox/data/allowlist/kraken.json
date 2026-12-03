@@ -1032,6 +1032,32 @@
    "rules": [],
    "protect_forms": [],
    "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "KR-R-POSITION-EVENTS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "KRAKEN_PF"
+   ],
+   "path": "/api/history/v3/positions",
+   "families": [
+    "CRYPTO_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "HISTORY",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "Official Kraken position-update history GET, HISTORY cost 1; actual per-symbol realized PnL and funding",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "Official Kraken position-update history GET, HISTORY cost 1; actual per-symbol realized PnL and funding"
   }
  ],
  "deny": [

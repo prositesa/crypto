@@ -24,14 +24,23 @@ from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
 
 EXPECTED = {
-    "format": "trader.sbox-channel.policy.v1",
+    "format": "trader.sbox-channel.policy.v5",
     "peer_mode": "uid",
     "peer_uid": 1010,
     "socket_path": "/run/trader-sbox/sbox.sock",
     "frame_deadline_ms": 1000,
     "max_frame_bytes": 65536,
     "core_connections": 6,
-    "purposes": ["gate.read", "stream.attach"],
+    "purposes": [
+        "gate.read",
+        "stream.attach",
+        "write.status",
+        "charter.get",
+        "guard.facts",
+        "guard.leverage_bound",
+        "ceilings.get",
+        "mail.send",
+    ],
 }
 
 
@@ -638,3 +647,92 @@ def test_data_normal_source_and_metadata_share_one_constructor_and_independent_r
     assert data.events.index("source.close") < data.events.index("channel.close")
     assert data.events.count("source.close") == 1
     assert data.events.count("keys.close") == 1
+
+
+@pytest.mark.parametrize("session_liveness", [False, True])
+def test_mail_publication_keeps_the_original_native_session_choice(session_liveness: bool) -> None:
+    # An IMAGE transport record names a closed purpose, never consent or SMTP delivery.
+    current = image._channel_bytes(
+        write_status=True, extended=True, session_liveness=session_liveness, mail=True
+    )
+    body = dict(EXPECTED)
+    body["purposes"] = [
+        "gate.read",
+        "stream.attach",
+        "write.status",
+        "charter.get",
+        "guard.facts",
+        "guard.leverage_bound",
+        "ceilings.get",
+        *(["stream.session"] if session_liveness else []),
+        "mail.send",
+    ]
+    assert (
+        current == json.dumps(body, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+    )
+    assert json.loads(image._CHANNEL_BYTES)["purposes"] == EXPECTED["purposes"]
+    assert "stream.session" not in json.loads(image._CHANNEL_BYTES)["purposes"]
+
+
+@pytest.mark.parametrize(
+    ("write_status", "extended", "session_liveness", "version", "purposes"),
+    [
+        (False, False, False, 1, ["gate.read", "stream.attach"]),
+        (True, False, False, 2, ["gate.read", "stream.attach", "write.status"]),
+        (
+            True,
+            True,
+            False,
+            3,
+            [
+                "gate.read",
+                "stream.attach",
+                "write.status",
+                "charter.get",
+                "guard.facts",
+                "guard.leverage_bound",
+                "ceilings.get",
+            ],
+        ),
+        (
+            True,
+            True,
+            True,
+            4,
+            [
+                "gate.read",
+                "stream.attach",
+                "write.status",
+                "charter.get",
+                "guard.facts",
+                "guard.leverage_bound",
+                "ceilings.get",
+                "stream.session",
+            ],
+        ),
+    ],
+)
+def test_mail_extension_preserves_each_original_policy_byte_family(
+    *, write_status: bool, extended: bool, session_liveness: bool, version: int, purposes: list[str]
+) -> None:
+    expected = {
+        "format": f"trader.sbox-channel.policy.v{version}",
+        "peer_mode": "uid",
+        "peer_uid": 1010,
+        "socket_path": "/run/trader-sbox/sbox.sock",
+        "frame_deadline_ms": 1000,
+        "max_frame_bytes": 65_536,
+        "core_connections": 6,
+        "purposes": purposes,
+    }
+    assert (
+        image._channel_bytes(
+            write_status=write_status, extended=extended, session_liveness=session_liveness
+        )
+        == json.dumps(expected, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+    )
+
+
+def test_mail_requires_the_existing_extended_purpose_publication() -> None:
+    with pytest.raises(ValueError, match="mail requires extended policy"):
+        image._channel_bytes(write_status=True, mail=True)

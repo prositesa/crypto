@@ -35,6 +35,8 @@ from tests.unit.execution.test_reservations_handoff import (
     HandoffSource,
     clock_config,
 )
+from tests.unit.risk.engine_support import registered_for
+from tests.unit.risk.support import intent_document
 from tests.unit.risk.test_engine_evaluate import RELEASE
 from tests.unit.service.test_app import settings_at
 from tests.unit.store.test_order_machine import native_machine_risk
@@ -63,10 +65,10 @@ from trader.sys.service.production_ports import StoreDispatchContexts
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_reservations import ReservationPhase, empty_ledger
 from trader_domain.venue_models import VenueScope
@@ -594,9 +596,15 @@ def test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1(  # n
         asyncio.run(run())
 
 
+@pytest.mark.parametrize(
+    ("origin", "role"),
+    [(IntentOrigin.MANUAL, ClientIdRole.MAN), (IntentOrigin.AI, ClientIdRole.ENT)],
+)
 def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference(  # noqa: PLR0915 -- Keep actual producer, native TX1 and complete owner retirement in one witness.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    origin: IntentOrigin,
+    role: ClientIdRole,
 ) -> None:
     """Real restored producers/Store with public scripted market and Guard DATA.
 
@@ -639,11 +647,39 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
         # The initial IOC must reach its own original captured ask. No market,
         # approval, limit or clock input is changed after Risk evaluates it.
         intent_data["entry_price"] = str(original_top.best_ask)
+        intent_data["origin"] = origin.value
+        if origin is IntentOrigin.AI:
+            # Declared brain/Guard fixture DATA is bound before Risk evaluates;
+            # the original RiskEngine must approve and seal its provenance.
+            authority = intent_document()
+            for name in (
+                "decision_id",
+                "authority_ref",
+                "authority_kind",
+                "authority_valid_until_utc_ns",
+                "authority_scope",
+            ):
+                intent_data[name] = authority[name]
+        selected_intent = parse_intent_json(canonical_bytes(intent_data))
+        original_policy = baseline.world.policy
+        if origin is IntentOrigin.AI:
+            assert original_policy.guard is not None
+            assert selected_intent.authority_ref is not None
+            original_policy = replace(
+                original_policy,
+                guard=replace(
+                    original_policy.guard,
+                    registered_authorities={
+                        selected_intent.authority_ref: registered_for(selected_intent)
+                    },
+                ),
+            )
         original = replace(
             baseline,
             world=replace(
                 baseline.world,
-                intents=(parse_intent_json(canonical_bytes(intent_data)),),
+                intents=(selected_intent,),
+                policy=original_policy,
             ),
         )
         clock = original.runtime.clock
@@ -764,6 +800,8 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                     assert held.answer is not None
                     approved = held.answer.approval
                     assert approved is not None
+                    assert approved.provenance is not None
+                    assert approved.provenance.origin is origin
                     assert plans._held_result(approved) is held
                     assert plans._instruments.instrument(key) == native_spec
                     assert actual.world.inputs.instrument(key) is native_spec
@@ -826,10 +864,26 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                     facts = TypeAdapter(PlanFacts).validate_json(payload["facts_json"], strict=True)
                     approved = ApprovedOrderIntent.model_validate_json(payload["approval_json"])
                     approved.verify()
+                    assert approved.provenance is not None
+                    assert approved.provenance.origin is origin
                     assert facts.reference_price == original_reference
                     assert facts.dispatch_key == current.key
+                    assert facts.role is role
+                    assert facts.revision == 0
                     assert approved.intent_id == intent.intent_id
                     assert facts.capabilities.scope == capabilities._scope
+                    stored = await asyncio.to_thread(snapshot, current)
+                    record = await asyncio.to_thread(
+                        current.risk.runtime.journal.record, current.key
+                    )
+                    assert record is not None
+                    assert record.client_id is not None
+                    assert record.client_id.startswith(f"{role.value}L00")
+                    assert len(record.client_id) == 32
+                    assert record.key == facts.dispatch_key
+                    order = decode_order(stored.current_json)
+                    assert order.client_id == record.client_id
+                    assert stored.client_id == record.client_id
                     task = asyncio.current_task()
                     assert task not in plans._planned
                     assert task not in plans._origins

@@ -8,13 +8,9 @@ ResumeFacts field is a required keyword without a default, so a fact left out is
 and never a resume. No outage-length bound is invented. Each pending HUMAN-only stop is named in
 the decision, so WAITING_FOR_YOU shows its reason.
 
-CRASH_LOOP (more than CRASH_LOOP_LIMIT crashes in one hour) is ENGINE_FAULT, a HUMAN-only stop
-(PLAN.md C1 and FN25). evaluate_resume names HumanResumeKind.ENGINE_FAULT itself while the count
-is above the limit. The count falls again an hour later, so the producer must also file a latched
-risk_state TripKind.ENGINE_FAULT when it sees the crash loop and keep passing it in human_trips
-until it is released. risk_state never releases a HUMAN-only trip by itself (_automatic_resumes
-skips them) and only ResumeActor.HUMAN_SAFEBOX may release one (_check_resume), so only his
-safe-box resume clears a crash loop; SYSTEM never resumes LIVE after one.
+HUMAN-WAITS-ONLY-20261127: engine faults, reconciliation corrections and reviewed liquidation
+recover automatically after their own checks. A current crash loop still blocks; an old
+ENGINE_FAULT row never creates a new human approval step after restart/self-check succeeded.
 """
 
 from dataclasses import dataclass
@@ -26,6 +22,9 @@ from trader_domain.guard_wire import HumanResumeKind
 ARMING_MAX_GAP_S: Final = 120
 PLAN_MAX_GAP_S: Final = 900
 CRASH_LOOP_LIMIT: Final = 10
+_AUTOMATIC: Final = frozenset(
+    {HumanResumeKind.ENGINE_FAULT, HumanResumeKind.RECON_UNRESOLVED, HumanResumeKind.LIQUIDATION}
+)
 
 
 class ResumeBlock(StrEnum):
@@ -78,8 +77,8 @@ def _human_kinds(value: object, container: type[object], what: str) -> None:
 class ResumeFacts:
     """The C1 predicate inputs, every one a required keyword (no default can waive a fact).
 
-    human_trips holds every HUMAN-only stop still pending, including a latched ENGINE_FAULT
-    filed for an earlier crash loop; crashes_in_hour counts the crashes of the last hour.
+    human_trips retains legacy enum rows; only the current human-only classes wait for him.
+    crashes_in_hour counts the crashes of the last hour; quick_check_ok proves restart checks.
     """
 
     reconciliation_clean: bool
@@ -132,14 +131,13 @@ class ResumeDecision:
 def evaluate_resume(facts: ResumeFacts) -> ResumeDecision:
     """Apply the full S14 predicate; no time gap or unknown evidence is waived.
 
-    A crash loop blocks with CRASH_LOOP as its cause and names ENGINE_FAULT as the pending
-    HUMAN-only stop, so WAITING_FOR_YOU says that his safe-box resume is needed.
+    A crash loop blocks with CRASH_LOOP as its cause. Restart checks, clean reconciliation and
+    verified positions remain required for automatic recovery, with no invented human stop.
     """
     reasons: list[ResumeBlock] = []
-    trips = set(facts.human_trips)
+    trips = set(facts.human_trips) - _AUTOMATIC
     if facts.crashes_in_hour > CRASH_LOOP_LIMIT:
         reasons.append(ResumeBlock.CRASH_LOOP)
-        trips.add(HumanResumeKind.ENGINE_FAULT)
     for block, field in _FACTS:
         if not getattr(facts, field):
             reasons.append(block)

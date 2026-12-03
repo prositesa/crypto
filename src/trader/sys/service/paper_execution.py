@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from fractions import Fraction
 from functools import partial
 from typing import TYPE_CHECKING, Never
 
@@ -43,8 +44,10 @@ from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.paper_settings import NativePaperSettings
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchPurpose
-from trader_domain.exec_machine import EffectKind
+from trader_domain.exec_machine import TERMINAL, EffectKind, PendingOp
+from trader_domain.guard_wire import GateOrigin
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
@@ -64,6 +67,7 @@ if TYPE_CHECKING:
     from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
+    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.venues import InstrumentKey
 
@@ -144,6 +148,18 @@ class _NativeUncertainty:
         return estimate.uncertainty_ns if estimate.usable_for_signing else None
 
 
+def _closed_opening_quantities(
+    cut: PaperFinancialCut,
+) -> dict[tuple[InstrumentKey, DispatchKey, str], Fraction]:
+    """Filled quantity attributed to each original admission by settled native roundtrips."""
+    closed: dict[tuple[InstrumentKey, DispatchKey, str], Fraction] = {}
+    for trade in cut.completed_roundtrips or ():
+        for leg in trade.opening_legs:
+            identity = (trade.key, leg.dispatch_key, leg.client_order_id)
+            closed[identity] = closed.get(identity, Fraction(0)) + Fraction(leg.quantity)
+    return closed
+
+
 class _NativeOccupancy:
     def __init__(self, owner: NativePaperExecution, records: NativePaperOrderRecords) -> None:
         self._owner = weakref.ref(owner)
@@ -154,9 +170,15 @@ class _NativeOccupancy:
         if owner is None:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_OWNER_RETIRED")
         owner._current(retiring=True)  # noqa: SLF001 -- Same loop; retiring allowed.
+        repository = owner._repository  # noqa: SLF001 -- Original execution owner and financial FULL.
+        coordinate = repository._financial_coordinate()  # noqa: SLF001
+        cut, _ = repository._source.economic_source.validated_originals()  # noqa: SLF001
+        closed = _closed_opening_quantities(cut)
+
         owners: dict[InstrumentKey, IntentOrigin] = {}
+        primary: set[tuple[InstrumentKey, str]] = set()
+        protected: set[tuple[InstrumentKey, str]] = set()
         for key in self._records.load_keys():
-            # Margin/leverage settings have no order or position to occupy the symbol.
             if key.purpose in (
                 DispatchPurpose.SETTING_MARGIN,
                 DispatchPurpose.SETTING_LEVERAGE,
@@ -164,13 +186,53 @@ class _NativeOccupancy:
             ):
                 continue
             row = self._records.record(key)
-            if row is None:
+            if row is None or row.key != key:
                 raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_RECORD_REQUIRED")
+            lineage = (row.instrument, key.intent_id)
+            if row.origin is GateOrigin.SYSTEM:
+                if (
+                    key.purpose is DispatchPurpose.PRIMARY
+                    or row.trade_id != "trd_" + key.intent_id.removeprefix("ti_")
+                    or self._records.dispatch_state(key) not in {"OUTCOME", "NOT_SENT"}
+                ):
+                    raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CONFLICT")
+                protected.add(lineage)
+                continue
+            if key.purpose is DispatchPurpose.PRIMARY:
+                primary.add(lineage)
+                order = self._records.order(key)
+                if (
+                    cut.completed_roundtrips is not None
+                    and order is not None
+                    and order.key == row.instrument
+                    and order.scope == row.scope
+                    and order.client_id == row.client_id
+                    and order.state in TERMINAL
+                    and order.pending_op is PendingOp.NONE
+                    and Fraction(order.cumulative_quantity)
+                    == closed.get((row.instrument, key, row.client_id), Fraction(0))
+                ):
+                    continue
             previous = owners.get(row.instrument)
             origin = IntentOrigin(row.origin.value)
             if previous is not None and previous is not origin:
                 raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CONFLICT")
             owners[row.instrument] = origin
+        exposed = {
+            engine.profile.key
+            for state in cut.states
+            for engine in state.engines
+            if engine.quantity != 0
+            or any(
+                not order.request.reduce_only
+                and order.status in (OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED)
+                for order in engine.orders
+            )
+        }
+        if not protected <= primary or not exposed <= owners.keys():
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CONFLICT")
+        if repository._financial_coordinate() != coordinate:  # noqa: SLF001
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CHANGED")
         return OccupiedInstruments(owners)
 
 

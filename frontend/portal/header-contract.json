@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "required_response_headers": {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin"
+  },
+  "api_cache_control": "no-store",
+  "index_cache_control": "no-store",
+  "hashed_asset_cache_control": "max-age=31536000, immutable",
+  "serving_binding": "Original PortalBundle closed catalog and _HTTP STATIC policy; installed release, browser and native qualification remain OPEN."
+}

@@ -35,7 +35,11 @@ class ReaderThread:
         self._worker: Thread | None = None
 
     async def run[T](
-        self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+        self,
+        operation: Callable[[ReaderConnection, Callable[[], None]], T],
+        *,
+        timeout_ms: int,
+        not_after_ns: int | None = None,
     ) -> T:
         with self._state:
             if self._closed or self._failed or not self._alive():
@@ -43,7 +47,14 @@ class ReaderThread:
             now = self._clock.monotonic_ns()
             if type(timeout_ms) is not int or timeout_ms <= 0 or type(now) is not int or now < 0:
                 raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
+            if not_after_ns is not None and (type(not_after_ns) is not int or not_after_ns < 0):
+                raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
             deadline_ns = now + timeout_ms * NS_PER_MS
+            if not_after_ns is not None:
+                # One immutable caller horizon in this SAME owner clock. It can
+                # only shorten the original admission budget, including metadata
+                # and SQLite progress before the operation callback starts.
+                deadline_ns = min(deadline_ns, not_after_ns)
             if not self._admission.acquire(blocking=False):
                 raise TimeoutError("ADMIN_READER_UNAVAILABLE")
             cancelled = self._active = Event()

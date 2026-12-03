@@ -638,6 +638,8 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
         ):
             await service.start_execution()
             intent = _actual_new_intent(owner, risk_fraction="0.0003")
+            initial_risk = owner._repository.read(RiskBook.PAPER)
+            assert initial_risk is not None
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             report = await service.submit(intent, deadline_ns=deadline)
             held = owner._intake.latest(intent)
@@ -648,6 +650,15 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
             held.answer.approval.verify()
             assert report.intent_id == intent.intent_id
             assert report.code is None
+            current_risk = owner._repository.read(RiskBook.PAPER)
+            assert current_risk is not None
+            assert current_risk.stamp.revision > initial_risk.stamp.revision
+            for observed in current_risk.states:
+                assert observed.day.start_equity is not None
+                assert observed.ledger.total_hwm_nav is not None
+                # First opening fees remain attached to the open quantity; a later
+                # partial exit, not this opening, recognizes its actual net result.
+                assert observed.day.realized_net.fraction == 0
             assert owner._engine._plans is owner._plans
             preview = service.preview_inputs
             assert preview is not None

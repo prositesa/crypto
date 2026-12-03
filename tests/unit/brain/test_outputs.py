@@ -1033,12 +1033,16 @@ def test_injection_in_free_text_changes_no_structured_field(schema_id: str) -> N
     paths = FREE_TEXT_PATHS[schema_id]
     hostile = with_free_text(_answer(schema_id), schema_id, [INJECTION] * len(paths))
     loud = _parsed(_parse(text(hostile), schema_id))
+    assert isinstance(plain.answer, OutputModel)
+    assert isinstance(loud.answer, OutputModel)
     assert structured_view(loud.answer) == structured_view(plain.answer)
     assert "\u202e" not in json.dumps(loud.answer.model_dump(mode="json"), ensure_ascii=False)
 
 
 def test_the_structured_view_leaves_out_exactly_the_free_text() -> None:
-    view = structured_view(_parsed(_parse(text(_answer(DECISION)), DECISION)).answer)
+    parsed = _parsed(_parse(text(_answer(DECISION)), DECISION))
+    assert isinstance(parsed.answer, DecisionV1)
+    view = structured_view(parsed.answer)
     for name in ("thesis", "bull_case", "bear_case", "rationale", "key_risks"):
         assert name not in view
     assert "condition" not in view["invalidation"]  # type: ignore[operator]
@@ -1234,6 +1238,7 @@ def test_the_portable_schemas_are_read_only_and_complete() -> None:
         ADVISOR,
         DECISION,
         "brain.decision.v2",
+        "review.v2",
     }
     schema = PORTABLE_SCHEMAS[OutputSchemaId.FORECAST]
     with pytest.raises(TypeError):

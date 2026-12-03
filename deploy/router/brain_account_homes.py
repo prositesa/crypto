@@ -130,6 +130,26 @@ _STATUS_FIELDS: Final = frozenset(
         "start_nonce",
     }
 )
+_CURRENT_STATUS_FIELDS: Final = frozenset(
+    {
+        "format",
+        "purpose",
+        "provider_id",
+        "runner_uid",
+        "account_id",
+        "account_add_record_hash",
+        "activation_record_hash",
+        "context_generation",
+        "start_nonce",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "stable_installation_sha256",
+        "observed_installation_sha256",
+        "operation_id",
+    }
+)
 _CATALOG_FIELDS: Final = frozenset({"format", "provider_id", "account_id", "cli_uid", "chain"})
 _IDENTITY_PARTS: Final = 2
 _CHAIN_LENGTH: Final = 4
@@ -328,6 +348,44 @@ def _operation_reference(
     return "calls/" + call_id + "." + payload + ".json"
 
 
+def _current_status_reference(row: dict[str, object], provider: str, model: str) -> str:
+    """Independent DATA grammar; existing AccountHomes supplies all native custody."""
+    if model or row["purpose"] not in ("STARTUP", "VERIFIED_VERSION"):
+        raise AccountError("ACCOUNT_CURRENT_STATUS_FIELDS_REFUSED")
+    generation = row["context_generation"]
+    if type(generation) is not int or not 1 <= generation <= _MAX_INTEGER:
+        raise AccountError("ACCOUNT_CURRENT_STATUS_GENERATION_REFUSED")
+    operation = _text(row["operation_id"], _DIGEST)
+    for name in (
+        "account_add_record_hash",
+        "activation_record_hash",
+        "stable_installation_sha256",
+        "observed_installation_sha256",
+    ):
+        _text(row[name], _DIGEST)
+    identity = {
+        "format": "brain.current-account-status/v1",
+        "provider": provider,
+        **{
+            name: row[name]
+            for name in (
+                "purpose",
+                "account_id",
+                "account_add_record_hash",
+                "activation_record_hash",
+                "context_generation",
+                "start_nonce",
+                "boot_id",
+                "time_namespace",
+                "stable_installation_sha256",
+            )
+        },
+    }
+    if hashlib.sha256(_canonical(identity)[:-1]).hexdigest() != operation:
+        raise AccountError("ACCOUNT_CURRENT_STATUS_OPERATION_REFUSED")
+    return "status/" + provider + ".json"
+
+
 def decode_context(  # noqa: PLR0913 -- Closed independent codec inputs; none is authority.
     raw: bytes,
     *,
@@ -352,13 +410,22 @@ def decode_context(  # noqa: PLR0913 -- Closed independent codec inputs; none is
     if mode not in {"CALL", "LOGIN"} or (mode == "CALL" and kind not in _KINDS and not status):
         raise AccountHeldError("ACCOUNT_OPERATION_CONTEXT_UNAVAILABLE")
     row = _object(raw)
-    expected = _STATUS_FIELDS if status else (_LOGIN_FIELDS if mode == "LOGIN" else _CALL_FIELDS)
+    current_status = status and row.get("format") == "brain.account-current-status-context.v1"
+    expected = (
+        _CURRENT_STATUS_FIELDS
+        if current_status
+        else (_STATUS_FIELDS if status else (_LOGIN_FIELDS if mode == "LOGIN" else _CALL_FIELDS))
+    )
     if set(row) != expected or hashlib.sha256(raw).hexdigest() != sha256:
         raise AccountError("ACCOUNT_CONTEXT_BINDING_REFUSED")
     if (
         row["format"]
         != "brain.account-"
-        + ("status" if status else ("login" if mode == "LOGIN" else "call"))
+        + (
+            "current-status"
+            if current_status
+            else ("status" if status else ("login" if mode == "LOGIN" else "call"))
+        )
         + "-context.v1"
         or row["provider_id"] != provider
         or row["account_id"] != account_id
@@ -377,7 +444,11 @@ def decode_context(  # noqa: PLR0913 -- Closed independent codec inputs; none is
     ):
         raise AccountHeldError("ACCOUNT_CONTEXT_EXPIRED")
     _text(row["start_nonce"], _NONCE)
-    wanted = _operation_reference(row, provider, mode, kind, model)
+    wanted = (
+        _current_status_reference(row, provider, model)
+        if current_status
+        else _operation_reference(row, provider, mode, kind, model)
+    )
     if type(reference) is not str or reference != wanted:
         raise AccountError("ACCOUNT_CONTEXT_REFERENCE_REFUSED")
     return AccountContext(

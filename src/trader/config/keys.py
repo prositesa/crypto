@@ -189,11 +189,67 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
     "user_acceptance_checks",
 )
 PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
+# Effective Phase 6 report rows P6-01..11, in report order; Boolean results, not config defaults.
+# P6-08 passes only after the ENTIRE native role/image/install/release evidence is accepted AND
+# actual lockdown violations are zero. The raw count 0 is not a passed Boolean result.
+# ARCHITECTURE AR-P-06/391 and RULES-PRECEDENCE void the old probe/soak gates. No auth_soak_days
+# or early real-account gate: SIGNIN-AT-P7-P8-ACCEPTANCE defers accounts, not these mechanisms.
+PHASE_6_EXIT_NAMES: Final = (
+    "phase5_default_path_pass",  # P6-01
+    "shared_203_206_prerequisites_pass",  # P6-02
+    "schema_startup_binding_pass",  # P6-03
+    "early_portal_security_reads_pass",  # P6-04
+    "trade_market_streams_pass",  # P6-05
+    "provider_mechanisms_pass",  # P6-06
+    "version_cohort_schema_release_pass",  # P6-07
+    "lockdown_violations",  # P6-08
+    "selected_projects_reconciled",  # P6-09
+    "final_train_integrated_acceptance_pass",  # P6-10
+    "deployment_run_sync_pass",  # P6-11
+)
+# AR-P-07: names of required results only; registration records no passed phase_gate row.
+PHASE_7_EXIT_NAMES: Final = (
+    "claude_parser_scenarios_green",
+    "runner_scenarios_green",
+    "os_no_tools_secrets_green",
+    "genuine_mutations_green",
+    "approved_tree_install_green",
+    "install_restart_activation_rollback_green",
+    "official_portal_account_canary_status_green",
+    "router_native_container_green",
+    "b12_claude_read_only_cycle_green",
+)
+PHASE_17_EXIT_NAMES: Final = ("vp10_pass",)
+
+
+# Phase 12 BT16: measured targets become bool result rows, never Settings defaults.
+PHASE_12_EXIT_NAMES: Final = (
+    "leakage_flags",
+    "rerun_hash_equal",
+    "shell_equivalence",
+    "sim_parity",
+    "survivorship_gap",
+    "trials_without_ledger_row",
+    "crash_suite_complete",
+    "mutation_survivors",
+)
+# Phase 14 closing amendment: result names only, never measured results or defaults.
+PHASE_14_EXIT_NAMES: Final = (
+    "autopsy_coverage",
+    "live_parameter_write_paths_outside_adapt_activator",
+    "adapt_rows_to_class_h_or_c",
+    "adapt_upward_without_gate",
+)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        7: (*PHASE_7_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        12: (*PHASE_12_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        14: (*PHASE_14_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        17: (*PHASE_17_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
@@ -557,26 +613,32 @@ AI_HEALTH_EVIDENCE_MAX_AGE_S: Final = int_key(
 
 # --- notifications, UI, setup, triggers, exchange --------------------------------------------
 NOTIFY_TOAST_ENABLED: Final = bool_key(
-    "notify.toast.enabled", default=True, source="DP section 6, GL D-38"
+    "notify.toast.enabled", default=True, source="P17 FN12: local notices; e-mail setup is separate"
 )
 NOTIFY_TELEGRAM_ENABLED: Final = bool_key(
     "notify.telegram.enabled", default=False, source="20261021: required e-mail replaces Telegram"
 )
 NOTIFY_EMAIL_ENABLED: Final = bool_key(
-    "notify.email.enabled", default=False, source="user20261021: e-mail required; P17 FN12 pending"
+    "notify.email.enabled",
+    default=False,
+    source=(
+        "P17 FN0/FN12: e-mail off until safe-box setup; MONITOR-ALERT-EARLY heartbeat is separate"
+    ),
 )
 NOTIFY_OFFPC_ACCEPTED: Final = bool_key(
     "notify.offpc.accepted",
     default=False,
-    source="legacy flag; required e-mail; no extra GO LIVE consent",
+    source="legacy flag; router e-mail/external heartbeat setup is separate; no GO LIVE consent",
 )
-UI_LOCALE: Final[Key[str]] = Key(
+type LocaleLiteral = Literal["ar", "en"]
+
+UI_LOCALE: Final[Key[LocaleLiteral]] = Key(
     name="ui.locale",
     cls=KeyClass.H,
-    annotation=Literal["en"],
+    annotation=LocaleLiteral,
     type_name="str",
-    default=with_default("en"),
-    source="DP section 6, RD-Q-40: English now; Arabic right-to-left follows later",
+    default=with_default("ar"),
+    source="P17 PHASE-1-4-GAPS-20261126; PORTAL-DESIGN-CONTINUITY-20261108: Arabic RTL first",
 )
 SETUP_COMPLETE: Final = bool_key(
     "setup.complete",
@@ -1429,8 +1491,8 @@ def family_limit_name(family: ContractFamily, limit: str) -> str:
 # Per trade (plan section 5).
 RISK_MAX_RISK_PER_TRADE_FRACTION: Final = _share_key(
     "risk.limits.max_risk_per_trade_fraction",
-    default="0.005",
-    reason="Ten full losses cost about 5%, half the drawdown limit",
+    default="0.10",
+    reason="P4 AMENDMENT 7: HUMAN ceiling; the per-venue working ladder starts at 0.5%",
 )
 RISK_INITIAL_RISK_FRACTION: Final = _share_key(
     "risk.limits.initial_risk_fraction",
@@ -1523,8 +1585,8 @@ RISK_ALLOWED_FAMILIES: Final[Key[tuple[ContractFamily, ...]]] = Key(
 )
 RISK_MAX_OPEN_POSITIONS: Final = _positive_int_key(
     "risk.limits.max_open_positions",
-    default=6,
-    reason="The open risk divided by the bootstrap risk",
+    default=10,
+    reason="P4 AMENDMENT 7: ten open positions per venue",
 )
 RISK_MAX_PORTFOLIO_CVAR_FRACTION: Final = _share_key(
     "risk.limits.max_portfolio_cvar_fraction",
@@ -1566,20 +1628,17 @@ _FAMILY_RISK: Final = MappingProxyType(
         ContractFamily.COIN_M_DELIVERY: ("0.005", "Inverse and delivery mechanics together"),
     }
 )
-_GLOBAL_CAP_REASON: Final = "The global leverage cap"
-_COIN_M_LEVERAGE_REASON: Final = (
-    "The COIN-M inverse liquidation lies nearer and its formula is derived"
-)
+_GLOBAL_CAP_REASON: Final = "P4 AMENDMENT 7: HUMAN ceiling; the engine chooses leverage per trade"
 _FAMILY_LEVERAGE: Final = MappingProxyType(
     {
-        ContractFamily.CRYPTO_PERPETUAL: (5, _GLOBAL_CAP_REASON),
-        ContractFamily.QUARTERLY_DELIVERY: (5, _GLOBAL_CAP_REASON),
+        ContractFamily.CRYPTO_PERPETUAL: (50, _GLOBAL_CAP_REASON),
+        ContractFamily.QUARTERLY_DELIVERY: (50, _GLOBAL_CAP_REASON),
         ContractFamily.TRADIFI_PERPETUAL: (
-            3,
-            "TradFi reopening gaps and the EWMA mark price of a closed session",
+            50,
+            _GLOBAL_CAP_REASON,
         ),
-        ContractFamily.COIN_M_PERPETUAL: (3, _COIN_M_LEVERAGE_REASON),
-        ContractFamily.COIN_M_DELIVERY: (3, _COIN_M_LEVERAGE_REASON),
+        ContractFamily.COIN_M_PERPETUAL: (50, _GLOBAL_CAP_REASON),
+        ContractFamily.COIN_M_DELIVERY: (50, _GLOBAL_CAP_REASON),
     }
 )
 # Plan amendment 1 (the bot trades every pair): no entry above the spread of the family group.
@@ -1623,10 +1682,10 @@ FAMILY_MAX_SPREAD_KEYS: Final[tuple[Key[Decimal], ...]] = tuple(
 # Leverage and liquidation.
 RISK_MAX_LEVERAGE: Final = _leverage_key(
     "risk.limits.max_leverage",
-    default=5,
+    default=50,
     reason=(
-        "A 5x linear long liquidates about 19.7% away; M45 asks for sustainable compounding, not "
-        "the most leverage; the engine chooses the leverage below this cap (plan decision D-04)"
+        "P4 AMENDMENT 7: HUMAN ceiling; choose the lowest leverage fitting the trade and "
+        "the unchanged liquidation-distance protections"
     ),
 )
 RISK_MIN_LIQ_BUFFER_RATIO: Final = decimal_key(
@@ -1661,21 +1720,20 @@ RISK_ALLOWED_MARGIN_TYPES: Final[Key[tuple[MarginType, ...]]] = Key(
 # Loss limits and the kill switch.
 RISK_DAILY_LOSS_FRACTION: Final = _share_key(
     "risk.limits.daily_loss_fraction",
-    default="0.02",
-    reason="4R at full size, 8R at bootstrap; a latch released at 00:00 UTC (plan decision D-06)",
+    default="0.20",
+    reason="RISK-LIMITS-USER-20261127: per-venue closed net results only; UTC-day latch",
 )
 RISK_MAX_DRAWDOWN_FRACTION: Final = _share_key(
     "risk.limits.max_drawdown_fraction",
-    default="0.10",
-    reason="Measured from the high-water mark of the marked equity",
+    default="0.25",
+    reason="RISK-LIMITS-USER-20261127: per-venue flow-adjusted high-water mark",
 )
 RISK_DRAWDOWN_BREACH_ACTION: Final = enum_key(
     "risk.limits.drawdown_breach_action",
     DrawdownAction,
-    default=DrawdownAction.FLATTEN,
+    default=DrawdownAction.BLOCK_ONLY,
     source=_labelled(
-        "Survival first; the user may choose BLOCK_ONLY (readme-answers 'Phase 4 plan and its "
-        "defaults')"
+        "RISK-LIMITS-USER-20261127: block new risk; retain open positions and their protection"
     ),
 )
 RISK_LOSS_VELOCITY_FRACTION: Final = _share_key(
@@ -3020,6 +3078,178 @@ PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+# --- Phase 17 portal settings (class H, AI reach NEVER) ------------------------------------
+_P17: Final = "P17 FN0; SIMPLIFY-P17-P20-20261126"
+_P17_TIMING: Final = (
+    f"{_P17}. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127"
+)
+
+
+def _portal_clients(value: object) -> str | None:
+    if not isinstance(value, tuple) or not value:
+        return "at least one allowed portal client is required"
+    if any(_ipv4(item) is not None for item in value):
+        return "portal clients must be canonical dotted-quad IPv4 addresses"
+    if len(set(value)) != len(value):
+        return "duplicate portal client"
+    return None
+
+
+RUNTIME_DASH_ALLOWED_CLIENTS: Final[Key[tuple[str, ...]]] = Key(
+    name="runtime.dash.allowed_clients",
+    cls=KeyClass.H,
+    annotation=Annotated[
+        tuple[Annotated[str, Field(strict=True)], ...], Field(strict=True, min_length=1)
+    ],
+    type_name="list[str]",
+    default=with_default(("192.168.0.100", "10.77.0.2")),
+    source=f"{_P17}. FN2 exact client allow-list; never an unrestricted listener",
+    check=_portal_clients,
+)
+RUNTIME_DASH_DEVICE_IDLE_DAYS: Final = int_key(
+    "runtime.dash.device_idle_days", default=30, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_DEVICE_MAX_DAYS: Final = int_key(
+    "runtime.dash.device_max_days", default=180, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_MAX_DEVICES: Final = int_key("runtime.dash.max_devices", default=4, ge=1, source=_P17)
+RUNTIME_DASH_PAIR_CODE_TTL_S: Final = int_key(
+    "runtime.dash.pair_code_ttl_s", default=600, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_PAIR_MAX_FAILURES: Final = int_key(
+    "runtime.dash.pair_max_failures", default=5, ge=1, source=_P17
+)
+RUNTIME_DASH_PAIR_LOCKOUT_S: Final = int_key(
+    "runtime.dash.pair_lockout_s", default=900, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_MAX_HZ_DESKTOP: Final = int_key(
+    "runtime.dash.sse.max_hz_desktop", default=5, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_MAX_HZ_PHONE: Final = int_key(
+    "runtime.dash.sse.max_hz_phone", default=2, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_HEARTBEAT_S: Final = int_key(
+    "runtime.dash.sse.heartbeat_s", default=5, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_CLIENT_DEAD_S: Final = int_key(
+    "runtime.dash.sse.client_dead_s", default=15, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_STALE_MS_MARK: Final = int_key(
+    "runtime.dash.stale_ms.mark", default=3000, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_STALE_MS_BOOK: Final = int_key(
+    "runtime.dash.stale_ms.book", default=2000, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_VIEW_WATCH_MAX_SYMBOLS: Final = int_key(
+    "runtime.dash.view_watch.max_symbols", default=2, ge=1, source=_P17
+)
+RUNTIME_DASH_VIEW_WATCH_LEASE_S: Final = int_key(
+    "runtime.dash.view_watch.lease_s", default=60, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_CHART_WEIGHT_PER_MIN: Final = int_key(
+    "runtime.dash.chart.weight_per_min", default=120, ge=1, source=_P17_TIMING
+)
+EXEC_MANUAL_CONFIRM_DIALOG: Final = bool_key(
+    "exec.manual.confirm_dialog", default=True, source=f"{_P17}. FN6 preview confirmation"
+)
+EXEC_MANUAL_MAX_PER_MIN: Final = int_key(
+    "exec.manual.max_per_min", default=20, ge=1, source=_P17_TIMING
+)
+UI_NUMERALS: Final[Key[str]] = Key(
+    name="ui.numerals",
+    cls=KeyClass.H,
+    annotation=Literal["latn"],
+    type_name="str",
+    default=with_default("latn"),
+    source=f"{_P17}. Latin numerals inside isolated financial text",
+)
+UI_TIMEZONE: Final[Key[str]] = Key(
+    name="ui.timezone",
+    cls=KeyClass.H,
+    annotation=Literal["Asia/Riyadh"],
+    type_name="str",
+    default=with_default("Asia/Riyadh"),
+    source=f"{_P17}. Display zone only; financial day boundaries remain UTC",
+)
+UI_THEME: Final[Key[str]] = Key(
+    name="ui.theme",
+    cls=KeyClass.H,
+    annotation=Literal["light", "dark"],
+    type_name="str",
+    default=with_default("light"),
+    source="PORTAL-DESIGN-CONTINUITY-20261108: selected light design; optional dark mode",
+)
+UI_TRADE_THEME: Final[Key[str]] = Key(
+    name="ui.trade_theme",
+    cls=KeyClass.H,
+    annotation=Literal["light", "dark"],
+    type_name="str",
+    default=with_default("light"),
+    source=(
+        "PORTAL-DESIGN-CONTINUITY-20261108 supersedes FN0 dark default; same selected light design"
+    ),
+)
+UI_COLOR_UP: Final[Key[str]] = Key(
+    name="ui.color_up",
+    cls=KeyClass.H,
+    annotation=Literal["green"],
+    type_name="str",
+    default=with_default("green"),
+    source=f"{_P17}. Preserve approved green/red trading safety colours",
+)
+BENCH_DAILY_PCT: Final = decimal_key(
+    "bench.daily_pct",
+    default=Decimal(10),
+    ge=Decimal(0),
+    source="BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority",
+)
+BENCH_TARGET_EQUITY_USD: Final = decimal_key(
+    "bench.target_equity_usd",
+    default=Decimal(30_000_000),
+    ge=Decimal(0),
+    source="BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority",
+)
+PHASE_17_KEYS: Final[tuple[AnyKey, ...]] = (
+    RUNTIME_DASH_ALLOWED_CLIENTS,
+    RUNTIME_DASH_DEVICE_IDLE_DAYS,
+    RUNTIME_DASH_DEVICE_MAX_DAYS,
+    RUNTIME_DASH_MAX_DEVICES,
+    RUNTIME_DASH_PAIR_CODE_TTL_S,
+    RUNTIME_DASH_PAIR_MAX_FAILURES,
+    RUNTIME_DASH_PAIR_LOCKOUT_S,
+    RUNTIME_DASH_SSE_MAX_HZ_DESKTOP,
+    RUNTIME_DASH_SSE_MAX_HZ_PHONE,
+    RUNTIME_DASH_SSE_HEARTBEAT_S,
+    RUNTIME_DASH_SSE_CLIENT_DEAD_S,
+    RUNTIME_DASH_STALE_MS_MARK,
+    RUNTIME_DASH_STALE_MS_BOOK,
+    RUNTIME_DASH_VIEW_WATCH_MAX_SYMBOLS,
+    RUNTIME_DASH_VIEW_WATCH_LEASE_S,
+    RUNTIME_DASH_CHART_WEIGHT_PER_MIN,
+    EXEC_MANUAL_CONFIRM_DIALOG,
+    EXEC_MANUAL_MAX_PER_MIN,
+    UI_NUMERALS,
+    UI_TIMEZONE,
+    UI_THEME,
+    UI_TRADE_THEME,
+    UI_COLOR_UP,
+    BENCH_DAILY_PCT,
+    BENCH_TARGET_EQUITY_USD,
+)
+
+
+ADAPT_ACTIVE_SET_KEY: Final[Key[str]] = Key(
+    name="adapt.active_set",
+    cls=KeyClass.S,
+    annotation=Annotated[
+        str, Field(strict=True, pattern=r"^(genesis|ads_[0-9A-HJKMNP-TV-Z]{26})$")
+    ],
+    type_name="str",
+    default=with_default("genesis"),
+    source="learning PLAN LE0: immutable AdaptationSet pointer; SYSTEM via AdaptActivator or HUMAN",
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3045,6 +3275,8 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
+    *PHASE_17_KEYS,
+    ADAPT_ACTIVE_SET_KEY,
 )
 
 

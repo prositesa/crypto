@@ -570,9 +570,10 @@ MUTANTS: Final = (
     Mutant(
         "MA1-clause",
         "ARCHITECTURE.md",
-        _AR_P_07_VOID,
+        "a proposal awaits the user's approval, as in AR-P-07, and the formal exit follows"
+        " Phase 7's (M§84).",
         "Gates: PRB-01..07, PRB-18 and VP-01 must pass; exit keys `lockdown_violations` = 0 and"
-        " `auth_soak_days` = 14 |",
+        " `auth_soak_days` = 14.",
         "aligned_clause",
     ),
     Mutant(
@@ -594,8 +595,8 @@ MUTANTS: Final = (
     Mutant(
         "MA4",
         "ARCHITECTURE.md",
+        "The Phase 7 exit names are registered in `keys.PHASE_EXIT_NAMES`:",
         "(`keys.PHASE_EXIT_NAMES` has no entry for phase 7)",
-        "(`keys.PHASE_EXIT_NAMES` holds phases 1, 4, 7 and 8)",
         "exit_names",
     ),
     Mutant(

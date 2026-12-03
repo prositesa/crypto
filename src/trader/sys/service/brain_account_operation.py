@@ -17,7 +17,12 @@ from typing import TYPE_CHECKING, Literal, cast
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
-from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError, Session
+from trader.agent.brain.runtime import (
+    AccountOperationHeldError,
+    BrainRuntime,
+    RuntimeRefusedError,
+    Session,
+)
 from trader.sys.service.brain_account_context import AccountContextPublisher
 from trader.sys.service.brain_installation import (
     AccountOperationPolicySnapshot,
@@ -228,8 +233,11 @@ class AccountOperationOwner:
 
     def check_provider_idle(self, provider: ProviderId) -> None:
         self._inputs()
-        _need(not self._closed and self._recovered)
-        _need(not any(p.action.provider_id is provider for p in self._pending.values()))
+        _need(not self._closed)
+        if not self._recovered or any(
+            p.action.provider_id is provider for p in self._pending.values()
+        ):
+            raise AccountOperationHeldError
         latest: dict[str, AccountOperationRecordV1] = {}
         for entry in self._entries():
             if isinstance(entry.record, AccountOperationRecordV1):

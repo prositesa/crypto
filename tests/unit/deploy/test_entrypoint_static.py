@@ -4,13 +4,17 @@
 
 from __future__ import annotations
 
+import ast
+import fnmatch
 import hashlib
 import json
 import shlex
+import string
 import sys
 from pathlib import Path
 
 import pytest
+from scripts.deploy import build_image_context as build
 from tests.unit.scaffold.test_hypothesis import run_bounded
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -103,19 +107,31 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "entrypoint.sh",
         "sshd_config",
         "profile.sh",
+        "portal_tls.py",
         "supervisor.py",
         "supervisor_image.py",
         "wrappers.sh",
         "health.sh",
+        "sbox_health.py",
         "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
+        "brain_cli_install.py",
         "brain_account_homes.py",
         "brain_clock_probe.py",
         "brain_release.py",
         "brain_startup.py",
         "brain_startup_coordinator.py",
         "brain_runtime_policy.py",
+        "brain_account_operations.py",
+        "safebox_state.py",
+        "safebox_tls.py",
+        "safebox_web.py",
+        "sbox_release.py",
+        "sbox_tls_control.py",
+        "release_manifest.py",
+        "trader_release.py",
+        "context-manifest.json",
         "safe-box-wheels/",
         "safe-box-wheels/*.whl",
         "safe-box-wheels/safebox.lock",
@@ -123,6 +139,9 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "sbox-bootstrap/",
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
         "sbox-bootstrap/source.json",
+        "sbox-bootstrap/release.tar",
+        "sbox-bootstrap/MANIFEST.toml",
+        "sbox-bootstrap/release.json",
     }
     assert "sbox-bootstrap/*" in ignore
     wheel_copies = [
@@ -138,6 +157,78 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
         == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
     )
+
+
+def _dockerignore_excludes(name: str) -> bool:
+    """Docker's patternmatcher on this file's literal/slash/star subset (last match wins)."""
+    patterns = [
+        line.strip()
+        for line in source(".dockerignore").splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    for raw in patterns:  # no "?", "[", "**" or escapes: the subset evaluated below
+        assert set(raw) <= set(string.ascii_letters + string.digits + "!*./_-"), raw
+        assert "**" not in raw, raw
+    parts = name.split("/")
+    candidates = ["/".join(parts[:index]) for index in range(1, len(parts) + 1)]
+    excluded = False
+    for raw in patterns:
+        globs = raw.removeprefix("!").rstrip("/").split("/")
+        if any(
+            len(candidate.split("/")) == len(globs)
+            and all(
+                fnmatch.fnmatchcase(part, glob)
+                for part, glob in zip(candidate.split("/"), globs, strict=True)
+            )
+            for candidate in candidates
+        ):
+            excluded = not raw.startswith("!")
+    return excluded
+
+
+def _copy_sources() -> list[str]:
+    """Every local source operand of the Dockerfile's COPY instructions (one line each here)."""
+    found: list[str] = []
+    for line in source("Dockerfile").splitlines():
+        if not line.startswith("COPY "):
+            continue
+        parts = shlex.split(line)
+        assert not line.rstrip().endswith("\\")
+        assert not any(part.startswith("--from") for part in parts)
+        found.extend(part for part in parts[1:-1] if not part.startswith("--"))
+    return found
+
+
+def test_every_router_file_the_dockerfile_copies_is_admitted_by_dockerignore() -> None:
+    """A tracked router input the build COPYs must reach the context (review R8 class).
+
+    ``brain_account_operations.py`` and ``safebox_state.py`` were COPYed while ``*`` excluded
+    them; a build that honours .dockerignore stopped at those COPY lines.
+    """
+    copied = _copy_sources()
+    assert {"brain_account_operations.py", "safebox_state.py", "portal_tls.py"} <= set(copied)
+    for operand in copied:
+        sample = operand.replace("*", "sample")  # the one glob operand: safe-box-wheels/*.whl
+        assert not _dockerignore_excludes(sample), operand
+    router = set(build.ROUTER_FILES) - {"Dockerfile", ".dockerignore"}
+    assert {"brain_account_operations.py", "safebox_state.py", "release_manifest.py"} <= router
+    for name in sorted(router):  # every generated router context input, copied or not
+        assert not _dockerignore_excludes(name), name
+    for name in ("release_manifest.py.bak", ".env", "keys/sbgk.key", "Dockerfile.local"):
+        assert _dockerignore_excludes(name), name
+
+
+def test_sbox_health_is_baked_executable_beside_the_one_unchanged_healthcheck() -> None:
+    docker = source("Dockerfile")
+    copies = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
+    assert [parts for parts in copies if "sbox_health.py" in parts] == [
+        ["COPY", "--chmod=0755", "sbox_health.py", "/usr/local/bin/trader-sbox-health"]
+    ]
+    healthcheck = 'HEALTHCHECK --interval=10s --timeout=5s --retries=3 CMD ["/usr/local/bin/'
+    assert [line for line in docker.splitlines() if line.startswith("HEALTHCHECK")] == [
+        healthcheck + 'trader-vps-health"]'
+    ]
+    assert source("sbox_health.py").startswith("#!/usr/local/bin/python3 -I\n")
 
 
 def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_globs() -> None:
@@ -174,6 +265,101 @@ def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_gl
         if not part.startswith("--") and any(character in part for character in "*?[]")
     ]
     assert wildcard_sources == ["safe-box-wheels/*.whl"]
+
+
+def test_image_retains_original_release_data_at_root_readonly_fixed_leaves() -> None:
+    docker = source("Dockerfile")
+    rows = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
+    names = {
+        "sbox-bootstrap/release.tar",
+        "sbox-bootstrap/MANIFEST.toml",
+        "sbox-bootstrap/release.json",
+    }
+    assert [row for row in rows if names & set(row)] == [
+        [
+            "COPY",
+            "--chown=0:0",
+            "--chmod=0444",
+            "sbox-bootstrap/release.tar",
+            "sbox-bootstrap/MANIFEST.toml",
+            "sbox-bootstrap/release.json",
+            "/opt/sbox-bootstrap/",
+        ]
+    ]
+    assert docker.index("sbox-bootstrap/release.tar") < docker.index("python3 -I -B -m venv")
+    for name in names:
+        assert not _dockerignore_excludes(name)
+    for name in (
+        "sbox-bootstrap/candidate.tar",
+        "sbox-bootstrap/statement.sig",
+        "sbox-bootstrap/approval.key",
+    ):
+        assert _dockerignore_excludes(name)
+
+
+def test_safebox_web_image_library_and_1012_identity_have_no_home_or_password() -> None:
+    docker = source("Dockerfile")
+    rows = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
+    assert [row for row in rows if "safebox_web.py" in row] == [
+        [
+            "COPY",
+            "--chmod=0644",
+            "portal_tls.py",
+            "safebox_state.py",
+            "safebox_tls.py",
+            "safebox_web.py",
+            "sbox_release.py",
+            "sbox_tls_control.py",
+            "/usr/local/lib/trader-vps/",
+        ]
+    ]
+    assert "    groupadd --gid 1012 sbweb; \\" in docker
+    assert (
+        "    useradd --uid 1012 --gid 1012 --home-dir / --no-create-home"
+        " --shell /usr/sbin/nologin sbweb; \\" in docker
+    )
+    assert "    usermod --password '*' sbweb; \\" in docker
+    assert (docker.count("--uid 1012"), docker.count("--gid 1012")) == (1, 2)
+    assert not _dockerignore_excludes("safebox_web.py")
+
+
+def test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write() -> None:
+    """B10 census: one exact 0644 COPY row for the root CLI bundle installer.
+
+    brain_cli_install.py loads the helper and policy by path; the policy's _load_accounts
+    loads brain_account_homes.py from the same directory. Source contract only: COPY's
+    default owner is 0:0; no image build, installed mode or native load is measured here.
+    Mutants: another installer mode/owner/target/row, missing or writable sibling, a changed
+    account-owner path, or a non-root/writable library ancestor turns this control RED.
+    """
+    dockerfile = source("Dockerfile")
+    assert "install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader; \\" in (
+        line.strip() for line in dockerfile.splitlines()
+    )
+    policy = source("brain_root_policy.py")
+    load_accounts = next(
+        node
+        for node in ast.parse(policy).body
+        if isinstance(node, ast.FunctionDef) and node.name == "_load_accounts"
+    )
+    account_loader = ast.get_source_segment(policy, load_accounts)
+    assert account_loader is not None
+    assert 'Path(__file__).absolute().with_name("brain_account_homes.py")' in account_loader
+    assert "helper._root_file(path)" in account_loader
+    copies = [shlex.split(line) for line in dockerfile.splitlines() if line.startswith("COPY ")]
+    library = "/usr/local/lib/trader-vps/"
+    installer = [parts for parts in copies if "brain_cli_install.py" in parts]
+    assert installer == [["COPY", "--chmod=0644", "brain_cli_install.py", library]]
+    for sibling in ("brain_spawn_helper.py", "brain_root_policy.py", "brain_account_homes.py"):
+        rows = [parts for parts in copies if sibling in parts]
+        assert len(rows) == 1
+        assert rows[0][-1] == library
+        modes = [
+            int(word.removeprefix("--chmod="), 8) for word in rows[0] if word.startswith("--chmod=")
+        ]
+        assert len(modes) == 1
+        assert modes[0] & 0o022 == 0
+        assert all(word == "--chown=0:0" for word in rows[0] if word.startswith("--chown="))
 
 
 def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:
@@ -367,3 +553,61 @@ def test_ssh_configuration_and_root_key_boundaries_are_not_product_fallbacks() -
     assert 'fail "managed data path is a symbolic link"' in text
     assert "StrictModes stays on" in text
     assert "persistent logs refused; supervisor output remains unpersisted" in text
+
+
+def test_entrypoint_static_pins_its_subject_constants() -> None:
+    assert build.ROUTER_FILES == (
+        ".dockerignore",
+        "Dockerfile",
+        "bootstrap.example.toml",
+        "brain_account_homes.py",
+        "brain_account_operations.py",
+        "brain_cli_install.py",
+        "brain_clock_probe.py",
+        "brain_release.py",
+        "brain_root_policy.py",
+        "brain_runtime_policy.py",
+        "brain_spawn_helper.py",
+        "brain_startup.py",
+        "brain_startup_coordinator.py",
+        "entrypoint.sh",
+        "health.sh",
+        "portal_tls.py",
+        "profile.sh",
+        "release_manifest.py",
+        "safebox_state.py",
+        "safebox_tls.py",
+        "safebox_web.py",
+        "sbox_health.py",
+        "sbox_release.py",
+        "sbox_tls_control.py",
+        "sshd_config",
+        "supervisor.py",
+        "supervisor_image.py",
+        "trader_release.py",
+        "wrappers.sh",
+    )
+
+
+def test_part_a_image_excludes_workshop_identities_and_modules() -> None:
+    docker = source("Dockerfile")
+    for uid in (1011, 1210):
+        assert f"--uid {uid}" not in docker
+        assert f"--gid {uid}" not in docker
+    assert "adv12_keyowner.py" not in _copy_sources()
+    assert "adv12_pins.py" not in _copy_sources()
+    assert _dockerignore_excludes("adv12_keyowner.py")
+    assert _dockerignore_excludes("adv12_pins.py")
+    assert "--uid 1010" in docker
+    assert "--uid 1012" in docker
+
+
+def test_entrypoint_refuses_removed_workshop_before_starting_external_commands() -> None:
+    text = source("entrypoint.sh")
+    prefix = text[: text.index('if [ "$ROLE" = sbox ]; then\n')] + "exit 0\n"
+    captured = run_bounded(
+        ["/bin/dash", "-c", prefix], cwd=ROOT, env={"PATH": "", "ROLE": "workshop"}, timeout_s=30
+    )
+    assert captured.returncode == 78
+    assert captured.stdout == ""
+    assert captured.stderr == ""

@@ -24,11 +24,19 @@ from trader.admin.api.api import (
     ReconResolver,
     RiskResumer,
 )
+from trader.admin.api.portal_accounts import PortalAccountReadApi
+from trader.admin.api.portal_learning import PortalLearningDispatcher, PortalLearningReadApi
+from trader.admin.api.portal_promotion import PortalPromotionDispatcher, PortalPromotionReadApi
+from trader.admin.api.portal_recovery import PortalRecoveryDispatcher, PortalRecoveryReadApi
 from trader.config.settings import Settings
 from trader.execution.ejournal import StateDirectory
+from trader.learn.view import LearningCenter
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
+from trader.store.repos.learn_view import LearnViewRepository
+from trader.store.repos.portal_accounts import PortalAccountRepository
+from trader.store.repos.portal_recovery import PortalRecoveryRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.actions import ControlDesk
 from trader.sys.control.authority import AuthorityState, VoidReason
@@ -36,25 +44,49 @@ from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, Store
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.native_risk_reads import NativeRiskReads
+from trader.sys.service.promotion_reads import original_promotion_catalogue
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
 from trader.sys.service.safety_boot import prepare_existing
 from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
-from trader.sys.service.server import CoreServer, PublicMarketHub
+from trader.sys.service.server import CoreServer, PortalAccountDispatcher, PublicMarketHub
 from trader_domain.admin_wire import (
     AdminReply,
     AdminRequest,
     AdminVerb,
+    PortalRefusalCode,
     RefusalCode,
     RefusedReply,
     peer_may,
 )
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_journal import SinkFailureError
 from trader_domain.health_wire import CoreHealth
+from trader_domain.portal_account_wire import (
+    AccountReadRefusedV2,
+    AccountReadRequestV2,
+    AccountReadResponseV2,
+)
+from trader_domain.portal_learning_wire import (
+    LearningReadRefusedV2,
+    LearningReadRequestV2,
+    LearningReadResponseV2,
+)
+from trader_domain.portal_promotion_wire import (
+    PromotionReadRefusedV2,
+    PromotionReadRequestV2,
+    PromotionReadResponseV2,
+)
+from trader_domain.portal_recovery_wire import (
+    RecoveryReadRefusedV2,
+    RecoveryReadRequestV2,
+    RecoveryReadResponseV2,
+)
 
 if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
+    from trader_domain.promotion_catalogue_port import PromotionCatalogueReadPort
 
 
 def _async_method(port: object, name: str) -> bool:
@@ -156,6 +188,9 @@ class _SafetySnapshot:
     api: AdminApi
 
 
+type PromotionCatalogueFactory = Callable[[WriterThread], PromotionCatalogueReadPort]
+
+
 class _AdminLifetime:
     """One service-owned handler; snapshots are complete original compositions.
 
@@ -170,12 +205,19 @@ class _AdminLifetime:
         settings: Settings,
         bootstrap: ProductionExecutionBootstrap,
         halted: asyncio.Event,
+        *,
+        promotion_catalogue_factory: PromotionCatalogueFactory | None = None,
     ) -> None:
         self._store, self._settings = store, settings
         self._clock = store.clock
         self._writer: WriterThread | None = None
         self._bootstrap, self._halted = bootstrap, halted
         self._api: AdminApi | None = None
+        self._accounts: PortalAccountDispatcher | None = None
+        self._learning: PortalLearningDispatcher | None = None
+        self._recovery: PortalRecoveryDispatcher | None = None
+        self._promotion: PortalPromotionDispatcher | None = None
+        self._promotion_factory = promotion_catalogue_factory
         self._publication: DurableRiskPublication | None = None
         self._safety: _SafetySnapshot | None = None
         self._safety_owner: SafetyRuntime | None = None
@@ -207,6 +249,94 @@ class _AdminLifetime:
             )
         )
 
+    async def handle_account_v2(
+        self, uid: int, request: AccountReadRequestV2
+    ) -> AccountReadResponseV2:
+        accounts = self._accounts
+        if self._api is None or accounts is None or not self._current():
+            return AccountReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        # The dispatcher owns the one deadline in this original Store's Clock.
+        reply = await accounts.handle_account_v2(uid, request)
+        if not self._current():
+            return AccountReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        return reply
+
+    async def handle_learning_v2(
+        self, uid: int, request: LearningReadRequestV2
+    ) -> LearningReadResponseV2:
+        learning = self._learning
+        if self._api is None or learning is None or not self._current():
+            return LearningReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        reply = await learning.handle_learning_v2(uid, request)
+        if not self._current():
+            return LearningReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        return reply
+
+    async def handle_recovery_v2(
+        self, uid: int, request: RecoveryReadRequestV2
+    ) -> RecoveryReadResponseV2:
+        recovery = self._recovery
+        if self._api is None or recovery is None or not self._current():
+            return self._recovery_unavailable(request)
+        reply = await recovery.handle_recovery_v2(uid, request)
+        return reply if self._current() else self._recovery_unavailable(request)
+
+    @staticmethod
+    def _recovery_unavailable(request: RecoveryReadRequestV2) -> RecoveryReadRefusedV2:
+        return RecoveryReadRefusedV2(
+            v=2,
+            request_id=request.request_id,
+            verb="refused",
+            request_verb="recovery.observations",
+            book="PAPER",
+            code=PortalRefusalCode.UNAVAILABLE,
+            detail="SOURCE_UNAVAILABLE",
+        )
+
+    async def handle_promotion_v2(
+        self, uid: int, request: PromotionReadRequestV2
+    ) -> PromotionReadResponseV2:
+        promotion = self._promotion
+        if self._api is None or promotion is None or not self._current():
+            return self._promotion_unavailable(request)
+        reply = await promotion.handle_promotion_v2(uid, request)
+        return reply if self._current() else self._promotion_unavailable(request)
+
+    @staticmethod
+    def _promotion_unavailable(request: PromotionReadRequestV2) -> PromotionReadRefusedV2:
+        return PromotionReadRefusedV2(
+            v=2,
+            request_id=request.request_id,
+            verb="refused",
+            request_verb="promotion.catalogue",
+            code=PortalRefusalCode.UNAVAILABLE,
+            detail="SOURCE_UNAVAILABLE",
+        )
+
     def _observed(self, task: asyncio.Task[None]) -> None:
         if task.cancelled() or task.exception() is not None:
             self._api = None
@@ -228,6 +358,41 @@ class _AdminLifetime:
             self._writer = self._store.core_writer
             if self._writer.clock is not self._clock:
                 raise TypeError("ADMIN_NATIVE_CLOCK_CHANGED")
+            self._accounts = PortalAccountDispatcher(
+                PortalAccountReadApi(
+                    PortalAccountRepository(
+                        self._writer, timeout_ms=self._store.journal_timeout_ms
+                    ),
+                    integrity=self.integrity_failed,
+                ),
+                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+            )
+            self._learning = PortalLearningDispatcher(
+                PortalLearningReadApi(
+                    LearningCenter(LearnViewRepository(self._writer)),
+                    integrity=self.integrity_failed,
+                ),
+                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+            )
+            self._recovery = PortalRecoveryDispatcher(
+                PortalRecoveryReadApi(
+                    PortalRecoveryRepository(
+                        self._writer, timeout_ms=self._store.journal_timeout_ms
+                    ),
+                    integrity=self.integrity_failed,
+                ),
+                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+            )
+            self._promotion = PortalPromotionDispatcher(
+                PortalPromotionReadApi(
+                    None
+                    if self._promotion_factory is None
+                    else self._promotion_factory(self._writer),
+                    clock=self._clock,
+                    integrity=self.integrity_failed,
+                ),
+                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+            )
             return compose_admin(
                 self._store,
                 publication=self._publication,
@@ -315,6 +480,13 @@ class _AdminLifetime:
             "journal.tail",
             "risk.status",
             "release.schemas",
+            "account.balances",
+            "account.income",
+            "account.fills",
+            "account.orders",
+            "learn.status",
+            "recovery.observations",
+            "promotion.catalogue",
         ):
             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
         self._integrity_failed = self._withdrawn = True
@@ -338,8 +510,13 @@ class _AdminLifetime:
             )
         return await api.handle(uid, request)
 
+    def _close_promotion(self) -> None:
+        if self._promotion is not None:
+            self._promotion.close()
+
     def _start_retirement(self) -> asyncio.Task[None]:
         self._closing = self._withdrawn = True
+        self._close_promotion()
         self._api = None
         if self._retirement is None:
             self._retirement = asyncio.create_task(self._retire())
@@ -357,6 +534,8 @@ class _AdminLifetime:
             await asyncio.shield(self._startup)
         except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
             failures.append(error)
+        # Startup may have completed its original native construction after withdrawal.
+        self._close_promotion()
         safety = self._safety_owner
         snapshot = self._safety
         if safety is not None:
@@ -404,6 +583,8 @@ class AdminServerFactory:
         *,
         settings: Settings | None = None,
         bootstrap: ProductionExecutionBootstrap | None = None,
+        promotion_catalogue_factory: PromotionCatalogueFactory
+        | None = original_promotion_catalogue,
     ) -> None:
         if type(store) is not ExecutionStoreRuntime:
             raise ValueError("Admin server factory needs the actual execution Store runtime")
@@ -413,8 +594,11 @@ class AdminServerFactory:
             or settings is not bootstrap._settings  # noqa: SLF001 -- Actual consumed service owner.
         ):
             raise TypeError("ADMIN_NATIVE_BOOTSTRAP_REQUIRED")
+        if promotion_catalogue_factory is not None and not callable(promotion_catalogue_factory):
+            raise TypeError("the original native promotion catalogue factory must be callable")
         self._store, self._settings = store, settings
         self._bootstrap = bootstrap
+        self._promotion_catalogue_factory = promotion_catalogue_factory
         self._halted: asyncio.Event | None = None
         self._lifetime: _AdminLifetime | None = None
 
@@ -447,7 +631,13 @@ class AdminServerFactory:
         if self._bootstrap is not None:
             if self._settings is None or self._halted is None or self._lifetime is not None:
                 raise RuntimeError("ADMIN_NATIVE_SERVICE_LIFETIME_REQUIRED")
-            lifetime = _AdminLifetime(self._store, self._settings, self._bootstrap, self._halted)
+            lifetime = _AdminLifetime(
+                self._store,
+                self._settings,
+                self._bootstrap,
+                self._halted,
+                promotion_catalogue_factory=self._promotion_catalogue_factory,
+            )
             self._lifetime = lifetime
             return CoreServer(
                 hub,
@@ -456,6 +646,10 @@ class AdminServerFactory:
                 socket_gid=socket_gid,
                 allowed_uids=allowed_uids,
                 admin=lifetime,
+                portal_accounts=lifetime,
+                portal_learning=lifetime,
+                portal_recovery=lifetime,
+                portal_promotion=lifetime,
             )
         safety = None
         if self._settings is not None:

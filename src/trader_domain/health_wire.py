@@ -27,6 +27,7 @@ from trader_domain.canonical_json import (
     canonical_bytes,
     loads_strict,
 )
+from trader_domain.exchange_models import Symbol
 from trader_domain.market_models import DataSource, SymbolSnapshot
 from trader_domain.market_quality import (
     GlobalVerdict,
@@ -48,12 +49,7 @@ _RequestId = Annotated[
     str, StringConstraints(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 ]
 _State = Annotated[str, StringConstraints(strict=True, pattern=r"^[A-Z][A-Z0-9_]{0,63}$")]
-SymbolName = Annotated[
-    str,
-    StringConstraints(
-        strict=True, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
-    ),
-]
+SymbolName = Symbol
 _Symbols = Annotated[tuple[SymbolName, ...], Field(min_length=1, max_length=MAX_SYMBOLS)]
 
 

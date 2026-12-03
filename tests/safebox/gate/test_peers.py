@@ -15,7 +15,7 @@ from trader_safebox.gate.peers import PeerPolicy, PolicyError, socket_policy
 def test_socket_matrix_is_the_accepted_si1_data() -> None:
     path = Path(__file__).resolve().parents[3] / "src/trader_safebox/data/peers.toml"
     assert hashlib.sha256(path.read_bytes()).hexdigest() == (
-        "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+        "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33"
     )
     policy = socket_policy("sbox.sock")
     assert policy.path == "/run/trader-sbox/sbox.sock"
@@ -55,3 +55,12 @@ def test_policy_is_an_immutable_copy_of_data() -> None:
     policy = socket_policy("sbox.sock")
     with pytest.raises(TypeError):
         cast("MutableMapping[int, PeerPolicy]", policy.peers)[1000] = policy.peers[1001]
+
+
+def test_release_health_export_and_explicit_key_init_stay_on_the_admitted_root_peer() -> None:
+    added = {"release.health", "release.export", "approval.initialize", "charter.confirm"}
+    assert added <= socket_policy("root.sock").peers[0].verbs
+    for name in ("sbox.sock", "sbgk.sock", "attest.sock", "web.sock"):
+        assert all(
+            not added.intersection(peer.verbs) for peer in socket_policy(name).peers.values()
+        )

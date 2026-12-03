@@ -15,6 +15,7 @@ from tests.unit.risk.input_support import (
 )
 from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, make_intent, make_limits
 from trader_domain.exchange_models import MarginType, PositionDirection
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import check_setting_change, classify_effect, evaluate
 from trader_domain.risk_inputs import RiskInputs
@@ -244,7 +245,21 @@ def test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer(
 ) -> None:
     intent, inputs, limits, state, derived, policy = entry_case()
     assert policy.guard is not None
-    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=Decimal(gap)))
+    # UNIT_ONLY controlled constraint DATA, not producer-derived or native proof.
+    # The original account origin stays; policy_hash binds the resulting facts.
+    guard, venue = policy.guard, inputs.instruments[0].venue_id
+    assert isinstance(guard, GuardFacts)  # Ordinary UNIT variant has an init-field venues.
+    policy = replace(
+        policy,
+        guard=replace(
+            guard,
+            headroom_gap_usd=Decimal(gap),
+            venues={
+                **guard.venues,
+                venue: replace(guard.venues[venue], headroom_gap_usd=Decimal(gap)),
+            },
+        ),
+    )
     answer = evaluate(intent, inputs, limits, state, derived, policy)
     assert answer.approval is not None
     assert answer.approval.quantity == Decimal("0.001")

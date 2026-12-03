@@ -37,7 +37,7 @@ from trader_safebox.wire import Ladder, LadderScope, Venue
 
 NS_PER_SECOND: Final = 1_000_000_000
 LADDERS_FORMAT: Final = 1
-VENUE_LADDERS: Final = (Ladder.RISK_PER_TRADE, Ladder.DAILY_LOSS, Ladder.DRAWDOWN)
+VENUE_LADDERS: Final = tuple(Ladder)
 FLOOR_LADDERS: Final = (Ladder.DAILY_LOSS, Ladder.DRAWDOWN)
 """G17: the ladders the RESET FLOOR applies to (the others reset to their start at once)."""
 
@@ -196,14 +196,14 @@ class LadderState:
     @classmethod
     def start(cls, specs: LadderSpecs, venues: tuple[Venue, ...]) -> "LadderState":
         """Every ladder at its start (a newly activated venue starts at the start)."""
-        entries: dict[Key, LadderEntry] = {(LadderScope.GLOBAL, Ladder.FAST): _START}
+        entries: dict[Key, LadderEntry] = {}
         for venue in venues:
             entries.update({(venue, ladder): _START for ladder in VENUE_LADDERS})
         return cls(specs=specs, entries=MappingProxyType(entries))
 
     def _entry(self, scope: Scope, ladder: Ladder) -> LadderEntry:
-        if (ladder is Ladder.FAST) != (scope is LadderScope.GLOBAL):
-            raise GuardInputError("the fast ladder is GLOBAL and every other ladder per venue")
+        if not isinstance(scope, Venue):
+            raise GuardInputError("every risk ladder names its venue")
         entry = self.entries.get((scope, ladder))
         if entry is None:
             raise GuardInputError(f"no ladder {ladder} for {scope}")
@@ -261,18 +261,19 @@ class LadderState:
         """Apply a stop's ladder reset. ``losses`` holds each venue's losses at its fresh read, or
         None for a stale or UNRESTORED venue (its floor part then waits for its first fresh
         read). A reset on one venue never changes another venue's steps."""
-        if scope is StopScope.VENUE and venue is None:
-            raise GuardInputError("a VENUE stop names its venue")
+        if scope in {StopScope.VENUE, StopScope.FAST} and venue is None:
+            raise GuardInputError("a venue or fast stop names its venue")
         changes: dict[Key, LadderEntry] = {}
-        if scope is not StopScope.VENUE:
-            fast = (LadderScope.GLOBAL, Ladder.FAST)
-            changes[fast] = _started(self._entry(*fast), now_ns)
         venues: list[Venue] = []
-        if scope is StopScope.VENUE and venue is not None:
+        if scope in {StopScope.VENUE, StopScope.FAST} and venue is not None:
             venues = [venue]
         elif scope is StopScope.EVERYWHERE:
             venues = sorted({key[0] for key in self.entries if isinstance(key[0], Venue)})
         for each in venues:
+            fast = (each, Ladder.FAST)
+            changes[fast] = _started(self._entry(*fast), now_ns)
+            if scope is StopScope.FAST:
+                continue
             per_trade = (each, Ladder.RISK_PER_TRADE)
             changes[per_trade] = _started(self._entry(*per_trade), now_ns)
             for ladder in FLOOR_LADDERS:

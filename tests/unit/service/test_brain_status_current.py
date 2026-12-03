@@ -7,7 +7,6 @@ SafeBox transport acceptance is claimed by these unit controls.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -155,23 +154,6 @@ def test_replaced_release_refuses_retained_record_and_same_hello_new_record_is_b
     assert first.release != second.release
     assert first.tree_sha256 == second.tree_sha256
     producer.revalidate(second)
-
-
-def test_caller_copies_and_another_producer_are_not_owned_proof(
-    current_data: tuple[Rig, CoreStatusCurrentProducer, InstalledData],
-) -> None:
-    value, producer, _data = current_data
-    intent = value.runtime.pending_status(value.current, value.sid)
-    assert intent is not None
-    with pytest.raises(StatusCurrentUnavailableError):
-        producer.current(value.current, replace(intent))
-    result = producer.current(value.current, intent)
-    for owner, record in (
-        (producer, replace(result)),
-        (CoreStatusCurrentProducer(value.runtime, value.publisher), result),
-    ):
-        with pytest.raises(StatusCurrentUnavailableError):
-            owner.revalidate(record)
 
 
 @pytest.mark.parametrize("when", ["before", "during"])

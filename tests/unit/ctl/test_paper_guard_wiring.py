@@ -135,10 +135,10 @@ def _assert_profile_contract(
         wire.CeilingKey.OPEN_POSITIONS: D(10),
         wire.CeilingKey.MARGIN_MODE: wire.MarginMode.ISOLATED,
     }
-    assert selected.max_risk_per_trade_fraction == D(".005")
-    assert selected.daily_loss_fraction == D(".02")
-    assert selected.max_leverage == 5
-    assert selected.max_open_positions == 6
+    assert selected.max_risk_per_trade_fraction == D(".10")
+    assert selected.daily_loss_fraction == D(".20")
+    assert selected.max_leverage == 50
+    assert selected.max_open_positions == 10
     assert ceilings.liquidity.min_quote_volume_24h == selected.min_quote_volume_24h
     assert (
         ceilings.liquidity.max_notional_share_of_volume_24h
@@ -176,18 +176,19 @@ def _assert_profile_contract(
     step = steps.venues[VenueId.BINANCE]
     assert (step.risk_per_trade, step.daily_loss, step.drawdown, step.last_up_ns) == (
         D(".005"),
-        D(".10"),
-        D(".15"),
+        D(".20"),
+        D(".25"),
         None,
     )
     assert (steps.fast.fast, steps.fast.last_up_ns) == (D(".02"), None)
+    assert steps.fast_by_venue == {VenueId.BINANCE: steps.fast}
     assert (steps.pending[VenueId.BINANCE].daily, steps.pending[VenueId.BINANCE].drawdown) == (
         None,
         None,
     )
     assert (steps.b3[VenueId.BINANCE].daily_loss, steps.b3[VenueId.BINANCE].drawdown) == (
-        D(".10"),
-        D(".15"),
+        D(".20"),
+        D(".25"),
     )
 
 
@@ -225,8 +226,8 @@ def test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time(
     assert venue.equity_guard_usd == reference
     assert venue.open_at_risk_usd == 0
     assert venue.pending_entries == 0
-    assert venue.headroom_daily_usd == D(".10") * reference
-    assert venue.headroom_drawdown_usd == D(".15") * reference
+    assert venue.headroom_daily_usd == D(".20") * reference
+    assert venue.headroom_drawdown_usd == D(".25") * reference
     assert facts.headroom_total_usd == D(".40") * reference
     assert facts.headroom_fast_total_usd == D(".02") * reference
     assert payload.origin.book is book

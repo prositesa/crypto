@@ -16,9 +16,9 @@ import re
 import stat
 import sys
 from contextlib import suppress
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from typing import TYPE_CHECKING, Final, Never, Protocol, cast
 
 from trader_domain.brain_catalog import UID_OF
 from trader_domain.brain_cli import parse_status
@@ -30,7 +30,9 @@ from trader_domain.brain_wire import (
     AccountOperationRequestV1,
     AccountOperationResultV1,
     AccountStatusCheckV1,
+    AccountStatusCheckV2,
     AccountStatusReportV1,
+    AccountStatusReportV2,
     BrainReason,
 )
 from trader_harness.supervisor import attest_client, attest_output
@@ -123,44 +125,98 @@ def encode_status(check: AccountStatusCheckV1) -> bytes:
     )
 
 
-def decode_status(raw: bytes, check: AccountStatusCheckV1, hello: RunnerHello) -> dict[str, object]:
-    """Strict DATA mirror; caller still owns peer, FD, EOF and Clock evidence."""
+def _decode_status_row(
+    raw: bytes,
+    check: AccountStatusCheckV1 | AccountStatusCheckV2,
+    hello: RunnerHello,
+    *,
+    identity: tuple[str, ...],
+    version: str,
+    prefix: str,
+) -> dict[str, object]:
+    """The one strict STATUS reply mirror of both versions (V2 carries no session_id).
+
+    Caller still owns peer, FD, EOF and Clock evidence.
+    """
     if type(raw) is not bytes or not 0 < len(raw) <= _MAX_STATUS_BYTES or not raw.isascii():
-        raise AccountControlError("status_frame_refused")
+        raise AccountControlError(prefix + "_frame_refused")
+    absent = _IDENTITY - {"provider_id", "runner_uid", *identity}
     try:
-        row: object = json.loads(
+        value: object = json.loads(
             raw, object_pairs_hook=_pairs, parse_float=_no_float, parse_constant=_no_float
         )
-        if type(row) is not dict or _canonical(row) != raw:
-            raise AccountControlError("status_canonical_required")
-        row = cast("dict[str, object]", row)
+        if type(value) is not dict or _canonical(value) != raw:
+            raise AccountControlError(prefix + "_canonical_required")
+        row = cast("dict[str, object]", value)
         kind = row.get("type")
         if (
             type(row.get("version")) is not str
-            or row["version"] != "1"
-            or (kind == "account.status.output" and set(row) != _OUTPUT)
-            or (kind == "account.status.refused" and set(row) != _REFUSED)
+            or row["version"] != version
             or kind not in {"account.status.output", "account.status.refused"}
+            or (kind == "account.status.output" and set(row) != _OUTPUT - absent)
+            or (kind == "account.status.refused" and set(row) != _REFUSED - absent)
         ):
-            raise AccountControlError("status_schema_refused")
-        expected = {
+            raise AccountControlError(prefix + "_schema_refused")
+        expected: dict[str, object] = {
             "provider_id": hello.provider_id.value,
             "runner_uid": UID_OF[hello.provider_id] + 30,
-            "account_id": check.account_id,
-            "session_id": check.session_id,
-            "operation_id": check.operation_id,
-            "context_sha256": check.context_sha256,
         }
+        expected |= {name: getattr(check, name) for name in identity}
         if any(type(row[k]) is not type(v) or row[k] != v for k, v in expected.items()):
-            raise AccountControlError("status_identity_refused")
+            raise AccountControlError(prefix + "_identity_refused")
         if kind == "account.status.refused":
             if type(row["code"]) is not str or row["code"] not in _CODES:
-                raise AccountControlError("status_refusal_refused")
+                raise AccountControlError(prefix + "_refusal_refused")
         else:
             _validate_output(row, hello)
     except (ValueError, TypeError, UnicodeError, RecursionError):
-        raise AccountControlError("status_reply_refused") from None
+        raise AccountControlError(prefix + "_reply_refused") from None
     return row
+
+
+def decode_status(raw: bytes, check: AccountStatusCheckV1, hello: RunnerHello) -> dict[str, object]:
+    """Strict DATA mirror; caller still owns peer, FD, EOF and Clock evidence."""
+    return _decode_status_row(
+        raw,
+        check,
+        hello,
+        identity=("account_id", "session_id", "operation_id", "context_sha256"),
+        version="1",
+        prefix="status",
+    )
+
+
+def encode_current_status(check: AccountStatusCheckV2) -> bytes:
+    """Independent strict STRING2 metadata; this pure codec authenticates no caller."""
+    if type(check) is not AccountStatusCheckV2:
+        raise AccountControlError("current_status_operation_required")
+    native = AccountStatusCheckV2.model_validate(
+        {name: getattr(check, name) for name in AccountStatusCheckV2.model_fields}, strict=True
+    )
+    return _canonical(
+        {
+            "type": "account.status",
+            "version": "2",
+            "account_id": native.account_id,
+            "operation_id": native.operation_id,
+            "context_sha256": native.context_sha256,
+        }
+    )
+
+
+def decode_current_status(
+    raw: bytes, check: AccountStatusCheckV2, hello: RunnerHello
+) -> dict[str, object]:
+    """Closed independent mirror; only original native IO supplies peer/EOF/sealed output."""
+    encode_current_status(check)
+    return _decode_status_row(
+        raw,
+        check,
+        hello,
+        identity=("account_id", "operation_id", "context_sha256"),
+        version="2",
+        prefix="current_status",
+    )
 
 
 def _validate_output(row: dict[str, object], hello: RunnerHello) -> None:
@@ -262,6 +318,14 @@ async def _read_status_reply(
             cast("attest_client._PauseTransport", writer.transport).resume_reading()  # noqa: SLF001 - never leave an owned transport paused.
 
 
+@dataclass(slots=True)
+class _StatusWire:
+    """What one STATUS exchange opened, so its caller can always retire it."""
+
+    writer: asyncio.StreamWriter | None = None
+    descriptors: list[int] = field(default_factory=list)
+
+
 class AccountStatusClient:
     """One native correlated STATUS exchange on the actual session Clock/HELLO."""
 
@@ -304,39 +368,57 @@ class AccountStatusClient:
                 raise AccountControlError("status_deadline_refused")
             last = now
 
-        writer: asyncio.StreamWriter | None = None
-        descriptors: list[int] = []
+        wire = _StatusWire()
         try:
             async with asyncio.timeout(self._frame_ms / 1000):
-                current()
-                reader, writer = await asyncio.open_unix_connection("/run/brain/attestd.sock")
-                peer = attest_client._peer_stamp(writer)  # noqa: SLF001 - same-package native uid1120 owner.
-                current()
-                cast("attest_client._PauseTransport", writer.transport).pause_reading()  # noqa: SLF001 - preserve SCM_RIGHTS before asyncio stream ingestion.
-                writer.write(len(payload).to_bytes(4, "big") + payload)
-                await writer.drain()
-                body, descriptors = await _read_status_reply(reader, writer, self._frame_ms / 1000)
-                row = decode_status(body, check, self._hello)
-                if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 - same authenticated process until EOF.
-                    raise AccountControlError("status_peer_or_eof_refused")
-                current()
-                stdout, stderr = read_output(row, descriptors)
-                current()
+                row, stdout, stderr = await self._exchange(
+                    wire,
+                    payload,
+                    lambda body: decode_status(body, check, self._hello),
+                    current,
+                    "status",
+                )
                 report = self._report(row, stdout, stderr, check)
                 current()
         except asyncio.CancelledError:
-            if writer is not None:
+            if wire.writer is not None:
                 with suppress(OSError, RuntimeError):
-                    writer.write(b"C")
+                    wire.writer.write(b"C")
             # No terminal/EOF receipt on this cancellation path: caller retains
             # UNCONFIRMED debt, never fabricates a Core cancelled acknowledgement.
             raise
         except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
             raise AccountControlError("status_exchange_unconfirmed") from None
         finally:
-            await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 - always retire received descriptors and owned transport.
+            await attest_client._close_exchange(wire.writer, wire.descriptors, self._cancel_s)  # noqa: SLF001 - always retire received descriptors and owned transport.
         current()  # Cleanup time is inside the SAME captured Clock deadline.
         return report
+
+    async def _exchange(
+        self,
+        wire: _StatusWire,
+        payload: bytes,
+        decode: Callable[[bytes], dict[str, object]],
+        current: Callable[[], None],
+        prefix: str,
+    ) -> tuple[dict[str, object], bytes, bytes]:
+        """The one STATUS socket exchange of both versions; the caller owns cleanup."""
+        current()
+        reader, wire.writer = await asyncio.open_unix_connection("/run/brain/attestd.sock")
+        writer = wire.writer
+        peer = attest_client._peer_stamp(writer)  # noqa: SLF001 - same-package native uid1120 owner.
+        current()
+        cast("attest_client._PauseTransport", writer.transport).pause_reading()  # noqa: SLF001 - preserve SCM_RIGHTS before asyncio stream ingestion.
+        writer.write(len(payload).to_bytes(4, "big") + payload)
+        await writer.drain()
+        body, wire.descriptors = await _read_status_reply(reader, writer, self._frame_ms / 1000)
+        row = decode(body)
+        if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 - same authenticated process until EOF.
+            raise AccountControlError(prefix + "_peer_or_eof_refused")
+        current()
+        stdout, stderr = read_output(row, wire.descriptors)
+        current()
+        return row, stdout, stderr
 
     def _report(
         self,
@@ -345,14 +427,33 @@ class AccountStatusClient:
         stderr: bytes,
         check: AccountStatusCheckV1,
     ) -> AccountStatusReportV1:
-        reason: BrainReason | None = BrainReason.CLI_ERROR
-        signed_in: bool | None = None
-        method: str | None = None
+        reason, signed_in, method = self._auth(row, stdout, stderr)
+        return AccountStatusReportV1(
+            operation_version=1,
+            session_id=check.session_id,
+            operation_id=check.operation_id,
+            context_sha256=check.context_sha256,
+            provider_id=self._hello.provider_id,
+            account_id=check.account_id,
+            installed=True,
+            cli_version=self._hello.cli_version,
+            tree_sha256=self._hello.tree_sha256,
+            version_ok=True if row["type"] == "account.status.output" else None,
+            signed_in=signed_in,
+            auth_method=method,
+            reason=reason,
+            observed_utc_ns=self._clock.now_utc_ns(),
+        )
+
+    def _auth(
+        self, row: dict[str, object], stdout: bytes, stderr: bytes
+    ) -> tuple[BrainReason | None, bool | None, str | None]:
+        """The one signed-in/auth-method rule of both STATUS versions."""
         terminal = row.get("terminal")
         if (
             type(terminal) is dict
             and terminal["reason"] == "EXITED"
-            and terminal["wait_status"] == 0
+            and os.WIFEXITED(terminal["wait_status"])
             and row["output_stop"] is None
         ):
             data = stderr if self._spec.status_parser is StatusParser.CODEX_LOGIN_STATUS else stdout
@@ -361,10 +462,92 @@ class AccountStatusClient:
             except UnicodeError:
                 pass
             else:
-                reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
-        return AccountStatusReportV1(
-            operation_version=1,
-            session_id=check.session_id,
+                # The captured signed-out STATUS exits1. A clean nonzero exit
+                # may preserve a recognized denial, never a signed-in success.
+                if terminal["wait_status"] == 0 or auth.reason in (
+                    BrainReason.NOT_SIGNED_IN,
+                    BrainReason.AUTH_METHOD_REFUSED,
+                ):
+                    return auth.reason, auth.signed_in, auth.auth_method
+        return BrainReason.CLI_ERROR, None, None
+
+    async def check_current(self, check: AccountStatusCheckV2) -> AccountStatusReportV2:
+        """One actual no-SID exchange; old v1 check and its lifetime stay unchanged."""
+        payload = encode_current_status(check)
+        if os.geteuid() != UID_OF[self._hello.provider_id] + 30:
+            raise AccountControlError("status_native_runner_uid_required")
+        if self._spec.status_argv is None or self._spec.status_parser is StatusParser.NONE:
+            return self._current_not_started(check)
+        admitted, duration = self._clock.monotonic_ns(), self._frame_ms * 1_000_000
+        if type(admitted) is not int or not 0 <= admitted <= _MAX_NS - duration:
+            raise AccountControlError("current_status_clock_refused")
+        deadline, last = admitted + duration, admitted
+
+        def current() -> None:
+            nonlocal last
+            now = self._clock.monotonic_ns()
+            if type(now) is not int or now < last or now >= deadline:
+                raise AccountControlError("current_status_deadline_refused")
+            last = now
+
+        wire = _StatusWire()
+        try:
+            try:
+                async with asyncio.timeout(self._frame_ms / 1000):
+                    row, stdout, stderr = await self._exchange(
+                        wire,
+                        payload,
+                        lambda body: decode_current_status(body, check, self._hello),
+                        current,
+                        "current_status",
+                    )
+                    report = self._current_report(row, stdout, stderr, check)
+                    current()
+            except asyncio.CancelledError:
+                if wire.writer is not None:
+                    with suppress(OSError, RuntimeError):
+                        wire.writer.write(b"C")
+                # A local cancelled Task is not a native terminal/EOF cleanup receipt.
+                raise
+            except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
+                raise AccountControlError("current_status_exchange_unconfirmed") from None
+        except BaseException as primary:
+            await _close_failed_current_status(
+                wire.writer, wire.descriptors, self._cancel_s, primary
+            )
+            raise
+        await attest_client._close_exchange(wire.writer, wire.descriptors, self._cancel_s)  # noqa: SLF001 -- Original owned transport/descriptor retirement.
+        current()
+        return report
+
+    def _current_not_started(self, check: AccountStatusCheckV2) -> AccountStatusReportV2:
+        """Known before any socket/FD/Root IO; no physical cleanup is asserted."""
+        return AccountStatusReportV2(
+            operation_version=2,
+            operation_id=check.operation_id,
+            context_sha256=check.context_sha256,
+            provider_id=self._hello.provider_id,
+            account_id=check.account_id,
+            installed=True,
+            cli_version=self._hello.cli_version,
+            tree_sha256=self._hello.tree_sha256,
+            version_ok=True,
+            signed_in=None,
+            auth_method=None,
+            reason=BrainReason.CLI_ERROR,
+            observed_utc_ns=self._clock.now_utc_ns(),
+        )
+
+    def _current_report(
+        self,
+        row: dict[str, object],
+        stdout: bytes,
+        stderr: bytes,
+        check: AccountStatusCheckV2,
+    ) -> AccountStatusReportV2:
+        reason, signed_in, method = self._auth(row, stdout, stderr)
+        return AccountStatusReportV2(
+            operation_version=2,
             operation_id=check.operation_id,
             context_sha256=check.context_sha256,
             provider_id=self._hello.provider_id,
@@ -1052,3 +1235,16 @@ def _clock_domain() -> str:
     finally:
         for descriptor in reversed(descriptors):
             os.close(descriptor)
+
+
+async def _close_failed_current_status(
+    writer: asyncio.StreamWriter | None,
+    descriptors: list[int],
+    seconds: float,
+    primary: BaseException,
+) -> Never:
+    try:
+        await attest_client._close_exchange(writer, descriptors, seconds)  # noqa: SLF001 -- Join the same original native cleanup; this helper grants no ACK.
+    except BaseException as cleanup:
+        raise primary from cleanup
+    raise primary

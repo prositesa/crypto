@@ -353,9 +353,7 @@ class PortalRecoveryRepository:
             return page
 
         task = asyncio.create_task(
-            self.owner.read_snapshot(
-                read, timeout_ms=self._timeout_ms, not_after_ns=deadline_ns
-            ),
+            self.owner.read_snapshot(read, timeout_ms=self._timeout_ms, not_after_ns=deadline_ns),
             name="portal-recovery-original-snapshot",
         )
         result = await _settled(task)

@@ -3,7 +3,7 @@ import { PortalReadError } from "./api";
 import type { PortalReadClient, ReadError } from "./api";
 import { dictionary } from "./i18n";
 import type { Locale } from "./i18n";
-import { LIBRARY_VERDICTS, libraryFilters, libraryQuery, libraryRowId } from "./library";
+import { LIBRARY_VERDICTS, libraryFilters, libraryFreshQuery, libraryQuery, libraryReferenceQuery, libraryRowId } from "./library";
 import type { LibraryCard, LibraryFilters, LibraryMethod, LibraryPage, LibraryQuery, LibraryResource, LibraryVerdict } from "./library";
 import { strip_untrusted } from "./untrusted_text";
 
@@ -61,7 +61,7 @@ function formQuery(form: Form, limit: string): LibraryQuery {
   return libraryQuery(form.resource, libraryFilters({ id: optional(form.id), q: form.q, batch: form.resource === "cards" && form.batch !== "" ? BigInt(form.batch) : null, kind: optional(form.kind), verdict: form.verdict || null, evidence_quality: optional(form.evidence_quality), document: form.resource === "cards" ? optional(form.document) : null, family: form.resource === "methods" ? optional(form.family) : null, subfamily: form.resource === "methods" ? optional(form.subfamily) : null }), Number(limit));
 }
 function sameScope(query: LibraryQuery | null, page: LibraryPage | null): boolean {
-  if (query === null || page === null || query.resource !== page.resource) return false;
+  if (query === null || page === null || query.resource !== page.resource || (query.version !== null && query.version !== page.version)) return false;
   return (Object.keys(query.filters) as (keyof LibraryFilters)[]).every(key => query.filters[key] === page.filters[key]);
 }
 export function LibraryPanel({ client, locale, available }: { client: PortalReadClient; locale: Locale; available: boolean }) {
@@ -69,12 +69,17 @@ export function LibraryPanel({ client, locale, available }: { client: PortalRead
   // detail rows leave room under the original frame; the source still decides.
   const t = dictionary(locale), [form, setForm] = useState<Form>(initial), [limit, setLimit] = useState("8");
   const [page, setPage] = useState<LibraryPage | null>(null), [history, setHistory] = useState<LibraryQuery[]>([]);
+  const [referenceVersion, setReferenceVersion] = useState<string | null>(null);
   const [loading, setLoading] = useState(false), [error, setError] = useState<ReadError | null>(null), [prepared, setPrepared] = useState(false);
   const generation = useRef(0), inflight = useRef(false);
   useEffect(() => () => { generation.current += 1; inflight.current = false; client.cancel(); }, [client]);
   useEffect(() => { if (!available) { generation.current += 1; inflight.current = false; client.cancel(); setLoading(false); } }, [available, client]);
+  const queryForControls = () => {
+    const query = formQuery(form, limit);
+    return libraryQuery(query.resource, query.filters, query.limit, referenceVersion);
+  };
   let current: LibraryQuery | null = null;
-  try { current = formQuery(form, limit); } catch { /* A manual read reports malformed controls. */ }
+  try { current = queryForControls(); } catch { /* A manual read reports malformed controls. */ }
   const bound = sameScope(current, page);
   const read = async (query: LibraryQuery, previous: LibraryQuery[]) => {
     if (!available || inflight.current) return;
@@ -86,20 +91,30 @@ export function LibraryPanel({ client, locale, available }: { client: PortalRead
       if (generation.current === own) setError(caught instanceof PortalReadError ? caught.code : "INVALID_RESPONSE");
     } finally { if (generation.current === own) { inflight.current = false; setLoading(false); } }
   };
-  const start = () => { try { void read(formQuery(form, limit), []); } catch { setError("BAD_REQUEST"); } };
+  const start = () => { try { void read(queryForControls(), []); } catch { setError("BAD_REQUEST"); } };
+  const fresh = () => {
+    if (!available || inflight.current) return;
+    try {
+      const query = libraryFreshQuery(queryForControls());
+      setReferenceVersion(null); setPrepared(false); void read(query, []);
+    } catch { setError("BAD_REQUEST"); }
+  };
   const cancel = () => { generation.current += 1; inflight.current = false; client.cancel(); setLoading(false); setError("CANCELLED"); };
   const select: Reference = (resource, id, batch) => {
-    if (inflight.current) return;
-    setForm({ ...initial(), resource, id, batch: batch?.toString() ?? "" }); setPrepared(true); setError(null);
+    if (inflight.current || page === null) return;
+    const reference = libraryReferenceQuery(page, resource, id, batch ?? null);
+    setReferenceVersion(reference.version);
+    setForm({ ...initial(), resource: reference.resource, id: reference.filters.id ?? "", batch: reference.filters.batch?.toString() ?? "" }); setPrepared(true); setError(null);
   };
   const errorText = error === "AUTH_REQUIRED" ? t.auth : error === "INVALID_RESPONSE" ? t.invalid : error === "PAGE_CHANGED" ? t.libraryChanged : error === "LIMIT" ? t.libraryLimit : error === "BAD_REQUEST" ? t.libraryBadQuery : error === "DEADLINE" ? t.deadline : error === "CANCELLED" ? t.cancelled : t.failed;
   const field = (key: "q" | "id" | "batch" | "kind" | "evidence_quality" | "document" | "family" | "subfamily", label: string) => <label>{label}<input value={form[key]} dir="ltr" disabled={loading} onChange={e => setForm(previous => ({ ...previous, [key]: e.target.value }))} /></label>;
   return <section className="library-panel" aria-label={t.library}>
     <p className="subtle-note">{t.libraryMetadataOnly}</p>
+    {referenceVersion !== null && <p className="library-reference-version">{t.libraryReferenceVersion}: <code>{referenceVersion}</code> · {t.libraryReferenceNote}</p>}
     <form className="library-controls" onSubmit={event => { event.preventDefault(); start(); }}>
       <div className="table-controls"><label>{t.libraryResource}<select value={form.resource} disabled={loading} onChange={event => setForm(previous => ({ ...initial(), resource: event.target.value === "methods" ? "methods" : "cards", q: previous.q }))}><option value="cards">{t.libraryCards}</option><option value="methods">{t.libraryMethods}</option></select></label>{field("q", t.librarySearch)}{field("id", t.libraryId)}<label>{t.libraryLimitLabel}<input type="number" min="1" max="128" step="1" value={limit} disabled={loading} onChange={event => setLimit(event.target.value)} /></label></div>
       <details className="library-filter-controls"><summary>{t.libraryCapturedFilters} · {t.libraryOptional}</summary><div className="table-controls">{field("kind", t.libraryKind)}<label>{t.libraryVerdict}<select value={form.verdict} disabled={loading} onChange={event => setForm(previous => ({ ...previous, verdict: event.target.value as LibraryVerdict | "" }))}><option value="">{t.all}</option>{LIBRARY_VERDICTS.map(verdict => <option key={verdict} value={verdict}>{verdict}</option>)}</select></label>{field("evidence_quality", t.libraryEvidence)}{form.resource === "cards" ? <>{field("batch", t.libraryBatch)}{field("document", t.libraryDocument)}</> : <>{field("family", t.libraryFamily)}{field("subfamily", t.librarySubfamily)}</>}</div></details>
-      <div className="table-controls"><button type="submit" disabled={!available || loading}>{t.libraryRead}</button>{loading && <button type="button" onClick={cancel}>{t.libraryCancel}</button>}
+      <div className="table-controls"><button type="submit" disabled={!available || loading}>{t.libraryRead}</button><button type="button" disabled={!available || loading} onClick={fresh}>{t.libraryFreshRead}</button>{loading && <button type="button" onClick={cancel}>{t.libraryCancel}</button>}
         <button type="button" disabled={!available || loading || !bound || history.length === 0} onClick={() => { const query = history.at(-1); if (query) void read(query, history.slice(0, -1)); }}>{t.previous}</button>
         <button type="button" disabled={!available || loading || !bound || page?.next === null || page === null} onClick={() => { if (page?.next && current) void read(libraryQuery(page.resource, page.filters, current.limit, page.version, page.next.cursor), [...history, page.request]); }}>{t.libraryContinue}</button>
         <button type="button" disabled={!available || loading || !bound || page === null} onClick={() => { if (page && current) void read(libraryQuery(page.resource, page.filters, current.limit, page.version, page.request.cursor), history); }}>{t.libraryRetryPage}</button>

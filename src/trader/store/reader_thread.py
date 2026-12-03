@@ -47,9 +47,7 @@ class ReaderThread:
             now = self._clock.monotonic_ns()
             if type(timeout_ms) is not int or timeout_ms <= 0 or type(now) is not int or now < 0:
                 raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
-            if not_after_ns is not None and (
-                type(not_after_ns) is not int or not_after_ns < 0
-            ):
+            if not_after_ns is not None and (type(not_after_ns) is not int or not_after_ns < 0):
                 raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
             deadline_ns = now + timeout_ms * NS_PER_MS
             if not_after_ns is not None:

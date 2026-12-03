@@ -10,7 +10,7 @@ import { learningSourceMarkup } from "../.build/contracts.mjs";
 import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
 import { latestDiscussion, discussionMarkup } from "../.build/contracts.mjs";
 import { systemStatusPath, decodeSystemStatus, systemStatusMarkup, systemStatusPanelMarkup } from "../.build/contracts.mjs";
-import { libraryQuery, libraryFilters, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError, libraryMarkup, libraryPanelMarkup } from "../.build/contracts.mjs";
+import { libraryQuery, libraryFilters, libraryFreshQuery, libraryReferenceQuery, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError, libraryMarkup, libraryPanelMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -1208,10 +1208,11 @@ test("the original one-inflight client cancels a late system read before a newer
 // Original portal_library.LibraryPage metadata. No private publication is bundled in JS.
 const libraryVersion = "a".repeat(64);
 function libraryCardFixture(id = "card-a", changes = {}) {
-  return { id, batch: 1, source: { document: "Original document", pages: "pp.2, 4–6" }, kind: "principle", title: "Original title", summary_en: "Full original English summary, 0.15 R.", use: "knowledge", verdict: "KNOWLEDGE ONLY", evidence_quality: "weak", warnings: ["Original warning"], test_rule: null,
+  const summary = "Full original English summary, Ω 0.15 R.";
+  return { id, batch: 1, source: { document: "Original document", pages: "pp.2, 4–6" }, kind: "principle", title: "Original title", summary_en: summary, use: "knowledge", verdict: "KNOWLEDGE ONLY", evidence_quality: "weak", warnings: ["Original warning"], test_rule: null,
     canon: { batch: 1, title: "Original title", batch_verdict: "KNOWLEDGE ONLY", home: "M-A", also_cited_in: ["M-B"], moved_by: [], not_rule_reason: null },
     runtime_citations: { status: "MISSING", discussion_ids: null, trial_ids: null },
-    details_json: '{"id":' + JSON.stringify(id) + ',"original_integer":1208925819614629174706193,"nullable":null,"flag":false}', canon_details_json: '{"home":"M-A","also_cited_in":["M-B"]}', ...changes };
+    details_json: '{"id":' + JSON.stringify(id) + ',"summary_en":' + JSON.stringify(summary) + ',"original_integer":1208925819614629174706193,"nullable":null,"flag":false}', canon_details_json: '{"home":"M-A","also_cited_in":["M-B"]}', ...changes };
 }
 function libraryMethodFixture() {
   return { canonical_id: "M-A", name: "Original method", family: "original-family", subfamily: "original-subfamily", kind: "research", side: "both", brain_card: "Complete English method summary.", sources: [{ batch: 1, id: "card-a", batch_verdict: "ADOPT (protocol)", pages: "p.9", evidence: null, role: "original protocol", card: true, primary_home: true, item: false, note: null }], verdict: "ADOPT", verdict_reason: "Original editorial reason.", evidence_quality: { grade: "strong", note: "Original qualification." }, runtime_citations: { status: "MISSING", discussion_ids: null, trial_ids: null }, details_json: '{"canonical_id":"M-A","definition":{"live_path":"Original prose, not permission"},"lab":null}' };
@@ -1246,6 +1247,29 @@ test("library cursor canonical bytes match original ASCII JSON for Unicode filte
   assert.equal(last.rows[0].id, "card-c"); assert.equal(last.next, null);
   assert.throws(() => libraryQuery("methods", filters, 1, libraryVersion, native), PayloadRefused);
   assert.throws(() => libraryQuery("cards", libraryFilters({ q: "different" }), 1, libraryVersion, native), PayloadRefused);
+});
+
+test("captured library references retain their publication until a separate explicit current-catalogue read", async () => {
+  const captured = libraryDecode(libraryFixture()), bound = libraryReferenceQuery(captured, "methods", "M-A", null, 8);
+  assert.equal(bound.version, libraryVersion); assert.equal(bound.filters.id, "M-A"); assert.equal(bound.cursor, null);
+  assert.equal(new URL(libraryPath(bound), "https://portal.invalid").searchParams.get("version"), libraryVersion);
+  const reduced = libraryQuery(bound.resource, bound.filters, 1, bound.version);
+  assert.equal(reduced.version, libraryVersion);
+  const newer = "b".repeat(64), requests = [];
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    const path = new URL(String(input), "https://portal.invalid"); requests.push(path);
+    if (path.searchParams.has("version")) return new Response(wire({ projection: "private-library/v1", code: "CURSOR_CHANGED" }), { status: 409, headers: { "content-type": "application/json" } });
+    return new Response(wire(libraryFixture(libraryFreshQuery(reduced), { version: newer })), { headers: { "content-type": "application/json" } });
+  } });
+  await assert.rejects(client.library(reduced), error => error.code === "PAGE_CHANGED");
+  assert.equal(requests.length, 1); assert.equal(requests[0].searchParams.get("version"), libraryVersion);
+  assert.throws(() => libraryDecode(libraryFixture(reduced, { version: newer }), reduced), PayloadRefused);
+  const fresh = libraryFreshQuery(reduced);
+  assert.equal(fresh.version, null); assert.equal(fresh.cursor, null); assert.equal(fresh.filters.id, "M-A");
+  const current = await client.library(fresh);
+  assert.equal(current.value.version, newer); assert.equal(requests.length, 2); assert.equal(requests[1].searchParams.has("version"), false);
+  const card = libraryReferenceQuery(current.value, "cards", "card-a", 1n, 1);
+  assert.equal(card.version, newer); assert.equal(card.filters.batch, 1n); assert.equal(card.filters.id, "card-a");
 });
 
 test("library success binding rejects foreign version, family, filters, order, size and fabricated runtime citation facts", () => {
@@ -1329,7 +1353,7 @@ test("actual library React rendering labels English content, preserves static li
 test("library initial React controls are manual, Arabic-capable and remain disabled offline without transport effects", () => {
   let calls = 0; const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; throw Error("manual read required"); } });
   const markup = libraryPanelMarkup(client), ar = libraryPanelMarkup(client, "ar"), offline = libraryPanelMarkup(client, "en", false);
-  assert.ok(markup.includes("Read from beginning")); assert.ok(markup.includes('value="8"')); assert.ok(markup.includes("Cards")); assert.ok(markup.includes("Canonical methods"));
+  assert.ok(markup.includes("Read from beginning")); assert.ok(markup.includes("Read current catalogue")); assert.ok(markup.includes('value="8"')); assert.ok(markup.includes("Cards")); assert.ok(markup.includes("Canonical methods"));
   assert.ok(markup.includes("The library has not been read yet")); assert.ok(ar.includes("لم تُقرأ المكتبة بعد"));
   assert.equal(calls, 0); assert.ok((offline.match(/disabled=""/g) ?? []).length >= 4); // Mounted effects and user interactions remain browser controls.
 });

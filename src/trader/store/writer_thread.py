@@ -338,9 +338,7 @@ class WriterThread:
             raise WriterClosedError("WRITER_CLOSED")
         if not_after_ns is None:
             return await self._reader.run(operation, timeout_ms=timeout_ms)
-        return await self._reader.run(
-            operation, timeout_ms=timeout_ms, not_after_ns=not_after_ns
-        )
+        return await self._reader.run(operation, timeout_ms=timeout_ms, not_after_ns=not_after_ns)
 
     def schema_fact(self) -> SchemaFact:
         result = self.call(lambda writer: observe_schema(writer, self.clock))

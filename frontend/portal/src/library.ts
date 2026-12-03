@@ -97,6 +97,15 @@ export function libraryQuery(resource: LibraryResource = "cards", fields: Librar
   if (c !== null && (c.resource !== selected || !sameFilters(c.filters, f) || (v !== null && v !== c.version))) fail();
   return Object.freeze({ resource: selected, version: v, filters: f, cursor: c, limit });
 }
+/** A static citation is selected in the actual captured publication. */
+export function libraryReferenceQuery(page: LibraryPage, resource: LibraryResource, id: string, batch: bigint | null = null, limit = 64): LibraryQuery {
+  return libraryQuery(resource, libraryFilters({ id: nativeText(id), batch }), limit, page.version);
+}
+/** Only an explicit fresh-catalogue action drops the previous publication/cursor. */
+export function libraryFreshQuery(query: LibraryQuery): LibraryQuery {
+  const bound = libraryQuery(query.resource, query.filters, query.limit, query.version, query.cursor);
+  return libraryQuery(bound.resource, bound.filters, bound.limit);
+}
 export function libraryPath(query: LibraryQuery): string {
   const q = libraryQuery(query.resource, query.filters, query.limit, query.version, query.cursor);
   const params = new URLSearchParams({ limit: String(q.limit) });

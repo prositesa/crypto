@@ -244,3 +244,11 @@ kbd { font-size: .65rem; border: 1px solid #dfe5d9; border-radius: 4px; padding:
 .learning-values { padding-inline-start: 22px; margin-block: 6px; }
 .learning-values > li { margin-block: 7px; }
 .learning-panel input[type="number"] { width: 100px; }
+
+.library-panel, .library-snapshot { display: grid; gap: 20px; min-width: 0; }
+.library-record { min-width: 0; }
+.library-record h3, .library-summary, .library-source-refs, .library-snapshot code { overflow-wrap: anywhere; }
+.library-facts { display: grid; gap: 12px; }
+.library-facts dt { color: #617158; font-size: .76rem; }
+.library-facts dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.library-details pre, .library-canon-details pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }

@@ -35,6 +35,8 @@ _DIST = _FRONT + "dist/"
 _MANIFEST = _DIST + "assets.manifest.json"
 _CONSUMER = "src/trader_dash/portal_bundle.py"
 _DEST = "trader_dash/static/portal/"
+_PRIVATE_SOURCE = "src/trader_dash/private/library.json"
+_PRIVATE_RESOURCE = "trader_dash/private/library.json"
 _NAME = "trader_desktop-0.0.0.dev0-py3-none-any.whl"
 # Original native release target; py3-none-any wheel builds require no ARM execution/emulation.
 _TARGET = rm.Target("cp314", "manylinux_2_41_aarch64")
@@ -48,7 +50,7 @@ def held_source() -> dict[str, bytes]:
     raw = (root / "dist/assets.manifest.json").read_bytes()
     manifest = rm.json_object(raw, rm.MAX_MANIFEST)
     sources = cast("dict[str, str]", manifest["sources"])
-    names = {_MANIFEST, _CONSUMER, "src/trader_dash/__init__.py", "pyproject.toml"}
+    names = {_MANIFEST, _CONSUMER, _PRIVATE_SOURCE, "src/trader_dash/__init__.py", "pyproject.toml"}
     for name in sources:
         rm.zip_path(name)
         names.add(_FRONT + name)
@@ -77,6 +79,12 @@ def expected(files: Mapping[str, bytes]) -> dict[str, bytes]:
         elif name.startswith(_DIST):
             result[_DEST + name.removeprefix(_DIST)] = content
     return result
+
+
+def assert_private_resource(package: Mapping[str, bytes], source: Mapping[str, bytes]) -> None:
+    raw = source[_PRIVATE_SOURCE]
+    assert package[_PRIVATE_RESOURCE] == raw
+    assert not any(name.startswith(_DEST) and content == raw for name, content in package.items())
 
 
 def rewritten(files: Mapping[str, bytes], manifest: dict[str, object]) -> dict[str, bytes]:
@@ -135,6 +143,7 @@ def test_real_held_manifest_maps_all_payloads_and_preserves_source_identity(
     identity, original = snapshot.identity, dict(snapshot.files)
     package = project_package_files(dict(snapshot.files))
     assert package == expected(held_source)
+    assert_private_resource(package, held_source)
     manifest = rm.json_object(held_source[_MANIFEST], rm.MAX_MANIFEST)
     assert (
         len([name for name in package if name.startswith(_DEST)])
@@ -303,10 +312,15 @@ def test_real_wheel_qualification_requires_every_original_and_generated_byte(
     package = expected(held_source)
     valid = wheel(snapshot, package)
     assert build.qualify_project(snapshot, _NAME, valid, _TARGET) == build.project_of(snapshot)
-    assert rm.wheel_contents(valid)[_DEST + "assets.manifest.json"] == held_source[_MANIFEST]
+    contents = rm.wheel_contents(valid)
+    assert contents[_DEST + "assets.manifest.json"] == held_source[_MANIFEST]
+    assert_private_resource(contents, held_source)
     for changed in (
         {name: content for name, content in package.items() if name != _DEST + "index.html"},
         {**package, _DEST + "index.html": b"changed wheel payload with valid new RECORD"},
+        {name: content for name, content in package.items() if name != _PRIVATE_RESOURCE},
+        {**package, _PRIVATE_RESOURCE: b"changed private resource with valid new RECORD"},
+        {**package, _DEST + "library.json": held_source[_PRIVATE_SOURCE]},
         {**package, "trader_dash/unexpected.txt": b"undeclared package addition"},
     ):
         with pytest.raises(rm.BundleError, match="package bytes differ"):
@@ -336,6 +350,14 @@ def test_offline_boundary_stages_same_map_and_keeps_all_unknown_source_files(
             **{"src/" + name: data for name, data in package.items()},
         }
         assert contents == independently_expected
+        assert_private_resource(
+            {
+                name.removeprefix("src/"): data
+                for name, data in contents.items()
+                if name.startswith("src/")
+            },
+            source,
+        )
         captured.append(contents)
         output = Path(command[command.index("--wheel-dir") + 1])
         (output / _NAME).write_bytes(archive)
@@ -355,6 +377,7 @@ def test_actual_offline_linux_wheel_contains_held_portal_package_resources(
     snapshot = build.snapshot_of(held_source, None, dirty=True)
     path = build.offline_project_wheel(snapshot, _TARGET, tmp_path / "actual-wheel", _EPOCH)
     contents = rm.wheel_contents(path.read_bytes())
+    assert_private_resource(contents, held_source)
     for name, content in expected(held_source).items():
         assert contents[name] == content
     assert build.qualify_project(

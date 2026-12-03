@@ -556,3 +556,12 @@ compile/Ruff/format/mypy2+5 pass. Twenty-seven Dash controls and the domain
 controls remain UNRUN. Original h11 transport admission stays unchanged; the
 larger ASGI query grammar alone grants no network acceptance. The private
 package-data row remains an owner integration gap, not served acceptance.
+
+P6 has now released the exact private package-data row and original deadline
+repair seams on this isolated carrier. Existing packaging controls include
+the private bytes through the package map, wheel qualification, staging and
+the actual Linux backend case; affected static1 passes, behavior UNRUN.
+The Learning repair consumes P14d0ee with only the original41-line Writer
+narrowing dependency. The Recovery repair carries its existing absolute H
+into original snapshot admission before schema/prefix work. Claims are
+published before source edits; source review and qualification remain open.

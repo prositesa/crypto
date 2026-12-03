@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from hashlib import sha256
 from typing import TYPE_CHECKING
 
@@ -24,19 +25,19 @@ from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import _envelope
 from trader_domain.guard_wire import GateOrigin, WriteRequest, decode, encode
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, parse_intent_json
+from trader_domain.risk_records import RiskCheckRecord, canonical_json
+from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
     from trader.store.connection import Row
     from trader.store.repos.learn_entry import StoredEntryUsed
-    from trader_domain.exec_journal import DispatchRecord
     from trader_domain.risk_intent import TradeIntent
-    from trader_domain.risk_records import RiskCheckRecord
-    from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 
 __all__ = ["owner"]
 
@@ -248,3 +249,58 @@ def test_explicit_source_and_audit_allocations_refuse_before_append(owner: Write
         asyncio.run(limited.read(audit_sequence=saved.audit_sequence, deadline_ns=horizon(owner)))
     assert len(before[0]) == 0
     assert tuple(len(table) for table in rows(owner)) == (2, 0, 0)
+
+
+def test_equivalent_native_and_durable_decimal_sources_share_original_custody(
+    owner: WriterThread,
+) -> None:
+    actual = originals()
+    fraction = actual.verdict.max_loss_fraction
+    assert fraction is not None
+    sign, digits, exponent = fraction.as_tuple()
+    assert isinstance(exponent, int)
+    original_fraction = Decimal((sign, (*digits, 0), exponent - 1))
+    # P4 identity deliberately normalizes exponent/trailing zero. The durable
+    # native source can reconstruct the same original value with another quantum.
+    actual = replace(
+        actual,
+        verdict=actual.verdict.model_copy(update={"max_loss_fraction": original_fraction}),
+    )
+    durable = replace(
+        actual,
+        intent=parse_intent_json(canonical_bytes(actual.risk_record.intent)),
+        verdict=RiskVerdict.from_record(actual.risk_record.verdict),
+        approval=ApprovedOrderIntent.model_validate_json(canonical_json(actual.approval)),
+        risk_record=RiskCheckRecord.from_json(actual.risk_record.to_json()),
+        dispatch=DispatchRecord.from_body(loads_strict(canonical_bytes(actual.dispatch.body()))),
+    )
+    assert durable.verdict.max_loss_fraction is not None
+    assert durable.verdict.max_loss_fraction == original_fraction
+    assert durable.verdict.max_loss_fraction.as_tuple() != original_fraction.as_tuple()
+    assert durable.risk_record.to_json() == actual.risk_record.to_json()
+    repo = repository(owner)
+    deadline = horizon(owner)
+    saved = asyncio.run(retain(repo, actual, deadline_ns=deadline))
+    before = rows(owner)
+    replayed = asyncio.run(retain(repo, durable, deadline_ns=deadline))
+    assert replayed == saved
+    assert replayed.source_json == saved.source_json
+    assert rows(owner) == before
+    settings, clock = owner.settings, owner.clock
+    owner.close()
+    restored = WriterThread(settings, clock)
+    try:
+        recovered = asyncio.run(
+            repository(restored).read(
+                audit_sequence=saved.audit_sequence, deadline_ns=horizon(restored)
+            )
+        )
+        assert recovered == saved
+        assert recovered is not None
+        recovered_fraction = recovered.projection.approved_risk_fraction
+        assert recovered_fraction is not None
+        assert recovered_fraction.as_integer_ratio() == original_fraction.as_integer_ratio()
+        assert recovered.risk_record_hash == actual.risk_record.record_hash
+        assert recovered.source_json == saved.source_json
+    finally:
+        restored.close()

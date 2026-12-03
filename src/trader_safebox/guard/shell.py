@@ -399,12 +399,26 @@ def _signed_binance_uid(
     read: PermissionRead, permission: ReadAnswer, answer: ReadAnswer | None
 ) -> PermissionRead | None:
     """Bind the actual account UID without changing a single permission observation."""
-    if (
-        answer is None
-        or answer.status != HTTP_OK
-        or read.signing_fingerprint_sha256 is None
-        or answer.signing_fingerprint_sha256 != permission.signing_fingerprint_sha256
+    if answer is None or answer.status != HTTP_OK:
+        return None
+    fingerprint = permission.signing_fingerprint_sha256
+    if fingerprint is not None:
+        if (
+            read.signing_fingerprint_sha256 is None
+            or answer.signing_fingerprint_sha256 != fingerprint
+        ):
+            return None
+    elif (
+        read.signing_fingerprint_sha256 is not None
+        or answer.signing_fingerprint_sha256 is not None
+        or permission.signing_source is None
+        or answer.signing_source is not permission.signing_source
+        or type(permission.signing_load_generation) is not int
+        or permission.signing_load_generation <= 0
+        or type(answer.signing_load_generation) is not int
+        or answer.signing_load_generation != permission.signing_load_generation
     ):
+        # Opaque HMAC has no public SPKI: both real reads must use the same native holder.
         return None
     try:
         document = decode_object(answer.body)

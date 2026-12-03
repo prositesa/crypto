@@ -24,7 +24,7 @@ from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
 
 EXPECTED = {
-    "format": "trader.sbox-channel.policy.v4",
+    "format": "trader.sbox-channel.policy.v5",
     "peer_mode": "uid",
     "peer_uid": 1010,
     "socket_path": "/run/trader-sbox/sbox.sock",
@@ -40,6 +40,7 @@ EXPECTED = {
         "guard.leverage_bound",
         "ceilings.get",
         "stream.session",
+        "mail.send",
     ],
 }
 
@@ -57,9 +58,21 @@ def test_channel_body_is_exact_canonical_transport_data_without_permission_field
 def test_previous_extended_channel_bytes_remain_exact() -> None:
     previous = dict(EXPECTED)
     previous["format"] = "trader.sbox-channel.policy.v3"
-    previous["purposes"] = cast("list[str]", EXPECTED["purposes"])[:-1]
+    previous["purposes"] = cast("list[str]", EXPECTED["purposes"])[:-2]
     expected = json.dumps(previous, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
     assert expected == image._EXTENDED_CHANNEL_BYTES
+
+
+def test_previous_session_v4_and_mail_without_session_preserve_exact_purposes() -> None:
+    previous = dict(EXPECTED)
+    previous["format"] = "trader.sbox-channel.policy.v4"
+    previous["purposes"] = cast("list[str]", EXPECTED["purposes"])[:-1]
+    encoded = json.dumps(previous, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+    assert encoded == image._SESSION_CHANNEL_BYTES
+    mail = dict(EXPECTED)
+    mail["purposes"] = [v for v in cast("list[str]", EXPECTED["purposes"]) if v != "stream.session"]
+    encoded = json.dumps(mail, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+    assert encoded == image._MAIL_CHANNEL_BYTES
 
 
 def test_channel_limits_match_existing_normative_peer_table() -> None:

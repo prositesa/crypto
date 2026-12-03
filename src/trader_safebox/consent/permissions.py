@@ -403,7 +403,7 @@ class _SignedUidObservation:
     identity: str
     source: "SigningKey | HmacSigningKey" = field(repr=False, compare=False)
     generation: int
-    signing_fingerprint: str
+    signing_fingerprint: str | None
 
 
 @dataclass(slots=True)
@@ -496,13 +496,7 @@ class PermissionBook:
     ) -> None:
         """Cache observed UID DATA without changing the original HUMAN baseline."""
         slot = self._slots.get(venue)
-        if (
-            slot is not None
-            and source is not None
-            and type(generation) is int
-            and generation > 0
-            and signing_fingerprint is not None
-        ):
+        if slot is not None and source is not None and type(generation) is int and generation > 0:
             slot.uid_observation = _SignedUidObservation(
                 identity, source, generation, signing_fingerprint
             )

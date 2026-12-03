@@ -74,6 +74,13 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_service
 from trader.sys.service.gate_timeouts import GateTimeouts
 from trader.sys.service.guard_stream import NativeGuardFacts
+from trader.sys.service.native_mail import (
+    MailResult,
+    MailState,
+    MailSubmissionError,
+    NativeMailClient,
+    mail_request_body,
+)
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.paper_processing_waits import paper_startup_wait_ms
@@ -287,6 +294,14 @@ class ProductionExecutionBootstrap:
             charter_opener=self._charter_opener,
             ceilings_opener=self._ceilings_opener,
         )
+        self._mail_opener = NativeReadOpener(
+            store.clock,
+            profile_source=self._profile,
+            purpose="mail.send",
+            nonprotective_reader=self.reads,
+        )
+        self.mail = NativeMailClient(self._mail_opener, store.clock)
+        self._mail_retirement_result: MailResult | None = None
         self.streams = StreamHub(self._stream_opener, store.clock)
         self._guard_facts = NativeGuardFacts(
             self.streams, reader=self.reads, timeouts=self._metadata_timeouts
@@ -294,7 +309,7 @@ class ProductionExecutionBootstrap:
         self._preflight_job: RetainedJob[NativePreflight] | None = None
         self._preflight_result: NativePreflight | None = None
         self._preflight_vault: _VaultState | None = None
-        self._audit_config: tuple[int, Path, int] | None = None
+        self._audit_config: tuple[int, Path, int, int] | None = None
         self._audit_verifier: AuditVerification | None = None
         self._audit_anchor: Anchor | None = None
         self._audit_task: asyncio.Task[None] | None = None
@@ -302,6 +317,7 @@ class ProductionExecutionBootstrap:
         self._audit_verified: VerificationReceipt | None = None
         self._audit_anchored: AnchorReceipt | None = None
         self._audit_emitted = False
+        self._audit_mail_result: MailResult | None = None
         self._audit_report_failure: BaseException | None = None
         self._restore: RetainedJob[DurableBinanceClockBundle | None] | None = None
         self._inputs_job: RetainedJob[RuntimeInputs] | None = None
@@ -341,7 +357,12 @@ class ProductionExecutionBootstrap:
         self._tool_closed = False
 
     def configure_audit(
-        self, *, verify_timeout_ms: int, anchor_directory: Path, anchor_wait_ms: int
+        self,
+        *,
+        verify_timeout_ms: int,
+        anchor_directory: Path,
+        anchor_wait_ms: int,
+        mail_wait_ms: int,
     ) -> None:
         """Bind actual budgets and an installed directory before original S1; absent stays HOLD."""
         directory: object = anchor_directory
@@ -353,12 +374,14 @@ class ProductionExecutionBootstrap:
             or verify_timeout_ms <= 0
             or type(anchor_wait_ms) is not int
             or anchor_wait_ms <= 0
+            or type(mail_wait_ms) is not int
+            or mail_wait_ms <= 0
             or not isinstance(directory, Path)
             or not directory.is_absolute()
             or ".." in directory.parts
         ):
             raise ValueError("AUDIT_RUNTIME_INPUTS_REQUIRED")
-        self._audit_config = verify_timeout_ms, directory, anchor_wait_ms
+        self._audit_config = verify_timeout_ms, directory, anchor_wait_ms, mail_wait_ms
 
     def metadata_audit(self) -> AuditVerification | None:
         """The cached same-Store owner only after original preflight completes; no writer call."""
@@ -379,7 +402,9 @@ class ProductionExecutionBootstrap:
                 except BaseException as error:  # noqa: BLE001 -- Keep the real reporting failure through retirement.
                     self._audit_report_failure = error
 
-    def audit_tick(self, emit: Callable[[VerificationReceipt, AnchorReceipt], object]) -> None:
+    def audit_tick(
+        self, emit: Callable[[VerificationReceipt, AnchorReceipt], Mapping[str, object]]
+    ) -> None:
         """One nonblocking admission from the existing heartbeat; no second polling loop."""
         if self.metadata_audit() is None:
             return
@@ -400,7 +425,7 @@ class ProductionExecutionBootstrap:
         self._audit_task.add_done_callback(self._audit_observed)
 
     async def _run_audit(
-        self, emit: Callable[[VerificationReceipt, AnchorReceipt], object]
+        self, emit: Callable[[VerificationReceipt, AnchorReceipt], Mapping[str, object]]
     ) -> None:
         verifier, anchor, config = self.metadata_audit(), self._audit_anchor, self._audit_config
         if verifier is None or anchor is None or config is None:
@@ -412,22 +437,56 @@ class ProductionExecutionBootstrap:
         if verified is None:
             return
         self._audit_verified, self._audit_anchored, self._audit_emitted = verified, None, False
+        self._audit_mail_result = None
         job = RetainedJob[AnchorReceipt](self._clock, wait_ms=config[2])
         self._audit_anchor_job = job
 
-        def save_and_emit() -> AnchorReceipt:
+        def save_anchor() -> AnchorReceipt:
             receipt = anchor.save(full=False)
             self._audit_anchored = receipt  # Actual SQL/FULL receipt survives output failure.
-            emit(verified, receipt)
-            self._audit_emitted = True
             return receipt
 
         deadline = self._clock.monotonic_ns() + config[2] * 1_000_000
-        job.start(save_and_emit, deadline_ns=deadline)
+        job.start(save_anchor, deadline_ns=deadline)
         receipt = await job.collect(deadline_ns=deadline)
         if receipt is None:
             raise RuntimeInputsUnavailableError("AUDIT_ANCHOR_RECEIPT_UNAVAILABLE")
         await job.reap()  # Callback completion is separate from physical pool retirement.
+        fields = emit(verified, receipt)
+        self._audit_emitted = True  # stdout only; neither queue ACK nor SMTP delivery.
+        mail_deadline = self._clock.monotonic_ns() + config[3] * 1_000_000
+        await self._send_audit_mail(fields, deadline_ns=mail_deadline)
+
+    async def _send_audit_mail(self, fields: Mapping[str, object], *, deadline_ns: int) -> None:
+        body = mail_request_body("CORE_AUDIT_ANCHOR", fields)
+        try:
+            result = await self.mail.submit(body, deadline_ns=deadline_ns)
+        except asyncio.CancelledError as cancelled:
+            # Observe the same submitted operation; cancellation never creates another H.
+            while True:
+                try:
+                    self._audit_mail_result = await self.mail.collect()
+                    break
+                except asyncio.CancelledError:
+                    continue
+                except MailSubmissionError as failure:
+                    self._audit_mail_result = failure.result
+                    raise BaseExceptionGroup(
+                        "AUDIT_MAIL_FAILED_WHILE_CANCELLED", [cancelled, failure]
+                    ) from None
+            retained = self._audit_mail_result
+            if retained.state is not MailState.QUEUED:
+                refusal = RuntimeInputsUnavailableError("AUDIT_MAIL_NOT_QUEUED")
+                raise BaseExceptionGroup(
+                    "AUDIT_MAIL_FAILED_WHILE_CANCELLED", [cancelled, refusal]
+                ) from None
+            raise
+        except MailSubmissionError as failure:
+            self._audit_mail_result = failure.result
+            raise
+        self._audit_mail_result = result
+        if result.state is not MailState.QUEUED:
+            raise RuntimeInputsUnavailableError("AUDIT_MAIL_NOT_QUEUED")
 
     async def _reap_audit(self) -> None:
         failures: list[BaseException] = []
@@ -1175,11 +1234,17 @@ class ProductionExecutionBootstrap:
     def revoke(self) -> None:
         self._tool_closed = True
         self._closed = True
+        self.mail.revoke()
         self._wake_paper_passive_wait()
         if self._configuration is not None:
             self._configuration.close()
         if self.inputs is not None:
             self.inputs.revoke()
+
+    @property
+    def mail_retirement_result(self) -> MailResult | None:
+        """Exact queue observation collected at retirement; never SMTP delivery."""
+        return self._mail_retirement_result
 
     async def _reap(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One owned SIM/PAPER/native retirement retains each independent physical failure.
         self.revoke()
@@ -1208,6 +1273,13 @@ class ProductionExecutionBootstrap:
             await self.streams.reap()
         except BaseException as error:  # noqa: BLE001 -- Keep the original stream connection retirement debt.
             failures.append(error)
+        try:
+            self._mail_retirement_result = await self.mail.close()
+        except MailSubmissionError as error:
+            self._mail_retirement_result = error.result
+            failures.append(error)
+        except BaseException as error:  # noqa: BLE001 -- Retain exact mail result and cleanup debt.
+            failures.append(error)
         for owner in self._registries.values():
             try:
                 await owner.close()
@@ -1219,6 +1291,7 @@ class ProductionExecutionBootstrap:
             self._status_opener,
             self._charter_opener,
             self._ceilings_opener,
+            self._mail_opener,
         ):
             try:
                 await channel.close()
@@ -1276,6 +1349,8 @@ class ProductionExecutionBootstrap:
                 job is None or job.physical_reaped
                 for job in (self._restore, self._inputs_job, self._preflight_job)
             )
+            and self.mail.release_ready
+            and self._mail_opener.release_ready
             and self._read_opener.release_ready
             and self._status_opener.release_ready
             and self._charter_opener.release_ready

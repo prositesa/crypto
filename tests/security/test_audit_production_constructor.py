@@ -52,6 +52,7 @@ async def test_actual_production_constructor_keeps_absence_or_publishes_same_nat
         audit_verify_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
         audit_anchor_directory=anchors if configured else None,
         audit_anchor_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
+        audit_mail_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
     )
     store, bootstrap = ports.store, ports.bootstrap
     assert type(store) is ExecutionStoreRuntime
@@ -90,7 +91,7 @@ async def test_actual_production_constructor_keeps_absence_or_publishes_same_nat
     assert bootstrap.metadata_audit() is None
 
 
-@pytest.mark.parametrize("present", [1, 2, 3, 4, 5, 6])
+@pytest.mark.parametrize("present", range(1, 15))
 @pytest.mark.usefixtures("core_group_data")
 def test_partial_original_constructor_inputs_refuse_before_vault_or_key_intake(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, present: int
@@ -125,6 +126,7 @@ def test_partial_original_constructor_inputs_refuse_before_vault_or_key_intake(
             audit_verify_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS if present & 1 else None,
             audit_anchor_directory=tmp_path / "anchors" if present & 2 else None,
             audit_anchor_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if present & 4 else None,
+            audit_mail_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if present & 8 else None,
         )
     assert created == []
     assert consumed == []

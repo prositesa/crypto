@@ -269,6 +269,7 @@ class WriterThread:
                         "pre-migration snapshot and retirement failed", [primary, cleanup]
                     ) from None
                 raise
+        budget.check()
         check()
 
     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:

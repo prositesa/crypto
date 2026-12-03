@@ -140,6 +140,8 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
         )
         if mode == "late_deadline":
             clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS + 1)
+        elif mode == "late_cancel":
+            cancelled.set()
         return result
 
     def sync(fd: int) -> None:
@@ -228,12 +230,17 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
                 assert isinstance(error, MissingSnapshotHookError)
                 assert owner._premigration_cycle is None
                 assert tuple(backup.iterdir()) == ()
-            elif mode == "cancel":
+            elif mode in {"cancel", "late_cancel"}:
                 assert isinstance(error, SnapshotCancelledError)
                 assert cancelled.is_set()
                 assert owner._writer is not None
                 assert owner._writer._existing_core_open is not None
                 assert not owner._writer._existing_core_open.failed
+                if mode == "late_cancel":
+                    cycle = owner._premigration_cycle
+                    assert cycle is not None
+                    assert len(cycle.completed) == 1
+                    assert captured_horizons == [deadline]
             elif mode == "late_deadline":
                 assert isinstance(error, TimeoutError)
                 cycle = owner._premigration_cycle
@@ -246,6 +253,9 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
                 owner.close()
             except BaseException as cleanup:  # noqa: BLE001 -- Fatal custody remains until kernel exit.
                 failures.append(cleanup)
+            if mode == "late_cancel":
+                assert not owner.existing_core_debt
+                assert owner._existing_core_joined.is_set()
             if mode in {"io", "close"}:
                 assert owner.existing_core_debt
                 assert any(_contains(failure, fault) for failure in failures)
@@ -256,7 +266,8 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
 
 
 @pytest.mark.parametrize(
-    "mode", ["pending", "current", "missing_root", "late_deadline", "cancel", "io", "close"]
+    "mode",
+    ["pending", "current", "missing_root", "late_deadline", "cancel", "late_cancel", "io", "close"],
 )
 def test_original_premigration_snapshot(tmp_path: Path, mode: str) -> None:
     data = tmp_path / "data"

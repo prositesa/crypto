@@ -94,6 +94,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Final
 
 from trader.agent.brain.daily_snapshots import (
+    DailyBatch,
     DailySnapshotIndex,
     DailySnapshotRefusedError,
     weight_identity,
@@ -403,6 +404,39 @@ class StatusView:
     calibration_as_of_ms: int | None
 
 
+def _replacement_digest(
+    replacement: tuple[DailyBatch, DailyBatch], key: Hashable, at: int, digest: str
+) -> str | None:
+    parent, child = replacement
+    link = child.plan.bootstrap
+    if (
+        link is None
+        or link.previous_plan_record_hash != parent.entry.record_hash
+        or parent.reason is not None
+        or child.reason is not None
+        or parent.visible_ms is None
+        or child.visible_ms is None
+        or parent.plan.source_tip_hash != child.plan.source_tip_hash
+        or parent.plan.as_of_ms != child.plan.as_of_ms
+        or parent.plan.policy != child.plan.policy
+    ):
+        return None
+    for entry in child.outputs:
+        row = entry.record
+        if not isinstance(row, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2)):
+            continue
+        scope = weight_identity(row) if isinstance(row, WeightSnapshotRecordV2) else ()
+        if scope != key or row.snapshot.as_of_ms != at or row.snapshot_sha256 != digest:
+            continue
+        for previous in parent.outputs:
+            original = previous.record
+            if isinstance(original, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2)):
+                old_scope = weight_identity(original) if isinstance(original, WeightSnapshotRecordV2) else ()
+                if old_scope == key and original.snapshot.as_of_ms == at:
+                    return original.snapshot_sha256
+    return None
+
+
 class _History[K: Hashable, T]:
     """One content per key/time; indexed history permits both old and backdated reads."""
 
@@ -415,12 +449,33 @@ class _History[K: Hashable, T]:
         self._legacy: set[tuple[K, int]] = set()
         self._conflicts: list[int] = []
         self._ambiguous = False
+        self._versions: dict[tuple[K, int], list[tuple[int, str, T]]] = {}
 
-    def add(self, key: K, at: int, digest: str, value: T, *, visible_ms: int | None = None) -> None:
+    def add(
+        self,
+        key: K,
+        at: int,
+        digest: str,
+        value: T,
+        *,
+        visible_ms: int | None = None,
+        replacement: tuple[DailyBatch, DailyBatch] | None = None,
+    ) -> None:
         seen = self._digests
         identity = (key, at)
         visible = at if visible_ms is None else max(at, visible_ms)
         if seen.setdefault(identity, digest) != digest:
+            parent_digest = None if replacement is None else _replacement_digest(replacement, key, at, digest)
+            if parent_digest == seen[identity] and visible_ms is not None:
+                versions = self._versions.setdefault(
+                    identity,
+                    [(self._visible[identity], seen[identity], self._values[identity])],
+                )
+                versions.append((visible, digest, value))
+                seen[identity] = digest
+                self._values[identity] = value
+                self._visible[identity] = visible
+                return
             if visible_ms is None and identity in self._legacy:
                 self._ambiguous = True
             else:
@@ -442,7 +497,15 @@ class _History[K: Hashable, T]:
             position = bisect_right(history, as_of_ms)
             while position:
                 at = history[position - 1]
-                if self._visible[key, at] <= as_of_ms:
+                versions = self._versions.get((key, at))
+                if versions is not None:
+                    known = next(
+                        (row for row in reversed(versions) if row[0] <= as_of_ms), None
+                    )
+                    if known is not None:
+                        best[key] = (at, known[1], known[2])
+                        break
+                elif self._visible[key, at] <= as_of_ms:
                     best[key] = (at, self._digests[key, at], self._values[key, at])
                     break
                 position -= 1
@@ -615,6 +678,7 @@ class _Journal:
         entry: JournalEntry,
         visible_ms: int,
         before: tuple[JournalEntry, WeightSnapshotRecord | WeightSnapshotRecordV2] | None,
+        replacement: tuple[DailyBatch, DailyBatch] | None = None,
     ) -> None:
         row = entry.record
         if not isinstance(row, WeightSnapshotRecordV2):
@@ -622,7 +686,12 @@ class _Journal:
         snapshot = row.snapshot
         pool = snapshot.role.value, snapshot.target_version, snapshot.horizon_s
         self.weights.add(
-            pool, snapshot.as_of_ms, row.snapshot_sha256, snapshot, visible_ms=visible_ms
+            pool,
+            snapshot.as_of_ms,
+            row.snapshot_sha256,
+            snapshot,
+            visible_ms=visible_ms,
+            replacement=replacement,
         )
         if before is None:
             return
@@ -671,6 +740,8 @@ class _Journal:
                 ):
                     continue
                 visible = max(batch.visible_ms, batch.plan.as_of_ms)
+                parent = self.daily.bootstrap_parent(identity)
+                replacement = None if parent is None else (parent, batch)
                 previous = {
                     weight_identity(entry.record): (entry, entry.record)
                     for entry in batch.previous_weights
@@ -679,7 +750,9 @@ class _Journal:
                 for entry in batch.outputs:
                     row = entry.record
                     if isinstance(row, WeightSnapshotRecordV2):
-                        self._daily_weight(entry, visible, previous.get(weight_identity(row)))
+                        self._daily_weight(
+                            entry, visible, previous.get(weight_identity(row)), replacement
+                        )
                     elif isinstance(row, CalibrationSnapshotRecordV2):
                         self.calibration.add(
                             (),
@@ -687,6 +760,7 @@ class _Journal:
                             row.snapshot_sha256,
                             row.snapshot,
                             visible_ms=visible,
+                            replacement=replacement,
                         )
                 self.daily_installed.add(identity)
         except DailySnapshotRefusedError as error:

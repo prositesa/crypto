@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, DailySnapshots
-from trader.agent.brain.scores import ScorePolicy, WeightBook
+from trader.agent.brain.scores import ScorePolicy, WeightBook, forecast_roster_cells
 from trader.config.brain_keys import (
     AI_EARLY_CADENCE_S,
     ENSEMBLE_LOCAL_WEIGHT_CAP,
@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from trader.sys.service.brain_packs import PackStore
     from trader_domain.brain_adminwire import SettingValueV2
     from trader_domain.clock_service import ObservedExchangeTime
+    from trader_domain.brain_scoring import ScoreCell
 
 
 def _setting[T](files: SettingsFile, values: Mapping[str, SettingValueV2], key: Key[T]) -> T:
@@ -56,6 +57,21 @@ def daily_score_policy(files: SettingsFile) -> ScorePolicy:
     )
 
 
+def _ready_forecast_roster(runtime: BrainRuntime) -> tuple[ScoreCell, ...]:
+    """Read the same current ready route and authenticated native session version."""
+    cells: list[ScoreCell] = []
+    for route in runtime.forecast_routes():
+        session = runtime._sessions.get(route.provider_id)  # noqa: SLF001 -- Same synchronous Core route owner; no await or independent readiness source.
+        if session is None:
+            raise DailySnapshotRefusedError("DAILY_FORECAST_ROSTER_UNAVAILABLE")
+        cells.extend(
+            forecast_roster_cells(route.provider_id, route.model_id, session.hello.cli_version)
+        )
+    if not cells:
+        raise DailySnapshotRefusedError("DAILY_FORECAST_ROSTER_UNAVAILABLE")
+    return tuple(cells)
+
+
 def production_daily_snapshots(
     runtime: BrainRuntime,
     files: SettingsFile,
@@ -70,6 +86,7 @@ def production_daily_snapshots(
         runtime.clock,
         load_pack=packs.get,
         policy=lambda: daily_score_policy(files),
+        roster=lambda: _ready_forecast_roster(runtime),
     )
     return DailySnapshots(
         runtime.journal, runtime.clock, books=books, observe=exchange_time.observe

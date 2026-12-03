@@ -15,8 +15,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P9 COLD-START CONTROL CLAIM 2026-12-03 Root helper p9_cold_snapshot_control / win-naji: own NEW tests/unit/brain/test_cold_start_snapshots.py and exact saved346 opt-in hunks in three existing brain test fixtures only. Build a source-only first-cause control over the actual Daily/WeightBook/Cycle owners without hand-appended snapshots or product edits. No Windows runtime/Linux launch, native or acceptance claim; Root coordinates official sync and allocation.
-
 - P9 RESUMED 2026-12-03 by explicit user request (Root Codex01a23055 / win-naji; PR31 codex/p9-ensemble): continue to full closure, native test4 after x86. Preserve saved source f758 and all historical evidence. Single owners are building actual native completion/Pending/Budget retirement, receiving PUB983 plus Actor72d, and P11 entry capture70bcd; RiskFeedback b7 is joined in the actual forecast/discussion compiler path with compile/Ruff/format/strict-normal4 PASS; SAME source review18f63ec4 is conditional and runtime remains UNRUN. PUB983 is receiving-reviewed separately. Known P9 Linux/native/SSH jobs0; no allocation is implied by resume. One remaining list: phase-9/report.md. Preserve the existing official sync lock and shared owners; no competing sync watcher or lock override. Phase remains OPEN.
 
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.

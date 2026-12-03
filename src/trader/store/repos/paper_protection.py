@@ -67,7 +67,7 @@ from trader_domain.paper_protection import (
     primary_plan_fields,
     protection_journal_data,
 )
-from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.risk_inputs import InstrumentRiskSpec, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook, WorkingType
 from trader_domain.risk_records import RiskCheckRecord, plain_object
 from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
@@ -297,6 +297,7 @@ class PaperManagementCurrentCut:
     dispatches: tuple[DispatchRecord, ...]
     take_profit_bindings: tuple[bytes, ...] | None
     rule: Literal["PROTECTION_CHECKPOINT_VERIFIED", "PROTECTION_CHECKPOINT_FLAT"]
+    source: NativePaperSourceV2
 
 
 @dataclass(frozen=True, slots=True)
@@ -526,7 +527,7 @@ def _read_management_current_cut(
             dispatches.append(record)
     writer.check_read_budget()
     return PaperManagementCurrentCut(
-        origin, checkpoint.event_id, raw, saved, image.trade, tuple(dispatches), None, rule
+        origin, checkpoint.event_id, raw, saved, image.trade, tuple(dispatches), None, rule, source
     )
 
 

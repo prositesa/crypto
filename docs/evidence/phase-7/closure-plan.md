@@ -1,6 +1,6 @@
 # Phase 7 plan (current pointer)
 
-Status 2026-12-02: RESUMED by the fresh explicit user request to finish Phase7
+Status 2026-12-03: PAUSED by the explicit user STOP/SAVE/SYNC request. Preserve all work; only saving and official sync monitoring may continue until the fixed cut publishes. Resume requires a fresh explicit user request. Prior resume decision: finish Phase7
 through final closure and use test2 (P7-RESUME-CLOSURE-TEST2-20261202). Preserve the
 prior user-stop interruption and all historical target3/test2 evidence; do not relabel.
 Saved-cut103 evidence/memory files MATCH at sync-stateb18243c8. The interrupted
@@ -265,3 +265,12 @@ SAME reviews, Root ONE decisions, cost pairs whose only subject is test runtime,
 witnesses, the JSONSTAT successor, the linux_gate same-check witness proposal, the
 fsync-before-rmdir successor, the R5/R6b admission readers and Source0/Source17 certificates,
 the 3 s property target and the real-time 900 s native job.
+
+
+User STOP interrupted current applied Dash process-guard/courier work. The six-path
+source is saved as WIP on PR204 with source review519f4031 and prior projected static
+proof55aacd98; current syntax6 passed. Two local Ruff processes were interrupted on
+STOP, and the current courier mypy invocation failed loading Windows _ctypes before
+source analysis. No further fix or test is authorized. Linux/native remains UNRUN;
+unsafe Runtime84fe remains unapplied. Save the fixed evidence/memory cut, monitor
+the original sync lock without breaking it, and verify publication before ending sync.

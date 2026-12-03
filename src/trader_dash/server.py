@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Final
 import uvicorn
 
 from trader_dash.app import create_app
+from trader_dash.process_guard import guard_process
 from trader_domain.portal_security import DEFAULT_REQUEST_POLICY, PortalRequestPolicy
 
 if TYPE_CHECKING:
@@ -245,8 +246,8 @@ def _inherited_tls_context() -> ssl.SSLContext:
         _require(
             condition=os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3
         )
-        info = os.fstat(_TLS_INPUT_FD)
-        flags = fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)
+        guard_process()
+        info, flags = os.fstat(_TLS_INPUT_FD), fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)
         _require(
             condition=(
                 stat.S_ISREG(info.st_mode)

@@ -34,7 +34,7 @@ FORMAT = "linux-gate.root-control.core-trade-portal.v1"
 PAYLOAD_FORMAT = "linux-gate.core-trade-portal-payload.v1"
 FIXTURE = "tests/unit/service/trade_portal_native_controls.py"
 SOURCE16_FIXTURE = "tests/unit/dash/test_server_inherited_tls.py"
-SOURCE16_FIXTURE_SHA256 = "c949844cb080a55577bf13da1d4c20f2ac4e9d883eb5d5f97a5440bfd611d358"
+SOURCE16_FIXTURE_SHA256 = "48915a29f608970165ee7a8df8528c255fe8d1f741cf47d10525bf525045d0f8"
 FIXTURE_SHA256 = "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485"
 REPORT_FD = 4
 GO_FD = 8
@@ -367,6 +367,7 @@ EXPORT_SOURCE = (
     "src/trader_dash/devices.py",
     "src/trader_dash/http_market_stream.py",
     "src/trader_dash/pairing.py",
+    "src/trader_dash/process_guard.py",
     "src/trader_dash/security.py",
     "src/trader_dash/server.py",
     "src/trader_dash/static/PROVENANCE.json",
@@ -867,6 +868,7 @@ def validate_source(source: dict[str, bytes]) -> None:
         "src/trader/sys/service/server.py",
         "src/trader_dash/app.py",
         "src/trader_dash/server.py",
+        "src/trader_dash/process_guard.py",
         "src/trader_dash/core.py",
         "src/trader_dash/pairing.py",
         "src/trader_domain/trade_display.py",
@@ -1318,7 +1320,7 @@ AUXILIARY_RESULTS = {
     "data_window": {"profile": "OFFICIAL_NATIVE_ROOT_REQUIRED", "cases": 4},
     "inherited_tls": {
         "profile": "OFFICIAL_NATIVE_ROOT_REQUIRED",
-        "cases": 4,
+        "cases": 6,
         "Portal_uid": 1002,
         "Root_uid": 0,
     },

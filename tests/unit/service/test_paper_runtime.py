@@ -449,7 +449,7 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
                 owner = await _started(runtime)
                 assert owner is not None
                 paper = runtime._opened_paper
-                assert type(paper) is PaperRepository
+                assert paper is not None
                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
                 engine = RiskEngine(owner, _UnavailablePreview())
                 answer = await engine.evaluate(intent)

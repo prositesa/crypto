@@ -343,7 +343,7 @@ def test_each_income_keeps_its_own_prefix_when_fast_and_nonfast_positions_altern
 
 
 def test_funding_prefix_is_captured_before_its_actual_liquidation_close() -> None:
-    engine, _ = core(model2_profile(fee="0"), collateral="11")
+    engine, _ = core(model2_profile(fee="0"), collateral="13")
     engine.observe(frame(), book_sequence=500)
     entry = order(engine.profile)
     engine.accept(entry)

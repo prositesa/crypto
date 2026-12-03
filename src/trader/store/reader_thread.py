@@ -5,7 +5,7 @@ from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from threading import Event, Lock, Thread, current_thread
-from typing import cast
+from typing import Literal, cast, overload
 
 from trader.store import Store
 from trader.store.audit_db import NativeAuditPrefix
@@ -13,6 +13,15 @@ from trader.store.connection import ReaderConnection, WriterConnection
 from trader.store.database_file import DatabaseFile
 from trader.store.migrate import SchemaFact, observe_schema
 from trader.store.settings import DatabaseSettings
+from trader.store.snapshot_cycle import SnapshotCycle
+from trader.store.snapshots import (
+    MissingSnapshotHookError,
+    SnapshotBudget,
+    SnapshotCancelledError,
+    SnapshotDeadlineError,
+    SnapshotResult,
+)
+from trader_domain.backup_model import PreActivationRequest
 from trader_domain.clock import NS_PER_MS, Clock
 
 
@@ -28,11 +37,16 @@ class _ExistingReadJob:
     reader: ReaderConnection | None = None
     result: object = None
     errors: list[BaseException] = field(default_factory=list)
+    snapshot_cycle: SnapshotCycle | None = None
+    snapshot_request: PreActivationRequest | None = None
+    snapshot_results: tuple[SnapshotResult, ...] = ()
 
     @property
     def has_debt(self) -> bool:
-        return (self.store is not None and self.store.existing_core_debt) or (
-            self.reader is not None and self.reader.existing_core_debt
+        return (
+            (self.store is not None and self.store.existing_core_debt)
+            or (self.reader is not None and self.reader.existing_core_debt)
+            or (self.snapshot_cycle is not None and bool(self.snapshot_cycle.unretired_paths))
         )
 
 
@@ -62,18 +76,195 @@ class ReaderThread:
         self._existing_worker: Thread | None = None
         self._existing_joined = Event()
         self._existing_close: Future[None] | None = None
+        self._snapshot_cycle: SnapshotCycle | None = None
+        self._snapshot_jobs: list[_ExistingReadJob] = []
+        self._snapshot_close: Future[None] | None = None
+        self._snapshot_close_failure: BaseException | None = None
+
+    def _bind_snapshot_cycle(self, cycle: SnapshotCycle) -> None:
+        """Bind one original producer before native admission; this performs no I/O."""
+        with self._state:
+            if self._closed or self._failed or not self._alive():
+                raise MissingSnapshotHookError("original snapshot reader owner is unavailable")
+            if self._existing_core_writer is None:
+                raise MissingSnapshotHookError("original existing Core failure owner is required")
+            if self._snapshot_cycle is not None:
+                raise MissingSnapshotHookError("the original snapshot producer is already bound")
+            self._snapshot_cycle = cycle
+
+    async def run_snapshot_due(
+        self, *, now_utc_ms: int, interval_h: int, budget: SnapshotBudget
+    ) -> tuple[SnapshotResult, ...]:
+        return await self._run_snapshot(
+            "due", now_utc_ms=now_utc_ms, interval_h=interval_h, budget=budget
+        )
+
+    async def snapshot_before_change(
+        self, *, request: PreActivationRequest, created_utc_ms: int, budget: SnapshotBudget
+    ) -> SnapshotResult:
+        return await self._run_snapshot(
+            "before_change", now_utc_ms=created_utc_ms, request=request, budget=budget
+        )
+
+    @overload
+    async def _run_snapshot(
+        self,
+        operation: Literal["due"],
+        *,
+        now_utc_ms: int,
+        interval_h: int,
+        budget: SnapshotBudget,
+        request: None = None,
+    ) -> tuple[SnapshotResult, ...]: ...
+
+    @overload
+    async def _run_snapshot(
+        self,
+        operation: Literal["before_change"],
+        *,
+        now_utc_ms: int,
+        request: PreActivationRequest,
+        budget: SnapshotBudget,
+        interval_h: None = None,
+    ) -> SnapshotResult: ...
+
+    async def _run_snapshot(
+        self,
+        operation: Literal["due", "before_change"],
+        *,
+        now_utc_ms: int,
+        budget: SnapshotBudget,
+        interval_h: int | None = None,
+        request: PreActivationRequest | None = None,
+    ) -> tuple[SnapshotResult, ...] | SnapshotResult:
+        with self._state:
+            cycle = self._snapshot_cycle
+            if self._closed or self._failed or not self._alive():
+                raise MissingSnapshotHookError("original snapshot reader owner is unavailable")
+            if cycle is None or self._existing_core_writer is None:
+                raise MissingSnapshotHookError(
+                    "original snapshot producer/failure owner is unbound"
+                )
+            self._collect_previous_existing_read()
+            budget.check()
+            if not self._admission.acquire(blocking=False):
+                raise TimeoutError("ADMIN_READER_UNAVAILABLE")
+            cancelled = self._active = budget.cancellation
+            job = self._existing_job = _ExistingReadJob(
+                cancelled, snapshot_cycle=cycle, snapshot_request=request
+            )
+            self._snapshot_jobs.append(job)
+            try:
+                future = self._executor.submit(
+                    self._snapshot_work,
+                    operation,
+                    job,
+                    cycle,
+                    now_utc_ms,
+                    interval_h,
+                    request,
+                    budget,
+                )
+                # The original worker takes _state before any I/O; retain its real Future first.
+                job.future = cast("Future[object]", future)
+            except BaseException as error:
+                cancelled.set()
+                self._failed = True
+                job.errors.append(error)
+                self._retain_existing_error(error)
+                if self._active is cancelled:
+                    self._active = None
+                    self._admission.release()
+                raise
+        wrapped = asyncio.wrap_future(future)
+        wrapped.add_done_callback(lambda done: None if done.cancelled() else done.exception())
+        try:
+            # The caller can leave; this same owner retains the physical Future and its outputs.
+            return await asyncio.shield(wrapped)
+        except asyncio.CancelledError:
+            cancelled.set()
+            raise
+
+    def _snapshot_work(
+        self,
+        operation: Literal["due", "before_change"],
+        job: _ExistingReadJob,
+        cycle: SnapshotCycle,
+        now_utc_ms: int,
+        interval_h: int | None,
+        request: PreActivationRequest | None,
+        budget: SnapshotBudget,
+    ) -> tuple[SnapshotResult, ...] | SnapshotResult:
+        before = len(cycle.completed)
+        try:
+            self._claim_work(job.cancelled)
+            budget.check()
+            self._check_database()
+            result = self._snapshot_cycle_result(
+                cycle, operation, now_utc_ms, interval_h, request, budget
+            )
+        except BaseException as error:
+            job.errors.append(error)
+            self._retain_existing_error(error)
+            raise
+        else:
+            job.result = result
+            return result
+        finally:
+            job.snapshot_results = cycle.completed[before:]
+            with self._state:
+                if self._active is job.cancelled:
+                    if self._worker is current_thread():
+                        self._worker = None
+                    self._active = None
+                    self._admission.release()
+
+    @staticmethod
+    def _snapshot_cycle_result(
+        cycle: SnapshotCycle,
+        operation: Literal["due", "before_change"],
+        now_utc_ms: int,
+        interval_h: int | None,
+        request: PreActivationRequest | None,
+        budget: SnapshotBudget,
+    ) -> tuple[SnapshotResult, ...] | SnapshotResult:
+        # Fixed opcodes, outside the ordinary BEGIN/NativeAuditPrefix path.
+        if operation == "due":
+            if interval_h is None:
+                raise ValueError("snapshot interval is required")
+            return cycle.run_due(now_utc_ms=now_utc_ms, interval_h=interval_h, budget=budget)
+        if request is None:
+            raise ValueError("snapshot change request is required")
+        return cycle.before_change(request=request, created_utc_ms=now_utc_ms, budget=budget)
+
+    def _close_snapshot_cycle(self) -> None:
+        with self._state:
+            self._worker = self._existing_worker = current_thread()
+            cycle = self._snapshot_cycle
+        try:
+            if cycle is not None:
+                cycle.close()
+        except BaseException as error:
+            self._snapshot_close_failure = error
+            self._retain_existing_error(error)
+            raise
+        finally:
+            with self._state:
+                if self._worker is current_thread():
+                    self._worker = None
 
     async def run[T](
-        self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+        self,
+        operation: Callable[[ReaderConnection, Callable[[], None]], T],
+        *,
+        timeout_ms: int,
+        not_after_ns: int | None = None,
     ) -> T:
         with self._state:
             if self._closed or self._failed or not self._alive():
                 raise TimeoutError("ADMIN_READER_UNAVAILABLE")
             self._collect_previous_existing_read()
-            now = self._clock.monotonic_ns()
-            if type(timeout_ms) is not int or timeout_ms <= 0 or type(now) is not int or now < 0:
-                raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
-            deadline_ns = now + timeout_ms * NS_PER_MS
+            now, deadline_ns = self._read_deadline(timeout_ms, not_after_ns)
             if not self._admission.acquire(blocking=False):
                 raise TimeoutError("ADMIN_READER_UNAVAILABLE")
             cancelled = self._active = Event()
@@ -108,6 +299,18 @@ class ReaderThread:
         else:
             check()
             return result
+
+    def _read_deadline(self, timeout_ms: int, not_after_ns: int | None) -> tuple[int, int]:
+        now = self._clock.monotonic_ns()
+        if type(timeout_ms) is not int or timeout_ms <= 0 or type(now) is not int or now < 0:
+            raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
+        if not_after_ns is not None and (type(not_after_ns) is not int or not_after_ns < 0):
+            raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
+        deadline_ns = now + timeout_ms * NS_PER_MS
+        if not_after_ns is not None:
+            # Preserve P17's caller horizon in the original owner clock before native submit.
+            deadline_ns = min(deadline_ns, not_after_ns)
+        return now, deadline_ns
 
     def _work[T](
         self,
@@ -311,7 +514,12 @@ class ReaderThread:
         with self._state:
             job = self._existing_job
             joined = self._existing_joined.is_set()
-        return not joined or (job is not None and job.has_debt)
+        return (
+            not joined
+            or (job is not None and job.has_debt)
+            or self._snapshot_close_failure is not None
+            or any(row.has_debt for row in self._snapshot_jobs)
+        )
 
     def _close_existing_core(self) -> None:
         with self._state:
@@ -325,12 +533,15 @@ class ReaderThread:
                 if self._active is not None:
                     self._active.set()
             job = self._existing_job
+            if first:
+                self._queue_snapshot_close()
         if not first:
             closing.result()
             return
         try:
             self._executor.shutdown(wait=True, cancel_futures=False)
             self._existing_joined.set()
+            self._collect_snapshot_close()
             if job is not None and job.future is not None:
                 error = job.future.exception()
                 if error is not None:
@@ -343,11 +554,31 @@ class ReaderThread:
         else:
             closing.set_result(None)
 
+    def _queue_snapshot_close(self) -> None:
+        # Called under metadata exclusion. The tail takes _state before any physical I/O.
+        if self._snapshot_cycle is not None:
+            try:
+                self._snapshot_close = self._executor.submit(self._close_snapshot_cycle)
+            except BaseException as error:  # noqa: BLE001 -- Retain the actual unretired producer and submission error.
+                self._snapshot_close_failure = error
+                self._retain_existing_error(error)
+
+    def _collect_snapshot_close(self) -> None:
+        # The original executor has physically joined before observing this retained tail.
+        if self._snapshot_close is not None:
+            try:
+                self._snapshot_close.result()
+            except BaseException as error:  # noqa: BLE001 -- Original close failure remains visible and is never retried.
+                self._snapshot_close_failure = error
+                self._retain_existing_error(error)
+
     def _raise_existing_retirement_error(self, job: _ExistingReadJob | None) -> None:
         errors = [
             error
             for error in self._existing_errors
-            if not isinstance(error, _ExistingReadExpiredError)
+            if not isinstance(
+                error, (_ExistingReadExpiredError, SnapshotCancelledError, SnapshotDeadlineError)
+            )
         ]
         if errors:
             primary = errors[0]

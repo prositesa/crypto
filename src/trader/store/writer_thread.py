@@ -19,14 +19,20 @@ from trader.store.database_file import resolve_database_file
 from trader.store.errors import StoreError, StoreRefusal
 from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
 from trader.store.reader_thread import ReaderThread
+from trader.store.snapshot_cycle import SnapshotCycle
+from trader.store.snapshot_owner import SQLiteSnapshotOwner
+from trader.store.snapshots import MissingSnapshotHookError
 from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from concurrent.futures import Future
+    from pathlib import Path
 
     from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.settings import DatabaseSettings
+    from trader.store.snapshots import SnapshotBudget, SnapshotResult
+    from trader_domain.backup_model import PreActivationRequest
     from trader_domain.clock import Clock
 
 
@@ -401,12 +407,57 @@ class WriterThread:
             raise WriterClosedError("WRITER_CLOSED")
         return await asyncio.wrap_future(self._submit_work(operation))
 
+    def bind_snapshots(self, directory: Path, *, owner_uid: int) -> None:
+        """Capture this original Store's one producer before its reader worker performs I/O."""
+        reader, store, writer = self._reader, self._store, self._writer
+        if self._closed or reader is None or store is None or writer is None:
+            raise MissingSnapshotHookError("original snapshot Store owner is unavailable")
+        if self._existing_core_deadline is None:
+            raise MissingSnapshotHookError("original existing Core failure owner is required")
+        sqlite_owner = SQLiteSnapshotOwner(store, self.settings, failure_owner=writer)
+        cycle = SnapshotCycle(
+            source=self._database,
+            settings=self.settings,
+            expected_schema=self.schema,
+            directory=directory,
+            owner_uid=owner_uid,
+            sqlite_owner=sqlite_owner,
+            failure_owner=writer,
+        )
+        reader._bind_snapshot_cycle(cycle)  # noqa: SLF001 -- Closed composition by the original captured Writer owner.
+
+    async def run_snapshot_due(
+        self, *, now_utc_ms: int, interval_h: int, budget: SnapshotBudget
+    ) -> tuple[SnapshotResult, ...]:
+        reader = self._reader
+        if self._closed or reader is None:
+            raise WriterClosedError("WRITER_CLOSED")
+        return await reader.run_snapshot_due(
+            now_utc_ms=now_utc_ms, interval_h=interval_h, budget=budget
+        )
+
+    async def snapshot_before_change(
+        self, *, request: PreActivationRequest, created_utc_ms: int, budget: SnapshotBudget
+    ) -> SnapshotResult:
+        reader = self._reader
+        if self._closed or reader is None:
+            raise WriterClosedError("WRITER_CLOSED")
+        return await reader.snapshot_before_change(
+            request=request, created_utc_ms=created_utc_ms, budget=budget
+        )
+
     async def read_snapshot[T](
-        self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+        self,
+        operation: Callable[[ReaderConnection, Callable[[], None]], T],
+        *,
+        timeout_ms: int,
+        not_after_ns: int | None = None,
     ) -> T:
         if self._closed or self._reader is None:
             raise WriterClosedError("WRITER_CLOSED")
-        return await self._reader.run(operation, timeout_ms=timeout_ms)
+        if not_after_ns is None:
+            return await self._reader.run(operation, timeout_ms=timeout_ms)
+        return await self._reader.run(operation, timeout_ms=timeout_ms, not_after_ns=not_after_ns)
 
     def schema_fact(self) -> SchemaFact:
         result = self.call(lambda writer: observe_schema(writer, self.clock))

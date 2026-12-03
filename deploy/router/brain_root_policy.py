@@ -93,7 +93,7 @@ _RELEASE_ROOT: Final = Path("/opt/brain-sb")
 _BIN_ROOT: Final = Path("/data/bin")
 _HOME_ROOT: Final = Path("/home/ai")
 _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
-_PRODUCTION_HOME_SHA: Final = "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+_PRODUCTION_HOME_SHA: Final = "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2"
 _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
 _PRODUCTION_PROBE_SHA: Final = "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1"
 _PRODUCTION_MODULE_MODE: Final = 0o555
@@ -991,7 +991,9 @@ class RootPolicy:
         if any(list(ids) != sorted(set(ids)) for ids in self.schemas.values()):
             raise helper.HelperError("approved schema ids must be sorted and unique")
         if any(
-            _SCHEMA.fullmatch(item) is None for ids in self.schemas.values() for item in ids
+            item != "review.v2" and _SCHEMA.fullmatch(item) is None
+            for ids in self.schemas.values()
+            for item in ids
         ) or any(self.schemas[name] for name in ("STATUS", "VERSION")):
             raise helper.HelperError("approved schema rows refused")
 
@@ -1249,6 +1251,23 @@ class RootPolicy:
             "STATUS",
             protocol_version=self.protocol_version,
         )
+
+    def original_call_deadline_ns(self, launch: helper.Launch, ceiling_ns: int) -> int:
+        """Borrow the same current protected CALL owner; never mint an expiry."""
+        self._current()
+        owner, context = self.account_homes, launch.account_context
+        if owner is None or context is None or launch.mode != "CALL" or launch.kind == "STATUS":
+            raise helper.HeldError("native CALL account owner required")
+        try:
+            # The actual _bound_launch/verify_tree path retains this same
+            # AccountContext; its owner rereads and decodes it here before use.
+            original = cast("accounts.AccountContext", context)
+            deadline = owner.call_deadline_ns(original, ceiling_ns)
+        except (accounts.AccountError, OSError):
+            raise helper.HeldError("CALL context unavailable before spawn") from None
+        if type(deadline) is not int:
+            raise helper.HeldError("CALL owner did not return integer nanoseconds")
+        return deadline
 
     def status_timeout(self, launch: helper.Launch) -> int:
         owner, context = self.account_homes, launch.account_context

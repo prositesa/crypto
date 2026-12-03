@@ -54,10 +54,14 @@ from trader_domain.brain_records import (
     AiInvocationRecordV4,
     BrainAdminRecord,
     BrainAdminRecordV2,
+    CandidateRecord,
     CheckpointRecord,
     CheckpointRecordV2,
+    CycleStartedRecordV3,
     DayAnchorRecord,
+    EpisodeOpenedRecord,
     ExchangeTimingV1,
+    GateVerdict,
     JournalEntry,
     ManagementReviewRecord,
     ManagementReviewRecordV2,
@@ -1410,6 +1414,10 @@ class AccountContextPublisher:
                 issued, expires, identity, coordinator_fields = self._coordinator_export_context(
                     frame, dispatch, invocation, entries
                 )
+            elif isinstance(debit, AiDispatchRecordV3):
+                issued, expires, identity = self._ordinary_export_context(
+                    frame, dispatch, invocation, entries
+                )
             elif horizon is None:
                 issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
                 identity = self._measured()
@@ -1463,6 +1471,130 @@ class AccountContextPublisher:
             )
         except (OSError, ValueError, RuntimeError):
             raise _held() from None
+
+    def _ordinary_export_context(
+        self,
+        frame: NativeBrainInvocation,
+        dispatch: JournalEntry,
+        invocation: JournalEntry,
+        entries: tuple[JournalEntry, ...],
+    ) -> tuple[int, int, ContextIdentity]:
+        """Limit the unchanged protected export to its actual original role cap."""
+        debit, record = dispatch.record, invocation.record
+        if (
+            not isinstance(frame, BrainInvocationV2)
+            or not isinstance(frame.request, BrainCallRequest)
+            or not isinstance(debit, AiDispatchRecordV3)
+            or not isinstance(record, AiInvocationRecordV3)
+        ):
+            raise _held()
+        plans = [e for e in entries if e.record_hash == debit.planned_record_hash]
+        if len(plans) != 1 or not isinstance(plans[0].record, AiCallPlannedRecord):
+            raise _held()
+        plan = plans[0].record
+        _require(
+            condition=plan.coordinator_work is None
+            and plan.request == frame.request
+            and (plan.provider_id, plan.episode_id, plan.symbol, plan.round_no, plan.attempt)
+            == (debit.provider_id, debit.episode_id, debit.symbol, debit.round_no, debit.attempt)
+            and entries.index(plans[0]) < entries.index(dispatch) < entries.index(invocation)
+        )
+        window = self._ordinary_scope_window(frame, plan, plans[0], entries)
+        timing = assess_owned_call_timing(
+            plan.original_deadline, debit.dispatched, original_window=window
+        )
+        origin = plan.original_deadline.origin.observation
+        captured = self.capture_completion_clock()
+        if (
+            timing.state is not CallTimingState.IN_WINDOW
+            or timing.deadline_mono_ns is None
+            or origin is None
+            or debit.dispatched.observation is None
+            or captured is None
+        ):
+            raise _held()
+        bracket, boot, namespace = captured
+        identity = self._measured()
+        cap = timing.deadline_mono_ns
+        issued = bracket.monotonic_after_ns
+        expires = min(cap, bracket.monotonic_before_ns + _LIFETIME_NS)
+        _require(
+            condition=(window.boot_id, window.time_namespace)
+            == (boot, namespace)
+            == (identity.boot_id, identity.time_namespace)
+            and window.issued_mono_ns == origin.monotonic_ns
+            and window.issued_mono_ns
+            <= debit.dispatched.observation.monotonic_ns
+            <= bracket.monotonic_before_ns
+            <= issued
+            < expires
+            <= cap
+            <= window.expires_mono_ns
+        )
+        return issued, expires, identity
+
+    @staticmethod
+    def _ordinary_scope_window(
+        frame: BrainInvocationV2,
+        plan: AiCallPlannedRecord,
+        planned: JournalEntry,
+        entries: tuple[JournalEntry, ...],
+    ) -> OriginalCallWindowV1:
+        """Read the same physically preceding START/opening already named by the plan."""
+        starts = [e for e in entries if e.record_hash == plan.started_record_hash]
+        if len(starts) != 1 or not isinstance(starts[0].record, CycleStartedRecordV3):
+            raise _held()
+        start = starts[0].record
+        parent = start.original_call_window
+        if parent is None:
+            raise _held()
+        _require(
+            condition=entries.index(starts[0]) < entries.index(planned)
+            and (start.cycle_id, start.pack_sha256, start.pack_ref)
+            == (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref)
+        )
+        if plan.episode_id is None:
+            _require(
+                condition=frame.context.scope_record_hash == starts[0].record_hash
+                and plan.provider_id in start.providers
+                and plan.original_deadline == start.forecast_deadline
+            )
+            return parent
+        openings = [e for e in entries if e.record_hash == plan.episode_opened_record_hash]
+        if len(openings) != 1 or not isinstance(openings[0].record, EpisodeOpenedRecord):
+            raise _held()
+        opening = openings[0].record
+        candidates = [e for e in entries if e.record_hash == opening.candidate_record_hash]
+        if len(candidates) != 1 or not isinstance(candidates[0].record, CandidateRecord):
+            raise _held()
+        candidate = candidates[0].record
+        window = opening.original_call_window
+        if window is None:
+            raise _held()
+        _require(
+            condition=entries.index(starts[0])
+            < entries.index(candidates[0])
+            < entries.index(openings[0])
+            < entries.index(planned)
+            and opening.started_record_hash == starts[0].record_hash
+            and frame.context.scope_record_hash == candidates[0].record_hash
+            and candidate.verdict is GateVerdict.CANDIDATE
+            and (opening.cycle_id, opening.episode_id, opening.symbol, opening.pack_sha256)
+            == (plan.request.cycle_id, plan.episode_id, plan.symbol, plan.request.pack_sha256)
+            and (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
+            == (plan.request.cycle_id, plan.episode_id, plan.symbol, plan.request.pack_ref)
+            and plan.original_deadline.origin
+            == opening.deadline.origin
+            == start.forecast_deadline.origin
+            and plan.original_deadline.deadline_exch_ms <= opening.deadline.deadline_exch_ms
+            and plan.original_deadline.deadline_utc_ns <= opening.deadline.deadline_utc_ns
+            and plan.provider_id
+            in opening.original_routing.to_routing().chains.get(plan.request.role, ())
+            and window.issued_mono_ns == parent.issued_mono_ns
+            and (window.boot_id, window.time_namespace) == (parent.boot_id, parent.time_namespace)
+            and window.expires_mono_ns <= parent.expires_mono_ns
+        )
+        return window
 
     def _work_export_context(
         self,

@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import struct
+import weakref
 from queue import Queue
 from typing import TYPE_CHECKING, cast
 
@@ -51,6 +52,7 @@ def test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt(  # 
         release = asyncio.Event()
         original_open = asyncio.open_unix_connection
         owned_writers: list[asyncio.StreamWriter] = []
+        retirements: list[HeldRetirement] = []
         received: list[bytes] = []
         failures: list[BaseException] = []
         proposed = order(envelope=declared())
@@ -107,6 +109,9 @@ def test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt(  # 
         class HeldRetirement:
             def __init__(self, writer: asyncio.StreamWriter) -> None:
                 self.writer = writer
+                self.close_calls = self.wait_calls = 0
+                self.finished = False
+                self.wait_task: weakref.ReferenceType[asyncio.Task[object]] | None = None
 
             def write(self, data: bytes) -> None:
                 self.writer.write(data)
@@ -115,19 +120,28 @@ def test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt(  # 
                 await self.writer.drain()
 
             def close(self) -> None:
+                self.close_calls += 1
                 self.writer.close()
 
             async def wait_closed(self) -> None:
+                self.wait_calls += 1
+                current = asyncio.current_task()
+                assert current is not None
+                self.wait_task = weakref.ref(current)
+                del current
                 closing.set()
                 await release.wait()
                 await self.writer.wait_closed()
+                self.finished = True
 
         async def open_with_held_retirement(
             path: str,
         ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
             reader, writer = await original_open(path)
             owned_writers.append(writer)
-            return reader, cast("asyncio.StreamWriter", HeldRetirement(writer))
+            retirement = HeldRetirement(writer)
+            retirements.append(retirement)
+            return reader, cast("asyncio.StreamWriter", retirement)
 
         path = tmp_path / "synthetic-cancel-after-reply.sock"
         listener = await asyncio.start_unix_server(server, path=str(path))
@@ -135,18 +149,39 @@ def test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt(  # 
         monkeypatch.setattr(asyncio, "open_unix_connection", open_with_held_retirement)
         # The actual SO_PEERCRED test is separate; this is only the framed outcome boundary.
         monkeypatch.setattr(SignedVenueClient, "_check_peer", lambda *_args: None)
+        owner_close: asyncio.Task[None] | None = None
         task = asyncio.create_task(
             face.submit_order(parts.token, proposed, deadline_ns=1_000_000_000)
         )
         try:
             await asyncio.wait_for(closing.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             # Entering close means the actual _roundtrip already decoded the complete response.
-            assert len(received) == 1
+            assert len(received) == len(owned_writers) == len(retirements) == 1
+            retirement = retirements[0]
+            assert retirement.wait_task is not None
+            original_close = retirement.wait_task()
+            assert original_close is not None
             task.cancel()
             with pytest.raises(asyncio.CancelledError) as cancellation:
                 await task
-            assert client.retirement_failure is not None
-            assert failures == [client.retirement_failure]
+            # Observer cancellation leaves the original close pending, not failed.
+            assert retirement.wait_task() is original_close
+            assert original_close in client._retirements
+            finished_before = retirement.finished
+            assert not finished_before
+            assert retirement.close_calls == retirement.wait_calls == 1
+            ready_before_owner_close = client.release_ready
+            assert not ready_before_owner_close
+            assert client.retirement_failure is None
+            assert failures == []
+            owner_close = asyncio.create_task(client.close())
+            turned = asyncio.Event()
+            asyncio.get_running_loop().call_soon(turned.set)
+            await turned.wait()
+            assert not owner_close.done()
+            ready_while_waiting = client.release_ready
+            assert not ready_while_waiting
+            assert original_close in client._retirements
             assert isinstance(cancellation.value, asyncio.CancelledError)
             if native_slot:
                 retained = native.take(proposed.dispatch_key)
@@ -167,15 +202,30 @@ def test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt(  # 
             assert len(parts.rates.settled) == 1
             assert parts.rates.settled[0][1] == original_sent
             assert parts.rates.released == []
+            settled = tuple(parts.rates.settled)
+            release.set()
+            await asyncio.wait_for(asyncio.shield(owner_close), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            assert retirement.wait_task() is original_close
+            assert retirement.finished
+            assert retirement.close_calls == retirement.wait_calls == 1
+            assert client.release_ready
+            assert client.retirement_failure is None
+            assert failures == []
+            assert len(received) == len(owned_writers) == len(retirements) == 1
+            assert tuple(parts.rates.settled) == settled
+            assert parts.rates.released == []
+            assert signed_slot.empty()
         finally:
             release.set()
             if not task.done():
                 task.cancel()
             try:
                 await asyncio.gather(task, return_exceptions=True)
-                for writer in owned_writers:
-                    writer.close()
-                    await writer.wait_closed()
+                if owner_close is None:
+                    owner_close = asyncio.create_task(client.close())
+                await asyncio.wait_for(
+                    asyncio.shield(owner_close), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
                 await asyncio.wait_for(done.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             finally:
                 listener.close()

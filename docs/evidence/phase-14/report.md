@@ -278,13 +278,13 @@ The source-measured child-deadline SQL gap is now repaired in ten learning read
 consumers: memory capture/lesson, calibration step/observation/step pages, RuleVersion
 provenance, registered-rule binding, audit-cut training, pending memory sources and
 runtime pending reads. They consume the exact P15 narrow_read_budget operation from
-5f6c202afd; all64 existing connection operations are unchanged. The original parent
+5f6c202afd; all 64 existing connection operations are unchanged. The original parent
 permission/token/progress handler remains, parent checks run first, shorter child
 checks reach the same SQLite VM, child failure clears only its own error and an
 observed parent failure stays sticky. Write, completed replay and standalone read
 paths retain their original behavior. The same integrated review is source-C0;
-affected Ruff/format/mypy/compile pass. The25 new actual synchronous-consumer cases,
-ten original narrow-read cases and original audit-cut causal case are UNRUN; no
+affected Ruff/format/mypy/compile pass. The 25 new actual synchronous-consumer cases,
+13 original narrow-read cases and original audit-cut causal case are UNRUN; no
 runtime before/after, latency, native or phase acceptance is claimed.
 
 ## Existing source and evidence

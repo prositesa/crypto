@@ -17,7 +17,13 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution import test_plan as plan_cases
-from tests.unit.risk.support import CREATED_UTC_NS, make_approval, make_intent, make_verdict
+from tests.unit.risk.support import (
+    CREATED_UTC_NS,
+    OPPORTUNITY_ID,
+    make_approval,
+    make_intent,
+    make_verdict,
+)
 from tests.unit.service.test_paper_entry_used import entry_event_data
 from tests.unit.store.test_paper_entry_used import CONTEXT, append_source, page, physical_owner
 from trader.learn.record.recovery import EntryUsedRecovery
@@ -30,7 +36,7 @@ from trader.store.repos.learn_entry import LearnEntryRepository
 from trader.store.repos.paper_entry_used import EntryUsedSourceEntry
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
 from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import loads_strict
+from trader_domain.canonical_json import content_id, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.risk_intent import TimeInForce
 from trader_domain.risk_records import GENESIS_HASH
@@ -90,10 +96,18 @@ def core_rows(current: WriterThread) -> tuple[Row, ...]:
 
 
 def _source_inputs(
-    leg: int, previous: str = GENESIS_HASH
+    occurrence: int, previous: str = GENESIS_HASH
 ) -> tuple[RiskCheckRecord, ApprovedOrderIntent]:
     # The source examples are DATA, but their intent and sealed approval must
-    # agree with the original Core projection's provenance bindings.
+    # agree with the original Core projection's provenance bindings. Opening
+    # entries both use leg0; their original opportunity/trigger IDs distinguish
+    # the occurrences through the native intent-key constructor. Occurrence0
+    # retains the already exercised original fixture identity.
+    opportunity = (
+        OPPORTUNITY_ID
+        if occurrence == 0
+        else content_id("opp_", {"declared": "ENTRY recovery DATA", "occurrence": occurrence})
+    )
     intent = make_intent(
         origin="MANUAL",
         reference_symbol="BTC",
@@ -101,9 +115,13 @@ def _source_inputs(
         authority_kind=None,
         authority_valid_until_utc_ns=None,
         authority_scope=None,
-        leg=leg,
+        opportunity_id=opportunity,
+        trigger_ref=opportunity,
+        leg=0,
     )
-    verdict = make_verdict(intent_id=intent.intent_id, reservation_id=f"unit-entry-source-{leg}")
+    verdict = make_verdict(
+        intent_id=intent.intent_id, reservation_id=f"unit-entry-source-{occurrence}"
+    )
     base = plan_cases.approval()
     approval = make_approval(
         intent_id=intent.intent_id,

@@ -23,7 +23,13 @@ from tests.unit.sim import core, frame
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.state import capture_engine
 from trader.execution.engine import request_id
-from trader.positions.native_journal import MANAGEMENT_STATE_ACTION, management_record_bytes
+from trader.positions.manager import DispatchState, PendingAction
+from trader.positions.native_journal import (
+    MANAGEMENT_STATE_ACTION,
+    NativeManagementJournal,
+    management_record_bytes,
+)
+from trader.positions.view import position_row
 from trader.store.audit_db import AuditLog
 from trader.sys.service.management_fill_progress import (
     PaperFillProgressUnavailableError,
@@ -48,6 +54,7 @@ from trader_domain.manage_eval import (
     tp_price_vector,
 )
 from trader_domain.manage_vocab import ManagementIntentState, TakeProfitKind
+from trader_domain.manage_view import ManagementTakeProfitOrderRow
 from trader_domain.management_command import TakeProfitRequest
 from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.management_take_profit import TakeProfitBindingV2
@@ -275,14 +282,21 @@ def _native_cut(
             key=key, request_hash=original.request_hash, command=command, price_parameter="price"
         )
     clock.advance_ns(NS_PER_MS)
-    venue.observe(
+    market = (
         frame(
             sequence=2,
             now=clock.now_utc_ns(),
             bids=((str(target.price + 1), "0.5" if partial else "2"),),
-            **({"asks": ((str(target.price + 2), "2"),)} if second_target else {}),
+            asks=((str(target.price + 2), "2"),),
+        )
+        if second_target
+        else frame(
+            sequence=2,
+            now=clock.now_utc_ns(),
+            bids=((str(target.price + 1), "0.5" if partial else "2"),),
         )
     )
+    venue.observe(market)
     venue.accept(tp)
     if second_target:
         # Actual TP2 precedes a later fill of the SAME original PRIMARY order.
@@ -342,7 +356,9 @@ def _native_cut(
         PaperManagementFillCut(
             saved=saved,
             trade=native,
-            dispatches=(_dispatch(entry, managed.trade_ref), dispatch) if second_target else (dispatch,),
+            dispatches=(_dispatch(entry, managed.trade_ref), dispatch)
+            if second_target
+            else (dispatch,),
             take_profits=(original_v2 if original_v2 is not None else binding,),
         ),
         target,
@@ -379,6 +395,11 @@ def test_actual_v2_tp2_then_primary_growth_delivers_ordered_semantics_without_le
         baseline, _unknown = replace(captured, take_profits=()).opening(
             managed, take_profit_kind=binding.command.kind
         )
+        baseline = replace(
+            baseline,
+            take_profit_kind=binding.command.kind,
+            cursor=replace(baseline.cursor, allocation_fill_id=native_ids[0]),
+        )
         original = initial_tp_allocation(
             managed.profile,
             managed.filters,
@@ -403,7 +424,6 @@ def test_actual_v2_tp2_then_primary_growth_delivers_ordered_semantics_without_le
                     managed,
                     journal_deadline_ns=owner_cases.WAIT_NS,
                     opening_fills=baseline,
-                    take_profit_kind=binding.command.kind,
                 )
                 assert opened.external_fills is not None
                 # The quantity baseline already includes this current Paper cut.
@@ -415,7 +435,9 @@ def test_actual_v2_tp2_then_primary_growth_delivers_ordered_semantics_without_le
                     external_fills=replace(opened.external_fills, allocation_fill_id=native_ids[0]),
                 )
                 await owner.write_state(
-                    opened.revision, management_record_bytes(seeded), deadline_ns=owner_cases.WAIT_NS
+                    opened.revision,
+                    management_record_bytes(seeded),
+                    deadline_ns=owner_cases.WAIT_NS,
                 )
                 actual = await captured.deliver(
                     runtime, trade_ref=managed.trade_ref, journal_deadline_ns=owner_cases.WAIT_NS
@@ -433,11 +455,72 @@ def test_actual_v2_tp2_then_primary_growth_delivers_ordered_semantics_without_le
                     assert actual.external_fills.unresolved_take_profits == (
                         captured.dispatches[-1].request_hash,
                     )
-                assert await captured.deliver(
-                    runtime, trade_ref=managed.trade_ref, journal_deadline_ns=owner_cases.WAIT_NS
-                ) == actual
+                assert (
+                    await captured.deliver(
+                        runtime,
+                        trade_ref=managed.trade_ref,
+                        journal_deadline_ns=owner_cases.WAIT_NS,
+                    )
+                    == actual
+                )
             finally:
                 await runtime.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "dispatch_state", [DispatchState.PREPARED, DispatchState.UNKNOWN, DispatchState.ACKNOWLEDGED]
+)
+def test_actual_tp_pending_core_full_reopen_projects_original_target_without_fake_step(
+    tmp_path: Path, dispatch_state: DispatchState
+) -> None:
+    """Real Core FULL/reopen of original request DATA, no Risk/Source send grant."""
+
+    async def scenario() -> None:
+        managed, captured, _target = _native_cut(second_target=True)
+        (binding,) = captured.take_profits
+        assert isinstance(binding, TakeProfitBindingV2)
+        baseline, _unknown = replace(captured, take_profits=()).opening(managed)
+        clock = ManualClock(managed.fill_ns)
+        async with owner_cases._runtime(tmp_path, clock) as (owner, _store, _writer):
+            runtime, _port = owner_cases._logical(owner)
+            _at_original_fill(runtime, managed.fill_ns)
+            try:
+                opened = await runtime.open(
+                    managed, journal_deadline_ns=owner_cases.WAIT_NS, opening_fills=baseline
+                )
+                pending = replace(
+                    opened,
+                    revision=opened.revision + 1,
+                    event_sequence=0,
+                    event_ref=binding.command.event_ref,
+                    last_clock_ns=binding.command.created_ns,
+                    pending=(PendingAction(binding.command, state=dispatch_state),),
+                )
+                await owner.write_state(
+                    opened.revision,
+                    management_record_bytes(pending),
+                    deadline_ns=owner_cases.WAIT_NS,
+                )
+            finally:
+                await runtime.close()
+        async with owner_cases._runtime(tmp_path, clock) as (owner, _store, _writer):
+            restored = await NativeManagementJournal(owner).load_async(
+                managed.trade_ref, deadline_ns=owner_cases.WAIT_NS
+            )
+            assert restored == pending
+            assert restored is not None
+            row = position_row(restored)
+            (order_row,) = row.orders
+            assert isinstance(order_row, ManagementTakeProfitOrderRow)
+            assert order_row.target == binding.command.plan.target
+            assert order_row.kind is binding.command.kind
+            assert order_row.dispatch_state == dispatch_state.value
+            assert order_row.cumulative_filled == 0
+            assert row.remaining_quantity == captured.trade.open_quantity == D(3)
+            assert row.entry_price == managed.profile.entry_price
+            assert row.entry_quantity == managed.profile.quantity == D(2)
 
     asyncio.run(scenario())
 

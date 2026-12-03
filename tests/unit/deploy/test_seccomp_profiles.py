@@ -16,6 +16,7 @@ import selectors
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -179,27 +180,35 @@ def test_filter_causes_safe_mount_enosys_and_keeps_ordinary_threads(native: _Nat
     assert thread["NoNewPrivs"] == 1
 
 
-def test_filter_retains_original_gate_and_core_components(native: _Native, tmp_path: Path) -> None:
-    result = run_owned(
-        [
-            str(native.setpriv),
-            "--no-new-privs",
-            f"--seccomp-filter={native.profile}",
-            sys.executable,
-            "-B",
-            "-m",
-            "pytest",
-            "-q",
-            "-p",
-            "no:cacheprovider",
-            "-o",
-            "addopts=",
-            f"--basetemp={tmp_path / 'original-components'}",
-            *_NODES,
-        ],
-        cwd=PROJECT_ROOT,
-        timeout_s=_WAIT_S,
-    )
+def test_filter_retains_original_gate_and_core_components(native: _Native) -> None:
+    temporary = Path(tempfile.mkdtemp(prefix="sc-", dir="/tmp"))
+    try:
+        result = run_owned(
+            [
+                str(native.setpriv),
+                "--no-new-privs",
+                f"--seccomp-filter={native.profile}",
+                sys.executable,
+                "-B",
+                "-m",
+                "pytest",
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                "-o",
+                "addopts=",
+                f"--basetemp={temporary}",
+                *_NODES,
+            ],
+            cwd=PROJECT_ROOT,
+            timeout_s=_WAIT_S,
+        )
+    except BaseException as error:
+        # run_owned can retain an uncertain descendant on cleanup refusal.
+        error.add_note(f"owned component pytest temp retained: {temporary}")
+        raise
+    # A normal result follows original kernel-session cleanup and leader retirement.
+    shutil.rmtree(temporary)
     assert result.returncode == 0
     assert "2 passed" in result.stdout
 

@@ -173,10 +173,8 @@ def _require_source_event_ref(value: object) -> None:
         raise RetuneStudyPlanError(f"source_event_ref must contain 1..{MAX_REF_CHARS} characters")
 
 
-def _check_window(window_end_ns: object, design: object) -> int:
-    """The window end, when the design is exactly the class and the window starts at 0 or later."""
-    if type(design) is not RetuneStudyDesign:
-        raise TypeError("design must be a RetuneStudyDesign")
+def _check_window(window_end_ns: object, design: RetuneStudyDesign) -> int:
+    """The primitive window end, with a study window starting at 0 or later."""
     end = _require_ns("window_end_ns", window_end_ns)
     if end < design.window_ns:
         raise RetuneStudyPlanError(
@@ -324,8 +322,7 @@ def plan_retune_study(  # noqa: PLR0913 - the schedule facts, the axes and the t
     ``retune_due`` (the instant from the caller's own injected ``Clock``, never read here).
 
     Raises:
-        TypeError: a value that is not exactly its type (a ``bool`` is never an ``int``), or a
-            design or policy that is not exactly its class (a subclass included).
+        TypeError: a primitive value that is not exactly its type (a ``bool`` is never an ``int``).
         RetuneStudyPlanError: a malformed lineage id, or a plan its record refuses (a window
             that would start before 1970-01-01T00:00:00Z, more candidates than the design's cap).
         RetuneDesignError: the design disagrees with the grid or schedule policy.
@@ -360,13 +357,11 @@ def require_full_roster(plan: RetuneStudyPlan, candidate_ids: Iterable[str]) -> 
     """The planned ids in plan order, when ``candidate_ids`` holds exactly them, each once.
 
     Raises:
-        TypeError: ``plan`` is not exactly a ``RetuneStudyPlan``, ``candidate_ids`` is one text
-            rather than a collection of ids, or an id is not exactly a ``str``.
+        TypeError: ``candidate_ids`` is one text rather than a collection of ids,
+            or an id is not exactly a ``str``.
         RetuneRosterError: a planned id is missing, an id is foreign to the plan, or an id is
             given more than once.
     """
-    if type(plan) is not RetuneStudyPlan:
-        raise TypeError("plan must be a RetuneStudyPlan")
     if isinstance(candidate_ids, str):
         raise TypeError("candidate_ids must be a collection of ids, not one str")
     given = tuple(candidate_ids)

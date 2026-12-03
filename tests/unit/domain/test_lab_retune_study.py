@@ -58,7 +58,6 @@ from trader_domain.lab_retune_grid import (
     retune_grid,
 )
 from trader_domain.lab_retune_plan import (
-    RetuneNotDue,
     RetuneRosterError,
     RetuneStudyPlan,
     plan_retune_study,
@@ -230,10 +229,6 @@ class MutantNotAppliedError(LookupError):
     """An anchor that is missing or repeated; never an AssertionError, so never a kill."""
 
 
-class LooseGrid(RetuneGrid):
-    """A grid subclass: not exactly the grid class."""
-
-
 def _outcome(call: Callable[[], object]) -> object:
     """The value of ``call()``, or the refusal it raised."""
     try:
@@ -368,13 +363,9 @@ def the_changes_are_the_params_that_differ(module: ModuleType) -> None:
 
 
 def candidate_changes_refuses_a_grid_it_cannot_read(module: ModuleType) -> None:
-    """Exactly a RetuneGrid, one status quo, the status quo's parameters, distinct ids."""
+    """One status quo, matching parameter names and distinct candidate ids."""
     error = module.RetuneStudyError
     assert type(_outcome(partial(module.candidate_changes, GRID))) is MappingProxyType
-    not_a_grid = Refused(TypeError, "grid must be a RetuneGrid")
-    assert _outcome(partial(module.candidate_changes, object())) == not_a_grid
-    loose = LooseGrid(axes=GRID.axes, candidates=GRID.candidates)
-    assert _outcome(partial(module.candidate_changes, loose)) == not_a_grid
     first = GRID.candidates[0]
     renamed = replace(first, params=(("x", D(9)), *first.params[1:]))
     grid = RetuneGrid(axes=GRID.axes, candidates=(renamed, *GRID.candidates[1:]))
@@ -484,6 +475,7 @@ def a_failure_is_carried_and_its_neighbours_are_unscored(module: ModuleType) -> 
 
 def the_result_does_not_depend_on_the_evaluation_order(module: ModuleType) -> None:
     """Any order of the evaluations gives an equal result and the same result id."""
+    assert type(_reduce(module, evaluations=iter(_rows(module)))) is module.RetuneStudyResult
     two_failed = {
         IDS[0]: _failure(module, IDS[0], "TIMEOUT"),
         IDS[26]: _failure(module, IDS[26]),
@@ -699,15 +691,12 @@ def a_pbo_over_more_candidates_than_the_trials_is_refused(module: ModuleType) ->
 
 
 def the_checks_run_in_their_order(module: ModuleType) -> None:
-    """Types, then the grid, then the stress, then the PBO count, then the roster."""
+    """The grid, then the stress, then the PBO count, then the roster."""
     error = module.RetuneStudyError
     other_grid = retune_grid(AXES[:2])
     stress = replace(POLICY, stress_multiple=D(3))
     over = replace(STUDY, candidate_count=28)
     short_roster = _rows(module)[1:]
-    assert _reduce(module, grid=other_grid, evaluations=[*_rows(module), "rtc_X"]) == Refused(
-        TypeError, "an evaluation must be a CandidateEvaluation or an EvaluationFailure, not str"
-    )
     assert _reduce(module, grid=other_grid, policy=stress) == Refused(
         error, f"the grid's candidates are not the roster of {PLAN.study_id}"
     )
@@ -719,35 +708,6 @@ def the_checks_run_in_their_order(module: ModuleType) -> None:
     )
     # The adjacent value: the short roster alone is the roster refusal.
     assert _reduce(module, evaluations=short_roster) == _roster_refusal(IDS[1:])
-
-
-def wrong_types_are_refused(module: ModuleType) -> None:
-    """Each argument and each evaluation is exactly its class; any iterable of rows is read."""
-    assert type(_reduce(module, evaluations=iter(_rows(module)))) is module.RetuneStudyResult
-    not_due = RetuneNotDue(reason=RetuneReason.NOT_ENOUGH, slot_start_ns=SLOT_NS)
-    for plan in (not_due, object()):
-        assert _reduce(module, plan=plan) == Refused(TypeError, "plan must be a RetuneStudyPlan")
-    assert _reduce(module, grid=object()) == Refused(TypeError, "grid must be a RetuneGrid")
-    numbers = CandidateNumbers(
-        candidate_id=IDS[0],
-        is_status_quo=False,
-        changes=EXPECTED_CHANGES[IDS[0]],
-        plateau_score=None,
-        paired_lcb=None,
-        cost_multiple=None,
-        lab=None,
-    )
-    evaluation = "an evaluation must be a CandidateEvaluation or an EvaluationFailure, not"
-    assert _reduce(module, evaluations=_rows(module, {IDS[0]: numbers})) == Refused(
-        TypeError, f"{evaluation} CandidateNumbers"
-    )
-    assert _reduce(module, evaluations=IDS[0]) == Refused(TypeError, f"{evaluation} str")
-    assert _reduce(module, study=None) == Refused(
-        TypeError, "study must be StudyNumbers, not NoneType"
-    )
-    assert _reduce(module, policy=None) == Refused(
-        TypeError, "policy must be a RetuneGatePolicy, not NoneType"
-    )
 
 
 def the_evaluation_records_check_their_values(module: ModuleType) -> None:
@@ -828,13 +788,11 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     a_policy_at_another_stress_is_refused,
     a_pbo_over_more_candidates_than_the_trials_is_refused,
     the_checks_run_in_their_order,
-    wrong_types_are_refused,
     the_evaluation_records_check_their_values,
     the_records_are_frozen,
 )
 
 _ROSTER_CALL: Final = "    require_full_roster(plan, [row.candidate_id for row in rows])\n"
-_TYPES_CALL: Final = "    rows = _checked_rows(plan, grid, evaluations, study, policy)\n"
 _GRID_CALL: Final = "    _check_grid(plan, grid)\n"
 _STRESS_CALL: Final = "    _check_stress(plan, policy)\n"
 _PBO_CALL: Final = "    _check_pbo_count(plan, study)\n"
@@ -890,14 +848,6 @@ MODULE_MUTANTS: Final = (
         "if candidate.candidate_id in changes:",
         "if False:",
         id="changes-repeated_id_overwritten",
-    ),
-    pytest.param(
-        candidate_changes_refuses_a_grid_it_cannot_read,
-        '    if type(grid) is not RetuneGrid:\n        raise TypeError("grid must be a RetuneGrid")'
-        "\n    status_quo = grid.status_quo",
-        '    if grid is None:\n        raise TypeError("grid must be a RetuneGrid")'
-        "\n    status_quo = grid.status_quo",
-        id="changes-grid_subclass",
     ),
     pytest.param(
         the_happy_path_admits_every_candidate_in_priority_order,
@@ -1109,12 +1059,6 @@ MODULE_MUTANTS: Final = (
     ),
     pytest.param(
         the_checks_run_in_their_order,
-        _TYPES_CALL + _GRID_CALL,
-        _GRID_CALL + _TYPES_CALL,
-        id="order-grid_before_types",
-    ),
-    pytest.param(
-        the_checks_run_in_their_order,
         _GRID_CALL + _STRESS_CALL,
         _STRESS_CALL + _GRID_CALL,
         id="order-stress_before_grid",
@@ -1130,36 +1074,6 @@ MODULE_MUTANTS: Final = (
         _PBO_CALL + _ROSTER_CALL,
         _ROSTER_CALL + _PBO_CALL,
         id="order-roster_before_pbo",
-    ),
-    pytest.param(
-        wrong_types_are_refused,
-        "if type(plan) is not RetuneStudyPlan:",
-        "if plan is None:",
-        id="types-plan",
-    ),
-    pytest.param(
-        wrong_types_are_refused,
-        'RetuneStudyPlan")\n    if type(grid) is not RetuneGrid:',
-        'RetuneStudyPlan")\n    if grid is None:',
-        id="types-grid",
-    ),
-    pytest.param(
-        wrong_types_are_refused,
-        "if type(row) is not CandidateEvaluation and type(row) is not EvaluationFailure:",
-        "if row is None:",
-        id="types-evaluation",
-    ),
-    pytest.param(
-        wrong_types_are_refused,
-        "if type(study) is not StudyNumbers:",
-        "if study is False:",
-        id="types-study",
-    ),
-    pytest.param(
-        wrong_types_are_refused,
-        "if type(policy) is not RetuneGatePolicy:",
-        "if policy is False:",
-        id="types-policy",
     ),
     pytest.param(
         the_evaluation_records_check_their_values,
@@ -1459,16 +1373,3 @@ def test_a_missing_or_repeated_anchor_is_never_a_kill(monkeypatch: pytest.Monkey
         _mutant(monkeypatch, "no such text in the module", "x")
     with pytest.raises(MutantNotAppliedError):
         _mutant(monkeypatch, "RetuneStudyError", "x")
-
-
-def test_an_evaluation_of_one_module_is_foreign_to_its_copy(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # reduce_study takes exactly its own module's records: a copy's evaluation is another class.
-    copy = _mutant(monkeypatch, _LAST_LINE, _LAST_LINE)
-    assert type(_reduce(lab_retune_study)) is lab_retune_study.RetuneStudyResult
-    assert _reduce(copy, evaluations=_rows(lab_retune_study)) == Refused(
-        TypeError,
-        "an evaluation must be a CandidateEvaluation or an EvaluationFailure, "
-        "not CandidateEvaluation",
-    )

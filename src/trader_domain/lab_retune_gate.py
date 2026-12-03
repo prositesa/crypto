@@ -450,8 +450,6 @@ def _checked_rows(candidates: Sequence[CandidateNumbers]) -> tuple[CandidateNumb
     seen: set[str] = set()
     status_quo = 0
     for row in rows:
-        if type(row) is not CandidateNumbers:
-            raise TypeError("candidates must hold CandidateNumbers values")
         if row.candidate_id in seen:
             raise ValueError(f"duplicate candidate id: {row.candidate_id}")
         seen.add(row.candidate_id)
@@ -489,10 +487,6 @@ def evaluate_study(
     second status quo are refused with ``ValueError``. The result is DATA only: it carries no
     authority and activates nothing.
     """
-    if type(study) is not StudyNumbers:
-        raise TypeError("study must be StudyNumbers")
-    if type(policy) is not RetuneGatePolicy:
-        raise TypeError("policy must be RetuneGatePolicy")
     rows = _checked_rows(candidates)
 
     outcomes: list[TrialOutcome] = []

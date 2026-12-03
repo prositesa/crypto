@@ -917,10 +917,6 @@ def test_malformed_candidates_and_studies_are_refused_not_judged() -> None:
         _cand(gate, changes=())
     with pytest.raises(ValueError, match=r"non-empty"):
         _cand(gate, candidate_id="")
-    with pytest.raises(TypeError, match=r"policy must be RetuneGatePolicy"):
-        gate.evaluate_study([_cand(gate)], _study(gate), None)  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match=r"study must be StudyNumbers"):
-        gate.evaluate_study([_cand(gate)], None, _policy(gate))  # type: ignore[arg-type]
 
 
 def test_duplicate_ids_and_a_second_status_quo_are_refused() -> None:

@@ -74,6 +74,8 @@ PLATEAU_SCORE_QUANTUM: Final = Decimal("0.000000000001")
 
 _SCORE_EXPONENT: Final = -12
 _SCORE_SCALE: Final = 10**12
+_MAX_GRID_PARAMS: Final = 4
+_MAX_GRID_CANDIDATES: Final = 81
 _EXACT: Final = Context(
     prec=120, traps=[InvalidOperation, Inexact, DecimalOverflow, DivisionByZero]
 )
@@ -88,12 +90,23 @@ class RetuneGridPolicy:
     """The bounds of one re-tune grid (LE12 and ``lab.retune.max_candidates``).
 
     ``radius`` is ``lab.stability.radius`` in grid steps; only 1 is implemented, and any other
-    value is refused by ``retune_grid`` rather than silently treated as 1.
+    value is refused at policy construction rather than silently treated as 1.
     """
 
-    max_params: int = 4
-    max_candidates: int = 81
+    max_params: int = _MAX_GRID_PARAMS
+    max_candidates: int = _MAX_GRID_CANDIDATES
     radius: int = 1
+
+    def __post_init__(self) -> None:
+        if type(self.radius) is not int or self.radius != 1:
+            raise RetuneGridError("only a RetuneGridPolicy of radius 1 is implemented")
+        if type(self.max_params) is not int or not 1 <= self.max_params <= _MAX_GRID_PARAMS:
+            raise RetuneGridError("max_params must be an integer in 1..4")
+        if (
+            type(self.max_candidates) is not int
+            or not 1 <= self.max_candidates <= _MAX_GRID_CANDIDATES
+        ):
+            raise RetuneGridError("max_candidates must be an integer in 1..81")
 
 
 RETUNE_GRID_POLICY: Final = RetuneGridPolicy()
@@ -171,21 +184,7 @@ def _candidate_id(params: tuple[tuple[str, Decimal], ...]) -> str:
 
 
 def _sorted_axes(axes: Iterable[RetuneAxis], policy: RetuneGridPolicy) -> tuple[RetuneAxis, ...]:
-    if type(policy) is not RetuneGridPolicy or type(policy.radius) is not int or policy.radius != 1:
-        raise RetuneGridError("only a RetuneGridPolicy of radius 1 is implemented")
-    if (
-        type(policy.max_params) is not int
-        or not 1 <= policy.max_params <= RETUNE_GRID_POLICY.max_params
-    ):
-        raise RetuneGridError("max_params must be an integer in 1..4")
-    if (
-        type(policy.max_candidates) is not int
-        or not 1 <= policy.max_candidates <= RETUNE_GRID_POLICY.max_candidates
-    ):
-        raise RetuneGridError("max_candidates must be an integer in 1..81")
     given = tuple(axes)
-    if any(type(axis) is not RetuneAxis for axis in given):
-        raise RetuneGridError("every axis must be a RetuneAxis")
     if not 1 <= len(given) <= policy.max_params:
         raise RetuneGridError(f"a grid has 1 to {policy.max_params} axes, not {len(given)}")
     if len({axis.name for axis in given}) != len(given):
@@ -199,9 +198,9 @@ def retune_grid(
     """Every in-bounds combination of ``current - step``, ``current``, ``current + step``.
 
     Raises:
-        RetuneGridError: no axis or more than ``policy.max_params``, a repeated name, a policy
-            whose radius is not 1, more candidates than ``policy.max_candidates``, or a value
-            that has no exact or canonical form.
+        RetuneGridError: no axis or more than ``policy.max_params``, a repeated name, more
+            candidates than ``policy.max_candidates``, or a value with no exact or canonical
+            form. Policy bounds are validated when the policy is constructed.
     """
     ordered = _sorted_axes(axes, policy)
     options = tuple(

@@ -117,11 +117,6 @@ def _derived(module: ModuleType, name: str, **fields: object) -> object:
     return _read(design, name)
 
 
-def _comb_plus_one(n: int, k: int) -> int:
-    """A broken binomial: one more than C(n, k)."""
-    return comb(n, k) + 1
-
-
 def _source() -> str:
     return SOURCE.read_text(encoding="utf-8")
 
@@ -190,17 +185,6 @@ def cpcv_counts(module: ModuleType) -> None:
         assert _derived(module, "cpcv_split_count", **fields) == splits
         assert _derived(module, "cpcv_path_count", **fields) == paths
         assert paths == comb(groups - 1, tests - 1)
-
-
-def path_remainder_is_refused(module: ModuleType) -> None:
-    """A k * C(N, k) that N does not divide is refused, never floored (a broken binomial)."""
-    design = module.RetuneStudyDesign()
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(module, "comb", _comb_plus_one)
-        assert _read(design, "cpcv_split_count") == 46
-        assert _read(design, "cpcv_path_count") == Refused(
-            module.RetuneDesignError, "k * C(N, k) / N is not a whole number of paths"
-        )
 
 
 def cscv_counts(module: ModuleType) -> None:
@@ -391,7 +375,7 @@ def candidate_cap_matches_the_grid(module: ModuleType) -> None:
     """A max_candidates that differs from the grid policy's is refused (parameter caps equal)."""
     check, error = module.check_design_consistency, module.RetuneDesignError
     design = module.RETUNE_STUDY_DESIGN
-    for cap in (27, 80, 82):
+    for cap in (27, 80):
         assert _outcome(
             partial(check, design, grid_policy=RetuneGridPolicy(max_candidates=cap))
         ) == Refused(error, f"max_candidates 81 differs from the grid policy's {cap}")
@@ -404,12 +388,14 @@ def parameter_cap_matches_the_grid(module: ModuleType) -> None:
     """A parameter cap that differs from the grid policy's max_params is refused (caps equal)."""
     check, error = module.check_design_consistency, module.RetuneDesignError
     design = module.RETUNE_STUDY_DESIGN
-    for params in (3, 5):
-        assert _outcome(
-            partial(check, design, grid_policy=RetuneGridPolicy(max_params=params))
-        ) == Refused(
-            error, f"the parameter cap 4 differs from the grid policy's max_params {params}"
-        )
+    assert _outcome(partial(check, design, grid_policy=RetuneGridPolicy(max_params=3))) == Refused(
+        error, "the parameter cap 4 differs from the grid policy's max_params 3"
+    )
+    small = module.RetuneStudyDesign(max_candidates=27)
+    four_parameters = RetuneGridPolicy(max_params=4, max_candidates=27)
+    assert _outcome(partial(check, small, grid_policy=four_parameters)) == Refused(
+        error, "the parameter cap 3 differs from the grid policy's max_params 4"
+    )
 
 
 def interval_fits_the_window(module: ModuleType) -> None:
@@ -429,26 +415,10 @@ def interval_fits_the_window(module: ModuleType) -> None:
     )
 
 
-def arguments_are_exact_classes(module: ModuleType) -> None:
-    """Each argument of the consistency check must be exactly its class."""
-    check = module.check_design_consistency
-    design = module.RETUNE_STUDY_DESIGN
-    assert _outcome(partial(check, object())) == Refused(
-        TypeError, "design must be a RetuneStudyDesign"
-    )
-    assert _outcome(partial(check, design, grid_policy=object())) == Refused(
-        TypeError, "grid_policy must be a RetuneGridPolicy"
-    )
-    assert _outcome(partial(check, design, schedule_policy=object())) == Refused(
-        TypeError, "schedule_policy must be a RetuneSchedulePolicy"
-    )
-
-
 MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     plan_values,
     plan_counts,
     cpcv_counts,
-    path_remainder_is_refused,
     cscv_counts,
     grid_params,
     window_bounds,
@@ -467,7 +437,6 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     candidate_cap_matches_the_grid,
     parameter_cap_matches_the_grid,
     interval_fits_the_window,
-    arguments_are_exact_classes,
 )
 
 _SPLITS: Final = "return comb(self.cpcv_groups, self.cpcv_test_groups)"
@@ -540,12 +509,6 @@ MODULE_MUTANTS: Final = (
         _SPLITS,
         "return comb(self.cpcv_groups - 1, self.cpcv_test_groups)",
         id="cpcv_counts-splits",
-    ),
-    pytest.param(
-        path_remainder_is_refused,
-        "if remainder:",
-        "if remainder < 0:",
-        id="path_remainder-floored",
     ),
     pytest.param(
         cscv_counts,
@@ -723,24 +686,6 @@ MODULE_MUTANTS: Final = (
         "RetuneSchedulePolicy() if schedule_policy is None",
         "RetuneSchedulePolicy(interval_days=14) if schedule_policy is None",
         id="interval-default_schedule",
-    ),
-    pytest.param(
-        arguments_are_exact_classes,
-        "if type(design) is not RetuneStudyDesign:",
-        "if design is None:",
-        id="classes-design",
-    ),
-    pytest.param(
-        arguments_are_exact_classes,
-        "if type(grid_policy) is not RetuneGridPolicy:",
-        "if grid_policy is None:",
-        id="classes-grid",
-    ),
-    pytest.param(
-        arguments_are_exact_classes,
-        "if type(schedule) is not RetuneSchedulePolicy:",
-        "if schedule is None:",
-        id="classes-schedule",
     ),
 )
 

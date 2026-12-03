@@ -68,26 +68,23 @@ async def _started(rig: HubRig, scenario: Callable[[], Awaitable[None]]) -> None
     assert rig.hub.live_tasks == 0
 
 
-def test_a_host_whose_listing_cannot_be_read_does_not_keep_the_other_one_from_streaming() -> None:
+def test_an_unread_coin_m_listing_delays_neither_streaming_nor_readiness() -> None:
+    """COIN-M-REMOVED-20261127: the session waits for the USD-M listing only."""
     rig = make_hub()
     rig.rest.listing_errors[ContractVenue.COIN_M] = timeout_error()
 
     async def main() -> None:
         await rig.hold(9)
-        assert rig.transport.connect_times == []  # it waits for the other listing
-        await rig.hold(4)
-        assert [t for t, _ in rig.transport.connect_times]  # 10 s after the first listing
+        assert [t for t, _ in rig.transport.connect_times]  # no wait for the COIN-M listing
         first = min(t for t, _ in rig.transport.connect_times)
         listing_in = min(call.at_mono_ns for call in rig.rest.calls_of("listing")) + S // 5
-        assert first - listing_in >= STREAM_START_PATIENCE_NS - S
-        await rig.hold(10)
+        assert first - listing_in < STREAM_START_PATIENCE_NS - S
+        await rig.hold(14)
         assert len(rig.peers(FSTREAM_PUBLIC)) == 1
         snapshot = rig.hub.view.symbol("BTCUSDT")
         assert snapshot is not None
-        assert (
-            snapshot.mark is not None
-        )  # the mark price fallback bridged the wait, the stream took over
-        assert "listing:COIN_M" in rig.hub.readiness().missing
+        assert snapshot.mark is not None
+        assert not [name for name in rig.hub.readiness().missing if "COIN_M" in name]
         assert not rig.peers(DSTREAM_PUBLIC)  # no COIN-M symbol is watched without its listing
 
     run(rig, main)
@@ -119,7 +116,6 @@ def test_the_hub_is_not_ready_before_it_has_started_and_says_what_it_waits_for()
     assert not state.ready
     assert set(state.missing) == {
         "listing:USD_M",
-        "listing:COIN_M",
         "mark_heartbeat",
         "first_verdicts",
     }
@@ -150,7 +146,7 @@ def test_wait_until_ready_returns_when_the_time_is_up_and_names_what_is_missing(
         state = await waited
         assert not state.ready
         assert "listing:USD_M" in state.missing
-        assert "listing:COIN_M" in state.missing
+        assert "listing:COIN_M" not in state.missing
         assert rig.clock.monotonic_ns() - started >= 3 * S
 
     run(rig, main)

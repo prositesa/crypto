@@ -183,8 +183,8 @@ RESUBSCRIBE_MIN_INTERVAL_NS: Final = 60 * NS_PER_S
 """Engineering bound, no document id: the shortest time between two resubscriptions of a symbol."""
 
 STREAM_START_PATIENCE_NS: Final = 10 * NS_PER_S
-"""Engineering bound, no document id: the connections start when both listings are in, or this
-long after the first one when the other cannot be read."""
+"""Engineering bound, no document id: the connections start when every listing of ``VENUES`` is
+in, or this long after the first one when another cannot be read."""
 
 READY_POLL_NS: Final = 100_000_000
 """Engineering bound, no document id: how often ``wait_until_ready`` looks (100 ms)."""
@@ -195,7 +195,9 @@ ON_DEMAND_TICKET: Final = 0
 ON_DEMAND_LINK: Final = "on-demand"
 """The link name of an on-demand depth snapshot (no connection carries it)."""
 
-VENUES: Final = (ContractVenue.USD_M, ContractVenue.COIN_M)
+# The venues the session waits for (readiness, stream start, repair proofs). COIN-M is out of
+# the product (COIN-M-REMOVED-20261127): its listing no longer gates the hub.
+VENUES: Final = (ContractVenue.USD_M,)
 _BOOK_USABLE: Final = frozenset({BookState.SEEDED, BookState.SYNCED})
 
 
@@ -264,8 +266,8 @@ class HubConfig:
 class Readiness:
     """Whether the hub has what it needs to be useful, and what it still waits for.
 
-    ``missing`` names the pieces: ``listing:USD_M``, ``listing:COIN_M``, ``mark_heartbeat``,
-    ``proof:USD_M``, ``proof:COIN_M``, ``first_verdicts``.
+    ``missing`` names the pieces: ``listing:USD_M``, ``mark_heartbeat``, ``proof:USD_M``,
+    ``first_verdicts`` (one listing and one proof per entry of ``VENUES``).
     """
 
     ready: bool

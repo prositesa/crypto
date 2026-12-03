@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import os
 import pwd
-from contextlib import nullcontext
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import TYPE_CHECKING, Final
@@ -621,7 +620,7 @@ class LearnAdaptRepository:
             self._deadline(deadline_ns)
 
         budget = (
-            nullcontext()
+            writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
             if writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve the same Writer's caller lease; never replace its physical budget.
             else writer.read_budget(lambda: self._deadline(deadline_ns))
         )

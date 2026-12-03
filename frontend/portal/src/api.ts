@@ -10,6 +10,8 @@ import { decodeLearning, learningPath } from "./learning";
 import type { LearningPage, LearningQuery } from "./learning";
 import { decodeRecovery, recoveryPath } from "./recovery";
 import type { RecoveryPage, RecoveryQuery } from "./recovery";
+import { decodeSystemStatus, systemStatusPath } from "./system_status";
+import type { SystemStatusKind, SystemStatusSnapshot } from "./system_status";
 
 export type ReadError = "UNAVAILABLE" | "AUTH_REQUIRED" | "PAGE_CHANGED" | "INVALID_RESPONSE" | "DEADLINE" | "CANCELLED" | "BAD_REQUEST" | "LIMIT";
 export class PortalReadError extends Error {
@@ -84,6 +86,19 @@ export class PortalReadClient {
       if (status !== expected) throw new PayloadRefused();
       throw new PortalReadError(status === 409 ? "PAGE_CHANGED" : status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
     }, true, "recovery-native");
+  }
+
+  async systemStatus(kind: SystemStatusKind): Promise<TimedRead<SystemStatusSnapshot>> {
+    return this.get(systemStatusPath(kind), (value, status) => {
+      const decoded = decodeSystemStatus(value, kind);
+      if (decoded.kind !== "refused") {
+        if (status !== 200) throw new PayloadRefused();
+        return decoded;
+      }
+      const expected = decoded.code === "PEER_REFUSED" ? 403 : decoded.code === "LIMIT" ? 413 : decoded.code === "BAD_REQUEST" ? 400 : 503;
+      if (status !== expected) throw new PayloadRefused();
+      throw new PortalReadError(status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
+    }, true, "status-native");
   }
 
   private async get<T>(path: string, decode: (value: Json, status: number) => T | Promise<T>, accountErrors = false, integerMode: IntegerMode = "int64"): Promise<TimedRead<T>> {

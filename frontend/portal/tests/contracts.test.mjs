@@ -9,6 +9,7 @@ import { learningQuery, learningPath, decodeLearning } from "../.build/contracts
 import { learningSourceMarkup } from "../.build/contracts.mjs";
 import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
 import { latestDiscussion, discussionMarkup } from "../.build/contracts.mjs";
+import { systemStatusPath, decodeSystemStatus, systemStatusMarkup, systemStatusPanelMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -1093,4 +1094,112 @@ test("the original decisions GET keeps V3 lossless and refuses late buffered pub
   assert.deepEqual(requests, ["/api/v1/decisions?limit=64", "/api/v1/decisions?limit=64"]);
   assert.equal(current.value.rows[0].opening.opened.observation.selected_sample.anchor_utc_ns, -(2n ** 80n + 17n));
   assert.equal(current.value.rows[0].opening.deadline.deadline_exch_ms, 1_700_000_005_122n);
+});
+
+// Original admin_wire ReadReply rows and portal_status_http exact ordered projections.
+function systemRiskRow({ scope = "AGGREGATE", venue = null, ...changes } = {}) {
+  return Object.entries({ book: "LIVE", scope, venue_id: venue, durable: true, status: "UNRESTORED", day_latched: false, trip_count: 0, last_observed_ns: 2n ** 80n + 17n, ...changes });
+}
+function systemStatusFixture(kind = "live", { rows = null, asOf = 101 } = {}) {
+  return { projection: "private-system-status/v1", data: { v: 1, request_id: "status-read", verb: kind + ".status", as_of_utc_ns: asOf,
+    rows: rows ?? (kind === "live" ? [[["live_authorized", false], ["stop_live_this_process", true], ["emergency_this_process", false]]] : [systemRiskRow()]) } };
+}
+const systemDecode = (source, kind = "live") => decodeSystemStatus(parseJson(wire(source), "status-native"), kind);
+test("original system status projections retain independent process flags and unbounded native risk coordinates without cross-clock arithmetic", () => {
+  const live = systemDecode(systemStatusFixture()), risk = systemDecode(systemStatusFixture("risk", { rows: [systemRiskRow({ trip_count: 2n ** 81n + 3n })], asOf: 102 }), "risk");
+  assert.deepEqual(live.flags, { live_authorized: false, stop_live_this_process: true, emergency_this_process: false });
+  assert.equal(live.asOfUtcNs, 101n); assert.equal(risk.asOfUtcNs, 102n);
+  assert.equal(risk.rows[0].last_observed_ns, 2n ** 80n + 17n); assert.equal(risk.rows[0].trip_count, 2n ** 81n + 3n);
+  assert.equal(risk.rows[0].venue_id, null); assert.equal(risk.rows[0].day_latched, false);
+  assert.throws(() => parseJson(wire(systemStatusFixture("risk"))), PayloadRefused);
+  assert.equal(Object.hasOwn(risk.rows[0], "age"), false); assert.equal(Object.hasOwn(live, "ready"), false);
+  const flags = systemStatusFixture(); flags.data.rows[0] = [["live_authorized", true], ["stop_live_this_process", true], ["emergency_this_process", true]];
+  assert.deepEqual(systemDecode(flags).flags, { live_authorized: true, stop_live_this_process: true, emergency_this_process: true }); // No new boolean permission policy.
+});
+test("native risk source order, partial venue scope, false flags and known zero remain distinct from empty unavailable data", () => {
+  const source = systemStatusFixture("risk", { rows: [systemRiskRow({ scope: "VENUE", venue: "BYBIT", durable: false, status: "RESTORED", last_observed_ns: 0 }), systemRiskRow({ status: "FRESH" })] });
+  const page = systemDecode(source, "risk");
+  assert.deepEqual(page.rows.map(r => r.scope), ["VENUE", "AGGREGATE"]); assert.equal(page.rows[0].venue_id, "BYBIT");
+  assert.equal(page.rows[0].durable, false); assert.equal(page.rows[0].trip_count, 0n); assert.equal(page.rows[0].last_observed_ns, 0n);
+  source.data.rows.pop(); assert.equal(systemDecode(source, "risk").rows.length, 1); // No aggregate/all-venues requirement.
+  source.data.rows = []; assert.throws(() => systemDecode(source, "risk"), PayloadRefused);
+});
+test("system native success field sets and ordered row pairs refuse extra, missing, swapped, duplicate and incorrectly typed facts", () => {
+  for (const change of [
+    s => { s.extra = true; }, s => { s.projection = "private-system-status/v2"; }, s => { s.data.extra = true; },
+    s => { s.data.v = true; }, s => { s.data.v = 2; }, s => { s.data.request_id = null; }, s => { s.data.request_id += "\n"; },
+    s => { s.data.verb = "risk.status"; }, s => { s.data.as_of_utc_ns = 2n ** 63n; }, s => { s.data.as_of_utc_ns = null; },
+    s => { s.data.rows = []; }, s => { s.data.rows.push(structuredClone(s.data.rows[0])); },
+    s => { s.data.rows[0].pop(); }, s => { s.data.rows[0].push(["ready", true]); },
+    s => { s.data.rows[0].reverse(); }, s => { s.data.rows[0][0][1] = 1; }, s => { s.data.rows[0][0][1] = null; },
+    s => { s.data.rows[0][1][0] = "live_authorized"; }, s => { s.data.rows[0][0].push(false); },
+    s => { s.data.rows[0] = Object.fromEntries(s.data.rows[0]); },
+  ]) { const source = systemStatusFixture(); change(source); assert.throws(() => systemDecode(source), PayloadRefused); }
+  for (const row of [
+    systemRiskRow({ book: "PAPER" }), systemRiskRow({ scope: "GLOBAL" }), systemRiskRow({ venue: "BINANCE" }),
+    systemRiskRow({ scope: "VENUE" }), systemRiskRow({ scope: "VENUE", venue: "OTHER" }), systemRiskRow({ durable: 1 }),
+    systemRiskRow({ status: "UNKNOWN" }), systemRiskRow({ day_latched: null }), systemRiskRow({ trip_count: -1 }), systemRiskRow({ last_observed_ns: -1 }),
+    systemRiskRow({ trip_count: "1" }), systemRiskRow({ last_observed_ns: true }),
+  ]) assert.throws(() => systemDecode(systemStatusFixture("risk", { rows: [row] }), "risk"), PayloadRefused);
+  const duplicate = systemStatusFixture("risk", { rows: [systemRiskRow(), systemRiskRow()] });
+  assert.throws(() => systemDecode(duplicate, "risk"), PayloadRefused);
+});
+test("system refusals retain their exact original model/code/status and never turn absence into empty success or trigger retry", async () => {
+  for (const [code, status, expected] of [["UNAVAILABLE", 503, "UNAVAILABLE"], ["PEER_REFUSED", 403, "AUTH_REQUIRED"], ["LIMIT", 413, "LIMIT"], ["BAD_REQUEST", 400, "BAD_REQUEST"], ["EDIT_ON_SAFE_BOX_PAGE", 503, "UNAVAILABLE"], ["CONDITION_HOLDS", 503, "UNAVAILABLE"], ["AUDIT_FAILED", 503, "UNAVAILABLE"], ["REFUSED", 503, "UNAVAILABLE"]]) {
+    const source = { projection: "private-system-status/v1", data: { v: 1, request_id: "status-read", verb: "refused", code } };
+    assert.equal(systemDecode(source).kind, "refused");
+    let calls = 0;
+    const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls += 1; return new Response(wire(source), { status, headers: { "content-type": "application/json" } }); } });
+    await assert.rejects(client.systemStatus("live"), e => e.code === expected); assert.equal(calls, 1);
+    source.data.rows = []; assert.throws(() => systemDecode(source), PayloadRefused);
+  }
+  const source = { projection: "private-system-status/v1", data: { v: 1, request_id: "status-read", verb: "refused", code: "RATE_CAPPED" } };
+  assert.throws(() => systemDecode(source), PayloadRefused);
+  source.data.code = "UNAVAILABLE"; source.data.request_id = null; assert.throws(() => systemDecode(source), PayloadRefused); // Original HTTP binding needs its actual nonnull request ID.
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(wire(systemStatusFixture()), { status: 503, headers: { "content-type": "application/json" } }) });
+  await assert.rejects(client.systemStatus("live"), e => e.code === "INVALID_RESPONSE");
+});
+test("actual system React render keeps source labels scoped and raw observation coordinates solely inside details", () => {
+  const live = systemDecode(systemStatusFixture()), risk = systemDecode(systemStatusFixture("risk"), "risk");
+  const liveMarkup = systemStatusMarkup(live), riskMarkup = systemStatusMarkup(risk), offline = systemStatusMarkup(risk, "en", true), ar = systemStatusMarkup(risk, "ar");
+  assert.ok(liveMarkup.includes("Authorization flag for this process")); assert.ok(liveMarkup.includes("Stop-LIVE flag for this process"));
+  assert.ok(riskMarkup.includes("Recorded state")); assert.ok(riskMarkup.includes("LIVE aggregate")); assert.ok(riskMarkup.includes("UNRESTORED"));
+  assert.ok(riskMarkup.includes("Read time (UTC)")); assert.ok(riskMarkup.indexOf("1208925819614629174706193") > riskMarkup.indexOf("<details"));
+  assert.equal(riskMarkup.slice(0, riskMarkup.indexOf("<details")).includes("last_observed_ns"), false);
+  assert.ok(offline.includes("current state is unknown")); assert.ok(offline.includes("UNRESTORED"));
+  assert.ok(ar.includes("الحالة المسجلة")); assert.equal(riskMarkup.includes("monotonic"), false); assert.equal(riskMarkup.includes("GO LIVE"), false);
+  assert.equal(liveMarkup.includes("<button"), false); assert.equal(riskMarkup.includes("<button"), false);
+});
+test("actual system panel initially renders manual read controls and unavailable facts without invented authority", () => {
+  let calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls += 1; throw new Error("manual read required"); } });
+  const markup = systemStatusPanelMarkup(client), offline = systemStatusPanelMarkup(client, "en", false);
+  assert.ok(markup.includes("Read process flags")); assert.ok(markup.includes("Read risk scopes"));
+  assert.ok(markup.includes("independent reads")); assert.ok(markup.includes("neither trading permission nor overall system health"));
+  assert.ok(markup.includes("neither financial limits nor current position protection")); assert.ok(markup.includes("These data have not been read yet"));
+  assert.equal(markup.includes("UNRESTORED"), false); assert.equal(markup.includes("GO LIVE"), false);
+  assert.equal(calls, 0); // Render-phase transport only; mounted React effects/browser controls remain UNRUN.
+  assert.equal((offline.match(/disabled=""/g) ?? []).length, 2);
+});
+test("system reads use only the two original queryless GET paths and independent sequential captures", async () => {
+  const requests = [], client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    requests.push(String(input)); const kind = String(input).endsWith("/risk") ? "risk" : "live";
+    return new Response(wire(systemStatusFixture(kind, { asOf: kind === "live" ? 101 : 202 })), { headers: { "content-type": "application/json" } });
+  } });
+  const live = await client.systemStatus("live"), risk = await client.systemStatus("risk");
+  assert.deepEqual(requests, ["/api/v2/system/live", "/api/v2/system/risk"]);
+  assert.equal(live.value.asOfUtcNs, 101n); assert.equal(risk.value.asOfUtcNs, 202n);
+  assert.equal(systemStatusPath("risk"), requests[1]);
+  for (const bad of ["live?ready=true", "risk?book=PAPER", "guard", null]) assert.throws(() => systemStatusPath(bad), PayloadRefused);
+});
+test("the original one-inflight client cancels a late system read before a newer independent status snapshot publishes", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const source = systemStatusFixture(), started = deferred(); let first, calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => {
+    calls += 1;
+    if (calls !== 1) return new Response(wire(systemStatusFixture("risk")), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(c) { first = c; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.systemStatus("live"), rejected = assert.rejects(old, e => e.code === "CANCELLED"); await started.promise;
+  const current = await client.systemStatus("risk"); first.enqueue(new TextEncoder().encode(wire(source))); first.close(); await rejected;
+  assert.equal(current.value.kind, "risk"); assert.equal(current.value.rows[0].last_observed_ns, 2n ** 80n + 17n); assert.equal(calls, 2);
 });

@@ -67,20 +67,23 @@ async def _case_test_same_semantics_returns_original_receipt_before_new_rule_met
     assert prospective.rule_version_id != definition.rule_version_id
     assert prospective.content_bytes() == definition.content_bytes()
     before = _counts(runtime)
+    repository = _repository(runtime)
+    owner = repository.owner
+    deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
     checks: list[int] = []
 
     def read(writer: WriterConnection) -> StrategyRegistrationReceipt | None:
         with writer.transaction(), writer.read_budget(lambda: checks.append(1)):
             lease = writer._active_read_budget()
-            found = _repository(runtime).find_definition_pending(
+            found = repository.find_definition_pending(
                 writer,
                 prospective,
-                deadline_ns=runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                deadline_ns=deadline,
             )
             assert writer._active_read_budget() is lease
             return found
 
-    assert runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == original
+    assert owner.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == original
     assert checks
     assert _counts(runtime) == before
 
@@ -106,17 +109,20 @@ async def _case_test_lookup_keeps_real_short_id_collision_refusal_without_writes
     assert left.content_sha256() != right.content_sha256()
     await _register(runtime, left)
     before = _counts(runtime)
+    repository = _repository(runtime)
+    owner = repository.owner
+    deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
     def read(writer: WriterConnection) -> None:
         with writer.transaction():
-            _repository(runtime).find_definition_pending(
+            repository.find_definition_pending(
                 writer,
                 right,
-                deadline_ns=runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                deadline_ns=deadline,
             )
 
     with pytest.raises(StrategyCollisionError, match="SHORT_ID_FULL_HASH_COLLISION"):
-        runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        owner.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     assert _counts(runtime) == before
 
 

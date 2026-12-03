@@ -33,8 +33,8 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_brain_authority import BookBrainAuthorities
     from trader.sys.service.paper_service import NativePaperService
     from trader_domain.guard_wire import RegisteredAuthority
-    from trader_domain.plan_eval import PlanContext, TriggerEvent
-    from trader_domain.plan_intent import PlanIntentInputs
+    from trader_domain.plan_eval import Decision, PlanContext, TriggerEvent
+    from trader_domain.plan_intent import PlanIntentInputs, PlanIntentSeed
     from trader_domain.plan_records import ExecutionPlanRecord, ExecutionPlanRequest
     from trader_domain.promotion_mode import StageUseView
     from trader_domain.risk_intent import AuthorityScope
@@ -172,10 +172,12 @@ def build_paper_plans(  # noqa: PLR0913 -- Independent original owners/facts and
     resources: PlanResources,
     limits: PlanBookLimits,
     context: Callable[[ExecutionPlanRecord], PlanContext],
-    inputs: Callable[[ExecutionPlanRecord, TriggerEvent], PlanIntentInputs],
+    inputs: Callable[[ExecutionPlanRecord, TriggerEvent], PlanIntentInputs] | None,
     current_utc_ns: Callable[[], int],
     monotonic_ns: Callable[[], int],
     stage_use_view: StageUseView | None,
+    fire_inputs: Callable[[ExecutionPlanRecord, TriggerEvent, Decision], PlanIntentSeed]
+    | None = None,
 ) -> PaperPlanRuntime:
     """Build the actual actors once, using the SAME started native preview risk.
 
@@ -203,5 +205,6 @@ def build_paper_plans(  # noqa: PLR0913 -- Independent original owners/facts and
         context=context,
         inputs=inputs,
         current_utc_ns=current_utc_ns,
+        fire_inputs=fire_inputs,
     )
     return PaperPlanRuntime(book, trigger, executor, current_utc_ns)

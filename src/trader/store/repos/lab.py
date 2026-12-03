@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
+from typing import TYPE_CHECKING, Literal, cast
 
-from pydantic import Field, model_validator
+from pydantic import Field
 
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.migrate import require_full
@@ -19,16 +19,15 @@ from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SECONDS_PER_DAY
 from trader_domain.health_wire import MAX_FRAME_BYTES
+from trader_domain.lab_batch import RegisteredBatch as RegisteredBatch  # noqa: PLC0414 -- Preserve the original public type identity.
 from trader_domain.lab_ledger import (
     MAX_GRID_POINTS,
     CoreMetric,
     FailedTrial,
     IngestCode,
-    Registration,
     ResearchImport,
     RunEntry,
     SharpeAccumulator,
-    StatisticalPolicy,
     TrialDelivery,
     TrialKey,
     TrialOutcome,
@@ -45,7 +44,7 @@ from trader_domain.lab_ledger import (
 from trader_domain.lab_read import LabPublicationRead, LabPublicationRecord, LabPublicationV1
 from trader_domain.lab_records import ReportRecord, RunSeal, parse_record
 from trader_domain.lab_result_document import BatchResultDocument  # noqa: TC001 -- Pydantic field type at runtime.
-from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
+from trader_domain.lab_spec import JobSpec, RunManifest
 from trader_domain.lab_stats import raw_moments
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Origin
 from trader_domain.risk_intent import RiskBook
@@ -60,27 +59,6 @@ if TYPE_CHECKING:
 
 
 _CONTEXT = AuditContext("SYSTEM", "lab.ingest", RiskBook.BACKTEST)
-
-
-class RegisteredBatch(LabModel):
-    registration: Registration
-    jobs: Annotated[tuple[JobSpec, ...], Field(min_length=1, max_length=MAX_GRID_POINTS)]
-    policy: StatisticalPolicy
-    deadline_utc_ns: Nanoseconds
-    source: RegistrationSource | None = Field(default=None, exclude_if=lambda value: value is None)
-
-    @model_validator(mode="after")
-    def _registered_context(self) -> Self:
-        self.registration.require_jobs(self.jobs)
-        if tuple(sorted(self.jobs, key=lambda job: job.trial_ref)) != self.jobs:
-            raise ValueError("batch jobs are ordered by registered trial reference")
-        if any(job.context != self.jobs[0].context for job in self.jobs):
-            raise ValueError("comparative trials share data/code/models/limit set/seed context")
-        return self
-
-    @property
-    def batch_id(self) -> str:
-        return self.digest()
 
 
 class IngestResult(LabModel):

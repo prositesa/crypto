@@ -28,7 +28,7 @@ PositiveBound = Annotated[StrictInt, Field(gt=0, le=INT64_MAX)]
 Descriptor = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
 NativeLimit = Annotated[StrictInt, Field(ge=-1)]
 LimitName = Literal["AS", "CPU", "NOFILE", "FSIZE", "NPROC", "CORE"]
-WorkerStatus = Literal["INCOMPLETE", "TIMED_OUT", "CANCELLED", "ERROR"]
+WorkerStatus = Literal["INCOMPLETE", "TIMED_OUT", "CANCELLED", "ERROR", "MEASURED"]
 WorkerPhase = Literal["OBSERVE", "READ_JOB", "READ_RECIPE", "DECODE", "EXECUTE"]
 LIMIT_NAMES: tuple[LimitName, ...] = ("AS", "CPU", "NOFILE", "FSIZE", "NPROC", "CORE")
 _DESCRIPTOR_COUNT = 3
@@ -144,3 +144,53 @@ class WorkerOutput(LabModel):
     financial_bundle_wire: StrictStr | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+
+    task_kind: Literal["STUDY_MEASUREMENTS"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    study_measurements_wire: StrictStr | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    study_unpublished_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    study_unpublished_bytes: PositiveBound | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _study_purpose(self) -> Self:
+        unpublished = self.study_unpublished_sha256 is not None
+        if unpublished != (self.study_unpublished_bytes is not None):
+            raise ValueError(
+                "unpublished study DATA requires its actual size and content reference"
+            )
+        if self.task_kind is None:
+            if self.study_measurements_wire is not None or unpublished or self.status == "MEASURED":
+                raise ValueError("study DATA requires the selected study task")
+            return self
+        if (
+            any(
+                value is not None
+                for value in (
+                    self.execution_wire,
+                    self.recorded_plans_wire,
+                    self.remaining_bindings,
+                    self.finance_wire,
+                    self.generated_wire,
+                    self.financial_bundle_wire,
+                )
+            )
+            or self.completed_cases_wire != "[]"
+        ):
+            raise ValueError("study measurement output does not carry a trial result")
+        if self.status == "MEASURED" and (
+            self.study_measurements_wire is None
+            or unpublished
+            or self.error_type is not None
+            or not self.job_verified
+            or not self.recipe_verified
+            or self.phase != "EXECUTE"
+        ):
+            raise ValueError("measured study DATA requires its complete bound delivery")
+        return self

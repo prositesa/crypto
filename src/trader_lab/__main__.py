@@ -23,6 +23,7 @@ _EXITS: dict[WorkerStatus, int] = {
     "ERROR": EXIT_ERROR,
     "TIMED_OUT": EXIT_TIMED_OUT,
     "CANCELLED": EXIT_CANCELLED,
+    "MEASURED": 0,
 }
 
 
@@ -60,6 +61,7 @@ def _request(argv: Sequence[str] | None) -> WorkerRequest:
     parser.add_argument("--mode", choices=tuple(mode.value for mode in BacktestMode), required=True)
     parser.add_argument("--reference-risk-fraction", type=Decimal)
     parser.add_argument("--max-financial-boundaries", type=int)
+    parser.add_argument("--task-kind", choices=("STUDY_MEASUREMENTS",))
     args = parser.parse_args(argv)
     raw = args.resources_json.encode("utf-8")
     if len(raw) > MAX_RESOURCE_ADMISSION_BYTES:

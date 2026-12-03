@@ -231,7 +231,7 @@ class DiagnosticArtifact(LabModel):
     stage: ArtifactStage
     before_sha256: Sha256Hex | None
     partial: Literal[True] = True
-    status: Literal["INCOMPLETE", "CANCELLED", "TIMED_OUT", "ERROR", "NO_OUTPUT"]
+    status: Literal["INCOMPLETE", "CANCELLED", "TIMED_OUT", "ERROR", "MEASURED", "NO_OUTPUT"]
     admission_attempted: bool
     opened: ModelOpened | ModelStarted | None
     retired: ModelRetired | None
@@ -1281,6 +1281,7 @@ def _bind_output(
         "deadline_utc_ns",
         "deadline_mono_ns",
         "delivery_deadline_mono_ns",
+        "task_kind",
     )
     bound = all(getattr(result, name) == getattr(request, name) for name in fields)
     errors = (() if bound else ("LAB_WORKER_OUTPUT_BINDING",)) + _resource_errors(result, request)
@@ -1298,6 +1299,8 @@ def _resource_errors(result: WorkerOutput, request: WorkerRequest) -> tuple[str,
         or result.finance_wire is not None
         or result.generated_wire is not None
         or result.financial_bundle_wire is not None
+        or result.study_measurements_wire is not None
+        or result.study_unpublished_sha256 is not None
     )
     if result.resources is None:
         return ("LAB_WORKER_RESOURCES_REQUIRED",) if execution else ()

@@ -57,6 +57,7 @@ from trader_lab.runner import (
     RunnerDeadlineError,
     RunnerExecutionError,
 )
+from trader_lab.study_worker import run_study_worker
 
 _READ_CHUNK_BYTES = 64 * 1024
 _LIMITS: tuple[tuple[LimitName, int], ...] = (
@@ -238,6 +239,14 @@ def financial_worker_output(
 
 def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], bool]) -> WorkerOutput:
     """Execute real sibling kernels and retain actual completed observations on every outcome."""
+    if request.task_kind == "STUDY_MEASUREMENTS":
+        return run_study_worker(
+            request,
+            clock,
+            observe=observe_resources,
+            read_input=_read_input,
+            processing_check=lambda: _checkpoint(request, clock, cancelled),
+        )
     observed: ObservedResources | None = None
     execution: RecordedExecution | GeneratedExecution | None = None
     completed: tuple[KernelResult, ...] = ()

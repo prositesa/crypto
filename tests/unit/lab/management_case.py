@@ -1132,7 +1132,11 @@ def management_exit_case(
     )
 
 
-def management_partial_exit_case() -> ManagementExitCase:
+def management_partial_exit_case(
+    *,
+    additional_financial_boundaries: int = 0,
+    cancelled: Callable[[], bool] | None = None,
+) -> ManagementExitCase:
     """An original BASE queue partial emits CLOSE then CANCEL_ENTRY before GTX TTL.
 
     STRESS has no at-price fill or management state. The original registered
@@ -1168,7 +1172,8 @@ def management_partial_exit_case() -> ManagementExitCase:
         entry_print_price=D("103.00"),
         entry_print_quantity=D("10.001"),
         remainder_policy=RemainderPolicy.KEEP_UNTIL_EXPIRY,
-        additional_financial_boundaries=2 * len(events) + 2,
+        additional_financial_boundaries=2 * len(events) + 2 + additional_financial_boundaries,
+        cancelled=cancelled,
     )
     assert entry.runner.finance is not None
     state = entry.runner.finance.management_state(Profile.BASE)

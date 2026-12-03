@@ -43,6 +43,7 @@ from trader_domain.venue_models import (
     CancelRequest,
     CapabilityStatus,
     OrderRequest,
+    OrderStore,
     OrderType,
     RespType,
     StpMode,
@@ -139,6 +140,54 @@ def plan_management_order(
         tif=None,
         good_till_date_ms=None,
         reduce_only=True,
+    )
+
+
+def plan_entry_cancel(
+    *,
+    scope: VenueScope,
+    key: InstrumentKey,
+    dispatch_key: DispatchKey,
+    entry_client_id: str,
+) -> CancelRequest:
+    """Original single-entry cancellation DATA; actual ownership stays with its caller."""
+    if dispatch_key.purpose is not DispatchPurpose.CANCEL_ENTRY:
+        raise ValueError("ENTRY_CANCEL_PURPOSE_REQUIRED")
+    return CancelRequest(
+        scope=scope,
+        key=key,
+        dispatch_key=dispatch_key,
+        client_id=entry_client_id,
+        venue_order_id=None,
+        store=OrderStore.ORDER,
+    )
+
+
+def plan_management_entry_cancel(
+    *, original_request: OrderRequest, intent: TradeIntent, step: ManageStep
+) -> CancelRequest:
+    """Cancel the same original PRIMARY entry, without creating dispatch authority."""
+    if (
+        step.action is not ManageAction.CANCEL_ENTRY
+        or step.quantity is not None
+        or original_request.envelope is None
+        or original_request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+        or original_request.reduce_only
+    ):
+        raise ValueError("MANAGEMENT_CANCEL_ENTRY_FACTS_REQUIRED")
+    if intent.action is not INTENT_ACTION_OF[step.action]:
+        raise ValueError("MANAGEMENT_CANCEL_ENTRY_ACTION_MISMATCH")
+    if (
+        intent.book is not original_request.scope.book
+        or intent.instrument_key != original_request.key
+        or intent.target_ref != original_request.client_id
+    ):
+        raise ValueError("MANAGEMENT_CANCEL_ENTRY_TARGET_MISMATCH")
+    return plan_entry_cancel(
+        scope=original_request.scope,
+        key=original_request.key,
+        dispatch_key=DispatchKey(intent.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0),
+        entry_client_id=original_request.client_id,
     )
 
 

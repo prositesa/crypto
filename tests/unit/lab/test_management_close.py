@@ -185,6 +185,7 @@ def test_original_management_source_seals_and_reopens_with_native_restart(
         )
         assert original.states == snapshot.management_states
         assert original.executions == snapshot.management_executions
+        assert original.prepared == snapshot.management_prepared
         assert original.native_orders == snapshot.engine.orders
         assert original.native_algos == snapshot.engine.algos
         assert original.indexed_boundaries[-1] == (
@@ -305,19 +306,25 @@ def test_real_financial_budget_refusal_keeps_completed_first_profile() -> None:
     assert after[1].management_executions[-1].native_order is None
 
 
-def test_partial_entry_retains_original_steps_without_substituting_a_cancel_factory() -> None:
+def test_partial_keeps_original_steps_at_actual_financial_budget_refusal() -> None:
     case = management_partial_exit_case()
     driver = controller(case)
     finance = case.entry.runner.finance
     assert finance is not None
     before = finance.snapshots()
-    with pytest.raises(ValueError, match="ENTRY_CANCELLATION_PLANNER_UNAVAILABLE"):
+    with pytest.raises(ValueError, match="caller-admitted allocation"):
         driver.manage_at(Profile.BASE, case.boundary)
     trace = driver.snapshot()
     assert tuple(row.step.action for row in trace.management_intents) == (
         ManageAction.CLOSE,
         ManageAction.CANCEL_ENTRY,
     )
-    assert len(trace.management_decisions) == 2
-    assert trace.management_executions == ()
-    assert finance.snapshots() == before
+    assert len(trace.management_decisions) == 1
+    assert trace.management_decisions[0].produced.step.action is ManageAction.CLOSE
+    assert trace.management_pending_cancels == (trace.management_intents[1],)
+    (attempt,) = trace.management_executions
+    assert attempt.error_type == "ValueError"
+    assert attempt.native_order is None
+    for actual, original in zip(finance.snapshots(), before, strict=True):
+        assert actual.engine == original.engine
+        assert actual.boundaries == original.boundaries

@@ -196,6 +196,9 @@ class GeneratedDriverSnapshot:
     management_executions: Annotated[
         tuple[ReferenceManagementExecution, ...], Field(exclude_if=lambda value: not value)
     ] = ()
+    management_pending_cancels: Annotated[
+        tuple[ProducedManagementIntent, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -280,6 +283,7 @@ class GeneratedCaseDriver:
         self._management_intents: list[ProducedManagementIntent] = []
         self._management_decisions: list[ManagementRiskDecision] = []
         self._management_seen: set[tuple[Profile, str, int, ManageReason, ManageAction]] = set()
+        self._management_pending_cancels: list[ProducedManagementIntent] = []
 
     def _checkpoint(self) -> None:
         self.runner.checkpoint(self._completed)
@@ -315,6 +319,7 @@ class GeneratedCaseDriver:
                     else self.runner.finance.management_executions(profile)
                 )
             ),
+            tuple(self._management_pending_cancels),
         )
 
     def _position(self, profile: Profile, event: ReplayEvent) -> ReferenceProfilePosition:
@@ -420,6 +425,50 @@ class GeneratedCaseDriver:
             raise ValueError("actual original price tick is missing")
         return Decimal(filters.snapshot.filters.tick_size)
 
+    def _management_decision(
+        self, original: ProducedManagementIntent, event: ReplayEvent
+    ) -> ManagementRiskDecision:
+        self._checkpoint()
+        if self._case_count >= self.allocation.max_cases:
+            raise ValueError("generated cases reached their independently admitted allocation")
+        self._case_count += 1
+        decision = evaluate_management(
+            original,
+            self.bindings.risk,
+            self.runner,
+            event,
+            completed=self._completed,
+        )
+        self._management_decisions.append(decision)
+        finance = self.runner.finance
+        if finance is None:
+            raise ValueError("original generated financial engines are missing")
+        finance.retain_management_decision(decision)
+        return decision
+
+    def _cancel_management_entries(self, profile: Profile, event: ReplayEvent) -> None:
+        finance = self.runner.finance
+        if finance is None:
+            raise ValueError("original generated financial engines are missing")
+        if finance.working_management_orders(profile):
+            return
+        for original in tuple(self._management_pending_cancels):
+            if original.state.profile is not profile:
+                continue
+            # The original positive view was consumed before closing. P4 now
+            # reads this world's actual working entry, including after flat;
+            # no held position or new positive view is manufactured.
+            decision = self._management_decision(original, event)
+            if decision.answer.verdict.decision is VerdictDecision.REJECTED:
+                self._management_pending_cancels.remove(original)
+                self._checkpoint()
+                continue
+            self._checkpoint()
+            request = finance.management_entry_cancel(decision)
+            finance.apply_management(decision, request, checkpoint=self._checkpoint)
+            self._management_pending_cancels.remove(original)
+            self._checkpoint()
+
     def manage_at(self, profile: Profile, event: ReplayEvent) -> None:
         """Consume original held-entry exits at this actual replay boundary."""
         self._checkpoint()
@@ -428,6 +477,7 @@ class GeneratedCaseDriver:
             raise ValueError("original generated financial engines are missing")
         if finance.working_management_orders(profile):
             return
+        self._cancel_management_entries(profile, event)
         state = finance.management_state(profile)
         if state is None:
             return
@@ -442,7 +492,8 @@ class GeneratedCaseDriver:
             initial_fill_ns=state.first_fill.utc_ns,
         )
         produced = management_intents_of_exit(state, observation, trigger_ref=event.digest())
-        decisions: list[ManagementRiskDecision] = []
+        closing: list[ProducedManagementIntent] = []
+        retained: list[ProducedManagementIntent] = []
         for original in produced:
             occurrence = (
                 profile,
@@ -455,31 +506,21 @@ class GeneratedCaseDriver:
                 continue
             self._management_seen.add(occurrence)
             self._management_intents.append(original)
+            retained.append(original)
+            if original.step.action is ManageAction.CANCEL_ENTRY:
+                self._management_pending_cancels.append(original)
+            else:
+                closing.append(original)
+        finance.retain_management_intents(tuple(retained))
+        self._checkpoint()
+        for original in closing:
+            decision = self._management_decision(original, event)
             self._checkpoint()
-            if self._case_count >= self.allocation.max_cases:
-                raise ValueError("generated cases reached their independently admitted allocation")
-            self._case_count += 1
-            decision = evaluate_management(
-                original,
-                self.bindings.risk,
-                self.runner,
-                event,
-                completed=self._completed,
-            )
-            self._management_decisions.append(decision)
-            decisions.append(decision)
-            self._checkpoint()
-        if any(item.produced.step.action is ManageAction.CANCEL_ENTRY for item in decisions):
-            # A partial entry can fill again after becoming flat. Its ordinary
-            # cancellation planner must be bound before executing this compound
-            # close; a new request or a TTL cancellation is not substituted.
-            raise ValueError("ORIGINAL_MANAGEMENT_ENTRY_CANCELLATION_PLANNER_UNAVAILABLE")
-        for decision in decisions:
             if decision.answer.verdict.decision is VerdictDecision.REJECTED:
                 continue
-            self._checkpoint()
             request = finance.management_order(decision)
             finance.apply_management(decision, request, checkpoint=self._checkpoint)
+        self._cancel_management_entries(profile, event)
 
     def _profile(self, profile: Profile, event: ReplayEvent) -> None:
         source, position = self._sources[profile], self._position(profile, event)

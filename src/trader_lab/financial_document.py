@@ -19,6 +19,7 @@ from trader_domain.lab_financial_document import (
 from trader_domain.lab_records import FinancialEpisodeRecord
 from trader_domain.lab_spec import JobSpec, RegistrationSource
 from trader_domain.native_wire import native_wire
+from trader_domain.replay_events import event_order_key
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_core import CoreFill, CoreIncome
@@ -126,6 +127,7 @@ def financial_management_source(
     executions = tuple(
         row for row in snapshot.management_executions if row.decision.produced.state in states
     )
+    decisions = tuple(row for row in snapshot.management_decisions if row.produced.state in states)
     exit_orders = {snapshot.engine.fills[index].order_id for index in source.exit_fill_indices}
     for execution in executions:
         native = execution.native_order
@@ -150,10 +152,16 @@ def financial_management_source(
         *(row.child_order_id for row in algos if row.child_order_id is not None),
     }
     orders = tuple(row for row in snapshot.engine.orders if row.order_id in identities)
+    decision_boundaries = {event_order_key(row.event) for row in decisions}
     last = max(
         source.last_boundary,
         *(row.boundary_index for row in states),
         *(row.boundary_index for row in executions),
+        *(
+            index
+            for index, row in enumerate(snapshot.boundaries)
+            if row.source_event_key in decision_boundaries
+        ),
     )
     return ReferenceEpisodeManagementSource(
         states,
@@ -165,6 +173,8 @@ def financial_management_source(
         ),
         orders,
         algos,
+        tuple(row for row in snapshot.management_prepared if row.state in states),
+        decisions,
     )
 
 

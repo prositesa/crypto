@@ -71,16 +71,17 @@ from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.cost_table import Tercile
 from trader_domain.lab_gate import LabGateMetric
 from trader_domain.lab_records import ReportMetric, ReportRecord
+from trader_domain.lab_report_numeric import ReportNumber, as_fraction, statistical_values
 from trader_domain.lab_spec import JobSpec, TimeWindow
 from trader_domain.lab_stats import MAX_SERIES, CandidateBlocks, grouped_returns, raw_moments
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, RecordDecimal, Ref
+from trader_domain.learn_records import ExactRatio
 from trader_domain.learn_stats import (
     LEARN_CTX,
     bounds,
     design_effect,
     hac_factor,
     n_eff,
-    native_decimal,
 )
 from trader_domain.risk_records import Sha256Hex
 from trader_domain.venues import InstrumentKey
@@ -146,10 +147,10 @@ class EpisodeOutcome(LabModel):
     regime: RegimeBucket
     liquidity_tercile: Tercile
     cluster_ref: Ref
-    gross_r: RawDecimal
-    stress_cost_r: RawDecimal
-    stress_net_r: RawDecimal
-    base_net_r: RawDecimal
+    gross_r: RawDecimal | ExactRatio
+    stress_cost_r: RawDecimal | ExactRatio
+    stress_net_r: RawDecimal | ExactRatio
+    base_net_r: RawDecimal | ExactRatio
     hypothetical_only: StrictBool
     model_versions_sha256: Sha256Hex
 
@@ -160,7 +161,9 @@ class EpisodeOutcome(LabModel):
             raise ValueError("an episode is a supported crypto perpetual")
         if self.key.segment not in REPORT_SEGMENTS:
             raise ValueError("an episode uses a supported linear perpetual venue segment")
-        if Fraction(self.stress_net_r) != Fraction(self.gross_r) - Fraction(self.stress_cost_r):
+        if as_fraction(self.stress_net_r) != as_fraction(self.gross_r) - as_fraction(
+            self.stress_cost_r
+        ):
             raise ValueError("STRESS net R is gross R minus STRESS cost R, exactly")
         return self
 
@@ -239,8 +242,8 @@ EXTERNAL_METRICS: Final[MappingProxyType[str, LabGateMetric]] = MappingProxyType
 # --------------------------------------------------------------------------- exact arithmetic
 
 
-def _total(values: Sequence[Decimal]) -> Fraction:
-    return sum((Fraction(native_decimal(value)) for value in values), Fraction())
+def _total(values: Sequence[ReportNumber]) -> Fraction:
+    return sum((as_fraction(value) for value in values), Fraction())
 
 
 def _quantum(value: Fraction, rounding: str) -> Decimal:
@@ -264,7 +267,7 @@ def _display(value: Fraction) -> Decimal:
     return _quantum(value, ROUND_HALF_EVEN)
 
 
-def _mean(values: Sequence[Decimal]) -> Decimal | None:
+def _mean(values: Sequence[ReportNumber]) -> Decimal | None:
     return _display(_total(values) / len(values)) if values else None
 
 
@@ -272,19 +275,20 @@ def _mean(values: Sequence[Decimal]) -> Decimal | None:
 
 
 def sample_n_eff(
-    values: Sequence[Decimal], clusters: Sequence[str], *, hac_lags: int | None
+    values: Sequence[ReportNumber], clusters: Sequence[str], *, hac_lags: int | None
 ) -> Decimal | None:
     """n_eff of unit-weight episodes in time order: Kish / DEFF / HAC (learn_stats, PLAN 4.5).
 
     ``hac_lags`` is explicit; None leaves the HAC factor, and so n_eff, unknown. One cluster or
     fewer than two episodes leave the design effect unknown.
     """
-    deff = design_effect(values, clusters)
-    hac = hac_factor(values, lags=hac_lags)
+    observations = statistical_values(values, max_values=MAX_EPISODES)
+    deff = design_effect(observations, clusters)
+    hac = hac_factor(observations, lags=hac_lags)
     return n_eff((_UNIT,) * len(values), deff=deff, hac=hac)
 
 
-def concentration_share(values: Sequence[Decimal], groups: tuple[str, ...]) -> Decimal | None:
+def concentration_share(values: Sequence[ReportNumber], groups: tuple[str, ...]) -> Decimal | None:
     """The largest group's share of the total POSITIVE contribution (PLAN 4.5 CONCENTRATED).
 
     Group totals come from ``lab_stats.grouped_returns`` (exact, losses retained). Only positive
@@ -308,7 +312,7 @@ def _year_positions(years: tuple[int, ...]) -> tuple[tuple[int, ...], ...]:
 
 
 def year_positive_share(
-    values: Sequence[Decimal],
+    values: Sequence[ReportNumber],
     years: tuple[int, ...],
     clusters: tuple[str, ...],
     *,
@@ -334,7 +338,9 @@ def year_positive_share(
     return None if eligible == 0 else _quantum(Fraction(positive, eligible), ROUND_FLOOR)
 
 
-def gross_over_cost_ratio(gross: Sequence[Decimal], cost: Sequence[Decimal]) -> Decimal | None:
+def gross_over_cost_ratio(
+    gross: Sequence[ReportNumber], cost: Sequence[ReportNumber]
+) -> Decimal | None:
     """Mean gross R over mean STRESS cost R; None unless the cost is positive; rounded DOWN."""
     if len(gross) != len(cost):
         raise ValueError("gross and cost R come in pairs")
@@ -344,7 +350,7 @@ def gross_over_cost_ratio(gross: Sequence[Decimal], cost: Sequence[Decimal]) -> 
     return _quantum(_total(gross) / total_cost, ROUND_FLOOR)
 
 
-def trades_needed(values: Sequence[Decimal]) -> Decimal | None:
+def trades_needed(values: Sequence[ReportNumber]) -> Decimal | None:
     """n = (1.645 sd / mean)^2 episodes, rounded up (PLAN BT13); None without a positive mean."""
     moments = raw_moments(values)
     if moments is None or moments.mean <= 0:
@@ -374,7 +380,7 @@ class RegimeCell:
 
 def regime_cell(
     bucket: RegimeBucket,
-    values: Sequence[Decimal],
+    values: Sequence[ReportNumber],
     clusters: Sequence[str],
     *,
     hac_lags: int | None,
@@ -405,9 +411,7 @@ def _ordered(outcomes: Sequence[EpisodeOutcome]) -> tuple[EpisodeOutcome, ...]:
         raise TypeError("episode outcomes are an explicit tuple or list")
     if len(outcomes) > MAX_EPISODES:
         raise ReportInputError(ReportInputCode.TOO_MANY_EPISODES, f"at most {MAX_EPISODES}")
-    if any(type(row) is not EpisodeOutcome for row in outcomes):
-        raise TypeError("every outcome is an exact EpisodeOutcome")
-    rows = tuple(EpisodeOutcome.model_validate(row) for row in outcomes)
+    rows = tuple(outcomes)
     if len({row.episode_ref for row in rows}) != len(rows):
         raise ReportInputError(ReportInputCode.DUPLICATE_EPISODE, "episode references repeat")
     return tuple(sorted(rows, key=_time_order))
@@ -431,7 +435,7 @@ def _version_sets(job: JobSpec, rows: tuple[EpisodeOutcome, ...]) -> Decimal | N
 
 
 def _regime_cells(
-    rows: tuple[EpisodeOutcome, ...], values: tuple[Decimal, ...], *, hac_lags: int | None
+    rows: tuple[EpisodeOutcome, ...], values: tuple[ReportNumber, ...], *, hac_lags: int | None
 ) -> tuple[RegimeCell, ...]:
     cells: list[RegimeCell] = []
     for bucket in RegimeBucket:
@@ -451,7 +455,7 @@ def _sample_and_evidence(
     job: JobSpec,
     window: TimeWindow,
     rows: tuple[EpisodeOutcome, ...],
-    stress: tuple[Decimal, ...],
+    stress: tuple[ReportNumber, ...],
     cells: tuple[RegimeCell, ...],
     hac_lags: int | None,
 ) -> list[_Pair]:
@@ -473,7 +477,7 @@ def _sample_and_evidence(
 
 
 def _net_metrics(
-    rows: tuple[EpisodeOutcome, ...], values: tuple[Decimal, ...], *, hac_lags: int | None
+    rows: tuple[EpisodeOutcome, ...], values: tuple[ReportNumber, ...], *, hac_lags: int | None
 ) -> tuple[tuple[LabGateMetric, Decimal | None], ...]:
     symbols = tuple(row.key.text for row in rows)
     days = tuple(row.utc_day for row in rows)
@@ -496,7 +500,7 @@ def _base_name(metric: LabGateMetric) -> str:
 
 
 def _without_top_symbol(
-    rows: tuple[EpisodeOutcome, ...], stress: tuple[Decimal, ...]
+    rows: tuple[EpisodeOutcome, ...], stress: tuple[ReportNumber, ...]
 ) -> list[_Pair]:
     prefix = DISPLAY_PREFIX + "without_top_symbol."
     names = (prefix + "episodes", prefix + "stress_net_r_total", prefix + "stress_net_r_mean")
@@ -509,7 +513,9 @@ def _without_top_symbol(
     return list(zip(names, (Decimal(len(kept)), _display(_total(kept)), _mean(kept)), strict=True))
 
 
-def _tercile_split(rows: tuple[EpisodeOutcome, ...], stress: tuple[Decimal, ...]) -> list[_Pair]:
+def _tercile_split(
+    rows: tuple[EpisodeOutcome, ...], stress: tuple[ReportNumber, ...]
+) -> list[_Pair]:
     pairs: list[_Pair] = []
     for tercile in Tercile:
         values = tuple(
@@ -549,7 +555,7 @@ def _cell_rows(cells: tuple[RegimeCell, ...]) -> list[_Pair]:
 
 def _display_metrics(
     rows: tuple[EpisodeOutcome, ...],
-    stress: tuple[Decimal, ...],
+    stress: tuple[ReportNumber, ...],
     trade_count: int,
     cells: tuple[RegimeCell, ...],
 ) -> list[_Pair]:
@@ -590,20 +596,10 @@ def build_report(  # noqa: PLR0913 -- Exact job, result, policy evidence and tem
     ``trade_count`` is the job's backtest trade count (an episode holds at least one trade);
     ``window`` is the evaluated window inside the pre-registered one; ``hac_lags`` is explicit.
     """
-    for model, value in ((JobSpec, job), (TimeWindow, window), (ExternalMetrics, external)):
-        if type(value) is not model:
-            raise TypeError("the builder takes its exact typed job, window and external values")
-        model.model_validate(value)
-    if blocks is not None:
-        if type(blocks) is not CandidateBlocks:
-            raise TypeError("blocks are exact CandidateBlocks or absent")
-        blocks = CandidateBlocks.model_validate(blocks)
-        if blocks.candidate_ref != job.trial_ref:
-            raise ValueError("synchronized blocks belong to the exact registered trial")
+    if blocks is not None and blocks.candidate_ref != job.trial_ref:
+        raise ValueError("synchronized blocks belong to the exact registered trial")
     if zero_regimes is not None:
-        if type(zero_regimes) is not RegisteredZeroRegimes:
-            raise TypeError("zero regimes are exact registered parameter evidence or absent")
-        RegisteredZeroRegimes.model_validate(zero_regimes).require_job(job)
+        zero_regimes.require_job(job)
     rows = _ordered(outcomes)
     _check_window(job, window, rows)
     if trade_count < len(rows):
@@ -625,7 +621,10 @@ def build_report(  # noqa: PLR0913 -- Exact job, result, policy evidence and tem
             LabGateMetric.NEGATIVE_REGIME_CELLS.value,
             None if unknown_cell else Decimal(negative),
         ),
-        *((f"stress.return.{index:06d}", value) for index, value in enumerate(stress)),
+        *(
+            (f"stress.return.{index:06d}", value)
+            for index, value in enumerate(statistical_values(stress, max_values=MAX_EPISODES))
+        ),
         *(
             (f"stress.block.{index:06d}", value)
             for index, value in enumerate(() if blocks is None else blocks.scores)

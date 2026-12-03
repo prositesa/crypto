@@ -26,9 +26,10 @@ from typing import Annotated, Literal
 from pydantic import Field, StrictInt, model_validator
 
 from trader_domain.exchange_models import to_decimal
+from trader_domain.lab_report_numeric import ReportNumber, as_fraction, statistical_values
 from trader_domain.lab_rng import SplitMix64Stream
 from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS, UINT64_MAX, LabModel, Ref
-from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal
+from trader_domain.learn_records import ExactRatio, LearningRawDecimal, LearningRecordDecimal
 from trader_domain.learn_stats import (
     LEARN_CTX,
     native_decimal,
@@ -76,9 +77,9 @@ class RawMoments:
     kurtosis: Decimal | None
 
 
-def raw_moments(values: Sequence[Decimal]) -> RawMoments | None:
+def raw_moments(values: Sequence[ReportNumber]) -> RawMoments | None:
     """Unwinsorized observations; kurtosis is raw, not excess; no variance invention."""
-    rows = _values(values)
+    rows = _values(statistical_values(values, max_values=MAX_SERIES))
     if len(rows) < MIN_VARIANCE_OBSERVATIONS:
         return None
     with localcontext(LEARN_CTX):
@@ -564,14 +565,21 @@ def time_under_water(
 
 
 def grouped_returns(
-    values: Sequence[Decimal], groups: tuple[str, ...]
+    values: Sequence[ReportNumber], groups: tuple[str, ...]
 ) -> tuple[tuple[str, Fraction], ...]:
     """Exact additivity by supplied point-in-time labels, retaining negative contributions.
 
     Labels are data. This kernel neither classifies regimes nor applies concentration
     or promotion policy. No timestamp/source authenticity is inferred from a label.
     """
-    rows = _values(values)
+    if not isinstance(values, tuple | list) or len(values) > MAX_SERIES:
+        raise ValueError("observations are a bounded explicit sequence")
+    rows = tuple(
+        as_fraction(value)
+        if isinstance(value, ExactRatio)
+        else Fraction(to_decimal(native_decimal(value)))
+        for value in values
+    )
     if type(groups) is not tuple or len(groups) != len(rows):
         raise ValueError("every supplied return has exactly one immutable group label")
     if any(type(name) is not str or not 0 < len(name) <= MAX_REF_CHARS for name in groups):

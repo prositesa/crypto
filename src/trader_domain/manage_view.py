@@ -53,7 +53,7 @@ from pydantic import Field, TypeAdapter
 
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import PositionDirection, Symbol
-from trader_domain.manage_vocab import ManageAction, ManageReason
+from trader_domain.manage_vocab import ManageAction, ManageReason, TakeProfitKind, TpSlice
 from trader_domain.risk_intent import MAX_REF_CHARS, NEW_TRADE, RiskBook, TradeRef
 
 DISPATCH_STATES: Final = (
@@ -161,6 +161,17 @@ def _review_book(value: RiskBook) -> None:
 # ---------------------------------------------------------------------------------------------
 
 
+def _order_progress(
+    dispatch_state: str, state_ver: int, cumulative_filled: Decimal, created_ns: int
+) -> None:
+    _member(dispatch_state, DISPATCH_STATES, "the dispatch state")
+    if dispatch_state in {"COMPLETED", "REJECTED"}:
+        raise ValueError("a terminal dispatch is never an open order")
+    _whole(state_ver, "the order's state version")
+    _not_negative(cumulative_filled, "the cumulative filled quantity")
+    _whole(created_ns, "the decision time")
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ManagementOrderRow:
     """One open management order of a trade, as its journal holds it (OP16 ``PendingAction``):
@@ -181,12 +192,36 @@ class ManagementOrderRow:
         _reference(self.intent_id, "the intent id")
         if type(self.action) is not ManageAction or type(self.reason) is not ManageReason:
             raise TypeError("an order row has a native ManageAction and ManageReason")
-        _member(self.dispatch_state, DISPATCH_STATES, "the dispatch state")
-        if self.dispatch_state in {"COMPLETED", "REJECTED"}:
-            raise ValueError("a terminal dispatch is never an open order")
-        _whole(self.state_ver, "the order's state version")
-        _not_negative(self.cumulative_filled, "the cumulative filled quantity")
-        _whole(self.created_ns, "the decision time")
+        _order_progress(
+            self.dispatch_state, self.state_ver, self.cumulative_filled, self.created_ns
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ManagementTakeProfitOrderRow:
+    """An original TP order's actual target/kind and observed transport progress.
+
+    A TP has no invented OP15 action or reason. Its original planner target is
+    DATA; an ACK or an open row does not complete that target.
+    """
+
+    intent_id: str
+    target: TpSlice
+    kind: TakeProfitKind
+    dispatch_state: str
+    state_ver: int
+    cumulative_filled: Decimal
+    created_ns: int
+
+    def __post_init__(self) -> None:
+        _reference(self.intent_id, "the intent id")
+        if type(self.target) is not TpSlice or type(self.kind) is not TakeProfitKind:
+            raise TypeError("a TP row has its native original target and execution kind")
+        _order_progress(
+            self.dispatch_state, self.state_ver, self.cumulative_filled, self.created_ns
+        )
+        if self.cumulative_filled > self.target.quantity:
+            raise ValueError("actual TP fills cannot exceed the original planned order")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -223,7 +258,7 @@ class ManagedPositionRow:
     wind_down: bool
     closed: bool
     risk_usd: Fraction
-    orders: tuple[ManagementOrderRow, ...]
+    orders: tuple[ManagementOrderRow | ManagementTakeProfitOrderRow, ...]
     current_price: Decimal | None = None
     current_r: Fraction | None = None
     unrealised_pnl: Decimal | None = None
@@ -276,9 +311,10 @@ class ManagedPositionRow:
 
     def _check_orders(self) -> None:
         if type(self.orders) is not tuple or any(
-            type(order) is not ManagementOrderRow for order in self.orders
+            type(order) not in {ManagementOrderRow, ManagementTakeProfitOrderRow}
+            for order in self.orders
         ):
-            raise TypeError("the orders are a tuple of native ManagementOrderRow")
+            raise TypeError("the orders are a tuple of native management or TP order rows")
         if len({order.intent_id for order in self.orders}) != len(self.orders):
             raise ValueError("an open order is listed once")
 

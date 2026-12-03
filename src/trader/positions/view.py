@@ -16,6 +16,7 @@ price, R or PnL. A journal that lists a completed intent as pending contradicts 
 refused, never shown as an open order. AR-P-11: trader.positions and L0 only.
 """
 
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 
@@ -26,7 +27,13 @@ from trader.positions.manager import (
     PendingAction,
 )
 from trader_domain.manage_eval import hard_deadline, r_multiple, risk_usd
-from trader_domain.manage_view import ManagedPositionRow, ManagementOrderRow, PnlUnit
+from trader_domain.manage_view import (
+    ManagedPositionRow,
+    ManagementOrderRow,
+    ManagementTakeProfitOrderRow,
+    PnlUnit,
+)
+from trader_domain.management_command import TakeProfitRequest
 from trader_domain.risk_money import linear_pnl
 
 
@@ -89,7 +96,9 @@ def position_row(record: ManagementRecord, *, mark: Decimal | None = None) -> Ma
     )
 
 
-def _order_rows(record: ManagementRecord) -> tuple[ManagementOrderRow, ...]:
+def _order_rows(
+    record: ManagementRecord,
+) -> tuple[ManagementOrderRow | ManagementTakeProfitOrderRow, ...]:
     """The record's pending requests in journal order (the order they were decided and sent).
 
     Raises:
@@ -101,11 +110,21 @@ def _order_rows(record: ManagementRecord) -> tuple[ManagementOrderRow, ...]:
     return tuple(_order_row(pending) for pending in record.pending)
 
 
-def _order_row(pending: PendingAction) -> ManagementOrderRow:
+def _order_row(pending: PendingAction) -> ManagementOrderRow | ManagementTakeProfitOrderRow:
     """One journalled request as its row; its transport state is not a venue effect."""
     if type(pending.state) is not DispatchState:
         raise TypeError("native dispatch state required")
     command = pending.command
+    if isinstance(command, TakeProfitRequest):
+        return ManagementTakeProfitOrderRow(
+            intent_id=command.intent.intent_id,
+            target=replace(command.plan.target),
+            kind=command.kind,
+            dispatch_state=pending.state.value,
+            state_ver=command.state_ver,
+            cumulative_filled=pending.cumulative_filled,
+            created_ns=command.created_ns,
+        )
     return ManagementOrderRow(
         intent_id=command.intent.intent_id,
         action=command.step.action,

@@ -446,6 +446,7 @@ def _tp_plans(
     quantities: tuple[Fraction, ...],
     held: Fraction,
     filled: int,
+    completed: tuple[bool, ...] | None = None,
 ) -> tuple[PlannedTakeProfit, ...]:
     """The single PM-5 clipping/carry/minimum/dust loop, with original parts."""
     slices: list[PlannedTakeProfit] = []
@@ -454,6 +455,10 @@ def _tp_plans(
     for index in range(filled, len(prices)):
         price = prices[index]
         pending.append(quantities[index])
+        if completed is not None and completed[index]:
+            # Preserve interval/zero parts while carrying only to an unfinished
+            # target's original price. A completed price is never rearmed.
+            continue
         size = min(sum(pending, _ZERO), held - total)
         parts = _tp_parts(pending, size)
         if size <= 0:
@@ -636,7 +641,12 @@ def tp_ladder(
     return tuple(
         plan.target
         for plan in _tp_plans(
-            filters, prices=prices, quantities=quantities, held=held, filled=filled
+            filters,
+            prices=prices,
+            quantities=quantities,
+            held=held,
+            filled=filled,
+            completed=None if allocation is None else allocation.completed_targets,
         )
     )
 
@@ -685,6 +695,7 @@ def planned_tp_ladder(
         quantities=quantities,
         held=available,
         filled=filled,
+        completed=allocation.completed_targets,
     )
     required = list(allocation.committed_quantities)
     for plan in plans:

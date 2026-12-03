@@ -39,7 +39,7 @@ from trader.store.repos.paper_risk import (
 )
 from trader_domain.brain_ids import EvidenceRef
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+from trader_domain.exchange_models import AlgoStatus, OrderStatus, OrderType, Side
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
@@ -56,7 +56,7 @@ from trader_domain.exec_machine import (
     TradeState,
 )
 from trader_domain.exec_plan import PlanFacts
-from trader_domain.guard_wire import GateOrigin
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
 from trader_domain.manage_vocab import ManageAction, TakeProfitKind
 from trader_domain.management_command import ManagementCommand, ManagementRequest, TakeProfitRequest
 from trader_domain.management_take_profit import TakeProfitBindingV2
@@ -73,7 +73,7 @@ from trader_domain.risk_intent import IntentEffect, RiskBook, WorkingType
 from trader_domain.risk_records import RiskCheckRecord, plain_object
 from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
 from trader_domain.user_events import AlgoEvent, OrderEvent
-from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, VenueFill
+from trader_domain.venue_models import AlgoRequest, AlgoType, CancelRequest, OrderRequest, VenueFill
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -1546,6 +1546,104 @@ def capture_delivery_protection_origin(
     return replace(origin, delivery_dispatch=record) if normal is not None else origin
 
 
+def _take_profit_delivery_request(
+    record: DispatchRecord, request: OrderRequest | AlgoRequest
+) -> bool:
+    """Actual native request facts must equal the original SYSTEM dispatch."""
+    if (
+        (request.dispatch_key, request.scope, request.key, request.client_id, request.side)
+        != (record.key, record.scope, record.instrument, record.client_id, record.side)
+        or not request.reduce_only
+        or request.quantity != record.quantity
+    ):
+        return False
+    params = decode(WriteRequest, record.canonical_request).params
+    if isinstance(request, AlgoRequest):
+        price = params.get("triggerPrice")
+        return (
+            request.algo_type is AlgoType.TAKE_PROFIT_MARKET
+            and not request.close_position
+            and price is not None
+            and request.trigger_price == Decimal(price)
+        )
+    price = params.get("price")
+    return (
+        request.order_type is OrderType.LIMIT
+        and price is not None
+        and request.price == Decimal(price)
+    )
+
+
+def _check_take_profit_delivery_parent(
+    writer: WriterConnection,
+    image: _CheckpointImage,
+    record: DispatchRecord,
+    saved: PaperSaved,
+    event: AlgoEvent | OrderEvent,
+) -> None:
+    """Same original E19 Saved parent/child, after the real Core/Risk/TX1 join.
+
+    TP parents live in the complete native Saved, not the cover's fixed-stop
+    slot. A child is owned only by that parent's actual child_order_id.
+    """
+    if event.stamp.scope != record.scope or event.key != record.instrument:
+        raise AuditIntegrityError("PAPER_PROTECTION_TP_DELIVERY_SCOPE_CHANGED")
+    engine = _checkpoint_engine(writer, image, saved)
+    parents = tuple(
+        row
+        for row in read_items(writer, engine.algos)
+        if row.request.dispatch_key == record.key and row.request.client_id == record.client_id
+    )
+    if parents:
+        if len(parents) != 1 or not _take_profit_delivery_request(record, parents[0].request):
+            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_TP_PARENT_REQUIRED")
+        parent = parents[0]
+        if type(event) is AlgoEvent:
+            if (
+                event.algo_id != parent.algo_id
+                or event.client_algo_id != parent.request.client_id
+                or event.side != record.side
+                or event.reduce_only is not True
+                or event.status.value
+                not in {"NEW", "TRIGGERED", "FINISHED", "CANCELED", "EXPIRED", "REJECTED"}
+            ):
+                raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_TP_PARENT_EVENT_REQUIRED")
+            return
+        children = tuple(
+            row
+            for row in read_items(writer, engine.orders)
+            if row.order_id == parent.child_order_id == event.order_id
+        )
+        if (
+            len(children) != 1
+            or children[0].request.dispatch_key != record.key
+            or children[0].request.scope != record.scope
+            or children[0].request.key != record.instrument
+            or children[0].request.client_id != event.client_id
+            or children[0].request.side != record.side
+            or children[0].request.quantity != record.quantity
+            or not children[0].request.reduce_only
+            or event.side != record.side
+            or event.reduce_only is not True
+        ):
+            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_TP_CHILD_REQUIRED")
+        return
+    orders = tuple(
+        row
+        for row in read_items(writer, engine.orders)
+        if row.request.dispatch_key == record.key and row.request.client_id == record.client_id
+    )
+    if (
+        type(event) is not OrderEvent
+        or len(orders) != 1
+        or orders[0].order_id != event.order_id
+        or not _take_profit_delivery_request(record, orders[0].request)
+        or event.side != record.side
+        or event.reduce_only is not True
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_TP_ORDER_REQUIRED")
+
+
 def _check_delivery_parent(
     writer: WriterConnection,
     image: _CheckpointImage,
@@ -1563,6 +1661,14 @@ def _check_delivery_parent(
         or record.origin is not GateOrigin.SYSTEM
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_DELIVERY_TRADE_REQUIRED")
+    if (
+        management_dispatch == record
+        and record.key.purpose is DispatchPurpose.PROTECT_TP
+        and not record.safety_exit
+        and record.reduce_only
+    ):
+        _check_take_profit_delivery_parent(writer, image, record, saved, event)
+        return
     if record.key.purpose is not DispatchPurpose.PROTECT_STOP:
         normal = (
             management_dispatch == record

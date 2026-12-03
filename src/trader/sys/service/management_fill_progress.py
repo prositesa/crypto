@@ -181,12 +181,22 @@ class PaperManagementFillCut:
                 "PAPER_MANAGEMENT_COMPLETE_NATIVE_FILLS_REQUIRED"
             )
         external, entry, reducing = Decimal(0), Decimal(0), Decimal(0)
+        membership = set(trade.fill_ids)
         per_client: dict[str, Decimal] = {}
         per_entry: dict[str, Decimal] = {}
         ordered: list[ManagementFill] = []
+        native_fills = (
+            fact.fill
+            for fact in saved.transition.fills
+            if (fact.fill.order_id, fact.fill.trade_id) in membership
+        )
         with localcontext(_ARITHMETIC):
-            for identity in trade.fill_ids:
-                fill = VenueFill.model_validate(fills[identity], strict=True)
+            # E2 stores fill_ids as a sorted membership set. native_facts keeps
+            # the SAME engine's original append order through Paper FULL/reopen;
+            # use that owner order, never lexical IDs or mutable UTC sorting.
+            for raw in native_fills:
+                fill = VenueFill.model_validate(raw, strict=True)
+                identity = (fill.order_id, fill.trade_id)
                 if (fill.scope, fill.key, fill.ownership) != (
                     trade.scope,
                     trade.key,
@@ -495,6 +505,11 @@ class PaperManagementFillCut:
         result = None
         unresolved: list[str] = []
         for binding, row, quantity in sorted(targets, key=lambda item: item[0].target.through):
+            if not isinstance(binding, PaperTakeProfitBindingV1):
+                # V2 carries actual parts/full-order proofs into the ordered
+                # allocation fold. Its completed mask may legitimately be
+                # out of order; legacy through is not a V2 debt predicate.
+                continue
             if quantity != row.quantity or binding.target.through <= through:
                 continue
             if binding.prior_through != through:

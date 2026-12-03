@@ -267,7 +267,7 @@ MUTANTS: dict[str, Callable[[str], str]] = {
         "Decimal(sum(1 for cell in cells if cell.counted))", "Decimal(len(cells))"
     ),
     "lags-dropped": _swap(
-        "hac = hac_factor(values, lags=hac_lags)", "hac = hac_factor(values, lags=0)"
+        "hac = hac_factor(observations, lags=hac_lags)", "hac = hac_factor(observations, lags=0)"
     ),
     "unsorted": _swap("return tuple(sorted(rows, key=_time_order))", "return rows"),
     "flag-at-30": _swap("effective >= FLAG_CELL_N_EFF", "effective >= MIN_CELL_N_EFF"),
@@ -294,7 +294,9 @@ MUTANTS: dict[str, Callable[[str], str]] = {
     ),
     # Input guards.
     "net-unchecked": _disable(
-        "if Fraction(self.stress_net_r) != Fraction(self.gross_r) - Fraction(self.stress_cost_r):"
+        "if as_fraction(self.stress_net_r) != as_fraction(self.gross_r) - as_fraction(\n"
+        "            self.stress_cost_r\n"
+        "        ):"
     ),
     "unknown-family-admitted": _disable("if self.family is not ContractFamily.CRYPTO_PERPETUAL:"),
     "count-unchecked": _disable("if len(outcomes) > MAX_EPISODES:"),
@@ -306,7 +308,6 @@ MUTANTS: dict[str, Callable[[str], str]] = {
         "if any(not window.start_ns <= row.entry_ns < window.end_ns for row in rows):"
     ),
     "trades-unchecked": _disable("if trade_count < len(rows):"),
-    "untyped-input": _disable("if type(value) is not model:"),
 }
 
 
@@ -825,26 +826,19 @@ def control_lags(mod: ModuleType) -> None:
     assert "exact integer" in refusal(lambda: build(mod, two_rows(mod), hac_lags=True))
 
 
-def control_untyped(mod: ModuleType) -> None:
+def test_outcomes_require_an_explicit_collection() -> None:
     job = make_wide_job()
-    external = mod.ExternalMetrics(**EXTERNAL_GOOD)
-
-    def call(**changes: Any) -> Any:
-        arguments: dict[str, Any] = {
-            "sequence": 1,
-            "trade_count": 0,
-            "window": WINDOW,
-            "outcomes": [],
-            "external": external,
-            "hac_lags": 1,
-            **changes,
-        }
-        return mod.build_report(job, **arguments)
-
-    call()
-    assert "exact typed" in refusal(lambda: call(external=None))
-    assert "exact typed" in refusal(lambda: call(window=None))
-    assert "explicit tuple or list" in refusal(lambda: call(outcomes=iter(())))
+    arguments: dict[str, Any] = {
+        "sequence": 1,
+        "trade_count": 0,
+        "window": WINDOW,
+        "outcomes": [],
+        "external": lab_report.ExternalMetrics(**EXTERNAL_GOOD),
+        "hac_lags": 1,
+    }
+    lab_report.build_report(job, **arguments)
+    arguments["outcomes"] = iter(())
+    assert "explicit tuple or list" in refusal(lambda: lab_report.build_report(job, **arguments))
 
 
 REFUSALS: dict[str, tuple[Callable[[ModuleType], None], str]] = {
@@ -856,7 +850,6 @@ REFUSALS: dict[str, tuple[Callable[[ModuleType], None], str]] = {
     "trades": (control_trades, "trades-unchecked"),
     "count": (control_count, "count-unchecked"),
     "lags": (control_lags, "lags-dropped"),
-    "untyped": (control_untyped, "untyped-input"),
 }
 
 

@@ -18,6 +18,8 @@ The binding plan is canonical `.cache/p12-design/PLAN.md`, its closing amendment
 - Report/replay successor `9138cb299a` reuses the three round-5 offers and P11's exact ten-file audited P12 offer. It preserves replay availability, adds registered-parameter-bound regime exclusions and STRESS block records, and removes retired report-family admissions. Static checks passed; `DIAG-P12-R5-9138CB-B` is pending, not qualification.
 - Filesystem delivery source `4184166af3` adds a manifest-bound chunk reader and bounded canonical/sealed job bundle publication. `DIAG-P12-IO-418416-B` is pending. Neither source nor a diagnostic alone proves worker isolation or phase acceptance.
 
+- Original report input source ccc2923 numeric hunks and repaired fee-occurrence source444db are integrated with source C0 and affected strict static checks. Episode arithmetic retains exact ratios through totals/identity/grouping; only original statistical consumers convert at their existing Decimal boundary, preserving legacy Decimal inputs. Native fee references retain actual source_fill_index plus content hash, so two equal original clips stay distinct. The original shortfall calculation runs once with retained native operands. No Report, LP5.2 labels or completeness is created from missing decision/arrival marks or grouping; all new behavior controls remain runtime UNRUN.
+
 ## One remaining-work list
 
 | Scope | Required remaining result |

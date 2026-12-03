@@ -6,8 +6,8 @@ import sqlite3
 import sys
 import threading
 import weakref
-from collections.abc import Iterator
-from contextlib import closing, contextmanager
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, closing, contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -26,7 +26,12 @@ from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs
 from tests.unit.store.test_e4_paper import _DeclaredFinancialData
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.admin.ctl.market_source import _make_configuration_reader
-from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE, PHASE_5_JOURNAL_KEYS
+from trader.config.keys import (
+    EXEC_REPORT_WAIT_MS,
+    PAPER_FEE_MAKER_RATE,
+    PHASE_5_JOURNAL_KEYS,
+    RUNTIME_DB_BUSY_TIMEOUT_MS,
+)
 from trader.config.registry import Key
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings, build_settings
@@ -64,7 +69,7 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_runtime import NativePaperRuntime
-from trader_domain.clock import ClockOffsetPolicy, SystemClock
+from trader_domain.clock import NS_PER_MS, ClockOffsetPolicy, SystemClock
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import (
     PaperFinancialPolicy,
@@ -421,35 +426,78 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: 
         asyncio.run(scenario())
 
 
-def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
-    tmp_path: Path,
-) -> None:
-    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
-    configuration_rows = (
-        *configuration_rows,
-        configuration_row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
+@asynccontextmanager
+async def _native_source_runtime(
+    directory: Path, monkeypatch: pytest.MonkeyPatch, *, declared_clock: bool = False
+) -> AsyncIterator[NativePaperRuntime]:
+    from tests.unit.binance_read.rig import loopback_rig  # noqa: PLC0415 -- Original positive constructors; avoid the existing test-fixture import cycle.
+    from tests.unit.ctl import test_market_loopback_hub as peer  # noqa: PLC0415
+    from tests.unit.service.test_native_paper_inputs import (  # noqa: PLC0415
+        _join_actual_core_worker,
+        _offloop_actual_core,
     )
-    settings = build_settings(settings.bootstrap, configuration_rows)
-    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
-        store,
-        clock_config,
-        financial_policy,
-        financial_source,
-    ):
+    from tests.unit.service.test_native_paper_service import BTC, _public  # noqa: PLC0415
+    from trader.sys.service.paper_financial_source import (  # noqa: PLC0415
+        NativePaperFinancialSource,
+        load_native_flat_financial_source,
+    )
 
-        async def scenario() -> PaperRepository:
-            runtime = NativePaperRuntime(
-                settings,
-                store,
-                clock_config,
-                financial_policy=financial_policy,
-                financial_source=financial_source,
-            )
+    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        clock = rig.clock
+        assert isinstance(clock, SystemClock)
+        async with (
+            _offloop_actual_core(directory, clock) as (settings, store, _core),
+            _public(rig, streams, monkeypatch) as (public, parts, _wiring),
+        ):
+            deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+
+            def prepare() -> NativePaperFinancialSource:
+                store.open_paper(
+                    paper_database_settings(
+                        settings.bootstrap.data_path(),
+                        busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                    )
+                )
+                return load_native_flat_financial_source(
+                    settings, store, public, (BTC,), deadline_ns=deadline
+                )
+
+            preparing = asyncio.create_task(asyncio.to_thread(prepare))
+            cancellations: list[asyncio.CancelledError] = []
+            financial = await _join_actual_core_worker(preparing, cancellations)
+            runtime = None
+            try:
+                if cancellations:
+                    raise cancellations[0]
+                configured = parts.clock_config
+                if declared_clock:
+                    configured = replace(configured, time_source=_DeclaredPublicClock(clock))
+                runtime = NativePaperRuntime(
+                    settings,
+                    store,
+                    configured,
+                    financial_policy=financial.policy,
+                    financial_source=financial,
+                )
+                yield runtime
+            finally:
+                if runtime is None:
+                    financial.close()
+                else:
+                    await runtime.close()
+
+
+def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _native_source_runtime(tmp_path, monkeypatch) as runtime:
             try:
                 owner = await _started(runtime)
                 assert owner is not None
                 paper = runtime._opened_paper
                 assert paper is not None
+                predecessor = await asyncio.to_thread(paper.restore_native_risk)
                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
                 engine = RiskEngine(owner, _UnavailablePreview())
                 answer = await engine.evaluate(intent)
@@ -466,7 +514,7 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
                 source = await owner.capture_source_async(snapshot.stamp)
                 assert source.risk_revision == 1
                 assert source.risk_audit_head == receipt.records[-1].record_hash
-                assert source.economic_source == native_source()
+                assert source.economic_source == predecessor.source.economic_source
                 assert all(row.status is StateStatus.UNRESTORED for row in snapshot.states)
                 # Original idempotence: no second publication/record for the same intent.
                 assert await engine.evaluate(intent) == answer
@@ -474,15 +522,15 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
             finally:
                 await runtime.close()
             assert _physical_reaped(runtime)
-            return paper
+            assert await asyncio.to_thread(
+                paper.owner.call,
+                lambda writer: writer.query(
+                    "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            ) == [(2,)]
 
-        paper = asyncio.run(scenario())
-        assert paper.owner.call(
-            lambda writer: writer.query(
-                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
-            ),
-            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-        ) == [(2,)]
+    asyncio.run(scenario())
 
 
 def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all(
@@ -493,12 +541,6 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
     the whole history (measured 1063-1077 ms after a decision FULL, DIAG-PATHNEXT-ec82b564-B2).
     The committed state read back is the same: receipt, revision, audit head and idempotence.
     Mutant: drop the trust extension (full replay after every FULL) -> the reset count is RED."""
-    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
-    configuration_rows = (
-        *configuration_rows,
-        configuration_row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
-    )
-    settings = build_settings(settings.bootstrap, configuration_rows)
     resets: list[str] = []
     original_reset = PaperRepository._reset
 
@@ -506,21 +548,8 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
         resets.append(threading.current_thread().name)
         original_reset(self)
 
-    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
-        store,
-        clock_config,
-        financial_policy,
-        financial_source,
-    ):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(
-                settings,
-                store,
-                clock_config,
-                financial_policy=financial_policy,
-                financial_source=financial_source,
-            )
+    async def scenario() -> None:
+        async with _native_source_runtime(tmp_path, monkeypatch) as runtime:
             try:
                 owner = await _started(runtime)
                 assert owner is not None
@@ -544,11 +573,11 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
                 await runtime.close()
             assert _physical_reaped(runtime)
 
-        asyncio.run(scenario())
+    asyncio.run(scenario())
 
 
 def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122: the TX1 plan, its later currentness check and
     the pre-entry setting compare the Root's financial content and the durable financial
@@ -557,30 +586,8 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
     FULL (a committed decision) refuses. Mutant: pointer identity -> the second assertion is RED."""
     from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
 
-    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
-    configuration_rows = (
-        *configuration_rows,
-        configuration_row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
-    )
-    settings = build_settings(settings.bootstrap, configuration_rows)
-    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
-        store,
-        financial_clock,
-        financial_policy,
-        financial_source,
-    ):
-        system_clock = financial_clock.clock
-        assert type(system_clock) is SystemClock
-        clock_config = replace(financial_clock, time_source=_DeclaredPublicClock(system_clock))
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(
-                settings,
-                store,
-                clock_config,
-                financial_policy=financial_policy,
-                financial_source=financial_source,
-            )
+    async def scenario() -> None:
+        async with _native_source_runtime(tmp_path, monkeypatch, declared_clock=True) as runtime:
             try:
                 owner = await _started(runtime)
                 assert owner is not None
@@ -596,7 +603,7 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
                 await runtime.close()
             assert _physical_reaped(runtime)
 
-        asyncio.run(scenario())
+    asyncio.run(scenario())
 
 
 def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(

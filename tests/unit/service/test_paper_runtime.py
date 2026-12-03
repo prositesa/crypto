@@ -6,7 +6,7 @@ import sqlite3
 import sys
 import threading
 import weakref
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, closing, contextmanager
 from dataclasses import replace
 from decimal import Decimal
@@ -80,7 +80,7 @@ from trader_domain.paper_financial import (
 from trader_domain.paper_ports import PaperTransition
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook, TradeIntent
-from trader_domain.risk_state import StateStatus
+from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import check_record
 from trader_domain.venues import VenueId
 
@@ -593,19 +593,23 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
     asyncio.run(scenario())
 
 
-def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
-    tmp_path: Path,
+def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(  # noqa: PLR0915 -- One native startup, held Writer, refused late commit and service retirement.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    settings = _functional_paper_runtime_settings(tmp_path / "settings", (EXEC_REPORT_WAIT_MS,))
-    with _financial(tmp_path) as (paper, clock_config):
-        entered, release = threading.Event(), threading.Event()
+    entered, release = threading.Event(), threading.Event()
+    retained: list[BaseException] = []
+    count_sql = "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'"
 
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
+    async def scenario() -> None:
+        async with _native_source_runtime(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert runtime is not None
             owner = await _started(runtime)
             assert owner is not None
-            original = owner.read(RiskBook.PAPER)
-            assert original is not None
+            paper = runtime._opened_paper
+            assert paper is not None
+            [(publications,)] = await paper.owner.run(lambda writer: writer.query(count_sql))
+            assert isinstance(publications, int)
 
             def hold(writer: WriterConnection) -> None:
                 assert not writer.transaction_active
@@ -618,11 +622,27 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
                     wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
                 )
             )
-            holder.start()
-            assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            observe = NativePaperRiskRepository.observe_state_async
+
+            async def observed_then_held(
+                repository: NativePaperRiskRepository, *, deadline_ns: int
+            ) -> tuple[RiskState, ...]:
+                # The native STATE FULL completes first; only then is the Writer held, so
+                # the cancelled work is the decision's own, as before STATE existed.
+                states = await observe(repository, deadline_ns=deadline_ns)
+                holder.start()
+                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                return states
+
+            monkeypatch.setattr(
+                NativePaperRiskRepository, "observe_state_async", observed_then_held
+            )
             engine = RiskEngine(owner, _UnavailablePreview())
             task = asyncio.create_task(engine.evaluate(on_book(entry_case(), RiskBook.PAPER)[0]))
             try:
+                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                original = owner.read(RiskBook.PAPER)  # After STATE, before the decision.
+                assert original is not None
                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                     while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
                         await asyncio.sleep(0.001)
@@ -644,21 +664,35 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
             assert runtime._timer is not None  # Failed uncertainty is still loop-owned.
             assert owner.read(RiskBook.PAPER) == original
             assert owner._works
+            # Only the STATE FULL is durable; the late decision commit was refused.
+            assert await asyncio.to_thread(
+                paper.owner.call,
+                lambda writer: writer.query(count_sql),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            ) == [(publications + 1,)]
+            retained.append(caught.value)
 
-        try:
+    try:
+        with pytest.raises((InvalidCommit, BaseExceptionGroup)) as exited:
             asyncio.run(scenario())
-        finally:
-            release.set()
-        assert paper.owner.call(
-            lambda writer: writer.query(
-                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
-            ),
-            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-        ) == [(1,)]
+    finally:
+        release.set()
+    if not retained:
+        raise exited.value  # The body failed first: keep its actual failure chain.
+    # The service's own retirement re-raises the same retained failure, never a substitute.
+    failure = exited.value
+    assert failure is retained[0] or (
+        isinstance(failure, BaseExceptionGroup)
+        and failure.subgroup(lambda item: item is retained[0]) is not None
+    )
 
 
-def _pause_actual_full(monkeypatch: pytest.MonkeyPatch) -> tuple[threading.Event, threading.Event]:
-    """Observe after original SQLite FULL, then hold ONLY its caller's return."""
+def _pause_actual_full(
+    monkeypatch: pytest.MonkeyPatch, *, only: Callable[[WriterConnection], bool] | None = None
+) -> tuple[threading.Event, threading.Event]:
+    """Observe after original SQLite FULL, then hold ONLY its caller's return.
+
+    ``only`` (read on the Writer thread after COMMIT) selects the one FULL to hold."""
     committed, release = threading.Event(), threading.Event()
     original = WriterConnection.transaction
 
@@ -666,6 +700,8 @@ def _pause_actual_full(monkeypatch: pytest.MonkeyPatch) -> tuple[threading.Event
     def pause(writer: WriterConnection) -> Iterator[None]:
         with original(writer):
             yield
+        if only is not None and not only(writer):
+            return
         committed.set()
         assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
@@ -679,21 +715,32 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
     monkeypatch: pytest.MonkeyPatch,
     mode: str,
 ) -> None:
-    settings = (
-        _functional_paper_runtime_settings(tmp_path / "settings", (EXEC_REPORT_WAIT_MS,))
-        if mode == "cancel"
-        else settings_at(tmp_path / "settings")
-    )
-    with _financial(tmp_path) as (paper, clock_config):
+    count_sql = "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'"
 
-        async def scenario() -> NativePaperRiskRepository:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
+    async def scenario() -> None:  # noqa: PLR0915 -- One native startup, held DECISION FULL and retirement.
+        async with _native_source_runtime(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert runtime is not None
+            if mode == "expire":
+                # The observer keeps the registered default report wait, as settings_at gave
+                # the bare runtime; the startup's functional row equals this pause's bound.
+                monkeypatch.setattr(runtime, "_report_wait", EXEC_REPORT_WAIT_MS.default.value)
             owner = await _started(runtime)
             assert owner is not None
+            paper = runtime._opened_paper
+            assert paper is not None
+            paper_writer = await paper.owner.run(lambda writer: writer)
+            [(publications,)] = await paper.owner.run(lambda writer: writer.query(count_sql))
+            assert isinstance(publications, int)
             before = owner.read(RiskBook.PAPER)
             assert before is not None
             before_clock = owner._capture_root().clock
-            committed, release = _pause_actual_full(monkeypatch)
+
+            def decision_full(writer: WriterConnection) -> bool:
+                # The native STATE FULL commits publication +1; the DECISION FULL is +2.
+                return writer is paper_writer and writer.query(count_sql) == [(publications + 2,)]
+
+            committed, release = _pause_actual_full(monkeypatch, only=decision_full)
             task = asyncio.create_task(
                 RiskEngine(owner, _UnavailablePreview()).evaluate(
                     on_book(entry_case(), RiskBook.PAPER)[0],
@@ -704,13 +751,13 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
                 # Independent original native reader proves the actual COMMIT,
                 # while the financial Writer callback is still held.
                 rows = await paper.owner.read_snapshot(
-                    lambda reader, _check: reader.query(
-                        "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
-                    ),
+                    lambda reader, _check: reader.query(count_sql),
                     timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
                 )
-                assert rows == [(2,)]
-                assert owner.read(RiskBook.PAPER) == before
+                assert rows == [(publications + 2,)]
+                held = owner.read(RiskBook.PAPER)
+                assert held is not None
+                assert held.stamp.revision == before.stamp.revision + 1  # The STATE FULL only.
                 owner.clock_source().invalidate()
                 restrictive = owner._capture_root().clock
                 assert restrictive is not before_clock
@@ -732,22 +779,21 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
             assert owner._works == {}
             after = owner.read(RiskBook.PAPER)
             assert after is not None
-            assert after.stamp.revision == before.stamp.revision + 1
+            assert after.stamp.revision == before.stamp.revision + 2  # STATE, then the DECISION.
             assert owner._capture_root().clock is restrictive
             assert owner._capture_root().clock.snapshot.invalidated
             assert paper._native_commits == {}
             assert paper._native_returns == {}
             with pytest.raises(InvalidCommit, match="unavailable"):
                 await owner.capture_source_async(after.stamp)
-            return owner
+            persisted = await asyncio.to_thread(paper.restore_native_risk)
+            assert owner._digest == persisted.risk_digest
+            assert owner._capture_root().head == persisted.source.risk_audit_head
+            snapshot = owner.read(RiskBook.PAPER)
+            assert snapshot is not None
+            assert snapshot.stamp.revision == persisted.source.risk_revision
 
-        owner = asyncio.run(scenario())
-        persisted = paper.restore_native_risk()
-        assert owner._digest == persisted.risk_digest
-        assert owner._capture_root().head == persisted.source.risk_audit_head
-        snapshot = owner.read(RiskBook.PAPER)
-        assert snapshot is not None
-        assert snapshot.stamp.revision == persisted.source.risk_revision
+    asyncio.run(scenario())
 
 
 def test_pending_paper_start_observes_one_original_constructor_and_reuses_same_result(

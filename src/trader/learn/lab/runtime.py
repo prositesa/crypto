@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import os
 from contextlib import suppress
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from trader.learn.lab.process import (
     AdmittedRecipe,
@@ -22,6 +22,9 @@ from trader.learn.lab.process import (
     LabBacktestRunError,
     LabBacktestTransport,
     RuntimeBacktestOwner,
+    StudyBacktestRun,
+    _observation_checkpoint,
+    _require_study_resume,
 )
 
 if TYPE_CHECKING:
@@ -33,6 +36,7 @@ if TYPE_CHECKING:
     from trader.learn.lab.spool import FileLabSpool
     from trader.store.repos.lab import RegisteredBatch
     from trader_domain.clock import Clock
+    from trader_domain.lab_study_measurements import StudyMeasurementSpec
     from trader_domain.lab_worker import WorkerRequest
 
 
@@ -67,6 +71,7 @@ class BacktestRuntimeFactory(Protocol):
         budget: ChannelBudget,
         recipe: AdmittedRecipe,
         wait_ms: int,
+        study: StudyMeasurementSpec | None = None,
     ) -> LabBacktestRuntime: ...
 
 
@@ -80,6 +85,7 @@ class BacktestRecoveryFactory(Protocol):
         job_sha256: str,
         deadline_ns: int,
         wait_ms: int,
+        task_kind: Literal["STUDY_MEASUREMENTS"] | None = None,
     ) -> LabBacktestRecovery: ...
 
 
@@ -91,9 +97,12 @@ class LabBacktestRuntimeError(RuntimeError):
         result: FailedBacktestRun | None,
         causes: tuple[BaseException, ...],
         owner: RuntimeBacktestOwner | None,
+        *,
+        study_result: StudyBacktestRun | None = None,
     ) -> None:
         super().__init__("LAB_RUNTIME_OPERATION_OR_CLEANUP_FAILED")
         self.result, self.causes, self.owner = result, causes, owner
+        self.study_result = study_result
 
 
 def _observe(task: asyncio.Task[None]) -> None:
@@ -114,9 +123,17 @@ class LabBacktestRuntime:
         recipe: AdmittedRecipe,
         make_owner: Callable[[asyncio.AbstractEventLoop], RuntimeBacktestOwner],
         make_operation: Callable[[], RetainedOperation[None]],
+        study: StudyMeasurementSpec | None = None,
     ) -> None:
+        member = request.job_sha256 in tuple(job.digest() for job in batch.jobs)
+        if request.task_kind == "STUDY_MEASUREMENTS":
+            member = (
+                study is not None and study.batch == batch and study.digest() == request.job_sha256
+            )
+        elif study is not None:
+            member = False
         if (
-            request.job_sha256 not in tuple(job.digest() for job in batch.jobs)
+            not member
             or request.deadline_utc_ns != batch.deadline_utc_ns
             or request.recipe_sha256 != recipe.sha256
         ):
@@ -126,7 +143,7 @@ class LabBacktestRuntime:
         )
         self.spool, self.diagnostics, self.clock = spool, diagnostics, clock
         self.batch, self.request = batch, request
-        self.budget, self.recipe = budget, recipe
+        self.budget, self.recipe, self.study = budget, recipe, study
         self._make_owner, self._make_operation = make_owner, make_operation
         self._loop = asyncio.get_running_loop()
         self._job: RetainedOperation[None] | None = None
@@ -139,6 +156,7 @@ class LabBacktestRuntime:
         self._started = self._closed = self._cancel_requested = False
         self._closing: asyncio.Task[None] | None = None
         self._result: FailedBacktestRun | None = None
+        self._study_result: StudyBacktestRun | None = None
         self._operation_errors: tuple[BaseException, ...] = ()
         self._control_errors: list[BaseException] = []
         self._error: LabBacktestRuntimeError | None = None
@@ -159,30 +177,48 @@ class LabBacktestRuntime:
         if self._cancel_requested:
             self._signal.cancel()
         self._job.start(
-            lambda: self._operation(recipe, signal), deadline_ns=self.request.deadline_mono_ns
+            lambda: self._operation(recipe, signal),
+            deadline_ns=self.request.deadline_mono_ns
+            if self.study is None
+            else self.budget.cleanup_deadline_ns,
         )
 
     def _operation(self, recipe: AdmittedRecipe, signal: CancellationSignal) -> None:
-        # This fixed callback is the original Core blocking owner. All control
-        # coroutines are still scheduled by ModelChannel on the captured loop.
         errors: list[BaseException] = []
         result: FailedBacktestRun | None = None
+        study_result: StudyBacktestRun | None = None
         try:
-            self._owner = self._make_owner(self._loop)
-            transport = LabBacktestTransport(
-                self.spool,
-                self.diagnostics,
-                self._owner,
-                self.clock,
-                max_recipe_bytes=self.request.max_recipe_bytes,
-            )
-            result = transport.run(
-                self.batch.batch_id, self.request.job_sha256, recipe, self.deadlines, signal
-            )
+            if self.study is not None:
+                study_result = self.diagnostics.recover_study(
+                    self.batch.batch_id,
+                    self.request.job_sha256,
+                    checkpoint=lambda: _observation_checkpoint(
+                        self.clock, self.budget.cleanup_deadline_ns
+                    ),
+                )
+                if study_result is not None:
+                    _require_study_resume(study_result, self.request, recipe)
+            if study_result is None:
+                self._owner = self._make_owner(self._loop)
+                transport = LabBacktestTransport(
+                    self.spool,
+                    self.diagnostics,
+                    self._owner,
+                    self.clock,
+                    max_recipe_bytes=self.request.max_recipe_bytes,
+                )
+                if self.study is None:
+                    result = transport.run(
+                        self.batch.batch_id, self.request.job_sha256, recipe, self.deadlines, signal
+                    )
+                else:
+                    study_result = transport.run_study(
+                        self.batch.batch_id, self.request, recipe, self.deadlines, signal
+                    )
         except LabBacktestRunError as error:
-            result = error.run
+            result, study_result = error.run, error.study_run
             errors.append(error)
-        except BaseException as error:  # noqa: BLE001 -- Retain even pre-admission failure without orphaning the callback.
+        except BaseException as error:  # noqa: BLE001 -- Pre-admission failures retain original cleanup ownership.
             errors.append(error)
         finally:
             if self._owner is not None:
@@ -190,7 +226,8 @@ class LabBacktestRuntime:
                     self._owner.close()
                 except BaseException as error:  # noqa: BLE001 -- Preserve independent original channel disposal debt.
                     errors.append(error)
-            self._result, self._operation_errors = result, tuple(errors)
+            self._result, self._study_result = result, study_result
+            self._operation_errors = tuple(errors)
 
     def cancel(self) -> None:
         """Request the original transport cancellation; never cancel its native future."""
@@ -241,7 +278,9 @@ class LabBacktestRuntime:
         if not self._resources_released():
             errors.append(RuntimeError("LAB_RUNTIME_ORIGINAL_CUSTODY_REMAINS_UNKNOWN"))
         if errors:
-            self._error = LabBacktestRuntimeError(self._result, tuple(errors), self._owner)
+            self._error = LabBacktestRuntimeError(
+                self._result, tuple(errors), self._owner, study_result=self._study_result
+            )
             raise self._error
 
     def _resources_released(self) -> bool:
@@ -252,7 +291,7 @@ class LabBacktestRuntime:
             and (self._owner is None or self._owner.disposal_ready)
         )
 
-    async def run(self) -> FailedBacktestRun:
+    async def _run_once(self) -> None:
         """Run once. Finite waits/caller cancellation retain actual work and cleanup."""
         self._same_loop()
         if self._started or self._closed:
@@ -275,9 +314,26 @@ class LabBacktestRuntime:
             self._begin_close()
             raise
         await self.close()
+
+    async def run(self) -> FailedBacktestRun:
+        if self.study is not None:
+            raise ValueError("LAB_RUNTIME_SELECTED_STUDY_REQUIRES_RUN_STUDY")
+        await self._run_once()
         if self._result is None:
             raise RuntimeError("LAB_RUNTIME_ORIGINAL_RESULT_UNAVAILABLE")
         return self._result
+
+    async def run_study(self) -> StudyBacktestRun:
+        if self.study is None:
+            raise ValueError("LAB_RUNTIME_STUDY_PURPOSE_REQUIRED")
+        await self._run_once()
+        if self._study_result is None:
+            raise RuntimeError("LAB_RUNTIME_ORIGINAL_STUDY_RESULT_UNAVAILABLE")
+        return self._study_result
+
+    @property
+    def study_result(self) -> StudyBacktestRun | None:
+        return self._study_result
 
     async def close(self) -> FailedBacktestRun | None:
         """Drain/join the same retained work; cancellation cannot discard cleanup."""
@@ -304,9 +360,15 @@ class LabBacktestRuntime:
 class LabBacktestRecoveryError(RuntimeError):
     """Original recovery result and independent callback/pool errors stay retained."""
 
-    def __init__(self, result: FailedBacktestRun | None, causes: tuple[BaseException, ...]) -> None:
+    def __init__(
+        self,
+        result: FailedBacktestRun | None,
+        causes: tuple[BaseException, ...],
+        *,
+        study_result: StudyBacktestRun | None = None,
+    ) -> None:
         super().__init__("LAB_RECOVERY_OPERATION_OR_READER_CLEANUP_FAILED")
-        self.result, self.causes = result, causes
+        self.result, self.causes, self.study_result = result, causes, study_result
 
 
 class LabBacktestRecovery:
@@ -326,16 +388,19 @@ class LabBacktestRecovery:
         job_sha256: str,
         deadline_ns: int,
         make_operation: Callable[[], RetainedOperation[FailedBacktestRun | None]],
+        task_kind: Literal["STUDY_MEASUREMENTS"] | None = None,
     ) -> None:
         self.diagnostics, self.clock = diagnostics, clock
         self.batch_id, self.job_sha256 = batch_id, job_sha256
         self._deadline_ns = deadline_ns
         self._make_operation = make_operation
+        self.task_kind = task_kind
         self._loop = asyncio.get_running_loop()
         self._job: RetainedOperation[FailedBacktestRun | None] | None = None
         self._started = self._closed = False
         self._closing: asyncio.Task[None] | None = None
         self._result: FailedBacktestRun | None = None
+        self._study_result: StudyBacktestRun | None = None
         self._observed = False
         self._operation_error: BaseException | None = None
         self._error: BaseException | None = None
@@ -346,7 +411,14 @@ class LabBacktestRecovery:
 
     def _operation(self) -> FailedBacktestRun | None:
         try:
-            self._result = self.diagnostics.recover(self.batch_id, self.job_sha256)
+            if self.task_kind == "STUDY_MEASUREMENTS":
+                self._study_result = self.diagnostics.recover_study(
+                    self.batch_id,
+                    self.job_sha256,
+                    checkpoint=lambda: _observation_checkpoint(self.clock, self.deadline_ns),
+                )
+            else:
+                self._result = self.diagnostics.recover(self.batch_id, self.job_sha256)
         except BaseException as error:
             self._operation_error = error
             raise
@@ -385,11 +457,13 @@ class LabBacktestRecovery:
             self._error = (
                 errors[0]
                 if len(errors) == 1 and isinstance(errors[0], Exception)
-                else LabBacktestRecoveryError(self._result, tuple(errors))
+                else LabBacktestRecoveryError(
+                    self._result, tuple(errors), study_result=self._study_result
+                )
             )
             raise self._error
 
-    async def run(self) -> FailedBacktestRun | None:
+    async def _run_once(self) -> None:
         """Read once; caller cancellation/timeout never cancels the native callback."""
         self._same_loop()
         if self._started or self._closed:
@@ -410,10 +484,27 @@ class LabBacktestRecovery:
                 self._operation_error = error
             self._begin_close()
             if not isinstance(error, (Exception, asyncio.CancelledError)):
-                raise LabBacktestRecoveryError(self._result, (error,)) from error
+                raise LabBacktestRecoveryError(
+                    self._result, (error,), study_result=self._study_result
+                ) from error
             raise
         await self.close()
+
+    async def run(self) -> FailedBacktestRun | None:
+        if self.task_kind is not None:
+            raise ValueError("LAB_RECOVERY_SELECTED_STUDY_REQUIRES_RUN_STUDY")
+        await self._run_once()
         return self._result
+
+    async def run_study(self) -> StudyBacktestRun | None:
+        if self.task_kind != "STUDY_MEASUREMENTS":
+            raise ValueError("LAB_RECOVERY_STUDY_PURPOSE_REQUIRED")
+        await self._run_once()
+        return self._study_result
+
+    @property
+    def study_result(self) -> StudyBacktestRun | None:
+        return self._study_result
 
     async def close(self) -> FailedBacktestRun | None:
         """Drain/join this same reader; repeated observers cannot discard cleanup."""

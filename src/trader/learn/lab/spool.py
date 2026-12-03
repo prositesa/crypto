@@ -14,7 +14,12 @@ from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING
 
 from trader.store.repos.lab import RegisteredBatch
-from trader_domain.lab_ledger import FailedTrial
+from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial
+from trader_domain.lab_study_measurements import (
+    StudyMeasurementSpec,
+    decode_study_measurement_input,
+    decode_study_measurement_spec,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -28,6 +33,8 @@ _FILE_MODE = 0o600
 _DIGEST_LENGTH = 64
 _READ_CHUNK = 64 * 1024
 _READY = "batch.ready"
+_STUDY_SUBJECT = "study.subject"
+_STUDY_RECIPE = "study.recipe"
 
 
 class LabSpoolError(RuntimeError):
@@ -172,6 +179,8 @@ class FileLabSpool:
         max_job_bytes: int,
         max_failure_bytes: int,
         retire_results: Callable[[RegisteredBatch], None],
+        max_study_subject_bytes: int | None = None,
+        max_study_recipe_bytes: int | None = None,
     ) -> None:
         if not directory.is_absolute() or ".." in directory.parts:
             raise ValueError("LAB_SPOOL_ABSOLUTE_DIRECTORY_REQUIRED")
@@ -188,6 +197,11 @@ class FileLabSpool:
         self.max_batch_bytes, self.max_job_bytes = max_batch_bytes, max_job_bytes
         self.max_failure_bytes = max_failure_bytes
         self.retire_results = retire_results
+        for allocation in (max_study_subject_bytes, max_study_recipe_bytes):
+            if allocation is not None:
+                _recipe_allocation(allocation)
+        self.max_study_subject_bytes = max_study_subject_bytes
+        self.max_study_recipe_bytes = max_study_recipe_bytes
 
     @contextmanager
     def _root(self) -> Iterator[int]:
@@ -258,6 +272,8 @@ class FileLabSpool:
     def _expected(batch: RegisteredBatch) -> set[str]:
         return {
             _READY,
+            _STUDY_SUBJECT,
+            _STUDY_RECIPE,
             *(
                 job.digest() + suffix
                 for job in batch.jobs
@@ -384,6 +400,135 @@ class FileLabSpool:
             if descriptor is not None:
                 os.close(descriptor)
 
+    def _study_allocations(self) -> tuple[int, int]:
+        subject, recipe = self.max_study_subject_bytes, self.max_study_recipe_bytes
+        if subject is None or recipe is None:
+            raise LabSpoolError("LAB_SPOOL_STUDY_ALLOCATIONS_UNAVAILABLE")
+        return subject, recipe
+
+    def publish_study_subject(self, spec: StudyMeasurementSpec) -> None:
+        """Publish one immutable purpose of the actual already-ready registered batch."""
+        maximum, _ = self._study_allocations()
+        with self._root() as root, self._batch_directory(root, spec.batch.batch_id) as directory:
+            batch = self._registered_batch(directory, spec.batch.batch_id)
+            if spec.batch != batch:
+                raise LabSpoolError("LAB_SPOOL_STUDY_BATCH_BINDING_REQUIRED")
+            _publish(directory, _STUDY_SUBJECT, spec.canonical_bytes(), maximum)
+
+    @contextmanager
+    def open_study_subject(
+        self, batch_id: str, subject_sha256: str
+    ) -> Iterator[tuple[StudyMeasurementSpec, int]]:
+        """Borrow the actual bounded subject fd; no synthetic JobSpec is created."""
+        _digest(batch_id)
+        _digest(subject_sha256)
+        maximum, _ = self._study_allocations()
+        descriptor: int | None = None
+        try:
+            with self._root() as root, self._batch_directory(root, batch_id) as directory:
+                batch = self._registered_batch(directory, batch_id)
+                descriptor = os.open(_STUDY_SUBJECT, _READ, dir_fd=directory)
+                spec = decode_study_measurement_spec(
+                    _read(descriptor, maximum),
+                    expected_sha256=subject_sha256,
+                    max_bytes=maximum,
+                    max_jobs=MAX_GRID_POINTS,
+                )
+                if spec.batch != batch:
+                    raise LabSpoolError("LAB_SPOOL_STUDY_BATCH_BINDING_REQUIRED")
+                os.lseek(descriptor, 0, os.SEEK_SET)
+            yield spec, descriptor
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
+
+    def publish_study_recipe(
+        self,
+        batch_id: str,
+        subject_sha256: str,
+        data: bytes,
+        *,
+        expected_sha256: str,
+        checkpoint: Callable[[], None],
+    ) -> None:
+        """Persist actual full-roster bytes; a duplicate never recaptures current facts."""
+        _, maximum = self._study_allocations()
+        _digest(expected_sha256)
+        _recipe_content(data, expected_sha256, maximum)
+        checkpoint()
+        with self.open_study_subject(batch_id, subject_sha256) as (spec, _):
+            decode_study_measurement_input(
+                data,
+                spec=spec,
+                expected_sha256=expected_sha256,
+                max_bytes=maximum,
+                checkpoint=checkpoint,
+            )
+        with self._root() as root, self._batch_directory(root, batch_id) as directory:
+            checkpoint()
+            _publish(directory, _STUDY_RECIPE, data, maximum)
+
+    @contextmanager
+    def open_study_recipe(
+        self,
+        batch_id: str,
+        subject_sha256: str,
+        *,
+        expected_sha256: str,
+        checkpoint: Callable[[], None],
+    ) -> Iterator[int]:
+        """Read the original stored input, including during read-only recovery."""
+        _, maximum = self._study_allocations()
+        _digest(expected_sha256)
+        descriptor: int | None = None
+        try:
+            with self.open_study_subject(batch_id, subject_sha256) as (spec, _):
+                with self._root() as root, self._batch_directory(root, batch_id) as directory:
+                    checkpoint()
+                    descriptor = os.open(_STUDY_RECIPE, _READ, dir_fd=directory)
+                    data = _read(descriptor, maximum)
+                    decode_study_measurement_input(
+                        data,
+                        spec=spec,
+                        expected_sha256=expected_sha256,
+                        max_bytes=maximum,
+                        checkpoint=checkpoint,
+                    )
+                    os.lseek(descriptor, 0, os.SEEK_SET)
+                yield descriptor
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
+
+    def _retire_study_inputs(
+        self, directory: int, batch: RegisteredBatch, remaining: set[str]
+    ) -> None:
+        if not remaining.intersection({_STUDY_SUBJECT, _STUDY_RECIPE}):
+            return
+        subject_max, recipe_max = self._study_allocations()
+        if _STUDY_SUBJECT not in remaining:
+            raise LabSpoolError("LAB_SPOOL_STUDY_SUBJECT_REQUIRED")
+        data = _read_at(directory, _STUDY_SUBJECT, subject_max)
+        # Retirement validates a known private leaf, not source authority. The
+        # public open operation independently compares the admitted subject hash.
+        spec = decode_study_measurement_spec(
+            data,
+            expected_sha256=hashlib.sha256(data).hexdigest(),
+            max_bytes=subject_max,
+            max_jobs=MAX_GRID_POINTS,
+        )
+        if spec.batch != batch:
+            raise LabSpoolError("LAB_SPOOL_STUDY_BATCH_BINDING_REQUIRED")
+        if _STUDY_RECIPE in remaining:
+            data = _read_at(directory, _STUDY_RECIPE, recipe_max)
+            decode_study_measurement_input(
+                data,
+                spec=spec,
+                expected_sha256=hashlib.sha256(data).hexdigest(),
+                max_bytes=recipe_max,
+                checkpoint=lambda: None,
+            )
+
     def retire(self, batch_id: str) -> None:
         """Retire results first, then only this registration's exact known input files."""
         _digest(batch_id)
@@ -427,6 +572,7 @@ class FileLabSpool:
                     _recipe_metadata(descriptor)
                 finally:
                     os.close(descriptor)
+        self._retire_study_inputs(directory, batch, remaining)
         self.retire_results(batch)
         for name in sorted(remaining - {_READY}):
             with suppress(FileNotFoundError):

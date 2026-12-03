@@ -19,18 +19,25 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Literal, Protocol, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, StrictStr, model_validator
 
 from trader.learn.lab.spool import _private_directory, _publish, _read_at
 from trader_domain.clock import NS_PER_S
 from trader_domain.lab_ledger import FailedTrial
 from trader_domain.lab_spec import JobSpec  # noqa: TC001 -- AdmissionRequest resolves it at runtime.
+from trader_domain.lab_study_measurements import (
+    StudyMeasurementDelivery,
+    StudyMeasurementInput,
+    StudyMeasurementSpec,
+    decode_study_measurement_delivery,
+    decode_study_measurement_input,
+)
 from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
 from trader_domain.lab_worker import Descriptor, PositiveBound, WorkerOutput, WorkerRequest
 from trader_domain.risk_records import Sha256Hex  # noqa: TC001 -- LabModel resolves this field at runtime.
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from trader.learn.lab.spool import FileLabSpool
@@ -52,6 +59,34 @@ class RegisteredJobInputs:
     job_fd: int
     recipe: AdmittedRecipe
     deadline_utc_ns: int
+
+    @property
+    def subject(self) -> JobSpec:
+        return self.job
+
+    @property
+    def task_kind(self) -> None:
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class RegisteredStudyInputs:
+    study: StudyMeasurementSpec
+    job_fd: int
+    recipe: AdmittedRecipe
+    deadline_utc_ns: int
+    admission: StudyAdmissionRequest
+
+    @property
+    def subject(self) -> StudyMeasurementSpec:
+        return self.study
+
+    @property
+    def task_kind(self) -> Literal["STUDY_MEASUREMENTS"]:
+        return "STUDY_MEASUREMENTS"
+
+
+type RegisteredInputs = RegisteredJobInputs | RegisteredStudyInputs
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +146,7 @@ class OfficialBacktestOwner(Protocol):
 
     def open(
         self,
-        inputs: RegisteredJobInputs,
+        inputs: RegisteredInputs,
         *,
         deadline_ns: int,
         delivery_deadline_ns: int,
@@ -172,6 +207,38 @@ class AdmissionRequest(LabModel):
         BacktestDeadlines(self.deadline_ns, self.delivery_deadline_ns, self.cleanup_deadline_ns)
         return self
 
+    @property
+    def subject(self) -> JobSpec:
+        return self.job
+
+
+class StudyAdmissionRequest(LabModel):
+    """Actual immutable study inputs retained before the SAME original owner call."""
+
+    status: Literal["ADMISSION_REQUESTED"] = "ADMISSION_REQUESTED"
+    task_kind: Literal["STUDY_MEASUREMENTS"] = "STUDY_MEASUREMENTS"
+    batch_id: Sha256Hex
+    subject: StudyMeasurementSpec
+    recipe_sha256: Sha256Hex
+    recipe_wire: StrictStr
+    max_recipe_bytes: PositiveBound
+    max_output_bytes: PositiveBound
+    deadline_utc_ns: Nanoseconds
+    deadline_ns: Nanoseconds
+    delivery_deadline_ns: Nanoseconds
+    cleanup_deadline_ns: Nanoseconds
+
+    @model_validator(mode="after")
+    def _original_bounds(self) -> Self:
+        BacktestDeadlines(self.deadline_ns, self.delivery_deadline_ns, self.cleanup_deadline_ns)
+        if (
+            self.batch_id != self.subject.batch.batch_id
+            or self.deadline_utc_ns != self.subject.batch.deadline_utc_ns
+            or len(self.recipe_wire.encode("utf-8")) > self.max_recipe_bytes
+        ):
+            raise ValueError("study admission binds its actual batch, original UTC and recipe cap")
+        return self
+
 
 class CapturedPayload(LabModel):
     output: WorkerOutput | None
@@ -218,11 +285,10 @@ ArtifactStage = Literal["BEFORE_RETIRE", "CLEANUP_RESULT"]
 DiagnosticStage = Literal["ADMISSION_REQUESTED", "BEFORE_RETIRE", "CLEANUP_RESULT"]
 
 
-class DiagnosticArtifact(LabModel):
+class _LifecycleArtifact(LabModel):
     """Immutable process evidence, with no financial calculation or successful trial delivery."""
 
     batch_id: Sha256Hex
-    failure: FailedTrial
     recipe_sha256: Sha256Hex
     deadline_utc_ns: Nanoseconds
     deadline_ns: Nanoseconds
@@ -273,6 +339,27 @@ class DiagnosticArtifact(LabModel):
         return self
 
 
+class DiagnosticArtifact(_LifecycleArtifact):
+    """The original trial diagnostic retains its original field names and wire."""
+
+    failure: FailedTrial
+
+    @property
+    def subject(self) -> JobSpec:
+        return self.failure.job
+
+
+class StudyDiagnosticArtifact(_LifecycleArtifact):
+    """The same process evidence for a study, without creating a FailedTrial."""
+
+    task_kind: Literal["STUDY_MEASUREMENTS"] = "STUDY_MEASUREMENTS"
+    subject: StudyMeasurementSpec
+
+
+type BacktestAdmission = AdmissionRequest | StudyAdmissionRequest
+type BacktestArtifact = DiagnosticArtifact | StudyDiagnosticArtifact
+
+
 class FileLabDiagnostics:
     """Three bounded immutable lifecycle slots per job; no alternate outcome ledger."""
 
@@ -308,53 +395,73 @@ class FileLabDiagnostics:
             raise ValueError("diagnostics have only their three immutable lifecycle slots")
         return batch_id + "-" + job_sha256 + "." + stage.lower()
 
-    def claim_admission(self, request: AdmissionRequest) -> bool:
+    def claim_admission(self, request: BacktestAdmission) -> bool:
         """Only the invocation that atomically publishes and fsyncs may call the owner."""
         data = request.canonical_bytes()
         if len(data) > self.max_bytes:
             raise ValueError("admission request exceeds its original allocation")
-        name = self._name(request.batch_id, request.job.digest(), "ADMISSION_REQUESTED")
+        name = self._name(request.batch_id, request.subject.digest(), "ADMISSION_REQUESTED")
         with self._directory() as directory:
             return _claim_admission(directory, name, data)
 
     def read_admission(self, batch_id: str, job_sha256: str) -> AdmissionRequest | None:
+        return self._read_admission(AdmissionRequest, batch_id, job_sha256)
+
+    def read_study_admission(
+        self, batch_id: str, subject_sha256: str
+    ) -> StudyAdmissionRequest | None:
+        return self._read_admission(StudyAdmissionRequest, batch_id, subject_sha256)
+
+    def _read_admission[Admission: (AdmissionRequest, StudyAdmissionRequest)](
+        self, model: type[Admission], batch_id: str, job_sha256: str
+    ) -> Admission | None:
         name = self._name(batch_id, job_sha256, "ADMISSION_REQUESTED")
         with self._directory() as directory:
             try:
                 data = _read_at(directory, name, self.max_bytes)
             except FileNotFoundError:
                 return None
-        result = AdmissionRequest.from_bytes(data)
+        result = model.from_bytes(data)
         if (
             result.canonical_bytes() != data
             or result.batch_id != batch_id
-            or result.job.digest() != job_sha256
+            or result.subject.digest() != job_sha256
         ):
             raise ValueError("admission request differs from its registered lifecycle slot")
         return result
 
-    def publish(self, artifact: DiagnosticArtifact) -> None:
+    def publish(self, artifact: BacktestArtifact) -> None:
         data = artifact.canonical_bytes()
         if len(data) > self.max_bytes:
             raise ValueError("diagnostic artifact exceeds its original allocation")
-        name = self._name(artifact.batch_id, artifact.failure.job.digest(), artifact.stage)
+        name = self._name(artifact.batch_id, artifact.subject.digest(), artifact.stage)
         with self._directory() as directory:
             _publish(directory, name, data, self.max_bytes)
 
     def read(
         self, batch_id: str, job_sha256: str, stage: ArtifactStage
     ) -> DiagnosticArtifact | None:
+        return self._read_artifact(DiagnosticArtifact, batch_id, job_sha256, stage)
+
+    def read_study(
+        self, batch_id: str, subject_sha256: str, stage: ArtifactStage
+    ) -> StudyDiagnosticArtifact | None:
+        return self._read_artifact(StudyDiagnosticArtifact, batch_id, subject_sha256, stage)
+
+    def _read_artifact[Artifact: (DiagnosticArtifact, StudyDiagnosticArtifact)](
+        self, model: type[Artifact], batch_id: str, job_sha256: str, stage: ArtifactStage
+    ) -> Artifact | None:
         name = self._name(batch_id, job_sha256, stage)
         with self._directory() as directory:
             try:
                 data = _read_at(directory, name, self.max_bytes)
             except FileNotFoundError:
                 return None
-        result = DiagnosticArtifact.from_bytes(data)
+        result = model.from_bytes(data)
         if (
             result.canonical_bytes() != data
             or result.batch_id != batch_id
-            or result.failure.job.digest() != job_sha256
+            or result.subject.digest() != job_sha256
             or result.stage != stage
         ):
             raise ValueError(
@@ -379,26 +486,7 @@ class FileLabDiagnostics:
             return None
         self.publish(before)  # Retry any previously failed directory durability barrier.
         if after is not None:
-            if after.before_sha256 != before.digest() or any(
-                getattr(after, field) != getattr(before, field)
-                for field in (
-                    "failure",
-                    "recipe_sha256",
-                    "deadline_utc_ns",
-                    "deadline_ns",
-                    "delivery_deadline_ns",
-                    "cleanup_deadline_ns",
-                    "admission_attempted",
-                )
-            ):
-                raise ValueError("cleanup evidence must bind its original admission and failure")
-            if before.opened != after.opened and not (
-                before.opened is None
-                and before.admission_attempted
-                and isinstance(after.opened, ModelStarted)
-                and after.retired is not None
-            ):
-                raise ValueError("cleanup birth must be a received original-owner identity")
+            _require_cleanup_chain(before, after)
             self.publish(after)
         no_admission = not before.admission_attempted and before.opened is None
         if not no_admission and (after is None or not after.cleanup_complete):
@@ -411,6 +499,46 @@ class FileLabDiagnostics:
             failure_durable=False,
             after=after,
             capture=latest.payload.capture(),
+            retired=latest.retired,
+            recovered=True,
+        )
+
+    def recover_study(
+        self, batch_id: str, subject_sha256: str, *, checkpoint: Callable[[], None]
+    ) -> StudyBacktestRun | None:
+        """Use original journal inputs after expiry or verified spool retirement."""
+        checkpoint()
+        before = self.read_study(batch_id, subject_sha256, "BEFORE_RETIRE")
+        after = self.read_study(batch_id, subject_sha256, "CLEANUP_RESULT")
+        admission = self.read_study_admission(batch_id, subject_sha256)
+        checkpoint()
+        if before is None:
+            if admission is not None or after is not None:
+                raise StudyAdmissionHeldError(admission, before, after)
+            return None
+        if admission is None:
+            raise StudyAdmissionHeldError(admission, before, after)
+        for artifact in (before, after):
+            if artifact is not None:
+                _require_admission(admission, artifact)
+        self.publish(before)
+        if after is not None:
+            _require_cleanup_chain(before, after)
+            self.publish(after)
+        no_admission = not before.admission_attempted and before.opened is None
+        if not no_admission and (after is None or not after.cleanup_complete):
+            raise StudyAdmissionHeldError(admission, before, after)
+        latest = before if after is None else after
+        capture = latest.payload.capture()
+        delivery = _study_delivery(admission, capture, checkpoint=checkpoint)
+        checkpoint()
+        return StudyBacktestRun(
+            admission=admission,
+            delivery=delivery,
+            before=before,
+            before_durable=True,
+            after=after,
+            capture=capture,
             retired=latest.retired,
             recovered=True,
         )
@@ -457,8 +585,94 @@ class LabAdmissionHeldError(RuntimeError):
         self.retired = None if cleanup is None else cleanup.retired
 
 
-def _require_admission(request: AdmissionRequest, artifact: DiagnosticArtifact) -> None:
-    if request.job != artifact.failure.job or any(
+def _require_cleanup_chain(before: BacktestArtifact, after: BacktestArtifact) -> None:
+    if after.before_sha256 != before.digest() or any(
+        getattr(after, field) != getattr(before, field)
+        for field in (
+            "subject",
+            "recipe_sha256",
+            "deadline_utc_ns",
+            "deadline_ns",
+            "delivery_deadline_ns",
+            "cleanup_deadline_ns",
+            "admission_attempted",
+        )
+    ):
+        message = (
+            "cleanup evidence must bind its original admission and failure"
+            if isinstance(before, DiagnosticArtifact)
+            else "cleanup evidence must bind its original admission and study subject"
+        )
+        raise ValueError(message)
+    if (
+        isinstance(before, DiagnosticArtifact)
+        and isinstance(after, DiagnosticArtifact)
+        and after.failure != before.failure
+    ):
+        raise ValueError("cleanup evidence must bind its original admission and failure")
+    if before.opened != after.opened and not (
+        before.opened is None
+        and before.admission_attempted
+        and isinstance(after.opened, ModelStarted)
+        and after.retired is not None
+    ):
+        raise ValueError("cleanup birth must be a received original-owner identity")
+
+
+class StudyAdmissionHeldError(RuntimeError):
+    """Actual selected admission/evidence remains held without a new owner call."""
+
+    def __init__(
+        self,
+        admission: StudyAdmissionRequest | None,
+        before: StudyDiagnosticArtifact | None,
+        after: StudyDiagnosticArtifact | None,
+    ) -> None:
+        super().__init__("LAB_STUDY_ADMISSION_HELD")
+        self.admission, self.before, self.after = admission, before, after
+
+
+def _study_packet(
+    admission: StudyAdmissionRequest, *, checkpoint: Callable[[], None]
+) -> StudyMeasurementInput:
+    return decode_study_measurement_input(
+        admission.recipe_wire.encode("utf-8"),
+        spec=admission.subject,
+        expected_sha256=admission.recipe_sha256,
+        max_bytes=admission.max_recipe_bytes,
+        checkpoint=checkpoint,
+    )
+
+
+def _study_delivery(
+    admission: StudyAdmissionRequest, capture: PipeCapture, *, checkpoint: Callable[[], None]
+) -> StudyMeasurementDelivery | None:
+    checkpoint()
+    output = capture.output
+    if not capture.output_bound or output is None or output.study_measurements_wire is None:
+        return None
+    if (
+        output.task_kind != "STUDY_MEASUREMENTS"
+        or output.job_sha256 != admission.subject.digest()
+        or output.recipe_sha256 != admission.recipe_sha256
+        or output.deadline_utc_ns != admission.deadline_utc_ns
+        or output.deadline_mono_ns != admission.deadline_ns
+        or output.delivery_deadline_mono_ns != admission.delivery_deadline_ns
+    ):
+        raise ValueError("study output differs from the original persisted admission")
+    packet = _study_packet(admission, checkpoint=checkpoint)
+    result = decode_study_measurement_delivery(
+        output.study_measurements_wire.encode("utf-8"),
+        spec=admission.subject,
+        packet=packet,
+        max_bytes=admission.max_output_bytes,
+    )
+    checkpoint()
+    return result
+
+
+def _require_admission(request: BacktestAdmission, artifact: BacktestArtifact) -> None:
+    if request.subject != artifact.subject or any(
         getattr(request, field) != getattr(artifact, field)
         for field in (
             "batch_id",
@@ -484,6 +698,18 @@ class FailedBacktestRun:
     recovered: bool
 
 
+@dataclass(frozen=True, slots=True)
+class StudyBacktestRun:
+    admission: StudyAdmissionRequest
+    delivery: StudyMeasurementDelivery | None
+    before: StudyDiagnosticArtifact
+    before_durable: bool
+    after: StudyDiagnosticArtifact | None
+    capture: PipeCapture
+    retired: ModelRetired | None
+    recovered: bool
+
+
 @dataclass(slots=True)
 class PartialBacktestRun:
     """Available process facts, allocated before admission; absent evidence stays absent."""
@@ -493,22 +719,38 @@ class PartialBacktestRun:
     birth: ModelStarted | None = None
     admission_attempted: bool = False
     failure: FailedTrial | None = None
-    before: DiagnosticArtifact | None = None
+    before: BacktestArtifact | None = None
     before_durable: bool = False
     failure_durable: bool = False
-    after: DiagnosticArtifact | None = None
+    after: BacktestArtifact | None = None
     retired: ModelRetired | None = None
     pipe_disposal_confirmed: bool = False
+    study_admission: StudyAdmissionRequest | None = None
+    study_delivery: StudyMeasurementDelivery | None = None
 
     def result(self) -> FailedBacktestRun | None:
-        if self.failure is None or self.before is None:
+        if self.failure is None or not isinstance(self.before, DiagnosticArtifact):
             return None
         return FailedBacktestRun(
             failure=self.failure,
             before=self.before,
             before_durable=self.before_durable,
             failure_durable=self.failure_durable,
-            after=self.after,
+            after=self.after if isinstance(self.after, DiagnosticArtifact) else None,
+            capture=self.capture,
+            retired=self.retired,
+            recovered=False,
+        )
+
+    def study_result(self) -> StudyBacktestRun | None:
+        if self.study_admission is None or not isinstance(self.before, StudyDiagnosticArtifact):
+            return None
+        return StudyBacktestRun(
+            admission=self.study_admission,
+            delivery=self.study_delivery,
+            before=self.before,
+            before_durable=self.before_durable,
+            after=self.after if isinstance(self.after, StudyDiagnosticArtifact) else None,
             capture=self.capture,
             retired=self.retired,
             recovered=False,
@@ -524,9 +766,11 @@ class LabBacktestRunError(RuntimeError):
         causes: tuple[BaseException, ...],
         *,
         partial: PartialBacktestRun,
+        study_run: StudyBacktestRun | None = None,
     ) -> None:
         super().__init__("LAB_BACKTEST_TRANSPORT_NOT_COMPLETE")
         self.run, self.causes, self.partial = run, causes, partial
+        self.study_run = study_run
 
 
 class BacktestOwnerOpenError(RuntimeError):
@@ -613,7 +857,64 @@ class LabBacktestTransport:
                         "existing admission request has no readable lifecycle evidence"
                     )
                 return saved
-            return self._run(inputs, batch_id, deadlines, cancellation)
+            return self._run(
+                inputs,
+                batch_id,
+                deadlines,
+                cancellation,
+                result_of=lambda partial: partial.result(),
+            )
+
+    def recover_study(
+        self, batch_id: str, subject_sha256: str, *, deadline_ns: int
+    ) -> StudyBacktestRun | None:
+        return self.diagnostics.recover_study(
+            batch_id,
+            subject_sha256,
+            checkpoint=lambda: _observation_checkpoint(self.clock, deadline_ns),
+        )
+
+    def run_study(
+        self,
+        batch_id: str,
+        request: WorkerRequest,
+        recipe: AdmittedRecipe,
+        deadlines: BacktestDeadlines,
+        cancellation: CancellationSignal,
+    ) -> StudyBacktestRun:
+        if request.task_kind != "STUDY_MEASUREMENTS":
+            raise ValueError("LAB_PROCESS_STUDY_PURPOSE_REQUIRED")
+        saved = self.recover_study(
+            batch_id, request.job_sha256, deadline_ns=deadlines.cleanup_deadline_ns
+        )
+        if saved is not None:
+            _require_study_resume(saved, request, recipe)
+            return saved
+        with open_registered_study_inputs(
+            self.spool,
+            batch_id,
+            request,
+            recipe,
+            deadlines,
+            self.clock,
+            cancellation,
+            max_recipe_bytes=self.max_recipe_bytes,
+        ) as inputs:
+            if not self.diagnostics.claim_admission(inputs.admission):
+                saved = self.recover_study(
+                    batch_id, request.job_sha256, deadline_ns=deadlines.cleanup_deadline_ns
+                )
+                if saved is None:
+                    raise RuntimeError("existing study admission has no readable lifecycle")
+                _require_study_resume(saved, request, recipe)
+                return saved
+            return self._run(
+                inputs,
+                batch_id,
+                deadlines,
+                cancellation,
+                result_of=lambda partial: partial.study_result(),
+            )
 
     def _resume(
         self, batch_id: str, job: JobSpec, recipe: AdmittedRecipe, deadline_utc_ns: int
@@ -630,13 +931,15 @@ class LabBacktestTransport:
         self.spool.record_failure(batch_id, saved.failure)
         return replace(saved, failure_durable=True)
 
-    def _run(
+    def _run[Result: FailedBacktestRun | StudyBacktestRun](
         self,
-        inputs: RegisteredJobInputs,
+        inputs: RegisteredInputs,
         batch_id: str,
         deadlines: BacktestDeadlines,
         cancellation: CancellationSignal,
-    ) -> FailedBacktestRun:
+        *,
+        result_of: Callable[[PartialBacktestRun], Result | None],
+    ) -> Result:
         partial = PartialBacktestRun(
             capture=PipeCapture(
                 output=None,
@@ -650,6 +953,8 @@ class LabBacktestTransport:
                 errors=(),
             )
         )
+        if isinstance(inputs, RegisteredStudyInputs):
+            partial.study_admission = inputs.admission
         causes: list[BaseException] = []
         try:
             self._collect(inputs, deadlines, cancellation, partial, causes)
@@ -658,20 +963,25 @@ class LabBacktestTransport:
             causes.append(error)
         finally:
             self._retire(partial, deadlines.cleanup_deadline_ns, causes)
-        result: FailedBacktestRun | None = None
+        result: Result | None = None
         try:
-            result = partial.result()
+            result = result_of(partial)
         except BaseException as error:  # noqa: BLE001 -- completed cleanup and original causes survive.
             causes.append(error)
         if causes or result is None:
             if not causes:
                 causes.append(RuntimeError("LAB_BACKTEST_EVIDENCE_NOT_CONSTRUCTED"))
-            raise LabBacktestRunError(result, tuple(causes), partial=partial) from causes[0]
+            raise LabBacktestRunError(
+                result if isinstance(result, FailedBacktestRun) else None,
+                tuple(causes),
+                partial=partial,
+                study_run=result if isinstance(result, StudyBacktestRun) else None,
+            ) from causes[0]
         return result
 
     def _collect(
         self,
-        inputs: RegisteredJobInputs,
+        inputs: RegisteredInputs,
         deadlines: BacktestDeadlines,
         cancellation: CancellationSignal,
         partial: PartialBacktestRun,
@@ -707,12 +1017,21 @@ class LabBacktestTransport:
 
     def _persist_before(
         self,
-        inputs: RegisteredJobInputs,
+        inputs: RegisteredInputs,
         batch_id: str,
         deadlines: BacktestDeadlines,
         partial: PartialBacktestRun,
         causes: list[BaseException],
     ) -> None:
+        if isinstance(inputs, RegisteredStudyInputs):
+            partial.before = _before_study_artifact(inputs, batch_id, deadlines, partial, causes)
+            try:
+                self.diagnostics.publish(partial.before)
+                partial.before_durable = True
+            except BaseException as error:  # noqa: BLE001 -- Always proceed to original physical cleanup.
+                causes.append(error)
+            self._retain_study_delivery(partial, deadlines.cleanup_deadline_ns, causes)
+            return
         partial.failure = _failed_trial(inputs.job, partial.capture, causes)
         try:
             partial.before = _before_artifact(inputs, batch_id, deadlines, partial, causes)
@@ -724,6 +1043,20 @@ class LabBacktestTransport:
             self.spool.record_failure(batch_id, partial.failure)
             partial.failure_durable = True
         except BaseException as error:  # noqa: BLE001 -- retain actual receipt failure through cleanup.
+            causes.append(error)
+
+    def _retain_study_delivery(
+        self, partial: PartialBacktestRun, deadline_ns: int, causes: list[BaseException]
+    ) -> None:
+        if partial.study_admission is None:
+            return
+        try:
+            partial.study_delivery = _study_delivery(
+                partial.study_admission,
+                partial.capture,
+                checkpoint=lambda: _observation_checkpoint(self.clock, deadline_ns),
+            )
+        except BaseException as error:  # noqa: BLE001 -- Raw DATA remains retained beside independent verification errors.
             causes.append(error)
 
     def _retire(
@@ -781,6 +1114,7 @@ class LabBacktestTransport:
                         causes.append(error)
         try:
             if partial.before is not None:
+                self._retain_study_delivery(partial, cleanup_deadline_ns, causes)
                 candidate = _cleanup_artifact(partial, causes, closed=closed)
                 self.diagnostics.publish(candidate)
                 partial.after = candidate
@@ -837,17 +1171,47 @@ def _before_artifact(
     )
 
 
+def _before_study_artifact(
+    inputs: RegisteredStudyInputs,
+    batch_id: str,
+    deadlines: BacktestDeadlines,
+    partial: PartialBacktestRun,
+    causes: list[BaseException],
+) -> StudyDiagnosticArtifact:
+    capture = partial.capture
+    payload = CapturedPayload.from_capture(capture)
+    return StudyDiagnosticArtifact(
+        batch_id=batch_id,
+        subject=inputs.study,
+        recipe_sha256=inputs.recipe.sha256,
+        deadline_utc_ns=inputs.deadline_utc_ns,
+        deadline_ns=deadlines.deadline_ns,
+        delivery_deadline_ns=deadlines.delivery_deadline_ns,
+        cleanup_deadline_ns=deadlines.cleanup_deadline_ns,
+        stage="BEFORE_RETIRE",
+        before_sha256=None,
+        status="NO_OUTPUT" if capture.output is None else capture.output.status,
+        admission_attempted=partial.admission_attempted,
+        opened=partial.birth if partial.opened is None else partial.opened.identity,
+        retired=None,
+        cleanup_complete=False,
+        error_types=tuple(type(error).__name__ for error in causes),
+        payload=payload,
+        payload_sha256=payload.digest(),
+    )
+
+
 def _cleanup_artifact(
     partial: PartialBacktestRun,
     causes: list[BaseException],
     *,
     closed: bool,
-) -> DiagnosticArtifact:
+) -> BacktestArtifact:
     if partial.before is None:
         raise ValueError("cannot fabricate a prior artifact after construction failed")
     capture = partial.capture
     payload = CapturedPayload.from_capture(capture)
-    return DiagnosticArtifact.model_validate(
+    return type(partial.before).model_validate(
         partial.before.model_dump()
         | {
             "stage": "CLEANUP_RESULT",
@@ -871,12 +1235,13 @@ def _cleanup_artifact(
 
 def _require_opened(
     opened: OpenedBacktest,
-    inputs: RegisteredJobInputs,
+    inputs: RegisteredInputs,
     deadlines: BacktestDeadlines,
 ) -> None:
     request = opened.consumer.request
     if (
-        request.job_sha256 != inputs.job.digest()
+        request.job_sha256 != inputs.subject.digest()
+        or request.task_kind != inputs.task_kind
         or request.recipe_sha256 != inputs.recipe.sha256
         or request.deadline_utc_ns != inputs.deadline_utc_ns
         or request.deadline_mono_ns != deadlines.deadline_ns
@@ -1051,6 +1416,107 @@ def _recipe_reader(recipe: AdmittedRecipe, maximum: int) -> Iterator[AdmittedRec
         yield AdmittedRecipe(descriptor=descriptor, sha256=recipe.sha256)
     finally:
         os.close(descriptor)
+
+
+def _require_study_resume(
+    saved: StudyBacktestRun, request: WorkerRequest, recipe: AdmittedRecipe
+) -> None:
+    if (
+        saved.admission.subject.digest() != request.job_sha256
+        or saved.admission.recipe_sha256 != recipe.sha256
+        or request.recipe_sha256 != recipe.sha256
+        or saved.admission.deadline_utc_ns != request.deadline_utc_ns
+    ):
+        raise ValueError("stored study belongs to its actual original subject/recipe/lifetime")
+
+
+def _processing_checkpoint(
+    clock: Clock, request: WorkerRequest, cancellation: CancellationSignal
+) -> None:
+    if cancellation.requested:
+        raise CancelledError
+    if (
+        clock.monotonic_ns() >= request.deadline_mono_ns
+        or clock.now_utc_ns() >= request.deadline_utc_ns
+    ):
+        raise TimeoutError("LAB_STUDY_PROCESSING_DEADLINE_EXPIRED")
+
+
+def _observation_checkpoint(clock: Clock, deadline_ns: int) -> None:
+    if clock.monotonic_ns() >= deadline_ns:
+        raise TimeoutError("LAB_STUDY_OBSERVATION_DEADLINE_EXPIRED")
+
+
+def _admitted_recipe_bytes(
+    recipe: AdmittedRecipe, maximum: int, checkpoint: Callable[[], None]
+) -> bytes:
+    """Copy the already-checked immutable descriptor without consuming its offset."""
+    data = bytearray()
+    while len(data) <= maximum:
+        checkpoint()
+        chunk = os.pread(recipe.descriptor, min(_READ_BYTES, maximum + 1 - len(data)), len(data))
+        if not chunk:
+            return bytes(data)
+        data.extend(chunk)
+    raise ValueError("LAB_RECIPE_EXCEEDS_ORIGINAL_ALLOCATION")
+
+
+@contextmanager
+def open_registered_study_inputs(  # noqa: PLR0913 -- Original independent input, lifetime and custody operands.
+    spool: FileLabSpool,
+    batch_id: str,
+    request: WorkerRequest,
+    recipe: AdmittedRecipe,
+    deadlines: BacktestDeadlines,
+    clock: Clock,
+    cancellation: CancellationSignal,
+    *,
+    max_recipe_bytes: int,
+) -> Iterator[RegisteredStudyInputs]:
+    """Bind actual ready batch/subject/whole roster and original sealed recipe."""
+
+    def check() -> None:
+        _processing_checkpoint(clock, request, cancellation)
+
+    check()
+    with (
+        spool.open_study_subject(batch_id, request.job_sha256) as (subject, descriptor),
+        _recipe_reader(recipe, min(max_recipe_bytes, request.max_recipe_bytes)) as reader,
+    ):
+        if (
+            request.task_kind != "STUDY_MEASUREMENTS"
+            or request.recipe_sha256 != recipe.sha256
+            or request.deadline_utc_ns != subject.batch.deadline_utc_ns
+            or request.deadline_mono_ns != deadlines.deadline_ns
+            or request.delivery_deadline_mono_ns != deadlines.delivery_deadline_ns
+            or os.fstat(descriptor).st_size > request.max_job_bytes
+        ):
+            raise ValueError("LAB_PROCESS_ORIGINAL_STUDY_INPUTS_AND_BOUNDS_REQUIRED")
+        check()
+        data = _admitted_recipe_bytes(reader, request.max_recipe_bytes, check)
+        decode_study_measurement_input(
+            data,
+            spec=subject,
+            expected_sha256=recipe.sha256,
+            max_bytes=request.max_recipe_bytes,
+            checkpoint=check,
+        )
+        admission = StudyAdmissionRequest(
+            batch_id=batch_id,
+            subject=subject,
+            recipe_sha256=recipe.sha256,
+            recipe_wire=data.decode("utf-8"),
+            max_recipe_bytes=request.max_recipe_bytes,
+            max_output_bytes=request.max_output_bytes,
+            deadline_utc_ns=subject.batch.deadline_utc_ns,
+            deadline_ns=deadlines.deadline_ns,
+            delivery_deadline_ns=deadlines.delivery_deadline_ns,
+            cleanup_deadline_ns=deadlines.cleanup_deadline_ns,
+        )
+        check()
+        yield RegisteredStudyInputs(
+            subject, descriptor, reader, subject.batch.deadline_utc_ns, admission
+        )
 
 
 @contextmanager

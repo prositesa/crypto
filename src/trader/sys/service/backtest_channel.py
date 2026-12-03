@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.learn.lab.model_channel import ChannelBudget
-    from trader.learn.lab.process import RegisteredJobInputs
+    from trader.learn.lab.process import RegisteredInputs
     from trader_domain.clock import Clock
     from trader_domain.lab_worker import WorkerRequest
 
@@ -158,7 +158,7 @@ class ModelChannelBacktestOwner:
 
     def open(
         self,
-        inputs: RegisteredJobInputs,
+        inputs: RegisteredInputs,
         *,
         deadline_ns: int,
         delivery_deadline_ns: int,
@@ -168,7 +168,8 @@ class ModelChannelBacktestOwner:
         if self._opening is not None or self._closing is not None:
             raise RuntimeError("one original channel admission per transport owner")
         if (
-            inputs.job.digest() != self.request.job_sha256
+            inputs.subject.digest() != self.request.job_sha256
+            or inputs.task_kind != self.request.task_kind
             or inputs.recipe.sha256 != self.request.recipe_sha256
             or inputs.deadline_utc_ns != self.request.deadline_utc_ns
             or deadline_ns != self.request.deadline_mono_ns

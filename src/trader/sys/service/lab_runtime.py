@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from trader.learn.lab.process import FailedBacktestRun
 from trader.learn.lab.runtime import LabBacktestRecovery, LabBacktestRuntime
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from trader.learn.lab.spool import FileLabSpool
     from trader.store.repos.lab import RegisteredBatch
     from trader_domain.clock import Clock
+    from trader_domain.lab_study_measurements import StudyMeasurementSpec
     from trader_domain.lab_worker import WorkerRequest
 
 
@@ -31,6 +32,7 @@ def make_backtest_runtime(  # noqa: PLR0913 -- Original independent Core resourc
     budget: ChannelBudget,
     recipe: AdmittedRecipe,
     wait_ms: int,
+    study: StudyMeasurementSpec | None = None,
 ) -> LabBacktestRuntime:
     """Bind the original owners; allocate only at the unchanged runtime cuts."""
     if type(wait_ms) is not int or wait_ms <= 0:
@@ -43,6 +45,7 @@ def make_backtest_runtime(  # noqa: PLR0913 -- Original independent Core resourc
         request=request,
         budget=budget,
         recipe=recipe,
+        study=study,
         make_owner=lambda loop: ModelChannelBacktestOwner(
             model_path, clock, loop, request=request, budget=budget
         ),
@@ -58,6 +61,7 @@ def make_backtest_recovery(
     job_sha256: str,
     deadline_ns: int,
     wait_ms: int,
+    task_kind: Literal["STUDY_MEASUREMENTS"] | None = None,
 ) -> LabBacktestRecovery:
     """Bind the original reader; no Root owner, recipe lease or execution is constructed."""
     return LabBacktestRecovery(
@@ -66,5 +70,6 @@ def make_backtest_recovery(
         batch_id=batch_id,
         job_sha256=job_sha256,
         deadline_ns=deadline_ns,
+        task_kind=task_kind,
         make_operation=lambda: RetainedJob[FailedBacktestRun | None](clock, wait_ms=wait_ms),
     )

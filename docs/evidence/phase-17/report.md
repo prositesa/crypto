@@ -7,11 +7,13 @@ coordination (P17-FULL-CLOSURE-TEST7-20261202, published by PR270). Authority is
 readme-answers and precedence. Formal exit requires only closed Phase5;
 actual supplier/source contracts still need implementation and qualification.
 
-Current result: four completed non-qualifying x86 diagnostics. The latest
-affected repair on clean897b0b00ab passed111 tests with no failures; earlier
-88/93/196 passes and their original failures stay source-bound below. Reader,
-Learning and account fixture causes are addressed and affected behavior passes.
-No P17 native/SSH, formal qualification, phase GREEN or deployment is inferred.
+Current result: five completed non-qualifying x86 diagnostics. The new original
+registrar/factory/Unix/paired-HTTP positive control passed on clean0899ebecdf;
+that affected scope had168 passes and3 test-fixture failures, now under bounded
+repair. Earlier111/88/93/196 outcomes retain their own source associations. The
+existing workflow lifecycle matrix also passed its official B scope after full
+pre-gate on isolated d1e6ec4c2b; A and the actual-current-parent join remain OPEN.
+No Node/browser product, P17 native/SSH, phase GREEN or deployment is inferred.
 
 User RESUME2026-12-03: continue Phase17 through full closure from saved104e.
 The earlier stop is superseded for this phase; other phases retain their own
@@ -727,3 +729,6 @@ adoption before Node/browser or native credit; no new framework grammar or
 allowlist is needed for these frontend leaves.
 
 - Native promotion construction: P16 original297e prerequisites are exact18 byte identities; only the released native MajorPolicy/HOUR_NS/_major_duration hunk is added to existing rollback data. All41 prior named class/function ASTs are preserved. SAME integrated review C0, AST/compile/Ruff/format/strict-mypy19 PASS; no production policy/HUMAN grant and no Linux acceptance inherited. The Core V2 READ registration/factory/current-clock/deadline/integrity/retirement extension is SOURCE-C0/static10 PASS together with its direct tests. Genuine original Repo behavior remains UNRUN. Canonical association: `promotion-native-297e-prerequisites/{sourceproof,major-policy-hunk}.json`.
+
+- Actual original native READ diagnostic `DIAG-P17-NATIVE-READ-0899-XB-20261203`:168 passed/3 failed in68.28s, no skipped or deselected tests. The genuine registration/FULL/same-Writer factory/Unix/paired HTTP200/cold state/cut/revoke/retirement control passed. Three measured fixture causes are before-pair custody census, missing explicit ordinary test-UID role for typed-unavailable HTTP, and an outdated null expectation for the original cold adaptation snapshot; no production change is indicated by those failures. The exact three-file repair is pending;168 unaffected outcomes are reused.
+- Isolated tool subject d1e6ec4c2b passed full official pre-gate and B for ONE existing composed lifecycle matrix in54.70s. Receipt CLEAN/UNCHANGED, frozen removed, all12 archive members CRC PASS, both archived receipt copies match actual bytes; archiveSHA bfa42f1e894b973745d170398104bcd6eaa024c8c0d6d4036df637df7dc265d5. This is real Git/receipt/archive/cleanup under simulated Gate telemetry, not Node/browser/product acceptance. The adopted live P10 dependency extension is a7fc/d90d (owner notice in main1acbc42c); the next same-matrix child must preserve that actual parent and reject mixed Node/dependency modes before B/A and any tool adoption. Canonical association: `workflow-d1e6-baseline/sourceproof.json`.

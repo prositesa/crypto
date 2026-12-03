@@ -3209,11 +3209,11 @@ def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
         if document["verdict"] == "GREEN":
             _dependency_x86_resolution(run_dir, outcome)
         _write_json(run_dir / "summary.json", {**document, "stage": "CONTAINER_ATTEMPT_ENDED"})
-    except BaseException as error:  # noqa: BLE001 -- Keep actual source pointer and primary error.
+    except BaseException as error:  # Keep actual source pointer and primary error.
         if failure is None:
-            failure = error
-        else:
-            failure.add_note(f"result publication failed: {type(error).__name__}: {error}")
+            raise
+        failure.add_note(f"result publication failed: {type(error).__name__}: {error}")
+        raise failure from error
     if failure is not None and not isinstance(failure, ContainerOwnershipError):
         failure.add_note(
             f"dependency input directory {public}; retained={not input_removed}; "

@@ -19,7 +19,7 @@ import pytest
 from scripts import linux_gate as gate
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
     from typing import IO, Self
 
 _OWN = "a" * 64
@@ -805,5 +805,58 @@ def test_dependency_prebirth_pointer_survives_create_failure_without_an_invented
     assert summary["original_error"]["kind"] == "OSError"
     assert summary["verdict"] == "RED"
     assert not driver.created
+    assert not driver.removed
+    assert driver.name_probes == 0
+
+
+def test_dependency_summary_publication_failure_reraises_the_same_actual_custody_error_with_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = tmp_path / "custody-publication-failure"
+    run.mkdir()
+    driver = _Driver(run / "dependency-resolve.log", mode="timer-held")
+    driver.bind(monkeypatch)
+    _bind_dependency_inputs(monkeypatch, tmp_path, driver)
+    actual_run = gate.run_container
+    actual_write = gate._write_json
+    observed: list[gate.ContainerOwnershipError] = []
+    publication_error = OSError("actual final summary write failure")
+
+    def observed_run(
+        spec: gate.ContainerSpec, log: Path, timeout_s: int, *, echo: bool = False
+    ) -> gate.ContainerOutcome:
+        try:
+            return actual_run(spec, log, timeout_s, echo=echo)
+        except gate.ContainerOwnershipError as error:
+            observed.append(error)
+            raise
+
+    def write(path: Path, document: Mapping[str, Any]) -> None:
+        if path == run / "summary.json" and document.get("stage") == "CONTAINER_ATTEMPT_ENDED":
+            raise publication_error
+        actual_write(path, document)
+
+    monkeypatch.setattr(gate, "run_container", observed_run)
+    monkeypatch.setattr(gate, "_write_json", write)
+    with pytest.raises(gate.ContainerOwnershipError) as caught:
+        gate.dependency_x86_main(
+            "MODEL-PUBLICATION-FAILED", "sha256:" + "c" * 64, "2026-11-09T00:00:00Z"
+        )
+    assert len(observed) == 1
+    assert caught.value is observed[0]
+    assert caught.value.capture.lease.container_id == _OWN
+    assert not caught.value.capture.retired
+    assert any("original container timer" in str(error) for error in caught.value.capture.failures)
+    assert any(
+        "result publication failed: OSError: actual final summary write failure" in note
+        for note in caught.value.__notes__
+    )
+    assert caught.value.__context__ is publication_error
+    summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
+    assert summary["stage"] == "INPUT_OWNED_BEFORE_CONTAINER_BIRTH"
+    assert summary["verdict"] == "UNKNOWN"
+    assert summary["input_directory"]["retained"] is True
+    assert Path(summary["input_directory"]["path"]).is_dir()
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert not driver.removed
     assert driver.name_probes == 0

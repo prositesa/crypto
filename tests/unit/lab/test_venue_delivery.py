@@ -117,7 +117,7 @@ def test_delivery_uses_thirty_closed_index_prices_exactly_without_decimal_roundi
         result = _select(_source(), bars)
     assert result.status == "SELECTED"
     assert result.price is not None
-    assert result.price.fraction == Fraction(3001, 30)
+    assert result.price.fraction() == Fraction(3001, 30)
     assert result.observations == bars
     assert result.labels == (LabLabel.APPROX,)
     assert result.close_reason == "DELIVERY"
@@ -204,7 +204,7 @@ def test_last_traded_fallback_uses_the_original_bar_interval_and_derived_epoch_e
     result = _select(_source(basis="LAST_TRADED_BAR"), trade=(original,))
     assert result.status == "SELECTED"
     assert result.price is not None
-    assert result.price.fraction == Fraction(793, 8)
+    assert result.price.fraction() == Fraction(793, 8)
     assert result.observations == (original,)
     assert result.labels == (LabLabel.APPROX,)
     assert result.close_reason == "DELISTED_CLOSE"

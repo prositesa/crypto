@@ -8,7 +8,7 @@ operations before providers retire. No lock is held across risk, Store or pin I/
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Protocol, TypeVar
 
 from trader.plans.rules import RESTART_GAP_MS
@@ -18,6 +18,7 @@ from trader_domain.plan_eval import (
     Decision,
     DecisionKind,
     Evaluation,
+    Tri,
     intent_of_plan,
 )
 from trader_domain.plan_records import (
@@ -541,13 +542,29 @@ class PlanBook:
         for record in rows:
             if record.status in _TERMINAL or record.status is ExecutionPlanStatus.TRIGGERED:
                 continue
+            state = record.evaluator_state
             if now_utc_ns >= record.not_after_utc_ns:
                 status, reason = ExecutionPlanStatus.EXPIRED, "PLAN_EXPIRED"
             elif restart_gap_ms > RESTART_GAP_MS:
                 status, reason = ExecutionPlanStatus.INVALIDATED, "RESTART_GAP"
             else:
-                status, reason = ExecutionPlanStatus.SUSPENDED, "RESTART_RECHECK_REQUIRED"
-            await self._change(record, status=status, reason=reason, observed_utc_ns=now_utc_ns)
+                status = ExecutionPlanStatus.SUSPENDED
+                # Restart is no evidence that the original OCO position is flat.
+                reason = (
+                    "OCO_UNTIL_FLAT"
+                    if record.reason == "OCO_UNTIL_FLAT"
+                    else "RESTART_RECHECK_REQUIRED"
+                )
+                # Only recovery starts a new tape lifetime. Ordinary readiness
+                # suspension keeps its activation-side and continuous-tape state.
+                state = replace(state, previous=Tri.UNKNOWN, arm_until_ms=None, crosses=())
+            await self._change(
+                record,
+                status=status,
+                reason=reason,
+                observed_utc_ns=now_utc_ns,
+                evaluator_state=state,
+            )
 
     async def close(self) -> None:
         self._closed = True

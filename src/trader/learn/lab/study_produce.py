@@ -110,6 +110,7 @@ class GeneratedStudyRecipe:
     risk_publications: tuple[RiskSourcePublication, ...]
     execution_seed: GeneratedExecutionSeed
     max_recipe_bytes: int
+    max_episode_source_bytes: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,6 +208,7 @@ class GeneratedStudyInputProducer:
             max_setups=recipe.max_setups,
             max_risk_publications=recipe.max_risk_publications,
             max_risk_publication_bytes=recipe.max_risk_publication_bytes,
+            max_episode_source_bytes=recipe.max_episode_source_bytes,
             markets=recipe.markets,
             authority=recipe.authority,
             economics_json=recipe.economics_json,

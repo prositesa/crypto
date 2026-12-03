@@ -242,6 +242,90 @@ def test_generated_input_retains_full_parameters_and_original_documents() -> Non
     assert decoded.selected_cell == value.selected_cell
 
 
+def test_absent_registered_batch_source_keeps_the_legacy_generated_wire() -> None:
+    values = original_values()
+    legacy = GeneratedJobInput(**values)
+    explicit_none = GeneratedJobInput(
+        **(values | {"registered_batch_source": None, "max_episode_source_bytes": None})
+    )
+    wire = legacy.canonical_bytes()
+    payload = loads_strict(wire)
+    assert isinstance(payload, dict)
+    assert "registered_batch_source" not in payload
+    assert "max_episode_source_bytes" not in payload
+    assert explicit_none.canonical_bytes() == wire
+    assert legacy.registered_batch_source is None
+    assert legacy.max_episode_source_bytes is None
+    assert legacy.registered_batch_id == values["registered_batch_id"]
+
+
+@pytest.mark.parametrize("allocation", [0, -1, True, 1.5, "4096"])
+def test_episode_source_allocation_is_an_independent_positive_native_integer(
+    allocation: Any,
+) -> None:
+    with pytest.raises(ValidationError):
+        GeneratedJobInput(**(original_values() | {"max_episode_source_bytes": allocation}))
+
+
+def test_positive_episode_source_allocation_survives_the_original_canonical_wire() -> None:
+    value = GeneratedJobInput(
+        **(
+            original_values()
+            | {
+                "max_episode_source_bytes": 4096,
+                "max_risk_publication_bytes": 8192,
+            }
+        )
+    )
+    data = value.canonical_bytes()
+    original = decode_generated_job(
+        data,
+        expected_job=value.job,
+        expected_sha256=hashlib.sha256(data).hexdigest(),
+        max_bytes=len(data),
+    )
+    assert original.max_episode_source_bytes == 4096
+    assert original.max_risk_publication_bytes == 8192
+
+
+def test_original_opaque_batch_source_roundtrips_inside_the_existing_hash_and_byte_limit() -> None:
+    values = original_values()
+    original = canonical_bytes({"retained": ["original", {"publication": 7}]})
+    source = RegistrationSource(
+        kind="SYNTHETIC_ORIGINAL_BATCH_SOURCE",
+        ref="synthetic:original-batch-source",
+        document_json=original.decode("ascii"),
+        sha256=hashlib.sha256(original).hexdigest(),
+    )
+    legacy = GeneratedJobInput(**values)
+    value = GeneratedJobInput(**(values | {"registered_batch_source": source}))
+    wire = value.canonical_bytes()
+    digest = hashlib.sha256(wire).hexdigest()
+    decoded = decode_generated_job(
+        wire, expected_job=value.job, expected_sha256=digest, max_bytes=len(wire)
+    )
+    assert decoded.registered_batch_source == source
+    assert decoded.registered_batch_source is not None
+    assert decoded.registered_batch_source.document_json.encode("ascii") == original
+    assert decoded.registered_batch_source.sha256 == hashlib.sha256(original).hexdigest()
+    assert decoded.registered_batch_id == legacy.registered_batch_id
+    assert digest != hashlib.sha256(legacy.canonical_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="admitted byte allocation"):
+        decode_generated_job(
+            wire,
+            expected_job=value.job,
+            expected_sha256=digest,
+            max_bytes=len(legacy.canonical_bytes()),
+        )
+    with pytest.raises(ValueError, match="original supplied digest"):
+        decode_generated_job(
+            wire,
+            expected_job=value.job,
+            expected_sha256=hashlib.sha256(legacy.canonical_bytes()).hexdigest(),
+            max_bytes=len(wire),
+        )
+
+
 def test_file_subset_and_later_listing_do_not_claim_complete_window_coverage() -> None:
     values = original_values()
     value = GeneratedJobInput(**values)

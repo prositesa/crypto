@@ -243,6 +243,9 @@ def _event_streams(streams: tuple[tuple[str, ...], ...], files: tuple[ManifestFi
 class GeneratedJobInput(LabModel):
     format: Literal["P12_GENERATED_V1"] = "P12_GENERATED_V1"
     registered_batch_id: Sha256Hex
+    registered_batch_source: RegistrationSource | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     job: JobSpec
     definition: CodeRuleDefinition
     family_rule_spec: RegistrationSource
@@ -264,6 +267,9 @@ class GeneratedJobInput(LabModel):
     max_setups: Annotated[StrictInt, Field(gt=0)]
     max_risk_publications: Annotated[StrictInt, Field(gt=0)]
     max_risk_publication_bytes: Annotated[StrictInt, Field(gt=0)]
+    max_episode_source_bytes: Annotated[StrictInt, Field(gt=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     markets: tuple[GeneratedMarketBinding, ...]
     authority: PlanAuthority
     economics_json: StrictStr

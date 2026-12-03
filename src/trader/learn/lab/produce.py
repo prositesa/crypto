@@ -152,6 +152,7 @@ class GeneratedInputProducer:
         execution_seed: GeneratedExecutionSeed,
         max_recipe_bytes: int,
         deadline_ns: int,
+        max_episode_source_bytes: int | None = None,
     ) -> ProducedGeneratedJob:
         """Retain one candidate on the original Core FULL transaction."""
 
@@ -183,6 +184,7 @@ class GeneratedInputProducer:
                     max_setups=max_setups,
                     max_risk_publications=max_risk_publications,
                     max_risk_publication_bytes=max_risk_publication_bytes,
+                    max_episode_source_bytes=max_episode_source_bytes,
                     markets=markets,
                     authority=authority,
                     economics_json=economics_json,
@@ -241,6 +243,7 @@ class GeneratedInputProducer:
         execution_seed: GeneratedExecutionSeed,
         max_recipe_bytes: int,
         deadline_ns: int,
+        max_episode_source_bytes: int | None = None,
     ) -> ProducedGeneratedJob:
         """Bind an original batch member to its actual native registration.
 
@@ -305,6 +308,7 @@ class GeneratedInputProducer:
             max_setups=max_setups,
             max_risk_publications=max_risk_publications,
             max_risk_publication_bytes=max_risk_publication_bytes,
+            max_episode_source_bytes=max_episode_source_bytes,
             markets=markets,
             authority=authority,
             economics_json=economics_json,
@@ -399,6 +403,7 @@ class GeneratedInputProducer:
             max_setups=recipe.max_setups,
             max_risk_publications=recipe.max_risk_publications,
             max_risk_publication_bytes=recipe.max_risk_publication_bytes,
+            max_episode_source_bytes=recipe.max_episode_source_bytes,
             markets=recipe.markets,
             authority=recipe.authority,
             economics_json=recipe.economics_json,
@@ -451,6 +456,7 @@ class GeneratedInputProducer:
         execution_seed: GeneratedExecutionSeed,
         max_recipe_bytes: int,
         deadline_ns: int,
+        max_episode_source_bytes: int | None = None,
     ) -> ProducedGeneratedJob:
         """Construct and bound the one original generated packet for either custody path."""
         self._deadline(deadline_ns)
@@ -468,6 +474,7 @@ class GeneratedInputProducer:
         )
         recipe = GeneratedJobInput(
             registered_batch_id=batch.batch_id,
+            registered_batch_source=batch.source,
             job=job,
             definition=self._original_definition(receipt, version),
             family_rule_spec=family_rule_spec,
@@ -489,6 +496,7 @@ class GeneratedInputProducer:
             max_setups=max_setups,
             max_risk_publications=max_risk_publications,
             max_risk_publication_bytes=max_risk_publication_bytes,
+            max_episode_source_bytes=max_episode_source_bytes,
             markets=markets,
             authority=authority,
             economics_json=economics_json,

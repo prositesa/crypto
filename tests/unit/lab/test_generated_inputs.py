@@ -722,8 +722,35 @@ def test_missing_or_other_boundary_context_never_becomes_current(
     bindings = RecipeGeneratedInputs(
         changed(case.packet, context_publications=rows), runner, checkpoint=runner.checkpoint
     )
+    assert bindings.context_publication(event) is None
     with pytest.raises(GeneratedInputsUnavailableError, match="CURRENT_PLAN_CONTEXT_UNAVAILABLE"):
         bindings.context(Profile.BASE, case.fire.plan, event, runner.finance.position(Profile.BASE))
+
+
+def test_current_context_publication_returns_original_bytes_without_another_decode(
+    case: NativeCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    event = case.sources.raw[0]
+    original = next(
+        row
+        for row in case.packet.context_publications
+        if row.before_event == event_order_key(event)
+    )
+
+    def unexpected_decode(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("the current publication already retains its original typed source")
+
+    monkeypatch.setattr("trader_lab.generated_inputs.decode_native_wire", unexpected_decode)
+    publication = case.bindings.context_publication(event)
+    assert publication == original
+    assert publication is not None
+    assert publication.context_json == original.context_json
+    assert publication.available_ns == event.available_ns
+    assert case.sources.runner.finance is not None
+    position = case.sources.runner.finance.position(Profile.BASE)
+    context = case.bindings.context(Profile.BASE, case.fire.plan, event, position)
+    assert context.cost == case.sources.context.cost
+    assert context.coverage == case.sources.context.coverage
 
 
 def test_profile_scoped_setups_keep_original_null_opportunity_ids(case: NativeCase) -> None:

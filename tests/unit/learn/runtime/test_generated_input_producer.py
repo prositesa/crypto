@@ -179,6 +179,7 @@ def producer_case() -> tuple[RegisteredBatch, dict[str, Any]]:
         "max_setups": 16,
         "max_risk_publications": 64,
         "max_risk_publication_bytes": 1_048_576,
+        "max_episode_source_bytes": None,
         "selected_cell": CellKey(
             lineage_id=definition.lineage_id,
             family=ContractFamily.CRYPTO_PERPETUAL,
@@ -264,6 +265,18 @@ def counts(runtime: ExecutionStoreRuntime) -> tuple[int, ...]:
     return runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
+def original_batch_source() -> RegistrationSource:
+    data = canonical_bytes(
+        {"fixture": "synthetic original opaque batch source", "retained": "x" * 4096}
+    )
+    return RegistrationSource(
+        kind="SYNTHETIC_ORIGINAL_BATCH_SOURCE",
+        ref="synthetic:original-registered-batch-source",
+        document_json=data.decode("ascii"),
+        sha256=hashlib.sha256(data).hexdigest(),
+    )
+
+
 def assert_selected_recipe(
     result: ProducedGeneratedJob, batch: RegisteredBatch, inputs: dict[str, Any]
 ) -> None:
@@ -273,6 +286,8 @@ def assert_selected_recipe(
     recipe = result.recipe
     assert result.batch_id == batch.batch_id
     assert recipe.registered_batch_id == batch.batch_id
+    assert recipe.registered_batch_source == batch.source
+    assert recipe.max_episode_source_bytes == inputs.get("max_episode_source_bytes")
     assert recipe.job == selected
     assert selected.trial_ref == "trial-selected"
     assert recipe.strategy.job_sha256 == selected.digest()
@@ -452,8 +467,11 @@ async def test_retry_and_actual_writer_reopen_keep_original_bytes_receipt_and_au
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     batch, inputs = producer_case()
+    source = original_batch_source()
+    batch = RegisteredBatch(**(dict(batch) | {"source": source}))
     batch = await registered_batch(runtime, batch)
     first = await produce(runtime, batch, inputs)
+    assert first.recipe.registered_batch_source == source
     before = counts(runtime)
     assert await produce(runtime, batch, inputs) == first
     assert counts(runtime) == before
@@ -474,6 +492,7 @@ async def test_retry_and_actual_writer_reopen_keep_original_bytes_receipt_and_au
         replay = await produce(restarted, restored.batch, inputs)
         assert replay == first
         assert replay.input_bytes == first.input_bytes
+        assert replay.recipe.registered_batch_source == restored.batch.source == source
         assert (
             replay.registration.registration.rule_source
             == first.registration.registration.rule_source
@@ -533,6 +552,50 @@ async def test_recipe_admission_failure_rolls_back_native_registration_and_defin
         is None
     )
     assert_selected_recipe(await produce(runtime, batch, inputs), batch, inputs)
+
+
+async def test_original_batch_source_bytes_share_the_actual_core_recipe_admission_budget(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, inputs = producer_case()
+    inputs = inputs | {"max_episode_source_bytes": 32768}
+    source = original_batch_source()
+    batch = RegisteredBatch(**(dict(batch) | {"source": source}))
+    batch = await registered_batch(runtime, batch)
+    first = await produce(runtime, batch, inputs)
+    assert first.recipe.registered_batch_source == batch.source == source
+    assert first.recipe.max_episode_source_bytes == 32768
+    assert first.input_sha256 == hashlib.sha256(first.input_bytes).hexdigest()
+    before = counts(runtime)
+    current = GeneratedInputProducer(repository(runtime))
+    with pytest.raises(GeneratedInputError, match="GENERATED_INPUT_RECIPE_ALLOCATION_EXCEEDED"):
+        await current.produce(
+            batch,
+            "trial-selected",
+            **inputs,
+            max_recipe_bytes=len(first.input_bytes) - 1,
+            deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+        )
+    assert counts(runtime) == before
+    exact = await current.produce(
+        batch,
+        "trial-selected",
+        **inputs,
+        max_recipe_bytes=len(first.input_bytes),
+        deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+    )
+    assert exact.input_bytes == first.input_bytes
+    assert exact.registration == first.registration
+    assert counts(runtime) == before
+    existing = await produce_existing(
+        runtime,
+        batch,
+        inputs,
+        strategy_version_id=first.registration.registration.strategy_version_id,
+        adapt_set_id=inputs["adaptation"].adapt_set_id,
+    )
+    assert existing.input_bytes == first.input_bytes
+    assert existing.recipe.max_episode_source_bytes == 32768
 
 
 async def test_content_replay_keeps_original_definition_identity_metadata(

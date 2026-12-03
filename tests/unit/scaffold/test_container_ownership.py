@@ -681,7 +681,10 @@ def test_large_output_and_large_valid_result_are_captured_after_retirement_witho
     assert outcome.retired is True
     assert len(reads) > 6
     assert driver.log.stat().st_size > 65536 * 9
-    assert driver.log.read_bytes().startswith(driver.leading_output)
+    header, separator, produced = driver.log.read_bytes().partition(b"\n")
+    assert header.startswith(b"LINUX-GATE-CONTAINER ")
+    assert separator == b"\n"
+    assert produced.startswith(driver.leading_output)
 
 
 @pytest.mark.parametrize("fault", ["deadline", "read-error", "short-read"])
@@ -709,7 +712,10 @@ def test_post_retirement_scan_failure_keeps_full_spool_and_cannot_be_a_normal_ou
     assert captured.result is None
     assert not captured.result_complete
     assert captured.output_failure is not None
-    assert driver.log.read_bytes().startswith(driver.leading_output)
+    header, separator, produced = driver.log.read_bytes().partition(b"\n")
+    assert header.startswith(b"LINUX-GATE-CONTAINER ")
+    assert separator == b"\n"
+    assert produced.startswith(driver.leading_output)
     assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert captured.cleanup_deadline == driver.admitted["cleanup_deadline"]
     if fault == "read-error":

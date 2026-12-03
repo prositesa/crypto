@@ -265,6 +265,7 @@ def _tier_boundary_case() -> FamilyCase:
     assert policy.guard_leverage is not None
     # The gap budget is the paying venue's fact (the engine never reads the aggregate one).
     guard = policy.guard
+    assert type(guard) is GuardFacts
     venue = replace(guard.venues[VenueId.BINANCE], headroom_gap_usd=D("51.2"))
     policy = replace(
         policy,

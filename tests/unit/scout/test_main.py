@@ -121,169 +121,10 @@ def owner(
     )
 
 
-@pytest.mark.asyncio
-async def test_one_finite_one_hz_lifetime_preserves_deadlines_and_real_frames() -> None:
-    publisher, source, sink, wait = owner()
-    source.events.append(
-        (
-            MONO,
-            KlineInput(
-                key=BINANCE,
-                event=event(),
-                receipt=receipt(),
-                clock=offset(),
-                surge_context=None,
-                warmup=False,
-            ),
-        )
-    )
-    deadline = MONO + 2 * NS_PER_S + NS_PER_S // 2
-    cleanup = deadline + NS_PER_S
-    result = await publisher.run(deadline_ns=deadline, cleanup_deadline_ns=cleanup)
-    assert result.published == result.snapshots == 3
-    assert result.alarms == 0
-    assert [frame.seq for frame in sink.frames] == [10, 11, 12]
-    assert [frame.as_of_exch_ms for frame in sink.frames] == [T0, T0 + 1000, T0 + 2000]
-    assert set(sink.deadlines) == {deadline}
-    assert all(bound <= deadline for bound in source.received_deadlines)
-    assert source.close_deadlines == sink.close_deadlines == [cleanup]
-    assert source.closed
-    assert sink.closed
-    assert wait.calls
-    assert isinstance(sink.frames[1].body, SnapshotBody)
-    assert len(sink.frames[1].body.rows) == 1
-    assert isinstance(sink.frames[2].body, SnapshotBody)
-    assert not sink.frames[2].body.rows
-    with pytest.raises(RuntimeError, match="renewed"):
-        await publisher.run(deadline_ns=deadline + NS_PER_S, cleanup_deadline_ns=cleanup + NS_PER_S)
-
-
-@pytest.mark.asyncio
-async def test_original_surge_is_sent_before_the_next_snapshot_without_a_second_cadence() -> None:
-    publisher, source, sink, _ = owner()
-    # Same original warmup supplier, not a synthetic replacement KlineFeatures.
-    scout = state()
-    warm(scout)
-    publisher = ScoutPublisher(
-        state=scout,
-        source=source,
-        sink=sink,
-        clock=source.clock,
-        waiter=Wait(source.clock),
-        limits=LIMITS,
-        first_seq=0,
-    )
-    source.events.append(
-        (
-            MONO,
-            KlineInput(
-                key=BINANCE,
-                event=event(),
-                receipt=receipt(),
-                clock=offset(),
-                surge_context=None,
-                warmup=False,
-            ),
-        )
-    )
-    at = T0 + MINUTE
-    original = event(at_ms=at, open_ms=at, quote="600")
-    price = original.bar.close * 102 / 100
-    original = replace(
-        original,
-        bar=replace(original.bar, open=price, high=price, low=price, close=price),
-    )
-    source.events.append(
-        (
-            MONO + 60 * NS_PER_S,
-            KlineInput(
-                key=BINANCE,
-                event=original,
-                receipt=receipt(at),
-                clock=offset(),
-                surge_context=SurgeContext(
-                    tier=Tier.UNIVERSE,
-                    round_trip_cost_fraction=price / 1020,
-                    receipt_ms=at,
-                    offset_uncertainty_ms=1,
-                    detect_ms=at,
-                ),
-                warmup=False,
-            ),
-        )
-    )
-    result = await publisher.run(
-        deadline_ns=MONO + 61 * NS_PER_S, cleanup_deadline_ns=MONO + 62 * NS_PER_S
-    )
-    alarms = [
-        index for index, frame in enumerate(sink.frames) if frame.kind is FrameKind.SURGE_ALARM
-    ]
-    assert result.alarms == 1
-    assert len(alarms) == 1
-    index = alarms[0]
-    assert sink.frames[index].as_of_exch_ms == at
-    assert sink.frames[index + 1].kind is FrameKind.SCAN_SNAPSHOT
-    assert sink.frames[index + 1].as_of_exch_ms == at
-
-
-@pytest.mark.asyncio
-async def test_send_failure_preserves_completed_frames_and_closes_both_ports() -> None:
-    publisher, source, sink, _ = owner()
-    sink.fail_after = 1
-    with pytest.raises(BrokenPipeError, match="transport write"):
-        await publisher.run(
-            deadline_ns=MONO + 3 * NS_PER_S, cleanup_deadline_ns=MONO + 4 * NS_PER_S
-        )
-    assert publisher.completed.published == 1
-    assert len(sink.frames) == 1
-    assert source.closed
-    assert sink.closed
-
-
-@pytest.mark.asyncio
-async def test_cancellation_retains_completed_send_and_owns_repeated_cancel_cleanup() -> None:
-    publisher, source, sink, _ = owner()
-    source.block_receive = True
-    source.allow_close = asyncio.Event()
-    duration = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-    task = asyncio.create_task(
-        publisher.run(deadline_ns=MONO + duration, cleanup_deadline_ns=MONO + 2 * duration)
-    )
-    await asyncio.wait_for(source.entered.wait(), timeout=FUNCTIONAL_SECONDS)
-    task.cancel()
-    await asyncio.wait_for(source.closing.wait(), timeout=FUNCTIONAL_SECONDS)
-    task.cancel()
-    await asyncio.sleep(0)
-    assert not task.done()
-    source.allow_close.set()
-    with pytest.raises(asyncio.CancelledError):
-        await asyncio.wait_for(task, timeout=FUNCTIONAL_SECONDS)
-    assert source.closed
-    assert sink.closed
-    assert publisher.completed.published == len(sink.frames) == 1
-
-
-@pytest.mark.asyncio
-async def test_publication_and_both_cleanup_errors_stay_visible_together() -> None:
-    publisher, source, sink, _ = owner()
-    sink.fail_after = 0
-    source.close_error = ValueError("source close failed")
-    sink.close_error = OSError("sink close failed")
-    with pytest.raises(BaseExceptionGroup) as caught:
-        await publisher.run(deadline_ns=MONO + NS_PER_S, cleanup_deadline_ns=MONO + 2 * NS_PER_S)
-    text = repr(caught.value)
-    assert "actual transport write failed" in text
-    assert "source close failed" in text
-    assert "sink close failed" in text
-    assert source.closed
-    assert sink.closed
-
-
-@pytest.mark.asyncio
-async def test_actual_continuity_loss_is_applied_without_inventing_a_feed_gap() -> None:
-    publisher, source, sink, _ = owner()
-    source.events.extend(
-        [
+def test_one_finite_one_hz_lifetime_preserves_deadlines_and_real_frames() -> None:
+    async def _run_case() -> None:
+        publisher, source, sink, wait = owner()
+        source.events.append(
             (
                 MONO,
                 KlineInput(
@@ -294,21 +135,200 @@ async def test_actual_continuity_loss_is_applied_without_inventing_a_feed_gap() 
                     surge_context=None,
                     warmup=False,
                 ),
-            ),
-            (MONO + NS_PER_S, ContinuityLost(keys=frozenset({BINANCE}))),
+            )
+        )
+        deadline = MONO + 2 * NS_PER_S + NS_PER_S // 2
+        cleanup = deadline + NS_PER_S
+        result = await publisher.run(deadline_ns=deadline, cleanup_deadline_ns=cleanup)
+        assert result.published == result.snapshots == 3
+        assert result.alarms == 0
+        assert [frame.seq for frame in sink.frames] == [10, 11, 12]
+        assert [frame.as_of_exch_ms for frame in sink.frames] == [T0, T0 + 1000, T0 + 2000]
+        assert set(sink.deadlines) == {deadline}
+        assert all(bound <= deadline for bound in source.received_deadlines)
+        assert source.close_deadlines == sink.close_deadlines == [cleanup]
+        assert source.closed
+        assert sink.closed
+        assert wait.calls
+        assert isinstance(sink.frames[1].body, SnapshotBody)
+        assert len(sink.frames[1].body.rows) == 1
+        assert isinstance(sink.frames[2].body, SnapshotBody)
+        assert not sink.frames[2].body.rows
+        with pytest.raises(RuntimeError, match="renewed"):
+            await publisher.run(
+                deadline_ns=deadline + NS_PER_S, cleanup_deadline_ns=cleanup + NS_PER_S
+            )
+
+    asyncio.run(_run_case())
+
+
+def test_original_surge_is_sent_before_the_next_snapshot_without_a_second_cadence() -> None:
+    async def _run_case() -> None:
+        publisher, source, sink, _ = owner()
+        # Same original warmup supplier, not a synthetic replacement KlineFeatures.
+        scout = state()
+        warm(scout)
+        publisher = ScoutPublisher(
+            state=scout,
+            source=source,
+            sink=sink,
+            clock=source.clock,
+            waiter=Wait(source.clock),
+            limits=LIMITS,
+            first_seq=0,
+        )
+        source.events.append(
+            (
+                MONO,
+                KlineInput(
+                    key=BINANCE,
+                    event=event(),
+                    receipt=receipt(),
+                    clock=offset(),
+                    surge_context=None,
+                    warmup=False,
+                ),
+            )
+        )
+        at = T0 + MINUTE
+        original = event(at_ms=at, open_ms=at, quote="600")
+        price = original.bar.close * 102 / 100
+        original = replace(
+            original,
+            bar=replace(original.bar, open=price, high=price, low=price, close=price),
+        )
+        source.events.append(
+            (
+                MONO + 60 * NS_PER_S,
+                KlineInput(
+                    key=BINANCE,
+                    event=original,
+                    receipt=receipt(at),
+                    clock=offset(),
+                    surge_context=SurgeContext(
+                        tier=Tier.UNIVERSE,
+                        round_trip_cost_fraction=price / 1020,
+                        receipt_ms=at,
+                        offset_uncertainty_ms=1,
+                        detect_ms=at,
+                    ),
+                    warmup=False,
+                ),
+            )
+        )
+        result = await publisher.run(
+            deadline_ns=MONO + 61 * NS_PER_S, cleanup_deadline_ns=MONO + 62 * NS_PER_S
+        )
+        alarms = [
+            index for index, frame in enumerate(sink.frames) if frame.kind is FrameKind.SURGE_ALARM
         ]
-    )
-    await publisher.run(deadline_ns=MONO + 2 * NS_PER_S, cleanup_deadline_ns=MONO + 3 * NS_PER_S)
-    assert isinstance(sink.frames[1].body, SnapshotBody)
-    assert not sink.frames[1].body.rows
+        assert result.alarms == 1
+        assert len(alarms) == 1
+        index = alarms[0]
+        assert sink.frames[index].as_of_exch_ms == at
+        assert sink.frames[index + 1].kind is FrameKind.SCAN_SNAPSHOT
+        assert sink.frames[index + 1].as_of_exch_ms == at
+
+    asyncio.run(_run_case())
 
 
-@pytest.mark.asyncio
+def test_send_failure_preserves_completed_frames_and_closes_both_ports() -> None:
+    async def _run_case() -> None:
+        publisher, source, sink, _ = owner()
+        sink.fail_after = 1
+        with pytest.raises(BrokenPipeError, match="transport write"):
+            await publisher.run(
+                deadline_ns=MONO + 3 * NS_PER_S, cleanup_deadline_ns=MONO + 4 * NS_PER_S
+            )
+        assert publisher.completed.published == 1
+        assert len(sink.frames) == 1
+        assert source.closed
+        assert sink.closed
+
+    asyncio.run(_run_case())
+
+
+def test_cancellation_retains_completed_send_and_owns_repeated_cancel_cleanup() -> None:
+    async def _run_case() -> None:
+        publisher, source, sink, _ = owner()
+        source.block_receive = True
+        source.allow_close = asyncio.Event()
+        duration = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+        task = asyncio.create_task(
+            publisher.run(deadline_ns=MONO + duration, cleanup_deadline_ns=MONO + 2 * duration)
+        )
+        await asyncio.wait_for(source.entered.wait(), timeout=FUNCTIONAL_SECONDS)
+        task.cancel()
+        await asyncio.wait_for(source.closing.wait(), timeout=FUNCTIONAL_SECONDS)
+        task.cancel()
+        await asyncio.sleep(0)
+        assert not task.done()
+        source.allow_close.set()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(task, timeout=FUNCTIONAL_SECONDS)
+        assert source.closed
+        assert sink.closed
+        assert publisher.completed.published == len(sink.frames) == 1
+
+    asyncio.run(_run_case())
+
+
+def test_publication_and_both_cleanup_errors_stay_visible_together() -> None:
+    async def _run_case() -> None:
+        publisher, source, sink, _ = owner()
+        sink.fail_after = 0
+        source.close_error = ValueError("source close failed")
+        sink.close_error = OSError("sink close failed")
+        with pytest.raises(BaseExceptionGroup) as caught:
+            await publisher.run(
+                deadline_ns=MONO + NS_PER_S, cleanup_deadline_ns=MONO + 2 * NS_PER_S
+            )
+        text = repr(caught.value)
+        assert "actual transport write failed" in text
+        assert "source close failed" in text
+        assert "sink close failed" in text
+        assert source.closed
+        assert sink.closed
+
+    asyncio.run(_run_case())
+
+
+def test_actual_continuity_loss_is_applied_without_inventing_a_feed_gap() -> None:
+    async def _run_case() -> None:
+        publisher, source, sink, _ = owner()
+        source.events.extend(
+            [
+                (
+                    MONO,
+                    KlineInput(
+                        key=BINANCE,
+                        event=event(),
+                        receipt=receipt(),
+                        clock=offset(),
+                        surge_context=None,
+                        warmup=False,
+                    ),
+                ),
+                (MONO + NS_PER_S, ContinuityLost(keys=frozenset({BINANCE}))),
+            ]
+        )
+        await publisher.run(
+            deadline_ns=MONO + 2 * NS_PER_S, cleanup_deadline_ns=MONO + 3 * NS_PER_S
+        )
+        assert isinstance(sink.frames[1].body, SnapshotBody)
+        assert not sink.frames[1].body.rows
+
+    asyncio.run(_run_case())
+
+
 @pytest.mark.parametrize(("deadline", "cleanup"), [(-1, 0), (2, 1), (True, 3)])
-async def test_original_deadline_order_is_required(deadline: int, cleanup: int) -> None:
-    publisher, _, _, _ = owner()
-    with pytest.raises(ValueError, match="deadlines"):
-        await publisher.run(deadline_ns=deadline, cleanup_deadline_ns=cleanup)
+def test_original_deadline_order_is_required(deadline: int, cleanup: int) -> None:
+    async def _run_case() -> None:
+        publisher, _, _, _ = owner()
+        with pytest.raises(ValueError, match="deadlines"):
+            await publisher.run(deadline_ns=deadline, cleanup_deadline_ns=cleanup)
+
+    asyncio.run(_run_case())
 
 
 class CompletedSendDuringCancel(Sink):
@@ -328,66 +348,72 @@ class CompletedSendDuringCancel(Sink):
             await super().publish(data, deadline_ns=deadline_ns)
 
 
-@pytest.mark.asyncio
-async def test_new_cancel_racing_a_completed_send_retains_it_then_stops_before_read() -> None:
-    transport = CompletedSendDuringCancel()
-    publisher, source, sink, _ = owner(sink=transport)
-    source.events.append(
-        (
-            MONO,
-            KlineInput(
-                key=BINANCE,
-                event=event(),
-                receipt=receipt(),
-                clock=offset(),
-                surge_context=None,
-                warmup=False,
-            ),
+def test_new_cancel_racing_a_completed_send_retains_it_then_stops_before_read() -> None:
+    async def _run_case() -> None:
+        transport = CompletedSendDuringCancel()
+        publisher, source, sink, _ = owner(sink=transport)
+        source.events.append(
+            (
+                MONO,
+                KlineInput(
+                    key=BINANCE,
+                    event=event(),
+                    receipt=receipt(),
+                    clock=offset(),
+                    surge_context=None,
+                    warmup=False,
+                ),
+            )
         )
-    )
-    duration = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-    processing = MONO + duration
-    cleanup = MONO + 2 * duration
-    task = asyncio.create_task(publisher.run(deadline_ns=processing, cleanup_deadline_ns=cleanup))
-    await asyncio.wait_for(transport.sending.wait(), timeout=FUNCTIONAL_SECONDS)
-    task.cancel()
-    with pytest.raises(asyncio.CancelledError):
-        await asyncio.wait_for(task, timeout=FUNCTIONAL_SECONDS)
-    assert publisher.completed.published == 1
-    assert publisher.completed.snapshots == 1
-    assert publisher.completed.alarms == 0
-    assert len(sink.frames) == 1
-    assert sink.deadlines == [processing]
-    assert source.received_deadlines == []
-    assert len(source.events) == 1
-    assert source.clock.monotonic_ns() == MONO
-    assert source.closed
-    assert sink.closed
-    assert source.close_deadlines == [cleanup]
-    assert sink.close_deadlines == [cleanup]
-
-
-@pytest.mark.asyncio
-async def test_prehandled_cancel_baseline_does_not_refuse_a_new_valid_lifetime() -> None:
-    publisher, source, sink, _ = owner()
-
-    async def previously_cancelled_caller() -> int:
-        current = asyncio.current_task()
-        assert current is not None
-        current.cancel()
+        duration = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+        processing = MONO + duration
+        cleanup = MONO + 2 * duration
+        task = asyncio.create_task(
+            publisher.run(deadline_ns=processing, cleanup_deadline_ns=cleanup)
+        )
+        await asyncio.wait_for(transport.sending.wait(), timeout=FUNCTIONAL_SECONDS)
+        task.cancel()
         with pytest.raises(asyncio.CancelledError):
-            await asyncio.sleep(0)
-        original_count = current.cancelling()
-        assert original_count == 1
-        result = await publisher.run(
-            deadline_ns=MONO + NS_PER_S, cleanup_deadline_ns=MONO + 2 * NS_PER_S
-        )
-        assert current.cancelling() == original_count
-        return result.published
+            await asyncio.wait_for(task, timeout=FUNCTIONAL_SECONDS)
+        assert publisher.completed.published == 1
+        assert publisher.completed.snapshots == 1
+        assert publisher.completed.alarms == 0
+        assert len(sink.frames) == 1
+        assert sink.deadlines == [processing]
+        assert source.received_deadlines == []
+        assert len(source.events) == 1
+        assert source.clock.monotonic_ns() == MONO
+        assert source.closed
+        assert sink.closed
+        assert source.close_deadlines == [cleanup]
+        assert sink.close_deadlines == [cleanup]
 
-    task = asyncio.create_task(previously_cancelled_caller())
-    assert await asyncio.wait_for(task, timeout=FUNCTIONAL_SECONDS) == 1
-    assert not task.cancelled()
-    assert publisher.completed.published == 1
-    assert source.closed
-    assert sink.closed
+    asyncio.run(_run_case())
+
+
+def test_prehandled_cancel_baseline_does_not_refuse_a_new_valid_lifetime() -> None:
+    async def _run_case() -> None:
+        publisher, source, sink, _ = owner()
+
+        async def previously_cancelled_caller() -> int:
+            current = asyncio.current_task()
+            assert current is not None
+            current.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await asyncio.sleep(0)
+            original_count = current.cancelling()
+            assert original_count == 1
+            result = await publisher.run(
+                deadline_ns=MONO + NS_PER_S, cleanup_deadline_ns=MONO + 2 * NS_PER_S
+            )
+            assert current.cancelling() == original_count
+            return result.published
+
+        task = asyncio.create_task(previously_cancelled_caller())
+        assert await asyncio.wait_for(task, timeout=FUNCTIONAL_SECONDS) == 1
+        assert not task.cancelled()
+        assert publisher.completed.published == 1
+        assert source.closed
+        assert sink.closed
+
+    asyncio.run(_run_case())

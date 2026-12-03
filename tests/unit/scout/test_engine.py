@@ -103,6 +103,7 @@ def test_one_global_cap_is_not_four_venue_caps() -> None:
     }
     scout = state(universe)
     for key in universe:
+        warm(scout, key)
         push(scout, key)
     body = scout.snapshot(coordinates(*universe), inputs={})
     assert isinstance(body, SnapshotBody)
@@ -118,7 +119,9 @@ def test_one_global_cap_is_not_four_venue_caps() -> None:
 def test_same_symbol_on_two_venues_keeps_both_original_prices() -> None:
     scout = state({BINANCE: ScanFamily.CRYPTO, BYBIT: ScanFamily.TRADFI}, top_n=2)
     exact = "1.000000000123456789"
+    warm(scout, BINANCE)
     push(scout, BINANCE, price=exact)
+    warm(scout, BYBIT)
     push(scout, BYBIT, price="2")
     body = scout.snapshot(coordinates(BINANCE, BYBIT), inputs={})
     assert isinstance(body, SnapshotBody)
@@ -126,13 +129,15 @@ def test_same_symbol_on_two_venues_keeps_both_original_prices() -> None:
         (BINANCE, Decimal(exact)),
         (BYBIT, Decimal(2)),
     }
-    assert body.rows[0].key == BYBIT  # Segment lexical tie, after equal original symbol.
+    assert body.rows[0].key == BYBIT
     assert {entry.family for entry in body.coverage} == set(ScanFamily)
 
 
 def test_a_venue_uses_its_own_offset_and_the_global_breadth_uses_all_fresh_rows() -> None:
     scout = state({BINANCE: ScanFamily.CRYPTO, BYBIT: ScanFamily.CRYPTO}, top_n=1)
+    warm(scout, BINANCE)
     push(scout, BINANCE)
+    warm(scout, BYBIT)
     push(scout, BYBIT)
     original = receipt()
     later = offset(offset_ns=2_000 * NS_PER_MS).project(
@@ -155,7 +160,9 @@ def test_a_venue_uses_its_own_offset_and_the_global_breadth_uses_all_fresh_rows(
 
 def test_missing_venue_clock_never_borrows_publication_or_other_venue_clock() -> None:
     scout = state({BINANCE: ScanFamily.CRYPTO, BYBIT: ScanFamily.CRYPTO}, top_n=2)
+    warm(scout, BINANCE)
     push(scout, BINANCE)
+    warm(scout, BYBIT)
     push(scout, BYBIT)
     body = scout.snapshot(coordinates(BINANCE), inputs={})
     assert isinstance(body, SnapshotBody)
@@ -244,6 +251,7 @@ def test_actual_gap_and_universe_retirement_clear_only_their_own_venue() -> None
     universe = {BINANCE: ScanFamily.CRYPTO, BYBIT: ScanFamily.CRYPTO}
     scout = state(universe, top_n=2)
     for key in universe:
+        warm(scout, key)
         push(scout, key)
     scout.invalidate(frozenset({BINANCE}))
     body = scout.snapshot(coordinates(BINANCE, BYBIT), inputs={})
@@ -263,6 +271,7 @@ def test_universe_and_coordinates_detach_caller_owned_mappings() -> None:
     clocks = {BINANCE.segment: observation()}
     supplied = ScoutCoordinates(publication=observation(), venues=clocks)
     clocks.clear()
+    warm(scout)
     push(scout)
     body = scout.snapshot(supplied, inputs={})
     assert isinstance(body, SnapshotBody)
@@ -277,7 +286,11 @@ def test_unseen_members_remain_coverage_without_invented_price_or_breadth() -> N
     assert isinstance(body, SnapshotBody)
     assert body.breadth.known == 0
     assert body.breadth.share_rising is None
-    assert len(body.rows) == 1
+    assert not body.rows
+    assert (
+        next(row for row in body.coverage if row.key == BINANCE).feature_state
+        is FeatureState.INSUFFICIENT_DATA
+    )
     assert (
         next(row for row in body.coverage if row.key == BYBIT).feature_state is FeatureState.MISSING
     )

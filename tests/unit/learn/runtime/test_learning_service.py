@@ -121,15 +121,24 @@ def test_actual_held_close_waits_for_new_commit_wake_and_preserves_its_original_
             )
             service.start()
             try:
-                # Earlier PAPER baseline events can need bounded continuations.
-                while not batches or not batches[-1].holds:
+                # Baseline PAPER events can report an unrelated adaptation HOLD;
+                # bounded continuations must reach the actual held training event.
+                while not batches or batches[-1].training.held_event_id is None:
                     await asyncio.wait_for(reported.wait(), timeout=WAIT_S)
                     reported.clear()
                 first = batches[-1]
+                assert any(
+                    batch.training.held_event_id is None
+                    and any(
+                        hold.reason == "LEARNING_ADAPT_BOOK_UNAVAILABLE" for hold in batch.holds
+                    )
+                    for batch in batches[:-1]
+                )
                 assert first.training.held_event_id == event_id
                 assert first.training.hold_reason == "ORIGINAL_TRAINING_CONTEXT_UNAVAILABLE"
                 held_cursor = Outbox(paper.owner).cursor("learn.training.v1")
                 assert held_cursor is None or held_cursor[0] < sequence
+                reported.clear()  # Only the next actual publication may satisfy the next wait.
                 before = len(batches)
 
                 # The notification comes from the same thread AFTER actual publication.

@@ -331,7 +331,8 @@ def _world(
         execution_changes_in_probation=(),
         cost_ratio=D(2) if cost_request else D(1),
         paired_cs_upper_r=D("0.2") if soft else D("-0.01"),
-        cusum_throttle=rollback.cusum(rollback.H_THROTTLE, rollback.H_THROTTLE)
+        # Original RB2 golden: equality is CLEAR; its score crosses the strict threshold.
+        cusum_throttle=rollback.cusum(rollback.H_THROTTLE, D("14.000000000001"))
         if soft
         else rollback.cusum(rollback.H_THROTTLE, D(1)),
     )

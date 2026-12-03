@@ -301,6 +301,15 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   exact source/tree/base and original tool hashes. This is STATIC only;
   Linux B/A, native train and actual runtime evidence remain UNRUN/OPEN.
 
+- The recorded financial comparison now also drives the actual SimExchange
+  public wrapper for BASE/STRESS. It retains genuine SIM Risk/DispatchPlan
+  envelopes, the same tape/availability/starting capital, and reads public
+  positions/balances/fills/income/protective-stop results at four cuts. The
+  independent Fraction oracle and original PAPER FULL/reopen/refusal controls
+  are unchanged. Scoped Ruff/format/compile/mypy1 pass; the expanded existing
+  case is UNRUN. This proves no native Source, SIM persistence, H-6 STRESS2 or
+  cross-book identity before execution.
+
 - H-6 source reconciliation remains an actual financial prerequisite: the
   current queue STRESS flag does not implement paired T2 2x costs/worse-of,
   adverse-only funding over +/-15 seconds, whole-margin/profile-window
@@ -357,7 +366,7 @@ producer, test, exact source and accepted evidence are linked here.
 |---|---|
 | BT17 latency/feed | Original OP4 RAW/GAP producer and PAPER data reader are built, source C0/static only. Bind immutable full L2/mark/contract context at original RAW receipt plus WatchControl pin/unpin/service with cap50. Measure original cold/reused RestRttWindow under native recorded load, reuse LagMonitor and only measured missing SafeBox hop. |
 | BT18 FM2 | Queue/FillAudit/native booking ports are built, not full H-6. Consume original BT10 same-engine 2x/worse-of, adverse funding +/-15s, whole-margin/profile-window and delivery/delist; then bind native v2 cost/BASE-STRESS latency, paired PAPER FULL outcomes and the required adverse-funding test. No second funding/liquidation engine. |
-| BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and actual SimExchange FM2 parity; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
+| BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and qualify the now-built actual SimExchange FM2 comparison; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
 | BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
 | BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |

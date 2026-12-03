@@ -1,12 +1,16 @@
 """Recorded zero-fault Model-R/T2 Lab/PAPER wrapper composition, SOURCE scope only.
 
 One synthetic recorded USD-M/USDT day feeds the original public read adapter,
-ReferenceFinance and PaperVenue. BACKTEST uses genuine P4 Risk/DispatchPlan.
+ReferenceFinance, SimExchange and PaperVenue. BACKTEST/SIM use genuine P4
+Risk/DispatchPlan with their native envelopes and separate virtual books.
 PAPER uses its original public synthetic request API and FULL repository,
 reopening an exposed funded position. It refuses a genuine risk envelope
 without the original economic Source; no approved envelope is stripped.
-This is neither SimExchange parity nor native transport/latency measurement,
-calibrated eligibility, live protection, closed-trade R or phase acceptance.
+SIM is driven and inspected through its public wrapper ports at the recorded
+exchange/availability instants. Comparison covers money/fills/funding and native
+millisecond timestamps; it claims no cross-book hash or SIM persistence parity.
+This is neither native transport/latency measurement, calibrated eligibility,
+live protection, closed-trade R nor phase acceptance.
 """
 
 from __future__ import annotations
@@ -37,6 +41,9 @@ from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperCapital, PaperSettings
 from trader.adapters.paper.venue import PaperVenue
 from trader.adapters.paper.wire import PaperWire
+from trader.adapters.sim.exchange import SimExchange
+from trader.adapters.sim.scripts import FaultScript
+from trader.adapters.sim.settings import SimCapital, SimSettings
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.paper import PaperRepository
 from trader.store.writer_thread import WriterThread
@@ -484,6 +491,29 @@ def paper_leg(directory: Path, clock: ManualClock, selected: QueueProfile) -> It
         (owner if rig is None else rig.owner).close()
 
 
+def simulation_leg(now: int, selected: QueueProfile) -> SimExchange:
+    profile = configured_profile(RiskBook.SIMULATION, selected)
+    return SimExchange(
+        SimSettings(
+            scope=profile.capabilities.scope,
+            profiles=(profile,),
+            capital=(
+                SimCapital(
+                    key=profile.key,
+                    wallet=D(10000),
+                    isolated_collateral=D(1000),
+                    leverage=2,
+                ),
+            ),
+            dual_side_position=False,
+            multi_assets_margin=False,
+            closed_client_id_reusable=False,
+        ),
+        ManualClock(now),
+        FaultScript(()),
+    )
+
+
 def engine(rig: Rig) -> PaperEngineRecord:
     saved = rig.repo.latest(rig.settings.scope)
     assert saved is not None
@@ -584,6 +614,8 @@ class WrapperSession:
     finance: ReferenceFinance
     legs: dict[Profile, Rig]
     orders: dict[Profile, tuple[OrderRequest, AlgoRequest]]
+    simulations: dict[Profile, SimExchange]
+    simulation_plans: dict[Profile, DispatchPlan]
     order_terms: OrderTerms
     clock: ManualClock
     deadline_ns: int
@@ -620,6 +652,36 @@ async def apply_paper_event(
             )
             assert row.amount == D("-0.008276")
         session.checkpoint()
+
+
+def apply_simulation_event(
+    session: WrapperSession, event: ReplayEvent, frame: MarketFrame, index: int
+) -> None:
+    for exchange in session.simulations.values():
+        session.checkpoint()
+        assert exchange.scope.book is RiskBook.SIMULATION
+        exchange.observe(event.key, frame, book_sequence=500 + index)
+        if isinstance(event, AggTradePrint):
+            exchange.observe_trade(
+                event.key,
+                CoreTrade(
+                    event.seq,
+                    event.exchange_ns,
+                    event.price,
+                    event.quantity,
+                    Side.SELL if event.buyer_maker else Side.BUY,
+                    event.trade_id,
+                ),
+                available_ns=event.available_ns,
+            )
+        elif isinstance(event, FundingSettled):
+            income = exchange.funding(
+                event.key, event.digest(), event.rate, utc_ns=event.exchange_ns
+            )
+            assert income.amount == D("-0.008276")
+            assert income.scope == exchange.scope
+        assert exchange.clock.now_utc_ns() == event.available_ns
+        assert exchange.clock.monotonic_ns() == session.clock.monotonic_ns()
 
 
 def synthetic_paper_requests(
@@ -727,6 +789,52 @@ async def start_entries(session: WrapperSession) -> None:
         assert engine(rig).quantity == 0
 
 
+async def start_simulation_entries(session: WrapperSession) -> None:
+    for selected, exchange in session.simulations.items():
+        plan = dispatch(
+            risk_case(RiskBook.SIMULATION), exchange.settings.profiles[0], session.deadline_ns
+        )
+        assert plan.approved.book is RiskBook.SIMULATION
+        assert plan.request.envelope is not None
+        assert plan.request.scope == exchange.scope
+        assert plan.protection.stop.envelope is not None
+        assert plan.protection.stop.scope == exchange.scope
+        assert plan.request.quantity == session.order_terms.quantity
+        assert plan.request.price == session.order_terms.entry_price
+        assert plan.protection.stop.trigger_price == session.order_terms.stop_price
+        assert plan.request.good_till_date_ms == session.orders[selected][0].good_till_date_ms
+        session.simulation_plans[selected] = plan
+        reply = await exchange.submit_order(
+            DispatchToken(plan.request.dispatch_key),
+            plan.request,
+            deadline_ns=session.deadline_ns,
+        )
+        assert reply.outcome.data_trustworthy
+        assert reply.snapshot is not None
+        assert reply.snapshot.scope.book is RiskBook.SIMULATION
+        assert reply.snapshot.executed_quantity == 0
+        session.checkpoint()
+
+
+async def protect_simulation_entries(session: WrapperSession) -> None:
+    for selected, exchange in session.simulations.items():
+        plan = session.simulation_plans[selected]
+        entry = await exchange.order_by_client_id(
+            plan.request.key, plan.request.client_id, deadline_ns=session.deadline_ns
+        )
+        assert entry.outcome.data_trustworthy
+        assert entry.snapshot is not None
+        assert entry.snapshot.executed_quantity == D("0.001")
+        stop = plan.protection.stop
+        reply = await exchange.submit_algo(
+            DispatchToken(stop.dispatch_key), stop, deadline_ns=session.deadline_ns
+        )
+        assert reply.outcome.data_trustworthy
+        assert reply.snapshot is not None
+        assert reply.snapshot.scope.book is RiskBook.SIMULATION
+        session.checkpoint()
+
+
 async def protect_entries(session: WrapperSession) -> None:
     for selected, rig in session.legs.items():
         assert engine(rig).quantity == D("0.001")
@@ -758,6 +866,101 @@ def assert_wrappers(session: WrapperSession) -> None:
             engine(session.legs[result.profile]).profile.capabilities.scope.book is RiskBook.PAPER
         )
         assert economics(result.engine) == economics(engine(session.legs[result.profile]))
+
+
+async def assert_simulation_traces(session: WrapperSession) -> None:
+    for selected, exchange in session.simulations.items():
+        actual = engine(session.legs[selected])
+        since_ms = session.original[1].now_utc_ns // NS_PER_MS
+        until_ms = exchange.clock.now_utc_ns() // NS_PER_MS
+        positions = await exchange.positions(actual.profile.key, deadline_ns=session.deadline_ns)
+        balances = await exchange.balances(deadline_ns=session.deadline_ns)
+        fills = await exchange.fills_since(
+            actual.profile.key, since_ms, until_ms=until_ms, deadline_ns=session.deadline_ns
+        )
+        income = await exchange.income_window(since_ms, until_ms, deadline_ns=session.deadline_ns)
+        assert all(reply.outcome.data_trustworthy for reply in (positions, balances, fills, income))
+        assert positions.snapshot is not None
+        assert balances.snapshot is not None
+        assert fills.snapshot is not None
+        assert income.snapshot is not None
+        (position,), (balance,) = positions.snapshot, balances.snapshot
+        assert position.scope == balance.scope == exchange.scope
+        assert position.key == actual.profile.key
+        assert balance.asset == "USDT"
+        assert position.signed_quantity == actual.quantity
+        assert position.entry_price == actual.entry_price
+        assert position.leverage == actual.leverage
+        assert balance.wallet_balance == actual.wallet
+        assert all(row.scope == exchange.scope for row in fills.snapshot)
+        assert all(row.scope == exchange.scope for row in income.snapshot)
+        assert tuple(
+            (
+                row.quantity,
+                row.price,
+                row.commission,
+                row.realized_pnl,
+                row.event_time_ms,
+            )
+            for row in fills.snapshot
+        ) == tuple(
+            (row.quantity, row.price, row.commission, row.realized_pnl, row.utc_ns // NS_PER_MS)
+            for row in actual.fills
+        )
+        assert tuple(
+            (row.transaction_id, row.amount, row.income_type, row.event_time_ms)
+            for row in income.snapshot
+        ) == tuple(
+            (row.transaction_id, row.amount, row.income_type, row.utc_ns // NS_PER_MS)
+            for row in actual.income
+        )
+        session.checkpoint()
+
+
+async def assert_simulation_final_oracle(session: WrapperSession, funding: ReplayEvent) -> None:
+    # Independent recorded quantities/rates, with no financial helper or Core read.
+    entry_fee = Fraction("0.001") * Fraction("82760") * Fraction("0.0002")
+    exit_fee = Fraction("0.001") * Fraction("81499.9") * Fraction("0.0005")
+    funding_cash = -Fraction("0.001") * Fraction("82760") * Fraction("0.0001")
+    pnl = Fraction("0.001") * (Fraction("81499.9") - Fraction("82760"))
+    expected_wallet = Fraction(10000) + pnl + funding_cash - entry_fee - exit_fee
+    for selected, exchange in session.simulations.items():
+        plan = session.simulation_plans[selected]
+        since_ms = session.original[1].now_utc_ns // NS_PER_MS
+        until_ms = exchange.clock.now_utc_ns() // NS_PER_MS
+        balances = await exchange.balances(deadline_ns=session.deadline_ns)
+        fills = await exchange.fills_since(
+            plan.request.key, since_ms, until_ms=until_ms, deadline_ns=session.deadline_ns
+        )
+        income = await exchange.income_window(since_ms, until_ms, deadline_ns=session.deadline_ns)
+        stop = await exchange.algo_by_client_id(
+            plan.request.key,
+            plan.protection.stop.client_id,
+            deadline_ns=session.deadline_ns,
+        )
+        assert all(reply.outcome.data_trustworthy for reply in (balances, fills, income, stop))
+        assert balances.snapshot is not None
+        assert fills.snapshot is not None
+        assert income.snapshot is not None
+        assert stop.snapshot is not None
+        (balance,) = balances.snapshot
+        entry, closing = fills.snapshot
+        (funded,) = income.snapshot
+        assert entry.commission is not None
+        assert closing.commission is not None
+        assert closing.realized_pnl is not None
+        assert Fraction(entry.commission) == entry_fee
+        assert Fraction(closing.commission) == exit_fee
+        assert Fraction(closing.realized_pnl) == pnl
+        assert Fraction(funded.amount) == funding_cash
+        assert funded.transaction_id == funding.digest()
+        assert Fraction(balance.wallet_balance) == expected_wallet
+        assert stop.snapshot.status is AlgoStatus.TRIGGERED
+        assert stop.snapshot.child_order_id is not None
+        assert [call.operation for call in exchange.log] == ["submit_order", "submit_algo"]
+        assert all(call.executed for call in exchange.log)
+        assert exchange.faults.remaining == ()
+        session.checkpoint()
 
 
 def project_closed_accounts(session: WrapperSession, frame: MarketFrame) -> None:
@@ -855,22 +1058,33 @@ async def run_wrappers(directory: Path) -> None:
                     paper_leg(directory / "stress", clock, "STRESS")
                 ),
             }
-            session = WrapperSession(raw, finance, legs, {}, tape.order, clock, deadline_ns)
+            simulations = {
+                Profile.BASE: simulation_leg(inputs.now_utc_ns, "BASE"),
+                Profile.STRESS: simulation_leg(inputs.now_utc_ns, "STRESS"),
+            }
+            session = WrapperSession(
+                raw, finance, legs, {}, simulations, {}, tape.order, clock, deadline_ns
+            )
             for index, (event, frame) in enumerate(zip(tape.events, frames, strict=True)):
                 session.checkpoint()
                 clock.advance_ns(event.available_ns - clock.now_utc_ns())
                 finance.ingest(event, checkpoint=session.checkpoint)
                 await apply_paper_event(session, event, frame, index)
+                apply_simulation_event(session, event, frame, index)
                 if index == 0:
                     await start_entries(session)
+                    await start_simulation_entries(session)
                 elif index == 1:
                     await protect_entries(session)
+                    await protect_simulation_entries(session)
                 elif index == 2:
                     restore_exposed(session)
                 assert_wrappers(session)
+                await assert_simulation_traces(session)
             finance.finish()
             project_closed_accounts(session, frames[-1])
             assert_final_accounts(session, tape.events[2])
+            await assert_simulation_final_oracle(session, tape.events[2])
         assert spy.accepted == 4
         assert len(spy.paths) == 4
         assert spy.non_get_requests == spy.account_paths == spy.non_allowlisted_requests == 0

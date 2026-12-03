@@ -175,7 +175,9 @@ def _decimal_from_text(value: object) -> Decimal:
     return Decimal(value)
 
 
-def _decimal(name: str, default: str, low: str, high: str) -> Key[Decimal]:
+def _decimal(
+    name: str, default: str, low: str, high: str, *, source: str = _P9_SOURCE
+) -> Key[Decimal]:
     return Key(
         name=name,
         cls=KeyClass.H,
@@ -186,10 +188,17 @@ def _decimal(name: str, default: str, low: str, high: str) -> Key[Decimal]:
         ],
         type_name="decimal",
         default=with_default(Decimal(default)),
-        source=_P9_SOURCE,
+        source=source,
     )
 
 
+AI_EV_MIN_R: Final = _decimal(
+    "ai.ev_min_r",
+    "0.10",
+    "0",
+    "1",
+    source="brain PLAN5.4/B17: HUMAN minimum independently evaluated net expected R",
+)
 ENSEMBLE_MODE: Final = Key[EnsembleMode](
     name="ensemble.mode",
     cls=KeyClass.H,
@@ -230,6 +239,7 @@ ENSEMBLE_WEIGHTS_HALF_LIFE_DAYS: Final = _integer(
 )
 ENSEMBLE_WEIGHTS_STEP_CAP: Final = _decimal("ensemble.weights.step_cap", "0.10", "0.01", "0.5")
 P9_H_KEYS: Final[tuple[AnyKey, ...]] = (
+    AI_EV_MIN_R,
     ENSEMBLE_MODE,
     ENSEMBLE_LOCAL_WEIGHT_CAP,
     ENSEMBLE_CANDIDATE_MIN_EDGE,

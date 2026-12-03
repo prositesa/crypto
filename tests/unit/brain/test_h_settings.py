@@ -27,6 +27,7 @@ from trader_domain.brain_records import AdminVerb, BrainAdminRecord
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 
 H_DEFAULTS: tuple[tuple[str, object, str], ...] = (
+    ("ai.ev_min_r", Decimal("0.10"), "decimal"),
     ("ensemble.mode", "DISCUSSION", "enum"),
     ("routing.mode", "CONFIG", "enum"),
     ("ensemble.local.weight_cap", Decimal("0.15"), "decimal"),

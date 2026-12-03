@@ -76,6 +76,7 @@ BRAIN_DEFAULTS: dict[str, object] = {
     "ai.pack.bars.1d": 30,
     "ai.max_concurrent_calls": 3,
     "ai.journal.pack_retention_days": 365,
+    "ai.ev_min_r": Decimal("0.10"),
     "episode.max_repair": 1,
     "ensemble.pool.min_ok": 1,
     "ensemble.mode": EnsembleMode.DISCUSSION,

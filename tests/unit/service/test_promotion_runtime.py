@@ -19,7 +19,12 @@ from trader.learn.promote.original_owners import OriginalPromotionOwners
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.writer_thread import WriterClosedError, WriterThread
-from trader.sys.service.promotion_revocation import PromotionDrainHeldError, PromotionRevokedError
+from trader.sys.service.promotion_revocation import (
+    PromotionDrainHeldError,
+    PromotionEffectLease,
+    PromotionRevocationFence,
+    PromotionRevokedError,
+)
 from trader.sys.service.promotion_runtime import PromotionReadAllocation, PromotionServiceOwner
 from trader_domain.clock import ManualClock
 
@@ -48,6 +53,16 @@ def allocation() -> PromotionReadAllocation:
         max_origin_records=COMPONENT_RECORD_BOUND,
         max_origin_bytes=1,
     )
+
+
+def fence_debt(fence: PromotionRevocationFence) -> bool:
+    """Observe actual changing debt across the retained native cleanup."""
+    return fence.debt
+
+
+def physically_retired(fence: PromotionRevocationFence) -> bool:
+    """Observe the dynamic original state afresh across the causal await."""
+    return fence.physically_retired
 
 
 async def bounded(operation: Awaitable[None]) -> None:
@@ -296,12 +311,14 @@ async def retained_effect(
 
 
 @pytest.mark.parametrize("fail", [False, True], ids=["settled", "visible-cleanup-error"])
-def test_close_joins_retained_fence_after_observer_cancellation(
+def test_close_joins_retained_fence_after_observer_cancellation(  # noqa: PLR0915 -- One actual held cleanup, cancelled observer and retained terminal error schedule.
     runtime: ExecutionStoreRuntime, *, fail: bool
 ) -> None:
-    async def case() -> None:
+    async def case() -> None:  # noqa: PLR0915 -- Keep the actual observer-cancel and late cleanup order together.
         service = PromotionServiceOwner(runtime.clock, lambda: None, allocation=allocation())
         service.attach(runtime.core_writer)
+        assert not physically_retired(service.revocations)
+        assert not service.terminal_retirement_error(PromotionDrainHeldError())
         entered, cancelled, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
         failure = RuntimeError("declared effect cleanup failure")
         active = asyncio.create_task(
@@ -317,7 +334,9 @@ def test_close_joins_retained_fence_after_observer_cancellation(
             asyncio.get_running_loop().call_soon(turn.set)
             await turn.wait()
             assert not closing.done()
-            assert service.revocations.debt
+            assert fence_debt(service.revocations)
+            assert not physically_retired(service.revocations)
+            assert not service.terminal_retirement_error(failure)
             assert not runtime.core_writer.closed
             with pytest.raises(RuntimeError, match="CLOSING"):
                 service.attach(runtime.core_writer)
@@ -329,12 +348,18 @@ def test_close_joins_retained_fence_after_observer_cancellation(
                 with pytest.raises(PromotionDrainHeldError) as retained:
                     await service.close()
                 assert retained.value is original.value
-                assert service.revocations.debt
+                assert fence_debt(service.revocations)
+                assert physically_retired(service.revocations)
+                assert service.terminal_retirement_error(original.value)
+                assert not service.terminal_retirement_error(PromotionDrainHeldError())
+                assert not service.terminal_retirement_error(failure)
             else:
                 with pytest.raises(asyncio.CancelledError):
                     await closing
                 await service.close()
-                assert not service.revocations.debt
+                assert not fence_debt(service.revocations)
+                assert physically_retired(service.revocations)
+                assert not service.terminal_retirement_error(failure)
             assert active.done()
             assert not runtime.core_writer.closed
         finally:
@@ -342,5 +367,115 @@ def test_close_joins_retained_fence_after_observer_cancellation(
             if closing is not None:
                 await asyncio.gather(closing, return_exceptions=True)
             await asyncio.gather(active, return_exceptions=True)
+
+    asyncio.run(bounded(case()))
+
+
+def test_clean_collectors_cannot_retire_an_original_active_lease() -> None:
+    async def case() -> None:
+        service = PromotionServiceOwner(ManualClock(0), lambda: None, allocation=allocation())
+        entered = asyncio.Event()
+        retained: list[PromotionEffectLease] = []
+
+        async def held_lease() -> None:
+            # The actual lease remains active until its owner releases it, even
+            # when this task's cancellation has already reached the collector.
+            retained.append(service.revocations.admit(DEVICE, custody_revision=1))
+            entered.set()
+            await asyncio.Event().wait()
+
+        active = asyncio.create_task(held_lease())
+        try:
+            await entered.wait()
+            await service.close()
+            assert active.done()
+            assert not fence_debt(service.revocations)
+            assert retained[0].active
+            assert not physically_retired(service.revocations)
+            retained[0].close()
+            assert physically_retired(service.revocations)
+        finally:
+            for lease in retained:
+                lease.close()
+            await asyncio.gather(active, return_exceptions=True)
+            await service.close()
+
+    asyncio.run(bounded(case()))
+
+
+def test_cancelled_rotation_collector_never_proves_physical_retirement() -> None:
+    async def case() -> None:
+        service = PromotionServiceOwner(ManualClock(0), lambda: None, allocation=allocation())
+        entered, cancelled, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        active = asyncio.create_task(retained_effect(service, entered, cancelled, release, None))
+        rotating: asyncio.Task[None] | None = None
+        try:
+            await entered.wait()
+            rotating = asyncio.create_task(
+                service.revocations.drain_before(DEVICE, 1, deadline_ns=WAIT_NS)
+            )
+            await cancelled.wait()
+            collector = service.revocations._rotation_drains[(DEVICE, 1)]
+            collector.cancel()
+            await asyncio.gather(rotating, collector, active, return_exceptions=True)
+            assert collector.done()
+            assert collector.cancelled()
+            assert active.done()
+            with pytest.raises(asyncio.CancelledError):
+                await service.close()
+            assert fence_debt(service.revocations)
+            assert not physically_retired(service.revocations)
+            assert not service.terminal_retirement_error(asyncio.CancelledError())
+            assert not service.terminal_retirement_error(PromotionDrainHeldError())
+        finally:
+            release.set()
+            await asyncio.gather(active, return_exceptions=True)
+            if rotating is not None:
+                await asyncio.gather(rotating, return_exceptions=True)
+            await asyncio.gather(service.close(), return_exceptions=True)
+
+    asyncio.run(bounded(case()))
+
+
+def test_unknown_collector_failure_is_not_an_authorized_terminal_close(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def case() -> None:
+        service = PromotionServiceOwner(ManualClock(0), lambda: None, allocation=allocation())
+        entered, release = asyncio.Event(), asyncio.Event()
+        failure = RuntimeError("original collector failed before joining its effects")
+
+        async def effect() -> None:
+            lease = service.revocations.admit(DEVICE, custody_revision=1)
+            entered.set()
+            try:
+                await release.wait()
+            finally:
+                lease.close()
+
+        async def broken_collector(_tasks: tuple[asyncio.Task[object], ...]) -> None:
+            raise failure
+
+        active = asyncio.create_task(effect())
+        try:
+            await entered.wait()
+            monkeypatch.setattr(service.revocations, "_quiesce", broken_collector)
+            with pytest.raises(RuntimeError) as caught:
+                await service.close()
+            assert caught.value is failure
+            assert not active.done()
+            assert not physically_retired(service.revocations)
+            assert not service.terminal_retirement_error(failure)
+            release.set()
+            await active
+            # Finishing that effect later does not turn an unknown failed
+            # collector into the original gather's known terminal outcome.
+            assert fence_debt(service.revocations)
+            assert not physically_retired(service.revocations)
+            assert not service.terminal_retirement_error(failure)
+        finally:
+            release.set()
+            await asyncio.gather(active, return_exceptions=True)
+            await asyncio.gather(service.close(), return_exceptions=True)
 
     asyncio.run(bounded(case()))

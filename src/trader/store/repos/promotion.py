@@ -904,6 +904,8 @@ class PromotionRepository:
         self, operation_id: str, *, deadline_ns: int
     ) -> StoredPromotionResult | None:
         def operation(writer: WriterConnection) -> StoredPromotionResult | None:
+            self._deadline(deadline_ns)
+            self._owned(writer)
             with writer.transaction():
                 return self.operation_pending(writer, operation_id, deadline_ns=deadline_ns)
 

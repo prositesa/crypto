@@ -197,6 +197,29 @@ class PromotionRevocationFence:
             for task in (*self._drains.values(), *self._rotation_drains.values())
         )
 
+    @property
+    def physically_retired(self) -> bool:
+        """Observe terminal native cleanup, independently of retained error debt.
+
+        The original collectors raise PromotionDrainHeldError only after their
+        gather has joined every captured task. Original effect leases must also
+        be released: a finished collector alone cannot retire an admitted FULL.
+        """
+        with self._mutex:
+            if not self._closed or any(
+                lease.active for leases in self._effects.values() for lease in leases
+            ):
+                return False
+            return all(
+                task.done()
+                and not task.cancelled()
+                and (
+                    task.exception() is None
+                    or isinstance(task.exception(), PromotionDrainHeldError)
+                )
+                for task in (*self._drains.values(), *self._rotation_drains.values())
+            )
+
     async def close(self) -> None:
         with self._mutex:
             self._closed = True

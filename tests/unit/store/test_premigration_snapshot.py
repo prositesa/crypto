@@ -9,10 +9,13 @@ claimed. Component test deadlines use the original functional wait only.
 from __future__ import annotations
 
 import errno
+import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import stat
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -46,7 +49,16 @@ from trader_domain.backup_model import PreActivationReason, SnapshotKind  # noqa
 from trader_domain.clock import NS_PER_MS, ManualClock  # noqa: E402
 
 if TYPE_CHECKING:
-    from trader.store.snapshots import SnapshotBudget, SnapshotResult
+    from collections.abc import Callable
+
+    from trader.store.database_file import DatabaseFile
+    from trader.store.migrate import SchemaFact
+    from trader.store.snapshots import (
+        DurabilityFailure,
+        SnapshotBudget,
+        SnapshotResult,
+        SnapshotTarget,
+    )
     from trader_domain.backup_model import PreActivationRequest
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -102,6 +114,30 @@ def _version(data: Path) -> int:
         connection.close()
 
 
+def _cold_audit(
+    result: SnapshotResult, data: Path, clock: ManualClock, check: Callable[[], None]
+) -> None:
+    """Verify a genuine canonical cold Core; the published artifact stays untouched."""
+    digest = hashlib.sha256(result.path.read_bytes()).hexdigest()
+    cold = data / "cold-snapshot"
+    cold.mkdir(mode=0o700)
+    settings = core_database_settings(cold)
+    shutil.copyfile(result.path, settings.path)
+    # Fixture setup only: the original Store establishes its required WAL configuration.
+    # No migration runs on this copied v4 Core, and no published snapshot is modified.
+    with Store(clock, mounts=local_disk_mounts(cold)) as setup:
+        setup.open_writer(settings)
+    with (
+        Store(clock, mounts=local_disk_mounts(cold)) as store,
+        store.open_reader(settings) as reader,
+        reader.snapshot(check),
+    ):
+        assert reader.query("SELECT max(version) FROM schema_migrations") == [(4,)]
+        assert AuditLog(reader, clock).verify().sequence == 1
+    assert digest == result.marker.sha256
+    assert hashlib.sha256(result.path.read_bytes()).hexdigest() == digest
+
+
 def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -- One retained native startup, failure and physical-retirement case.
     clock = ManualClock(STEP_1B_NS)
     _seed(data, clock, pending=mode != "current")
@@ -119,11 +155,14 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
         cancellation=cancelled,
     )
     fault = OSError(errno.EIO, "reported native pre-migration boundary failure")
-    entered, release = threading.Event(), threading.Event()
+    entered, release, observed = (threading.Event() for _ in range(3))
     native_sync, native_close = os.fsync, Directory.close
     original_before = SnapshotCycle.before_change
+    original_vacuum = SQLiteSnapshotOwner.vacuum_into
     failures: list[BaseException] = []
     sync_failed = False
+    snapshot_key: tuple[int, int] | None = None
+    copy_finished = False
     captured_horizons: list[int] = []
 
     def before(
@@ -144,18 +183,35 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
             cancelled.set()
         return result
 
+    def vacuum(
+        original: SQLiteSnapshotOwner,
+        source: DatabaseFile,
+        target: SnapshotTarget,
+        check: Callable[[], None],
+        *,
+        durability: DurabilityFailure,
+    ) -> None:
+        nonlocal snapshot_key, copy_finished
+        original_vacuum(original, source, target, check, durability=durability)
+        # Witness the ORIGINAL completed copy and its still-owned target FD inode.
+        snapshot_key = target.key
+        copy_finished = True
+
     def sync(fd: int) -> None:
         nonlocal sync_failed
         native_sync(fd)
-        if mode == "cancel" and stat.S_ISREG(os.fstat(fd).st_mode):
+        status = os.fstat(fd)
+        actual_copy = copy_finished and snapshot_key == (status.st_dev, status.st_ino)
+        if mode == "cancel" and actual_copy:
             cancelled.set()
-        if mode == "io" and stat.S_ISREG(os.fstat(fd).st_mode) and not sync_failed:
+        if mode == "io" and actual_copy and stat.S_ISREG(status.st_mode) and not sync_failed:
             sync_failed = True
             raise fault
 
     def close(directory: Directory) -> None:
         if mode == "io" and sync_failed:
             entered.set()
+            observed.set()
             if not release.wait(WAIT_S):
                 raise TimeoutError("original cleanup was not released")
         native_close(directory)
@@ -169,13 +225,28 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
     with (
         patch("trader.store.store.SystemMounts", return_value=local_disk_mounts(data)),
         patch.object(SnapshotCycle, "before_change", before),
+        patch.object(SQLiteSnapshotOwner, "vacuum_into", vacuum),
         patch.object(os, "fsync", sync),
         patch.object(Directory, "close", close),
     ):
-        opening = Background(lambda: owner.start_existing_core(check=check), "actual-core-opening")
+
+        def open_original() -> SchemaFact:
+            try:
+                return owner.start_existing_core(check=check)
+            finally:
+                observed.set()
+
+        opening = Background(open_original, "actual-core-opening")
         if mode == "io":
             try:
-                assert entered.wait(WAIT_S)
+                assert observed.wait(WAIT_S)
+                if not entered.is_set():
+                    opening.join()
+                    if opening.error is not None:
+                        raise opening.error
+                    raise AssertionError("actual snapshot cleanup boundary was not reached")
+                assert copy_finished
+                assert snapshot_key is not None
                 assert not opening.done.is_set()
                 assert owner._reader is None
                 assert _version(data) == 4
@@ -217,9 +288,9 @@ def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -
                     reader = adapter.open_copy(copy, copy_settings)
                     try:
                         assert reader.query("SELECT max(version) FROM schema_migrations") == [(4,)]
-                        assert AuditLog(reader, clock).verify().sequence == 1
                     finally:
                         reader.close()
+                _cold_audit(result, data, clock, check)
             owner.close()
             assert not owner.existing_core_debt
         else:
@@ -289,6 +360,14 @@ def test_original_premigration_snapshot(tmp_path: Path, mode: str) -> None:
             encoding="utf-8",
             owner=custody,
         )
+    except subprocess.TimeoutExpired as error:
+        captured = error.stderr
+        text = captured.decode("utf-8", errors="replace") if captured is not None else ""
+        if text:
+            error.add_note(
+                "owned child stderr tail (full stderr retained on exception):\n" + text[-8192:]
+            )
+        raise
     finally:
         custody.close()
     assert result.returncode == 0, result.stdout + result.stderr

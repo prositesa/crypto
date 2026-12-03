@@ -274,6 +274,13 @@ tree or proof that its financial producer is called by the real worker.
 The original posted-step resource control also now uses independent literal1001
 from P13 877374493f for the existing1000 limit; repository/DDL/calls are unchanged.
 
+The active-parent SQL read path has a source-measured child-deadline gap: the existing
+SQLite progress callback checks only the parent horizon, while a shorter child horizon
+is checked around SQL. P15 owns the released original Writer narrow-read seam and
+audit-cut repair. P14 owns the new causal controls in test_learning_nested_deadlines.py
+and the subsequent bounded repairs to its other affected read consumers. No runtime
+failure or repaired behavior is claimed before the official Linux controls.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

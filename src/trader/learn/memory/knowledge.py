@@ -17,7 +17,6 @@ from pydantic import TypeAdapter
 
 from trader.config.secret_scan import looks_like_secret
 from trader.learn.memory.cards import CardBatchHoldCode, CardBatchHoldError, load_card_batch
-from trader.obs.sink_scanner import scan_text
 from trader_domain.lab_vocab import Ref
 from trader_domain.learn_pack import build_learning_pack
 
@@ -60,7 +59,7 @@ def _source_ref(value: Ref) -> Ref | None:
 
 def _ref_has_secret(value: Ref) -> bool:
     try:
-        return looks_like_secret(value) or bool(scan_text(value))
+        return looks_like_secret(value)
     except Exception:  # noqa: BLE001 -- Scanner errors refuse metadata without exposing their payload.
         return True
 

@@ -10,7 +10,9 @@ from typing import cast
 
 import pytest
 
+from tests.security.native_prompt_canaries import native_prompt_canaries
 from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
+from trader.agent.brain.prompts import BP2_BASE_SOURCE, BP2_PORTFOLIO_SOURCE
 from trader.learn.memory import knowledge as adapter
 from trader.learn.memory.cards import CardBatchHoldCode, CardBatchHoldError
 from trader.learn.memory.knowledge import KnowledgeBatch, KnowledgePack, build_knowledge_pack
@@ -48,6 +50,7 @@ ORIGINAL = b"original knowledge artifact"
 SUMMARY = "Closed candles are observations."
 SOURCE_REF = "knowledge-unit-selected-batch"
 SPEC_REF_CHARS = 160  # Original Ref contract; independent of the adapter.
+_NATIVE_CANARIES = native_prompt_canaries()
 
 
 def _sha(raw: bytes) -> str:
@@ -249,7 +252,9 @@ def test_exact_byte_hash_is_checked_before_json_projection() -> None:
 
 
 @pytest.mark.parametrize("field", ["summary", "card_id"])
-@pytest.mark.parametrize("marker", [row[1] for row in CANARIES + VENUE_SECRETS])
+@pytest.mark.parametrize(
+    "marker", [row[1] for row in CANARIES + VENUE_SECRETS] + list(_NATIVE_CANARIES)
+)
 def test_all_original_secret_canaries_hold_before_the_original_pack_is_built(
     field: str, marker: str
 ) -> None:
@@ -304,7 +309,9 @@ def test_domain_time_validation_remains_visible_without_a_fallback_pack() -> Non
         _build(_batch(), at_ns=-1)
 
 
-@pytest.mark.parametrize("marker", [row[1] for row in CANARIES + VENUE_SECRETS])
+@pytest.mark.parametrize(
+    "marker", [row[1] for row in CANARIES + VENUE_SECRETS] + list(_NATIVE_CANARIES)
+)
 def test_original_metadata_canaries_cannot_reach_a_result_repr(marker: str) -> None:
     raw = b"[]"
     batch = KnowledgeBatch(marker, raw, _sha(raw), {})
@@ -317,16 +324,15 @@ def test_original_metadata_canaries_cannot_reach_a_result_repr(marker: str) -> N
     assert error.__cause__ is None
 
 
-@pytest.mark.parametrize("scanner", ["looks_like_secret", "scan_text"])
-def test_metadata_scanner_errors_fail_closed_without_retaining_payload(
-    monkeypatch: pytest.MonkeyPatch, scanner: str
+def test_original_metadata_guard_errors_fail_closed_without_retaining_payload(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     payload = "synthetic metadata scanner failure"
 
     def failed_scan(_value: str) -> bool:
         raise RuntimeError(payload)
 
-    monkeypatch.setattr(adapter, scanner, failed_scan)
+    monkeypatch.setattr(adapter, "looks_like_secret", failed_scan)
     error = _held(_batch(), Code.SECRET_REFUSED)
     assert payload not in str(error)
     assert payload not in repr(error)
@@ -338,7 +344,6 @@ def test_original_ref_bound_precedes_metadata_scanners(monkeypatch: pytest.Monke
         raise AssertionError("oversized metadata reached scanner")
 
     monkeypatch.setattr(adapter, "looks_like_secret", forbidden_scan)
-    monkeypatch.setattr(adapter, "scan_text", forbidden_scan)
     _held(replace(_batch(), source_ref=" " * (SPEC_REF_CHARS + 1)), Code.INPUT_REFUSED)
 
 
@@ -347,3 +352,26 @@ def test_public_metadata_remains_exact_data_in_the_successful_repr() -> None:
     assert result.source_ref == SOURCE_REF
     assert SOURCE_REF in repr(result)
     assert result.batch_sha256 in repr(result)
+
+
+@pytest.mark.parametrize(
+    "source_ref",
+    [
+        "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED",
+        BP2_BASE_SOURCE.artifact,
+        BP2_BASE_SOURCE.source_status,
+        BP2_PORTFOLIO_SOURCE.artifact,
+        BP2_PORTFOLIO_SOURCE.source_status,
+    ],
+)
+def test_original_public_references_and_copies_retain_exact_pack_provenance(
+    source_ref: str,
+) -> None:
+    # Original public DATA, not permission to adopt a candidate role card.
+    for supplied in (source_ref, source_ref.encode("utf-8").decode("utf-8")):
+        result = _build(replace(_batch(), source_ref=supplied))
+        assert result.source_ref == supplied
+        assert supplied in repr(result)
+        assert result.pack.cards != INSUFFICIENT
+        assert isinstance(result.pack.cards, tuple)
+        assert result.pack.cards[0].card_id == "card-a"

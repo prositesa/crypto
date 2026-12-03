@@ -57,8 +57,15 @@ def _run(*, stale_commits: int, observe: bool) -> tuple[object, list[str]]:
             assert not lease.locked()
             calls.append("observe")
 
+        async def native_state() -> None:
+            # RiskEngine._observe_native_state runs first, outside the admission; a repository
+            # that is not the native PAPER one holds nothing (None). It is not a retry
+            # observation, so it is not recorded in ``calls``.
+            assert not lease.locked()
+
         owner = SimpleNamespace(
             _repository=SimpleNamespace(admission=lambda _book: lease),
+            _observe_native_state=native_state,
             _decide=decide,
             _settle=settle,
             _record=record,

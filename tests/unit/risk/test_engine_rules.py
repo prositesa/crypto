@@ -20,6 +20,7 @@ from trader_domain.risk_evaluate import check_setting_change, classify_effect, e
 from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_intent import IntentEffect, OrderKind, TradeIntent
 from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venues import VenueId
 
 
 def protective(action: str, **changes: Any) -> TradeIntent:
@@ -244,7 +245,11 @@ def test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer(
 ) -> None:
     intent, inputs, limits, state, derived, policy = entry_case()
     assert policy.guard is not None
-    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=Decimal(gap)))
+    # The gap fence reads the paying venue's budget (RISK-CALCULATIONS-PER-VENUE-20261130), not
+    # the aggregate GuardFacts.headroom_gap_usd.
+    guard = policy.guard
+    venue = replace(guard.venues[VenueId.BINANCE], headroom_gap_usd=Decimal(gap))
+    policy = replace(policy, guard=replace(guard, venues={**guard.venues, VenueId.BINANCE: venue}))
     answer = evaluate(intent, inputs, limits, state, derived, policy)
     assert answer.approval is not None
     assert answer.approval.quantity == Decimal("0.001")

@@ -316,21 +316,21 @@ def test_state_loss_limit_rejects_at_equality_with_the_specific_reason(
         else min(Fraction(limits.daily_loss_fraction), Fraction(working.daily_loss))
     )
     depth = threshold + edge * Fraction(1, 1_000_000_000_000)
-    prior_nav = Rational.of(Fraction(1) / (1 - depth))
-    # Current equity/NAV stay at 10,000/1. This is a legitimate higher historical
-    # high water mark; a day-start high also belongs to that historical HWM.
-    ledger = state.ledger.model_copy(update={"hwm_nav": prior_nav, "hwm_closed_nav": prior_nav})
     assert state.day.start_equity is not None
-    day = (
-        state.day
-        if drawdown_test
-        else state.day.model_copy(
-            update={
-                "start_nav": prior_nav,
-                "realized_net": Rational.of(-depth * Fraction(state.day.start_equity)),
-            }
+    if drawdown_test:
+        # Current equity/NAV stay at 10,000/1. This is a legitimate higher historical
+        # high water mark.
+        prior_nav = Rational.of(Fraction(1) / (1 - depth))
+        ledger = state.ledger.model_copy(update={"hwm_nav": prior_nav, "hwm_closed_nav": prior_nav})
+        day = state.day
+    else:
+        # The daily loss counts closed net results only (RISK-LIMITS-USER-20261127,
+        # DayLedger.loss); NAV and its high water mark stay, so no drawdown brake joins the
+        # day brake on the edge -1 entry.
+        ledger = state.ledger
+        day = state.day.model_copy(
+            update={"realized_net": Rational.of(-depth * Fraction(state.day.start_equity))}
         )
-    )
     state = state.model_copy(update={"ledger": ledger, "day": day, "working": working})
     measured = state.ledger.drawdown if drawdown_test else state.day.loss(state.ledger.nav)
     assert measured == depth

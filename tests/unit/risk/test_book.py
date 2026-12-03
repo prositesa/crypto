@@ -44,7 +44,7 @@ from tests.unit.risk.input_support import (
     make_reservation,
     make_working_entry,
 )
-from tests.unit.risk.support import TRADE_ID
+from tests.unit.risk.support import TRADE_ID, make_limits
 from trader_domain.contract_family import ContractFamily, ContractVenue, UnderlyingKind
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.risk_book import (
@@ -702,7 +702,10 @@ def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
     )
     equity = equity_for_sizing(inputs, BINANCE, terms)
     metrics = book_metrics(scope=BINANCE, equity=equity, exposures=book_exposures(inputs, terms))
-    assert metrics.position_count == LIMITS.max_open_positions
+    # The scenario pins a cap of six (five positions and one reservation fill it); the registry
+    # default is ten (RISK-LIMITS-USER-20261127), so the cap is an explicit override here.
+    limits = make_limits({"risk.limits.max_open_positions": 6})
+    assert metrics.position_count == limits.max_open_positions == 6
     for spec, expected in ((specs[0], None), (gold, None), (coin_spec("DOGE"), Decimal(0))):
         rows = cap_headroom(
             metrics,
@@ -717,7 +720,7 @@ def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
                 margin_type=MarginType.ISOLATED,
                 leverage=5,
             ),
-            LIMITS,
+            limits,
             base_equity=equity,
         )
         count = cap_of(rows, "max_open_positions")

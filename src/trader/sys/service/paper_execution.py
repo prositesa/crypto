@@ -543,12 +543,17 @@ class NativePaperExecution:
                 continue
             if cover.trade.open_quantity <= 0:
                 continue
+            # PRIMARY TX1 precedes trade creation and may have no trade_id. Join
+            # its actual entry/client/scope; open_protected_primary checks the FULL.
             originals = tuple(
                 row
                 for key in self._records.load_keys()
                 if key.purpose is DispatchPurpose.PRIMARY
                 and (row := self._records.record(key)) is not None
-                and row.trade_id == cover.trade.trade_id
+                and row.key.intent_id == cover.binding.intent_id
+                and row.scope == cover.trade.scope
+                and row.instrument == cover.trade.key
+                and row.trade_id in (None, cover.trade.trade_id)
                 and row.client_id in cover.trade.entry_client_ids
             )
             if len(originals) != 1:

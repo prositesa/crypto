@@ -45,7 +45,7 @@ source, mode = int(sys.argv[1]), sys.argv[2]
 os.dup2(source, 7)
 if source != 7:
     os.close(source)
-expected_uid = 1004 if mode == "wrong-uid" else 1002
+expected_uid = 1001 if mode == "wrong-uid" else 1002
 assert os.getresuid() == (expected_uid,) * 3
 assert os.getresgid() == (expected_uid,) * 3
 assert os.getgroups() == [1004]
@@ -172,7 +172,7 @@ def bundle(material: bytes, *, sealed: bool = True, readonly: bool = True) -> It
 def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
     compile(SCRIPT, "<inherited-portal-tls-child>", "exec")
     spec = kernel.ServiceSpec(
-        "scout" if mode == "wrong-uid" else "portal",
+        "core" if mode == "wrong-uid" else "portal",
         (
             sys.executable,
             "-I",

@@ -873,7 +873,7 @@ class ProductionExecutionBootstrap:
                     observation = self._http_observation
                     if observation is not None:
                         try:
-                            observation.close()
+                            observation.retire_resource()
                         except BaseException as error:  # noqa: BLE001 -- Retain metadata retirement failure beside original lifetime debt.
                             market_failures.append(error)
             if market_failures:

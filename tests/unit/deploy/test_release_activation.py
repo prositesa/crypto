@@ -218,9 +218,16 @@ def test_unknown_facts_live_or_incompatibility_never_flip_current(
 
 
 @pytest.mark.usefixtures("measured")
-@pytest.mark.parametrize("damage", ["bundle", "artifact", "interpreter"])
+@pytest.mark.parametrize(
+    ("damage", "reason"),
+    [
+        ("bundle", "STAGED_BUNDLE_CHANGED"),
+        ("artifact", "STAGED_ARTIFACT_CHANGED"),
+        ("interpreter", "CANDIDATE_INTERPRETER_CHANGED"),
+    ],
+)
 def test_changed_installed_bytes_refuse_activation(
-    releases: release.Directory, damage: str
+    releases: release.Directory, damage: str, reason: str
 ) -> None:
     version = installed(releases, bundle())
     final = releases.path / version
@@ -229,10 +236,15 @@ def test_changed_installed_bytes_refuse_activation(
         "artifact": final / "packages" / rm.LOCK_NAME,
         "interpreter": final / "venv/bin/python",
     }[damage]
+    original = target.read_bytes()
+    # A same-size substitution: no size bound can refuse it, only the re-run hash check.
+    changed = original[:-1] + bytes([original[-1] ^ 0x01])
+    assert len(changed) == len(original)
     target.chmod(0o640)
-    target.write_bytes(target.read_bytes() + b"changed\n")
-    with pytest.raises(release.ReleaseError):
+    target.write_bytes(changed)
+    with pytest.raises(release.ReleaseError) as refused:
         receiver(releases).activate(version)
+    assert refused.value.args == (reason,)
     assert link(releases, release.CURRENT) is None
 
 

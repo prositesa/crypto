@@ -231,10 +231,12 @@ class WebActs:
         *,
         pass_freeze: Callable[[], None],
         sections: Mapping[str, SectionView] | None = None,
+        account_change: Callable[[Venue], Mapping[str, str] | None] | None = None,
     ) -> None:
         self._stops = stops
         self._unstable = unstable
         self._pass_freeze = pass_freeze
+        self._account_change = account_change
         composed = dict(sections or {})
         if not set(composed) <= VIEW_SECTIONS - {"venue"}:
             raise ValueError("unknown view section")
@@ -263,7 +265,7 @@ class WebActs:
                 venue = Venue(name)
             except ValueError:
                 return None
-            return {
+            answer: dict[str, object] = {
                 "available": True,
                 "halt": self._stops.halted,
                 "section": "venue",
@@ -271,6 +273,10 @@ class WebActs:
                 "v": venue.value,
                 "venue_switch": self._stops.switch(venue).value,
             }
+            change = None if self._account_change is None else self._account_change(venue)
+            if change is not None:
+                answer["account_change"] = dict(change)
+            return answer
         composed = self._sections.get(section)
         if composed is not None:
             return composed(args)

@@ -30,8 +30,8 @@ from trader_safebox.wire import GateEffect, PermissionState, Venue
 S = 1_000_000_000
 T0 = gs.NOW_NS
 ALL = (Venue.BINANCE, Venue.BYBIT, Venue.OKX, Venue.KRAKEN)
-OFF = PermissionRead(outcome=Outcome.OFF)
-ON = PermissionRead(outcome=Outcome.ON)
+OFF = PermissionRead(outcome=Outcome.OFF, fingerprint="account:12345")
+ON = PermissionRead(outcome=Outcome.ON, fingerprint="account:12345")
 FAILED = PermissionRead(outcome=Outcome.READ_FAILED)
 REFUSED = PermissionRead(outcome=Outcome.AUTH_REFUSED)
 
@@ -41,6 +41,7 @@ def book(*venues: Venue, kraken_connected: bool = True) -> PermissionBook:
     connected = {v: v is not Venue.KRAKEN or kraken_connected for v in found}
     permissions = PermissionBook.boot(connected, T0)
     for venue in found:
+        permissions.baseline(venue, "account:12345")
         permissions.observe(venue, OFF, T0)
     return permissions
 

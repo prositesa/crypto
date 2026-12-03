@@ -46,8 +46,8 @@ if sys.platform == "linux":
     from trader_safebox import sbx
     from trader_safebox.gate.rootsock import root_handlers, root_verbs
 
-OFF_READ = PermissionRead(outcome=Outcome.OFF)
-ON_READ = PermissionRead(outcome=Outcome.ON)
+OFF_READ = PermissionRead(outcome=Outcome.OFF, fingerprint="key:sha256:" + "a" * 64)
+ON_READ = PermissionRead(outcome=Outcome.ON, fingerprint="key:sha256:" + "a" * 64)
 
 
 def rig_numbers() -> CeilingSet:

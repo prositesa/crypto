@@ -20,7 +20,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Final
 
-from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
+from trader_safebox.ledger import Ledger, LedgerKind, LedgerTransaction, LedgerTx
 from trader_safebox.mail.budget import (
     DAY_NS,
     Decision,
@@ -72,6 +72,27 @@ class Row:
     state: str
 
 
+def _rows(
+    transaction: LedgerTx | LedgerTransaction,
+    statement: str,
+    parameters: tuple[object, ...] = (),
+) -> tuple[tuple[object, ...], ...]:
+    if isinstance(transaction, LedgerTransaction):
+        return transaction.rows(statement, parameters)
+    return tuple(transaction.execute(statement, parameters))
+
+
+def _change(
+    transaction: LedgerTx | LedgerTransaction,
+    statement: str,
+    parameters: tuple[object, ...] = (),
+) -> None:
+    if isinstance(transaction, LedgerTransaction):
+        transaction.change(statement, parameters)
+    else:
+        transaction.execute(statement, parameters)
+
+
 class Outbox:
     """sbox.db outbox (thread safe through the ledger's lock)."""
 
@@ -84,7 +105,7 @@ class Outbox:
 
     def _insert(
         self,
-        tx: LedgerTx,
+        tx: LedgerTx | LedgerTransaction,
         template_id: str,
         fields: Mapping[str, str],
         *,
@@ -93,17 +114,23 @@ class Outbox:
         condition: str,
         also_to: str,
     ) -> int:
-        tx.execute(
+        _change(
+            tx,
             "INSERT INTO outbox (template_id, fields, source, urgent, condition, also_to, state, "
             "lane, queued_ns, done_ns) VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, 0)",
             (template_id, json.dumps(dict(fields), sort_keys=True, ensure_ascii=False),
              source.value, int(urgent), condition, also_to, QUEUED, self._clock.now_utc_ns()),
         )  # fmt: skip
-        found = tx.execute("SELECT last_insert_rowid()")
+        found = _rows(tx, "SELECT last_insert_rowid()")
         return int(str(found[0][0]))
 
     def queue(
-        self, tx: LedgerTx, template_id: str, fields: Mapping[str, object], *, also_to: str = ""
+        self,
+        tx: LedgerTx | LedgerTransaction,
+        template_id: str,
+        fields: Mapping[str, object],
+        *,
+        also_to: str = "",
     ) -> int:
         """sbox's own mail (a receipt, a notice) inside the act's transaction ``tx``."""
         template = self.templates.get(template_id)

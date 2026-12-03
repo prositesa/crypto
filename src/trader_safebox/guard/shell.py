@@ -255,7 +255,7 @@ GUARD_READS: Final[Mapping[Venue, Mapping[ReadKind, ReadRow]]] = MappingProxyTyp
 
 PERMISSION_READS: Final[Mapping[Venue, ReadRow | None]] = MappingProxyType(
     {
-        Venue.BINANCE: None,  # apiRestrictions lives on api.binance.com: not admitted yet
+        Venue.BINANCE: _row("USD_M", "BN-R-API-RESTRICTIONS"),
         # The one /v5/user read (4.6 G2), named by its exact READ row: AMD5 refuses every other
         # /v5/user path, so the path itself is never written in code (EXC-7).
         Venue.BYBIT: _row("BYBIT_LINEAR", "BY-R-QUERY-API"),
@@ -280,6 +280,7 @@ class ReadAnswer:
     status: int
     body: bytes
     headers: Mapping[str, str] = field(default_factory=dict)
+    signing_fingerprint_sha256: str | None = None
 
 
 def _economic_bad_number(_text: str) -> object:
@@ -767,7 +768,12 @@ class SignedGuardReader:
         self._weights.note_response(
             venue, status=result.status, headers=result.headers, now_ms=self._now_ms()
         )
-        return ReadAnswer(status=result.status, body=result.body, headers=result.headers)
+        return ReadAnswer(
+            status=result.status,
+            body=result.body,
+            headers=result.headers,
+            signing_fingerprint_sha256=result.signing_fingerprint_sha256,
+        )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -3424,14 +3430,27 @@ class GuardShell:
 
     def _permissions(self, venue: Venue, now: int) -> None:
         book = self.runtime.permissions
-        if not book.due(venue, now):
-            return
+        with self.runtime.locked():
+            if not book.due(venue, now):
+                return
         row = PERMISSION_READS.get(venue)
         answer = None if row is None else self.reader.read(venue, row)
-        if answer is None:
-            book.failed_to_send(venue, now)
-            return
-        book.observe(venue, classify(venue, answer.status, answer.body), now)
+        # Network I/O is outside the runtime lock. His approval can race this read;
+        # observe recomputes the match against the baseline actually committed.
+        with self.runtime.locked():
+            if answer is None:
+                book.failed_to_send(venue, now)
+                return
+            book.observe(
+                venue,
+                classify(
+                    venue,
+                    answer.status,
+                    answer.body,
+                    key_fingerprint_sha256=answer.signing_fingerprint_sha256,
+                ),
+                now,
+            )
 
     # --- B1 ------------------------------------------------------------------------------------
 

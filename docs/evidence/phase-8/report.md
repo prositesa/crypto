@@ -24,8 +24,16 @@ The owned nonce and frozen source remain HELD; no retry or cleanup credit.
 Archive2831826a was byte/CRC verified (307152B,17 members), with the small
 canonical grok-ff3cc-native-result-20261203.json retaining this result. The bounded
 repair3a92eccd94145775e3b878ceb5098fa1fba3728d is built/pushed with independent
-source review29 CLOSED0 and full static PG82864 GREEN; its direct Linux controls
-remain queued. Default/source32MiB, Claude and total134217728B caps are preserved.
+source review29 CLOSED0 and full static PG82864 GREEN. Its current-main carrier
+c677876776be8dfcaeac220137537e366eb4212a passed the11 selected Linux x86
+diagnostic nodes:30PASS/0FAIL/0SKIP/0deselected, Python3.14.8. Head/status before
+and after were unchanged and clean; the exact owned Docker label was absent
+after terminal. DIAG created no frozen checkout or qualifying receipt. One
+3342-byte six-member archive was CRC/SHA verified as e23f38e3b943429a2f21d01df966b8ed4dd5aa146ed5548efb5a096847ef7405.
+Canonical grok-bootstrap-c677-diag-result-20261203.json retains these limited
+facts; the runtime period was returned to P6. This proves the bounded metadata
+repair, not native Grok execution, installation or phase acceptance.
+Default/source32MiB, Claude and total134217728B caps are preserved.
 P6 disposition5e111eca closes only the global runtime period as
 GLOBAL_RUNTIME_RETIRED_BEFORE_ROLE_EXEC from actual owner/source proof; test3
 namespace/files/locks and the original frozen source stay HELD. No original

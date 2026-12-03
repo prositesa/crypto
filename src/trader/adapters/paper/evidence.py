@@ -15,6 +15,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from trader_domain.clock import NS_PER_MS
+from trader_domain.lab_report_numeric import statistical_values
 from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.learn_records import TrainingOrigin
 from trader_domain.learn_stats import design_effect, hac_factor, n_eff, native_decimal, winsor
@@ -167,7 +168,7 @@ def _excluded(
             EvidenceReason.FUTURE_CORE_RECORD,
         ),
         (row.lineage_id is None, EvidenceReason.MISSING_LINEAGE),
-        (row.net_r is None, EvidenceReason.MISSING_NET_R),
+        (row.net_r_exact is None, EvidenceReason.MISSING_NET_R),
     )
     return next((reason for applies, reason in rules if applies), None)
 
@@ -299,8 +300,9 @@ class PaperEvidenceView:
             )
 
     def _trade(self, row: PaperObservation) -> PaperTrade:
-        if row.lineage_id is None or row.net_r is None:
+        if row.lineage_id is None or row.net_r_exact is None:
             raise ValueError("episode requires the actual lineage and net R")
+        value = statistical_values((row.net_r_exact,), max_values=1)[0]
         return PaperTrade(
             lineage_ref=row.lineage_id,
             source=row.origin.value,
@@ -308,7 +310,7 @@ class PaperEvidenceView:
             cluster_ref=row.cluster_id,
             symbol=row.key.symbol,
             trigger_exchange_ms=row.trigger_event_t // NS_PER_MS,
-            net_r=winsor(row.net_r, lower=self._policy.lower_r, upper=self._policy.upper_r),
+            net_r=winsor(value, lower=self._policy.lower_r, upper=self._policy.upper_r),
             kind=PaperOutcomeKind.PAPER_TRADE,
         )
 

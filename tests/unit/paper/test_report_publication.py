@@ -32,7 +32,7 @@ from trader_domain.learn_observations import (
     PaperObservationCut,
     PaperObservationPage,
 )
-from trader_domain.learn_records import TrainingOrigin
+from trader_domain.learn_records import ExactRatio, TrainingOrigin
 from trader_domain.paper_gate import evaluate_paper_gate
 from trader_domain.paper_readiness import ReadinessStatus
 from trader_domain.paper_report import (
@@ -79,6 +79,7 @@ def observation(identity: str, *, second: bool = False, unknown: bool = False) -
         cost_model_version="cost:one",
         trigger_event_t=(1_800_086_400_000 if second else 1_800_000_000_000) * NS_PER_MS,
         net_r=Decimal("-1.25") if second else Decimal("1.25"),
+        net_r_exact=ExactRatio(numerator=-5 if second else 5, denominator=4),
         source_event_id=f"source:{identity}",
         source_sha256="4" * 64,
         recorded_ns=2_000,

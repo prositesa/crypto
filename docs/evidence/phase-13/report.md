@@ -81,7 +81,7 @@ Ruff10, format10, compile10 and strict mypy10 passed on the actual author tree.
 All new functional/SQLite/native controls remain UNRUN. This is construction and
 static evidence, not runtime or phase acceptance.
 
-Local build evidence: `.cache/integration/p13-built-source-20261203/static10.json`.
+Local build evidence: `.cache/integration/p13-resume-20261202/resumed-build-20261203/static10.json`.
 Capture patch `ace1f41173d898576736d11728b8ecaaa666e83900127714f31fa91ca4459107`;
 observer source patch `81a672567b5deab05260d21767f1d3f340c34ec4c82e21beb0e5563381b54240`;
 narrow original patch `1330aad1b0068f484e9d4e3875079ead8b17e7170dfa115a8cc52c0a8da2e78e`.
@@ -151,7 +151,7 @@ controls are built. Same integrated review CLOSED0 and actual compile/Ruff/forma
 strict mypy4 PASS. Functional controls are UNRUN on this source; frozen16b4 does
 not qualify these later changes. Actual source SHAs are 3921bf95ace1 (spy) and
 f516dda70d4a (bootstrap); final test SHAs are e2383965e15c and ed179fefbb3c.
-Exact hashes/results: .cache/integration/p13-built-source-20261203/parent-final-static4.json
+Exact hashes/results: .cache/integration/p13-resume-20261202/resumed-build-20261203/parent-final-static4.json
 (SHA256 8c321c70ba3c140fa4ab3d79fa5cbabcb555042310aaec9e349482546a475516).
 
 ### Gap reconstruction and original Writer deadline
@@ -175,7 +175,7 @@ Same integrated review closed the two measured P2 findings. Exact candidate V4
 manifest19b08ad8399b4684a5c7146497bef376a413f18abe88ec10113971c2920396ff
 is applied with AST-equivalent formatting on three paths; actual source/hash
 association and compile/Ruff/format/strict mypy5 PASS are recorded in
-.cache/integration/p13-built-source-20261203/gap-v4-applied-association.json.
+.cache/integration/p13-resume-20261202/resumed-build-20261203/gap-v4-applied-association.json.
 All 24 causal controls remain UNRUN. The native financial Source currently admits
 its retained MARKET route; a genuine GAP route remains required, with its own
 history/funding/clock binding. This source is not qualified by frozen16b4.
@@ -212,10 +212,29 @@ The registry supports factor1.0; factor1.5 is a rejection control.
 Same integrated review CLOSED0 and actual compile/Ruff/format/strict mypy3 PASS.
 The six native-input factory cases remain UNRUN. Actual hashes and the NEW2
 postponed-annotation/body-AST-equivalent formatting association are in
-.cache/integration/p13-built-source-20261203/native-v2-factory-applied-association.json.
+.cache/integration/p13-resume-20261202/resumed-build-20261203/native-v2-factory-applied-association.json.
 Production Source bootstrap still selects V1: the next explicit optional queue
 policy input will select V2 only after these original constructors succeed.
 This component does not claim H6/STRESS2, paired account custody or qualification.
+
+### Original exact net-R evidence boundary
+
+The original P14 projection now exposes optional net_r_exact directly from the
+stored shortfall.observed_net_r, preserving the legacy display field and its
+wire when exact data is absent. P13 eligibility and trade conversion require
+that exact ledger fact and use P12 statistical_values/LEARN_CTX numerator and
+denominator conversion. Display values never supply the statistics; missing
+exact facts remain MISSING_NET_R/UNKNOWN. Existing winsor/episode/HAC/n_eff
+kernels, STRESS2, e-value and history-coverage semantics are unchanged.
+
+Same integrated review CLOSED0 and actual compile/Ruff/format/strict mypy8 PASS.
+The original producer cases and three direct consumer controls remain UNRUN on
+this source. Only needed original fixture declarations were consumed at their
+canonical paths; all original producer test functions are retained. Owner DIAG
+success is historical nonqualifying evidence, not a P13/native result. Candidate
+85364adfd16cb83ef202983951df796fb48355779084236ab56d80c5cb6c0a4e
+and the import/body-equivalent style repair are bound to actual hashes in
+.cache/integration/p13-resume-20261202/resumed-build-20261203/net-r-exact-applied-association.json.
 
 ## Proven source and existing evidence
 
@@ -593,7 +612,7 @@ producer, test, exact source and accepted evidence are linked here.
 | Outage reconstruction | Same-Venue reconstruct_gap, original history/funding loader and Store FULL/CAS/monotone install are built; original Writer admission/SQL/pre-COMMIT deadline is now retained, late admitted FULL installs before cancellation propagates. Source C0/compile/Ruff/format/mypy5 PASS; 24 controls UNRUN. Native retained GAP Source route and complete proved replay remain OPEN; INCOMPLETE never clears from this component. |
 | BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
 | BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |
-| BT21 evidence | Fresh LE4 read view/LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built; qualify and attach actual suppliers. Adopt original pagination/highwater; bind genuine STRESS2/e-process and P16 original OBSERVE/SHADOW mode+gate evidence. No separate episode table or inferred mode. |
+| BT21 evidence | Fresh LE4 read view, original pagination/highwater/deadline, LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built. The original stored exact net-R now crosses the P12 LEARN_CTX numeric boundary; missing exact facts stay UNKNOWN. Source C0/static8 PASS; qualify and attach actual suppliers, genuine STRESS2/e-process and original stage-at-use/twin evidence. No separate episode table or inferred mode. |
 | Capital ladder | Runtime/journal, six Risk consumers and actual original SYSTEM/FULL/CAS publisher/same-cut Policy+Inputs are built, source C0/static only; all new controls UNRUN. Original 1000/950 band, four rungs, immediate down, true drawdown release/restart10 and AI tighten-only remain. Bind genuine StepFacts/review supplier, resolve legacy concurrent ENTRY Stale seam and prove native durable activation/recovery; no memory ACK. |
 | BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |
 | Protection/spy | Zero prohibited transport requests; SHADOW with a real position permits only protection/reduction. Preserve money/risk/kill/freshness/slippage/deadline/concurrency/isolation safety. |

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from typing import TYPE_CHECKING
 
 import pytest
@@ -20,7 +20,7 @@ from trader_domain.learn_observations import (
     PaperObservationCut,
     PaperObservationPage,
 )
-from trader_domain.learn_records import TrainingOrigin
+from trader_domain.learn_records import ExactRatio, TrainingOrigin
 from trader_domain.paper_results import PaperResultQuality
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import ContractVenue, InstrumentKey, VenueId
@@ -47,6 +47,7 @@ def _row(example_id: str) -> PaperObservation:
         cost_model_version="cost:001",
         trigger_event_t=1_800_000_000_000_000_000,
         net_r=Decimal(1),
+        net_r_exact=ExactRatio(numerator=1, denominator=1),
         source_event_id=f"paper:{example_id}",
         source_sha256="1" * 64,
         recorded_ns=2_000,
@@ -183,6 +184,7 @@ def test_actual_exchange_episode_projection_and_le1_dependence_figures() -> None
         trigger_event_t=1_800_003_600_000_000_000,
         cluster_id="cluster:b",
         net_r=Decimal(-1),
+        net_r_exact=ExactRatio(numerator=-1, denominator=1),
     )
     reader = _Reader((first, second))
     report = _view(reader).report(
@@ -222,7 +224,11 @@ def test_actual_exchange_episode_projection_and_le1_dependence_figures() -> None
 
 
 def test_native_clip_is_explicit_and_base_never_manufactures_stress_return() -> None:
-    row = _changed(_row("large"), net_r=Decimal(100))
+    row = _changed(
+        _row("large"),
+        net_r=Decimal(100),
+        net_r_exact=ExactRatio(numerator=100, denominator=1),
+    )
     report = _view(_Reader((row,))).report(
         book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
     )
@@ -237,7 +243,11 @@ def test_native_clip_is_explicit_and_base_never_manufactures_stress_return() -> 
 
 def test_existing_episode_kernel_averages_same_hour_and_cluster_only_in_memory() -> None:
     first = _row("one")
-    second = _changed(_row("two"), net_r=Decimal(3))
+    second = _changed(
+        _row("two"),
+        net_r=Decimal(3),
+        net_r_exact=ExactRatio(numerator=3, denominator=1),
+    )
     report = _view(_Reader((first, second))).report(
         book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
     )
@@ -279,7 +289,7 @@ def test_missing_or_excluded_original_facts_remain_visible() -> None:
         _changed(_row("flags"), quality_flags=("fees:unknown",)),
         _changed(_row("excluded"), exclusions=("source:excluded",)),
         _changed(_row("lineage"), lineage_id=None),
-        _changed(_row("return"), net_r=None),
+        _changed(_row("return"), net_r=None, net_r_exact=None),
         _changed(_row("future-record"), recorded_ns=4_000),
         _changed(_row("future-close"), closed_utc_ns=4_000),
     )
@@ -329,6 +339,7 @@ def test_missing_hac_and_unidentifiable_cluster_variance_never_become_zero() -> 
         trigger_event_t=1_800_003_600_000_000_000,
         cluster_id="cluster:b",
         net_r=Decimal(-1),
+        net_r_exact=ExactRatio(numerator=-1, denominator=1),
     )
     unknown_hac = (
         _view(_Reader((_row("first"), second)), hac_lags=None)
@@ -743,3 +754,56 @@ def test_invalid_original_deadline_refuses_before_source_dispatch(deadline_ns: i
             book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=deadline_ns, after_id="", limit=2
         )
     assert reader.calls == []
+
+
+def test_statistics_use_original_exact_ratio_not_legacy_display(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    row = _changed(
+        _row("exact"),
+        net_r=Decimal(100),
+        net_r_exact=ExactRatio(numerator=1, denominator=7),
+    )
+
+    def no_display(_self: ExactRatio) -> Decimal:
+        pytest.fail("statistics cannot consume a display return")
+
+    monkeypatch.setattr(ExactRatio, "display", no_display)
+    with localcontext() as caller_context:
+        caller_context.prec = 3
+        report = _view(_Reader((row,))).report(
+            book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
+        )
+    group = report.groups[0]
+    assert group.observations == (row,)
+    assert group.observations[0].net_r == Decimal(100)
+    assert group.evidence.episode_values == (Decimal("0.142857142857"),)
+    assert group.e_value is None
+    assert report.complete_history is None
+
+
+def test_legacy_display_without_exact_r_never_enters_actual_statistics() -> None:
+    row = _changed(_row("missing-exact"), net_r=Decimal(1), net_r_exact=None)
+    report = _view(_Reader((row,))).report(
+        book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
+    )
+    assert report.groups == ()
+    assert len(report.exclusions) == 1
+    assert report.exclusions[0].reason is EvidenceReason.MISSING_NET_R
+    assert report.exclusions[0].observation.net_r == Decimal(1)
+    assert report.complete_history is None
+
+
+def test_original_exact_r_can_enter_without_a_legacy_display_value() -> None:
+    row = _changed(
+        _row("exact-no-display"),
+        net_r=None,
+        net_r_exact=ExactRatio(numerator=-2, denominator=1),
+    )
+    report = _view(_Reader((row,))).report(
+        book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
+    )
+    assert not report.exclusions
+    assert report.groups[0].evidence.episode_values == (Decimal(-2),)
+    assert report.groups[0].e_value is None
+    assert report.complete_history is None

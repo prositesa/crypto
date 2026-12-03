@@ -10,10 +10,16 @@ from __future__ import annotations
 import asyncio
 import inspect
 from collections.abc import Callable
-from contextlib import nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
+from trader.learn.promote.catalogue import (
+    CatalogueAfter,
+    CatalogueBudgetError,
+    CatalogueItem,
+    CatalogueOrigin,
+    CataloguePage,
+)
 from trader.learn.promote.models import (
     INT64_MAX,
     MAX_DOCUMENT_BYTES,
@@ -48,14 +54,16 @@ from trader.learn.promote.models import (
     decode_promotion_input,
     decode_promotion_result,
 )
-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog, now
+from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog, now
 from trader.store.migrate import require_full
 from trader.store.repos.base import outbox_pending
+from trader.store.repos.strategy import StrategyRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_bytes, canonical_sha256
 from trader_domain.notify_model import EventKind, delivery_key, rule_for, sanitize_fields
 from trader_domain.promo_desk import DeskVerdict
 from trader_domain.promo_stage import Stage, canonical_stage, rung_index
+from trader_domain.risk_records import GENESIS_HASH
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager
@@ -159,8 +167,29 @@ def _sequence(raw: object) -> int:
     return raw
 
 
+@dataclass(slots=True)
+class _CatalogueRead:
+    cut: AuditHead
+    remaining: int
+    charged: set[tuple[str, int]] = field(default_factory=set)
+    origins: dict[int, CatalogueOrigin] = field(default_factory=dict)
+
+    def reserve(self, kind: str, sequence: int, size: object, bound: int) -> None:
+        if type(size) is not int or not 0 < size <= bound:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_SOURCE_SIZE_REFUSED")
+        key = kind, sequence
+        if key in self.charged:
+            return
+        if size > self.remaining:
+            raise CatalogueBudgetError("PROMOTION_CATALOGUE_SOURCE_BUDGET_EXCEEDED")
+        self.remaining -= size
+        self.charged.add(key)
+
+
 class PromotionRepository:
-    def __init__(self, owner: WriterThread) -> None:
+    def __init__(
+        self, owner: WriterThread, *, strategies: StrategyRepository | None = None
+    ) -> None:
         if (
             type(owner) is not WriterThread
             or owner.schema.database_name != "core.db"
@@ -168,6 +197,13 @@ class PromotionRepository:
         ):
             raise PromotionStoreError("PROMOTION_ORIGINAL_CORE_OWNER_REQUIRED")
         self.owner, self.clock = owner, owner.clock
+        if strategies is not None and (
+            type(strategies) is not StrategyRepository
+            or strategies.owner is not owner
+            or strategies.clock is not self.clock
+        ):
+            raise PromotionStoreError("PROMOTION_CATALOGUE_ORIGINAL_REGISTRAR_REQUIRED")
+        self.strategies = strategies
 
     def _deadline(self, deadline_ns: int) -> None:
         if type(deadline_ns) is not int or deadline_ns < 0:
@@ -193,7 +229,7 @@ class PromotionRepository:
         self, writer: WriterConnection, deadline_ns: int
     ) -> AbstractContextManager[None]:
         if writer._active_read_budget() is not None:  # noqa: SLF001 -- Preserve this original Writer's caller lease and admission check.
-            return nullcontext()
+            return writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
         return writer.read_budget(lambda: self._deadline(deadline_ns))
 
     async def _run[T](self, operation: Callable[[WriterConnection], T]) -> T:
@@ -281,6 +317,7 @@ class PromotionRepository:
         niche: PromotionNiche | None,
         requested: tuple[str, ...],
         deadline_ns: int,
+        catalogue: _CatalogueRead | None = None,
     ) -> tuple[PromotionParticipantSnapshot, ...]:
         identities = set(requested)
         if niche is not None:
@@ -292,7 +329,12 @@ class PromotionRepository:
         for identity in sorted(identities):
             self._deadline(deadline_ns)
             member = self._capture_context(
-                writer, identity, niche_id, deadline_ns, include_participants=False
+                writer,
+                identity,
+                niche_id,
+                deadline_ns,
+                include_participants=False,
+                catalogue=catalogue,
             ).snapshot
             participants.append(
                 PromotionParticipantSnapshot(
@@ -301,7 +343,32 @@ class PromotionRepository:
             )
         return tuple(participants)
 
-    def _capture_context(
+    def _capture_result(
+        self,
+        writer: WriterConnection,
+        sequence: int,
+        deadline_ns: int,
+        *,
+        kind: Literal["STATE", "NICHE"],
+        known_result: PromotionResult | None,
+        catalogue: _CatalogueRead | None,
+    ) -> PromotionResult:
+        if catalogue is not None:
+            result: StoredPromotionResult = self._catalogue_origin(
+                writer, sequence, catalogue, deadline_ns
+            ).result
+        elif known_result is not None and known_result.audit_sequence == sequence:
+            result = known_result
+        else:
+            original = self._audit(writer, deadline_ns).payload(sequence).get("promotion_result")
+            if type(original) is not dict:
+                raise AuditIntegrityError(f"PROMOTION_{kind}_ORIGINAL_UNAVAILABLE")
+            result = decode_promotion_result(canonical_bytes(original))
+        if isinstance(result, PromotionUninitializedResult):
+            raise AuditIntegrityError(f"PROMOTION_UNINITIALIZED_RESULT_HAS_{kind}")
+        return result
+
+    def _capture_context(  # noqa: PLR0913 -- Existing capture options plus optional fixed-cut read context.
         self,
         writer: WriterConnection,
         version_id: str,
@@ -311,39 +378,41 @@ class PromotionRepository:
         include_participants: bool = True,
         requested_participants: tuple[str, ...] = (),
         known_result: PromotionResult | None = None,
+        catalogue: _CatalogueRead | None = None,
     ) -> _CaptureContext:
+        cut = INT64_MAX if catalogue is None else catalogue.cut.sequence
+        if catalogue is not None:
+            self._catalogue_capture_headers(writer, version_id, niche_id, catalogue)
         states = writer.query(
             "SELECT revision,CASE WHEN typeof(state_json)='text' AND "
             "length(CAST(state_json AS BLOB)) BETWEEN 1 AND ? THEN state_json END,"
             "audit_seq FROM promotion_state "
-            "WHERE version_id=? ORDER BY revision DESC LIMIT 1",
-            (MAX_DOCUMENT_BYTES, version_id),
+            "WHERE version_id=? AND audit_seq<=? ORDER BY revision DESC LIMIT 1",
+            (MAX_DOCUMENT_BYTES, version_id, cut),
         )
         niches = writer.query(
             "SELECT revision,CASE WHEN typeof(niche_json)='text' AND "
             "length(CAST(niche_json AS BLOB)) BETWEEN 1 AND ? THEN niche_json END,"
             "audit_seq FROM promotion_niche "
-            "WHERE niche_id=? ORDER BY revision DESC LIMIT 1",
-            (MAX_DOCUMENT_BYTES, niche_id),
+            "WHERE niche_id=? AND audit_seq<=? ORDER BY revision DESC LIMIT 1",
+            (MAX_DOCUMENT_BYTES, niche_id, cut),
         )
         state: PromotionState | None = None
         niche: PromotionNiche | None = None
         state_result: PromotionResult | None = None
         revision = niche_revision = 0
-        audit = self._audit(writer, deadline_ns)
         if states:
             stored_revision, raw, sequence = states[0]
             revision = _sequence(stored_revision)
             state = PromotionState.from_bytes(_text(raw).encode("ascii"))
-            if known_result is not None and known_result.audit_sequence == _sequence(sequence):
-                result: StoredPromotionResult = known_result
-            else:
-                original = audit.payload(_sequence(sequence)).get("promotion_result")
-                if type(original) is not dict:
-                    raise AuditIntegrityError("PROMOTION_STATE_ORIGINAL_UNAVAILABLE")
-                result = decode_promotion_result(canonical_bytes(original))
-            if isinstance(result, PromotionUninitializedResult):
-                raise AuditIntegrityError("PROMOTION_UNINITIALIZED_RESULT_HAS_STATE")
+            result = self._capture_result(
+                writer,
+                _sequence(sequence),
+                deadline_ns,
+                kind="STATE",
+                known_result=known_result,
+                catalogue=catalogue,
+            )
             original_revision, original_state = self._original_state(result, version_id)
             if (
                 original_revision != revision
@@ -358,15 +427,14 @@ class PromotionRepository:
             stored_revision, raw, sequence = niches[0]
             niche_revision = _sequence(stored_revision)
             niche = PromotionNiche.from_bytes(_text(raw).encode("ascii"))
-            if state_result is not None and state_result.audit_sequence == _sequence(sequence):
-                result = state_result
-            else:
-                original = audit.payload(_sequence(sequence)).get("promotion_result")
-                if type(original) is not dict:
-                    raise AuditIntegrityError("PROMOTION_NICHE_ORIGINAL_UNAVAILABLE")
-                result = decode_promotion_result(canonical_bytes(original))
-                if isinstance(result, PromotionUninitializedResult):
-                    raise AuditIntegrityError("PROMOTION_UNINITIALIZED_RESULT_HAS_NICHE")
+            result = self._capture_result(
+                writer,
+                _sequence(sequence),
+                deadline_ns,
+                kind="NICHE",
+                known_result=state_result,
+                catalogue=catalogue,
+            )
             if (
                 result.niche_revision != niche_revision
                 or result.audit_sequence != sequence
@@ -376,7 +444,7 @@ class PromotionRepository:
                 raise AuditIntegrityError("PROMOTION_NICHE_ORIGINAL_MISMATCH")
         participants = (
             self._participant_snapshots(
-                writer, version_id, niche_id, niche, requested_participants, deadline_ns
+                writer, version_id, niche_id, niche, requested_participants, deadline_ns, catalogue
             )
             if include_participants
             else ()
@@ -391,6 +459,339 @@ class PromotionRepository:
             ),
             state_result,
         )
+
+    def _catalogue_capture_headers(
+        self,
+        writer: WriterConnection,
+        version_id: str,
+        niche_id: str,
+        read: _CatalogueRead,
+    ) -> None:
+        for kind, rows in (
+            (
+                "state",
+                writer.query(
+                    "SELECT audit_seq,length(CAST(state_json AS BLOB)),typeof(state_json) "
+                    "FROM promotion_state WHERE version_id=? AND audit_seq<=? "
+                    "ORDER BY revision DESC LIMIT 1",
+                    (version_id, read.cut.sequence),
+                ),
+            ),
+            (
+                "niche",
+                writer.query(
+                    "SELECT audit_seq,length(CAST(niche_json AS BLOB)),typeof(niche_json) "
+                    "FROM promotion_niche WHERE niche_id=? AND audit_seq<=? "
+                    "ORDER BY revision DESC LIMIT 1",
+                    (niche_id, read.cut.sequence),
+                ),
+            ),
+        ):
+            if rows:
+                sequence, size, storage = rows[0]
+                if storage != "text":
+                    raise AuditIntegrityError("PROMOTION_CATALOGUE_SOURCE_STORAGE_REFUSED")
+                # State is keyed by version; several bundle members can share one audit.
+                key = kind if kind == "niche" else "state:" + version_id
+                read.reserve(key, _sequence(sequence), size, MAX_DOCUMENT_BYTES)
+
+    def _catalogue_origin(
+        self,
+        writer: WriterConnection,
+        sequence: int,
+        read: _CatalogueRead,
+        deadline_ns: int,
+    ) -> CatalogueOrigin:
+        if sequence in read.origins:
+            return read.origins[sequence]
+        if sequence > read.cut.sequence:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_ORIGIN_AFTER_CUT")
+        headers = writer.query(
+            "SELECT length(CAST(r.input_json AS BLOB)),length(CAST(r.result_json AS BLOB)),"
+            "length(CAST(a.payload_json AS BLOB)),a.payload_hash,a.row_hash "
+            "FROM promotion_record r JOIN audit_log a ON a.seq=r.audit_seq "
+            "WHERE r.audit_seq=? LIMIT 1",
+            (sequence,),
+        )
+        if not headers:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_ORIGIN_MISSING")
+        input_size, result_size, envelope_size, digest, row_hash = headers[0]
+        read.reserve("input", sequence, input_size, MAX_DOCUMENT_BYTES)
+        read.reserve("result", sequence, result_size, MAX_DOCUMENT_BYTES)
+        read.reserve("audit", sequence, envelope_size, _EVALUATION_ENVELOPE_BYTES)
+        if type(digest) is not str or type(row_hash) is not str:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_ORIGIN_HASH_REQUIRED")
+        metadata = self._approval_record(writer, sequence, digest)
+        if metadata is None:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_ORIGIN_MISSING")
+        operation_id, record_id, version_id, raw_input = metadata
+        context = self._result_context(writer, operation_id, deadline_ns)
+        if context is None or (
+            context.result.audit_sequence != sequence
+            or (
+                context.result.record_id
+                if isinstance(context.result, PromotionUninitializedResult)
+                else context.result.decision.record.record_id
+            )
+            != record_id
+            or context.request.version_id != version_id
+            or context.request.canonical_bytes() != raw_input.encode("ascii")
+        ):
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_ORIGIN_IDENTITY_MISMATCH")
+        origin = CatalogueOrigin(sequence, digest, row_hash, context.request, context.result)
+        read.origins[sequence] = origin
+        return origin
+
+    def _catalogue_item(
+        self,
+        writer: WriterConnection,
+        version_id: str,
+        cut: AuditHead,
+        max_bytes: int,
+        deadline_ns: int,
+    ) -> CatalogueItem:
+        strategies = self.strategies
+        if strategies is None:
+            raise PromotionStoreError("PROMOTION_CATALOGUE_REGISTRAR_MISSING")
+        read = _CatalogueRead(cut, max_bytes)
+        headers = writer.query(
+            "SELECT s.audit_seq,length(CAST(s.registration_json AS BLOB)),"
+            "length(CAST(a.payload_json AS BLOB)) FROM strategy_version s "
+            "JOIN audit_log a ON a.seq=s.audit_seq "
+            "WHERE s.strategy_version_id=? AND s.audit_seq<=? LIMIT 1",
+            (version_id, cut.sequence),
+        )
+        if not headers:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_REGISTRATION_MISSING")
+        sequence, metadata_size, envelope_size = headers[0]
+        read.reserve("registration", _sequence(sequence), metadata_size, MAX_DOCUMENT_BYTES)
+        read.reserve(
+            "audit",
+            _sequence(sequence),
+            envelope_size,
+            MAX_DOCUMENT_BYTES + len(b'{"strategy_registration":}'),
+        )
+        registration = strategies.metadata_pending(
+            writer,
+            version_id=version_id,
+            audit_cut=cut.sequence,
+            max_bytes=max_bytes,
+            deadline_ns=deadline_ns,
+        )
+        if registration is None:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_REGISTRATION_MISSING")
+        assessments = writer.query(
+            "SELECT audit_seq FROM promotion_record WHERE version_id=? AND audit_seq<=? "
+            "ORDER BY audit_seq DESC LIMIT 1",
+            (version_id, cut.sequence),
+        )
+        primary = (
+            self._catalogue_origin(writer, _sequence(assessments[0][0]), read, deadline_ns)
+            if assessments
+            else None
+        )
+        if primary is None:
+            snapshot = PromotionSnapshot(
+                revision=0, niche_revision=0, state=None, niche=None, participants=()
+            )
+            state_origin = None
+        else:
+            request = primary.request
+            requested = (
+                request.candidate_ids if not isinstance(request, PromotionMonitorInput) else ()
+            )
+            context = self._capture_context(
+                writer,
+                version_id,
+                request.niche_id,
+                deadline_ns,
+                requested_participants=requested,
+                catalogue=read,
+            )
+            snapshot = context.snapshot
+            state_origin = (
+                None
+                if context.original_state_result is None
+                else read.origins[context.original_state_result.audit_sequence]
+            )
+        self._read_check(writer, deadline_ns)
+        return CatalogueItem(
+            registration,
+            snapshot,
+            primary,
+            state_origin,
+            tuple(read.origins[key] for key in sorted(read.origins)),
+        )
+
+    def _catalogue_cut(
+        self,
+        writer: WriterConnection,
+        cut: AuditHead | None,
+        after: CatalogueAfter | None,
+        deadline_ns: int,
+    ) -> tuple[AuditHead, int]:
+        head = self._audit(writer, deadline_ns).verify_new()
+        selected = head if cut is None else cut
+        if (
+            type(selected) is not AuditHead
+            or selected.database_name != "core.db"
+            or type(selected.sequence) is not int
+            or not 0 <= selected.sequence <= head.sequence
+            or type(selected.row_hash) is not str
+        ):
+            raise PromotionStoreError("PROMOTION_CATALOGUE_AUDIT_CUT_REQUIRED")
+        expected = (
+            [(GENESIS_HASH,)]
+            if selected.sequence == 0
+            else writer.query(
+                "SELECT row_hash FROM audit_log WHERE seq=? LIMIT 1", (selected.sequence,)
+            )
+        )
+        if expected != [(selected.row_hash,)]:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_AUDIT_CUT_MISMATCH")
+        start = 0
+        if after is not None:
+            start = after.registration_audit_sequence
+            if type(start) is not int or not 1 <= start <= selected.sequence:
+                raise PromotionStoreError("PROMOTION_CATALOGUE_CURSOR_REQUIRED")
+            cursor = writer.query(
+                "SELECT CASE WHEN strategy_version_id=? THEN 1 ELSE 0 END "
+                "FROM strategy_version WHERE audit_seq=? LIMIT 1",
+                (after.version_id, start),
+            )
+            if cursor != [(1,)]:
+                raise PromotionStoreError("PROMOTION_CATALOGUE_CURSOR_MISMATCH")
+        return selected, start
+
+    @staticmethod
+    def _catalogue_page_bound(
+        page: CataloguePage, max_bytes: int, *, reserve_end: bool = False
+    ) -> None:
+        size = len(page.canonical_bytes())
+        if reserve_end:
+            finished = CataloguePage(page.cut, page.items, page.next_after, has_more=False)
+            size = max(size, len(finished.canonical_bytes()))
+        if size > max_bytes:
+            raise CatalogueBudgetError("PROMOTION_CATALOGUE_PAGE_BUDGET_EXCEEDED")
+
+    @staticmethod
+    def _catalogue_identity(writer: WriterConnection, sequence: int, max_bytes: int) -> str:
+        headers = writer.query(
+            "SELECT typeof(strategy_version_id),length(CAST(strategy_version_id AS BLOB)) "
+            "FROM strategy_version WHERE audit_seq=? LIMIT 1",
+            (sequence,),
+        )
+        if not headers or headers[0][0] != "text":
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_REGISTRATION_ID_REQUIRED")
+        size = headers[0][1]
+        if type(size) is not int or not 0 < size <= MAX_DOCUMENT_BYTES:
+            raise AuditIntegrityError("PROMOTION_CATALOGUE_REGISTRATION_ID_REQUIRED")
+        if size > max_bytes:
+            raise CatalogueBudgetError("PROMOTION_CATALOGUE_ID_BUDGET_EXCEEDED")
+        return _text(
+            writer.query(
+                "SELECT strategy_version_id FROM strategy_version WHERE audit_seq=? LIMIT 1",
+                (sequence,),
+            )[0][0]
+        )
+
+    @staticmethod
+    def _catalogue_next(writer: WriterConnection, after: int, cut: int) -> int | None:
+        rows = writer.query(
+            "SELECT audit_seq FROM strategy_version WHERE audit_seq>? AND audit_seq<=? "
+            "ORDER BY audit_seq LIMIT 1",
+            (after, cut),
+        )
+        return None if not rows else _sequence(rows[0][0])
+
+    def _catalogue_page(
+        self,
+        writer: WriterConnection,
+        *,
+        selected: AuditHead,
+        start: int,
+        after: CatalogueAfter | None,
+        limit: int,
+        max_bytes: int,
+        deadline_ns: int,
+    ) -> CataloguePage:
+        # UNIQUE audit_seq is the existing selector index. Fetch one header
+        # at a time: an arbitrarily large caller limit never allocates a roster.
+        items: list[CatalogueItem] = []
+        cursor_after = after
+        position = start
+        more = False
+        while len(items) < limit:
+            sequence = self._catalogue_next(writer, position, selected.sequence)
+            if sequence is None:
+                break
+            self._read_check(writer, deadline_ns)
+            previous = CataloguePage(selected, tuple(items), cursor_after, has_more=True)
+            remaining = max_bytes - len(previous.canonical_bytes())
+            try:
+                version = self._catalogue_identity(writer, sequence, remaining)
+                candidate_cursor = CatalogueAfter(sequence, version)
+                item = self._catalogue_item(writer, version, selected, remaining, deadline_ns)
+                candidate_page = CataloguePage(
+                    selected, (*items, item), candidate_cursor, has_more=True
+                )
+                self._catalogue_page_bound(candidate_page, max_bytes, reserve_end=True)
+            except CatalogueBudgetError:
+                if not items:
+                    raise
+                more = True
+                break
+            items.append(item)
+            cursor_after = candidate_cursor
+            position = sequence
+        else:
+            more = self._catalogue_next(writer, position, selected.sequence) is not None
+        page = CataloguePage(selected, tuple(items), cursor_after, more)
+        self._catalogue_page_bound(page, max_bytes)
+        self._read_check(writer, deadline_ns)
+        return page
+
+    async def catalogue(
+        self,
+        *,
+        cut: AuditHead | None,
+        after: CatalogueAfter | None,
+        limit: int,
+        max_bytes: int,
+        deadline_ns: int,
+    ) -> CataloguePage:
+        """Complete native DATA at a fixed audit cut, ordered by registration.
+
+        max_bytes bounds the canonical page and each selected item's cumulative
+        unique original body allocations (metadata, state, records and envelopes).
+        Definition BLOBs are never loaded. A short page resumes after its last
+        emitted registration, without omitting an oversized or corrupt next item.
+        """
+        if type(limit) is not int or not 1 <= limit < INT64_MAX:
+            raise PromotionStoreError("PROMOTION_CATALOGUE_LIMIT_REQUIRED")
+        if type(max_bytes) is not int or not 1 <= max_bytes <= INT64_MAX:
+            raise PromotionStoreError("PROMOTION_CATALOGUE_BYTE_BOUND_REQUIRED")
+        if after is not None and (cut is None or type(after) is not CatalogueAfter):
+            raise PromotionStoreError("PROMOTION_CATALOGUE_CUT_CURSOR_REQUIRED")
+
+        def operation(writer: WriterConnection) -> CataloguePage:
+            self._deadline(deadline_ns)
+            self._owned(writer)
+            if self.strategies is None:
+                raise PromotionStoreError("PROMOTION_CATALOGUE_REGISTRAR_MISSING")
+            with writer.transaction(), self._read_budget(writer, deadline_ns):
+                selected, start = self._catalogue_cut(writer, cut, after, deadline_ns)
+                return self._catalogue_page(
+                    writer,
+                    selected=selected,
+                    start=start,
+                    after=after,
+                    limit=limit,
+                    max_bytes=max_bytes,
+                    deadline_ns=deadline_ns,
+                )
+
+        return await self._run(operation)
 
     async def capture(
         self, version_id: str, niche_id: str, *, deadline_ns: int

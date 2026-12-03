@@ -38,6 +38,12 @@ from trader_dash.portal_learning_http import (
     learning_http_query,
     learning_http_response,
 )
+from trader_dash.portal_library import PortalLibrary
+from trader_dash.portal_library_http import (
+    LIBRARY_READ_ROUTES,
+    library_http_query,
+    library_http_response,
+)
 from trader_dash.portal_recovery_http import (
     RECOVERY_READ_PATH,
     recovery_http_query,
@@ -398,12 +404,19 @@ class _Reply:
 
 
 class _HTTP:
-    def __init__(self, security: PortalSecurity, client: PortalCoreClient) -> None:
+    def __init__(
+        self,
+        security: PortalSecurity,
+        client: PortalCoreClient,
+        *,
+        catalogue: PortalLibrary | None = None,
+    ) -> None:
         _held(condition=type(security) is PortalSecurity and type(client) is PortalCoreClient)
         self._security = security
         self._client = client
         self._assets = PortalAssets()
         self._portal_assets: PortalBundle | None = None
+        self._catalogue = catalogue
         self._closed = self._busy = False
         self._stream_owners: dict[asyncio.Task[object], HTTPMarketStream] = {}
         self._stream_tasks: set[asyncio.Task[object]] = set()
@@ -532,6 +545,8 @@ class _HTTP:
             return _Reply(body, status=status)
 
     async def _request(self, value: _Input, receive: Receive) -> _Reply:  # noqa: PLR0911 -- One closed branch per original read/action family.
+        if value.path in LIBRARY_READ_ROUTES:
+            return await self._library_get(value, receive)
         if value.path in STATUS_READ_ROUTES:
             return await self._status_get(value, receive)
         if value.path == RECOVERY_READ_PATH:
@@ -551,6 +566,20 @@ class _HTTP:
         if value.claude is not None:
             return await self._claude_write(value, value.claude, receive)
         return await self._get(value, receive)
+
+    async def _library_get(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_read(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            await _body(receive, 0)
+            query = library_http_query(value.path, value.query)
+            self._check()
+            status, body = library_http_response(self._catalogue, query)
+            self._check()
+            return _Reply(body, status=status)
 
     async def _status_get(self, value: _Input, receive: Receive) -> _Reply:
         with self._security.paired_read(value.facts, value.cookie):
@@ -1323,7 +1352,7 @@ class _Runtime:
             security = PortalSecurity(self._custody, self._request_policy)
             self._pair = PortalPairingServer(self._custody)
             self._client = PortalCoreClient(self._path)
-            self._http = _HTTP(security, self._client)
+            self._http = _HTTP(security, self._client, catalogue=PortalLibrary())
             self._seal(security)
             await self._pair.start()
             self._binding()

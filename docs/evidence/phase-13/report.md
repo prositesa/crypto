@@ -89,6 +89,21 @@ The actual observer test SHA is
 RAW-time capture production, native source/lifetime binding, genuine paired H6,
 mode/twin and the retained remaining rows stay OPEN.
 
+### Shared immutable capture contract
+
+The single original CapturedMarketInputs alias is consumed byte-exact from P10
+`37f9851b159b70f36eb98d664f42c5506139626e`, SHA
+`82a1582299bc905a6a306559a53bb32a90396717df47fa33d56245087ae0b29b`.
+PaperMarket imports/re-exports it; all function/class bodies and the original
+contract validation remain unchanged. Same integrated review CLOSED0 and actual
+compile/Ruff/format/strict mypy2 PASS. The collector/keeper metadata and actual
+RAW publication attachment remain owned by P10 and OPEN.
+
+Official QUAL-P13-RESUMED-XB-20261203 is running on the prior clean frozen16b4
+source: full pre-gate exit0/161 Python files, derived B92/A31. No runtime total
+or phase acceptance is inferred. This subsequent alias is not silently qualified
+by that run; its source association/affected validation stays explicit.
+
 ### Original service lifetime attachment
 
 ProductionExecutionBootstrap now optionally receives the existing TransportSpy,

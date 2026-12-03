@@ -5,19 +5,15 @@ from dataclasses import dataclass
 from trader.adapters.paper.state import PaperOperationClock
 from trader_domain.clock import Clock
 from trader_domain.clock_service import OwnedExchangeTime
-from trader_domain.market_models import SymbolSnapshot
 from trader_domain.market_ports import MarketView
-from trader_domain.market_quality import SymbolVerdict, VerdictStatus
-from trader_domain.order_book import BookState, BookView
+from trader_domain.market_quality import VerdictStatus
+from trader_domain.order_book import BookState
+from trader_domain.paper_capture import CapturedMarketInputs
 from trader_domain.paper_ports import PaperContractPrices, PaperContractPrint, PaperEngineRecord
 from trader_domain.venue_core import LiquidityLevel, MarketFrame
 from trader_domain.venue_profile import VenueProfile
 
-# Original immutable DATA, captured together by the market producer. This tuple
-# issues no Source/quality authority and creates no keeper or book implementation.
-type CapturedMarketInputs = tuple[
-    SymbolSnapshot | None, BookView | None, PaperContractPrint | None, SymbolVerdict | None
-]
+__all__ = ["CapturedMarketInputs", "PaperMarket", "PaperMarketUnavailableError", "PaperObservation"]
 
 
 class PaperMarketUnavailableError(ValueError):

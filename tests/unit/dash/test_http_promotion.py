@@ -92,6 +92,7 @@ def test_original_core_without_native_source_has_bound_typed_unavailable(
             client_quiescent(value.native.client)
             assert value.observation() == before
             with monkeypatch.context() as roles:
+                roles.setattr(admin_wire, "PORTAL_PEERS", admin_wire.PORTAL_PEERS | {uid})
                 # Ordinary UID role alias is TEST DATA; the kernel peer and socket stay real.
                 roles.setattr(
                     admin_wire,

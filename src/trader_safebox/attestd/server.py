@@ -27,9 +27,11 @@ import os
 import re
 import socket
 import struct
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
+from trader_domain.brain_wire import BrainReason
 from trader_safebox import wire
 from trader_safebox.attestd import account_protocol as account_wire
 from trader_safebox.attestd.account_protocol import (
@@ -40,13 +42,19 @@ from trader_safebox.attestd.account_protocol import (
 from trader_safebox.attestd.answer import extract_answer
 from trader_safebox.attestd.call_fault_execution import ObservedToolFault
 from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
-from trader_safebox.attestd.helper_client import HelperError, HelperHeldError, now
+from trader_safebox.attestd.helper_client import (
+    HelperError,
+    HelperHeldError,
+    TerminalReceipt,
+    now,
+)
 from trader_safebox.attestd.live_watch import LiveScan, watch_for
 from trader_safebox.attestd.local_render_protocol import (
     LocalRenderReplyV1,
     LocalRenderRequestV1,
     encode_local_rendered,
 )
+from trader_safebox.attestd.native_terminal_contract_proposal import from_closed_execution
 from trader_safebox.attestd.output import OutputError, seal_output
 from trader_safebox.attestd.output import digest as sha256_hex
 from trader_safebox.attestd.protocol import (
@@ -136,6 +144,17 @@ class ExecutedCall:
     stop: OutputStop | None
     t_start_ns: int
     t_end_ns: int
+    terminal_receipt: TerminalReceipt | None = None
+    account_context_format: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ClosedExecutedReply:
+    """One original output/FD plus the closed ordinary completion companion."""
+
+    output_document: bytes | None
+    output_descriptor: int | None
+    terminal_document: bytes
 
 
 @dataclass(frozen=True, slots=True)
@@ -535,6 +554,82 @@ class AttestServer:
         # No await after the descriptor exists: it is returned or never created.
         return data, seal_output(drained.stdout, drained.stderr)
 
+    async def _executed_with_terminal(
+        self,
+        call: BoundCall,
+        value: ExecutedCall,
+        attestation: AttestationPort,
+        *,
+        retain_terminal: Callable[[bytes], None],
+    ) -> ClosedExecutedReply:
+        """Keep one original output/ack and the actual successful Root retirement.
+
+        After _executed seals a descriptor, no await or second output occurs.
+        """
+        # The original call owner must retain this exact pre-attestation proof
+        # before an additional await. It is not a completed model/financial result.
+        terminal_before_attestation = from_closed_execution(call, value, None)
+        retain_terminal(terminal_before_attestation.completion_document())
+        try:
+            body, descriptor = await self._executed(call, value, attestation)
+        except _UnacknowledgedError:
+            return ClosedExecutedReply(
+                None,
+                None,
+                terminal_before_attestation.document(
+                    unavailable_reason=BrainReason.SANDBOX_UNAVAILABLE,
+                    unavailable_code="attestation_unacknowledged",
+                ),
+            )
+        except (OSError, RuntimeError, ValueError, TypeError):
+            return ClosedExecutedReply(
+                None,
+                None,
+                terminal_before_attestation.document(
+                    unavailable_reason=BrainReason.CLI_ERROR,
+                    unavailable_code="native_output_unavailable",
+                ),
+            )
+        if descriptor is None:
+            raise ServiceRefusedError("executed output descriptor unavailable")
+        try:
+            attached = from_closed_execution(call, value, body)
+            return ClosedExecutedReply(body, descriptor, attached.document())
+        except BaseException as primary:
+            try:
+                os.close(descriptor)
+            except OSError as cleanup:
+                raise BaseExceptionGroup(
+                    "native completion and descriptor cleanup", [primary, cleanup]
+                ) from None
+            raise
+
+    async def _executed_reply(
+        self,
+        call: BoundCall,
+        value: ExecutedCall,
+        attestation: AttestationPort,
+    ) -> _Reply:
+        if (
+            value.terminal_receipt is not None
+            and value.account_context_format == "brain.account-call-context.v1"
+            and isinstance(call.request, CallRunV2)
+            and call.request.body.schema_id != "review.v2"
+        ):
+            retained_terminal: bytes | None = None
+
+            def retain_terminal(document: bytes) -> None:
+                nonlocal retained_terminal
+                retained_terminal = document
+
+            closed = await self._executed_with_terminal(
+                call, value, attestation, retain_terminal=retain_terminal
+            )
+            # This original request stack retains the actual receipt
+            # across _executed's attestation await; never a second queue.
+            return closed.terminal_document, closed.output_descriptor
+        return await self._executed(call, value, attestation)
+
     async def _reply(self, call: BoundCall) -> _Reply:
         """The reply payload and, for CallOutput only, the sealed output descriptor."""
         self._ready()
@@ -556,7 +651,7 @@ class AttestServer:
                     return encode_prespawn(admission_fault(call.profile, value.code)), None
                 return encode_prespawn(prespawn_fault_for_call(call, value.code)), None
             if isinstance(value, ExecutedCall):
-                return await self._executed(call, value, attestation)
+                return await self._executed_reply(call, value, attestation)
             frame = _checked_frame(call, value)
             payload = _frame_payload(frame)
             acknowledged = await attestation.submit(frame)

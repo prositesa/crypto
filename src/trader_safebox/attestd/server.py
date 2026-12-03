@@ -389,6 +389,72 @@ def _close_quietly(descriptor: int) -> None:
         return
 
 
+def _admitted_error(
+    primary: BaseException | None,
+    interrupted: asyncio.CancelledError | None,
+    errors: list[BaseException],
+) -> BaseException | None:
+    if interrupted is not None and not isinstance(primary, asyncio.CancelledError):
+        if primary is None:
+            primary = interrupted
+        else:
+            errors = [*errors, interrupted]
+    if primary is not None:
+        return (
+            BaseExceptionGroup("admitted call and owned cleanup", [primary, *errors])
+            if errors
+            else primary
+        )
+    if len(errors) == 1:
+        return errors[0]
+    return BaseExceptionGroup("admitted owned cleanup", errors) if errors else None
+
+
+async def _join_admitted(
+    work: asyncio.Task[_Reply],
+    disconnect: asyncio.Task[bytes],
+) -> tuple[asyncio.CancelledError | None, tuple[BaseException, ...]]:
+    """Join the same owned children without forwarding caller cancellation twice."""
+
+    def cancel_owned(task: asyncio.Task[object]) -> tuple[object, int] | None:
+        if task.done() or task.cancelling():
+            return None
+        token = object()
+        if task.cancel(token):
+            return token, task.cancelling()
+        return None
+
+    def failure(
+        task: asyncio.Task[object],
+        issued: tuple[object, int] | None,
+    ) -> BaseException | None:
+        try:
+            task.result()
+        except BaseException as error:  # noqa: BLE001 -- Every actual child failure is returned to the original owner.
+            if (
+                isinstance(error, asyncio.CancelledError)
+                and issued is not None
+                and error.args == (issued[0],)
+                and task.cancelling() == issued[1]
+            ):
+                return None
+            return error
+        return None
+
+    work_cancel, disconnect_cancel = cancel_owned(work), cancel_owned(disconnect)
+    joined = asyncio.gather(work, disconnect, return_exceptions=True)
+    cancelled: asyncio.CancelledError | None = None
+    while not joined.done():
+        try:
+            await asyncio.shield(joined)
+        except asyncio.CancelledError as error:
+            if cancelled is None:
+                cancelled = error
+    joined.result()
+    errors = (failure(work, work_cancel), failure(disconnect, disconnect_cancel))
+    return cancelled, tuple(error for error in errors if error is not None)
+
+
 async def _send_with_descriptor(writer: asyncio.StreamWriter, frame: bytes, fd: int) -> None:
     """Pass ``fd`` by SCM_RIGHTS with the first reply bytes; the transport must be idle."""
     raw = writer.get_extra_info("socket")
@@ -710,59 +776,57 @@ class AttestServer:
                 nonlocal retained_terminal
                 retained_terminal = terminal
 
-            work = asyncio.create_task(self._reply(call, retain_terminal=retain_terminal))
-            disconnect = asyncio.create_task(reader.read(1))
+            work, disconnect = (
+                asyncio.create_task(self._reply(call, retain_terminal=retain_terminal)),
+                asyncio.create_task(reader.read(1)),
+            )
             reply: _Reply | None = None
             send_started = False
-            cancelled: asyncio.CancelledError | None = None
+            primary: BaseException | None = None
             try:
                 done, _ = await asyncio.wait(
                     (work, disconnect), return_when=asyncio.FIRST_COMPLETED
                 )
                 if disconnect in done:
-                    raise ServiceRefusedError("peer closed or sent another frame")
-                reply = work.result()
-                send_started = True
-                await self._send(writer, reply, timeout_ms)
-            except asyncio.CancelledError as error:
-                cancelled = error
-                raise
-            finally:
-                work.cancel()
-                disconnect.cancel()
-                await asyncio.gather(work, disconnect, return_exceptions=True)
-                if (
-                    reply is None
-                    and work.done()
-                    and not work.cancelled()
-                    and work.exception() is None
-                ):
+                    primary = ServiceRefusedError("peer closed or sent another frame")
+                else:
                     reply = work.result()
-                try:
-                    if (
-                        cancelled is not None
-                        and retained_terminal is not None
-                        and not send_started
-                        and disconnect.cancelled()
-                        and not reader.at_eof()
-                    ):
-                        retained_reply = reply or (
-                            retained_terminal.document(
-                                unavailable_reason=BrainReason.CANCELLED,
-                                unavailable_code="native_output_unavailable",
-                            ),
-                            None,
-                        )
-                        await self._send(writer, retained_reply, timeout_ms)
-                except BaseException as cleanup:
-                    if cancelled is not None:
-                        raise BaseExceptionGroup(
-                            "native completion delivery during cancellation", [cancelled, cleanup]
-                        ) from None
-                    raise
-                finally:
-                    if reply is not None and reply[1] is not None:
-                        _close_quietly(reply[1])
+                    send_started = True
+                    await self._send(writer, reply, timeout_ms)
+            except BaseException as error:  # noqa: BLE001 -- Preserve the original handler failure through all owned cleanup.
+                primary = error
+            interrupted, child_errors = await _join_admitted(work, disconnect)
+            errors = [error for error in child_errors if error is not primary]
+            cancelled = primary if isinstance(primary, asyncio.CancelledError) else interrupted
+            if reply is None and work.done() and not work.cancelled() and work.exception() is None:
+                reply = work.result()
+            try:
+                if (
+                    cancelled is not None
+                    and retained_terminal is not None
+                    and not send_started
+                    and disconnect.cancelled()
+                    and not reader.at_eof()
+                ):
+                    retained_reply = reply or (
+                        retained_terminal.document(
+                            unavailable_reason=BrainReason.CANCELLED,
+                            unavailable_code="native_output_unavailable",
+                        ),
+                        None,
+                    )
+                    await self._send(writer, retained_reply, timeout_ms)
+            except BaseException as cleanup:  # noqa: BLE001 -- A failed/partial delivery never erases the primary or child cleanup failures.
+                errors.append(cleanup)
+            finally:
+                if reply is not None and reply[1] is not None:
+                    try:
+                        os.close(reply[1])
+                    except OSError as cleanup:
+                        errors.append(cleanup)
+            failure = _admitted_error(primary, interrupted, errors)
+            if failure is not None:
+                raise failure
         finally:
             self._slots.release(lease)
 

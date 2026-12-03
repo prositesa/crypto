@@ -39,6 +39,7 @@ from tests.unit.service.test_native_paper_inputs import _join_actual_core_worker
 from trader.adapters.paper.venue import PaperVenue
 from trader.config import load_settings
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
+from trader.execution.engine import ExecutionReport
 from trader.execution.protection import ProtectionStatus
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
@@ -46,6 +47,7 @@ from trader.store.journal_db import key_text
 from trader.store.repos.paper import _NativeFlatHistory
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source
+from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader_domain.canonical_json import CanonicalJsonError, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exec_ids import DispatchPurpose
@@ -235,6 +237,40 @@ def _submission_diagnostic(
         "counts": {kind: len(rows) for kind, rows in observed.items()},
         "calls": {kind: tuple(rows) for kind, rows in observed.items()},
     }
+
+
+@contextmanager
+def _seed_submit_diagnostics() -> Iterator[None]:
+    """Retain only the actual public submit's final code/state before seed cleanup."""
+    monitor = sys.monitoring
+    code = ProductionExecutionBootstrap.submit_paper.__code__
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    observed: dict[str, str | None] = {}
+
+    def returned(actual: CodeType, _offset: int, result: object) -> None:
+        if actual is code and isinstance(result, ExecutionReport):
+            observed["code"] = None if result.code is None else result.code.value
+            observed["order_state"] = (
+                None if result.order_state is None else result.order_state.value
+            )
+
+    monitor.use_tool_id(tool, "p19-original-seed-submit-result")
+    callback = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    events = monitor.get_local_events(tool, code)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        try:
+            yield
+        except AssertionError as error:
+            note = json.dumps(observed, ensure_ascii=True, separators=(",", ":"))
+            error.add_note("P19 original submit_paper final result: " + note[:_FRAME_BYTES])
+            raise
+    finally:
+        monitor.set_local_events(tool, code, events)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, callback)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
 
 
 def _crossed_levels(value: object) -> dict[str, tuple[tuple[str, str], ...]]:
@@ -464,10 +500,11 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                 paper = runtime._paper
                 assert paper is not None
                 if mode == "seed":
-                    assert (
-                        await filled._seed_protected_position(owner, service, controlled, clock)
-                        is paper
-                    )
+                    with _seed_submit_diagnostics():
+                        assert (
+                            await filled._seed_protected_position(owner, service, controlled, clock)
+                            is paper
+                        )
                     execution = service._execution
                     assert execution is not None
                     machine = runtime.require_started_repository().machine_snapshot()

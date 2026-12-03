@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 pytestmark = pytest.mark.skipif(
     sys.platform != "linux", reason="actual Linux package/HTTP mechanics"
 )
-_MANIFEST_SHA = "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65"
+_MANIFEST_SHA = "b31fe08177742ed336914014741af58d11728295bab839a2ae78582e78798e8e"
 _PAYLOAD_COUNT = 26
 _WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
 

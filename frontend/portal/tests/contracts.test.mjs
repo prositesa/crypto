@@ -8,6 +8,7 @@ import { exchangeSymbol, text } from "../.build/contracts.mjs";
 import { learningQuery, learningPath, decodeLearning } from "../.build/contracts.mjs";
 import { learningSourceMarkup } from "../.build/contracts.mjs";
 import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
+import { latestDiscussion, discussionMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -506,7 +507,7 @@ test("the two-row 250/500ms age arithmetic requires a second scheduling pass bef
   assert.deepEqual(delays(1250), [null, 250]);
   assert.deepEqual(delays(1500), [null, null]);
 });
-test("native Chinese symbols survive original universe, detail, discussion and encoded pagination", async () => {
+test("native Chinese market symbols survive universe, detail and pagination while discussions keep original PackSymbol", async () => {
   const symbol = "币安人生USDT";
   const replace = value => JSON.parse(encode(value).replaceAll('"BTCUSDT"', JSON.stringify(symbol)).replaceAll('"BTC"', '"币安人生"'));
   const initial = replace(marketReply()); initial.page.next_after = symbol;
@@ -514,7 +515,7 @@ test("native Chinese symbols survive original universe, detail, discussion and e
   assert.equal(decodeMarketPage(parseJson(encode(initial))).rows[0].symbol, symbol);
   assert.equal(decodeMarketPage(parseJson(encode(initial))).nextAfter, symbol);
   assert.equal(decodeMarketDetail(parseJson(encode(detail)), symbol).symbol, symbol);
-  assert.equal(decodeDiscussions(parseJson(encode(replace(discussionEnvelope())))).rows[0].symbol, symbol);
+  assert.throws(() => decodeDiscussions(parseJson(encode(replace(discussionEnvelope())))), PayloadRefused);
   const requests = [];
   const client = new PortalReadClient(5_000, { now: () => 1, fetch: async input => {
     const url = new URL(input, "https://portal.invalid"); requests.push(url);
@@ -907,4 +908,189 @@ test("cancellation during actual async recovery SHA validation cannot publish ov
     if (rejected !== undefined) await rejected;
     if (own === undefined) delete subtle.digest; else Object.defineProperty(subtle, "digest", own);
   }
+});
+
+// Timed-discussion DATA follows supplier9ea45 original DTOs and constructor constraints.
+// No fixture is a timed producer, source-adoption proof or current execution permission.
+function discussionTimingFixture() {
+  return { observation: {
+    source: "BINANCE", host_utc_ns: 1_700_000_000_123_000_000n, monotonic_ns: -(2n ** 80n + 17n),
+    selected_sample: { offset_ns: -1_000_000, rtt_ns: 2, uncertainty_ns: 1, anchor_utc_ns: -(2n ** 80n + 17n), anchor_mono_ns: 2n ** 80n + 17n, server_time_ms: 1_700_000_000_122n },
+    estimate: { state: "NO_TRADE", reasons: ["OFFSET_ALARM"], offset_ns: -1_000_000, uncertainty_ns: 1, rtt_ns: 2, sample_age_ns: 2n ** 80n + 17n, samples_usable: 2n ** 80n + 3n, samples_held: 0 },
+  }, exchange_ms: 1_700_000_000_122n, unavailable_reason: null };
+}
+function discussionV3Fixture({ openingOnly = false, origin = true } = {}) {
+  const source = discussionEnvelope(), row = source.view.rows[0];
+  const paper = { book: "PAPER", settings_generation: 1, settings_record_hash: "d".repeat(64), settings_sha256: "e".repeat(64) };
+  row.opening = { source_record_hash: "f".repeat(64), at_utc_ns: 1_700_000_000_124_000_000n, opened: discussionTimingFixture(),
+    deadline: { deadline_utc_ns: 1_700_000_005_123_000_000n, deadline_exch_ms: 1_700_000_005_122n, origin: discussionTimingFixture() }, started_record_hash: "1".repeat(64), candidate_record_hash: "2".repeat(64), ...(origin ? { final_origin: structuredClone(paper) } : {}) };
+  if (openingOnly) { row.decision = null; return source; }
+  Object.assign(row.decision, { version: 3, mode: "EARLY", book: null, published: discussionTimingFixture(), episode_opened_record_hash: row.opening.source_record_hash, final_call_record_hash: null, ...(origin ? { final_origin: structuredClone(paper) } : {}) });
+  return source;
+}
+const discussionDecode = source => decodeDiscussions(parseJson(wire(source), "discussion-native"));
+function discussionVote(index, final = false) {
+  const id = index.toString(2).padStart(26, "0");
+  return { role: final ? "FINAL" : "RISK", provider: "claude_cli", account_id: "acc_" + "0".repeat(26), request_id: "req_" + id,
+    stance: final ? null : "HOLD", objection_level: final ? null : "BLOCKING", structured_sha256: "3".repeat(64) };
+}
+function discussionDecided(source, advisors = 1) {
+  const decision = source.view.rows[0].decision;
+  Object.assign(decision.outcome, { kind: "DECIDED", action: "NO_TRADE", source: "SYSTEM", reason: null, final: discussionVote(advisors + 1, true),
+    votes: Array.from({ length: advisors }, (_, i) => discussionVote(i + 1)), blocking: Array.from({ length: advisors }, (_, i) => discussionVote(i + 1).request_id), relieved_by: null });
+  if (decision.version === 3) decision.final_call_record_hash = "4".repeat(64);
+  return source;
+}
+test("timed discussions preserve valid v1/v2 legacy meanings and keep all absent timing facts unknown", () => {
+  for (const [version, mode, book, expected] of [[1, "EARLY", null, "HYPOTHETICAL"], [2, null, "PAPER", "PAPER"], [2, null, "SIMULATION", "SIMULATION"]]) {
+    const source = discussionEnvelope(); Object.assign(source.view.rows[0].decision, { version, mode, book });
+    const row = discussionDecode(source).rows[0];
+    assert.equal(row.version, version); assert.equal(row.book, expected); assert.equal(row.opening, null);
+    assert.equal(row.published, null); assert.equal(row.finalOrigin, null); assert.equal(row.finalCallRecordHash, null);
+  }
+});
+test("actual V3 opening/publication/deadline and historical PAPER origin remain separate with native large signed clock DATA", () => {
+  const source = discussionV3Fixture(), before = structuredClone(source), row = discussionDecode(source).rows[0];
+  assert.equal(row.version, 3); assert.equal(row.book, null);
+  assert.equal(row.finalOrigin.book, "PAPER"); assert.equal(row.finalOrigin.settings_generation, 1n);
+  assert.equal(row.opening.opened.observation.monotonic_ns, -(2n ** 80n + 17n));
+  assert.equal(row.opening.opened.observation.selected_sample.anchor_utc_ns, -(2n ** 80n + 17n));
+  assert.equal(row.opening.opened.observation.selected_sample.anchor_mono_ns, 2n ** 80n + 17n);
+  assert.equal(row.published.observation.estimate.samples_usable, 2n ** 80n + 3n);
+  assert.equal(row.published.observation.estimate.state, "NO_TRADE"); // Original correction can remain usable under a historical alarm.
+  assert.equal(row.published.exchange_ms, 1_700_000_000_122n);
+  assert.equal(row.opening.deadline.deadline_utc_ns, 1_700_000_005_123_000_000n);
+  assert.equal(row.opening.deadline.deadline_exch_ms, 1_700_000_005_122n);
+  assert.equal(row.episodeOpenedRecordHash, row.opening.source_record_hash);
+  assert.equal(row.opening.started_record_hash, "1".repeat(64)); assert.equal(row.opening.candidate_record_hash, "2".repeat(64));
+  assert.deepEqual(source, before);
+  assert.throws(() => parseJson(wire(source)), PayloadRefused); // Default int64 remains unchanged.
+  assert.equal(Object.hasOwn(row, "candidate_horizon_s"), false); assert.equal(Object.hasOwn(row, "max_hold_min"), false);
+});
+test("V3 opening-only and explicit missing timing do not manufacture a decision, exchange time, or PAPER selection", () => {
+  const source = discussionV3Fixture({ openingOnly: true, origin: false });
+  source.view.rows[0].opening.opened = { observation: null, exchange_ms: null, unavailable_reason: "SOURCE_UNAVAILABLE" };
+  const row = discussionDecode(source).rows[0];
+  assert.equal(row.kind, null); assert.equal(row.decisionId, null); assert.equal(row.version, null); assert.equal(row.recordedUtcNs, null);
+  assert.equal(row.finalOrigin, null); assert.equal(row.opening.opened.observation, null);
+  const markup = discussionMarkup(discussionDecode(source));
+  assert.ok(markup.includes("Recorded opening")); assert.ok(markup.includes("SOURCE_UNAVAILABLE"));
+  assert.equal(markup.includes("Recorded PAPER selection"), false);
+  const unknownOffset = discussionV3Fixture();
+  unknownOffset.view.rows[0].decision.published.observation.estimate.offset_ns = null;
+  unknownOffset.view.rows[0].decision.published.exchange_ms = null;
+  unknownOffset.view.rows[0].decision.published.unavailable_reason = "OFFSET_UNAVAILABLE";
+  assert.equal(discussionDecode(unknownOffset).rows[0].published.observation.source, "BINANCE");
+  assert.equal(discussionDecode(unknownOffset).rows[0].published.exchange_ms, null);
+});
+test("timed discussion joins, original version fields, closed shapes, nullable defaults and PAPER settings references reject incompatible DATA", () => {
+  for (const change of [
+    r => { r.decision.version = 4; }, r => { r.decision.mode = null; }, r => { r.decision.book = "PAPER"; },
+    r => { r.decision.published = null; }, r => { r.decision.episode_opened_record_hash = null; },
+    r => { r.decision.episode_opened_record_hash = "0".repeat(64); }, r => { r.opening = null; },
+    r => { r.decision.final_origin.settings_generation = 2; }, r => { delete r.decision.final_origin; },
+    r => { r.opening.final_origin = null; r.decision.final_origin = null; },
+    r => { r.opening.final_origin.settings_record_hash = "0".repeat(64); r.decision.final_origin.settings_record_hash = "0".repeat(64); },
+    r => { r.opening.final_origin.book = "LIVE"; r.decision.final_origin.book = "LIVE"; },
+    r => { r.opening.final_origin.settings_generation = 0; }, r => { r.opening.final_origin.settings_generation = 2n ** 63n; },
+    r => { r.opening.candidate_horizon_s = 120; }, r => { r.decision.outcome.max_hold_min = 10; },
+    r => { delete r.opening.started_record_hash; }, r => { delete r.decision.published.observation.selected_sample; },
+    r => { r.opening.source_record_hash += "\n"; r.decision.episode_opened_record_hash += "\n"; },
+    r => { r.decision.outcome.symbol = "ETHUSDT"; }, r => { r.decision.outcome.pack_ref = "pk_" + "1".repeat(16); },
+  ]) { const source = discussionV3Fixture(); change(source.view.rows[0]); assert.throws(() => discussionDecode(source), PayloadRefused); }
+  const legacy = discussionEnvelope(); legacy.view.rows[0].decision.final_origin = discussionV3Fixture().view.rows[0].opening.final_origin;
+  assert.throws(() => discussionDecode(legacy), PayloadRefused);
+  const missingOrigin = discussionDecode(discussionV3Fixture({ origin: false })).rows[0];
+  assert.equal(missingOrigin.finalOrigin, null); assert.equal(missingOrigin.book, null);
+});
+test("timed clock DATA retains original native bounds and correction invariants without a new current clock policy", () => {
+  for (const change of [
+    r => { r.opening.at_utc_ns = 2n ** 63n; }, r => { r.decision.at_utc_ns = -1; }, r => { r.decision.version = true; },
+    r => { r.opening.deadline.deadline_exch_ms = 2n ** 63n; }, r => { r.decision.published.exchange_ms = 2n ** 63n; },
+    r => { r.decision.published.observation.selected_sample.rtt_ns = -1; },
+    r => { r.decision.published.observation.selected_sample.anchor_mono_ns = -1; },
+    r => { r.decision.published.observation.selected_sample.server_time_ms = 0; },
+    r => { r.decision.published.observation.estimate.sample_age_ns = -1; },
+    r => { r.decision.published.observation.estimate.samples_held = -1; },
+    r => { r.decision.published.observation.estimate.state = "UNKNOWN"; },
+    r => { r.decision.published.observation.estimate.reasons = ["NOT_ORIGINAL"]; },
+    r => { r.decision.published.unavailable_reason = "OFFSET_UNAVAILABLE"; },
+    r => { r.decision.published.exchange_ms += 1n; },
+    r => { r.opening.deadline.origin = { observation: null, exchange_ms: null, unavailable_reason: "SOURCE_UNAVAILABLE" }; },
+  ]) { const source = discussionV3Fixture(); change(source.view.rows[0]); assert.throws(() => discussionDecode(source), PayloadRefused); }
+  const source = discussionV3Fixture(), observed = source.view.rows[0].decision.published.observation;
+  observed.host_utc_ns = -(2n ** 80n); observed.estimate.offset_ns = 2n ** 80n + 1_700_000_000_122_000_000n;
+  source.view.rows[0].opening.deadline.deadline_utc_ns = 0; source.view.rows[0].opening.deadline.deadline_exch_ms = 0;
+  const row = discussionDecode(source).rows[0];
+  assert.equal(row.published.observation.host_utc_ns, -(2n ** 80n));
+  assert.equal(row.published.exchange_ms, 1_700_000_000_122n);
+  assert.equal(row.opening.deadline.deadline_utc_ns, 0n); // Original pair is retained, never renewed or inferred from a horizon.
+});
+test("valid >128 vote/blocking arrays retain every original structured reference under the native frame bound", () => {
+  const source = discussionDecided(discussionV3Fixture(), 129);
+  assert.ok(Buffer.byteLength(wire(source)) < 262_144);
+  const row = discussionDecode(source).rows[0];
+  assert.equal(row.votes.length, 130); assert.equal(row.blocking.length, 129);
+  assert.equal(row.votes[128].requestId, discussionVote(129).request_id);
+  assert.equal(row.votes[129].role, "FINAL"); assert.equal(row.votes[129].structuredHash, "3".repeat(64));
+  assert.equal(row.finalCallRecordHash, "4".repeat(64));
+  const noFinalCall = structuredClone(source); noFinalCall.view.rows[0].decision.final_call_record_hash = null;
+  assert.throws(() => discussionDecode(noFinalCall), PayloadRefused);
+  const noDecisionCall = discussionV3Fixture(); noDecisionCall.view.rows[0].decision.final_call_record_hash = "4".repeat(64);
+  assert.equal(discussionDecode(noDecisionCall).rows[0].finalCallRecordHash, "4".repeat(64));
+  source.view.rows[0].decision.outcome.votes[0].stance = "ABSTAIN";
+  assert.throws(() => discussionDecode(source), PayloadRefused);
+  assert.throws(() => parseJson('"' + "x".repeat(262_144) + '"', "discussion-native"), PayloadRefused);
+});
+test("discussion source order and actual latest card remain physical when UTC reverses or the last row has no recorded answers", () => {
+  const source = discussionDecided(discussionV3Fixture()), later = discussionV3Fixture({ openingOnly: true }).view.rows[0];
+  source.view.rows[0].decision.at_utc_ns = 200;
+  later.episode_id = "epi_" + "1".repeat(26); later.symbol = "ETHUSDT"; later.opening.at_utc_ns = 100;
+  source.view.rows.push(later); source.view.total = 2; source.view.source_entry_count = 2;
+  const page = discussionDecode(source);
+  assert.deepEqual(page.rows.map(r => r.symbol), ["BTCUSDT", "ETHUSDT"]);
+  assert.equal(latestDiscussion(page).symbol, "ETHUSDT");
+  const desk = discussionMarkup(page, "en", true);
+  assert.ok(desk.includes("ETHUSDT")); assert.equal(desk.includes("BTCUSDT"), false);
+  assert.ok(desk.includes("Recorded opening")); assert.ok(desk.includes("No recorded answers"));
+  const list = discussionMarkup(page);
+  assert.ok(list.indexOf("BTCUSDT") < list.indexOf("ETHUSDT"));
+});
+test("actual timed discussion rendering labels PAPER selection historically and preserves original references and trusted formatted text", () => {
+  const page = discussionDecode(discussionDecided(discussionV3Fixture())), markup = discussionMarkup(page), ar = discussionMarkup(page, "ar");
+  assert.ok(markup.includes("Recorded PAPER selection")); assert.ok(markup.includes("Historical PAPER selection"));
+  assert.ok(markup.includes("Exchange opening time")); assert.ok(markup.includes("Exchange publication time")); assert.ok(markup.includes("Original deadline"));
+  for (const ref of ["f".repeat(64), "1".repeat(64), "2".repeat(64), "4".repeat(64), "d".repeat(64), "e".repeat(64)]) assert.ok(markup.includes(ref));
+  assert.ok(markup.includes("1208925819614629174706193"));
+  assert.ok(ar.includes("اختيار PAPER مسجل")); assert.ok(ar.includes("افتتاح مسجل"));
+  assert.equal(page.rows[0].book, null); assert.equal(markup.includes("candidate_horizon"), false); assert.equal(markup.includes("max_hold"), false);
+});
+test("actual React discussion source details keep the advisor votes and separate nullable FINAL field distinct", () => {
+  const page = discussionDecode(discussionDecided(discussionV3Fixture(), 1)), markup = discussionMarkup(page);
+  const field = name => `<dt><bdi dir="ltr">${name}</bdi></dt>`;
+  const finalAt = markup.indexOf(field("final")), votesAt = markup.indexOf(field("votes")), blockingAt = markup.indexOf(field("blocking"));
+  assert.ok(finalAt >= 0 && votesAt > finalAt && blockingAt > votesAt);
+  const final = markup.slice(finalAt, votesAt), advisors = markup.slice(votesAt, blockingAt);
+  assert.ok(final.includes(">FINAL</bdi>")); assert.equal(final.includes(">RISK</bdi>"), false);
+  assert.ok(final.includes(discussionVote(2, true).request_id));
+  assert.ok(advisors.includes(">RISK</bdi>")); assert.equal(advisors.includes(">FINAL</bdi>"), false);
+  assert.ok(advisors.includes(discussionVote(1).request_id)); assert.equal(advisors.includes(discussionVote(2, true).request_id), false);
+  assert.equal((advisors.match(/<li>/g) ?? []).length, 1);
+  assert.deepEqual(page.rows[0].votes.map(v => v.role), ["RISK", "FINAL"]); // Combined seats remain unchanged.
+  const noFinal = discussionMarkup(discussionDecode(discussionV3Fixture()));
+  assert.ok(noFinal.includes(`${field("final")}<dd><bdi dir="ltr">null</bdi></dd>`));
+});
+test("the original decisions GET keeps V3 lossless and refuses late buffered publication after a newer read", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const source = discussionV3Fixture(), started = deferred(), requests = []; let first;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    requests.push(String(input));
+    if (requests.length !== 1) return new Response(wire(source), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(c) { first = c; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.decisions(), refused = assert.rejects(old, e => e.code === "CANCELLED");
+  await started.promise;
+  const current = await client.decisions(); first.enqueue(new TextEncoder().encode(wire(source))); first.close(); await refused;
+  assert.deepEqual(requests, ["/api/v1/decisions?limit=64", "/api/v1/decisions?limit=64"]);
+  assert.equal(current.value.rows[0].opening.opened.observation.selected_sample.anchor_utc_ns, -(2n ** 80n + 17n));
+  assert.equal(current.value.rows[0].opening.deadline.deadline_exch_ms, 1_700_000_005_122n);
 });

@@ -4,7 +4,10 @@ import { PortalReadClient, PortalReadError } from "./api";
 import type { ReadError } from "./api";
 import { dictionary } from "./i18n";
 import type { Locale, TextKey } from "./i18n";
-import type { DiscussionPage, MarketDetail, MarketObservation, MarketPage } from "./protocol";
+import { latestDiscussion } from "./protocol";
+import type { BrainVote, Discussion, DiscussionPage, MarketDetail, MarketObservation, MarketPage } from "./protocol";
+import type { DiscussionTiming } from "./discussion_timing";
+import type { Json } from "./json";
 import { CandleChart } from "./Chart";
 import { AccountPanel } from "./AccountPanel";
 import { LearningPanel } from "./LearningPanel";
@@ -65,7 +68,41 @@ function Quality({ value, sourceAgeMs, elapsed, locale }: { value: string; sourc
   const status = freshnessStatus(age);
   return <><Badge tone={status === "fresh" && ["FRESH", "QUIET"].includes(value) ? "neutral" : "bad"}><Digits>{status === "unknown" ? t.unknown : status === "stale" ? t.stale : value}</Digits></Badge><small>{t.age}: <Digits>{age?.toString() ?? "—"}</Digits> ms</small></>;
 }
-function DecisionList({ state, locale }: { state: ReadState<DiscussionPage>; locale: Locale }) {
+function ExchangeRecorded({ timing, locale }: { timing: DiscussionTiming; locale: Locale }) {
+  const t = dictionary(locale), ms = timing.exchange_ms;
+  if (ms === null) return <>{t.timingMissing} · <Digits>{timing.unavailable_reason}</Digits></>;
+  // Intl dates have a smaller range than native int64 exchange milliseconds.
+  return <Digits trusted>{ms <= 8_640_000_000_000_000n ? recordedAt(ms * 1_000_000n, locale) : `${ms} ms`}</Digits>;
+}
+function DiscussionSourceFacts({ value }: { value: Json }) {
+  if (value === null) return <Digits>null</Digits>;
+  if (typeof value !== "object") return <Digits trusted={typeof value === "bigint" || typeof value === "number"}>{String(value)}</Digits>;
+  if (Array.isArray(value)) return value.length === 0 ? <Digits>[]</Digits> : <ol className="learning-values">{value.map((v, i) => <li key={i}><DiscussionSourceFacts value={v} /></li>)}</ol>;
+  return <dl className="learning-fields">{Object.entries(value).map(([k, v]) => <div key={k}><dt><bdi dir="ltr">{k}</bdi></dt><dd><DiscussionSourceFacts value={v} /></dd></div>)}</dl>;
+}
+function discussionVoteSource(v: BrainVote): Json {
+  return { role: v.role, provider: v.provider, account_id: v.accountId, request_id: v.requestId, stance: v.stance, objection_level: v.objection, structured_sha256: v.structuredHash };
+}
+function DiscussionFacts({ row, locale }: { row: Discussion; locale: Locale }) {
+  const t = dictionary(locale);
+  return <>
+    {row.finalOrigin !== null && <><Badge tone="paper">{t.historicalPaperSelection}</Badge><p className="muted">{t.historicalPaperNote}</p></>}
+    {row.opening !== null && <div className="decision-meta"><span>{t.recordedOpening}: <Digits trusted>{recordedAt(row.opening.at_utc_ns, locale)}</Digits></span><span>{t.openedExchange}: <ExchangeRecorded timing={row.opening.opened} locale={locale} /></span><span>{t.originalDeadline}: <Digits trusted>{recordedAt(row.opening.deadline.deadline_utc_ns, locale)}</Digits></span></div>}
+    {row.published !== null && <div className="decision-meta"><span>{t.publishedExchange}: <ExchangeRecorded timing={row.published} locale={locale} /></span></div>}
+    <details className="source-reference"><summary>{t.timingSourceDetails}</summary><DiscussionSourceFacts value={{
+      episode_id: row.episodeId, cycle_id: row.cycleId, pack_ref: row.packRef, version: row.version,
+      opening: row.opening as unknown as Json, decision_id: row.decisionId, source_record_hash: row.sourceRecordHash,
+      at_utc_ns: row.recordedUtcNs, book: row.version === 1 ? null : row.book, published: row.published as unknown as Json,
+      episode_opened_record_hash: row.episodeOpenedRecordHash, final_call_record_hash: row.finalCallRecordHash,
+      final_origin: row.finalOrigin as unknown as Json, outcome: row.kind === null ? null : {
+        pack_ref: row.packRef, symbol: row.symbol, kind: row.kind, action: row.action, source: row.source, reason: row.reason,
+        final: row.finalVote === null ? null : discussionVoteSource(row.finalVote), votes: row.advisorVotes.map(discussionVoteSource),
+        blocking: [...row.blocking], relieved_by: row.relievedBy,
+      },
+    }} /></details>
+  </>;
+}
+export function DecisionList({ state, locale }: { state: ReadState<DiscussionPage>; locale: Locale }) {
   const t = dictionary(locale);
   return <>
     <p className="muted">{t.recordedHistory}</p><ReadNotice state={state} locale={locale} />
@@ -73,8 +110,9 @@ function DecisionList({ state, locale }: { state: ReadState<DiscussionPage>; loc
       <ol className="decision-list">{state.value.rows.map(row => <li key={row.episodeId}>
         <div className="decision-top"><strong><Digits>{row.symbol}</Digits></strong>
           <Badge tone="paper">{row.book === "HYPOTHETICAL" ? t.hypothetical : row.book ?? t.bookUnknown}</Badge>
-          <span>{row.kind === "NO_DECISION" || row.kind === null ? t.noDecision : <Digits>{row.action}</Digits>}</span>
+          <span>{row.kind === null ? row.opening === null ? t.noRecordedDecision : t.recordedOpening : row.kind === "NO_DECISION" ? t.noDecision : <Digits>{row.action}</Digits>}</span>
         </div>
+        <DiscussionFacts row={row} locale={locale} />
         <div className="decision-meta"><span>{t.recorded}: <Digits trusted>{recordedAt(row.recordedUtcNs, locale)}</Digits></span>
           {row.reason !== null && <span>{t.reason}: <Digits>{row.reason}</Digits></span>}
           <span>{t.executionUnknown}</span>
@@ -83,22 +121,23 @@ function DecisionList({ state, locale }: { state: ReadState<DiscussionPage>; loc
     {state.value !== null && <details className="source-reference"><summary>{t.sourceTip}</summary><code>{state.value.sourceTipHash}</code></details>}
   </>;
 }
-function BrainDesk({ state, locale }: { state: ReadState<DiscussionPage>; locale: Locale }) {
+export function BrainDesk({ state, locale }: { state: ReadState<DiscussionPage>; locale: Locale }) {
   const t = dictionary(locale);
-  const latest = state.value?.rows.find(row => row.votes.length > 0);
+  const latest = latestDiscussion(state.value);
   return <>
     <p className="muted">{t.recordedHistory}</p>
     {latest === undefined ? <Empty>{t.noBrainSeats}</Empty> : <>
       <div className="brain-verdict"><span>{t.discussion}</span><strong><Digits>{latest.symbol}</Digits></strong>
         <Badge tone="paper">{latest.book === "HYPOTHETICAL" ? t.hypothetical : latest.book ?? t.bookUnknown}</Badge>
-        <p><Digits>{latest.action ?? latest.reason ?? t.noDecision}</Digits></p>
+        <p><Digits>{latest.action ?? latest.reason ?? (latest.opening === null ? t.noRecordedDecision : t.recordedOpening)}</Digits></p>
         <small>{t.riskUnknown} · {t.executionUnknown}</small>
       </div>
-      <div className="brain-seats">{latest.votes.map((seat, index) => <article className={`brain-seat seat-${index % 4}`} key={`${seat.provider}:${seat.role}:${index}`}>
+      <DiscussionFacts row={latest} locale={locale} />
+      {latest.votes.length === 0 ? <Empty>{t.noBrainSeats}</Empty> : <div className="brain-seats">{latest.votes.map((seat, index) => <article className={`brain-seat seat-${index % 4}`} key={`${seat.provider}:${seat.role}:${index}`}>
         <span className="seat-symbol" aria-hidden="true">✧</span><strong><Digits>{seat.provider}</Digits></strong>
         <span><Digits>{seat.role}</Digits></span><Badge><Digits>{seat.stance ?? latest.action ?? t.unknown}</Digits></Badge>
         {seat.objection !== null && <small><Digits>{seat.objection}</Digits></small>}
-      </article>)}</div>
+      </article>)}</div>}
     </>}
   </>;
 }
@@ -193,7 +232,7 @@ export function App() {
     else if (page === "markets") { setHistory([]); setPageNumber(1); readMarkets(); }
   };
   const readPageAvailable = page === "home" || page === "brains" || page === "markets";
-  const newest = decisions.value?.rows[0];
+  const newest = latestDiscussion(decisions.value);
   const elapsed = displayAgeMs(0n, market.timing, now, displayAvailable);
   const detailElapsed = displayAgeMs(0n, detail.timing, now, displayAvailable);
   const currentCandleAge = displayAgeMs(

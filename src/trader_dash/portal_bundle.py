@@ -14,8 +14,8 @@ from typing import Final
 from trader_dash.assets import PortalAsset, PortalAssetsHeldError, _load, _Spec
 from trader_domain.portal_security import ResponseKind
 
-BUNDLE_MANIFEST_SHA256: Final = "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65"
-BUNDLE_MANIFEST_BYTES: Final = 33026
+BUNDLE_MANIFEST_SHA256: Final = "b31fe08177742ed336914014741af58d11728295bab839a2ae78582e78798e8e"
+BUNDLE_MANIFEST_BYTES: Final = 33126
 _PACKAGED_PARTS: Final = ("static", "portal")
 
 # Generated from frontend/portal/dist/assets.manifest.json at the pin above.
@@ -57,11 +57,11 @@ _SPECS: Final = (
     _Spec(
         (
             "assets",
-            "portal-XDVV6E62.js",
+            "portal-VVPLZJF4.js",
         ),
-        "/portal/assets/portal-XDVV6E62.js",
-        "a6fbbec722a09a4992f0cd5ce4f66239d614a1bef3696220e4d260d67888af6e",
-        393526,
+        "/portal/assets/portal-VVPLZJF4.js",
+        "086f5c9f1e94ca0483fc84f6b3478cb27b42ce6805001c5198d144047b82498a",
+        402917,
         "text/javascript; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
@@ -153,7 +153,7 @@ _SPECS: Final = (
     _Spec(
         ("index.html",),
         "/portal/",
-        "c13118d757ea55b14f74521f9a9213fe29e7e79b61710c9e6fb2208bc4e87dfc",
+        "929289ee120c05e6abb2f697a5195201378abd45e0373e2853b50b661c485ced",
         687,
         "text/html; charset=utf-8",
         ResponseKind.SHELL,
@@ -334,8 +334,8 @@ _SPECS: Final = (
     _Spec(
         ("assets.manifest.json",),
         "/portal/assets.manifest.json",
-        "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65",
-        33026,
+        "b31fe08177742ed336914014741af58d11728295bab839a2ae78582e78798e8e",
+        33126,
         "application/json",
         ResponseKind.SHELL,
     ),

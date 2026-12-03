@@ -3,6 +3,7 @@
 import asyncio
 import sqlite3
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 from threading import Event
 
@@ -51,196 +52,214 @@ def append(owner: WriterThread, action: str) -> AuditHead:
     )
 
 
-@pytest.mark.asyncio
-async def test_daily_due_verifies_real_head_once_without_sql_writes(
+def test_daily_due_verifies_real_head_once_without_sql_writes(
     owner: WriterThread, clock: ManualClock
 ) -> None:
-    expected = append(owner, "ONE")
-    verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    before = owner.call(lambda writer: writer.query("SELECT total_changes()"))
-    assert await verifier.run_due() is None
-    clock.advance_ns(1)
-    receipt = await verifier.run_due()
-    assert receipt is not None
-    assert receipt.head == expected
-    assert not receipt.full
-    assert receipt.verified_utc_ns == DAY_NS + DAILY_OFFSET_NS
-    assert receipt.anchor_line() == (
-        f"CHAIN_ANCHOR database=core.db sequence=1 row_hash={expected.row_hash} "
-        f"verified_utc_ns={DAY_NS + DAILY_OFFSET_NS}"
-    )
-    assert await verifier.run_due() is None
-    assert verifier.last_completed is receipt
-    assert owner.call(lambda writer: writer.query("SELECT total_changes()")) == before
+    async def scenario() -> None:
+        expected = append(owner, "ONE")
+        verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        before = owner.call(lambda writer: writer.query("SELECT total_changes()"))
+        assert await verifier.run_due() is None
+        clock.advance_ns(1)
+        receipt = await verifier.run_due()
+        assert receipt is not None
+        assert receipt.head == expected
+        assert not receipt.full
+        assert receipt.verified_utc_ns == DAY_NS + DAILY_OFFSET_NS
+        assert receipt.anchor_line() == (
+            f"CHAIN_ANCHOR database=core.db sequence=1 row_hash={expected.row_hash} "
+            f"verified_utc_ns={DAY_NS + DAILY_OFFSET_NS}"
+        )
+        assert await verifier.run_due() is None
+        assert verifier.last_completed is receipt
+        assert owner.call(lambda writer: writer.query("SELECT total_changes()")) == before
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_daily_uses_original_native_prefix_and_full_request_rechecks_all_rows(
+def test_daily_uses_original_native_prefix_and_full_request_rechecks_all_rows(
     owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    for number in range(12):
-        append(owner, str(number))
-    checked: list[int] = []
-    original = AuditLog._checked_row
+    async def scenario() -> None:
+        for number in range(12):
+            append(owner, str(number))
+        checked: list[int] = []
+        original = AuditLog._checked_row
 
-    def witness(audit: AuditLog, expected: AuditHead, values: tuple[object, ...]) -> AuditHead:
-        checked.append(expected.sequence)
-        return original(audit, expected, values)
+        def witness(audit: AuditLog, expected: AuditHead, values: tuple[object, ...]) -> AuditHead:
+            checked.append(expected.sequence)
+            return original(audit, expected, values)
 
-    monkeypatch.setattr(AuditLog, "_checked_row", witness)
-    clock.advance_ns(1)
-    verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    incremental = await verifier.run_due()
-    assert incremental is not None
-    assert incremental.head.sequence == 12
-    assert checked == [11]
-    checked.clear()
-    full = await verifier.verify(full=True)
-    assert full.head == incremental.head
-    assert full.full
-    assert checked == list(range(12))
+        monkeypatch.setattr(AuditLog, "_checked_row", witness)
+        clock.advance_ns(1)
+        verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        incremental = await verifier.run_due()
+        assert incremental is not None
+        assert incremental.head.sequence == 12
+        assert checked == [11]
+        checked.clear()
+        full = await verifier.verify(full=True)
+        assert full.head == incremental.head
+        assert full.full
+        assert checked == list(range(12))
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_clock_correction_does_not_duplicate_a_completed_daily_run(
+def test_clock_correction_does_not_duplicate_a_completed_daily_run(
     owner: WriterThread, clock: ManualClock
 ) -> None:
-    first = append(owner, "ONE")
-    clock.advance_ns(1)
-    verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    initial = await verifier.run_due()
-    assert initial is not None
-    assert initial.head == first
-    second = append(owner, "TWO")
-    clock.step_utc_ns(-DAY_NS)
-    assert await verifier.run_due() is None
-    clock.step_utc_ns(DAY_NS)
-    assert await verifier.run_due() is None
-    clock.advance_ns(DAY_NS)
-    next_day = await verifier.run_due()
-    assert next_day is not None
-    assert next_day.head == second
-
-
-@pytest.mark.asyncio
-async def test_external_tamper_is_not_a_successful_checkpoint(
-    owner: WriterThread, clock: ManualClock
-) -> None:
-    append(owner, "ONE")
-    clock.advance_ns(1)
-    verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    previous = await verifier.run_due()
-    assert previous is not None
-    with sqlite3.connect(owner.settings.path) as raw:
-        raw.execute("DROP TRIGGER audit_log_no_update")
-        raw.execute("UPDATE audit_log SET action='changed'")
-    clock.advance_ns(DAY_NS)
-    with pytest.raises(AuditIntegrityError):
-        await verifier.run_due()
-    assert verifier.last_completed is previous
-    with pytest.raises(AuditIntegrityError):
-        await verifier.run_due()
-
-
-@pytest.mark.asyncio
-async def test_cancellation_joins_original_read_retains_its_result_and_excludes_overlap(
-    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    expected = append(owner, "ONE")
-    entered, release = Event(), Event()
-    original = AuditLog._checked_row
-
-    def blocked(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
-        entered.set()
-        if not release.wait(WAIT_SECONDS):
-            raise TimeoutError("test audit release absent")
-        return original(audit, head, values)
-
-    monkeypatch.setattr(AuditLog, "_checked_row", blocked)
-    verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    task = asyncio.create_task(verifier.verify(full=True))
-    try:
-        assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
-        task.cancel()
-        with pytest.raises(VerificationBusyError):
-            await verifier.verify()
-        release.set()
-        with pytest.raises(asyncio.CancelledError):
-            await task
-    finally:
-        release.set()
-        if not task.done():
-            await task
-    completed = verifier.last_completed
-    assert completed is not None
-    assert completed.head == expected
-    assert verifier.retained_failure is None
-    assert (await verifier.verify()).head == expected
-
-
-@pytest.mark.asyncio
-async def test_cancelled_read_failure_remains_visible_and_does_not_publish_a_result(
-    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    append(owner, "ONE")
-    entered, release = Event(), Event()
-    failure = AuditIntegrityError("synthetic read failure")
-
-    def blocked(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
-        del audit, head, values
-        entered.set()
-        if not release.wait(WAIT_SECONDS):
-            raise TimeoutError("test audit release absent")
-        raise failure
-
-    monkeypatch.setattr(AuditLog, "_checked_row", blocked)
-    verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    task = asyncio.create_task(verifier.verify(full=True))
-    try:
-        assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
-        task.cancel()
-        release.set()
-        with pytest.raises(BaseExceptionGroup) as observed:
-            await task
-    finally:
-        release.set()
-        if not task.done():
-            await task
-    assert any(isinstance(error, asyncio.CancelledError) for error in observed.value.exceptions)
-    assert failure in observed.value.exceptions
-    assert verifier.retained_failure is observed.value
-    assert verifier.last_completed is None
-    # Repeated requests cannot create another read or grow the retained exception tree.
-    for _ in range(3):
-        with pytest.raises(VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"):
-            await verifier.verify(full=True)
-        clock = owner.clock
-        assert type(clock) is ManualClock
+    async def scenario() -> None:
+        first = append(owner, "ONE")
+        clock.advance_ns(1)
+        verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        initial = await verifier.run_due()
+        assert initial is not None
+        assert initial.head == first
+        second = append(owner, "TWO")
+        clock.step_utc_ns(-DAY_NS)
+        assert await verifier.run_due() is None
+        clock.step_utc_ns(DAY_NS)
+        assert await verifier.run_due() is None
         clock.advance_ns(DAY_NS)
-        with pytest.raises(VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"):
+        next_day = await verifier.run_due()
+        assert next_day is not None
+        assert next_day.head == second
+
+    asyncio.run(scenario())
+
+
+def test_external_tamper_is_not_a_successful_checkpoint(
+    owner: WriterThread, clock: ManualClock
+) -> None:
+    async def scenario() -> None:
+        append(owner, "ONE")
+        clock.advance_ns(1)
+        verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        previous = await verifier.run_due()
+        assert previous is not None
+        with closing(sqlite3.connect(owner.settings.path)) as raw, raw:
+            raw.execute("DROP TRIGGER audit_log_no_update")
+            raw.execute("UPDATE audit_log SET action='changed'")
+        clock.advance_ns(DAY_NS)
+        with pytest.raises(AuditIntegrityError):
             await verifier.run_due()
+        assert verifier.last_completed is previous
+        with pytest.raises(AuditIntegrityError):
+            await verifier.run_due()
+
+    asyncio.run(scenario())
+
+
+def test_cancellation_joins_original_read_retains_its_result_and_excludes_overlap(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        expected = append(owner, "ONE")
+        entered, release = Event(), Event()
+        original = AuditLog._checked_row
+
+        def blocked(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
+            entered.set()
+            if not release.wait(WAIT_SECONDS):
+                raise TimeoutError("test audit release absent")
+            return original(audit, head, values)
+
+        monkeypatch.setattr(AuditLog, "_checked_row", blocked)
+        verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        task = asyncio.create_task(verifier.verify(full=True))
+        try:
+            assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
+            task.cancel()
+            with pytest.raises(VerificationBusyError):
+                await verifier.verify()
+            release.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        finally:
+            release.set()
+            if not task.done():
+                await task
+        completed = verifier.last_completed
+        assert completed is not None
+        assert completed.head == expected
+        assert verifier.retained_failure is None
+        assert (await verifier.verify()).head == expected
+
+    asyncio.run(scenario())
+
+
+def test_cancelled_read_failure_remains_visible_and_does_not_publish_a_result(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        append(owner, "ONE")
+        entered, release = Event(), Event()
+        failure = AuditIntegrityError("synthetic read failure")
+
+        def blocked(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
+            del audit, head, values
+            entered.set()
+            if not release.wait(WAIT_SECONDS):
+                raise TimeoutError("test audit release absent")
+            raise failure
+
+        monkeypatch.setattr(AuditLog, "_checked_row", blocked)
+        verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        task = asyncio.create_task(verifier.verify(full=True))
+        try:
+            assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
+            task.cancel()
+            release.set()
+            with pytest.raises(BaseExceptionGroup) as observed:
+                await task
+        finally:
+            release.set()
+            if not task.done():
+                await task
+        assert any(isinstance(error, asyncio.CancelledError) for error in observed.value.exceptions)
+        assert failure in observed.value.exceptions
         assert verifier.retained_failure is observed.value
-        assert observed.value.exceptions == (observed.value.exceptions[0], failure)
+        assert verifier.last_completed is None
+        # Repeated requests cannot create another read or grow the retained exception tree.
+        for _ in range(3):
+            with pytest.raises(
+                VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"
+            ):
+                await verifier.verify(full=True)
+            clock = owner.clock
+            assert type(clock) is ManualClock
+            clock.advance_ns(DAY_NS)
+            with pytest.raises(
+                VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"
+            ):
+                await verifier.run_due()
+            assert verifier.retained_failure is observed.value
+            assert observed.value.exceptions == (observed.value.exceptions[0], failure)
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_expired_native_reader_budget_stays_visible_and_releases_verifier(
+def test_expired_native_reader_budget_stays_visible_and_releases_verifier(
     owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    append(owner, "ONE")
-    original = AuditLog._checked_row
+    async def scenario() -> None:
+        append(owner, "ONE")
+        original = AuditLog._checked_row
 
-    def expired(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
-        clock.advance_ns(NS_PER_MS)
-        return original(audit, head, values)
+        def expired(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
+            clock.advance_ns(NS_PER_MS)
+            return original(audit, head, values)
 
-    verifier = AuditVerification(owner, timeout_ms=1)
-    with monkeypatch.context() as scoped:
-        scoped.setattr(AuditLog, "_checked_row", expired)
-        with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
-            await verifier.verify(full=True)
-    assert verifier.last_completed is None
-    assert (await verifier.verify(full=True)).head.sequence == 1
+        verifier = AuditVerification(owner, timeout_ms=1)
+        with monkeypatch.context() as scoped:
+            scoped.setattr(AuditLog, "_checked_row", expired)
+            with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
+                await verifier.verify(full=True)
+        assert verifier.last_completed is None
+        assert (await verifier.verify(full=True)).head.sequence == 1
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("timeout_ms", [0, -1, True])

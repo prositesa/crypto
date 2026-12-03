@@ -356,9 +356,26 @@ class EmergencyJournal:
                 self._verify_spares()
             else:
                 self._prepare_spares()
-        except (OSError, ValueError, SinkFailureError):
-            self.close()
-            raise SinkFailureError("EMERGENCY_JOURNAL_UNAVAILABLE") from None
+        except BaseException as error:
+            try:
+                self.close()
+            except BaseException as cleanup:  # noqa: BLE001 - Preserve every cleanup failure with the original.
+                raise BaseExceptionGroup(
+                    "emergency journal construction and cleanup failed", [error, cleanup]
+                ) from None
+            if isinstance(error, OSError | ValueError | SinkFailureError):
+                raise SinkFailureError("EMERGENCY_JOURNAL_UNAVAILABLE") from error
+            raise
+
+    @staticmethod
+    def _close_after_error(descriptor: int, error: BaseException) -> None:
+        """Retire a local FD once while keeping its original failure visible."""
+        try:
+            os.close(descriptor)
+        except BaseException as cleanup:  # noqa: BLE001 - Preserve every cleanup failure with the original.
+            raise BaseExceptionGroup(
+                "emergency journal operation and descriptor cleanup failed", [error, cleanup]
+            ) from None
 
     def _open_active(self) -> int:
         try:
@@ -366,23 +383,29 @@ class EmergencyJournal:
         except FileExistsError:
             return self._directory.file(self.file_name, os.O_RDWR)
         try:
-            os.posix_fallocate(descriptor, 0, self.capacity)
+            try:
+                os.posix_fallocate(descriptor, 0, self.capacity)
+            except OSError as error:
+                if error.errno not in {errno.ENOSPC, errno.EDQUOT}:
+                    raise
+                info = os.fstat(descriptor)
+                self._directory.file_check(self.file_name, descriptor)
+                retiring, descriptor = descriptor, -1
+                self._close_after_error(retiring, error)
+                # Allocation failed before any sync; remove only this fresh owned file.
+                current = os.stat(self.file_name, dir_fd=self._directory.fd, follow_symlinks=False)
+                if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino):
+                    raise SinkFailureError("JOURNAL_IDENTITY_CHANGED") from None
+                os.unlink(self.file_name, dir_fd=self._directory.fd)
+                return self._take_spare()
             os.fsync(descriptor)
             os.fsync(self._directory.fd)
-        except OSError as error:
-            info = os.fstat(descriptor)
-            self._directory.file_check(self.file_name, descriptor)
-            os.close(descriptor)
-            # Only our freshly created, identity-checked active file, never an older journal.
-            current = os.stat(self.file_name, dir_fd=self._directory.fd, follow_symlinks=False)
-            if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino):
-                raise SinkFailureError("JOURNAL_IDENTITY_CHANGED") from None
-            os.unlink(self.file_name, dir_fd=self._directory.fd)
-            if error.errno not in {errno.ENOSPC, errno.EDQUOT}:
-                raise
-            return self._take_spare()
-        else:
-            return descriptor
+        except BaseException as error:
+            if descriptor >= 0:
+                # Failed sync/cancellation is terminal: retain the named file, close only.
+                self._close_after_error(descriptor, error)
+            raise
+        return descriptor
 
     def _check_spare(self, data: bytes) -> None:
         if len(data) != self.capacity or any(data):
@@ -416,8 +439,8 @@ class EmergencyJournal:
                 self._same_inode(info, held)
                 os.unlink(name, dir_fd=self._directory.fd)
                 os.fsync(self._directory.fd)
-            except (OSError, SinkFailureError):
-                os.close(descriptor)
+            except BaseException as error:
+                self._close_after_error(descriptor, error)
                 raise
             else:
                 return descriptor
@@ -441,21 +464,30 @@ class EmergencyJournal:
                 descriptor = self._directory.file(name, os.O_RDWR | os.O_CREAT | os.O_EXCL)
             except FileExistsError:
                 descriptor = self._directory.file(name, os.O_RDWR)
+            allocated = True
             try:
                 info = os.fstat(descriptor)
                 if info.st_size == 0:
-                    os.posix_fallocate(descriptor, 0, self.capacity)
-                    os.fsync(descriptor)
-                data = _read_file(self._directory, name, descriptor, self.capacity)
-                self._check_spare(data)
-            except OSError as error:
-                if error.errno not in {errno.ENOSPC, errno.EDQUOT}:
-                    raise
-                # Current active journal is real/preallocated. A depleted spare is explicit.
+                    try:
+                        os.posix_fallocate(descriptor, 0, self.capacity)
+                    except OSError as error:
+                        if error.errno not in {errno.ENOSPC, errno.EDQUOT}:
+                            raise
+                        allocated = False
+                    if allocated:
+                        # A sync failure is never the depleted-spare allocation outcome.
+                        os.fsync(descriptor)
+                if allocated:
+                    data = _read_file(self._directory, name, descriptor, self.capacity)
+                    self._check_spare(data)
+            except BaseException as error:
+                self._close_after_error(descriptor, error)
+                raise
+            os.close(descriptor)
+            if not allocated:
+                # The active journal is already durable; an allocation-only shortage is explicit.
                 self.spares_ready = False
                 return
-            finally:
-                os.close(descriptor)
         os.fsync(self._directory.fd)
         self.spares_ready = True
 
@@ -596,12 +628,25 @@ class EmergencyJournal:
     def close(self) -> None:
         with self._mutex:
             self._closed = True
+            descriptors: list[int] = []
             for name in ("_file", "_lock"):
                 descriptor = getattr(self, name, -1)
+                setattr(self, name, -1)
                 if descriptor >= 0:
-                    os.close(descriptor)
-                    setattr(self, name, -1)
-            self._directory.close()
+                    descriptors.append(descriptor)
+            directory_fd, self._directory.fd = self._directory.fd, -1
+            if directory_fd >= 0:
+                descriptors.append(directory_fd)
+        errors: list[BaseException] = []
+        for descriptor in descriptors:
+            try:
+                os.close(descriptor)
+            except BaseException as error:  # noqa: BLE001 - Retire every descriptor, then raise all failures.
+                errors.append(error)
+        if errors:
+            if len(errors) == 1:
+                raise errors[0]
+            raise BaseExceptionGroup("emergency journal descriptor cleanup failed", errors)
 
 
 class JournalChain:

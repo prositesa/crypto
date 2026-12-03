@@ -72,6 +72,13 @@ def test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id(
                     with external_book_gap(actual) as requests:
                         await wait_missing_book(case, events, deadline)
                         await wait_entry_canceled(case, entry, events, deadline)
+                        # CANCELED is visible before the cancel's terminal QUERY/FULL. Since
+                        # f756672d8e the facade lock is released before I/O, so the helper's lock
+                        # join no longer waits for that turn (measured DIAG-P6-B13-MEASURE-4C67:
+                        # the cancel's own PRIMARY debt was still open). Join its FIFO operation
+                        # turn; this join performs no I/O.
+                        async with case.execution._operation_turn():
+                            pass
                         assert requests
                         assert case.execution._records.record(entry.key) == entry.record
                         machine = case.runtime.require_started_repository().machine_snapshot()

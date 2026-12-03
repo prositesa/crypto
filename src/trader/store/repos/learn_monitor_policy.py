@@ -23,7 +23,7 @@ from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, 
 from trader.store.migrate import require_full
 from trader.store.repos.configuration import NativeConfigurationRepository
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.lab_vocab import LabModel, Ref
+from trader_domain.lab_vocab import INT64_MAX, LabModel, Ref
 from trader_domain.learn_monitor_policy import (
     MonitorPolicyPacket,
     MonitorPolicySourceRef,
@@ -76,6 +76,8 @@ class MonitorPolicyLimits:
             )
         ):
             raise MonitorPolicyStoreError("MONITOR_POLICY_EXPLICIT_ALLOCATIONS_REQUIRED")
+        if self.max_audit_rows >= INT64_MAX:
+            raise MonitorPolicyStoreError("MONITOR_POLICY_SQL_ROW_BOUND_REQUIRED")
 
 
 class _RollbackSnapshot(LabModel):
@@ -203,8 +205,13 @@ class LearnMonitorPolicyRepository:
         return AuditLog(writer, self.clock, abort_check=lambda: self._check(writer, deadline_ns))
 
     def _preflight(self, writer: WriterConnection) -> None:
+        # The extra row proves exhaustion without scanning an oversized history;
+        # this also bounds the expired completed-receipt lookup's original SQL.
         ((count, size),) = writer.query(
-            "SELECT COUNT(*),COALESCE(SUM(length(CAST(payload_json AS BLOB))),0) FROM audit_log"
+            "SELECT COUNT(*),COALESCE(SUM(payload_bytes),0) FROM ("
+            "SELECT length(CAST(payload_json AS BLOB)) AS payload_bytes FROM audit_log "
+            "ORDER BY seq LIMIT ?)",
+            (self.limits.max_audit_rows + 1,),
         )
         if (
             type(count) is not int
@@ -280,8 +287,9 @@ class LearnMonitorPolicyRepository:
     def _completed_pending(
         self, writer: WriterConnection, request_ref: str
     ) -> StoredMonitorPolicy | None:
-        # REAL: a bounded lookup of this original completed publication precedes
-        # admission of new work, just as the original Store's completed receipts.
+        # REAL: the caller has already bounded this immutable audit prefix. New
+        # work uses its original physical horizon; expired receipt replay keeps
+        # the existing parent's callback and never creates a replacement horizon.
         writer.check_read_budget()
         rows = writer.query(
             "SELECT seq FROM audit_log WHERE action=? AND component=? AND input_ref=? "
@@ -375,7 +383,17 @@ class LearnMonitorPolicyRepository:
         self._owned(writer)
         request_ref = _REF.validate_python(request_ref, strict=True)
         self._deadline_value(deadline_ns)
-        completed = self._completed_pending(writer, request_ref)
+        if self.clock.monotonic_ns() >= deadline_ns:
+            # Completed original receipts remain retrievable after their write
+            # horizon. The existing parent check remains installed, and the
+            # native row/byte bounds apply before this read-only lookup.
+            self._preflight(writer)
+            completed = self._completed_pending(writer, request_ref)
+        else:
+            with self._budget(writer, deadline_ns):
+                self._preflight(writer)
+                completed = self._completed_pending(writer, request_ref)
+                self._check(writer, deadline_ns)
         if completed is not None:
             self._same_request(completed, promotion_reference, member)
             return completed
@@ -547,4 +565,6 @@ class LearnMonitorPolicyRepository:
             with writer.transaction():
                 return self.current_pending(writer, member=member, deadline_ns=deadline_ns)
 
-        return await self._run(operation)
+        result = await self._run(operation)
+        self._deadline(deadline_ns)
+        return result

@@ -506,3 +506,64 @@ def test_current_checks_original_horizon_after_actual_full_commit_cleanup(
         assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == saved
 
     asyncio.run(case())
+
+
+def test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        saved = await publish(runtime, repo, policy, member)
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        deadline = clock.monotonic_ns()
+        parent_deadline = deadline + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        parent_checks = 0
+        limited = LearnMonitorPolicyRepository(
+            runtime.core_writer,
+            promotion_repository(runtime),
+            limits=MonitorPolicyLimits(
+                max_value_bytes=4096,
+                max_document_bytes=262_144,
+                max_selected_bytes=262_144,
+                max_audit_rows=1,
+                max_audit_bytes=16_777_216,
+            ),
+        )
+
+        def parent_check() -> None:
+            nonlocal parent_checks
+            parent_checks += 1
+            if clock.monotonic_ns() >= parent_deadline:
+                raise TimeoutError("original expired-replay parent")
+
+        def operation(writer: WriterConnection) -> None:
+            with writer.transaction(), writer.read_budget(parent_check):
+                token = writer._active_read_budget()
+                before_checks = parent_checks
+                replay = repo.publish_pending(
+                    writer,
+                    request_ref=saved.publication.request_ref,
+                    promotion_reference=policy.reference,
+                    member=member,
+                    deadline_ns=deadline,
+                )
+                assert replay == saved
+                assert parent_checks > before_checks
+                assert writer._active_read_budget() is token
+                with pytest.raises(MonitorPolicyStoreError, match="AUDIT_ALLOCATION_EXHAUSTED"):
+                    limited.publish_pending(
+                        writer,
+                        request_ref=saved.publication.request_ref,
+                        promotion_reference=policy.reference,
+                        member=member,
+                        deadline_ns=deadline,
+                    )
+                assert writer._active_read_budget() is token
+                assert writer.query("SELECT 1") == [(1,)]
+
+        before = _counts(runtime)
+        runtime.core_writer.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert _counts(runtime) == before
+
+    asyncio.run(case())

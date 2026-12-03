@@ -14,6 +14,7 @@ from pydantic import TypeAdapter
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE, sample
 from tests.unit.lab.test_recorded_job import decode, packet
 from tests.unit.risk.engine_support import registered_for
+from tests.unit.risk.support import make_intent
 from tests.unit.sim import profile as sim_profile
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.guard_wire import GuardFacts
@@ -25,7 +26,7 @@ from trader_domain.replay_events import AggTradePrint, FundingSettled, event_ord
 from trader_domain.risk_ceilings import PaperSteps
 from trader_domain.risk_evaluate import decide
 from trader_domain.risk_inputs import CanarySource
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, TimeInForce
 from trader_domain.risk_money import FundingModel
 from trader_domain.risk_records import GENESIS_HASH, content_hash
 from trader_domain.risk_replay import DecisionContextV2
@@ -56,6 +57,31 @@ def finance_case(
     job, event, operands = sample()
     job = job.model_copy(
         update={"context": job.context.model_copy(update={"data_tier": DataTier.T2})}
+    )
+    top = operands.inputs.markets[0].liquidity.top
+    assert top is not None
+    # A new declared manual IOC request uses the original captured ask before
+    # Risk sizes it. The native book and all source timestamps stay unchanged.
+    intent = make_intent(
+        book=RiskBook.BACKTEST,
+        origin="MANUAL",
+        authority_ref=None,
+        authority_kind=None,
+        authority_valid_until_utc_ns=None,
+        authority_scope=None,
+        entry_price=top.best_ask,
+        time_in_force=TimeInForce.IOC,
+        created_utc_ns=event.available_ns,
+        sizing=operands.intent.sizing,
+        protection=operands.intent.protection,
+    )
+    operands = replace(
+        operands,
+        intent=intent,
+        execution=replace(
+            operands.execution,
+            dispatch_key=replace(operands.execution.dispatch_key, intent_id=intent.intent_id),
+        ),
     )
     assert operands.policy is not None
     assert operands.state is not None
@@ -157,15 +183,29 @@ def next_case(
             "trade_id": "original-next-print",
         }
     )
-    intent = operands.intent.model_copy(
-        update={"created_utc_ns": now, "trigger_ref": "original-next-risk-request"}
+    top = operands.inputs.markets[0].liquidity.top
+    assert top is not None
+    intent = make_intent(
+        book=RiskBook.BACKTEST,
+        origin="MANUAL",
+        authority_ref=None,
+        authority_kind=None,
+        authority_valid_until_utc_ns=None,
+        authority_scope=None,
+        entry_price=top.best_ask,
+        time_in_force=TimeInForce.IOC,
+        created_utc_ns=now,
+        trigger_ref="original-next-risk-request",
+        sizing=operands.intent.sizing,
+        protection=operands.intent.protection,
     )
     assert operands.observation is not None
+    elapsed_ns = now - operands.execution.now_utc_ns
     execution = replace(
         operands.execution,
         now_utc_ns=now,
-        now_mono_ns=operands.execution.now_mono_ns + NS_PER_S,
-        protection_deadline_mono_ns=operands.execution.protection_deadline_mono_ns + NS_PER_S,
+        now_mono_ns=operands.execution.now_mono_ns + elapsed_ns,
+        protection_deadline_mono_ns=operands.execution.protection_deadline_mono_ns + elapsed_ns,
         dispatch_key=replace(operands.execution.dispatch_key, intent_id=intent.intent_id),
     )
     return event, replace(

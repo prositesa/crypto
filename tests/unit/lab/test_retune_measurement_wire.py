@@ -12,7 +12,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.unit.domain.test_lab_study_measurements import admitted_allocation, study_inputs
+from tests.unit.domain.test_lab_study_measurements import (
+    admitted_allocation,
+    decode_input,
+    study_inputs,
+)
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.lab_batch import RegisteredBatch
 from trader_domain.lab_ledger import FailedTrial
 from trader_domain.lab_result_document import FailedOutcomeBinding
@@ -145,7 +150,7 @@ def test_external_changed_seal_or_record_reference_is_refused_before_compilation
         sources = payload["sources"]
         assert isinstance(sources, list)
         sources[0]["episodes"][0]["sequence"] = 999
-    external = StudyMeasurementInput.model_validate(payload)
+    external = decode_input(canonical_bytes(payload), spec)
     monkeypatch.setattr(wire, "compile_report_shortfall", forbidden_work)
     monkeypatch.setattr(wire, "measure_retune_study", forbidden_work)
     with pytest.raises(RetuneMeasurementError, match=r"BINDING|REFERENCE"):

@@ -149,7 +149,7 @@ def fixture_clock(runtime: ExecutionStoreRuntime) -> ManualClock:
     return clock
 
 
-async def test_original_full_finishes_before_ready_recipes_and_any_admission(
+async def _case_original_full_finishes_before_ready_recipes_and_any_admission(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     spool, diagnostics, studies = storage(runtime, tmp_path)
@@ -206,7 +206,17 @@ async def test_original_full_finishes_before_ready_recipes_and_any_admission(
     assert spool.failures(batch.batch_id) == ()
 
 
-async def test_publication_failure_keeps_original_registration_and_exact_retry(
+def test_original_full_finishes_before_ready_recipes_and_any_admission(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_original_full_finishes_before_ready_recipes_and_any_admission(
+            runtime, tmp_path, monkeypatch
+        )
+    )
+
+
+async def _case_publication_failure_keeps_original_registration_and_exact_retry(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     spool, diagnostics, studies = storage(runtime, tmp_path)
@@ -272,7 +282,17 @@ async def test_publication_failure_keeps_original_registration_and_exact_retry(
         assert persisted_recipe(spool, packet, _RECIPE_BYTES) == packet.input_bytes
 
 
-async def test_missing_persisted_recipe_refuses_before_runtime_admission(
+def test_publication_failure_keeps_original_registration_and_exact_retry(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_publication_failure_keeps_original_registration_and_exact_retry(
+            runtime, tmp_path, monkeypatch
+        )
+    )
+
+
+async def _case_missing_persisted_recipe_refuses_before_runtime_admission(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     spool, diagnostics, studies, produced, run = await staged(runtime, tmp_path)
@@ -298,7 +318,13 @@ async def test_missing_persisted_recipe_refuses_before_runtime_admission(
     assert spool.failures(run.batch.batch_id) == ()
 
 
-async def test_expired_original_production_deadline_creates_no_registration_or_recipe(
+def test_missing_persisted_recipe_refuses_before_runtime_admission(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    asyncio.run(_case_missing_persisted_recipe_refuses_before_runtime_admission(runtime, tmp_path))
+
+
+async def _case_expired_original_production_deadline_creates_no_registration_or_recipe(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     spool, _diagnostics, studies = storage(runtime, tmp_path)
@@ -318,8 +344,17 @@ async def test_expired_original_production_deadline_creates_no_registration_or_r
     assert tuple(spool.directory.iterdir()) == ()
 
 
-@pytest.mark.parametrize("unknown", [False, True])
-async def test_original_runtime_returns_durable_partial_and_preserves_unknown(
+def test_expired_original_production_deadline_creates_no_registration_or_recipe(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    asyncio.run(
+        _case_expired_original_production_deadline_creates_no_registration_or_recipe(
+            runtime, tmp_path
+        )
+    )
+
+
+async def _case_original_runtime_returns_durable_partial_and_preserves_unknown(
     runtime: ExecutionStoreRuntime,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -393,6 +428,21 @@ async def test_original_runtime_returns_durable_partial_and_preserves_unknown(
         await asyncio.gather(serving, return_exceptions=True)
 
 
+@pytest.mark.parametrize("unknown", [False, True])
+def test_original_runtime_returns_durable_partial_and_preserves_unknown(
+    runtime: ExecutionStoreRuntime,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    unknown: bool,
+) -> None:
+    asyncio.run(
+        _case_original_runtime_returns_durable_partial_and_preserves_unknown(
+            runtime, tmp_path, monkeypatch, unknown=unknown
+        )
+    )
+
+
 def assert_cancelled_original(native: LabBacktestRuntime, spool: FileLabSpool) -> None:
     assert native.release_ready
     result = native.result
@@ -403,7 +453,7 @@ def assert_cancelled_original(native: LabBacktestRuntime, spool: FileLabSpool) -
     assert spool.failures(native.batch.batch_id) == (result.failure,)
 
 
-async def test_cancellation_settles_original_close_before_recipe_lifetime_ends(
+async def _case_cancellation_settles_original_close_before_recipe_lifetime_ends(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(channel, "_root_peer", lambda _connection, _path: None)
@@ -475,6 +525,16 @@ async def test_cancellation_settles_original_close_before_recipe_lifetime_ends(
         await asyncio.gather(serving, return_exceptions=True)
 
 
+def test_cancellation_settles_original_close_before_recipe_lifetime_ends(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_cancellation_settles_original_close_before_recipe_lifetime_ends(
+            runtime, tmp_path, monkeypatch
+        )
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class SavedRetuneRecovery:
     spool: FileLabSpool
@@ -528,7 +588,7 @@ async def saved_retune_lifecycle(runtime: ExecutionStoreRuntime, root: Path) -> 
     )
 
 
-async def test_recovery_after_all_worker_deadlines_joins_before_actual_failure_ack(
+async def _case_recovery_after_all_worker_deadlines_joins_before_actual_failure_ack(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     case = await saved_retune_lifecycle(runtime, tmp_path)
@@ -584,8 +644,17 @@ async def test_recovery_after_all_worker_deadlines_joins_before_actual_failure_a
     } == original_files
 
 
-@pytest.mark.parametrize("expired_read", [False, True])
-async def test_recovery_none_requires_an_observed_empty_lifecycle(
+def test_recovery_after_all_worker_deadlines_joins_before_actual_failure_ack(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_recovery_after_all_worker_deadlines_joins_before_actual_failure_ack(
+            runtime, tmp_path, monkeypatch
+        )
+    )
+
+
+async def _case_recovery_none_requires_an_observed_empty_lifecycle(
     runtime: ExecutionStoreRuntime,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -631,7 +700,21 @@ async def test_recovery_none_requires_an_observed_empty_lifecycle(
     assert spool.failures(run.batch.batch_id) == ()
 
 
-async def test_recovery_held_admission_remains_unknown_after_the_original_reader_joins(
+@pytest.mark.parametrize("expired_read", [False, True])
+def test_recovery_none_requires_an_observed_empty_lifecycle(
+    runtime: ExecutionStoreRuntime,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    expired_read: bool,
+) -> None:
+    asyncio.run(
+        _case_recovery_none_requires_an_observed_empty_lifecycle(
+            runtime, tmp_path, monkeypatch, expired_read
+        )
+    )
+
+
+async def _case_recovery_held_admission_remains_unknown_after_the_original_reader_joins(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     spool, diagnostics, _studies, produced, run = await staged(runtime, tmp_path)
@@ -671,7 +754,17 @@ async def test_recovery_held_admission_remains_unknown_after_the_original_reader
     assert spool.failures(run.batch.batch_id) == ()
 
 
-async def test_recovery_retains_original_data_when_the_supplied_recipe_binding_differs(
+def test_recovery_held_admission_remains_unknown_after_the_original_reader_joins(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_recovery_held_admission_remains_unknown_after_the_original_reader_joins(
+            runtime, tmp_path, monkeypatch
+        )
+    )
+
+
+async def _case_recovery_retains_original_data_when_the_supplied_recipe_binding_differs(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     case = await saved_retune_lifecycle(runtime, tmp_path)
@@ -700,7 +793,17 @@ async def test_recovery_retains_original_data_when_the_supplied_recipe_binding_d
     assert case.spool.failures(case.run.batch.batch_id) == before
 
 
-async def test_recovery_retries_the_original_failure_directory_barrier_before_claiming_durability(
+def test_recovery_retains_original_data_when_the_supplied_recipe_binding_differs(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    asyncio.run(
+        _case_recovery_retains_original_data_when_the_supplied_recipe_binding_differs(
+            runtime, tmp_path
+        )
+    )
+
+
+async def _case_recovery_retries_the_original_failure_directory_barrier_before_claiming_durability(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     case = await saved_retune_lifecycle(runtime, tmp_path)
@@ -748,7 +851,17 @@ async def test_recovery_retries_the_original_failure_directory_barrier_before_cl
     assert recovered.before == case.original.before
 
 
-async def test_repeated_cancellation_retains_the_late_completed_result_after_actual_join(
+def test_recovery_retries_the_original_failure_directory_barrier_before_claiming_durability(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_recovery_retries_the_original_failure_directory_barrier_before_claiming_durability(
+            runtime, tmp_path, monkeypatch
+        )
+    )
+
+
+async def _case_repeated_cancellation_retains_the_late_completed_result_after_actual_join(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     case = await saved_retune_lifecycle(runtime, tmp_path)
@@ -809,7 +922,17 @@ async def test_repeated_cancellation_retains_the_late_completed_result_after_act
         await asyncio.gather(pending, return_exceptions=True)
 
 
-async def test_recovery_keeps_independent_pool_cleanup_and_failure_publication_errors(
+def test_repeated_cancellation_retains_the_late_completed_result_after_actual_join(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_repeated_cancellation_retains_the_late_completed_result_after_actual_join(
+            runtime, tmp_path, monkeypatch
+        )
+    )
+
+
+async def _case_recovery_keeps_independent_pool_cleanup_and_failure_publication_errors(
     runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     case = await saved_retune_lifecycle(runtime, tmp_path)
@@ -849,3 +972,13 @@ async def test_recovery_keeps_independent_pool_cleanup_and_failure_publication_e
     assert caught.value.result.before == case.original.before
     assert_reader_joined(caught.value.reader)
     assert not caught.value.reader.release_ready
+
+
+def test_recovery_keeps_independent_pool_cleanup_and_failure_publication_errors(
+    runtime: ExecutionStoreRuntime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _case_recovery_keeps_independent_pool_cleanup_and_failure_publication_errors(
+            runtime, tmp_path, monkeypatch
+        )
+    )

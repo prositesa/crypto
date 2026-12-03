@@ -236,6 +236,23 @@ success is historical nonqualifying evidence, not a P13/native result. Candidate
 and the import/body-equivalent style repair are bound to actual hashes in
 .cache/integration/p13-resume-20261202/resumed-build-20261203/net-r-exact-applied-association.json.
 
+### Native RAW clock snapshot facade
+
+The same native PAPER clock facade now exposes offset_snapshot after its
+original lifetime check and delegates the retained original clock service. That
+service already returns the owner's captured snapshot; this adds no time read,
+refresh, restamp or estimator. The original missing/invalidated/future/closed
+semantics remain visible. Data comparisons use value equality; transport and
+resource lifetime remain real ownership checks.
+
+Same integrated review CLOSED0 and exact compile/Ruff/format/strict mypy2 PASS.
+The two actual ClockController/SystemClock controls remain UNRUN. Source59158f84
+and test09b6f50d match the frozen candidate; full pins/results are in
+.cache/integration/p13-resume-20261202/resumed-build-20261203/native-clock-snapshot-applied-association.json.
+Preserve the existing ClockOffsetSnapshotReader/original provider when composing
+P6's separate observe() change. Actual RAW -> native PAPER/FULL validation is
+still pending with the retained-source candidate and original callback CAS.
+
 ## Proven source and existing evidence
 
 - Preserved lane `cae1880dc88d8364bbc3d939c8c3229db458ed32` contains twelve

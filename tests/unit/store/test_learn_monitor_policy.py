@@ -411,3 +411,98 @@ def test_explicit_snapshot_resource_bound_refuses_without_native_publication(
         assert _counts(runtime) == before
 
     asyncio.run(case())
+
+
+def test_new_request_lookup_sql_uses_original_child_horizon_and_restores_parent(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        child = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 500_000
+        parent = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        reading, completed, physical_checks = False, False, 0
+        original_lookup = repo._completed_pending
+
+        def parent_check() -> None:
+            nonlocal physical_checks
+            if reading:
+                physical_checks += 1
+                if physical_checks == 2:
+                    clock.advance_ns(child - clock.monotonic_ns())
+            if clock.monotonic_ns() >= parent:
+                raise TimeoutError("original lookup parent")
+
+        def lookup(writer: WriterConnection, request_ref: str) -> StoredMonitorPolicy | None:
+            nonlocal reading, completed
+            reading = True
+            try:
+                writer.query(
+                    "WITH RECURSIVE original_monitor_lookup(n) AS (VALUES(1) UNION ALL "
+                    "SELECT n+1 FROM original_monitor_lookup WHERE n<1000000) "
+                    "SELECT sum(n) FROM original_monitor_lookup"
+                )
+                completed = True
+            finally:
+                reading = False
+            return original_lookup(writer, request_ref)
+
+        def operation(writer: WriterConnection) -> None:
+            with writer.transaction(), writer.read_budget(parent_check):
+                token = writer._active_read_budget()
+                with pytest.raises(TimeoutError, match="MONITOR_POLICY_DEADLINE_ENDED"):
+                    repo.publish_pending(
+                        writer,
+                        request_ref="source:monitor-policy:lookup-horizon",
+                        promotion_reference=policy.reference,
+                        member=member,
+                        deadline_ns=child,
+                    )
+                assert not completed
+                assert physical_checks == 2
+                assert writer._active_read_budget() is token
+                assert clock.monotonic_ns() == child < parent
+                assert writer.query("SELECT 1") == [(1,)]
+
+        with monkeypatch.context() as patch:
+            patch.setattr(repo, "_completed_pending", lookup)
+            runtime.core_writer.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+    asyncio.run(case())
+
+
+def test_current_checks_original_horizon_after_actual_full_commit_cleanup(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        saved = await publish(runtime, repo, policy, member)
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        deadline = _deadline(runtime)
+        original_transaction = WriterConnection.transaction
+        committed_reads = 0
+
+        @contextmanager
+        def delayed(writer: WriterConnection) -> Iterator[None]:
+            nonlocal committed_reads
+            with original_transaction(writer):
+                yield
+            # Original transaction exit has physically COMMITted. This is its
+            # cleanup delay, not a future-state or callback success certificate.
+            assert not writer.transaction_active
+            committed_reads += 1
+            clock.advance_ns(deadline - clock.monotonic_ns())
+
+        before = _counts(runtime)
+        with monkeypatch.context() as patch:
+            patch.setattr(WriterConnection, "transaction", delayed)
+            with pytest.raises(TimeoutError, match="MONITOR_POLICY_DEADLINE_ENDED"):
+                await repo.current(member=member, deadline_ns=deadline)
+        assert committed_reads == 1
+        assert clock.monotonic_ns() == deadline
+        assert _counts(runtime) == before
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == saved
+
+    asyncio.run(case())

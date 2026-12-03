@@ -251,7 +251,9 @@ def runner_recipe_scope_controls(subject):
         exec(code, state)
         assert state["affected"] == set(case["expected_added_B"]) | set(case.get("initial_B", [])), case["name"]
         assert state["leg_a"] == set(case["expected_added_A"]) | set(case.get("initial_A", [])), case["name"]
-        assert state["io_files"] == case["expected_added_io_files"], case["name"]
+        expected_io = list(case.get("initial_io_files", []))
+        expected_io.extend(path for path in case["expected_added_io_files"] if path not in expected_io)
+        assert state["io_files"] == expected_io, case["name"]
         expected = ["changed Linux runner recipe requires the tracked dynamic test: " + path for path in case["expected_missing_RED"]]
         assert state["failures"] == expected, case["name"]
 

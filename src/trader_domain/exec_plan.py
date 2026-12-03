@@ -22,11 +22,18 @@ from trader_domain.exec_ids import (
 )
 from trader_domain.exec_machine import TradeRecord
 from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
-from trader_domain.manage_vocab import INTENT_ACTION_OF, ManageAction, ManageStep
+from trader_domain.manage_vocab import (
+    INTENT_ACTION_OF,
+    ManageAction,
+    ManageStep,
+    PlannedTakeProfit,
+    TakeProfitKind,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
 from trader_domain.risk_intent import (
     MAX_TAKE_PROFITS,
+    IntentAction,
     IntentKey,
     OrderKind,
     RiskBook,
@@ -160,6 +167,107 @@ def plan_entry_cancel(
         client_id=entry_client_id,
         venue_order_id=None,
         store=OrderStore.ORDER,
+    )
+
+
+def plan_take_profit_request(  # noqa: PLR0913 -- Explicit original request facts; no manufactured TradeRecord/Cover.
+    *,
+    scope: VenueScope,
+    key: InstrumentKey,
+    dispatch_key: DispatchKey,
+    envelope: GateEnvelope,
+    kind: TakeProfitKind,
+    price: Decimal,
+    quantity: Decimal,
+    entry_side: Side,
+    revision: int,
+) -> OrderRequest | AlgoRequest:
+    """The original TP constructor, shared by the existing Desk and ordinary TP."""
+    if (
+        type(kind) is not TakeProfitKind
+        or (entry_side is not Side.BUY and entry_side is not Side.SELL)
+        or dispatch_key.purpose is not DispatchPurpose.PROTECT_TP
+    ):
+        raise ValueError("TAKE_PROFIT_ORIGINAL_REQUEST_FACTS_REQUIRED")
+    cid = client_id(dispatch_key, ClientIdRole.TKP, _BOOKS[scope.book], scope.segment, revision)
+    side = Side.SELL if entry_side is Side.BUY else Side.BUY
+    if kind is TakeProfitKind.REDUCE_ONLY_LIMIT:
+        return OrderRequest(
+            scope=scope,
+            key=key,
+            dispatch_key=dispatch_key,
+            envelope=envelope,
+            client_id=cid,
+            side=side,
+            stp=StpMode.EXPIRE_MAKER,
+            resp_type=RespType.ACK,
+            order_type=OrderType.LIMIT,
+            quantity=quantity,
+            price=price,
+            tif=Tif.GTC,
+            good_till_date_ms=None,
+            reduce_only=True,
+        )
+    return AlgoRequest(
+        scope=scope,
+        key=key,
+        dispatch_key=dispatch_key,
+        envelope=envelope,
+        client_id=cid,
+        side=side,
+        stp=StpMode.EXPIRE_MAKER,
+        resp_type=RespType.ACK,
+        algo_type=AlgoType.TAKE_PROFIT_MARKET,
+        quantity=quantity,
+        trigger_price=price,
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=True,
+        close_position=False,
+        price_protect=False,
+        callback_rate=None,
+        activation_price=None,
+    )
+
+
+def plan_management_take_profit(
+    *,
+    original_request: OrderRequest,
+    intent: TradeIntent,
+    plan: PlannedTakeProfit,
+    kind: TakeProfitKind,
+    scope: VenueScope,
+    key: InstrumentKey,
+    entry_side: Side,
+) -> OrderRequest | AlgoRequest:
+    """Raw ordinary TP plan; the caller retains all Core/Risk/Guard/H/FULL checks."""
+    if (
+        type(plan) is not PlannedTakeProfit
+        or original_request.envelope is None
+        or intent.action not in {IntentAction.CLOSE, IntentAction.REDUCE}
+        or intent.book is not scope.book
+        or intent.instrument_key != key
+        or original_request.scope != scope
+        or original_request.key != key
+        or original_request.side is not entry_side
+        or intent.order_kind
+        is not (OrderKind.LIMIT if kind is TakeProfitKind.REDUCE_ONLY_LIMIT else OrderKind.MARKET)
+        or intent.entry_price
+        != (plan.target.price if kind is TakeProfitKind.REDUCE_ONLY_LIMIT else None)
+    ):
+        raise ValueError("MANAGEMENT_TP_ORIGINAL_REQUEST_FACTS_REQUIRED")
+    return plan_take_profit_request(
+        scope=scope,
+        key=key,
+        dispatch_key=DispatchKey(intent.intent_id, DispatchPurpose.PROTECT_TP, 0, 0),
+        envelope=system_envelope(original_request.envelope),
+        kind=kind,
+        price=plan.target.price,
+        quantity=plan.target.quantity,
+        entry_side=entry_side,
+        revision=0,
     )
 
 

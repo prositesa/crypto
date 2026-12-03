@@ -18,11 +18,11 @@ from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import TradeRecord
-from trader_domain.exec_plan import PlanFacts
+from trader_domain.exec_plan import PlanFacts, plan_management_take_profit
 from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
 from trader_domain.manage_vocab import ManageAction
-from trader_domain.management_command import ManagementRequest
+from trader_domain.management_command import ManagementCommand, ManagementRequest, TakeProfitRequest
 from trader_domain.plan_fire import split_plan_origin
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import IntentEffect, RiskBook
@@ -87,7 +87,7 @@ class ProtectionJournalData:
     request: AlgoRequest | OrderRequest | CancelRequest
     record: DispatchRecord
     outcome_json: str | None
-    management_command: ManagementRequest | None = None
+    management_command: ManagementCommand | None = None
     management_risk_check: RiskCheckRecord | None = None
     management_risk_prior_record_hash: str | None = None
     core_record_ref: str | None = None
@@ -109,12 +109,12 @@ _MANAGEMENT_FIELDS = frozenset(
 )
 
 
-def _management_header(data: dict[str, Any]) -> tuple[ManagementRequest, RiskCheckRecord]:
+def _management_header(data: dict[str, Any]) -> tuple[ManagementCommand, RiskCheckRecord]:
     """Decode existing command/check families; these DATA never issue an action."""
     command_json, check_json = data["management_command_json"], data["management_risk_check_json"]
     if type(command_json) is not str or type(check_json) is not str:
         raise ValueError("PAPER_MANAGEMENT_ORIGINAL_COMMAND_CHECK_REQUIRED")
-    adapter = TypeAdapter(ManagementRequest)
+    adapter: TypeAdapter[ManagementCommand] = TypeAdapter(ManagementCommand)
     command = adapter.validate_json(command_json, strict=True)
     check = RiskCheckRecord.from_json(check_json)
     if (
@@ -156,7 +156,11 @@ def _management_header(data: dict[str, Any]) -> tuple[ManagementRequest, RiskChe
         or cap > command.operation_horizon.deadline_mono_ns
     ):
         raise ValueError("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
-    if command.step.action is ManageAction.TIGHTEN_STOP and cap is None:
+    if (
+        isinstance(command, ManagementRequest)
+        and command.step.action is ManageAction.TIGHTEN_STOP
+        and cap is None
+    ):
         raise ValueError("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
     return command, check
 
@@ -334,7 +338,41 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         margin_type=None,
     )
     request: AlgoRequest | OrderRequest | CancelRequest
-    if record.key.purpose is DispatchPurpose.PROTECT_STOP:
+    if isinstance(command, TakeProfitRequest) and record.key.purpose is DispatchPurpose.PROTECT_TP:
+        request = plan_management_take_profit(
+            original_request=entry,
+            intent=command.intent,
+            plan=command.plan,
+            kind=command.kind,
+            scope=trade.scope,
+            key=trade.key,
+            entry_side=trade.entry_side,
+        )
+        expected_kind = (
+            JournalOrderKind.ORDER if isinstance(request, OrderRequest) else JournalOrderKind.ALGO
+        )
+        if (
+            canonical_bytes(request.model_dump(mode="json")) != data["request_json"].encode("ascii")
+            or record.key != request.dispatch_key
+            or record.kind is not expected_kind
+            or record.safety_exit
+            or not record.reduce_only
+            or (
+                data["phase"] == "TX1"
+                and (
+                    request.quantity is None
+                    or request.quantity > trade.open_quantity
+                    or command.held_quantity != trade.open_quantity
+                )
+            )
+        ):
+            raise ValueError("PAPER_MANAGEMENT_EXACT_ORDINARY_TP_REQUIRED")
+        verb = (
+            WriteOperation.ORDER_NEW
+            if isinstance(request, OrderRequest)
+            else WriteOperation.ALGO_NEW
+        )
+    elif record.key.purpose is DispatchPurpose.PROTECT_STOP:
         request = TypeAdapter(AlgoRequest).validate_json(data["request_json"], strict=True)
         algo = cover.get("algo")
         if (
@@ -346,7 +384,8 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
             or (
                 command is not None
                 and (
-                    command.step.action is not ManageAction.TIGHTEN_STOP
+                    not isinstance(command, ManagementRequest)
+                    or command.step.action is not ManageAction.TIGHTEN_STOP
                     or record.safety_exit
                     or command.step.stop is None
                     or request.trigger_price != command.step.stop
@@ -364,7 +403,10 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         ):
             raise ValueError("PAPER_PROTECTION_ORIGINAL_STOP_REQUEST_REQUIRED")
         verb = WriteOperation.ALGO_NEW
-    elif command is not None and record.key.purpose is DispatchPurpose.PROTECT_TRAIL:
+    elif (
+        isinstance(command, ManagementRequest)
+        and record.key.purpose is DispatchPurpose.PROTECT_TRAIL
+    ):
         request = TypeAdapter(AlgoRequest).validate_json(data["request_json"], strict=True)
         if (
             command.step.action is not ManageAction.ADD_TRAIL
@@ -381,7 +423,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         ):
             raise ValueError("PAPER_MANAGEMENT_EXACT_ADDITIVE_TRAIL_REQUIRED")
         verb = WriteOperation.ALGO_NEW
-    elif command is not None and record.key.purpose in {
+    elif isinstance(command, ManagementRequest) and record.key.purpose in {
         DispatchPurpose.MANAGEMENT_CLOSE,
         DispatchPurpose.MANAGEMENT_REDUCE,
     }:
@@ -451,7 +493,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
             or request.client_id not in own
             or request.venue_order_id is not None
             or (
-                command is not None
+                isinstance(command, ManagementRequest)
                 and record.key.purpose is DispatchPurpose.CANCEL_ENTRY
                 and (
                     command.step.action is not ManageAction.CANCEL_ENTRY

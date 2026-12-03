@@ -65,6 +65,7 @@ from trader.execution.system import (
 )
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exchange_models import OrderType as NativeOrderType
 from trader_domain.exec_ids import (
     BookLetter,
@@ -106,11 +107,13 @@ from trader_domain.exec_plan import (
     Refusal,
     RemainderPolicy,
     plan_protection,
+    plan_take_profit_request,
 )
 from trader_domain.exec_plan import (
     system_envelope as system_envelope,  # noqa: PLC0414 -- Keep the explicit public Core re-export of the one L0 definition.
 )
 from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin, GuardCode
+from trader_domain.manage_vocab import TakeProfitKind as TakeProfitKind  # noqa: PLC0414 -- Preserve the existing public Core enum as the same neutral class.
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -194,13 +197,6 @@ class LoosenPolicy(StrEnum):
 
     REFUSE = "REFUSE"
     RISK_ENGINE_DECIDES = "RISK_ENGINE_DECIDES"
-
-
-class TakeProfitKind(StrEnum):
-    """exec.tp.kind (EXECUTION 5.1): a reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo."""
-
-    REDUCE_ONLY_LIMIT = "REDUCE_ONLY_LIMIT"
-    TAKE_PROFIT_MARKET = "TAKE_PROFIT_MARKET"
 
 
 class ProtectionStatus(StrEnum):
@@ -449,48 +445,17 @@ def take_profit_request(
     """exec.tp.kind: a reduce-only LIMIT GTC, or a reduce-only TAKE_PROFIT_MARKET algo."""
     trade = binding.trade
     key = DispatchKey(binding.intent_id, DispatchPurpose.PROTECT_TP, attempt, 0)
-    cid = client_id(
-        key, ClientIdRole.TKP, book_letter(trade.scope.book), trade.scope.segment, attempt
-    )
-    side = Side.SELL if long else Side.BUY
-    if kind is TakeProfitKind.REDUCE_ONLY_LIMIT:
-        return OrderRequest(
-            scope=trade.scope,
-            key=trade.key,
-            dispatch_key=key,
-            envelope=binding.envelope,
-            client_id=cid,
-            side=side,
-            stp=StpMode.EXPIRE_MAKER,
-            resp_type=RespType.ACK,
-            order_type=OrderType.LIMIT,
-            quantity=quantity,
-            price=price,
-            tif=Tif.GTC,
-            good_till_date_ms=None,
-            reduce_only=True,
-        )
-    return AlgoRequest(
+    book_letter(trade.scope.book)  # Preserve the existing Core BACKTEST refusal.
+    return plan_take_profit_request(
         scope=trade.scope,
         key=trade.key,
         dispatch_key=key,
         envelope=binding.envelope,
-        client_id=cid,
-        side=side,
-        stp=StpMode.EXPIRE_MAKER,
-        resp_type=RespType.ACK,
-        algo_type=AlgoType.TAKE_PROFIT_MARKET,
+        kind=kind,
+        price=price,
         quantity=quantity,
-        trigger_price=price,
-        limit_price=None,
-        tif=None,
-        good_till_date_ms=None,
-        working_type=PINNED_WORKING_TYPE,
-        reduce_only=True,
-        close_position=False,
-        price_protect=PINNED_PRICE_PROTECT,
-        callback_rate=None,
-        activation_price=None,
+        entry_side=Side.BUY if long else Side.SELL,
+        revision=attempt,
     )
 
 
@@ -602,6 +567,64 @@ class ProtectionCheckpointOwner(Protocol):
     """
 
     async def checkpoint_protection(self, desk: "ProtectionDesk", trade_id: str) -> None: ...
+
+
+def _check_native_management_delivery(
+    record: DispatchRecord, event: AlgoEvent | OrderEvent, trade: TradeRecord
+) -> bool:
+    """Validate actual ordinary delivery DATA, without declaring a stop effect."""
+    if type(record) is not DispatchRecord:
+        raise ProtectionError("PROTECTION_NATIVE_MANAGEMENT_DELIVERY_CHANGED")
+    tp = record.key.purpose is DispatchPurpose.PROTECT_TP
+    if (
+        type(record) is not DispatchRecord
+        or record.origin is not GateOrigin.SYSTEM
+        or record.key.purpose
+        not in {
+            DispatchPurpose.MANAGEMENT_CLOSE,
+            DispatchPurpose.MANAGEMENT_REDUCE,
+            DispatchPurpose.PROTECT_TP,
+        }
+        or record.safety_exit
+        or not record.reduce_only
+        or record.trade_id != trade.trade_id
+        or (record.scope, record.instrument, record.family)
+        != (trade.scope, trade.key, trade.family)
+        or record.quantity is None
+        or record.side is trade.entry_side
+    ):
+        raise ProtectionError("PROTECTION_NATIVE_MANAGEMENT_DELIVERY_CHANGED")
+    if type(event) is AlgoEvent:
+        if (
+            not tp
+            or record.kind is not JournalOrderKind.ALGO
+            or event.client_algo_id != record.client_id
+            or event.side is not record.side
+            or (event.quantity is not None and event.quantity != record.quantity)
+            or event.order_type.value != AlgoType.TAKE_PROFIT_MARKET.value
+            or event.reduce_only is not True
+            or event.close_position is True
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_MANAGEMENT_DELIVERY_CHANGED")
+        return True
+    if not isinstance(event, OrderEvent):
+        raise ProtectionError("PROTECTION_NATIVE_MANAGEMENT_DELIVERY_CHANGED")
+    expected_type = (
+        NativeOrderType.LIMIT
+        if tp and record.kind is JournalOrderKind.ORDER
+        else NativeOrderType.MARKET
+    )
+    if (
+        event.client_id != record.client_id
+        or event.side is not record.side
+        or record.quantity != event.original_quantity
+        or event.cumulative_quantity is None
+        or event.cumulative_quantity > record.quantity
+        or event.reduce_only is not True
+        or event.order_type is not expected_type
+    ):
+        raise ProtectionError("PROTECTION_NATIVE_MANAGEMENT_DELIVERY_CHANGED")
+    return False
 
 
 @runtime_checkable
@@ -1475,30 +1498,15 @@ class ProtectionDesk:
             trade, algo = cover.trade, cover.algo
             if (event.stamp.scope, event.key) != (trade.scope, trade.key):
                 raise ProtectionError("PROTECTION_NATIVE_DELIVERY_SCOPE_CHANGED")
-            if management_dispatch is not None and (
-                type(management_dispatch) is not DispatchRecord
-                or type(event) is not OrderEvent
-                or management_dispatch.origin is not GateOrigin.SYSTEM
-                or management_dispatch.key.purpose
-                not in {DispatchPurpose.MANAGEMENT_CLOSE, DispatchPurpose.MANAGEMENT_REDUCE}
-                or management_dispatch.safety_exit
-                or not management_dispatch.reduce_only
-                or management_dispatch.trade_id != trade.trade_id
-                or (management_dispatch.scope, management_dispatch.instrument)
-                != (trade.scope, trade.key)
-                or management_dispatch.family is not trade.family
-                or management_dispatch.client_id != event.client_id
-                or management_dispatch.side != event.side
-                or management_dispatch.quantity is None
-                or management_dispatch.quantity != event.original_quantity
-                or event.cumulative_quantity is None
-                or event.cumulative_quantity > management_dispatch.quantity
-                or event.reduce_only is not True
-                or event.order_type is not NativeOrderType.MARKET
-            ):
-                raise ProtectionError("PROTECTION_NATIVE_MANAGEMENT_DELIVERY_CHANGED")
+            tp_algo = (
+                _check_native_management_delivery(management_dispatch, event, trade)
+                if management_dispatch is not None
+                else False
+            )
             effects: tuple[AlgoEffect, ...] = ()
-            if type(event) is AlgoEvent:
+            if type(event) is AlgoEvent and tp_algo:
+                order_id = event.child_order_id
+            elif type(event) is AlgoEvent:
                 if algo is None or event.client_algo_id != algo.client_id:
                     raise ProtectionError("PROTECTION_NATIVE_ALGO_OWNER_REQUIRED")
                 algo, effects = apply_algo_evidence(
@@ -1543,7 +1551,7 @@ class ProtectionDesk:
             # Validate both machines before changing either one. In particular,
             # VERIFY_POSITION must see the ledger after the real reducing fills.
             cover.trade, cover.algo = trade, algo
-            if type(event) is AlgoEvent:
+            if type(event) is AlgoEvent and not tp_algo:
                 progress = cover.last_algo_progress_mono_ns
                 received = event.stamp.received_mono_ns
                 if progress is None or received > progress:
@@ -1802,9 +1810,69 @@ class ProtectionDesk:
         return MoveOutcome(applied=False, code=code, reason="PROTECTION_MOVE_NOT_APPLIED")
 
     async def add_take_profit(
-        self, trade_id: str, *, price: Decimal, quantity: Decimal
+        self,
+        trade_id: str,
+        *,
+        price: Decimal,
+        quantity: Decimal,
+        prepared_request: OrderRequest | AlgoRequest | None = None,
+        deadline_ns: int | None = None,
     ) -> SystemReport:
         """exec.tp.kind take-profit; it may move either way and is canceled at flat."""
+        if prepared_request is not None:
+            if type(deadline_ns) is not int or self._now() >= deadline_ns:
+                raise ProtectionError("PROTECTION_ORDINARY_TP_ORIGINAL_HORIZON_REQUIRED")
+            async with self._lock(trade_id):
+                cover = self.cover(trade_id)
+                request = prepared_request
+                actual_price = (
+                    request.price if isinstance(request, OrderRequest) else request.trigger_price
+                )
+                if (
+                    _status(cover) is not ProtectionStatus.VERIFIED
+                    or request.scope != cover.trade.scope
+                    or request.key != cover.trade.key
+                    or request.dispatch_key.purpose is not DispatchPurpose.PROTECT_TP
+                    or request.side is cover.trade.entry_side
+                    or not request.reduce_only
+                    or request.quantity != quantity
+                    or quantity > cover.trade.open_quantity
+                    or actual_price != price
+                    or request.envelope is None
+                    or request.envelope.origin is not GateOrigin.SYSTEM
+                    or request.envelope.effect is not GateEffect.RISK_REDUCING
+                    or (
+                        isinstance(request, AlgoRequest)
+                        and (
+                            request.close_position
+                            or request.algo_type is not AlgoType.TAKE_PROFIT_MARKET
+                        )
+                    )
+                    or (
+                        isinstance(request, OrderRequest)
+                        and (
+                            request.order_type is not OrderType.LIMIT or request.tif is not Tif.GTC
+                        )
+                    )
+                ):
+                    raise ProtectionError("PROTECTION_ORDINARY_TP_ACTUAL_REQUEST_REQUIRED")
+                store = OrderStore.ORDER if isinstance(request, OrderRequest) else OrderStore.ALGO
+                extra = (store, request.client_id)
+                if extra not in cover.extras:
+                    cover.extras = (*cover.extras, extra)
+            # The existing actual SYSTEM TX1 saves this prepared extra and the
+            # Core/Risk command together. No DB/native I/O is under Desk's lock.
+            return await self._writer.submit_system(
+                request,
+                family=cover.trade.family,
+                envelope=request.envelope,
+                origin=GateOrigin.SYSTEM,
+                trade_id=cover.trade.trade_id,
+                safety_exit=False,
+                deadline_ns=deadline_ns,
+            )
+        if deadline_ns is not None:
+            raise ProtectionError("PROTECTION_ORDINARY_TP_ACTUAL_REQUEST_REQUIRED")
         cover = self.cover(trade_id)
         async with self._lock(trade_id):
             request = take_profit_request(

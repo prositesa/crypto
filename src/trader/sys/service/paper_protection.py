@@ -29,9 +29,10 @@ from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
-from trader_domain.exec_plan import plan_management_order
+from trader_domain.exec_plan import plan_management_order, plan_management_take_profit
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.manage_vocab import ManageAction
+from trader_domain.management_command import TakeProfitRequest
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -50,7 +51,7 @@ if TYPE_CHECKING:
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
     from trader_domain.guard_wire import GateEnvelope
-    from trader_domain.management_command import ManagementRequest
+    from trader_domain.management_command import ManagementCommand
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_verdict import ApprovedOrderIntent
@@ -230,7 +231,7 @@ class NativePaperProtection:
 
     async def execute_management(  # noqa: PLR0913 -- Original command/Core row and caller DB bound stay explicit.
         self,
-        command: ManagementRequest,
+        command: ManagementCommand,
         *,
         core: NativeManagementJournalOwner,
         runtime: NativeManagementRuntime,
@@ -276,7 +277,7 @@ class NativePaperProtection:
 
     async def _run_management(  # noqa: PLR0913 -- Same immutable original observation, no second operation repository.
         self,
-        command: ManagementRequest,
+        command: ManagementCommand,
         *,
         core: NativeManagementJournalOwner,
         runtime: NativeManagementRuntime,
@@ -329,6 +330,26 @@ class NativePaperProtection:
                 journal_deadline_ns=journal_deadline_ns,
             )
             cover = stage.cover
+            if isinstance(command, TakeProfitRequest):
+                if cover is None or origin.request.envelope is None:
+                    raise InvalidCommit("PAPER_MANAGEMENT_NATIVE_ACTION_FACTS_UNAVAILABLE")  # noqa: TRY301 -- Retain the physical failure and finish the original child cleanup.
+                request = plan_management_take_profit(
+                    original_request=origin.request,
+                    intent=command.intent,
+                    plan=command.plan,
+                    kind=command.kind,
+                    scope=cover.trade.scope,
+                    key=cover.trade.key,
+                    entry_side=cover.trade.entry_side,
+                )
+                report = await owner.desk.add_take_profit(
+                    origin.trade_id,
+                    price=command.plan.target.price,
+                    quantity=command.plan.target.quantity,
+                    prepared_request=request,
+                    deadline_ns=horizon.deadline_mono_ns,
+                )
+                return report, source_module.management_sequence(stage)
             quantity = command.step.quantity
             if (
                 cover is None

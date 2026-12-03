@@ -9,11 +9,13 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, localcontext
 from functools import partial
-from typing import Literal
+from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from trader.positions.manager import (
+    DispatchState,
+    ExecutionProgress,
     ExternalFillCursor,
     ManagedTrade,
     ManagementOpeningFillCut,
@@ -22,12 +24,13 @@ from trader.positions.manager import (
 from trader.sys.service.management_execution import NativePaperManagementExecution
 from trader.sys.service.management_runtime import NativeManagementRuntime, join_management_original
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection, Side
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, AlgoStatus, PositionDirection, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import TradeRecord
 from trader_domain.guard_wire import WriteRequest, decode
-from trader_domain.manage_vocab import TpSlice
+from trader_domain.manage_vocab import ManagementFill, ManagementFillKind, TakeProfitKind, TpSlice
+from trader_domain.management_take_profit import TakeProfitBindingV2
 from trader_domain.paper_ports import PaperSaved
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueFill, VenueOrder
@@ -37,6 +40,7 @@ _EXTERNAL = frozenset(
     {DispatchPurpose.PROTECT_STOP, DispatchPurpose.PROTECT_TP, DispatchPurpose.PROTECT_TRAIL}
 )
 _ARITHMETIC = Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])
+_TP_BINDING_V2: Final = 2
 
 
 class PaperFillProgressUnavailableError(ValueError):
@@ -81,13 +85,21 @@ class PaperTakeProfitBindingV1(BaseModel):
         return replace(self.target)
 
 
-def take_profit_binding_bytes(binding: PaperTakeProfitBindingV1) -> bytes:
+type PaperTakeProfitBinding = PaperTakeProfitBindingV1 | TakeProfitBindingV2
+
+
+def take_profit_binding_bytes(binding: PaperTakeProfitBinding) -> bytes:
     return canonical_bytes(binding.model_dump(mode="json"))
 
 
-def take_profit_binding_from_bytes(document: bytes) -> PaperTakeProfitBindingV1:
-    wire = canonical_bytes(loads_strict(document))
-    binding = PaperTakeProfitBindingV1.model_validate_json(wire)
+def take_profit_binding_from_bytes(document: bytes) -> PaperTakeProfitBinding:
+    data = loads_strict(document)
+    wire = canonical_bytes(data)
+    binding: PaperTakeProfitBinding = (
+        TakeProfitBindingV2.model_validate_json(wire)
+        if type(data) is dict and data.get("v") == _TP_BINDING_V2
+        else PaperTakeProfitBindingV1.model_validate_json(wire)
+    )
     if take_profit_binding_bytes(binding) != wire:
         raise ValueError("canonical original TP binding wire required")
     return binding
@@ -134,14 +146,14 @@ class PaperManagementFillCut:
     saved: PaperSaved
     trade: TradeRecord
     dispatches: tuple[DispatchRecord, ...]
-    take_profits: tuple[PaperTakeProfitBindingV1, ...] = ()
+    take_profits: tuple[PaperTakeProfitBinding, ...] = ()
 
     def _fills(
         self, managed: ManagedTrade
     ) -> tuple[
         ManagementOpeningFillCut,
         tuple[tuple[DispatchRecord, VenueOrder], ...],
-        tuple[tuple[PaperTakeProfitBindingV1, DispatchRecord, Decimal], ...],
+        tuple[tuple[PaperTakeProfitBinding, DispatchRecord, Decimal], ...],
     ]:
         trade, saved = replace(self.trade), self.saved
         if (
@@ -171,6 +183,7 @@ class PaperManagementFillCut:
         external, entry, reducing = Decimal(0), Decimal(0), Decimal(0)
         per_client: dict[str, Decimal] = {}
         per_entry: dict[str, Decimal] = {}
+        ordered: list[ManagementFill] = []
         with localcontext(_ARITHMETIC):
             for identity in trade.fill_ids:
                 fill = VenueFill.model_validate(fills[identity], strict=True)
@@ -188,13 +201,27 @@ class PaperManagementFillCut:
                             "PAPER_MANAGEMENT_ENTRY_FILL_EXCEEDS_DISPATCH"
                         )
                     entry += fill.quantity
+                    ordered.append(
+                        ManagementFill(
+                            identity=identity, kind=ManagementFillKind.ENTRY, quantity=fill.quantity
+                        )
+                    )
                     continue
                 row = self._reducing_dispatch(managed, trade, fill, dispatches)
                 if row.client_id is None:
                     raise PaperFillProgressUnavailableError("PAPER_MANAGEMENT_FILL_CLIENT_REQUIRED")
                 reducing += fill.quantity
-                per_client[row.client_id] = (
-                    per_client.get(row.client_id, Decimal(0)) + fill.quantity
+                prior = per_client.get(row.client_id, Decimal(0))
+                per_client[row.client_id] = prior + fill.quantity
+                ordered.append(
+                    self._ordered_reducing_fill(
+                        identity,
+                        fill.quantity,
+                        row,
+                        targets.get(row.key),
+                        prior,
+                        per_client[row.client_id],
+                    )
                 )
                 if row.key.purpose in _EXTERNAL:
                     external += fill.quantity
@@ -203,7 +230,7 @@ class PaperManagementFillCut:
                     "PAPER_MANAGEMENT_TRADE_FILL_TOTALS_REQUIRED"
                 )
         management, completed, unresolved = self._effects(
-            trade, saved, dispatches, targets, per_client
+            trade, saved, dispatches, targets, per_client, managed.entry.intent_id
         )
         return (
             ManagementOpeningFillCut(
@@ -216,6 +243,8 @@ class PaperManagementFillCut:
                 ),
                 filled_quantity=trade.filled_quantity,
                 open_quantity=trade.open_quantity,
+                fills=tuple(ordered),
+                take_profit_progress=self._take_profit_progress(saved, dispatches, targets),
             ),
             tuple(management),
             tuple(completed),
@@ -284,20 +313,83 @@ class PaperManagementFillCut:
         return row
 
     @staticmethod
+    def _ordered_reducing_fill(
+        identity: tuple[str, str],
+        quantity: Decimal,
+        row: DispatchRecord,
+        binding: PaperTakeProfitBinding | None,
+        prior: Decimal,
+        cumulative: Decimal,
+    ) -> ManagementFill:
+        if row.key.purpose is not DispatchPurpose.PROTECT_TP:
+            return ManagementFill(
+                identity=identity, kind=ManagementFillKind.OTHER, quantity=quantity
+            )
+        plan, intent_id = None, None
+        if isinstance(binding, TakeProfitBindingV2):
+            try:
+                binding.bind(row)
+            except ValueError:
+                pass  # The existing semantic debt remains visible; quantity is still actual.
+            else:
+                plan, intent_id = binding.command.plan, binding.command.intent.intent_id
+        return ManagementFill(
+            identity=identity,
+            kind=ManagementFillKind.TAKE_PROFIT,
+            quantity=quantity,
+            plan=plan,
+            intent_id=intent_id,
+            prior_filled=prior,
+            cumulative_filled=cumulative,
+        )
+
+    @staticmethod
+    def _unresolved_working_tp(
+        trade: TradeRecord,
+        dispatches: dict[str | None, DispatchRecord],
+        targets: dict[DispatchKey, PaperTakeProfitBinding],
+        entry_intent_id: str,
+    ) -> list[str]:
+        unresolved: list[str] = []
+        for row in dispatches.values():
+            if not (
+                row.key.purpose is DispatchPurpose.PROTECT_TP
+                and row.scope == trade.scope
+                and row.instrument == trade.key
+                and (
+                    row.trade_id == trade.trade_id
+                    or (row.trade_id is None and row.key.intent_id == entry_intent_id)
+                )
+            ):
+                continue
+            binding = targets.get(row.key)
+            if binding is None:
+                unresolved.append(row.request_hash)
+                continue
+            try:
+                binding.bind(row)
+            except ValueError:
+                unresolved.append(row.request_hash)
+        return unresolved
+
+    @staticmethod
     def _effects(
         trade: TradeRecord,
         saved: PaperSaved,
         dispatches: dict[str | None, DispatchRecord],
-        targets: dict[DispatchKey, PaperTakeProfitBindingV1],
+        targets: dict[DispatchKey, PaperTakeProfitBinding],
         per_client: dict[str, Decimal],
+        entry_intent_id: str,
     ) -> tuple[
         tuple[tuple[DispatchRecord, VenueOrder], ...],
-        tuple[tuple[PaperTakeProfitBindingV1, DispatchRecord, Decimal], ...],
+        tuple[tuple[PaperTakeProfitBinding, DispatchRecord, Decimal], ...],
         tuple[str, ...],
     ]:
         management: list[tuple[DispatchRecord, VenueOrder]] = []
-        completed: list[tuple[PaperTakeProfitBindingV1, DispatchRecord, Decimal]] = []
-        unresolved: list[str] = []
+        completed: list[tuple[PaperTakeProfitBinding, DispatchRecord, Decimal]] = []
+        unresolved = PaperManagementFillCut._unresolved_working_tp(
+            trade, dispatches, targets, entry_intent_id
+        )
         opposite = Side.SELL if trade.entry_side is Side.BUY else Side.BUY
         for cid, quantity in per_client.items():
             row = dispatches[cid]
@@ -335,11 +427,69 @@ class PaperManagementFillCut:
                     unresolved.append(row.request_hash)
                     continue
                 completed.append((target, row, quantity))
-        return tuple(management), tuple(completed), tuple(sorted(unresolved))
+        return tuple(management), tuple(completed), tuple(sorted(set(unresolved)))
+
+    @staticmethod
+    def _take_profit_progress(
+        saved: PaperSaved,
+        dispatches: dict[str | None, DispatchRecord],
+        targets: dict[DispatchKey, PaperTakeProfitBinding],
+    ) -> tuple[ExecutionProgress, ...]:
+        """Actual normal/conditional fates from this same complete native cut."""
+        result: list[ExecutionProgress] = []
+        for row in dispatches.values():
+            binding = targets.get(row.key)
+            if not isinstance(binding, TakeProfitBindingV2):
+                continue
+            try:
+                binding.bind(row)
+            except ValueError:
+                continue  # Quantity stays factual; invalid semantics are already visible debt.
+            facts = tuple(
+                fact
+                for fact in saved.transition.orders
+                if (fact.normal is not None and fact.normal.client_id == row.client_id)
+                or (fact.conditional is not None and fact.conditional.client_id == row.client_id)
+            )
+            if len(facts) != 1:
+                continue  # No original terminal fact is not NOT_SENT.
+            fact, command = facts[0], binding.command
+            if fact.normal is not None:
+                result.append(
+                    NativePaperManagementExecution._order_progress(  # noqa: SLF001 -- Same existing command/native-order binding, not an ACK-to-fill adapter.
+                        command, fact.normal, row, saved.audit_sequence
+                    )
+                )
+                continue
+            parent = fact.conditional
+            if parent is None or (
+                (parent.scope, parent.key, parent.client_id, parent.side, parent.quantity)
+                != (row.scope, row.instrument, row.client_id, row.side, row.quantity)
+                or parent.ownership is not Ownership.OWN
+                or not parent.reduce_only
+                or parent.child_order_id is not None
+            ):
+                continue
+            state = (
+                DispatchState.REJECTED
+                if parent.status in {AlgoStatus.CANCELED, AlgoStatus.REJECTED, AlgoStatus.EXPIRED}
+                else DispatchState.ACKNOWLEDGED
+                if parent.status is AlgoStatus.NEW
+                else DispatchState.UNKNOWN
+            )
+            result.append(
+                ExecutionProgress(
+                    intent_id=command.intent.intent_id,
+                    sequence=saved.audit_sequence,
+                    state=state,
+                    cumulative_filled=Decimal(0),
+                )
+            )
+        return tuple(result)
 
     @staticmethod
     def _completed_target(
-        targets: tuple[tuple[PaperTakeProfitBindingV1, DispatchRecord, Decimal], ...],
+        targets: tuple[tuple[PaperTakeProfitBinding, DispatchRecord, Decimal], ...],
         through: int,
     ) -> tuple[TpSlice | None, tuple[str, ...]]:
         result = None
@@ -367,7 +517,9 @@ class PaperManagementFillCut:
             ),
         )
 
-    def opening(self, managed: ManagedTrade) -> tuple[ManagementOpeningFillCut, TpSlice | None]:
+    def opening(
+        self, managed: ManagedTrade, *, take_profit_kind: TakeProfitKind | None = None
+    ) -> tuple[ManagementOpeningFillCut, TpSlice | None]:
         """Baseline includes actual reductions, never a minted zero or Qfirst subtraction."""
         cut, management, targets = self._fills(managed)
         if management:
@@ -376,6 +528,25 @@ class PaperManagementFillCut:
             )
         target, unresolved = self._completed_target(targets, 0)
         cut = self._with_tp_debt(cut, unresolved)
+        if (
+            take_profit_kind is not None
+            and cut.fills
+            and not any(
+                row.key.purpose is DispatchPurpose.PROTECT_TP
+                and row.scope == self.trade.scope
+                and row.instrument == self.trade.key
+                and (
+                    row.trade_id == self.trade.trade_id
+                    or (row.trade_id is None and row.key.intent_id == managed.entry.intent_id)
+                )
+                for row in self.dispatches
+            )
+        ):
+            cut = replace(
+                cut,
+                take_profit_kind=take_profit_kind,
+                cursor=replace(cut.cursor, allocation_fill_id=cut.fills[-1].identity),
+            )
         return cut, target
 
     async def deliver(

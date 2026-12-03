@@ -43,7 +43,9 @@ from trader_domain.exec_machine import (
     TradeState,
     trade_step,
 )
+from trader_domain.exec_plan import plan_management_take_profit
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
+from trader_domain.management_command import TakeProfitRequest
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import RiskCheckRecord, plain_object
 from trader_domain.venue_models import (
@@ -70,7 +72,7 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import OrderEvidence
-    from trader_domain.management_command import ManagementRequest
+    from trader_domain.management_command import ManagementCommand
     from trader_domain.venue_models import VenueFill
 
 
@@ -78,7 +80,7 @@ _COVER = TypeAdapter(Cover)
 
 
 def management_risk_receipt(
-    repository: NativeRiskRepository, command: ManagementRequest
+    repository: NativeRiskRepository, command: ManagementCommand
 ) -> DecisionReceipt:
     """Read the existing exact evaluation/recheck chain; never issue an approval."""
     receipt = repository.lookup(EvaluationRequest(command.intent))
@@ -247,7 +249,7 @@ def decode_management_cover(raw: bytes, origin: PaperProtectionOrigin) -> Cover:
     return cover
 
 
-def check_reducing_dispatch(
+def check_reducing_dispatch(  # noqa: C901 -- Keep the closed role family and original canonical wire checks together.
     record: DispatchRecord,
     request: AlgoRequest | OrderRequest | CancelRequest,
     origin: PaperProtectionOrigin,
@@ -275,7 +277,33 @@ def check_reducing_dispatch(
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_REDUCING_SCOPE_REQUIRED")
     envelope = request.envelope if isinstance(request, (AlgoRequest, OrderRequest)) else None
-    if isinstance(request, AlgoRequest):
+    if (
+        isinstance(origin.management_command, TakeProfitRequest)
+        and record.key.purpose is DispatchPurpose.PROTECT_TP
+    ):
+        command = origin.management_command
+        expected = plan_management_take_profit(
+            original_request=origin.request,
+            intent=command.intent,
+            plan=command.plan,
+            kind=command.kind,
+            scope=origin.dispatch.scope,
+            key=origin.spec.key,
+            entry_side=origin.approval.side,
+        )
+        if (
+            request != expected
+            or record.safety_exit
+            or not record.reduce_only
+            or record.kind
+            is not (
+                JournalOrderKind.ORDER
+                if isinstance(expected, OrderRequest)
+                else JournalOrderKind.ALGO
+            )
+        ):
+            raise InvalidCommit("PAPER_MANAGEMENT_EXACT_ORDINARY_TP_ROLE_REQUIRED")
+    elif isinstance(request, AlgoRequest):
         # First/replacement stops now carry EX-16 safety_exit=True. Retained
         # pre-classification FULL rows remain valid with False; neither flag
         # grants scope, ownership, reducing form or canonical-wire authority.
@@ -698,7 +726,9 @@ def _system_request(  # noqa: C901, PLR0912, PLR0915 -- Original phase guards an
         "outcome_json": None if stage.outcome is None else stage.outcome.payload,
     }
     if stage.origin.management_command is not None:
-        from trader_domain.management_command import ManagementRequest  # noqa: PLC0415 -- Single neutral command family.
+        from trader_domain.management_command import ManagementCommand  # noqa: PLC0415 -- Single neutral command family.
+
+        command_adapter: TypeAdapter[ManagementCommand] = TypeAdapter(ManagementCommand)
 
         check = stage.origin.management_risk_check
         if check is None:
@@ -706,9 +736,7 @@ def _system_request(  # noqa: C901, PLR0912, PLR0915 -- Original phase guards an
         payload.update(
             format="trader.native-paper-protection-origin.v2",
             management_command_json=canonical_bytes(
-                loads_strict(
-                    TypeAdapter(ManagementRequest).dump_json(stage.origin.management_command)
-                )
+                loads_strict(command_adapter.dump_json(stage.origin.management_command))
             ).decode("ascii"),
             management_risk_check_json=check.to_json(),
             management_risk_prior_record_hash=stage.origin.management_risk_prior_record_hash,

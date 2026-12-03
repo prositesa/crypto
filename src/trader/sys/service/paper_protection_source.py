@@ -39,6 +39,7 @@ from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
 from trader_domain.manage_vocab import ManageAction
+from trader_domain.management_command import TakeProfitRequest
 from trader_domain.paper_ports import PaperIntentContext
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
@@ -79,7 +80,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import TradeRecord
-    from trader_domain.management_command import ManagementRequest
+    from trader_domain.management_command import ManagementCommand
     from trader_domain.paper_ports import PaperSaved, PaperTransition
     from trader_domain.risk_inputs import BracketTable, NativePaperSourceV2
     from trader_domain.venue_models import (
@@ -398,7 +399,7 @@ async def read_origin(  # noqa: PLR0913 -- Original Core row metadata and immuta
     event_ordinal: int | None,
     *,
     deadline_ns: int,
-    management_command: ManagementRequest | None = None,
+    management_command: ManagementCommand | None = None,
     risk_record_hash: str | None = None,
     core_record_ref: str | None = None,
     core_record_revision: int | None = None,
@@ -738,7 +739,7 @@ async def _observe_protection_operation(
 
 
 def management_position_matches(
-    command: ManagementRequest,
+    command: ManagementCommand,
     previous: tuple[TradeRecord, ...],
     current: tuple[TradeRecord, ...],
 ) -> bool:
@@ -749,14 +750,21 @@ def management_position_matches(
     if len(before) != 1 or len(after) != 1:
         return False
     left, right = before[0], after[0]
-    quantity = command.step.quantity
-    if (
-        quantity is None
-        or quantity > right.open_quantity
-        or (command.step.action is ManageAction.CLOSE and quantity != right.open_quantity)
-        or (command.step.action is ManageAction.REDUCE and quantity >= right.open_quantity)
-    ):
-        return False
+    if isinstance(command, TakeProfitRequest):
+        if (
+            command.held_quantity != right.open_quantity
+            or command.plan.target.quantity > right.open_quantity
+        ):
+            return False
+    else:
+        quantity = command.step.quantity
+        if (
+            quantity is None
+            or quantity > right.open_quantity
+            or (command.step.action is ManageAction.CLOSE and quantity != right.open_quantity)
+            or (command.step.action is ManageAction.REDUCE and quantity >= right.open_quantity)
+        ):
+            return False
     return (
         left.trade_id == right.trade_id == command.intent.trade_ref
         and left.scope == right.scope

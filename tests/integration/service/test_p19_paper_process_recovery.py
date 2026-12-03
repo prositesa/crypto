@@ -44,6 +44,7 @@ from trader.store.journal_db import key_text
 from trader.store.repos.paper import _NativeFlatHistory
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source
+from trader_domain.canonical_json import CanonicalJsonError, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_machine import OrderState
@@ -254,6 +255,83 @@ def _crossed_levels(value: object) -> dict[str, tuple[tuple[str, str], ...]]:
 
 def _machine_rows(rows: tuple[tuple[DispatchKey, str], ...]) -> list[list[str]]:
     return [[key_text(key), raw] for key, raw in rows]
+
+
+def _machine_row_diagnostic(  # noqa: C901 -- Bounded paths only; never expose row payloads or alter the original equality.
+    current: dict[str, list[list[str]]], expected: dict[str, object]
+) -> dict[str, object]:
+    paths: list[str] = []
+    counts: dict[str, list[int]] = {}
+
+    def mark(path: str) -> None:
+        if len(paths) < 64:
+            paths.append(path[:240])
+
+    def changed(before: object, after: object, path: str) -> None:
+        if before == after or len(paths) >= 64:
+            return
+        if isinstance(before, dict) and isinstance(after, dict):
+            for index, field in enumerate(sorted(before.keys() | after.keys())):
+                name = (
+                    field
+                    if isinstance(field, str)
+                    and field.isascii()
+                    and field.isidentifier()
+                    and len(field) <= 64
+                    else f"[field{index}]"
+                )
+                child = f"{path}.{name}"
+                if field not in before or field not in after:
+                    mark(child)
+                else:
+                    changed(before[field], after[field], child)
+        elif isinstance(before, list) and isinstance(after, list):
+            if len(before) != len(after):
+                mark(f"{path}.length")
+            for index, (left, right) in enumerate(zip(before, after, strict=False)):
+                changed(left, right, f"{path}[{index}]")
+        else:
+            mark(path)
+
+    for group, rows in current.items():
+        old = expected[group]
+        if not isinstance(old, list):
+            mark(f"{group}.shape")
+            continue
+        counts[group] = [len(old), len(rows)]
+        if len(old) != len(rows):
+            changed(len(old), len(rows), f"{group}.length")
+        for index, (before, after) in enumerate(zip(old, rows, strict=False)):
+            path = f"{group}[{index}]"
+            if (
+                not isinstance(before, list)
+                or len(before) != 2
+                or not isinstance(before[0], str)
+                or not isinstance(before[1], str)
+            ):
+                mark(f"{path}.shape")
+                continue
+            changed(before[0], after[0], f"{path}.dispatch_key")
+            if before[1] == after[1]:
+                continue
+            if group == "dispatch_states":
+                changed(before[1], after[1], f"{path}.state")
+                continue
+            try:
+                previous = loads_strict(before[1].encode("utf-8"))
+                actual = loads_strict(after[1].encode("utf-8"))
+            except CanonicalJsonError:
+                mark(f"{path}.decode_error")
+            else:
+                if previous == actual:
+                    changed(before[1], after[1], f"{path}.json_encoding")
+                else:
+                    changed(previous, actual, path)
+    return {
+        "row_counts_before_after": counts,
+        "changed_paths": paths,
+        "path_limit_reached": len(paths) == 64,
+    }
 
 
 def _database_identities(settings: Settings) -> dict[str, list[int]]:
@@ -540,7 +618,10 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                     "dispatches": _machine_rows(machine.dispatches),
                     "dispatch_states": _machine_rows(machine.dispatch_states),
                 }
-                assert machine_rows == {name: expected[name] for name in machine_rows}
+                assert machine_rows == {name: expected[name] for name in machine_rows}, {
+                    "machine": _machine_row_diagnostic(machine_rows, expected),
+                    "submissions": _submission_diagnostic(observed_submissions),
+                }
                 assert submissions == [], _submission_diagnostic(observed_submissions)
                 assert protective == [], _submission_diagnostic(observed_submissions)
                 assert observed_submissions["public_order"] == [], _submission_diagnostic(

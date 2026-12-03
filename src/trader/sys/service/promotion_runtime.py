@@ -31,6 +31,7 @@ if TYPE_CHECKING:
     from trader.learn.promote.catalogue_port import OriginalPromotionCatalogue
     from trader.learn.promote.desk_sources import PromotionOwnerPorts
     from trader.store.repos.promotion_approval import PromotionApprovalRepository
+    from trader.sys.service.shared_fence_retirement import SharedFenceJoin
     from trader_domain.clock import Clock
 
 
@@ -76,7 +77,17 @@ class PromotionServiceOwner:
         *,
         allocation: PromotionReadAllocation,
         remaining_original_current_ports: PromotionOwnerPorts | None = None,
+        revocations: PromotionRevocationFence | None = None,
+        revocation_retirement: SharedFenceJoin | None = None,
     ) -> None:
+        if revocations is not None and revocations.clock is not clock:
+            raise ValueError("PROMOTION_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+        if revocation_retirement is not None and (
+            revocations is None
+            or revocation_retirement.revocations is not revocations
+            or revocation_retirement.clock is not clock
+        ):
+            raise ValueError("PROMOTION_SHARED_RETIREMENT_OWNER_REQUIRED")
         if not callable(current_api):
             raise TypeError("PROMOTION_SERVICE_CURRENT_API_GETTER_REQUIRED")
         self._clock, self._allocation = clock, allocation
@@ -85,7 +96,9 @@ class PromotionServiceOwner:
         self._runtime: PromotionRuntime | None = None
         self._closing = False
         self._close_task: asyncio.Task[None] | None = None
-        self.revocations = PromotionRevocationFence(clock)
+        self.revocations = PromotionRevocationFence(clock) if revocations is None else revocations
+        self._owns_revocations = revocations is None
+        self._revocation_retirement = revocation_retirement
         self.native_pairing = NativePromotionPairingFactory()
         self.publisher = NativeCurrentPromotionPublisher(clock, current_api)
         self.handler = NativePromotionApproval(
@@ -166,15 +179,31 @@ class PromotionServiceOwner:
             and task.done()
             and not task.cancelled()
             and task.exception() is error
-            and self.revocations.physically_retired
+            and (
+                self.revocations.physically_retired
+                if self._owns_revocations
+                else self._revocation_retirement is not None
+                and self._revocation_retirement.physically_retired
+            )
         )
+
+    async def _join_shared_retirement(self) -> None:
+        owner = self._revocation_retirement
+        if owner is None:
+            raise PromotionDrainHeldError
+        await owner.join_retirement()
 
     async def close(self) -> None:
         """Retain and join the same fence; observer cancellation cannot release owners."""
         with self._mutex:
             self._closing = True
             if self._close_task is None:
-                self._close_task = asyncio.create_task(self.revocations.close())
+                operation = (
+                    self.revocations.close()
+                    if self._owns_revocations
+                    else self._join_shared_retirement()
+                )
+                self._close_task = asyncio.create_task(operation)
                 self._close_task.add_done_callback(self._observed)
             task = self._close_task
         cancelled = False

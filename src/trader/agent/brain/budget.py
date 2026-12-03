@@ -5,7 +5,9 @@ charged, never refunded; completed calls release only slots, not window debits.
 No timer, account switching, provider call, readiness or second database owner.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Literal
 
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
@@ -39,6 +41,8 @@ from trader_domain.clock import (
     WALL_CLOCK_ALLOWANCE_NS,
     Clock,
 )
+
+SlotLifetime = Literal["LIVE", "EXPIRED", "UNKNOWN"]
 
 _HOUR_NS = 3600 * NS_PER_S
 _DAY_NS = SECONDS_PER_DAY * NS_PER_S
@@ -224,11 +228,20 @@ def _ramp_stage(started: int, at: int, stage: int) -> tuple[int, int]:
 
 
 class CallBudget:
-    def __init__(self, journal: BrainJournal, clock: Clock, settings: BrainSettings) -> None:
+    def __init__(
+        self,
+        journal: BrainJournal,
+        clock: Clock,
+        settings: BrainSettings,
+        *,
+        timed_slot: Callable[[AiDispatchRecordV3, tuple[JournalEntry, ...]], SlotLifetime]
+        | None = None,
+    ) -> None:
         if type(journal) is not BrainJournal or type(settings) is not BrainSettings:
             raise ValueError("BRAIN_BUDGET_OWNER_REQUIRED")
         self._journal = journal
         self._clock = clock
+        self._timed_slot = timed_slot
         self._settings = BrainSettings(
             settings.budgets,
             settings.enabled,
@@ -337,6 +350,30 @@ class CallBudget:
             and record.result.provider_id is provider
         )
 
+    def _occupied(
+        self,
+        entries: tuple[JournalEntry, ...],
+        dispatched: dict[str, NativeAiDispatch],
+        completed: dict[str, NativeAiCall],
+        now: int,
+    ) -> tuple[NativeAiDispatch, ...]:
+        """An unproven original lifetime still occupies its slot."""
+        return tuple(
+            debit
+            for key, debit in dispatched.items()
+            if key not in completed
+            and (
+                self._slot_lifetime(debit, entries) != "EXPIRED"
+                if isinstance(debit, AiDispatchRecordV3)
+                else debit.deadline_utc_ns >= now
+            )
+        )
+
+    def _slot_lifetime(
+        self, debit: AiDispatchRecordV3, entries: tuple[JournalEntry, ...]
+    ) -> SlotLifetime:
+        return "UNKNOWN" if self._timed_slot is None else self._timed_slot(debit, entries)
+
     def view(self, provider: ProviderId) -> BudgetView:
         limits = self._settings.budget(provider)
         now = self._now()
@@ -344,9 +381,7 @@ class CallBudget:
         calls = self._calls(provider, dispatches, completed)
         pending = sum(
             record.provider_id is provider
-            and key not in completed
-            and record.deadline_utc_ns >= now
-            for key, record in dispatches.items()
+            for record in self._occupied(entries, dispatches, completed, now)
         )
         hour, five_hours, day, week = (
             sum(now - at < window for at in calls)
@@ -392,18 +427,26 @@ class CallBudget:
         self._parked(entries, provider, account, now)
         calls = self._calls(provider, dispatched, completed)
         self._windows(limits, calls, now)
-        pending = [
-            row
-            for key, row in dispatched.items()
-            if key not in completed and row.deadline_utc_ns >= now
-        ]
+        pending = self._occupied(entries, dispatched, completed, now)
+        global_busy = len(pending) >= self._settings.max_concurrent_calls
         if (
-            len(pending) >= self._settings.max_concurrent_calls
+            global_busy
             or sum(row.provider_id is provider for row in pending) >= limits.max_parallel
         ):
-            raise BudgetRefusedError(
-                BrainReason.SLOT_BUSY, min(row.deadline_utc_ns for row in pending) + 1
+            # A native cap or unknown occupation does not supply a UTC retry.
+            native_blocks = any(
+                isinstance(row, AiDispatchRecordV3) and (global_busy or row.provider_id is provider)
+                for row in pending
             )
+            retry = None
+            if not native_blocks:
+                legacy_deadlines = (
+                    row.deadline_utc_ns
+                    for row in pending
+                    if not isinstance(row, AiDispatchRecordV3)
+                )
+                retry = min(legacy_deadlines) + 1
+            raise BudgetRefusedError(BrainReason.SLOT_BUSY, retry)
         cadence = self._cadence(provider, limits, entries, now)
         if cadence is None:
             raise BudgetRefusedError(BrainReason.DISABLED)
@@ -420,13 +463,17 @@ class CallBudget:
         ):
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         now = self._now()
-        if held.at_utc_ns > now or held.deadline_utc_ns < now:
+        if held.at_utc_ns > now or (
+            not isinstance(held, AiDispatchRecordV3) and held.deadline_utc_ns < now
+        ):
             raise BudgetRefusedError(BrainReason.LATE)
         held = type(record).model_validate(
             {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
         )
         limits = self._settings.budget(held.provider_id)
         entries, dispatched, completed = self._ledger(now)
+        if isinstance(held, AiDispatchRecordV3) and self._slot_lifetime(held, entries) != "LIVE":
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
         if held.provider_id not in self._settings.enabled:
             raise BudgetRefusedError(BrainReason.DISABLED)
         if held.request_id in dispatched or held.request_id in completed:

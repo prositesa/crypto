@@ -698,36 +698,40 @@ class AiDispatchRecord(BrainRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        if self.output_schema_id == "review.v2":
-            raise ValueError("management dispatch requires its version2 codec")
-        in_episode = self.role in _DISCUSSION_ROLES
-        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
-            raise ValueError("dispatch episode scope differs")
-        if (
-            self.episode_id is not None
-            and self.symbol is not None
-            and self.episode_id != episode_id_of(self.cycle_id, self.symbol)
-        ):
-            raise ValueError("dispatch episode differs")
-        if (self.round_no != 0) != in_episode:
-            raise ValueError("dispatch round differs")
-        scope = self.cycle_id if self.episode_id is None else self.episode_id
-        if self.request_id != request_id_of(
-            scope, self.role, self.provider_id, self.attempt, round_no=self.round_no
-        ):
-            raise ValueError("dispatch v1 request differs")
-        decision = self.purpose is CallPurpose.DECISION
-        if decision != (self.pack_sha256 is not None) or decision != (
-            self.charter_sha256 is not None
-        ):
-            raise ValueError("decision needs pack and actual charter binding")
-        if (self.pack_sha256 is None) != (self.pack_ref is None) or (
-            self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)
-        ):
-            raise ValueError("dispatch pack differs")
+        _dispatch_scope_rules(self)
         if self.deadline_utc_ns < self.at_utc_ns:
             raise ValueError("dispatch deadline elapsed")
         return self
+
+
+def _dispatch_scope_rules(record: "AiDispatchRecord | AiDispatchRecordV3") -> None:
+    if record.output_schema_id == "review.v2":
+        raise ValueError("management dispatch requires its version2 codec")
+    in_episode = record.role in _DISCUSSION_ROLES
+    if in_episode != (record.episode_id is not None) or in_episode != (record.symbol is not None):
+        raise ValueError("dispatch episode scope differs")
+    if (
+        record.episode_id is not None
+        and record.symbol is not None
+        and record.episode_id != episode_id_of(record.cycle_id, record.symbol)
+    ):
+        raise ValueError("dispatch episode differs")
+    if (record.round_no != 0) != in_episode:
+        raise ValueError("dispatch round differs")
+    scope = record.cycle_id if record.episode_id is None else record.episode_id
+    if record.request_id != request_id_of(
+        scope, record.role, record.provider_id, record.attempt, round_no=record.round_no
+    ):
+        raise ValueError("dispatch v1 request differs")
+    decision = record.purpose is CallPurpose.DECISION
+    if decision != (record.pack_sha256 is not None) or decision != (
+        record.charter_sha256 is not None
+    ):
+        raise ValueError("decision needs pack and actual charter binding")
+    if (record.pack_sha256 is None) != (record.pack_ref is None) or (
+        record.pack_sha256 is not None and record.pack_ref != pack_ref_of(record.pack_sha256)
+    ):
+        raise ValueError("dispatch pack differs")
 
 
 class AiInvocationRecord(JournalRecord):
@@ -3078,7 +3082,8 @@ class AiDispatchRecordV3(JournalRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        _existing_record_rules(self, AiDispatchRecord)
+        # UTC labels remain DATA; the bound original scope owns timed admission.
+        _dispatch_scope_rules(self)
         return self
 
 

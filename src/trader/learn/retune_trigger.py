@@ -63,7 +63,7 @@ def _registered_event(
     deadline_ns: int,
 ) -> tuple[BatchProgress | None, BatchCursor | None]:
     _deadline(repository, deadline_ns)
-    boundary = repository.recovery_boundary()
+    boundary = repository.recovery_boundary_at_cut(through_audit=cut.audit)
     _deadline(repository, deadline_ns)
     if boundary is None:
         return None, None
@@ -79,8 +79,6 @@ def _registered_event(
         )
         _deadline(repository, deadline_ns)
         for progress in page:
-            if progress.cursor.audit_sequence > cut.audit.sequence:
-                return None, boundary
             source = progress.batch.source
             if source is not None and source.kind == "RETUNE_STUDY":
                 run = restore_retune_run(progress.batch, progress.result)

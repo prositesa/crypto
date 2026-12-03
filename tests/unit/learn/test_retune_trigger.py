@@ -36,7 +36,7 @@ from trader_domain.canonical_json import content_id, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.lab_ledger import FailedTrial
 from trader_domain.lab_retune_design import RetuneStudyDesign
-from trader_domain.lab_retune_grid import RetuneAxis, RetuneGrid, RetuneGridPolicy
+from trader_domain.lab_retune_grid import RetuneAxis, RetuneGrid, RetuneGridPolicy, retune_grid
 from trader_domain.lab_retune_grid_codec import grid_sha256
 from trader_domain.lab_retune_schedule import NS_PER_DAY, RetuneReason, RetuneSchedulePolicy
 from trader_domain.lab_spec import ExperimentSpec, TimeWindow
@@ -313,6 +313,26 @@ def test_an_exhausted_registration_allocation_does_not_mean_an_unconsumed_event(
         _produce(owner, event, _cut(owner), max_history_batches=1)
 
 
+def test_future_registrations_do_not_expand_a_forced_event_original_cut_budget(
+    owner: WriterThread,
+) -> None:
+    event, initial = _published_effect(owner)
+    candidate = _produce(owner, event, initial)
+    assert isinstance(candidate, NewPlanCandidate)
+    legacy = _register(owner, candidate, legacy=True, lineage_id="crp1_first")
+    LabRepository(owner).stage(legacy.batch_id, "SPOOLED")
+    cut = _cut(owner)
+    before = _produce(owner, event, cut, max_history_batches=1)
+    assert isinstance(before, NewPlanCandidate)
+    assert before.registration_boundary is not None
+    assert before.registration_boundary.audit_sequence < cut.audit.sequence
+
+    _register(owner, candidate, legacy=True, lineage_id="crp1_later")
+    after = _produce(owner, event, cut, max_history_batches=1)
+
+    assert after == before
+
+
 def test_a_regime_effect_is_not_a_state_transition_to_throttled(owner: WriterThread) -> None:
     event, cut = _published_effect(owner, state=False)
     assert _produce(owner, event, cut, axes=()) is None
@@ -326,7 +346,7 @@ def test_original_monotonic_budget_is_checked_before_work_and_after_grid(
     with pytest.raises(TimeoutError, match="RETUNE_TRIGGER_DEADLINE_EXPIRED"):
         _produce(owner, event, cut, deadline_ns=owner.clock.monotonic_ns())
     expires = deadline(owner)
-    original_grid = retune_trigger.retune_grid
+    original_grid = retune_grid
 
     def grid_spending_original_budget(
         axes: Iterable[RetuneAxis], policy: RetuneGridPolicy

@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 from deploy.router import release_manifest as rm
+from deploy.router.seccomp_profiles import NativeProfiles
 from scripts.deploy import build_image_context as build
 from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, release_distribution
 from tests.conftest import PROJECT_ROOT
@@ -39,6 +40,15 @@ WHEEL_NAMES = (
     "websockets-17.2-cp314-cp314-manylinux_2_28_aarch64.whl",
 )
 REFUSALS = (build.ContextError, rm.BundleError)
+# Serialization/materialization DATA only; these bytes are not a kernel filter witness.
+NATIVE_PROFILES = NativeProfiles(
+    "aarch64",
+    (),
+    (),
+    tuple(
+        (f"{profile}-aarch64.bpf", b"synthetic public profile DATA\n") for profile in ("svc", "ai")
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -55,7 +65,12 @@ class FrozenPaths:
 
     def produce(self, destination: Path) -> Path:
         return build.build_context(
-            self.source, self.inventory, self.wheelhouse, destination, TARGET
+            self.source,
+            self.inventory,
+            self.wheelhouse,
+            destination,
+            TARGET,
+            native_profiles=NATIVE_PROFILES,
         )
 
 
@@ -164,7 +179,13 @@ def file_bytes(directory: Path) -> dict[str, bytes]:
 def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
     synthetic: SyntheticData,
 ) -> None:
-    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    output = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     expected = (
         set(build.ROUTER_FILES)
         | {
@@ -178,6 +199,7 @@ def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
             build.CORE_SUBSETS,
         }
         | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
+        | {"seccomp/" + name for name in build.NATIVE_PROFILE_FILES}
     )
     assert set(output) == expected
     for name in build.ROUTER_FILES:
@@ -221,7 +243,9 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
         data = (PROJECT_ROOT / "deploy/router" / name).read_bytes()
         assert rm.digest(data) == expected
         source["deploy/router/" + name] = data
-    output = build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    output = build.context_files(
+        source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+    )
     router = {
         ".dockerignore",
         "Dockerfile",
@@ -284,7 +308,9 @@ def test_account_factory_module_cannot_be_missing_from_frozen_context(
     source = dict(synthetic.source)
     del source["deploy/router/" + name]
     with pytest.raises(build.ContextError, match="missing"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 def test_cli_installer_module_is_a_required_router_context_input(
@@ -299,22 +325,33 @@ def test_cli_installer_module_is_a_required_router_context_input(
     name = "deploy/router/brain_cli_install.py"
     source = dict(synthetic.source)
     source[name] = b"synthetic installer DATA\n"
-    output = build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    output = build.context_files(
+        source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+    )
     assert output["brain_cli_install.py"] == source[name]
     del source[name]
     with pytest.raises(build.ContextError, match="missing"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 def test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes(
     tmp_path: Path, synthetic: SyntheticData
 ) -> None:
-    original = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    original = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     reordered = build.context_files(
         dict(reversed(tuple(synthetic.source.items()))),
         dict(reversed(tuple(synthetic.wheels.items()))),
         TARGET,
         source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
     )
     assert original == reordered
     paths = materialize(tmp_path, synthetic)
@@ -327,7 +364,13 @@ def test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes(
 @pytest.mark.parametrize("head", ["", "a" * 39, "G" * 40, "a" * 41])
 def test_source_identity_is_explicit_and_closed(synthetic: SyntheticData, head: str) -> None:
     with pytest.raises(build.ContextError, match="identity"):
-        build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=head)
+        build.context_files(
+            synthetic.source,
+            synthetic.wheels,
+            TARGET,
+            source_head=head,
+            native_profiles=NATIVE_PROFILES,
+        )
 
 
 @pytest.mark.parametrize(
@@ -340,7 +383,9 @@ def test_pure_source_rejects_unsafe_or_private_inventory_names(
     source = dict(synthetic.source)
     source[name] = b"synthetic"
     with pytest.raises(REFUSALS):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 @pytest.mark.parametrize("name", ["deploy/router/brain_startup.py", build.SAFEBOX_LOCK])
@@ -348,14 +393,18 @@ def test_missing_required_tracked_input_is_refused(synthetic: SyntheticData, nam
     source = dict(synthetic.source)
     del source[name]
     with pytest.raises(build.ContextError, match="missing"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 def test_changed_approved_lock_is_refused_before_wheel_selection(synthetic: SyntheticData) -> None:
     source = dict(synthetic.source)
     source[build.SAFEBOX_LOCK] += b"# changed lock\n"
     with pytest.raises(build.ContextError, match="unapproved SafeBox lock"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 @pytest.mark.parametrize("change", ["missing", "extra", "hash", "duplicate"])
@@ -373,7 +422,9 @@ def test_exact_four_locked_wheel_closure_is_required(synthetic: SyntheticData, c
         del wheels[WHEEL_NAMES[0]]
         wheels["pycparser-3.0-1-py3-none-any.whl"] = wheel("pycparser-3.0-1-py3-none-any.whl")
     with pytest.raises(REFUSALS):
-        build.context_files(synthetic.source, wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            synthetic.source, wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 @pytest.mark.parametrize(
@@ -395,7 +446,9 @@ def test_wrong_platform_python_project_or_version_remains_refused_even_with_matc
     source[build.SAFEBOX_LOCK] = synthetic_lock(wheels)
     monkeypatch.setattr(build, "SAFEBOX_LOCK_SHA256", rm.digest(source[build.SAFEBOX_LOCK]))
     with pytest.raises(REFUSALS):
-        build.context_files(source, wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 def test_product_target_does_not_expand_l10_or_allow_another_arm_baseline(
@@ -407,6 +460,7 @@ def test_product_target_does_not_expand_l10_or_allow_another_arm_baseline(
             synthetic.wheels,
             rm.Target("cp314", "manylinux_2_34_aarch64"),
             source_head=HEAD,
+            native_profiles=NATIVE_PROFILES,
         )
     with pytest.raises(rm.BundleError):
         rm.Target("cp314", "manylinux_2_41_x86_64")
@@ -433,7 +487,9 @@ def test_record_verification_is_required_in_addition_to_a_matching_lock(
     source[build.SAFEBOX_LOCK] = synthetic_lock(wheels)
     monkeypatch.setattr(build, "SAFEBOX_LOCK_SHA256", rm.digest(source[build.SAFEBOX_LOCK]))
     with pytest.raises(rm.BundleError):
-        build.context_files(source, wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 @pytest.mark.parametrize("change", ["extra", "empty-directory", "missing", "digest"])
@@ -837,7 +893,13 @@ def test_windows_reader_refuses_changed_native_birth_write_change_or_attributes(
 def test_image_manifest_binds_original_declared_version_target_and_receiver_bytes(
     synthetic: SyntheticData,
 ) -> None:
-    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    output = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     document = json.loads(output[build.MANIFEST])
     assert document["image"] == {"version": "0.2.1"}
     assert document["target"] == {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
@@ -850,7 +912,9 @@ def test_image_manifest_binds_original_declared_version_target_and_receiver_byte
     }
     changed = dict(synthetic.source)
     changed["deploy/router/trader_release.py"] = receiver + b"# changed receiver DATA\n"
-    altered = build.context_files(changed, synthetic.wheels, TARGET, source_head=HEAD)
+    altered = build.context_files(
+        changed, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+    )
     altered_document = json.loads(altered[build.MANIFEST])
     assert altered_document["image"] == document["image"]
     assert altered_document["files"]["trader_release.py"] != document["files"]["trader_release.py"]
@@ -876,13 +940,27 @@ def test_image_manifest_binds_original_declared_version_target_and_receiver_byte
 def test_image_version_fault_refuses_before_context_identity_can_be_published(
     synthetic: SyntheticData, dockerfile: bytes
 ) -> None:
-    healthy = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    healthy = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     assert json.loads(healthy[build.MANIFEST])["image"] == {"version": "0.2.1"}
     source = dict(synthetic.source)
     source["deploy/router/Dockerfile"] = dockerfile
     with pytest.raises(build.ContextError, match="image version declaration"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
-    restored = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
+    restored = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     assert restored == healthy
 
 
@@ -894,14 +972,29 @@ def test_image_version_requires_original_native_bytes(dockerfile: object) -> Non
 
 
 def test_release_receiver_cannot_be_omitted_from_image_context(synthetic: SyntheticData) -> None:
-    healthy = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    healthy = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     assert "trader_release.py" in healthy
     missing = dict(synthetic.source)
     del missing["deploy/router/trader_release.py"]
     with pytest.raises(build.ContextError, match="missing"):
-        build.context_files(missing, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            missing, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
     assert (
-        build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD) == healthy
+        build.context_files(
+            synthetic.source,
+            synthetic.wheels,
+            TARGET,
+            source_head=HEAD,
+            native_profiles=NATIVE_PROFILES,
+        )
+        == healthy
     )
 
 
@@ -909,7 +1002,13 @@ def test_context_retains_exact_original_release_and_frozen_source_identity(
     synthetic: SyntheticData,
 ) -> None:
     archive, manifest, identity = release_distribution(synthetic.source, HEAD)
-    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    output = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     assert output["sbox-bootstrap/release.tar"] == archive
     assert output["sbox-bootstrap/MANIFEST.toml"] == manifest
     assert output["sbox-bootstrap/release.json"] == identity
@@ -947,7 +1046,9 @@ def test_invalid_original_release_prevents_context_publication(
     else:
         source["src/trader_safebox/data/MANIFEST.toml"] = b"format = 1\n"
     with pytest.raises(build.ContextError, match="SafeBox bootstrap release"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
     paths = materialize(tmp_path, SyntheticData(source, synthetic.wheels))
     destination = tmp_path / "refused-context"
     with pytest.raises(build.ContextError, match="SafeBox bootstrap release"):
@@ -959,25 +1060,41 @@ def test_invalid_original_release_prevents_context_publication(
 def test_safebox_web_module_is_a_required_original_image_context_input(
     synthetic: SyntheticData,
 ) -> None:
-    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    output = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     name = "deploy/router/safebox_web.py"
     assert output["safebox_web.py"] == synthetic.source[name]
     source = dict(synthetic.source)
     del source[name]
     with pytest.raises(build.ContextError, match="missing"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
 
 
 def test_portal_tls_owner_is_required_by_original_context_and_image(
     synthetic: SyntheticData,
 ) -> None:
-    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    output = build.context_files(
+        synthetic.source,
+        synthetic.wheels,
+        TARGET,
+        source_head=HEAD,
+        native_profiles=NATIVE_PROFILES,
+    )
     name = "deploy/router/portal_tls.py"
     assert output["portal_tls.py"] == synthetic.source[name]
     source = dict(synthetic.source)
     del source[name]
     with pytest.raises(build.ContextError, match="missing"):
-        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+        build.context_files(
+            source, synthetic.wheels, TARGET, source_head=HEAD, native_profiles=NATIVE_PROFILES
+        )
     dockerfile = (PROJECT_ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
     assert "COPY --chmod=0644 portal_tls.py safebox_state.py" in dockerfile
 
@@ -1000,3 +1117,85 @@ def test_original_docker_image_installs_context_identity_and_isolated_receiver_n
     )
     assert "COPY --chown=0:0 --chmod=0755 trader_release.py /usr/local/sbin/trader-release" in text
     assert "COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release" not in text
+
+
+def test_native_profile_data_is_materialized_with_the_original_context_manifest(
+    tmp_path: Path,
+    synthetic: SyntheticData,
+) -> None:
+    """Copied NativeProfiles DATA uses the same artifact/hash path, no object-origin predicate."""
+    profiles = NativeProfiles(
+        NATIVE_PROFILES.architecture,
+        tuple(NATIVE_PROFILES.syscalls),
+        tuple(NATIVE_PROFILES.absent_alternatives),
+        tuple((name, bytes(bytearray(raw))) for name, raw in NATIVE_PROFILES.files),
+    )
+    frozen = materialize(tmp_path, synthetic)
+    output = build.build_context(
+        frozen.source,
+        frozen.inventory,
+        frozen.wheelhouse,
+        tmp_path / "profile-context",
+        TARGET,
+        native_profiles=profiles,
+    )
+    for name, raw in profiles.files:
+        assert (output / "seccomp" / name).read_bytes() == raw
+    assert (output / "seccomp/manifest.json").read_bytes() == profiles.manifest_bytes()
+    restored = build.read_native_profiles(output / "seccomp")
+    assert restored == profiles
+    document = json.loads((output / build.MANIFEST).read_bytes())
+    for name in build.NATIVE_PROFILE_FILES:
+        raw = (output / "seccomp" / name).read_bytes()
+        assert document["files"]["seccomp/" + name] == {"sha256": rm.digest(raw), "size": len(raw)}
+
+
+@pytest.mark.parametrize("fault", ["missing", "changed", "duplicate", "extra"])
+def test_public_native_profile_reader_refuses_missing_or_mismatched_artifacts(fault: str) -> None:
+    files = {"seccomp/" + name: raw for name, raw in NATIVE_PROFILES.files}
+    files["seccomp/manifest.json"] = NATIVE_PROFILES.manifest_bytes()
+    if fault == "missing":
+        del files["seccomp/manifest.json"]
+    elif fault == "changed":
+        files["seccomp/svc-aarch64.bpf"] += b"changed"
+    elif fault == "duplicate":
+        files["seccomp/manifest.json"] = (
+            b'{"architecture":"aarch64",' + files["seccomp/manifest.json"][1:]
+        )
+    else:
+        files["seccomp/extra.bpf"] = b"extra"
+    with pytest.raises(build.ContextError):
+        build.native_profiles_of(files)
+
+
+def test_other_architecture_cannot_be_published_as_the_arm_product(
+    synthetic: SyntheticData,
+) -> None:
+    profiles = NativeProfiles(
+        "x86_64",
+        (),
+        (),
+        tuple((f"{profile}-x86_64.bpf", b"synthetic public DATA") for profile in ("svc", "ai")),
+    )
+    with pytest.raises(build.ContextError, match="ARM seccomp"):
+        build.context_files(
+            synthetic.source,
+            synthetic.wheels,
+            TARGET,
+            source_head=HEAD,
+            native_profiles=profiles,
+        )
+
+
+def test_missing_profiles_do_not_create_a_context(tmp_path: Path) -> None:
+    destination = tmp_path / "not-created"
+    with pytest.raises(build.ContextError, match="profiles unavailable"):
+        build.build_context(
+            tmp_path / "missing-source",
+            tmp_path / "missing-inventory",
+            tmp_path / "missing-wheels",
+            destination,
+            TARGET,
+            native_profiles=None,
+        )
+    assert not destination.exists()

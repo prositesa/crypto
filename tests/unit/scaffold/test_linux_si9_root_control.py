@@ -2062,6 +2062,7 @@ def test_linux_si9_root_control_pins_its_subject_constants() -> None:
         "scripts/deploy/build_image_context.py",
         "scripts/deploy/build_sbox_bootstrap.py",
         "deploy/router/release_manifest.py",
+        "deploy/router/seccomp_profiles.py",
     )
     assert control.ROLE_UID == 1010
     assert control.ROUTE_B_DATA_PINS == {

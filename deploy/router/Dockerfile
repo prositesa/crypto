@@ -74,6 +74,8 @@ COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
 RUN install -d -m 0755 -o root -g root /opt/trader \
     /usr/local/lib/python3.14/site-packages/deploy/router
 COPY --chown=0:0 --chmod=0444 context-manifest.json /opt/trader/context-manifest.json
+# Native build DATA; the existing setpriv execs load the same published svc/ai files.
+COPY --chown=0:0 --chmod=0444 seccomp/svc-aarch64.bpf seccomp/ai-aarch64.bpf seccomp/manifest.json /usr/local/lib/trader-vps/seccomp/
 COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py /usr/local/lib/trader-vps/
 COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py /usr/local/lib/python3.14/site-packages/deploy/router/
 # B10 AMENDMENT6. Provider uid1108/runner1138 stay unassigned: that account was
@@ -132,11 +134,13 @@ RUN set -eux; \
     find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +; \
     chmod 0555 /opt/sbox-bootstrap/venv/bin/python*
 COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
-COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+# Core is keyless (P6R-08, SI9 single key custody): no trader-vault wrapper is installed.
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
 # SI9 explicit Root init (supplement 1c5aa56b C4): the same forwarding-only root wrapper.
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
+# C-SB2 (P6R-08): OK only with no /data/vault and no key-material name in PID1's environment.
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vps-check-nokey
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
 # PLAN 4.1 healthcheck-cmd of ROLE=sbox; health.sh dispatches to it from the IMAGE role record.
 COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health

@@ -461,6 +461,13 @@ def _interpreter(path: Path) -> None:
         raise WebHeld("SBOX_WEB_INTERPRETER")
 
 
+def _seccomp_architecture() -> str:
+    architecture = os.uname().machine
+    if architecture not in {"aarch64", "x86_64"}:
+        raise WebHeld("SBOX_WEB_SECCOMP_ARCHITECTURE")
+    return architecture
+
+
 class WebOwner:
     """A second original Root-owned group under the Root slot owner's existing loop."""
 
@@ -495,6 +502,7 @@ class WebOwner:
             raise WebHeld("SBOX_WEB_OWNER_UNAVAILABLE")
         if tls != TlsFiles() or sys.platform != "linux" or os.getresuid() != (0, 0, 0):
             raise WebHeld("SBOX_WEB_INPUTS")
+        architecture = _seccomp_architecture()
         now = k.NativeClock.mono_ns()
         if type(deadline_ns) is not int or deadline_ns <= now:
             raise WebHeld("SBOX_WEB_START_DEADLINE")
@@ -519,7 +527,17 @@ class WebOwner:
             if k.NativeClock.mono_ns() >= deadline_ns:
                 raise WebHeld("SBOX_WEB_START_DEADLINE")  # noqa: TRY301 -- The same absolute budget still owns cleanup of the retained resources.
             owner.child = k._fork_exec(
-                (str(interpreter), "-I", "-B", str(MODULE), "--child"),
+                (
+                    "/usr/bin/setpriv",
+                    "--no-new-privs",
+                    f"--seccomp-filter=/usr/local/lib/trader-vps/seccomp/svc-{architecture}.bpf",
+                    "--",
+                    str(interpreter),
+                    "-I",
+                    "-B",
+                    str(MODULE),
+                    "--child",
+                ),
                 Path("/"),
                 _ENV,
                 listener.fileno(),
@@ -714,10 +732,13 @@ def _health_page() -> type[Page]:
 
 
 def _child() -> int:
-    from trader_safebox.approve import web  # noqa: PLC0415 -- The selected isolated SafeBox interpreter supplies the original module.
-
     if sys.platform != "linux" or os.getresuid() != (0, 0, 0):
         raise WebHeld("SBOX_WEB_CHILD_ROOT")
+    from trader_safebox.process_guard import guard_process  # noqa: PLC0415 -- Apply the original post-exec guard in the selected SafeBox interpreter before TLS custody.
+
+    guard_process()
+    from trader_safebox.approve import web  # noqa: PLC0415 -- The selected isolated SafeBox interpreter supplies the original module.
+
     inherited = socket.socket(fileno=3)
     if inherited.getsockname() != ADDRESS or not inherited.getsockopt(
         socket.SOL_SOCKET, socket.SO_ACCEPTCONN

@@ -306,12 +306,17 @@ class ServiceSpec:
             else ("--clear-groups",)
         )
         uid = _UIDS[self.name]
+        architecture = os.uname().machine
+        if architecture not in {"aarch64", "x86_64"}:
+            raise SupervisorError("native seccomp architecture refused")
+        profile = "ai" if self.name in _RUNNER_UIDS else "svc"
         return (
             "/usr/bin/setpriv",
             f"--reuid={uid}",
             f"--regid={uid}",
             *groups,
             "--no-new-privs",
+            f"--seccomp-filter=/usr/local/lib/trader-vps/seccomp/{profile}-{architecture}.bpf",
             "--bounding-set=-all",
             "--inh-caps=-all",
             "--ambient-caps=-all",

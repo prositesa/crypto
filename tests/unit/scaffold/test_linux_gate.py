@@ -1727,3 +1727,19 @@ def test_linux_gate_pins_its_subject_constants() -> None:
     assert gate.FILE_MODE == 420
     assert gate.NS_PER_S == 1000000000
     assert gate.REPORT_OPTION == "--linux-gate-report"
+
+
+def test_native_key_ui_inputs_use_original_fixture_without_scope_change() -> None:
+    native = "tests/safebox/consent/test_key_entry_native.py"
+    recovery = "tests/safebox/consent/test_key_entry_recovery.py"
+    assert gate._e18_selected((native,))
+    assert gate._e18_selected((recovery,))
+    assert gate._e18_selected(
+        (native + "::test_native_intent_publication_ack_cleanup_preserves_old_ram",)
+    )
+    assert gate._e18_selected(("tests/safebox/consent",))
+    unrelated = "tests/unit/scaffold/test_linux_gate.py"
+    assert not gate._e18_selected((unrelated,))
+    assert not gate._e18_selected(("-k", native, unrelated))
+    # The original E18 resource path and every input selector stay unchanged.
+    assert gate._e18_selected((gate.E18_NODE,))

@@ -173,6 +173,7 @@ def test_fixed_environment_and_exact_drop_privileges_command(tmp_path: Path) -> 
         "--regid=1001",
         "--groups=1234",
         "--no-new-privs",
+        f"--seccomp-filter=/usr/local/lib/trader-vps/seccomp/svc-{os.uname().machine}.bpf",
         "--bounding-set=-all",
         "--inh-caps=-all",
         "--ambient-caps=-all",

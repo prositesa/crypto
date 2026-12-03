@@ -29,6 +29,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve(strict=True).parents[2]))
 
 from deploy.router import release_manifest as rm
+from deploy.router.seccomp_profiles import MAX_BPF_INSTRUCTIONS, OUTPUT_LIMIT, NativeProfiles
 
 from scripts.deploy.build_sbox_bootstrap import (
     WHEEL_NAME,
@@ -80,6 +81,12 @@ ROUTER_FILES: Final = (
 )
 MANIFEST: Final = "context-manifest.json"
 CORE_SUBSETS: Final = "core-builder-subsets.json"
+NATIVE_PROFILE_KINDS: Final = ("svc", "ai")
+NATIVE_PROFILE_FILES: Final = (
+    *(f"{profile}-aarch64.bpf" for profile in NATIVE_PROFILE_KINDS),
+    "manifest.json",
+)
+_NATIVE_SYSCALL_FIELDS: Final = 2
 CORE_TABLES: Final = {
     "BINANCE": "src/trader/adapters/binance/trade_endpoints.py",
     "BYBIT": "src/trader/adapters/bybit/trade_endpoints.py",
@@ -297,10 +304,150 @@ def _image_version(dockerfile: bytes) -> str:
     return IMAGE_VERSION
 
 
+def _native_profile_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ContextError("duplicate native seccomp manifest field")
+        result[key] = value
+    return result
+
+
+def _native_profile_syscalls(value: object) -> tuple[tuple[str, int], ...]:
+    if type(value) is not list or len(value) > MAX_BPF_INSTRUCTIONS:
+        raise ContextError("native seccomp syscall metadata refused")
+    result: list[tuple[str, int]] = []
+    names: set[str] = set()
+    for row in value:
+        if (
+            type(row) is not list
+            or len(row) != _NATIVE_SYSCALL_FIELDS
+            or type(row[0]) is not str
+            or re.fullmatch(r"[a-z_][a-z0-9_]*", row[0]) is None
+            or type(row[1]) is not int
+            or row[1] < 0
+            or row[0] in names
+        ):
+            raise ContextError("native seccomp syscall metadata refused")
+        names.add(row[0])
+        result.append((row[0], row[1]))
+    return tuple(result)
+
+
+def native_profiles_of(files: Mapping[str, bytes]) -> NativeProfiles:
+    """Read the original public native manifest and its two files, never execute them.
+
+    This is artifact integrity DATA. NativeProfileBuilder and actual IMAGE controls
+    supply kernel/policy evidence; a copied valid artifact has the same treatment.
+    """
+    raw = files.get("seccomp/manifest.json")
+    if raw is None:
+        raise ContextError("native seccomp profiles unavailable")
+    if type(raw) is not bytes or not 0 < len(raw) <= rm.MAX_LOCK:
+        raise ContextError("native seccomp manifest size refused")
+    try:
+        document = json.loads(raw, object_pairs_hook=_native_profile_pairs)
+    except (ValueError, UnicodeError, RecursionError):
+        raise ContextError("native seccomp manifest refused") from None
+    if type(document) is not dict or set(document) != {
+        "format",
+        "architecture",
+        "syscalls",
+        "absent_alternatives",
+        "files",
+        "scope",
+    }:
+        raise ContextError("native seccomp manifest fields refused")
+    architecture = document["architecture"]
+    if type(architecture) is not str or architecture not in {"aarch64", "x86_64"}:
+        raise ContextError("native seccomp architecture refused")
+    syscalls = _native_profile_syscalls(document["syscalls"])
+    absent, metadata = document["absent_alternatives"], document["files"]
+    if type(absent) is not list or len(absent) > MAX_BPF_INSTRUCTIONS or type(metadata) is not dict:
+        raise ContextError("native seccomp metadata refused")
+    if any(
+        type(label) is not str or re.fullmatch(r"[a-z_][a-z0-9_]*", label) is None
+        for label in absent
+    ) or len(set(absent)) != len(absent):
+        raise ContextError("native seccomp alternatives refused")
+    expected = {f"{profile}-{architecture}.bpf" for profile in NATIVE_PROFILE_KINDS}
+    if set(metadata) != expected or {
+        member for member in files if member.startswith("seccomp/")
+    } != {"seccomp/manifest.json"} | {"seccomp/" + member for member in expected}:
+        raise ContextError("native seccomp file scope refused")
+    members: list[tuple[str, bytes]] = []
+    for member in sorted(expected):
+        data, row = files["seccomp/" + member], metadata[member]
+        if (
+            type(data) is not bytes
+            or not 0 < len(data) <= OUTPUT_LIMIT
+            or type(row) is not dict
+            or set(row) != {"bytes", "sha256"}
+            or type(row["bytes"]) is not int
+            or type(row["sha256"]) is not str
+        ):
+            raise ContextError("native seccomp file metadata refused")
+        members.append((member, data))
+    profiles = NativeProfiles(architecture, syscalls, tuple(absent), tuple(members))
+    if json.loads(profiles.manifest_bytes()) != document:
+        raise ContextError("native seccomp content mismatch")
+    return profiles
+
+
+def read_native_profiles(directory: Path) -> NativeProfiles:
+    """Use the original bounded, no-link context reader for three public artifacts."""
+    directory = _directory(directory)
+    names, directories = _scan(directory)
+    allowed = [
+        {"manifest.json", f"svc-{architecture}.bpf", f"ai-{architecture}.bpf"}
+        for architecture in ("aarch64", "x86_64")
+    ]
+    if directories or not any(names == expected for expected in allowed):
+        raise ContextError("native seccomp directory scope refused")
+    files = {
+        "seccomp/" + name: _read(
+            directory / name, rm.MAX_LOCK if name == "manifest.json" else OUTPUT_LIMIT
+        )
+        for name in names
+    }
+    return native_profiles_of(files)
+
+
+def _native_profile_files(profiles: NativeProfiles | None) -> dict[str, bytes]:
+    if profiles is None:
+        raise ContextError("native seccomp profiles unavailable")
+    if (
+        len(profiles.files) != len(NATIVE_PROFILE_KINDS)
+        or len(profiles.syscalls) > MAX_BPF_INSTRUCTIONS
+        or (len(profiles.absent_alternatives) > MAX_BPF_INSTRUCTIONS)
+    ):
+        raise ContextError("native seccomp metadata refused")
+    files: dict[str, bytes] = {}
+    for name, data in profiles.files:
+        if (
+            "seccomp/" + name in files
+            or type(data) is not bytes
+            or not 0 < len(data) <= OUTPUT_LIMIT
+        ):
+            raise ContextError("native seccomp files refused")
+        files["seccomp/" + name] = data
+    files["seccomp/manifest.json"] = profiles.manifest_bytes()
+    checked = native_profiles_of(files)
+    if checked.architecture != "aarch64":
+        raise ContextError("CCR2116 ARM seccomp profiles required")
+    return files
+
+
 def context_files(
-    source: Mapping[str, bytes], wheels: Mapping[str, bytes], target: rm.Target, *, source_head: str
+    source: Mapping[str, bytes],
+    wheels: Mapping[str, bytes],
+    target: rm.Target,
+    *,
+    source_head: str,
+    native_profiles: NativeProfiles | None,
 ) -> dict[str, bytes]:
     """Pure verified-context byte assembly; supplied synthetic DATA is not project approval."""
+    profiles = _native_profile_files(native_profiles)
     if type(source_head) is not str or _COMMIT.fullmatch(source_head) is None:
         raise ContextError("frozen source identity required")
     held_source, held_wheels = dict(source), dict(wheels)
@@ -315,6 +462,7 @@ def context_files(
     lock = held_source[SAFEBOX_LOCK]
     _locked_wheels(lock, held_wheels, target)
     output = {name: held_source["deploy/router/" + name] for name in ROUTER_FILES}
+    output.update(profiles)
     output["safe-box-wheels/safebox.lock"] = lock
     for name, data in sorted(held_wheels.items()):
         output["safe-box-wheels/" + name] = data
@@ -691,9 +839,17 @@ def _cleanup(stage: Path, parent: Path, identity: tuple[int, int]) -> None:
 
 
 def build_context(
-    source: Path, inventory: Path, wheelhouse: Path, destination: Path, target: rm.Target
+    source: Path,
+    inventory: Path,
+    wheelhouse: Path,
+    destination: Path,
+    target: rm.Target,
+    *,
+    native_profiles: NativeProfiles | None,
 ) -> Path:
     """Materialize only a new context; compare all frozen inputs before AND after copying."""
+    if native_profiles is None:
+        raise ContextError("native seccomp profiles unavailable")
     source, wheelhouse = _directory(source), _directory(wheelhouse)
     parent = _directory(destination.absolute().parent)
     parent_info = parent.lstat()
@@ -708,7 +864,9 @@ def build_context(
     before_inventory = _read(inventory, rm.MAX_LOCK)
     head, before_source = _source(source, before_inventory)
     before_wheels = _wheels(wheelhouse)
-    files = context_files(before_source, before_wheels, target, source_head=head)
+    files = context_files(
+        before_source, before_wheels, target, source_head=head, native_profiles=native_profiles
+    )
     stage = Path(tempfile.mkdtemp(prefix="." + destination.name + ".stage-", dir=parent))
     info = stage.lstat()
     identity = info.st_dev, info.st_ino
@@ -746,6 +904,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--inventory", type=Path, required=True)
     parser.add_argument("--wheelhouse", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--native-seccomp", type=Path, required=True)
     parser.add_argument("--platform", choices=(PRODUCT_PLATFORM,), required=True)
     args = parser.parse_args(argv)
     try:
@@ -755,6 +914,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.wheelhouse,
             args.output,
             rm.Target("cp314", args.platform),
+            native_profiles=read_native_profiles(args.native_seccomp),
         )
     except (ContextError, rm.BundleError, OSError, AttributeError):
         sys.stderr.write("image context refused\n")

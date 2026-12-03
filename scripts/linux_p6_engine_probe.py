@@ -567,7 +567,17 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             subject = ModuleType("_governed_p6_image_subject")
             subject.__file__ = str(subject_path)
             exec(subject_code, subject.__dict__)  # noqa: S102 -- Fixed protected source, compiled first.
-            observations["image"] = subject.run(control, daemon, timer, path)
+            # No measured operation/retirement producer is bound to this original case yet.
+            # Explicit absence refuses the IMAGE seam; the existing engine still retires.
+            observations["image"] = subject.run(
+                control,
+                daemon,
+                timer,
+                path,
+                native_profile_builder=None,
+                operation_deadline_ns=None,
+                retirement_deadline_ns=None,
+            )
             if control._role_source_data(subject_path) != subject_source:  # noqa: SLF001
                 raise ProbeError("IMAGE subject changed")
             daemon.stop()

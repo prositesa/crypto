@@ -921,11 +921,19 @@ def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -
     _restricted_child(launch, descriptors, bridge, pty_mode=False)
 
 
+def _seccomp_architecture() -> str:
+    architecture = os.uname().machine
+    if architecture not in {"aarch64", "x86_64"}:
+        raise HelperError("native seccomp architecture refused")
+    return architecture
+
+
 def _restricted_child(
     launch: Launch, descriptors: tuple[int, ...], bridge: Path, *, pty_mode: bool = False
 ) -> None:
     stdin_read, stdout_write, stderr_write, context, notice = descriptors
     try:
+        architecture = _seccomp_architecture()
         if pty_mode:
             os.setsid()
             fcntl.ioctl(stdin_read, termios.TIOCSCTTY, 0)
@@ -949,6 +957,7 @@ def _restricted_child(
             "--inh-caps=-all",
             "--ambient-caps=-all",
             "--no-new-privs",
+            f"--seccomp-filter=/usr/local/lib/trader-vps/seccomp/ai-{architecture}.bpf",
             "--pdeathsig",
             "KILL",
             "--",

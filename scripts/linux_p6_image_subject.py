@@ -17,6 +17,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from types import ModuleType
 
+    from deploy.router.seccomp_profiles import NativeProfileBuilder
+
 _IMAGE = "p6-owned-image:build"
 _SOCKET = "unix:///run/p6-engine/engine.sock"
 _IMAGE_RAW_LIMIT = 4 * 1024 * 1024 * 1024  # Original container_checks.scan_stream raw limit.
@@ -159,8 +161,20 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
     daemon: Any,  # noqa: ANN401 -- The existing owned engine daemon and physical timer.
     timer: int,
     path: Path,
+    *,
+    native_profile_builder: NativeProfileBuilder | None,
+    operation_deadline_ns: int | None,
+    retirement_deadline_ns: int | None,
 ) -> dict[str, object]:
     """Use only fixed role-owned paths and the authenticated original source inventory."""
+    # The caller retains the actual builder through retirement, including a failed build.
+    # No default, renewed allowance or exited Docker build process supplies that owner.
+    if (
+        native_profile_builder is None
+        or type(operation_deadline_ns) is not int
+        or type(retirement_deadline_ns) is not int
+    ):
+        raise RuntimeError("IMAGE seccomp build inputs unavailable")
     if os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
         raise RuntimeError("IMAGE protected owner refused")
     base = path.parent
@@ -197,6 +211,10 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
     gate = control._release_gate(source["scripts/linux_gate.py"], str(gate_path))  # noqa: SLF001
     verifier, _bundle, context = control._release_modules(gate, source)  # noqa: SLF001
     target = verifier.Target("cp314", "manylinux_2_41_aarch64")
+    profiles = native_profile_builder.build(
+        operation_deadline_ns=operation_deadline_ns,
+        retirement_deadline_ns=retirement_deadline_ns,
+    )
     wheel_dir = path / "image-wheels"
     wheel_dir.mkdir(mode=0o700)
     descriptors: list[int] = []
@@ -236,9 +254,16 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
             raise BaseExceptionGroup(
                 "IMAGE input descriptor cleanup", ([primary] if primary else []) + failures
             ) from None
-    expected = context.context_files(source, wheels, target, source_head=document["head"])
+    expected = context.context_files(
+        source, wheels, target, source_head=document["head"], native_profiles=profiles
+    )
     context_path = context.build_context(
-        work, path / "image-inventory.json", wheel_dir, path / "image-context", target
+        work,
+        path / "image-inventory.json",
+        wheel_dir,
+        path / "image-context",
+        target,
+        native_profiles=profiles,
     )
 
     def check_context() -> None:

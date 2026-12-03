@@ -99,7 +99,6 @@ BAKED_FILES: Final = {
     "/etc/profile.d/trader-vps.sh": "deploy/router/profile.sh",
     "/usr/local/lib/trader-vps/supervisor.py": "deploy/router/supervisor.py",
     "/usr/local/lib/trader-vps/supervisor_image.py": "deploy/router/supervisor_image.py",
-    "/usr/local/sbin/trader-vault": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-ctl": "deploy/router/wrappers.sh",
     "/usr/local/bin/trader-vps-health": "deploy/router/health.sh",
     "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.example.toml",
@@ -119,6 +118,7 @@ BAKED_FILES: Final = {
     ),
     "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-safebox": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-vps-check-nokey": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-release": "deploy/router/trader_release.py",
     "/usr/local/lib/trader-vps/trader_release.py": "deploy/router/trader_release.py",
     "/usr/local/lib/trader-vps/release_manifest.py": "deploy/router/release_manifest.py",
@@ -598,6 +598,12 @@ def _context_baked(files: Mapping[str, bytes]) -> dict[str, str]:
     for name in ("release.tar", "MANIFEST.toml", "release.json"):
         expected["/opt/sbox-bootstrap/" + name] = "sbox-bootstrap/" + name
     expected["/opt/sbox-bootstrap/" + context_builder.CORE_SUBSETS] = context_builder.CORE_SUBSETS
+    expected.update(
+        {
+            "/usr/local/lib/trader-vps/seccomp/" + name: "seccomp/" + name
+            for name in context_builder.NATIVE_PROFILE_FILES
+        }
+    )
     observed: dict[str, str] = {}
     for line in files["Dockerfile"].decode("utf-8").splitlines():
         if not line.startswith("COPY "):
@@ -653,6 +659,7 @@ def _verified_context(value: object, base: Path, pins: dict[str, str]) -> ImageC
             wheels,
             release_manifest.Target("cp314", context_builder.PRODUCT_PLATFORM),
             source_head=source.head,
+            native_profiles=context_builder.native_profiles_of(files),
         )
     except (ValueError, KeyError):
         raise ControlError("CONTEXT_PROVENANCE_REFUSED") from None
@@ -1945,6 +1952,7 @@ def _report_context(value: object, pins: Mapping[str, object]) -> None:
             context_builder.CORE_SUBSETS,
         }
         | wheels
+        | {"seccomp/" + name for name in context_builder.NATIVE_PROFILE_FILES}
     )
     if (
         set(checked) != expected
@@ -1966,6 +1974,12 @@ def _report_context(value: object, pins: Mapping[str, object]) -> None:
     baked["/opt/sbox-bootstrap/" + context_builder.CORE_SUBSETS] = checked[
         context_builder.CORE_SUBSETS
     ]
+    baked.update(
+        {
+            "/usr/local/lib/trader-vps/seccomp/" + name: checked["seccomp/" + name]
+            for name in context_builder.NATIVE_PROFILE_FILES
+        }
+    )
     if value["baked"] != baked:
         raise ControlError("REPORT_CONTEXT")
 

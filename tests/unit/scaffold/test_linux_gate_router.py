@@ -2982,6 +2982,7 @@ def _host_reader_git_data(monkeypatch: pytest.MonkeyPatch) -> None:
         "scripts/deploy/build_sbox_bootstrap.py",
         "deploy/router/release_manifest.py",
         "scripts/deploy/build_image_context.py",
+        "deploy/router/seccomp_profiles.py",
     )
     captured = {name: (PROJECT_ROOT / name).read_bytes() for name in relatives}
     tree, index, blobs = _public_metadata_data(captured)
@@ -3007,7 +3008,12 @@ def _host_reader_git_data(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.usefixtures("_host_reader_git_data")
 def test_host_reader_executes_captured_b10_with_closed_project_dependencies(tmp_path: Path) -> None:
     """Actual local public file/reader; no installed package or native Root approval."""
-    names = ("_role_context_reader", "_role_pure_builder", "_role_wheel_verifier")
+    names = (
+        "_role_context_reader",
+        "_role_pure_builder",
+        "_role_wheel_verifier",
+        "_role_native_profiles",
+    )
     before = {name: (name in sys.modules, sys.modules.get(name)) for name in names}
     path_before = tuple(sys.path)
     reader, head = gate._role_windows_artifact_reader()
@@ -3018,6 +3024,16 @@ def test_host_reader_executes_captured_b10_with_closed_project_dependencies(tmp_
     assert reader._read(public, 128) == b"public immutable artifact"
     assert reader.rm.__name__ == "_role_wheel_verifier"
     assert reader.distribution.__module__ == "_role_pure_builder"
+    # Actual captured original class/codec, public DATA only: no kernel or IMAGE acceptance.
+    supplied = reader.NativeProfiles(
+        "aarch64",
+        (),
+        (),
+        tuple((f"{profile}-aarch64.bpf", b"copied public DATA") for profile in ("svc", "ai")),
+    )
+    profile_files = {"seccomp/" + member: raw for member, raw in supplied.files}
+    profile_files["seccomp/manifest.json"] = supplied.manifest_bytes()
+    assert reader.native_profiles_of(profile_files).files == supplied.files
     assert {name: (name in sys.modules, sys.modules.get(name)) for name in names} == before
     assert reader.__package__ == "_role_captured"
     assert tuple(sys.path) == path_before
@@ -3144,6 +3160,7 @@ def _metadata_source_fixture() -> dict[str, bytes]:
         "scripts/deploy/build_image_context.py",
         "scripts/deploy/build_sbox_bootstrap.py",
         "deploy/router/release_manifest.py",
+        "deploy/router/seccomp_profiles.py",
     }
     names.update(
         "src/trader/adapters/" + venue + "/trade_endpoints.py"
@@ -4357,6 +4374,7 @@ def test_linux_gate_router_pins_its_subject_constants() -> None:
         "scripts/deploy/build_image_context.py",
         "scripts/deploy/build_sbox_bootstrap.py",
         "deploy/router/release_manifest.py",
+        "deploy/router/seccomp_profiles.py",
     )
     assert (
         control.ROLE_ORACLE_AST_SHA256

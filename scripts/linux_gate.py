@@ -5045,7 +5045,49 @@ _ROLE_HELPER_IMPORTS: Final = {
             }
         ),
     ),
+    "deploy/router/seccomp_profiles.py": (
+        "_role_native_profiles",
+        frozenset(
+            {
+                "__future__",
+                "collections.abc",
+                "dataclasses",
+                "hashlib",
+                "json",
+                "os",
+                "selectors",
+                "struct",
+                "subprocess",
+                "tempfile",
+                "typing",
+            }
+        ),
+    ),
 }
+
+
+_ROLE_CONTEXT_DEPENDENCIES: Final = frozenset(
+    {
+        "deploy.router.release_manifest",
+        "scripts.deploy.build_sbox_bootstrap",
+        "deploy.router.seccomp_profiles",
+    }
+)
+_ROLE_PROFILE_EXPORTS: Final = frozenset(
+    {
+        "MAX_BPF_INSTRUCTIONS",
+        "OUTPUT_LIMIT",
+        "NativeProfiles",
+    }
+)
+
+
+def _role_context_dependency(
+    dependencies: Mapping[str, ModuleType] | None, imported: str
+) -> ModuleType:
+    if dependencies is None or set(dependencies) != _ROLE_CONTEXT_DEPENDENCIES:
+        raise InfraError("installed-role captured helper dependency refused")
+    return dependencies[imported]
 
 
 def _role_captured_helper(
@@ -5084,16 +5126,17 @@ def _role_captured_helper(
             package.__dict__["release_manifest"] = dependencies["deploy.router.release_manifest"]
             return package
         if relative == "scripts/deploy/build_image_context.py" and not level:
+            if (
+                imported == "deploy.router.seccomp_profiles"
+                and set(fromlist) == _ROLE_PROFILE_EXPORTS
+                and len(fromlist) == len(_ROLE_PROFILE_EXPORTS)
+            ):
+                return _role_context_dependency(dependencies, imported)
             if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
-                if dependencies is None or set(dependencies) != {
-                    "deploy.router.release_manifest",
-                    "scripts.deploy.build_sbox_bootstrap",
-                }:
-                    raise InfraError("installed-role captured helper dependency refused")
                 package = ModuleType("_role_captured_router")
-                package.__dict__["release_manifest"] = dependencies[
-                    "deploy.router.release_manifest"
-                ]
+                package.__dict__["release_manifest"] = _role_context_dependency(
+                    dependencies, "deploy.router.release_manifest"
+                )
                 return package
             if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
                 "WHEEL_NAME",
@@ -5101,12 +5144,7 @@ def _role_captured_helper(
                 "distribution",
                 "release_distribution",
             ):
-                if dependencies is None or set(dependencies) != {
-                    "deploy.router.release_manifest",
-                    "scripts.deploy.build_sbox_bootstrap",
-                }:
-                    raise InfraError("installed-role captured helper dependency refused")
-                return dependencies[imported]
+                return _role_context_dependency(dependencies, imported)
         if level or imported not in imports:
             raise InfraError("installed-role captured helper dependency refused")
         return builtins.__import__(imported, namespace, local_namespace, fromlist, level)
@@ -5126,7 +5164,7 @@ def _role_captured_helper(
 
 
 def _role_windows_artifact_reader() -> tuple[ModuleType, str]:
-    """Fresh committed B10 reader and its exact captured two-module dependency closure."""
+    """Fresh committed B10 reader and its original captured public dependency closure."""
     try:
         sealed = _public_source_metadata(all_public=True)
     except InfraError as error:
@@ -5136,6 +5174,7 @@ def _role_windows_artifact_reader() -> tuple[ModuleType, str]:
         "scripts/deploy/build_sbox_bootstrap.py",
         "deploy/router/release_manifest.py",
         "scripts/deploy/build_image_context.py",
+        "deploy/router/seccomp_profiles.py",
     )
     admitted = {name: oid for name, _mode, oid in sealed.public}
     if not set(relatives) <= set(admitted):
@@ -5150,12 +5189,16 @@ def _role_windows_artifact_reader() -> tuple[ModuleType, str]:
             raise InfraError("installed-role reader immutable source refused")
     builder = _role_captured_helper(relatives[0], captured[relatives[0]])
     verifier = _role_captured_helper(relatives[1], captured[relatives[1]])
+    native_profile_module = _role_captured_helper(
+        "deploy/router/seccomp_profiles.py", captured[relatives[3]]
+    )
     reader = _role_captured_helper(
         relatives[2],
         captured[relatives[2]],
         dependencies={
             "scripts.deploy.build_sbox_bootstrap": builder,
             "deploy.router.release_manifest": verifier,
+            "deploy.router.seccomp_profiles": native_profile_module,
         },
     )
     if _public_source_metadata(all_public=True) != sealed:
@@ -5203,12 +5246,16 @@ def _role_metadata_artifact(source: Mapping[str, bytes]) -> bytes:
     verifier = _role_captured_helper(
         "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
     )
+    native_profile_module = _role_captured_helper(
+        "deploy/router/seccomp_profiles.py", source["deploy/router/seccomp_profiles.py"]
+    )
     context = _role_captured_helper(
         "scripts/deploy/build_image_context.py",
         source["scripts/deploy/build_image_context.py"],
         dependencies={
             "scripts.deploy.build_sbox_bootstrap": builder,
             "deploy.router.release_manifest": verifier,
+            "deploy.router.seccomp_profiles": native_profile_module,
         },
     )
     result = context.core_builder_subsets(source)
@@ -5293,6 +5340,7 @@ def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus
                     "src/trader/adapters/" + venue + "/trade_endpoints.py"
                     for venue in ("binance", "bybit", "okx")
                 ],
+                "deploy/router/seccomp_profiles.py",
             }
         )
     inputs = {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(names)}
@@ -5376,6 +5424,7 @@ def _role_gate_current_packet(source: Mapping[str, bytes], cache: Path) -> Path:
             "src/trader/adapters/" + venue + "/trade_endpoints.py"
             for venue in ("binance", "bybit", "okx")
         ],
+        "deploy/router/seccomp_profiles.py",
     }
     record = {
         "format": "trader.sbox-role-artifacts.v2",
@@ -5678,12 +5727,16 @@ def _p6_image_courier(
         verifier = _role_captured_helper(
             "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
         )
+        native_profile_module = _role_captured_helper(
+            "deploy/router/seccomp_profiles.py", source["deploy/router/seccomp_profiles.py"]
+        )
         context = _role_captured_helper(
             "scripts/deploy/build_image_context.py",
             source["scripts/deploy/build_image_context.py"],
             dependencies={
                 "scripts.deploy.build_sbox_bootstrap": builder,
                 "deploy.router.release_manifest": verifier,
+                "deploy.router.seccomp_profiles": native_profile_module,
             },
         )
         context._locked_wheels(  # noqa: SLF001 -- The original context's exact closed wheel contract.
@@ -14544,6 +14597,12 @@ E18_INPUT_MOUNT: Final = "/run/si5-e18-input"
 E18_PREFIX: Final = "/run/si5-e18-tool-fixture"
 
 
+FN16_KEY_UI_TEST_FILES: Final = (
+    "tests/safebox/consent/test_key_entry_native.py",
+    "tests/safebox/consent/test_key_entry_recovery.py",
+)
+
+
 def _e18_selected(args: Sequence[str]) -> bool:
     """Resource preparation only; never a change to collection, scope or acceptance."""
     paths: list[str] = []
@@ -14558,6 +14617,10 @@ def _e18_selected(args: Sequence[str]) -> bool:
     return not paths or any(
         path == E18_NODE
         or ("::" not in path and (path == E18_TEST or E18_TEST.startswith(path + "/")))
+        or any(
+            path.split("::", 1)[0] == native or ("::" not in path and native.startswith(path + "/"))
+            for native in FN16_KEY_UI_TEST_FILES
+        )
         for path in paths
     )
 

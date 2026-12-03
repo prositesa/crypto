@@ -3426,12 +3426,16 @@ def _release_modules(gate: ModuleType, source: dict[str, bytes]) -> tuple[Module
     safebox = gate._role_captured_helper(  # noqa: SLF001
         "scripts/deploy/build_sbox_bootstrap.py", source["scripts/deploy/build_sbox_bootstrap.py"]
     )
+    native_profile_module = gate._role_captured_helper(  # noqa: SLF001 -- Same original captured dependency transport.
+        "deploy/router/seccomp_profiles.py", source["deploy/router/seccomp_profiles.py"]
+    )
     context = gate._role_captured_helper(  # noqa: SLF001
         "scripts/deploy/build_image_context.py",
         source["scripts/deploy/build_image_context.py"],
         dependencies={
             "deploy.router.release_manifest": verifier,
             "scripts.deploy.build_sbox_bootstrap": safebox,
+            "deploy.router.seccomp_profiles": native_profile_module,
         },
     )
     return verifier, bundle, context
@@ -3992,7 +3996,11 @@ def _release_qualify(
         for name, data in wheels.items()
         if hashlib.sha256(data).hexdigest().encode("ascii") in source["deps/locks/safebox.lock"]
     }
-    return context.context_files(source, safebox, target, source_head=recipe["head"]), packed
+    # These are the original held public artifacts. Missing profile DATA stays unavailable.
+    profiles = context.native_profiles_of(artifacts)
+    return context.context_files(
+        source, safebox, target, source_head=recipe["head"], native_profiles=profiles
+    ), packed
 
 
 def _release_register_build(trees: _ReleaseTrees, artifacts: dict[str, bytes]) -> None:
@@ -4870,6 +4878,7 @@ DERIVATIVE_SOURCE_NAMES = (
     "scripts/deploy/build_image_context.py",
     "scripts/deploy/build_sbox_bootstrap.py",
     "deploy/router/release_manifest.py",
+    "deploy/router/seccomp_profiles.py",
 )
 DERIVATIVE_BUILDER_KEYS = frozenset(
     {

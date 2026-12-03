@@ -200,29 +200,45 @@ def test_failed_future_does_not_retire_original_uncertain_delivery_debt(
     tmp_path: Path, owned_status_files: Path
 ) -> None:
     async def run() -> None:
-        async with data.rig(tmp_path, owned_status_files) as rig:
-            rig.channel.fail = True
-            reply = rig.admin.handle(data.canary_request(rig))
-            assert type(reply) is aw.AdminStateV2
-            issued = rig.owner._calls[data.P]
-            with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
-                async with asyncio.timeout(2):
-                    await asyncio.shield(issued.future)
-            assert issued.future.done()
-            assert not issued.future.cancelled()
-            busy = rig.admin.handle(data.canary_request(rig))
-            assert type(busy) is aw.AdminRefusedV2
-            assert busy.code == "CALLS_BUSY"
-            assert (
-                rig.runtime._pending[issued.job.request.request_id].queued.future is issued.future
-            )
-            assert (
-                rig.runtime.budget.view(data.P).hour
-                == rig.runtime.budget.view(data.P).in_flight
-                == 1
-            )
-            assert len(_human_tests(rig)) == 1
-            assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 1
-            assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
+        body_completed = False
+        try:
+            async with data.rig(tmp_path, owned_status_files) as rig:
+                rig.channel.fail = True
+                reply = rig.admin.handle(data.canary_request(rig))
+                assert type(reply) is aw.AdminStateV2
+                issued = rig.owner._calls[data.P]
+                with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                    async with asyncio.timeout(2):
+                        await asyncio.shield(issued.future)
+                assert issued.future.done()
+                assert not issued.future.cancelled()
+                busy = rig.admin.handle(data.canary_request(rig))
+                assert type(busy) is aw.AdminRefusedV2
+                assert busy.code == "CALLS_BUSY"
+                assert (
+                    rig.runtime._pending[issued.job.request.request_id].queued.future
+                    is issued.future
+                )
+                assert (
+                    rig.runtime.budget.view(data.P).hour
+                    == rig.runtime.budget.view(data.P).in_flight
+                    == 1
+                )
+                assert len(_human_tests(rig)) == 1
+                assert (
+                    len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
+                    == 1
+                )
+                assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
+                body_completed = True
+        except OSError as error:
+            if (
+                not body_completed
+                or type(error) is not OSError
+                or error.args != ("synthetic uncertain delivery",)
+            ):
+                raise
+        else:
+            pytest.fail("closing the rig did not report uncertain cancellation delivery")
 
     asyncio.run(run())

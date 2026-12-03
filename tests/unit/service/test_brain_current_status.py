@@ -281,7 +281,7 @@ async def _native_history_data(
 
 
 @asynccontextmanager
-async def startup_data(
+async def startup_data(  # noqa: PLR0913 -- Independent fixture options retain their original callers.
     tmp_path: Path,
     root: Path,
     patch: pytest.MonkeyPatch,
@@ -290,6 +290,7 @@ async def startup_data(
     cleanup_debt: bool = False,
     spec_data: ProviderSpec | None = None,
     initial_release_data: dict[str, object] | None = None,
+    start_owners: bool = True,
 ) -> AsyncIterator[StartupData]:
     clock = ManualClock(old.AT_NS, NS_PER_S)
     journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
@@ -346,8 +347,9 @@ async def startup_data(
             ),
             channel,
         )
-        await runtime.start()
-        owner.start()
+        if start_owners:
+            await runtime.start()
+            owner.start()
         try:
             yield StartupData(
                 clock,
@@ -667,8 +669,12 @@ def test_real_service_preserves_primary_while_current_and_existing_cleanup_all_r
     automatic_primary: bool,
 ) -> None:
     async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+        async with startup_data(
+            tmp_path, owned_status_files, monkeypatch, start_owners=False
+        ) as value:
             service = _service(value)
+            await value.runtime.start()
+            value.owner.start()
             primary, current_error, cleanup_error = (
                 LookupError("automatic DATA primary"),
                 OSError("current DATA secondary"),
@@ -729,8 +735,12 @@ def test_original_service_start_primary_is_retained_when_current_close_also_fail
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+        async with startup_data(
+            tmp_path, owned_status_files, monkeypatch, start_owners=False
+        ) as value:
             service = _service(value)
+            await value.runtime.start()
+            value.owner.start()
             primary, cleanup = LookupError("startup DATA primary"), OSError("current DATA cleanup")
             seen: list[str] = []
 
@@ -801,7 +811,10 @@ def test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_clean
     owned_status_files: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    completed_primary: LookupError | None = None
+
     async def run() -> None:
+        nonlocal completed_primary
         async with startup_data(
             tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
         ) as value:
@@ -837,8 +850,16 @@ def test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_clean
             assert value.runtime._status_context_failed
             assert value.channel.sent.empty()
             assert not value.runtime._status_completed
+            completed_primary = primary
 
-    asyncio.run(run())
+    with pytest.raises(LookupError) as cleanup:
+        asyncio.run(run())
+    if completed_primary is None:
+        raise cleanup.value
+    assert cleanup.value is completed_primary
+    cleanup_cause = cleanup.value.__cause__
+    assert isinstance(cleanup_cause, RuntimeRefusedError)
+    assert str(cleanup_cause) == "STATUS_CONTEXT_RETIREMENT_UNCONFIRMED"
 
 
 def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe(
@@ -1371,8 +1392,12 @@ def test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_
     monkeypatch: pytest.MonkeyPatch,
     cause: str,
 ) -> None:
+    completed_primary: LookupError | None = None
+
     async def run() -> None:
+        nonlocal completed_primary
         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            primary: LookupError | None = None
             if cause == "forward_unknown":
                 started = asyncio.Event()
                 primary = install_forward_then_raise(value, monkeypatch, started)
@@ -1409,8 +1434,16 @@ def test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_
             assert not value.runtime._status_completed
             with pytest.raises((RuntimeRefusedError, ValueError)):
                 current_denial_query(value, canonical_bytes(request_body))
+            completed_primary = primary
 
-    asyncio.run(run())
+    if cause != "forward_unknown":
+        asyncio.run(run())
+        return
+    with pytest.raises(LookupError) as cleanup:
+        asyncio.run(run())
+    if completed_primary is None:
+        raise cleanup.value
+    assert cleanup.value is completed_primary
 
 
 @pytest.mark.parametrize(
@@ -1592,7 +1625,10 @@ def test_pruning_retains_original_outstanding_unknown_until_actual_correlated_re
     owned_status_files: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    completed_primary: LookupError | None = None
+
     async def run() -> None:
+        nonlocal completed_primary
         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
             started = asyncio.Event()
             primary = install_forward_then_raise(value, monkeypatch, started)
@@ -1611,8 +1647,13 @@ def test_pruning_retains_original_outstanding_unknown_until_actual_correlated_re
             assert not value.runtime._status_busy(P)
             assert len(value.owner._attempts) == 1
             assert not value.runtime._status_completed
+            completed_primary = primary
 
-    asyncio.run(run())
+    with pytest.raises(LookupError) as cleanup:
+        asyncio.run(run())
+    if completed_primary is None:
+        raise cleanup.value
+    assert cleanup.value is completed_primary
 
 
 def _operation_policy_for_factory(data: InstallationData, patch: pytest.MonkeyPatch) -> None:

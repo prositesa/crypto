@@ -49,7 +49,7 @@ import struct
 import threading
 from collections.abc import Callable, Mapping
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Final, Protocol
@@ -76,6 +76,7 @@ from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.keys import HmacSigningKey, SigningKey
 from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.venues.common import ParamType
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
@@ -167,6 +168,12 @@ class Delivered:
     sample: ClockSample | None = None
     signing_fingerprint_sha256: str | None = None
     """Internal read metadata from the actual signer; never an exchange body/header field."""
+    signing_load_generation: int | None = field(default=None, repr=False, compare=False)
+    """The actual signer's native load generation, not a later Vault observation."""
+    signing_source: SigningKey | HmacSigningKey | None = field(
+        default=None, repr=False, compare=False
+    )
+    """Opaque resource continuity for UID re-observation only; never authority or wire DATA."""
 
 
 @dataclass(frozen=True, slots=True)

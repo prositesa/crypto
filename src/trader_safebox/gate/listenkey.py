@@ -169,42 +169,54 @@ class ListenKeys:
         answer = self._send(key.segment, keep=True)
         return isinstance(answer, Delivered) and answer.status == _OK
 
-    def _request(self, segment: str, *, keep: bool) -> tuple[sign.SignedRequest, int] | None:
-        """The SI2 row's request with the API key header, and its G18 weight; None: refused."""
-        rows = LISTEN_ROWS.get(segment)
+    def bind_keys(self, keys: KeySource) -> None:
+        """Transfer an authenticated session only while its original pool is drained."""
+        self._keys = keys
+
+    def _request(self, canonical: venues.CanonicalRequest) -> sign.SignedRequest | None:
+        """Access the opaque API id only on the counted original sender worker."""
         key = self._keys.key(Venue.BINANCE)
-        if rows is None or key is None:
+        if key is None:
             return None
+        try:
+            return sign.signed(sign.snapshot(canonical), ((_API_KEY_HEADER, key.api_key_id),))
+        except (sign.SigningRefusedError, VaultError):
+            return None
+
+    def _send(self, segment: str, *, keep: bool) -> Delivered | Undelivered:
+        if self.held_ms() > 0:
+            return Undelivered(FaultPhase.CONNECT)
+        rows = LISTEN_ROWS.get(segment)
+        if rows is None:
+            return Undelivered(FaultPhase.CONNECT)
         try:
             canonical = venues.build(
                 Venue.BINANCE, segment, rows[1 if keep else 0], {}, minter=venues.Minter.GUARD
             )
-            if canonical.method not in LISTEN_METHODS or canonical.query or canonical.body:
-                return None
-            request = sign.signed(sign.snapshot(canonical), ((_API_KEY_HEADER, key.api_key_id),))
-        except (
-            venues.AllowlistRefusedError,
-            venues.AllowlistDataError,
-            sign.SigningRefusedError,
-            VaultError,
-        ):
-            return None
-        return request, canonical.weight
-
-    def _send(self, segment: str, *, keep: bool) -> Delivered | Undelivered:
-        if self.held_ms() > 0:
-            return Undelivered(FaultPhase.CONNECT)  # G18: zero bytes and no cost during a hold
-        built = self._request(segment, keep=keep)
-        if built is None:
+        except (venues.AllowlistRefusedError, venues.AllowlistDataError):
             return Undelivered(FaultPhase.CONNECT)
-        request, weight = built
-        self._record(self._weights.charge(Venue.BINANCE, Lane.GUARD, weight, now_ms=self._now_ms()))
+        if canonical.method not in LISTEN_METHODS or canonical.query or canonical.body:
+            return Undelivered(FaultPhase.CONNECT)
         try:
-            answer = self._pool.run(
-                request.host, protect=False, work=lambda: self._exchange(request)
+            return self._pool.run(
+                canonical.host,
+                protect=False,
+                work=lambda: self._send_counted(canonical),
+                venue=Venue.BINANCE,
             )
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)
+
+    def _send_counted(self, canonical: venues.CanonicalRequest) -> Delivered | Undelivered:
+        if self.held_ms() > 0:
+            return Undelivered(FaultPhase.CONNECT)  # Recheck G18 on the actual worker.
+        request = self._request(canonical)
+        if request is None:
+            return Undelivered(FaultPhase.CONNECT)
+        self._record(
+            self._weights.charge(Venue.BINANCE, Lane.GUARD, canonical.weight, now_ms=self._now_ms())
+        )
+        answer = self._exchange(request)
         if isinstance(answer, Delivered):
             self._record(
                 self._weights.note_response(

@@ -107,6 +107,9 @@ class WorkerRequest(LabModel):
     max_financial_boundaries: PositiveBound | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    task_kind: Literal["STUDY_MEASUREMENTS"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _descriptors_and_deadlines(self) -> Self:

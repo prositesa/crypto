@@ -31,6 +31,7 @@ from trader_domain.lab_vocab import LabModel, Ref
 from trader_domain.learn_adapt import AdaptId, CellBinding, CellKey, ParamSpec, RuleVersion
 from trader_domain.plan_eval import PlanState
 from trader_domain.plan_intent import PlanAuthority, PlanIntentIds
+from trader_domain.plan_stage_use import PlanStageUse
 from trader_domain.plan_vocab import (
     AdmittedPlan,
     Fault,
@@ -293,6 +294,9 @@ class ExecutionPlanRecord(LabModel):
     fire_seq: StrictInt | None
     fire_ref_price: Annotated[Decimal, Field(gt=0, allow_inf_nan=False)] | None = None
     fire_adapt_set_id: AdaptSetId | None = None
+    fire_stage_use: PlanStageUse | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     intent: TradeIntent | None
     reason: Ref | None
 
@@ -337,11 +341,26 @@ class ExecutionPlanRecord(LabModel):
                 or intent.adapt_set_id != self.fire_adapt_set_id
             ):
                 raise ValueError("retained fire facts must equal the original OP2 intent")
+            stage_use = self.fire_stage_use
+            if stage_use is not None and (
+                stage_use.context.plan_id != self.plan_id
+                or stage_use.context.fire_seq != self.fire_seq
+                or stage_use.context.ids != self.request.ids
+                or stage_use.context.instrument != self.request.template.instrument_key
+                or stage_use.context.instrument != intent.instrument_key
+                or stage_use.context.fire_utc_ns != intent.created_utc_ns
+                or stage_use.context.ids.strategy_version_id != intent.strategy_version_id
+                or stage_use.context.ids.decision_id != intent.decision_id
+                or stage_use.context.ids.opportunity_id != intent.opportunity_id
+                or intent.trigger_ref != f"{self.plan_id}#{stage_use.context.ids.occurrence}"
+            ):
+                raise ValueError("stage-use coordinates must match the original triggered record")
         elif (
             self.intent is not None
             or self.fire_seq is not None
             or self.fire_ref_price is not None
             or self.fire_adapt_set_id is not None
+            or self.fire_stage_use is not None
         ):
             raise ValueError("only triggered/completed states retain a fire")
         if (

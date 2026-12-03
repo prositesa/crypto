@@ -46,6 +46,7 @@ class PrimaryPlanFields:
     spec: InstrumentRiskSpec
     facts: PlanFacts
     request: OrderRequest
+    management_entry_json: str | None = None
 
 
 @dataclass(slots=True)
@@ -129,18 +130,25 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
     ):
         raise ValueError("PAPER_PROTECTION_CLOSED_ORIGIN_FIELDS_REQUIRED")
     plan, cover = _document(data["plan_json"]), _document(data["cover_json"])
-    if (
-        set(plan)
-        != {
-            "format",
-            "approval_json",
-            "spec_json",
-            "facts_json",
-            "request_json",
-            "record_json",
-        }
-        or plan["format"] != "trader.native-plan-origin.v1"
-    ):
+    plan_fields = {
+        "format",
+        "approval_json",
+        "spec_json",
+        "facts_json",
+        "request_json",
+        "record_json",
+    }
+    management_entry_json = None
+    if plan.get("format") == "trader.native-plan-origin.v2":
+        plan_fields.add("management_entry_json")
+        management_entry_json = plan.get("management_entry_json")
+        if type(management_entry_json) is not str:
+            raise ValueError("PAPER_PROTECTION_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
+        _document(management_entry_json)
+    if set(plan) != plan_fields or plan.get("format") not in {
+        "trader.native-plan-origin.v1",
+        "trader.native-plan-origin.v2",
+    }:
         raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
 
     def build_plan() -> PrimaryPlanFields:
@@ -151,7 +159,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
         entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
         approval.verify()
-        return PrimaryPlanFields(approval, spec, facts, entry)
+        return PrimaryPlanFields(approval, spec, facts, entry, management_entry_json)
 
     decoded_plan = primary_plan_fields(data["plan_json"], build_plan)
     approval, spec, facts, entry = (

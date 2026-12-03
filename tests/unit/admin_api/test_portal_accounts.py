@@ -1,5 +1,6 @@
 """Account read API over actual PortfolioRepository/Core Writer observations and codecs."""
 
+import asyncio
 from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
@@ -57,154 +58,166 @@ def api(owner: WriterThread) -> PortalAccountReadApi:
     )
 
 
-@pytest.mark.asyncio
-async def test_actual_native_wallet_reply_preserves_missing_and_source_timestamp(
+def test_actual_native_wallet_reply_preserves_missing_and_source_timestamp(
     owner: WriterThread,
 ) -> None:
-    balance(owner, "-12.125", asset="USD", segment=ContractVenue.KRAKEN_PF)
-    clock = owner.clock
-    assert isinstance(clock, ManualClock)
-    clock.advance_ns(NS_PER_MS)
-    request = decode_account_request(encode_account_request(query()))
-    reply = await api(owner).handle(1002, request, deadline_ns=deadline(owner))
-    assert isinstance(reply, AccountReadReplyV2)
-    assert reply.query == request
-    assert reply.cut.sequence > 0
-    assert len(reply.rows) == 1
-    assert isinstance(reply.rows[0], AccountBalanceV2)
-    row = reply.rows[0]
-    assert row.venue_id is VenueId.KRAKEN
-    assert row.margin_asset == "USD"
-    assert row.wallet_balance == "-12.125"
-    assert row.available_balance is None
-    assert row.unrealized_pnl is None
-    assert row.exchange_time_ms is None
-    assert row.maker_fee is None
-    assert row.taker_fee is None
-    assert row.fee_tier is None
-    assert reply.as_of_utc_ns > row.observed_utc_ns
-    assert reply.missing_venues == (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
-    assert decode_account_reply(encode_account_reply(reply)) == reply
-    validate_account_response(request, reply)
+    async def scenario() -> None:
+        balance(owner, "-12.125", asset="USD", segment=ContractVenue.KRAKEN_PF)
+        clock = owner.clock
+        assert isinstance(clock, ManualClock)
+        clock.advance_ns(NS_PER_MS)
+        request = decode_account_request(encode_account_request(query()))
+        reply = await api(owner).handle(1002, request, deadline_ns=deadline(owner))
+        assert isinstance(reply, AccountReadReplyV2)
+        assert reply.query == request
+        assert reply.cut.sequence > 0
+        assert len(reply.rows) == 1
+        assert isinstance(reply.rows[0], AccountBalanceV2)
+        row = reply.rows[0]
+        assert row.venue_id is VenueId.KRAKEN
+        assert row.margin_asset == "USD"
+        assert row.wallet_balance == "-12.125"
+        assert row.available_balance is None
+        assert row.unrealized_pnl is None
+        assert row.exchange_time_ms is None
+        assert row.maker_fee is None
+        assert row.taker_fee is None
+        assert row.fee_tier is None
+        assert reply.as_of_utc_ns > row.observed_utc_ns
+        assert reply.missing_venues == (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
+        assert decode_account_reply(encode_account_reply(reply)) == reply
+        validate_account_response(request, reply)
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency(
+def test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency(
     owner: WriterThread,
 ) -> None:
-    income(owner, 1, 100)
-    PortfolioRepository(owner).fill(
-        fill(commission=Decimal("-0.125"), commission_asset="BNB", realized_pnl=Decimal("2.5"))
-    )
-    service = api(owner)
-    income_reply = await service.handle(
-        0, query("account.income", start=100, end=101), deadline_ns=deadline(owner)
-    )
-    assert isinstance(income_reply, AccountReadReplyV2)
-    assert len(income_reply.rows) == 1
-    assert isinstance(income_reply.rows[0], AccountIncomeV2)
-    assert income_reply.rows[0].amount == "-0.000000000000000001"
-    assert income_reply.rows[0].asset == "USDC"
-    assert income_reply.rows[0].symbol is None
-    fill_reply = await service.handle(
-        1002, query("account.fills", start=1100, end=1101), deadline_ns=deadline(owner)
-    )
-    assert isinstance(fill_reply, AccountReadReplyV2)
-    assert len(fill_reply.rows) == 1
-    assert isinstance(fill_reply.rows[0], AccountFillV2)
-    row = fill_reply.rows[0]
-    assert row.commission == "-0.125"
-    assert row.commission_asset == "BNB"
-    assert row.realized_pnl == "2.5"
-    assert row.realized_pnl_asset is None
-    assert "maker" not in row.model_fields
-    assert "taker" not in row.model_fields
-    assert decode_account_reply(encode_account_reply(fill_reply)) == fill_reply
+    async def scenario() -> None:
+        income(owner, 1, 100)
+        PortfolioRepository(owner).fill(
+            fill(commission=Decimal("-0.125"), commission_asset="BNB", realized_pnl=Decimal("2.5"))
+        )
+        service = api(owner)
+        income_reply = await service.handle(
+            0, query("account.income", start=100, end=101), deadline_ns=deadline(owner)
+        )
+        assert isinstance(income_reply, AccountReadReplyV2)
+        assert len(income_reply.rows) == 1
+        assert isinstance(income_reply.rows[0], AccountIncomeV2)
+        assert income_reply.rows[0].amount == "-0.000000000000000001"
+        assert income_reply.rows[0].asset == "USDC"
+        assert income_reply.rows[0].symbol is None
+        fill_reply = await service.handle(
+            1002, query("account.fills", start=1100, end=1101), deadline_ns=deadline(owner)
+        )
+        assert isinstance(fill_reply, AccountReadReplyV2)
+        assert len(fill_reply.rows) == 1
+        assert isinstance(fill_reply.rows[0], AccountFillV2)
+        row = fill_reply.rows[0]
+        assert row.commission == "-0.125"
+        assert row.commission_asset == "BNB"
+        assert row.realized_pnl == "2.5"
+        assert row.realized_pnl_asset is None
+        assert "maker" not in row.model_fields
+        assert "taker" not in row.model_fields
+        assert decode_account_reply(encode_account_reply(fill_reply)) == fill_reply
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("uid", [1000, 1001, 1003, -1, True])
-async def test_unadmitted_supplied_peer_cannot_read_even_when_store_is_closed(
+def test_unadmitted_supplied_peer_cannot_read_even_when_store_is_closed(
     owner: WriterThread, uid: int
 ) -> None:
-    service = api(owner)
-    owner.close()
-    reply = await service.handle(uid, query(), deadline_ns=deadline(owner))
-    assert isinstance(reply, AccountReadRefusedV2)
-    assert reply.code is PortalRefusalCode.PEER_REFUSED
-    assert reply.detail == "PEER_REFUSED"
+    async def scenario() -> None:
+        service = api(owner)
+        owner.close()
+        reply = await service.handle(uid, query(), deadline_ns=deadline(owner))
+        assert isinstance(reply, AccountReadRefusedV2)
+        assert reply.code is PortalRefusalCode.PEER_REFUSED
+        assert reply.detail == "PEER_REFUSED"
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_explicit_repository_audit_fault_is_closed_without_exporting_source_text(
+def test_explicit_repository_audit_fault_is_closed_without_exporting_source_text(
     owner: WriterThread, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    balance(owner, "5")
-    repository = PortalAccountRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    async def scenario() -> None:
+        balance(owner, "5")
+        repository = PortalAccountRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
-    async def fault(_request: AccountReadRequestV2, *, deadline_ns: int) -> AccountReadPage:
-        del deadline_ns
-        raise AuditIntegrityError("synthetic internal wallet source detail 500")
+        async def fault(_request: AccountReadRequestV2, *, deadline_ns: int) -> AccountReadPage:
+            del deadline_ns
+            raise AuditIntegrityError("synthetic internal wallet source detail 500")
 
-    monkeypatch.setattr(repository, "read", fault)
-    reply = await PortalAccountReadApi(repository).handle(
-        1002, query(), deadline_ns=deadline(owner)
-    )
-    assert isinstance(reply, AccountReadRefusedV2)
-    assert reply.code is PortalRefusalCode.UNAVAILABLE
-    assert reply.detail == "SOURCE_UNAVAILABLE"
-    assert b"wallet" not in encode_account_reply(reply)
-    assert b"500" not in encode_account_reply(reply)
+        monkeypatch.setattr(repository, "read", fault)
+        reply = await PortalAccountReadApi(repository).handle(
+            1002, query(), deadline_ns=deadline(owner)
+        )
+        assert isinstance(reply, AccountReadRefusedV2)
+        assert reply.code is PortalRefusalCode.UNAVAILABLE
+        assert reply.detail == "SOURCE_UNAVAILABLE"
+        assert b"wallet" not in encode_account_reply(reply)
+        assert b"500" not in encode_account_reply(reply)
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("observer_fails", [False, True])
-async def test_audit_fault_calls_composed_observer_once_with_closed_verb_and_keeps_errors_visible(
+def test_audit_fault_calls_composed_observer_once_with_closed_verb_and_keeps_errors_visible(
     owner: WriterThread, monkeypatch: pytest.MonkeyPatch, observer_fails: bool
 ) -> None:
-    repository = PortalAccountRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    observed: list[str] = []
-    callback_error = LookupError("synthetic original-lifetime observer failure")
+    async def scenario() -> None:
+        repository = PortalAccountRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        observed: list[str] = []
+        callback_error = LookupError("synthetic original-lifetime observer failure")
 
-    async def fault(_request: AccountReadRequestV2, *, deadline_ns: int) -> AccountReadPage:
-        del deadline_ns
-        raise AuditIntegrityError("synthetic damaged financial source")
+        async def fault(_request: AccountReadRequestV2, *, deadline_ns: int) -> AccountReadPage:
+            del deadline_ns
+            raise AuditIntegrityError("synthetic damaged financial source")
 
-    def observer(verb: str) -> None:
-        observed.append(verb)
+        def observer(verb: str) -> None:
+            observed.append(verb)
+            if observer_fails:
+                raise callback_error
+
+        monkeypatch.setattr(repository, "read", fault)
+        service = PortalAccountReadApi(repository, integrity=observer)
         if observer_fails:
-            raise callback_error
+            with pytest.raises(
+                LookupError, match="synthetic original-lifetime observer failure"
+            ) as caught:
+                await service.handle(1002, query(), deadline_ns=deadline(owner))
+            assert caught.value is callback_error
+        else:
+            reply = await service.handle(1002, query(), deadline_ns=deadline(owner))
+            assert isinstance(reply, AccountReadRefusedV2)
+            assert reply.code is PortalRefusalCode.UNAVAILABLE
+            assert reply.detail == "SOURCE_UNAVAILABLE"
+        assert observed == ["account.balances"]
 
-    monkeypatch.setattr(repository, "read", fault)
-    service = PortalAccountReadApi(repository, integrity=observer)
-    if observer_fails:
-        with pytest.raises(
-            LookupError, match="synthetic original-lifetime observer failure"
-        ) as caught:
-            await service.handle(1002, query(), deadline_ns=deadline(owner))
-        assert caught.value is callback_error
-    else:
-        reply = await service.handle(1002, query(), deadline_ns=deadline(owner))
-        assert isinstance(reply, AccountReadRefusedV2)
-        assert reply.code is PortalRefusalCode.UNAVAILABLE
-        assert reply.detail == "SOURCE_UNAVAILABLE"
-    assert observed == ["account.balances"]
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_expired_deadline_and_absent_equity_producer_are_explicit_unavailable(
+def test_expired_deadline_and_absent_equity_producer_are_explicit_unavailable(
     owner: WriterThread,
 ) -> None:
-    balance(owner, "5")
-    service = api(owner)
-    for request, expires in (
-        (query(), owner.clock.monotonic_ns()),
-        (query("account.equity_series"), deadline(owner)),
-    ):
-        reply = await service.handle(1002, request, deadline_ns=expires)
-        assert isinstance(reply, AccountReadRefusedV2)
-        assert reply.code is PortalRefusalCode.UNAVAILABLE
-        assert reply.detail == "SOURCE_UNAVAILABLE"
+    async def scenario() -> None:
+        balance(owner, "5")
+        service = api(owner)
+        for request, expires in (
+            (query(), owner.clock.monotonic_ns()),
+            (query("account.equity_series"), deadline(owner)),
+        ):
+            reply = await service.handle(1002, request, deadline_ns=expires)
+            assert isinstance(reply, AccountReadRefusedV2)
+            assert reply.code is PortalRefusalCode.UNAVAILABLE
+            assert reply.detail == "SOURCE_UNAVAILABLE"
+
+    asyncio.run(scenario())
 
 
 def frame(body: object) -> bytes:
@@ -245,22 +258,24 @@ def test_frame_length_bound_and_canonical_encoding_use_original_core_wire() -> N
         decode_account_request(len(noncanonical).to_bytes(FRAME_HEADER_BYTES, "big") + noncanonical)
 
 
-@pytest.mark.asyncio
-async def test_reply_correlation_and_decimal_codec_reject_changed_native_amounts(
+def test_reply_correlation_and_decimal_codec_reject_changed_native_amounts(
     owner: WriterThread,
 ) -> None:
-    balance(owner, "5")
-    request = query()
-    reply = await api(owner).handle(1002, request, deadline_ns=deadline(owner))
-    assert isinstance(reply, AccountReadReplyV2)
-    with pytest.raises(WireError):
-        validate_account_response(query(request_id="another-request"), reply)
-    for amount in (5.0, "5.0", "5e0", "NaN", "-0"):
-        body = reply.model_dump(mode="json")
-        body["rows"][0]["wallet_balance"] = amount
+    async def scenario() -> None:
+        balance(owner, "5")
+        request = query()
+        reply = await api(owner).handle(1002, request, deadline_ns=deadline(owner))
+        assert isinstance(reply, AccountReadReplyV2)
         with pytest.raises(WireError):
-            decode_account_reply(frame(body))
-    body = reply.model_dump(mode="json")
-    body["missing_venues"] = ["BINANCE"]
-    with pytest.raises(ValidationError):
-        AccountReadReplyV2.model_validate_json(canonical_bytes(body), strict=True)
+            validate_account_response(query(request_id="another-request"), reply)
+        for amount in (5.0, "5.0", "5e0", "NaN", "-0"):
+            body = reply.model_dump(mode="json")
+            body["rows"][0]["wallet_balance"] = amount
+            with pytest.raises(WireError):
+                decode_account_reply(frame(body))
+        body = reply.model_dump(mode="json")
+        body["missing_venues"] = ["BINANCE"]
+        with pytest.raises(ValidationError):
+            AccountReadReplyV2.model_validate_json(canonical_bytes(body), strict=True)
+
+    asyncio.run(scenario())

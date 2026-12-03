@@ -148,98 +148,104 @@ def client_quiescent(client: core.PortalCoreClient) -> None:
     assert client._operation is None
 
 
-@pytest.mark.asyncio
-async def test_actual_wallet_source_crosses_original_native_client_without_zero_or_conversion(
+def test_actual_wallet_source_crosses_original_native_client_without_zero_or_conversion(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread
 ) -> None:
-    balance(owner, "-12.125", asset="USD", segment=ContractVenue.KRAKEN_PF)
-    async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
-        request = query()
-        reply = await bridge.client.read_account(request)
-        assert isinstance(reply, paw.AccountReadReplyV2)
-        assert reply.query == request
-        assert len(reply.rows) == 1
-        assert isinstance(reply.rows[0], paw.AccountBalanceV2)
-        row = reply.rows[0]
-        assert row.venue_id is VenueId.KRAKEN
-        assert row.margin_asset == "USD"
-        assert row.wallet_balance == "-12.125"
-        assert row.available_balance is None
-        assert row.unrealized_pnl is None
-        assert row.exchange_time_ms is None
-        assert row.maker_fee is None
-        assert row.taker_fee is None
-        assert reply.missing_venues == (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
-        assert bridge.received == [request]
-        client_quiescent(bridge.client)
+    async def scenario() -> None:
+        balance(owner, "-12.125", asset="USD", segment=ContractVenue.KRAKEN_PF)
+        async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
+            request = query()
+            reply = await bridge.client.read_account(request)
+            assert isinstance(reply, paw.AccountReadReplyV2)
+            assert reply.query == request
+            assert len(reply.rows) == 1
+            assert isinstance(reply.rows[0], paw.AccountBalanceV2)
+            row = reply.rows[0]
+            assert row.venue_id is VenueId.KRAKEN
+            assert row.margin_asset == "USD"
+            assert row.wallet_balance == "-12.125"
+            assert row.available_balance is None
+            assert row.unrealized_pnl is None
+            assert row.exchange_time_ms is None
+            assert row.maker_fee is None
+            assert row.taker_fee is None
+            assert reply.missing_venues == (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
+            assert bridge.received == [request]
+            client_quiescent(bridge.client)
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_original_client_retains_verified_income_cut_across_append_and_next_request(
+def test_original_client_retains_verified_income_cut_across_append_and_next_request(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread
 ) -> None:
-    for identity in range(1, 4):
-        income(owner, identity, 99 + identity)
-    async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
-        first = await bridge.client.read_account(
-            query("account.income", venue=VenueId.BINANCE, start=100, end=200, limit=1)
-        )
-        assert isinstance(first, paw.AccountReadReplyV2)
-        assert isinstance(first.rows[0], paw.AccountIncomeV2)
-        assert first.rows[0].transaction_id == "income-3"
-        assert first.next_cursor is not None
-        income(owner, 4, 103)
-        second = await bridge.client.read_account(
-            query(
-                "account.income",
-                venue=VenueId.BINANCE,
-                start=100,
-                end=200,
-                limit=1,
-                cursor=first.next_cursor,
-                request_id="account-second",
+    async def scenario() -> None:
+        for identity in range(1, 4):
+            income(owner, identity, 99 + identity)
+        async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
+            first = await bridge.client.read_account(
+                query("account.income", venue=VenueId.BINANCE, start=100, end=200, limit=1)
             )
-        )
-        assert isinstance(second, paw.AccountReadReplyV2)
-        assert second.cut == first.cut
-        assert isinstance(second.rows[0], paw.AccountIncomeV2)
-        assert second.rows[0].transaction_id == "income-2"
-        assert second.rows[0].amount == "-0.000000000000000001"
-        assert second.rows[0].asset == "USDC"
-        assert second.rows[0].symbol is None
-        assert second.next_cursor is not None
-        third = await bridge.client.read_account(
-            query(
-                "account.income",
-                venue=VenueId.BINANCE,
-                start=100,
-                end=200,
-                limit=1,
-                cursor=second.next_cursor,
-                request_id="account-third",
+            assert isinstance(first, paw.AccountReadReplyV2)
+            assert isinstance(first.rows[0], paw.AccountIncomeV2)
+            assert first.rows[0].transaction_id == "income-3"
+            assert first.next_cursor is not None
+            income(owner, 4, 103)
+            second = await bridge.client.read_account(
+                query(
+                    "account.income",
+                    venue=VenueId.BINANCE,
+                    start=100,
+                    end=200,
+                    limit=1,
+                    cursor=first.next_cursor,
+                    request_id="account-second",
+                )
             )
-        )
-        assert isinstance(third, paw.AccountReadReplyV2)
-        assert third.cut == first.cut
-        assert isinstance(third.rows[0], paw.AccountIncomeV2)
-        assert third.rows[0].transaction_id == "income-1"
-        assert third.next_cursor is None
-        assert len(bridge.received) == 3
-        client_quiescent(bridge.client)
+            assert isinstance(second, paw.AccountReadReplyV2)
+            assert second.cut == first.cut
+            assert isinstance(second.rows[0], paw.AccountIncomeV2)
+            assert second.rows[0].transaction_id == "income-2"
+            assert second.rows[0].amount == "-0.000000000000000001"
+            assert second.rows[0].asset == "USDC"
+            assert second.rows[0].symbol is None
+            assert second.next_cursor is not None
+            third = await bridge.client.read_account(
+                query(
+                    "account.income",
+                    venue=VenueId.BINANCE,
+                    start=100,
+                    end=200,
+                    limit=1,
+                    cursor=second.next_cursor,
+                    request_id="account-third",
+                )
+            )
+            assert isinstance(third, paw.AccountReadReplyV2)
+            assert third.cut == first.cut
+            assert isinstance(third.rows[0], paw.AccountIncomeV2)
+            assert third.rows[0].transaction_id == "income-1"
+            assert third.next_cursor is None
+            assert len(bridge.received) == 3
+            client_quiescent(bridge.client)
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_source_refusal_remains_explicit_through_original_client(
+def test_source_refusal_remains_explicit_through_original_client(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread
 ) -> None:
-    async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
-        request = query("account.equity_series")
-        reply = await bridge.client.read_account(request)
-        assert isinstance(reply, paw.AccountReadRefusedV2)
-        assert reply.request_id == request.request_id
-        assert reply.code is PortalRefusalCode.UNAVAILABLE
-        assert reply.detail == "SOURCE_UNAVAILABLE"
-        client_quiescent(bridge.client)
+    async def scenario() -> None:
+        async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
+            request = query("account.equity_series")
+            reply = await bridge.client.read_account(request)
+            assert isinstance(reply, paw.AccountReadRefusedV2)
+            assert reply.request_id == request.request_id
+            assert reply.code is PortalRefusalCode.UNAVAILABLE
+            assert reply.detail == "SOURCE_UNAVAILABLE"
+            client_quiescent(bridge.client)
+
+    asyncio.run(scenario())
 
 
 def packed(body: object) -> bytes:
@@ -247,119 +253,126 @@ def packed(body: object) -> bytes:
     return len(encoded).to_bytes(FRAME_HEADER_BYTES, "big") + encoded
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("attack", ["request_id", "query", "venue", "limit"])
-async def test_valid_cross_query_account_reply_is_refused_by_actual_native_exchange(
+def test_valid_cross_query_account_reply_is_refused_by_actual_native_exchange(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread, attack: str
 ) -> None:
-    income(owner, 1, 100)
+    async def scenario() -> None:
+        income(owner, 1, 100)
 
-    def changed(_request: paw.AccountReadRequestV2, reply: paw.AccountReadResponseV2) -> bytes:
-        assert isinstance(reply, paw.AccountReadReplyV2)
-        body = reply.model_dump(mode="json")
-        if attack == "request_id":
-            body["request_id"] = body["query"]["request_id"] = "foreign-request"
-        elif attack == "query":
-            body["query"]["to_ms"] = 201
-        elif attack == "venue":
-            body["query"]["venue_id"] = body["rows"][0]["venue_id"] = "OKX"
-            body["rows"][0]["venue"] = "OKX_SWAP"
-        else:
-            body["query"]["limit"] = 63
-        encoded = packed(body)
-        # The negative control is a valid closed reply of another exact query, not malformed JSON.
-        assert isinstance(paw.decode_account_reply(encoded), paw.AccountReadReplyV2)
-        return encoded
-
-    async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
-        bridge.script = changed
-        request = query("account.income", venue=VenueId.BINANCE, start=100, end=200)
-        with pytest.raises(core.PortalCoreRefusedError):
-            await bridge.client.read_account(request)
-        client_quiescent(bridge.client)
-        bridge.script = None
-        assert isinstance(await bridge.client.read_account(request), paw.AccountReadReplyV2)
-        client_quiescent(bridge.client)
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("attack", ["wrong_family", "oversized", "trailing", "truncated"])
-async def test_original_client_refuses_wrong_family_and_real_stream_frame_failures(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread, attack: str
-) -> None:
-    balance(owner, "5")
-
-    def changed(request: paw.AccountReadRequestV2, reply: paw.AccountReadResponseV2) -> bytes:
-        raw = paw.encode_account_reply(reply)
-        if attack == "wrong_family":
-            return aw.encode_reply(
-                aw.AdminRefusedV2(
-                    v=2,
-                    request_id=request.request_id,
-                    verb="brain.refused",
-                    code="CAPABILITY_UNAVAILABLE",
-                )
-            )
-        if attack == "oversized":
-            return (MAX_FRAME_BYTES + 1).to_bytes(FRAME_HEADER_BYTES, "big")
-        if attack == "trailing":
-            return raw + b"x"
-        return raw[:-1]
-
-    async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
-        bridge.script = changed
-        with pytest.raises(core.PortalCoreRefusedError):
-            await bridge.client.read_account(query())
-        client_quiescent(bridge.client)
-        bridge.script = None
-        assert isinstance(await bridge.client.read_account(query()), paw.AccountReadReplyV2)
-        client_quiescent(bridge.client)
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("retirement", ["cancel_read", "close_client"])
-async def test_blocked_account_read_closes_actual_stream_and_original_endpoint_descriptors(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread, retirement: str
-) -> None:
-    endpoints: list[core._Endpoint] = []
-    descriptors: list[int] = []
-    code = core._Endpoint.open.__code__
-    previous = sys.getprofile()
-
-    def observed(frame: FrameType, event: str, _arg: object) -> None:
-        if event == "return" and frame.f_code is code:
-            endpoint = frame.f_locals.get("self")
-            if isinstance(endpoint, core._Endpoint):
-                endpoints.append(endpoint)
-                descriptors.extend(fd for fd, _identity in endpoint.directories)
-
-    async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
-        bridge.mode = "withhold"
-        sys.setprofile(observed)
-        pending = asyncio.create_task(bridge.client.read_account(query()))
-        try:
-            await reached(bridge.entered)
-            if retirement == "cancel_read":
-                pending.cancel()
+        def changed(_request: paw.AccountReadRequestV2, reply: paw.AccountReadResponseV2) -> bytes:
+            assert isinstance(reply, paw.AccountReadReplyV2)
+            body = reply.model_dump(mode="json")
+            if attack == "request_id":
+                body["request_id"] = body["query"]["request_id"] = "foreign-request"
+            elif attack == "query":
+                body["query"]["to_ms"] = 201
+            elif attack == "venue":
+                body["query"]["venue_id"] = body["rows"][0]["venue_id"] = "OKX"
+                body["rows"][0]["venue"] = "OKX_SWAP"
             else:
-                await bridge.client.close()
-            with pytest.raises(asyncio.CancelledError):
-                await pending
-            await reached(bridge.disconnected)
+                body["query"]["limit"] = 63
+            encoded = packed(body)
+            # The negative control is a valid closed reply of another exact query,
+            # not malformed JSON.
+            assert isinstance(paw.decode_account_reply(encoded), paw.AccountReadReplyV2)
+            return encoded
+
+        async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
+            bridge.script = changed
+            request = query("account.income", venue=VenueId.BINANCE, start=100, end=200)
+            with pytest.raises(core.PortalCoreRefusedError):
+                await bridge.client.read_account(request)
             client_quiescent(bridge.client)
-            assert endpoints
-            assert all(not endpoint.directories for endpoint in endpoints)
-            assert descriptors
-            for descriptor in descriptors:
-                with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
-                    os.fstat(descriptor)
-        finally:
-            sys.setprofile(previous)
-            pending.cancel()
-            await asyncio.gather(pending, return_exceptions=True)
-        if retirement == "cancel_read":
-            bridge.mode = "source"
-            assert isinstance(await bridge.client.read_account(query()), paw.AccountReadReplyV2)
-        else:
+            bridge.script = None
+            assert isinstance(await bridge.client.read_account(request), paw.AccountReadReplyV2)
+            client_quiescent(bridge.client)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("attack", ["wrong_family", "oversized", "trailing", "truncated"])
+def test_original_client_refuses_wrong_family_and_real_stream_frame_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread, attack: str
+) -> None:
+    async def scenario() -> None:
+        balance(owner, "5")
+
+        def changed(request: paw.AccountReadRequestV2, reply: paw.AccountReadResponseV2) -> bytes:
+            raw = paw.encode_account_reply(reply)
+            if attack == "wrong_family":
+                return aw.encode_reply(
+                    aw.AdminRefusedV2(
+                        v=2,
+                        request_id=request.request_id,
+                        verb="brain.refused",
+                        code="CAPABILITY_UNAVAILABLE",
+                    )
+                )
+            if attack == "oversized":
+                return (MAX_FRAME_BYTES + 1).to_bytes(FRAME_HEADER_BYTES, "big")
+            if attack == "trailing":
+                return raw + b"x"
+            return raw[:-1]
+
+        async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
+            bridge.script = changed
             with pytest.raises(core.PortalCoreRefusedError):
                 await bridge.client.read_account(query())
+            client_quiescent(bridge.client)
+            bridge.script = None
+            assert isinstance(await bridge.client.read_account(query()), paw.AccountReadReplyV2)
+            client_quiescent(bridge.client)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("retirement", ["cancel_read", "close_client"])
+def test_blocked_account_read_closes_actual_stream_and_original_endpoint_descriptors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread, retirement: str
+) -> None:
+    async def scenario() -> None:
+        endpoints: list[core._Endpoint] = []
+        descriptors: list[int] = []
+        code = core._Endpoint.open.__code__
+        previous = sys.getprofile()
+
+        def observed(frame: FrameType, event: str, _arg: object) -> None:
+            if event == "return" and frame.f_code is code:
+                endpoint = frame.f_locals.get("self")
+                if isinstance(endpoint, core._Endpoint):
+                    endpoints.append(endpoint)
+                    descriptors.extend(fd for fd, _identity in endpoint.directories)
+
+        async with account_bridge(tmp_path, monkeypatch, owner) as bridge:
+            bridge.mode = "withhold"
+            sys.setprofile(observed)
+            pending = asyncio.create_task(bridge.client.read_account(query()))
+            try:
+                await reached(bridge.entered)
+                if retirement == "cancel_read":
+                    pending.cancel()
+                else:
+                    await bridge.client.close()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                await reached(bridge.disconnected)
+                client_quiescent(bridge.client)
+                assert endpoints
+                assert all(not endpoint.directories for endpoint in endpoints)
+                assert descriptors
+                for descriptor in descriptors:
+                    with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
+                        os.fstat(descriptor)
+            finally:
+                sys.setprofile(previous)
+                pending.cancel()
+                await asyncio.gather(pending, return_exceptions=True)
+            if retirement == "cancel_read":
+                bridge.mode = "source"
+                assert isinstance(await bridge.client.read_account(query()), paw.AccountReadReplyV2)
+            else:
+                with pytest.raises(core.PortalCoreRefusedError):
+                    await bridge.client.read_account(query())
+
+    asyncio.run(scenario())

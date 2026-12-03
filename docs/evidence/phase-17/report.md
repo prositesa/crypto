@@ -7,10 +7,11 @@ coordination (P17-FULL-CLOSURE-TEST7-20261202, published by PR270). Authority is
 readme-answers and precedence. Formal exit requires only closed Phase5;
 actual supplier/source contracts still need implementation and qualification.
 
-Current result: source/build/static review plus one completed x86 diagnostic
-(non-qualifying):88 passed,7 failed and2 collection errors. The two collection
-errors are repaired; the seven fixture failures remain with P14. No P17 native
-or SSH job, phase GREEN, production acceptance or deployment is inferred.
+Current result: two completed non-qualifying x86 diagnostics: first88 passed,
+7 failed/2 collection errors; Reader repair93 passed/1 imported-module
+collection error. The marker driver class is repaired in owned tests; P14 owns
+the seven Learning fixture failures. No P17 native/SSH job, phase GREEN,
+production acceptance or deployment is inferred.
 
 User RESUME2026-12-03: continue Phase17 through full closure from saved104e.
 The earlier stop is superseded for this phase; other phases retain their own
@@ -635,3 +636,29 @@ render+2 producer-refusal corpus,25 old browser/helper bodies, TLS/native peer,
 revocation and cleanup remain unchanged after normalization of named hooks.
 Three-file Ruff/format/strictmypy/compile and embedded-JS syntax PASS; all browser
 behavior UNRUN. No second campaign, HTTP response substitute or security change.
+
+Reader repair DIAG-P17-READER-499-REPAIR-B-20261203 is terminal exit1 on clean
+immutable499c5d40dc, unchanged before/after:93PASS and1collection error. New
+Reader horizons and original ReaderThread/abort-snapshot controls passed;
+RecoveryH import still evaluated an unregistered marker in the original
+P17 test_portal_recovery.py module. The same marker class exists in eight
+already-owned P17 test modules. All68 coroutine test bodies and parameter
+decorators are preserved exactly, using the existing asyncio.run driver;
+no plugin, marker registration or production change is added. AST association
+is canonical async-drivers-59c/sourceproof.json; affected Ruff/format/mypy10
+PASS. Reuse93/88 only against their actual unchanged source; Recovery and
+other genuinely affected tests still need Linux repair checks.
+
+Original promotion source is now SOURCE-CLOSED0/static7: exact P16frozen378
+neutral read port, closed V2 wire carrying the original native page bytes,
+injected Core read API and strict HTTP parser/response helper. Source byte
+allocation derives from the actual encoded empty reply before the source call;
+final full frame remains independent. Native cut/after and has_more remain
+DATA; current approval is separate. Two SAME-review P2 findings were repaired:
+original pinned cut+after:null is accepted, and original integer H is forwarded
+without an invented int64 ceiling. True AuditIntegrity/Timeout object/cause
+remains visible; only original neutral typed failures map to bounded refusals.
+No native model/repository is cloned. P6 registry/CoreServer/same-owner factory
+injection is still pending; the public API honestly refuses when unregistered.
+P7 released only candidate client/GET hunks, now under construction/review;
+no new permission, HUMAN/effect, actual producer or runtime credit is inferred.

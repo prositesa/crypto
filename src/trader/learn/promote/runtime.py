@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from trader.learn.promote.approval_owner import ApprovalOwnerSource
 from trader.learn.promote.approval_proposal import ApprovalProposalSource
+from trader.learn.promote.catalogue_port import OriginalPromotionCatalogue
 from trader.learn.promote.desk import CorePromotionDesk
 from trader.learn.promote.desk_sources import UnwiredPromotionOwners
 from trader.learn.promote.original_owners import OriginalPromotionOwners
@@ -75,7 +76,6 @@ class PromotionRuntime:
         remaining_original_current_ports: PromotionOwnerPorts | None = None,
     ) -> None:
         self.owner, self.clock = owner, owner.clock
-        promotions = PromotionRepository(owner)
         owners = OriginalPromotionOwners(
             owner,
             max_definition_bytes=max_definition_bytes,
@@ -83,6 +83,8 @@ class PromotionRuntime:
             max_origin_records=max_origin_records,
             max_origin_bytes=max_origin_bytes,
         )
+        promotions = PromotionRepository(owner, strategies=owners.strategies)
+        self.catalogue = OriginalPromotionCatalogue(promotions)
         self.proposals = ApprovalProposalSource(promotions, owners.policies)
         self.approvals = PromotionApprovalRepository(owner, self.proposals)
         self.approval_owner = ApprovalOwnerSource(self.approvals, self.proposals)

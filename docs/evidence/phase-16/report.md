@@ -1,6 +1,6 @@
 # Phase 16: PromotionDesk
 
-Status: OPEN. Owner: Root Codex 01a23746 / win-naji. Branch: claude/p16-lane.
+Status: PAUSED BY USER; acceptance OPEN. Owner: Root Codex 01a23746 / win-naji. Branch: claude/p16-lane.
 
 ## Authority and retained source
 
@@ -19,6 +19,8 @@ Original lane6db9819ead0e1b586376929b8e3652180dbd6d0f contains six pure promo ke
 7. Complete formal phase15 acceptance before closing phase16; formal phase6/13 closure is not an added predecessor, while their required actual sources remain necessary. Then exact-head merge PR273 and verify the actual merge/tree, hand off original read projections to P17, finish the authorized exact-source GREEN release/deploy, update this report/canonical memory/HANDOFF and complete sync plus verified owned cleanup. LIVE, paid calls, credentials and RouterOS remain user-only.
 
 ## Current evidence and dependencies
+
+- USER STOP/SAVE/SYNC 2026-12-03: all Phase16 development, reviews, tests and queued/native requests are stopped until explicit resumption. Save-only work preserves current Runtime2 metadata composition as unreviewed WIP, with its pre-stop Ruff/format/mypy2 result and all runtime controls UNRUN. Reviewed sources7f1821/3ed4/b7d7 retain their exact prior scope; no final train/phase acceptance is inferred. P12 callback successor355d3d75113b296297236ce7e927706cf717cf32 is partial/unreviewed, with two pre-stop Ruff findings, and oldf2 acceptance remains reopened for the supported check_budget alias recursion. The callback lease is handed back; no partial source is adopted. Monitor the official sync lock until it opens, then sync all preserved source/cache/workflow/memory without breaking the lock or deletion guards.
 
 - A neutral promotion catalogue read Protocol now imports only typing, so P17 can type-check and build its READ wire/API/UI without copying Core promotion, gate or retune models. The original Core adapter converts only bounded cursor DATA to native AuditHead/CatalogueAfter, retains the actual reader deadline before/after parsing, calls the one original query and returns the same page.canonical_bytes(). Existing native catalogue classes/reexports and encoder stay byte-identical. SAME integrated CataloguePort3 review CLOSED0 and AST/Ruff/format/mypy3 pass; actual Store/cursor/fixed-cut/no-effect controls are written and Linux UNRUN. P6 actual lifetime injection and HUMAN approval remain open.
 

@@ -21,6 +21,8 @@ from typing import TYPE_CHECKING, Final
 from trader_dash.security import PortalSecurity
 from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
+from trader_domain import promotion_approval as pa
+from trader_domain import promotion_revocation as pr
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import (
     BrainPortalView,
@@ -40,6 +42,9 @@ if TYPE_CHECKING:
     from types import TracebackType
     from typing import Self
 
+    from trader_dash.devices import DeviceCustody, PromotionRevocationTicket
+    from trader_dash.promotion_pairing import OriginalPromotionPairingIssuer
+    from trader_dash.promotion_revocation import PromotionDeviceRevoker
     from trader_domain import trade_display as td
     from trader_domain.brain_portal_view import PortalLastState
 
@@ -279,6 +284,36 @@ def _book_state(state: aw.AdminStateV2) -> PortalAiBookState:
     )
 
 
+async def _promotion_frame(reader: asyncio.StreamReader) -> pa.ApprovalPacket:
+    header = await reader.readexactly(FRAME_HEADER_BYTES)
+    body = await reader.readexactly(frame_length(header))
+    return pa.decode_packet(header + body)
+
+
+def _promotion_confirmation(
+    security: PortalSecurity,
+    facts: RequestFacts,
+    cookie: object,
+    challenge: pa.ApprovalChallenge,
+    intent: pa.ApprovalIntent,
+) -> bytes:
+    with security.paired_write(facts, cookie, WriteMethod.POST):
+        _require(condition=challenge.intent_sha256 == intent.body_sha256)
+        token = security._cookie(cookie)  # noqa: SLF001 -- Released original paired issuer; raw token never enters a frame.
+        device = security._custody.lookup(token)  # noqa: SLF001 -- Current original custody; only its existing digest is bound.
+        if type(device) is not DeviceRecord:
+            raise PortalCoreRefusedError
+        confirmation = pa.ApprovalConfirmation(
+            action="promo.approve.confirm",
+            session_id=challenge.session_id,
+            nonce=challenge.nonce,
+            intent_sha256=intent.body_sha256,
+            device_digest=device.token_digest,
+            method="POST",
+        )
+        return pa.packet_bytes(confirmation)
+
+
 class PortalCoreClient:
     """Single owned in-flight read; constructor path is configuration DATA only.
 
@@ -299,6 +334,9 @@ class PortalCoreClient:
         self._operation: asyncio.Task[object] | None = None
         self._market_channel: _MarketChannel | None = None
         self._signin_channel: _SignInChannel | None = None
+        self._promotion_revocation_children: set[PortalCoreClient] = set()
+        self._promotion_revoker: PromotionDeviceRevoker | None = None
+        self._promotion_pairing_issuer: OriginalPromotionPairingIssuer | None = None
 
     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
         task = asyncio.create_task(_close_exchange(writer, endpoint))
@@ -727,6 +765,7 @@ class PortalCoreClient:
 
         async def close_channels() -> None:
             results = await asyncio.gather(
+                self._close_promotion_revocations(),
                 *(channel.close() for channel in channels if channel is not None),
                 return_exceptions=True,
             )
@@ -764,6 +803,232 @@ class PortalCoreClient:
                 if primary is not None:
                     raise primary from secondary
                 raise
+
+    def bind_promotion_revoker(self, owner: PromotionDeviceRevoker) -> None:
+        """Explicit adapter composition enables its original custody before any issuer use."""
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and not self._promotion_revocation_children
+            and self._promotion_revoker is None
+            and owner.client is self
+        )
+        owner.custody.enable_promotion_fencing()
+        self._promotion_revoker = owner
+
+    def bind_promotion_pairing_issuer(self, owner: OriginalPromotionPairingIssuer) -> None:
+        """Explicit complete original issuer/rotation-owner composition, never a POST."""
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and not self._promotion_revocation_children
+            and self._promotion_pairing_issuer is None
+            and owner.client is self
+            and owner.revoker is self._promotion_revoker
+        )
+        owner.custody.enable_promotion_current_source()
+        self._promotion_pairing_issuer = owner
+
+    def _approval_confirmation(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        challenge: pa.ApprovalChallenge,
+        intent: pa.ApprovalIntent,
+    ) -> bytes:
+        issuer = self._promotion_pairing_issuer
+        if issuer is not None:
+            return issuer.confirmation(security, facts, cookie, challenge, intent)
+        return _promotion_confirmation(security, facts, cookie, challenge, intent)
+
+    async def approve_promotion(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        intent: pa.ApprovalIntent,
+    ) -> pa.ApprovalReply | pa.ApprovalUnavailable:
+        """Issue one native confirmation from this actual paired HTTP POST.
+
+        The browser supplies only intent. Device identity, Core challenge and
+        connection binding are read here; no native admission DTO is a body field.
+        Pairing/revocation and the protected native peer are rechecked before
+        confirmation and before any private result is consumed. No grant escapes.
+        """
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and not self._promotion_revocation_children
+            and os.geteuid() == _PORTAL_UID
+        )
+        with security.paired_write(facts, cookie, WriteMethod.POST):
+            owner = self._promotion_revoker
+            if (
+                owner is None
+                or owner.custody is not security._custody  # noqa: SLF001 -- Same original custody; no token/CSRF is copied.
+                or not owner.custody.promotion_fencing_enabled()
+            ):
+                return pa.ApprovalUnavailable(
+                    action="promo.approve.unavailable", reason="ORIGINAL_OWNER_UNAVAILABLE"
+                )
+            start_frame = pa.packet_bytes(
+                pa.ApprovalStart(action="promo.approve.start", intent=intent)
+            )
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+                        writer.write(start_frame)
+                    await writer.drain()
+                    challenge = await _promotion_frame(reader)
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+                        if isinstance(challenge, pa.ApprovalUnavailable):
+                            reply: pa.ApprovalReply | pa.ApprovalUnavailable = challenge
+                        elif isinstance(challenge, pa.ApprovalChallenge):
+                            writer.write(
+                                self._approval_confirmation(
+                                    security, facts, cookie, challenge, intent
+                                )
+                            )
+                            # This original admission scope holds no custody lock.
+                            # Its exit rechecks revocation before consuming a reply.
+                            await writer.drain()
+                            received = await _promotion_frame(reader)
+                            _require(
+                                condition=not self._closed and _peer(writer, endpoint) == original
+                            )
+                            if (
+                                not isinstance(received, pa.ApprovalReply)
+                                or received.session_id != challenge.session_id
+                            ):
+                                raise PortalCoreRefusedError
+                            reply = received
+                        else:
+                            raise PortalCoreRefusedError
+                    _require(condition=await reader.read(1) == b"")
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+            except (
+                OSError,
+                TimeoutError,
+                WireError,
+                pa.ApprovalWireError,
+                asyncio.IncompleteReadError,
+            ):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            return reply
+        finally:
+            self._busy, self._operation = False, None
+
+    async def finish_promotion_revocation(
+        self, custody: DeviceCustody, ticket: PromotionRevocationTicket, *, deadline_ns: int
+    ) -> bool:
+        """Independent reducing channel; it can fence an already busy approval exchange.
+
+        The exact ACK is consumed only after actual Core peer/nonce checks and
+        original channel cleanup. A failure leaves original custody debt intact.
+        """
+        _require(
+            condition=not self._closed
+            and not self._promotion_revocation_children
+            and os.geteuid() == _PORTAL_UID
+        )
+        remaining = (deadline_ns - custody.clock.monotonic_ns()) / 1_000_000_000
+        _require(condition=remaining > 0)
+        request = pr.RevocationRequest(
+            action="promo.revoke.fence",
+            request_id=os.urandom(16).hex(),
+            device_digest=ticket.device_digest,
+            custody_revision=ticket.custody_revision,
+            deadline_ns=deadline_ns,
+        )
+        child = PortalCoreClient(self._path)
+        self._promotion_revocation_children.add(child)
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        child._busy, child._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(min(_TIMEOUT_S, remaining)):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    writer.write(pr.frame(request))
+                    await writer.drain()
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    body = await reader.readexactly(frame_length(header))
+                    reply = pr.reply_frame(header + body)
+                    _require(
+                        condition=_peer(writer, endpoint) == original
+                        and reply.request_id == request.request_id
+                        and reply.device_digest == ticket.device_digest
+                        and reply.custody_revision == ticket.custody_revision
+                        and reply.status == "DRAINED"
+                    )
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except BaseException as primary:
+                try:
+                    await child._finish(writer, endpoint)
+                except BaseException as secondary:
+                    raise primary from secondary
+                raise
+            else:
+                await child._finish(writer, endpoint)
+                active = True
+
+                class OriginalDrain:
+                    def require_drained(self, given: PromotionRevocationTicket) -> None:
+                        # Only this actual completed native ACK exchange creates the scope.
+                        _require(condition=active and given == ticket and reply.status == "DRAINED")
+
+                try:
+                    return custody.finish_promotion_revocation(ticket, OriginalDrain())
+                finally:
+                    active = False
+        finally:
+            child._busy, child._operation = False, None
+            if child._cleanup is None:
+                self._promotion_revocation_children.discard(child)
+
+    @property
+    def promotion_revocation_debt(self) -> bool:
+        return bool(self._promotion_revocation_children)
+
+    async def _close_promotion_revocations(self) -> None:
+        children = tuple(self._promotion_revocation_children)
+        results = await asyncio.gather(
+            *(child.close() for child in children), return_exceptions=True
+        )
+        failures = []
+        for child, result in zip(children, results, strict=True):
+            if isinstance(result, BaseException):
+                failures.append(result)
+            else:
+                self._promotion_revocation_children.discard(child)
+        if failures:
+            raise failures[0]
 
 
 class _MarketChannel:

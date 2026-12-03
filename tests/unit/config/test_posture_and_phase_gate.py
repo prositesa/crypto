@@ -12,7 +12,13 @@ from tests.conftest import PROJECT_ROOT
 from tests.unit.config.support import valid_bootstrap
 from trader.config import ConfigError, IssueKind, build_settings
 from trader.config import keys as k
-from trader.config.phase_gate import evaluate_phase_exit, exit_names, live_lock_open
+from trader.config.phase_gate import (
+    evaluate_phase_exit,
+    exit_names,
+    formal_exit_dependencies,
+    live_lock_open,
+    unmet_formal_exit_dependencies,
+)
 from trader.config.posture import (
     CODE_CONSTANTS,
     START_POSTURE,
@@ -138,6 +144,69 @@ def test_phase_4_example_count_is_evidence_for_a_result_not_a_truthy_gate_value(
     )
     assert not verdict.passed
     assert verdict.failed == ("property_cases",)
+
+
+# --- Phase 13: measured exit results and the unchanged formal predecessor -----------------
+PHASE_13_NAMES = (
+    "paper_non_get_requests",
+    "shadow_order_creating_requests",
+    "shadow_non_allowlisted_requests",
+    "paper_to_account_paths",
+    "twin_collisions",
+    "gap_replay_goldens_green",
+    "calibration_labels_present",
+    "void_soak_absent",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_13_registration_requires_recorded_results() -> None:
+    assert exit_names(13) == PHASE_13_NAMES
+    assert PHASE_13_NAMES[:-3] == k.PHASE_13_EXIT_NAMES
+    assert exit_names(13)[-3:] == k.COMMON_EXIT_NAMES
+    assert [k.phase_exit_key_name(13, name) for name in exit_names(13)] == [
+        f"phase.13.exit.{name}" for name in PHASE_13_NAMES
+    ]
+    absent = evaluate_phase_exit(13, {})
+    assert not absent.passed
+    assert absent.missing == PHASE_13_NAMES
+    assert evaluate_phase_exit(13, dict.fromkeys(PHASE_13_NAMES, True)).passed
+
+
+@pytest.mark.parametrize("name", PHASE_13_NAMES)
+def test_each_phase_13_result_must_be_present_and_true(name: str) -> None:
+    results = dict.fromkeys(PHASE_13_NAMES, True)
+    del results[name]
+    missing = evaluate_phase_exit(13, results)
+    assert not missing.passed
+    assert missing.missing == (name,)
+    refused = evaluate_phase_exit(13, {**results, name: False})
+    assert not refused.passed
+    assert refused.failed == (name,)
+
+
+@pytest.mark.parametrize("value", [0, 1, "true", None])
+def test_phase_13_needs_a_boolean_result_instead_of_a_raw_measurement(value: object) -> None:
+    verdict = evaluate_phase_exit(
+        13, {**dict.fromkeys(PHASE_13_NAMES, True), "paper_non_get_requests": value}
+    )
+    assert not verdict.passed
+    assert verdict.failed == ("paper_non_get_requests",)
+
+
+def test_phase_13_refuses_an_unregistered_result() -> None:
+    verdict = evaluate_phase_exit(13, {**dict.fromkeys(PHASE_13_NAMES, True), "extra_check": True})
+    assert not verdict.passed
+    assert verdict.unexpected == ("extra_check",)
+
+
+def test_phase_13_registration_preserves_dependency_on_phase_5_and_the_live_lock() -> None:
+    assert formal_exit_dependencies(13) == (5,)
+    assert unmet_formal_exit_dependencies(13, ()) == (5,)
+    assert unmet_formal_exit_dependencies(13, {5}) == ()
+    assert not live_lock_open({5, 13}, k.LIVE_LOCK_PHASE)
 
 
 # --- Phase 5: AR-P-05 plus the Phase 5 plan's acceptance -------------------------------------

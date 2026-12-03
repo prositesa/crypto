@@ -189,11 +189,22 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
     "user_acceptance_checks",
 )
 PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
+PHASE_13_EXIT_NAMES: Final = (
+    "paper_non_get_requests",
+    "shadow_order_creating_requests",
+    "shadow_non_allowlisted_requests",
+    "paper_to_account_paths",
+    "twin_collisions",
+    "gap_replay_goldens_green",
+    "calibration_labels_present",
+    "void_soak_absent",
+)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        13: (*PHASE_13_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

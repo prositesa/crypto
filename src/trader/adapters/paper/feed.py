@@ -4,13 +4,17 @@ This projects exchange DATA and preserves sticky continuity/receipt/clock facts.
 It neither opens a stream nor reconstructs depth from a BBO. T2 application still
 needs the producer's immutable original full-book/mark capture at this receipt;
 reading the latest mutable market view after queueing cannot supply that fact.
-No financial, learning-quality, backfill or order permission is issued here.
+Live stream normal volume is the original nq, never a fallback to full q.
+Both original quantities remain on DATA for audit; archive/header interpretation
+is outside this reader. No financial, learning-quality, backfill or order
+permission is issued here.
 """
 
 from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
@@ -44,6 +48,8 @@ class PaperTradeUnavailable(StrEnum):
     RECEIPT_AGE = "RECEIPT_AGE"
     HOST = "HOST"
     CLOCK = "CLOCK"
+    NORMAL_QUANTITY = "NORMAL_QUANTITY"
+    NO_NORMAL_VOLUME = "NO_NORMAL_VOLUME"
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +61,26 @@ class PaperTradeObservation:
     clock_projection: OffsetObservation | None
     blocked_series: frozenset[NativeDataKey]
     unavailable: tuple[PaperTradeUnavailable, ...]
+
+
+def _normal_quantity(
+    raw: AggregateTrade,
+) -> tuple[Decimal | None, PaperTradeUnavailable | None]:
+    normal = raw.normal_quantity
+    if normal is None:
+        return None, PaperTradeUnavailable.NORMAL_QUANTITY
+    if (
+        not isinstance(normal, Decimal)
+        or not normal.is_finite()
+        or not isinstance(raw.quantity, Decimal)
+        or not raw.quantity.is_finite()
+        or normal < 0
+        or normal > raw.quantity
+    ):
+        raise ValueError("normal quantity must be between zero and original full quantity")
+    if normal == 0:
+        return None, PaperTradeUnavailable.NO_NORMAL_VOLUME
+    return normal, None
 
 
 class PaperTradeReader:
@@ -201,15 +227,18 @@ class PaperTradeReader:
         raw = data.value
         if not isinstance(raw, AggregateTrade):
             raise TypeError("original aggregate print required")
+        normal, quantity_reason = _normal_quantity(raw)
         projection, problems = self._availability(data, blocked)
+        if quantity_reason is not None:
+            problems = (*problems, quantity_reason)
         trade = (
             None
-            if problems
+            if problems or normal is None
             else CoreTrade(
                 sequence=raw.aggregate_id,
                 event_utc_ns=raw.trade_ms * NS_PER_MS,
                 price=raw.price,
-                quantity=raw.quantity,
+                quantity=normal,
                 aggressor=Side.SELL if raw.buyer_maker else Side.BUY,
                 source_event_ref=f"aggTrade:{self._scope.segment.value}:{raw.symbol}:{raw.aggregate_id}",
             )

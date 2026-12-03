@@ -24,10 +24,26 @@ from typing import Final
 # deals with. Case-insensitive.
 _MARKERS: Final = re.compile(
     r"-----BEGIN"  # PEM block
+    # Native envelopes carry unpadded base64url even without an alphanumeric run.
+    r"|(?<![a-z0-9_-])tvk1\.[a-z0-9_-]{43}\.[a-z0-9_-]{6}(?![a-z0-9_-])"
+    r"|(?<![a-z0-9_-])(?:__host-trader_dev|trader_dev|__host-sb_device|__host-sb_pre)"
+    r"""\\*["']?\s*[:=]\s*\\*["']?[a-z0-9_-]{43}(?![a-z0-9_-])"""
     r"|signature="  # signed query string
     r"|x-mbx-apikey"  # Binance key header
     r"|\bbearer\s+[a-z0-9._~+/-]{8,}"  # bearer token
-    r"|\b(?:api[_-]?key|secret|passw(?:or)?d|token)\s*[=:]"  # name=value assignment
+    # A prefixed name starts after "_" too; quoted names occur in JSON/repr.
+    r"|(?<![a-z0-9])(?:api[_-]?key|secret(?:[_-]?key)?|passw(?:or)?d|passphrase|token)"
+    r"""\\*["']?\s*[=:]"""
+    # Transport header names may be quoted pairs, not only name:value text.
+    r"|(?<![a-z0-9])(?:authorization|x-mbx-apikey|x-bapi-api-key|x-bapi-sign|"
+    r"ok-access-(?:key|sign|passphrase)|authent)"
+    r"""(?:\\*["']?\s*[:=]|\\*["']\s*,)"""
+    r"|(?<![a-z0-9_])(?:gh[pousr]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,})"
+    r"(?![a-z0-9_])"
+    r"|(?<![a-z0-9_-])eyj[a-z0-9_-]{2,}\.[a-z0-9_-]{2,}\."
+    r"[a-z0-9_-]{8,}(?![a-z0-9_-])"
+    r"""|(?<![a-z0-9])(?:pair|pairing)[_-]?code\\*["']?\s*[=:]\s*"""
+    r"""\\*["']?[a-z2-7]{8}(?![a-z2-7])"""
     r"|\bsk-[a-z0-9_-]{20,}"  # API-key style prefix
     r"|\bakia[0-9a-z]{16}\b",  # cloud access key id
     re.IGNORECASE,
@@ -38,7 +54,15 @@ _MARKERS: Final = re.compile(
 # documents (ULID 26, client id 36 with a hyphen, symbol 20). Accepted engineering bound EB-11
 # (docs/evidence/step-1b/config-deferred-keys-and-bounds.md).
 LONG_TOKEN_MIN_CHARS: Final = 40
-_LONG_TOKEN: Final = re.compile(rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}")
+# Preserve the original alphanumeric rule. Standard base64 also uses +/;
+# padded base64url encodes the native 32-byte key as 43 characters and "=".
+# Do not treat every long underscore/hyphen identifier or artifact path as base64.
+_LONG_TOKEN: Final = re.compile(
+    rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}"
+    rf"|(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/]{{{LONG_TOKEN_MIN_CHARS},}}"
+    r"={0,2}(?![A-Za-z0-9+/_=-])"
+    r"|(?<![A-Za-z0-9+/_=-])[A-Za-z0-9_-]{43}=(?![A-Za-z0-9+/_=-])"
+)
 
 # SECURITY.md section 12: a secret renders as three asterisks everywhere.
 REDACTED: Final = "***"

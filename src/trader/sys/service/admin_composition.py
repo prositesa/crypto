@@ -24,6 +24,7 @@ from trader.admin.api.api import (
     ReconResolver,
     RiskResumer,
 )
+from trader.admin.audit.verification import AuditVerification
 from trader.config.settings import Settings
 from trader.execution.ejournal import StateDirectory
 from trader.risk.inputs import ceiling_bound_limit_keys
@@ -102,6 +103,7 @@ def compose_admin(
     integrity: IntegrityObserver | None = None,
     controls: AdminControls | None = None,
     schemas: SchemaReads | None = None,
+    audit: AuditVerification | None = None,
 ) -> AdminApi:
     """Compose only after open_writer; no LVA/run id or effect port is fabricated.
 
@@ -132,6 +134,7 @@ def compose_admin(
                 risk=risk,
                 integrity=integrity,
                 schemas=schemas,
+                audit=audit,
             ),
             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
             desk=None if controls is None else controls.desk,
@@ -233,6 +236,7 @@ class _AdminLifetime:
                 publication=self._publication,
                 integrity=self.integrity_failed,
                 schemas=self._schemas,
+                audit=self._bootstrap.metadata_audit(),
             )
 
         result = await self._native(initial_snapshot)
@@ -281,6 +285,7 @@ class _AdminLifetime:
                         publication=self._publication,
                         integrity=self.integrity_failed,
                         schemas=self._schemas,
+                        audit=self._bootstrap.metadata_audit(),
                     )
                     return _SafetySnapshot(safety, authority, api)
 
@@ -315,6 +320,7 @@ class _AdminLifetime:
             "journal.tail",
             "risk.status",
             "release.schemas",
+            "audit.verify",
         ):
             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
         self._integrity_failed = self._withdrawn = True

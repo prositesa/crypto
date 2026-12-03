@@ -89,7 +89,8 @@ def test_staged_private_pair_is_loaded_without_replacing_the_active_key(world: W
         assert dict(keys.custody_inventory()) == inventory
         candidate.close()
         candidate.close()
-        assert holder.load_generation is None
+        closed_holder: SigningKey = holder
+        assert closed_holder.load_generation is None
         assert holder._private.is_wiped
         assert candidate.key(Venue.BINANCE) is None
         with pytest.raises(KeyMismatchError):
@@ -254,6 +255,7 @@ def test_original_sealed_intake_is_one_fixed_unsaved_source_and_close_wipes_owne
                 assert source.key(other) is None
         assert repr(candidate) == str(candidate) == format(candidate, ">40") == "***"
         for value in vector["credentials"].values():
+            assert isinstance(value, str)
             assert value not in repr(candidate)
             assert value not in caplog.text
         assert world.vault.generation() == generation

@@ -24,7 +24,6 @@ from tests.unit.config.test_stream_keys import EXPECTED as PHASE_5_STREAM_DEFAUL
 from tests.unit.config.test_tool_keys import DEFAULTS as PHASE_5_TOOL_DEFAULTS
 from trader.config import ConfigError, IssueKind, Settings, build_settings, default_registry
 from trader.config import keys as k
-from trader.config.posture import CODE_CONSTANTS, START_POSTURE
 from trader.config.registry import DefaultKind
 from trader.config.vocab import (
     AiReach,
@@ -38,7 +37,6 @@ from trader.config.vocab import (
     PlanClass,
     PositionPolicy,
     ProviderId,
-    Rung,
 )
 from trader_domain.brain_catalog import PLANS_OF, TermsStatus, VendorPlan, terms_of
 from trader_domain.key_model import ExchangeKeyModel
@@ -443,25 +441,6 @@ def test_the_defaults_export_says_it_states_no_gate_result() -> None:
     assert not [line for line in text.splitlines() if GATE_STATE_NAME.search(line)]
 
 
-# --- code constants (class C, no source can change them) --------------------------------------
-def test_code_constants_equal_the_decisions() -> None:
-    assert CODE_CONSTANTS.first_run_stage is Rung.OBSERVE  # UD-01, D-14
-    assert CODE_CONSTANTS.live_authorized_at_start is False  # D-15
-    assert CODE_CONSTANTS.ceiling_at_start is Rung.SHADOW  # D-14
-    assert CODE_CONSTANTS.withdrawals_permitted is False  # INV-15
-    assert CODE_CONSTANTS.second_factor_exists is False  # RD-Q-19
-    assert CODE_CONSTANTS.primary_ui == "WEB_LOCAL"  # DP-02, RD-Q-40
-    assert CODE_CONSTANTS.dashboard_bind_host == "127.0.0.1"  # D-03
-    assert CODE_CONSTANTS.margin_type == "ISOLATED"  # INV-14
-    assert CODE_CONSTANTS.position_mode == "ONE_WAY"  # INV-14
-    assert (START_POSTURE.live_authorized, START_POSTURE.ceiling) == (False, Rung.SHADOW)
-
-
-def test_code_constants_cannot_be_reassigned() -> None:
-    with pytest.raises(AttributeError):
-        CODE_CONSTANTS.withdrawals_permitted = True  # type: ignore[misc]
-
-
 def test_every_provider_id_has_an_enable_key_and_none_is_enabled_by_default(
     settings: Settings,
 ) -> None:
@@ -557,11 +536,3 @@ def test_kimi_is_approved_by_the_user_and_waits_only_for_its_adapter() -> None:
     assert "arrives in task B14" in details[0]
     assert "decision" not in details[0]
     assert "terms" not in details[0]
-
-
-def test_the_settings_carry_the_start_posture_and_the_code_constants(settings: Settings) -> None:
-    assert settings.start_posture == START_POSTURE
-    assert settings.start_posture.live_authorized is False
-    assert settings.start_posture.ceiling is Rung.SHADOW
-    assert settings.code_constants is CODE_CONSTANTS
-    assert settings.code_constants.first_run_stage is Rung.OBSERVE

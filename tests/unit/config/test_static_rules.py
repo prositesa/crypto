@@ -52,7 +52,7 @@ def parse(path: Path) -> ast.Module:
 
 def test_the_package_has_sources_to_check() -> None:
     names = {path.name for path in SOURCES}
-    assert {"registry.py", "keys.py", "bootstrap.py", "settings.py", "posture.py"} <= names
+    assert {"registry.py", "keys.py", "bootstrap.py", "settings.py"} <= names
 
 
 # E17 retained native history is a separate, finite role from the pure loader.

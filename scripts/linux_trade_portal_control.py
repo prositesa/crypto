@@ -238,7 +238,6 @@ EXPORT_SOURCE = (
     "src/trader/config/consistency.py",
     "src/trader/config/errors.py",
     "src/trader/config/keys.py",
-    "src/trader/config/posture.py",
     "src/trader/config/registry.py",
     "src/trader/config/rows.py",
     "src/trader/config/secret_scan.py",

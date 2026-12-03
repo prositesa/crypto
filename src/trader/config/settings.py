@@ -30,7 +30,6 @@ from trader.config.bootstrap import BootstrapConfig, directories_within, load_bo
 from trader.config.consistency import ceiling_issues, check_consistency
 from trader.config.errors import ConfigError, ConfigIssue, IssueKind, single_issue
 from trader.config.keys import RUNTIME_HARNESS_ROOT, default_registry
-from trader.config.posture import CODE_CONSTANTS, START_POSTURE, CodeConstants, Posture
 from trader.config.registry import AnyKey, DefaultKind, Key, NamespaceRule, Registry
 from trader.config.rows import ConfigRow
 from trader.config.vocab import ActorKind, KeyClass
@@ -67,19 +66,6 @@ class Settings:
         if key.name not in self.values:
             return None
         return cast("T", self.values[key.name])
-
-    @property
-    def code_constants(self) -> CodeConstants:
-        """The class C values: first-run stage OBSERVE, no withdrawals, no second factor, ..."""
-        return CODE_CONSTANTS
-
-    @property
-    def start_posture(self) -> Posture:
-        """What every start is: ``live_authorized`` false and ceiling SHADOW (D-14, D-15).
-
-        Not a stored value and not configurable: no row or file can change it.
-        """
-        return START_POSTURE
 
     def version_of(self, key: AnyKey) -> int:
         """The version of the row in force, or ``DEFAULT_VERSION`` for a default."""

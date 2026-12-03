@@ -212,7 +212,7 @@ C:/Users/NSDAA/CRYPTO/
   src/trader_domain/      L0: ids, Decimal money, events, reason codes, schemas, state enums, table metadata
   src/trader/             process core
     store/ bus/ sys/      Store, migrations, audit chain; Bus, Timers; Sys, Power, preflight
-    config/               Config: key registry, strict loader, bootstrap file, start posture, phase gate (AR-R-02)
+    config/               Config: key registry, strict loader, bootstrap file, phase gate (AR-R-02)
     marketdata/ intel/    MarketData; Intel, OppEngine
     risk/ execution/ recon/ adapters/   RiskEngine, Portfolio; ExecEngine, OMS, Guard; Recon; base, binance, paper, sim
     agent/ tools/         Scheduler, Evidence, Budget, Router, ProvMgr, ProvPerf; ToolGateway

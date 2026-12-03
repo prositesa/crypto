@@ -1,6 +1,5 @@
-"""Start posture (D-14, D-15) and the phase gate: AR-P-01 exit checks and the software live lock."""
+"""The phase gate: AR-P-01 exit checks and the software live lock."""
 
-import itertools
 import json
 import re
 
@@ -13,68 +12,6 @@ from tests.unit.config.support import valid_bootstrap
 from trader.config import ConfigError, IssueKind, build_settings
 from trader.config import keys as k
 from trader.config.phase_gate import evaluate_phase_exit, exit_names, live_lock_open
-from trader.config.posture import (
-    CODE_CONSTANTS,
-    START_POSTURE,
-    Posture,
-    validate_posture,
-    verify_start_posture,
-)
-from trader.config.vocab import REAL_MONEY_RUNGS, Rung
-
-
-# --- posture --------------------------------------------------------------------------------
-def test_the_only_posture_a_start_may_have_is_unauthorized_with_ceiling_shadow() -> None:
-    posture = verify_start_posture(live_authorized=False, ceiling=Rung.SHADOW)
-    assert posture == START_POSTURE
-    assert (posture.live_authorized, posture.ceiling) == (False, Rung.SHADOW)
-
-
-@pytest.mark.parametrize(
-    ("authorized", "ceiling"),
-    [
-        (authorized, ceiling)
-        for authorized, ceiling in itertools.product((False, True), Rung)
-        if (authorized, ceiling) != (False, Rung.SHADOW)
-    ],
-)
-def test_every_other_posture_refuses_the_start(authorized: bool, ceiling: Rung) -> None:
-    with pytest.raises(ConfigError) as caught:
-        verify_start_posture(live_authorized=authorized, ceiling=ceiling)
-    assert caught.value.kinds == {IssueKind.CONTRADICTORY_MODE}
-
-
-def test_authorization_never_survives_a_restart_even_when_it_is_self_consistent() -> None:
-    """ "Authorized, real-money ceiling" is consistent in itself; a START still refuses it."""
-    validate_posture(Posture(live_authorized=True, ceiling=Rung.FULL_LIVE))
-    with pytest.raises(ConfigError) as caught:
-        verify_start_posture(live_authorized=True, ceiling=Rung.FULL_LIVE)
-    assert "never survives a restart" in str(caught.value)
-
-
-@pytest.mark.parametrize("ceiling", sorted(REAL_MONEY_RUNGS))
-def test_a_real_money_ceiling_without_authorization_is_a_contradiction(ceiling: Rung) -> None:
-    with pytest.raises(ConfigError) as caught:
-        validate_posture(Posture(live_authorized=False, ceiling=ceiling))
-    assert caught.value.kinds == {IssueKind.CONTRADICTORY_MODE}
-
-
-@pytest.mark.parametrize("ceiling", [r for r in Rung if r not in REAL_MONEY_RUNGS])
-def test_authorization_with_a_ceiling_below_real_money_is_a_contradiction(ceiling: Rung) -> None:
-    with pytest.raises(ConfigError):
-        validate_posture(Posture(live_authorized=True, ceiling=ceiling))
-
-
-def test_a_consistent_authorized_posture_is_valid_for_the_phase_that_grants_it() -> None:
-    for ceiling in REAL_MONEY_RUNGS:
-        validate_posture(Posture(live_authorized=True, ceiling=ceiling))
-
-
-def test_the_first_run_stage_is_observe_and_is_not_a_real_money_rung() -> None:
-    assert CODE_CONSTANTS.first_run_stage is Rung.OBSERVE
-    assert CODE_CONSTANTS.first_run_stage not in REAL_MONEY_RUNGS
-    assert CODE_CONSTANTS.ceiling_at_start not in REAL_MONEY_RUNGS
-
 
 # --- phase gate: the exit checks of AR-P-01 ------------------------------------------------------
 PHASE_1_RESULTS = {

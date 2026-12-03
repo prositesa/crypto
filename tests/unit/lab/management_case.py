@@ -11,7 +11,7 @@ from decimal import Decimal
 from hashlib import sha256
 
 from tests.unit.domain.quality_support import make_global, symbol_verdict
-from tests.unit.lab import FAMILY, KEY, make_job
+from tests.unit.lab import FAMILY, KEY, make_candle, make_job
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_crp3_plan import MINUTES, ComposerCase, composer_case
 from tests.unit.lab.test_generated_driver import source_manifest
@@ -28,14 +28,16 @@ from tests.unit.trigger.support.bridge import PASSING_COST
 from trader_domain.candles import CandleKind, Timeframe
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
-from trader_domain.crp3_economics import Crp3Economics, build_crp3_economics
+from trader_domain.crp3_economics import Crp3Economics, Crp3ExitObservation, build_crp3_economics
 from trader_domain.crp3_plan import Crp3Setup, compose_crp3_plan
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.guard_wire import GuardFacts
+from trader_domain.lab_input import GeneratedExecutionSeed, RiskSourcePublication
 from trader_domain.lab_spec import TimeWindow
 from trader_domain.lab_vocab import DataTier, LabLabel
 from trader_domain.latency_model import Profile
+from trader_domain.market_quality import GlobalState
 from trader_domain.paper_cash import scalar400_exact
 from trader_domain.paper_queue import QueuePolicy
 from trader_domain.plan_eval import (
@@ -47,13 +49,20 @@ from trader_domain.plan_eval import (
     GuardUpdate,
     PlanContext,
     StateUpdate,
+    Tri,
     TriggerEvent,
     TriggerParams,
     VirtualRuleAuthority,
 )
 from trader_domain.plan_intent import PlanAuthority, PlanIntentIds
 from trader_domain.plan_vocab import RULE_PLAN_MAX_LIFE_MS, BarFrame, PredicateKind
-from trader_domain.replay_events import AggTradePrint, BarClosed, ReplayEvent, event_order_key
+from trader_domain.replay_events import (
+    AggTradePrint,
+    BarClosed,
+    CandleData,
+    ReplayEvent,
+    event_order_key,
+)
 from trader_domain.replay_merge import ReplayClock, ReplayLoop
 from trader_domain.risk_ceilings import PaperSteps, paper_guard_snapshot
 from trader_domain.risk_evaluate import InstrumentDerived, decide
@@ -105,6 +114,12 @@ from trader_lab.generate import (
     address_generated_intent,
     produce_generated_intent,
 )
+from trader_lab.management import (
+    ManagementRiskDecision,
+    ProducedManagementIntent,
+    evaluate_management,
+    management_intents_of_exit,
+)
 from trader_lab.plan_source import (
     GeneratedPlanFire,
     NativeReferenceBinding,
@@ -112,6 +127,7 @@ from trader_lab.plan_source import (
     PreparedCrp3Binding,
     RawPlanSource,
 )
+from trader_lab.risk_source import CausalRiskSource, decode_risk_publications
 from trader_lab.runner import AddressedCase, BacktestMode, BacktestRunner, KernelResult
 
 D = Decimal
@@ -137,6 +153,19 @@ class ManagementEntryCase:
     completed: tuple[KernelResult, ...]
     fired_at: AggTradePrint
     filled_at: AggTradePrint
+
+
+@dataclass(frozen=True, slots=True)
+class ManagementExitCase:
+    """Held native positions through original exit DATA and the reducing risk answer."""
+
+    entry: ManagementEntryCase
+    events: tuple[ReplayEvent, ...]
+    boundary: ReplayEvent
+    risk_source: CausalRiskSource
+    observations: tuple[Crp3ExitObservation, ...]
+    produced: tuple[ProducedManagementIntent, ...]
+    decisions: tuple[ManagementRiskDecision, ...]
 
 
 def _composer() -> ComposerCase:
@@ -846,4 +875,217 @@ def management_entry_case(
         completed,
         fired_at,
         filled_at,
+    )
+
+
+def management_exit_events() -> tuple[ReplayEvent, ...]:
+    """Declare seven original M15 frames as native M1 DATA before the job exists.
+
+    The last close lies below five preceding lows. The first forming minute
+    contains the declared entry prints, including their volume and high. These
+    are new synthetic captures, never a shifted historical source or TRUE fact.
+    """
+    events: list[ReplayEvent] = []
+    shapes = (
+        (D("99.25"), D(104), D(102)),
+        *((D(100), D(103), D(102)),) * 5,
+        (D("99.25"), D(102), D("99.50")),
+    )
+    for index in range(EXIT_MINUTES):
+        low, high, close = shapes[index // FRAME.one_minute_bars]
+        opening = (MINUTES + index) * Timeframe.M1.milliseconds
+        first = index == 0
+        candle = replace(
+            make_candle(),
+            open_time_ms=opening,
+            close_time_ms=opening + Timeframe.M1.milliseconds - 1,
+            low=low,
+            high=high,
+            close=close,
+            volume=D(200) if first else D(2),
+            quote_volume=D(20200) if first else D(201),
+            taker_buy_volume=D(100) if first else D(1),
+            taker_buy_quote_volume=D(10100) if first else D(100),
+        )
+        events.append(
+            BarClosed(
+                exchange_ns=candle.close_time_ms * NS_PER_MS,
+                available_ns=(candle.close_time_ms + 1) * NS_PER_MS,
+                key=KEY,
+                family=FAMILY,
+                epoch_id="synthetic-original-epoch",
+                source_ref="synthetic-original-management-exit-minute-captures",
+                seq=MINUTES + 4 + index,
+                candle=CandleData.from_candle(candle),
+            )
+        )
+    return tuple(events)
+
+
+def management_risk_source(entry: ManagementEntryCase) -> CausalRiskSource:
+    """Preserve an original partial publication made at the actual first-fill cut.
+
+    Its missing entry-only observations are intentional native DATA. They are
+    not filled with the entry's old market, guard or incident records. The only
+    later timestamp projection is RiskInputs.now_utc_ns in current_snapshot.
+    """
+    observed_ns = entry.filled_at.available_ns
+    inputs = RiskInputs(
+        book=RiskBook.BACKTEST,
+        now_utc_ns=observed_ns,
+        accounts=(),
+        operating=OperatingFacts(
+            as_of_utc_ns=observed_ns,
+            ai_available=None,
+            db_ok=None,
+            audit_ok=None,
+            malformed_ai_response=None,
+        ),
+        venue_operating=(),
+        venue_authorizations=(),
+        global_quality=GlobalQuality(
+            state=GlobalState.UNKNOWN,
+            ntc_codes=(),
+            as_of_utc_ns=observed_ns,
+        ),
+        instruments=(),
+        brackets=(),
+        fees=(),
+        markets=(),
+        reservations=(),
+        outcomes=(),
+        live_authorization=None,
+        venue_activations=(),
+        coin_mappings=(),
+    )
+    policy = replace(
+        entry.facts.policy,
+        guard=None,
+        guard_origin=None,
+        guard_leverage=None,
+        ceiling=None,
+        funding=(),
+    )
+    publication = RiskSourcePublication.capture(
+        before_event=event_order_key(entry.filled_at),
+        source_ref="synthetic-original-management-partial-risk-publication",
+        available_ns=observed_ns,
+        inputs=inputs,
+        policy=policy,
+        observation=None,
+        derived=None,
+        aggregate=None,
+    )
+    size = len(publication.canonical_bytes())
+    snapshots = decode_risk_publications(
+        (publication,),
+        max_publications=1,
+        max_publication_bytes=size,
+        checkpoint=lambda: entry.runner.checkpoint(entry.completed),
+    )
+    # These are the original immutable execution configuration DATA. No current
+    # PlanFacts, entry FIRE, price or dispatch identity is constructed or reused
+    # for management; current_snapshot uses only the actual event and clock.
+    assert entry.runner.finance is not None
+    capabilities = entry.runner.finance.original.base.capabilities
+    execution = GeneratedExecutionSeed(
+        source_ref="synthetic-original-management-execution-configuration",
+        scope=capabilities.scope,
+        capabilities=capabilities,
+        max_slippage_bps=entry.facts.policy.entry_slippage_bps,
+        gtd_s=900,
+        gtx_ttl_s=900,
+        resting_allowed=True,
+        remainder_policy=RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
+        protection_window_ns=NS_PER_S,
+        attempt=0,
+        slice=0,
+        revision=0,
+    )
+    return CausalRiskSource(
+        entry.runner.job,
+        entry.facts.limits,
+        execution,
+        snapshots,
+        max_publications=1,
+        max_publication_bytes=size,
+        checkpoint=lambda: entry.runner.checkpoint(entry.completed),
+    )
+
+
+def management_exit_case() -> ManagementExitCase:
+    """Real entry -> original channel exit -> original management factory -> P4.
+
+    A separate native book/mark capture is explicitly supplied at the final
+    boundary. Its prices/depth/sequence are declared synthetic book DATA, not a
+    Bar-to-book conversion, liquidity proxy or invented production observation.
+    No reducing request or native management close is constructed here.
+    """
+    events = management_exit_events()
+    boundary = events[-1]
+    book = ReferenceBook(
+        event_order_key(boundary),
+        MarketFrame(
+            2,
+            boundary.available_ns,
+            D("99.75"),
+            D("99.50"),
+            (LiquidityLevel(D("99.74"), D(100)),),
+            (LiquidityLevel(D("99.76"), D(100)),),
+        ),
+        501,
+    )
+    # Each future event reaches both original worlds, and the one independent
+    # book capture is observed once per world. These are financial call units.
+    entry = management_entry_case(
+        future_events=events,
+        future_books=(book,),
+        additional_financial_boundaries=2 * len(events) + 2,
+    )
+    assert entry.runner.finance is not None
+    for snapshot in entry.runner.finance.snapshots():
+        state = entry.runner.finance.management_state(snapshot.profile)
+        assert state is not None
+        assert book.frame.mark_price > state.stop
+        assert all(
+            isinstance(event, BarClosed) and event.candle.low > state.stop for event in events
+        )
+    source = management_risk_source(entry)
+    for event in ReplayLoop((events,), entry.runner.clock):
+        entry.runner.ingest_replay_event(event, entry.completed)
+    observations: list[Crp3ExitObservation] = []
+    produced: list[ProducedManagementIntent] = []
+    decisions: list[ManagementRiskDecision] = []
+    for profile in (Profile.BASE, Profile.STRESS):
+        state = entry.runner.finance.management_state(profile)
+        assert state is not None
+        snapshot = next(row for row in entry.runner.finance.snapshots() if row.profile is profile)
+        assert snapshot.engine.quantity == state.quantity
+        assert len(snapshot.engine.fills) == 1
+        assert all(not fill.liquidation for fill in snapshot.engine.fills)
+        observation = entry.economics.exit_condition.observe(
+            facts=entry.runner.facts,
+            clock=entry.runner.clock,
+            initial_fill_ref=state.first_fill_sha256,
+            initial_fill_ns=state.first_fill.utc_ns,
+        )
+        assert observation.channel is Tri.TRUE
+        assert not observation.time_reached
+        (original,) = management_intents_of_exit(
+            state,
+            observation,
+            trigger_ref=boundary.digest(),
+        )
+        decision = evaluate_management(
+            original,
+            source,
+            entry.runner,
+            boundary,
+            completed=entry.completed,
+        )
+        observations.append(observation)
+        produced.append(original)
+        decisions.append(decision)
+    return ManagementExitCase(
+        entry, events, boundary, source, tuple(observations), tuple(produced), tuple(decisions)
     )

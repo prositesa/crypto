@@ -32,6 +32,7 @@ from trader.sys.service import (
     paper_runtime,
 )
 from trader.sys.service.management_execution import NativePaperManagementExecution
+from trader.sys.service.management_facts import NativePaperManagementFacts
 from trader.sys.service.management_runtime import (
     NativeManagementJournalOwner,
     NativeManagementRuntime,
@@ -594,6 +595,14 @@ def _service_quote_inputs(
     management_execution.bind_runtime(management)
     # Own the resource before the next constructor can fail during staging.
     owner._management = management  # noqa: SLF001 -- One service lifetime owns this same runtime.
+    facts = NativePaperManagementFacts(
+        risk=preview.risk,
+        management=management,
+        source=financial,
+        hub=market.hub,
+        clock_bundle=clock,
+        settings=inputs.settings,
+    )
     execution = paper_execution.NativePaperExecution(
         runtime,
         preview,
@@ -602,6 +611,7 @@ def _service_quote_inputs(
         market.hub,
         authorities=inputs.authorities,
         management=management,
+        management_facts=facts,
     )
     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
     return runtime

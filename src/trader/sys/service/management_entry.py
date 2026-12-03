@@ -244,8 +244,14 @@ async def observe_management_current_cut(
     trade_ref: str,
     *,
     deadline_ns: int,
+    on_current: Callable[[PaperManagementCurrentCut, ManagementRecord], Awaitable[None]]
+    | None = None,
 ) -> ManagementRecord:
-    """After recovery/Paper FULL, ingest actual fills outside all Writer/Exec locks."""
+    """Ingest fills, then deliver SAME current DATA outside all Writer/Exec locks.
+
+    A callback failure propagates after the original record is durable. It does
+    not roll back/replace that record; its normal source can redeliver this DATA.
+    """
     from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError  # noqa: PLC0415 -- Keep the pre-TX2 entry capture independent of native Source construction.
 
     current = await source.management_current_cut(trade_ref, deadline_ns=deadline_ns)
@@ -253,11 +259,14 @@ async def observe_management_current_cut(
         raise NativePaperFinancialUnavailableError(
             "PAPER_MANAGEMENT_CURRENT_WHOLE_DEBT_CLOSURE_REQUIRED"
         )
-    return await _management_fill_capture(current).deliver(
+    record = await _management_fill_capture(current).deliver(
         runtime,
         trade_ref=trade_ref,
         journal_deadline_ns=deadline_ns,
     )
+    if on_current is not None:
+        await on_current(current, record)
+    return record
 
 
 async def open_protected_primary(
@@ -267,6 +276,8 @@ async def open_protected_primary(
     trade_ref: str,
     *,
     deadline_ns: int,
+    on_current: Callable[[PaperManagementCurrentCut, ManagementRecord], Awaitable[None]]
+    | None = None,
 ) -> None:
     """Join actual native DATA to one Core runtime, outside execution locks.
 
@@ -306,7 +317,9 @@ async def open_protected_primary(
         ):
             raise unavailable("PAPER_MANAGEMENT_SAVED_CORE_ENTRY_CHANGED")
         await recover_management_entry(runtime, trade_ref, deadline_ns=deadline_ns)
-        await observe_management_current_cut(runtime, source, trade_ref, deadline_ns=deadline_ns)
+        await observe_management_current_cut(
+            runtime, source, trade_ref, deadline_ns=deadline_ns, on_current=on_current
+        )
         return
     captured = await source.management_current_cut(trade_ref, deadline_ns=deadline_ns)
     if captured is None:
@@ -337,13 +350,17 @@ async def open_protected_primary(
     # the external cumulative baseline come together from this SAME current cut;
     # an equal current Q never implies that earlier exits were zero.
     opening, target = _management_fill_capture(captured).opening(trade)
-    await _collect_original_management_call(
+    record = await _collect_original_management_call(
         runtime,
         ("open", trade, deadline_ns, opening, target),
         lambda: runtime.open(
             trade, journal_deadline_ns=deadline_ns, opening_fills=opening, take_profit=target
         ),
     )
+    if on_current is not None:
+        # Core FULL has already returned; no lock or borrowed Writer crosses
+        # this DATA delivery. Failure keeps the actual durable open recoverable.
+        await on_current(captured, record)
 
 
 async def recover_management_entry(

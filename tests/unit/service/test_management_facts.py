@@ -10,11 +10,14 @@ from __future__ import annotations
 import asyncio
 from typing import TYPE_CHECKING
 
+import pytest
+
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_management_first_fill_recovery as managed_cases
 from tests.unit.service import test_paper_management_origin as origin_cases
 from trader.store.repos.paper_risk import PaperRiskRepository
 from trader.sys.service.brain_market import HubFacts
+from trader.sys.service.management_entry import observe_management_current_cut
 from trader.sys.service.management_facts import NativePaperManagementFacts
 from trader_domain.brain_targets import TARGET_HISTORY_HOURS
 from trader_domain.candles import Timeframe
@@ -26,8 +29,6 @@ from trader_domain.risk_sizing import round_trip_cost_fraction
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from tests.unit.service.native_paper_market_peer import _CrossingPeer
     from trader.marketdata.session import MarketHub
@@ -83,22 +84,57 @@ def _assert_original_native_values(
     )
 
 
+def _forward_automatic_facts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[list[tuple[NativePaperManagementFacts, ManagementRecord]], asyncio.Event]:
+    original_observe = NativePaperManagementFacts.observe_current
+    automated: list[tuple[NativePaperManagementFacts, ManagementRecord]] = []
+    automatic = asyncio.Event()
+
+    async def observe_factory(
+        self: NativePaperManagementFacts,
+        current: PaperManagementCurrentCut,
+        record: ManagementRecord,
+        *,
+        journal_deadline_ns: int,
+        operation_horizon: ManagementOperationHorizonV1 | None,
+    ) -> tuple[ManagementRecord, ManageFacts] | None:
+        assert operation_horizon is None
+        result = await original_observe(
+            self,
+            current,
+            record,
+            journal_deadline_ns=journal_deadline_ns,
+            operation_horizon=operation_horizon,
+        )
+        automated.append((self, record))
+        automatic.set()
+        return result
+
+    monkeypatch.setattr(NativePaperManagementFacts, "observe_current", observe_factory)
+    return automated, automatic
+
+
 def test_original_cut_supplies_real_facts_without_a_second_read_or_response_horizon(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
 ) -> None:
     async def scenario() -> None:
+        automated, automatic = _forward_automatic_facts(monkeypatch)
         async with managed_cases._actual_managed(tmp_path, monkeypatch, crossing_peer) as managed:
+            await asyncio.wait_for(automatic.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
             execution, runtime = managed.owner, managed.runtime
             source = execution._financial
             original_read = source.management_current_cut
             original_projection = PaperRiskRepository.capture_source
             reads: list[str] = []
             projections: list[NativePaperSourceV2] = []
+            caller = asyncio.current_task()
 
             async def observe_read(
                 trade_ref: str, *, deadline_ns: int
             ) -> PaperManagementCurrentCut | None:
-                reads.append(trade_ref)
+                if asyncio.current_task() is caller:
+                    reads.append(trade_ref)
                 return await original_read(trade_ref, deadline_ns=deadline_ns)
 
             def observe_projection(
@@ -119,14 +155,9 @@ def test_original_cut_supplies_real_facts_without_a_second_read_or_response_hori
             )
             assert current is not None
             assert any(current.source is result for result in projections)
-            producer = NativePaperManagementFacts(
-                management=runtime,
-                risk=execution.risk,
-                source=source,
-                hub=execution._hub,
-                clock_bundle=execution._bundle,
-                settings=execution._origin.settings,
-            )
+            producer = execution._management_facts
+            assert producer is not None
+            assert any(owner is producer and row == managed.opened for owner, row in automated)
             original_handle = runtime.handle
             handles: list[ManagementEvent] = []
 
@@ -164,5 +195,87 @@ def test_original_cut_supplies_real_facts_without_a_second_read_or_response_hori
             assert record.trade.profile == managed.opened.trade.profile
             assert record.trade.fill_ns == managed.opened.trade.fill_ns
             monkeypatch.setattr(runtime, "handle", original_handle)
+
+    asyncio.run(scenario())
+
+
+class _AfterCoreFullError(RuntimeError):
+    """One DATA callback fails after the original durable management result."""
+
+
+@pytest.mark.parametrize("cancel", [False, True], ids=["visible-error", "cancelled-observer"])
+def test_callback_failure_preserves_original_full_and_redelivers_without_another_effect(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: _CrossingPeer,
+    *,
+    cancel: bool,
+) -> None:
+    async def scenario() -> None:
+        async with managed_cases._actual_managed(tmp_path, monkeypatch, crossing_peer) as managed:
+            owner, runtime = managed.owner, managed.runtime
+            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            delivered: list[ManagementRecord] = []
+            reached, blocked = asyncio.Event(), asyncio.Event()
+            failure = _AfterCoreFullError("original DATA callback failed")
+
+            async def interrupt(
+                _current: PaperManagementCurrentCut, record: ManagementRecord
+            ) -> None:
+                delivered.append(record)
+                reached.set()
+                if cancel:
+                    await blocked.wait()
+                raise failure
+
+            job = asyncio.create_task(
+                observe_management_current_cut(
+                    runtime,
+                    owner._financial,
+                    managed.opened.trade.trade_ref,
+                    deadline_ns=deadline,
+                    on_current=interrupt,
+                )
+            )
+            try:
+                await asyncio.wait_for(reached.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+                if cancel:
+                    job.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await job
+                else:
+                    with pytest.raises(_AfterCoreFullError) as raised:
+                        await job
+                    assert raised.value is failure
+            finally:
+                if not job.done():
+                    job.cancel()
+                (outcome,) = await asyncio.gather(job, return_exceptions=True)
+                if (
+                    isinstance(outcome, BaseException)
+                    and outcome is not failure
+                    and not isinstance(outcome, asyncio.CancelledError)
+                ):
+                    raise outcome
+            (original,) = delivered
+            # Read the actual committed Core row after the callback observer left.
+            assert await managed_cases._core_latest(owner, original.trade.trade_ref) == original
+
+            async def collect(
+                _current: PaperManagementCurrentCut, record: ManagementRecord
+            ) -> None:
+                delivered.append(record)
+
+            result = await observe_management_current_cut(
+                runtime,
+                owner._financial,
+                original.trade.trade_ref,
+                deadline_ns=deadline,
+                on_current=collect,
+            )
+            assert result == original
+            assert delivered == [original, original]
+            assert result.pending == original.pending == ()
+            assert await managed_cases._core_latest(owner, original.trade.trade_ref) == original
 
     asyncio.run(scenario())

@@ -65,8 +65,11 @@ if TYPE_CHECKING:
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingsOutcome
     from trader.marketdata.session import MarketHub
+    from trader.positions.manager import ManagementRecord
     from trader.risk.engine import RiskEngine
     from trader.risk.inputs import AuthoritySource
+    from trader.store.repos.paper_protection import PaperManagementCurrentCut
+    from trader.sys.service.management_facts import NativePaperManagementFacts
     from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_inputs import NativePaperInputs
@@ -205,7 +208,7 @@ class NativePaperExecution:
     _startup: asyncio.Task[None] | None
     _recovery: asyncio.Task[tuple[ExecutionReport, ...]] | None
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Preserve explicit original actors and the optional DATA port ABI.
         self,
         runtime: NativePaperRuntime,
         preview: NativePaperInputs,
@@ -215,6 +218,7 @@ class NativePaperExecution:
         *,
         authorities: AuthoritySource | None = None,
         management: NativeManagementRuntime | None = None,
+        management_facts: NativePaperManagementFacts | None = None,
     ) -> None:
         parts = _selected_parts(preview)
         # Composition joins, checked once: the SAME runtime, Source, clock and Hub.
@@ -234,12 +238,23 @@ class NativePaperExecution:
         self._runtime, self._preview = runtime, preview
         self._bundle, self._financial, self._hub = bundle, financial, hub
         self._origin = origin
-        if management is not None and (
-            management._owner._store is not origin.store  # noqa: SLF001 -- Concrete same-owner composition.
-            or management._manager._risk is not preview.risk  # noqa: SLF001 -- Same actual Risk, never a substitute.
+        if (
+            management is not None
+            and (
+                management._owner._store is not origin.store  # noqa: SLF001 -- Concrete same-owner composition.
+                or management._manager._risk is not preview.risk  # noqa: SLF001 -- Same actual Risk, never a substitute.
+            )
+        ) or (
+            management_facts is not None
+            and (
+                management_facts.management is not management
+                or management_facts.source is not financial
+                or management_facts.clock_bundle is not bundle
+                or management_facts.risk is not preview.risk
+            )
         ):
             raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_SAME_NATIVE_OWNERS_REQUIRED")
-        self._management = management
+        self._management, self._management_facts = management, management_facts
         self._repository = preview.risk._repository  # noqa: SLF001 -- Exact original native owner association.
         self._loop = asyncio.get_running_loop()
         self._clock, self._keys = parts.clock, parts.keys
@@ -522,6 +537,19 @@ class NativePaperExecution:
         task = asyncio.current_task()
         if task is not self._market and task not in self._requests:
             raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_RETAINED_CALLER_REQUIRED")
+
+        async def on_current(current: PaperManagementCurrentCut, record: ManagementRecord) -> None:
+            if self._management_facts is not None:
+                # The measured original response-H producer is not bound yet.
+                # DB observation bounds grant DATA only, never handle/Risk/send.
+                await self._management_facts.observe_current(
+                    current,
+                    record,
+                    journal_deadline_ns=deadline_ns,
+                    operation_horizon=None,
+                )
+
+        callback = on_current if self._management_facts is not None else None
         recovery: tuple[str, ...] = ()
         if self._management is not None:
             recovery = await self._management._owner.read_recovery_refs(  # noqa: SLF001 -- Original Core audit is the recovery index, including flat/removed covers.
@@ -536,6 +564,7 @@ class NativePaperExecution:
                     self._financial,
                     reference,
                     deadline_ns=deadline_ns,
+                    on_current=callback,
                 )
         protection = self._runtime.require_native_protection()
         for cover in protection._owner.desk.covers():  # noqa: SLF001 -- Same actual protection graph, DATA only.
@@ -567,6 +596,7 @@ class NativePaperExecution:
                 self._financial,
                 cover.trade.trade_id,
                 deadline_ns=deadline_ns,
+                on_current=callback,
             )
 
     async def _observe_market(self, deadline_ns: int) -> None:

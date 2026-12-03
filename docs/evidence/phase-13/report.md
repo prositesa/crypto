@@ -11,8 +11,9 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
 
 Latest user instruction: continue Phase13 through full closure. The user stop
 below is historical and no longer pauses owned source construction. Current
-main636292117b is composed; its new P6 owner is Claude85437152. Actual owned
-Linux/SSH/native jobs are zero and no old allocation is reused. The saved
+main85ad422978 is composed in the frozen16b4 source; P6 is owned by Claude85437152.
+One official x86 B92 is running as session39740. SSH/native jobs remain zero;
+no historical allocation is reused. The saved
 eligible cut was read back at immutable sync-state
 `f120e7b9bf173efff4476740075c177191d63d5e`: 97/97 named files MATCH,
 zero pending/different. This excludes the retained large ZIP and generated DB.
@@ -134,6 +135,24 @@ this carrier: both default IOC terminal/FULL/reopen nodes in
 `test_native_paper_market_refresh.py`. The first file is byte-exact with P6
 8dff; other call-chain files differ, so acceptance/reuse waits on the actual
 current-source Linux result, not a name or constructor association.
+
+### Whole native operation lifetime
+
+The actual pre-factory TransportSpy.native_operation now uses the same original
+NativeSpyOperation and task context through worker creation, PAPER work and
+physical resource retirement. The original bootstrap retires observation only
+after its HTTP close succeeds. Missing binding, inherited work outside a retained
+scope, early detachment and an unretired resource preserve UNKNOWN; no recorder
+flag grants financial or mode authority. Nested scopes restore their parent and
+release completed binding references.
+
+The genuine public IOC/FULL/same-files-reopen witness and nine lifetime/context
+controls are built. Same integrated review CLOSED0 and actual compile/Ruff/format/
+strict mypy4 PASS. Functional controls are UNRUN on this source; frozen16b4 does
+not qualify these later changes. Actual source SHAs are 3921bf95ace1 (spy) and
+f516dda70d4a (bootstrap); final test SHAs are e2383965e15c and ed179fefbb3c.
+Exact hashes/results: .cache/integration/p13-built-source-20261203/parent-final-static4.json
+(SHA256 8c321c70ba3c140fa4ab3d79fa5cbabcb555042310aaec9e349482546a475516).
 
 ## Proven source and existing evidence
 

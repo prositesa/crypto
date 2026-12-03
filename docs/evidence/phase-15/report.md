@@ -25,6 +25,8 @@ The official archive b931e4a3df7bbe92beeff0dbb18aabbacaddadfb2344ad4ca28797fad78
 
 The saved committed construction through444db978b4 includes exact-ratio report operands, actual indexed fee occurrences, original saved-terminal recovery, at-cut history, nested physical SQL budgets and the one generated recipe/source/cap/context binding. Financial output is still INCOMPLETE. At stop, the LearnEvents capture/read physical SQL-budget repair and direct causal test have source-C0 but strict/runtime remain UNRUN. NEW retune_periodic.py and its direct test are PARTIAL UNREVIEWED; latest written style fixes are unchecked. These and the fresh-FIRE fixture are preserved as WIP without qualification claims. P14 withdrew its learn_example factory task before any source/test write; no production TrainingExample factory or100-close witness is supplied by that task.
 
+Current source repair: the fresh first-FIRE fixture selects native JSON money fields, asserts the original decision identity and retains the original local policy/guard through capture. Same integrated source review is C0; fixture Ruff/format and strict typing of all five affected fixture/event/periodic files pass. No original recorded binder, risk/math or five failure/cancellation oracles changed. Periodic review also confirms original invalid-time TypeError propagates; no extra scheduler guard or test was added. Runtime remains UNRUN on this source. P14 has re-released the NEW pure LE4 normalization leaf/test on mandatory actual native inputs; its real FULL capture/publisher is owned upstream and remains required.
+
 ## Remaining work
 
 | Obligation | Required next evidence |

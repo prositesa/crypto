@@ -35,7 +35,12 @@ from trader_domain.plan_eval import (
     intent_of_plan,
     run_plans,
 )
-from trader_domain.plan_intent import PLAN_ECONOMIC_FIELDS, PlanAuthority, PlanIntentIds, PlanIntentSeed
+from trader_domain.plan_intent import (
+    PLAN_ECONOMIC_FIELDS,
+    PlanAuthority,
+    PlanIntentIds,
+    PlanIntentSeed,
+)
 from trader_domain.plan_vocab import AdmittedPlan, admit_plan, plan_record
 from trader_domain.replay_events import event_order_key
 from trader_domain.risk_evaluate import decide
@@ -132,11 +137,10 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
         CostFacts(D(1), D(0), D(1)),
         CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
     )
-    decisions = run_plans(
-        (plan,), (*guard_events, *trade_events), {plan.plan_id: plan_context}
-    )
+    decisions = run_plans((plan,), (*guard_events, *trade_events), {plan.plan_id: plan_context})
     assert tuple((row.kind, row.seq) for row in decisions) == ((DecisionKind.FIRE, event.seq),)
     assert template.authority_scope is not None
+    assert template.decision_id is not None
     authority = PlanAuthority(
         reference=template.decision_id,
         registered=RegisteredAuthority(
@@ -152,8 +156,15 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
         scope=template.authority_scope,
         coverage=None,
     )
-    assert operands.policy is not None
-    economics = {key: value for key, value in dict(operands.intent).items() if key in PLAN_ECONOMIC_FIELDS}
+    policy = operands.policy
+    assert policy is not None
+    guard = policy.guard
+    assert isinstance(guard, GuardFacts)
+    economics = {
+        key: value
+        for key, value in operands.intent.model_dump(mode="json").items()
+        if key in PLAN_ECONOMIC_FIELDS
+    }
     economics["time_in_force"] = TimeInForce.GTX
     seed = PlanIntentSeed(
         book=RiskBook.BACKTEST,
@@ -163,7 +174,7 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
         now_utc_ns=event.available_ns,
         fire_ref_price=event.price,
         adapt_set_id=decisions[0].adapt_set_id,
-        authority_margin_ns=operands.policy.authority_margin_ns,
+        authority_margin_ns=policy.authority_margin_ns,
     )
     # New declared capture at this actual FIRE, never a retimed saved intent.
     intent = intent_of_plan(
@@ -185,23 +196,22 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
     assert operands.limits is not None
     assert operands.state is not None
     assert operands.derived is not None
-    assert isinstance(operands.policy.guard, GuardFacts)
     context = DecisionContextV2.capture(
         intent,
         operands.inputs,
         operands.limits,
         operands.state,
         operands.derived,
-        operands.policy,
-        original_ceiling=operands.policy.ceiling,
-        original_guard=operands.policy.guard,
+        policy,
+        original_ceiling=policy.ceiling,
+        original_guard=guard,
         expected_answer=decide(
             intent,
             operands.inputs,
             operands.limits,
             operands.state,
             operands.derived,
-            operands.policy,
+            policy,
         ),
         release_sha256=content_hash("synthetic original release reference"),
         record_prev_hash=GENESIS_HASH,

@@ -186,8 +186,9 @@ class LearnTrainingRepository:
                     return saved
                 self._deadline(deadline_ns)
                 recorded = now(self.clock)
-                if closed > recorded:
-                    raise RepositoryError("TRAINING_OUTCOME_NOT_YET_CLOSED")
+                # PAPER close and Core recording retain their own clock histories.
+                # The original saved PAPER cut and Core audit establish causality;
+                # numeric UTC ordering between these observations does not.
                 payload = {
                     "example": loads_strict(body.encode("ascii")),
                     "source_event_id": source_event_id,

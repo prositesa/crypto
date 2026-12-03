@@ -12,7 +12,7 @@ from tests.unit.learn.runtime.test_gate_runtime import owner
 from tests.unit.learn.test_records import training_example
 from trader.learn.record.recorder import TrainingRecorder
 from trader.store.audit_db import AuditContext, AuditLog
-from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
+from trader.store.repos.base import RepositoryConflictError, outbox_pending
 from trader.store.repos.events import Outbox
 from trader.store.repos.learn_training import LearnTrainingRepository
 from trader.store.writer_thread import WriterThread
@@ -110,14 +110,18 @@ def test_native_close_cut_is_not_the_exchange_event_clock(owner: WriterThread) -
     assert saved.example.timing.last_fill_t > saved.recorded_ns
 
 
-def test_future_native_close_cannot_be_recorded(owner: WriterThread) -> None:
+def test_independent_native_close_is_not_ordered_against_core_recording(
+    owner: WriterThread,
+) -> None:
     repo = LearnTrainingRepository(owner)
-    before = head(owner)
-    with pytest.raises(RepositoryError) as caught:
-        record(repo, closed_ns=owner.clock.now_utc_ns() + 1)
-    assert caught.value.args == ("TRAINING_OUTCOME_NOT_YET_CLOSED",)
-    assert head(owner) == before
-    assert repo.get_training(training_example().example_id) is None
+    original_close = owner.clock.now_utc_ns() + 1
+    saved = record(repo, closed_ns=original_close)
+    assert saved.closed_utc_ns == original_close
+    assert saved.recorded_ns == owner.clock.now_utc_ns()
+    assert saved.closed_utc_ns > saved.recorded_ns
+    assert repo.get_training(saved.example.example_id) == saved
+    # The original temporal API still requires both observations within its cut.
+    assert repo.training_as_of(book=RiskBook.PAPER, as_of_ns=saved.recorded_ns) == ()
 
 
 def test_paper_incompleteness_is_retained_and_excluded(owner: WriterThread) -> None:

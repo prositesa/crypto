@@ -25,6 +25,33 @@ reference, not native ENTRY custody. Same integrated source review C0 and scoped
 Ruff/format/compile/mypy PASS; behavioral evidence now has the diagnostic grade below,
 with qualifying/native acceptance still open.
 
+The original PAPER stop-to-completion path now passed in Linux on exact
+`35873bdfe256089dad4b39b67dd090f5779da1fa`: the real owned PAPER order/stop publishes
+one TRADE_COMPLETED in the original checkpoint FULL. The selected compiled-rule
+and original P10 factory controls also passed. The complete diagnostic selected
+56 cases: **48PASS/8FAIL**, no skips/deselection, pytest step445.6s. Open failures
+are two real terminal-reconciliation debt assertions, one cancellation control
+waiting on the wrong outer observer, one older direct checkpoint fill join,
+and four auxiliary ENTRY envelope reopen/replay codec mismatches. These are
+being repaired at their original source; no guard/debt is cleared to pass a test.
+This is DIAGNOSTIC_NOT_QUALIFYING and no native/router/phase acceptance follows.
+Official archive16,042,129B,
+SHAad641071dfed46fbe83f48c806aa032f3813f7612f8b18c622a2efdb488eee83,
+verified every member/CRC/byte, clean before/after source and ownedDocker0/SSH0.
+The original stdout is102,368,108B because pytest expanded nested owner assertions;
+it stays canonical/local under the existing25MiB file policy, and the ZIP remains
+excluded by its suffix. Future owned assertions will report bounded scalar facts.
+
+The separate native MonitorPolicy publisher on the actual P16 carrier27c521
+completed diagnostic5PASS/10FAIL. The measured first cause is absent original
+P16 catalog declarations for three MAJOR durations; the Source owner is adding
+those approved HUMAN keys, without runtime fallback or unpinned active values.
+The four-leaf publisher deadline repairs and exact native int-to-Decimal bridge
+are reviewed source C0; original20-case follow-up requires that actual catalog.
+Its archive8233B/SHAcb55dab9ce63343e94c65e1239253ad0dd590967898812b6fff9eca37acf6b7d
+and exact clean source/ownedDocker0 are retained. Earlier custody/clock/config
+342PASS results below retain their original diagnostic scope.
+
 Latest failed/affected checkpoint: original Linux x86 diagnostic on exact
 `cc496a6e67da2384549d71930f04f71612e69145` completed **342PASS/0FAIL** in62.90s,
 without skips or deselection. This scope executed H8 registry/default consistency,

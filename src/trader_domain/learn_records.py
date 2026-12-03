@@ -26,6 +26,7 @@ from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ids import ModelId
 from trader_domain.brain_outputs import ObjectionLevel, Stance
 from trader_domain.brain_pack import RegimeBucket
+from trader_domain.brain_used_weights import UsedRoleEvidenceV1
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import Asset, PositionDirection
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, RecordDecimal, Ref
@@ -571,11 +572,45 @@ class RoleBrainRecord(LabModel):
     objection_level: ObjectionLevel
     stated_ev_r: LearningRecordDecimal | None
     confidence_pct: Percent | None
-    weight_in_force: Share
+    weight_in_force: Share | None
     latency_ns: Nanoseconds | None
     dissent: StrictBool
     self_critique_answer_refs: tuple[Ref, ...]
     original_output_ref: Ref
+    used_weight_evidence: UsedRoleEvidenceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _weight_source(self) -> Self:
+        """Keep native advisory/per-horizon evidence without inventing a scalar.
+
+        The complete before-ENTRY bundle retains both forecast horizons and their
+        native pool/snapshot values. This row names the original role evidence;
+        it neither chooses one horizon nor authenticates the bundle's custody.
+        """
+        evidence = self.used_weight_evidence
+        if evidence is None:
+            if self.weight_in_force is None:
+                raise ValueError("a non-scalar role weight needs original USED role evidence")
+            return self
+        if self.weight_in_force is not None:
+            raise ValueError("native advisory or per-horizon evidence has no single scalar weight")
+        if (evidence.role, evidence.provider, evidence.model_id) != (
+            self.role,
+            self.provider,
+            self.model,
+        ):
+            raise ValueError("USED weight evidence describes the same role, provider and model")
+        if self.role is Role.FORECASTER:
+            if evidence.numeric_weight_semantics != "PER_HORIZON_FORECAST_POOL":
+                raise ValueError("a forecaster retains its separate original per-horizon pools")
+        elif self.role in (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL):
+            if evidence.numeric_weight_semantics != "NOT_APPLICABLE":
+                raise ValueError("an advisory role has no original numeric voting weight")
+        else:
+            raise ValueError("this role has no recorded non-scalar weight semantics")
+        return self
 
     @model_validator(mode="after")
     def _probabilities(self) -> Self:

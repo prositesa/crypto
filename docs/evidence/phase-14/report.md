@@ -25,6 +25,21 @@ reference, not native ENTRY custody. Same integrated source review C0 and scoped
 Ruff/format/compile/mypy PASS; behavioral evidence now has the diagnostic grade below,
 with qualifying/native acceptance still open.
 
+Latest failed/affected checkpoint: original Linux x86 diagnostic on exact
+`cc496a6e67da2384549d71930f04f71612e69145` completed **342PASS/0FAIL** in62.90s,
+without skips or deselection. This scope executed H8 registry/default consistency,
+selected native configuration bounds and physical SQL deadlines, migration13
+upgrade/rollback/FK/append-only/reopen, independent Core/PAPER clock capture,
+original training runtime, exact sealed m_learn projection and both previously
+failing service/pin fixtures. The original soft threshold remains strict greater
+than; the test now uses its actual golden alarm. The service test waits on the
+actual held training event, after its unrelated startup adaptation HOLD.
+This is DIAGNOSTIC_NOT_QUALIFYING; native/qualification and the original stop path
+remain open. Original archive3627B,
+SHA06cb0177cec130d16a40b7c36cd0989d835b4d73268aef7cdb15817a5b1c09ee,
+verified all members/CRC/bytes, exact clean source before/after and ownedDocker0.
+No native/SSH ran. Raw records remain canonical; ZIP suffix exclusion is unchanged.
+
 Current measured runtime checkpoint: official Linux x86 DIAG on exact
 `53e96d1f056b0bcd9d581b909339ff0e81bd0b4c` completed **100PASS/3FAIL** in130.44s,
 with no deselection. The selected failed/affected scope includes all LearningCenter
@@ -33,7 +48,7 @@ exact R/Kelly projections and the new normalization controls. These are diagnost
 results, not qualification. The remaining failures are the original PAPER stop
 position/fill join, a service test waiting on an unrelated startup HOLD, and a
 soft-pin test supplying CUSUM score equal to its strict alarm boundary. The two
-fixtures are under isolated repair; the native guard remains intact. Its passive
+fixtures were repaired and passed in the342-case follow-up; the native guard remains intact. Its passive
 observation proved native quantity0 and a saved STOP SELL fill while Trade was
 CLOSING with reduced_quantity0 and only the entry fill ID. The missing original
 stop-child application must run before terminal retention. Candidate826ba carries
@@ -60,7 +75,7 @@ keys enter the actual registry; selected_pending reads original row/default and
 specific audit under the caller FULL/H/resource bounds. The forward migration
 rebuilds training/autopsy custody atomically with foreign keys enabled; it removes
 only the invalid cross-clock inequality. Their actual Linux upgrade/configuration
-and new operand controls are pending. P6 carrier key/default deletions remain
+and new operand controls passed in the342-case diagnostic; qualifying/native acceptance remains open. P6 carrier key/default deletions remain
 owned by P6 and will be preserved during actual carrier composition. These source
 joins create neither a HUMAN issuer nor an installed rule or native effect ACK.
 

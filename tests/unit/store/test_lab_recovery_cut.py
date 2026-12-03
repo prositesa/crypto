@@ -25,6 +25,7 @@ __all__ = ["lab_owner"]
 def test_empty_registration_prefix_stays_empty_after_later_registration(
     lab_owner: WriterThread, clock: ManualClock
 ) -> None:
+    assert GENESIS_HASH == "0000000000000000000000000000000000000000000000000000000000000000"
     repository = LabRepository(lab_owner)
     cut = audit_head(lab_owner, clock)
     assert repository.recovery_boundary_at_cut(through_audit=cut) is None

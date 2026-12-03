@@ -475,3 +475,44 @@ def test_concurrent_native_calls_share_one_original_full_publication(
         assert _events(runtime) == 1
 
     asyncio.run(case())
+
+
+@pytest.mark.parametrize("stale_policy", [False, True], ids=["not-due", "current-unavailable"])
+def test_fresh_read_decision_cannot_escape_original_horizon_after_real_full_cleanup(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+    stale_policy: bool,
+) -> None:
+    async def case() -> None:
+        policies, members, saved = await _prepare(runtime)
+        if stale_policy:
+            _config(runtime, "promo.eval_interval_s", '"172800"')
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        repo = _scheduler(policies)
+        before = await runtime.core_writer.run(lambda writer: AuditLog(writer, clock).verify())
+        horizon = _deadline(runtime)
+        original = WriterConnection.transaction
+        cleaned = False
+
+        @contextmanager
+        def expires_at_actual_cleanup(writer: WriterConnection) -> Iterator[None]:
+            nonlocal cleaned
+            with original(writer):
+                yield
+                # The original final in-body deadline check already passed.
+                # This is the real transaction's exit before its physical COMMIT.
+                clock.advance_ns(horizon - clock.monotonic_ns())
+            cleaned = True
+
+        monkeypatch.setattr(WriterConnection, "transaction", expires_at_actual_cleanup)
+        with pytest.raises(TimeoutError, match="LEARNING_SCHEDULE_DEADLINE_ENDED"):
+            await repo.publish(reference=saved.reference, member=members[0], deadline_ns=horizon)
+        assert cleaned
+        monkeypatch.setattr(WriterConnection, "transaction", original)
+        assert _events(runtime) == 0
+        assert (
+            await runtime.core_writer.run(lambda writer: AuditLog(writer, clock).verify()) == before
+        )
+
+    asyncio.run(case())

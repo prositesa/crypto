@@ -437,4 +437,9 @@ class LearnScheduleRepository:
             else:
                 if cancelled:
                     raise asyncio.CancelledError
+                # A fresh read decision must still fit the original horizon
+                # after actual FULL cleanup. A completed publication retains
+                # its durable receipt even when physical COMMIT crossed H.
+                if not isinstance(result, StoredEvaluationInterval):
+                    self._deadline(deadline_ns)
                 return result

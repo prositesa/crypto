@@ -136,7 +136,9 @@ def native_rig(
     subscription = broker.subscribe(
         (MarketEventKind.RAW_TICK, MarketEventKind.RAW_BAR), ("BTCUSDT",), maxlen, policy
     )
-    estimator = ClockOffsetEstimator(world.clock, ClockOffsetPolicy(max_sample_age_s=1))
+    estimator = ClockOffsetEstimator(
+        world.clock, ClockOffsetPolicy(max_sample_age_s=1, resync_interval_s=1)
+    )
     estimator.record(
         OffsetSample(
             0,

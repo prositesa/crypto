@@ -12,7 +12,9 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
 Latest user instruction: continue Phase13 through full closure. The user stop
 below is historical and no longer pauses owned source construction. Current
 main85ad422978 is composed in the frozen16b4 source; P6 is owned by Claude85437152.
-One official x86 B92 is running as session39740. SSH/native jobs remain zero;
+The official x86 B92 session39740 terminated RED: 44576 passed, 80 failed,
+4 errors and 1 deselected. Original source identity and cleanup are proved;
+SSH/native jobs remain zero;
 no historical allocation is reused. The saved
 eligible cut was read back at immutable sync-state
 `f120e7b9bf173efff4476740075c177191d63d5e`: 97/97 named files MATCH,
@@ -100,7 +102,7 @@ contract validation remain unchanged. Same integrated review CLOSED0 and actual
 compile/Ruff/format/strict mypy2 PASS. The collector/keeper metadata and actual
 RAW publication attachment remain owned by P10 and OPEN.
 
-Official QUAL-P13-RESUMED-XB-20261203 is running on the prior clean frozen16b4
+Official QUAL-P13-RESUMED-XB-20261203 ran on the prior clean frozen16b4
 source: full pre-gate exit0/161 Python files, derived B92/A31. No runtime total
 or phase acceptance is inferred. This subsequent alias is not silently qualified
 by that run; its source association/affected validation stays explicit.
@@ -645,8 +647,8 @@ files with later annotation/return edits passed affected strict mypy3, and the
 formatter changes have explicit AST equality. The Ruff runtime-base declaration
 adds only the existing LabModel Pydantic base, preserving every architecture,
 dependency and other configuration value. All new functional controls are UNRUN.
-The separate frozen16b4 official B39740 is still running with F/E markers, last
-proved96 percent; it qualifies none of these later bytes.
+The separate frozen16b4 official B39740 terminated RED with 44576 passed,
+80 failed and4 errors; it qualifies none of these later bytes.
 
 A receiving P16 Linux diagnostic measured AR-P05 as the sole broken architecture
 contract (16 PASS/1 FAIL): adapter runtime/first_live reach SQLite transitively
@@ -656,6 +658,33 @@ neutral typed port. No SQL-ban waiver or phase acceptance is requested.
 
 Actual static association:
 .cache/integration/p13-resume-20261202/resumed-build-20261203/built23-static.json.
+
+## Resumed baseline terminal and first measured repair
+
+QUAL-P13-RESUMED-XB-20261203 ended exit1 on frozen16b4 with 44576 passed,
+80 failed, 4 errors and 1 deselected in18856.45 seconds. The official summary
+records85 findings, including the failed-step row. Identity is
+PROVEN_CLEAN_AND_UNCHANGED; the original workflow removed its frozen worktree,
+with no preservation error. Independent exact-label Docker readback has zero
+containers and the frozen path is absent. P13 has no current runtime/SSH/native
+job; no A or retry was launched.
+
+The retained archive is42382968 bytes, SHA256
+094973e9524014404b3367039e3727f9ed58877aa95c05689c1536aad5a3b933.
+One CRC verification passed all16 members. ZIP/large generated evidence remains
+excluded by original sync policy; eligible small terminal/cause JSON travels by
+the sole normal sync coordinator. No bypass, ZIP upload or all-mutable claim.
+
+The first repeated measured cause accounts for46 feed failures: the fixture
+constructed ClockOffsetPolicy(max_sample_age_s=1) while leaving a longer default
+resync interval, so the real constructor refused before any intended control.
+The fixture now explicitly pairs resync_interval_s=1 with its existing one-second
+max age; all assertions, original clocks, boundaries and production policy are
+unchanged. Compile/Ruff/format/strict mypy pass for that test-only repair; Linux
+repair execution is UNRUN. Other failures remain under actual-cause analysis,
+including architecture/census checks, socket lifetime, financial/test operands,
+native Source/FULL and an Audit read ownership error. No failure is removed or
+called repaired merely because later source exists.
 
 ## Remaining work and exit evidence
 

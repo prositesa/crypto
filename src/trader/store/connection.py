@@ -646,6 +646,47 @@ class WriterConnection:
         finally:
             self._restore_read_budget(token, conn)
 
+    @contextmanager
+    def narrow_read_budget(self, check: Callable[[], None]) -> Iterator[None]:
+        """Narrow an active read lease without replacing its token or SQLite policy.
+
+        The original progress handler checks both deadlines. Child failures do
+        not poison the still-valid parent; an observed parent failure stays
+        sticky until that original parent context closes.
+        """
+        self._connection()
+        token, parent_check = self._read_budget_token, self._read_budget_check
+        if token is None or parent_check is None:
+            raise StoreError(
+                StoreRefusal.TRANSACTION_STATE, "WRITER_NARROW_READ_BUDGET_PARENT_REQUIRED"
+            )
+        self.check_read_budget()
+        parent_error = self._read_budget_error
+        parent_failure: BaseException | None = None
+
+        def narrowed_check() -> None:
+            nonlocal parent_failure
+            try:
+                parent_check()
+            except BaseException as error:
+                parent_failure = error
+                raise
+            check()
+
+        self._read_budget_check = narrowed_check
+        try:
+            self.check_read_budget()
+            yield
+            self.check_read_budget()
+        except sqlite3.Error:
+            if self._read_budget_error is not None:
+                raise self._read_budget_error from None
+            raise
+        finally:
+            if self._read_budget_token is token:
+                self._read_budget_check = parent_check
+                self._read_budget_error = parent_error if parent_failure is None else parent_failure
+
     def query(self, sql: str, params: Params = ()) -> list[Row]:
         """Run a read statement on the writer connection and return all rows.
 

@@ -95,6 +95,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from decimal import (
+    ROUND_DOWN,
     ROUND_HALF_EVEN,
     Context,
     Decimal,
@@ -102,17 +103,21 @@ from decimal import (
     Inexact,
     InvalidOperation,
     Overflow,
+    localcontext,
 )
 from fractions import Fraction
 from typing import Final
 
 from trader_domain.clock import NS_PER_S
-from trader_domain.exchange_models import PositionDirection
+from trader_domain.contract_family import decimal_text
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
 from trader_domain.manage_vocab import (
     BREAK_EVEN_MIN_R,
+    INTENT_ACTION_OF,
     REASON_CATEGORY,
     STYLE_OF,
     ClusterMember,
+    ContinuousFundingFacts,
     EvidenceKind,
     ExitCategory,
     ExitProfile,
@@ -121,6 +126,7 @@ from trader_domain.manage_vocab import (
     ManageDecision,
     ManageFacts,
     ManageFilters,
+    ManagementIntentState,
     ManageReason,
     ManageState,
     ManageStep,
@@ -131,6 +137,14 @@ from trader_domain.manage_vocab import (
     TpTarget,
     TrailSpec,
     Truth,
+)
+from trader_domain.risk_intent import (
+    NO_TARGET,
+    IntentAction,
+    OrderKind,
+    ProtectionSpec,
+    TradeIntent,
+    WorkingType,
 )
 
 # ---------------------------------------------------------------------------------------------
@@ -483,12 +497,54 @@ def funding_payment(side: PositionDirection, rate: Decimal, notional: Fraction) 
     return side_sign(side) * Fraction(rate) * notional
 
 
+def continuous_funding_close_due(
+    profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
+) -> Truth:
+    """KR 4.5 / P10 amendment 4: cumulative adverse cost plus next hourly cost.
+
+    Complete normalized current-publication facts are required. Missing costs,
+    rates, caps or times are UNKNOWN, never an observed zero. The hard fraction
+    alone applies; the discrete pre-funding window and short-hold rule do not.
+    """
+    funding = facts.funding
+    if not isinstance(funding, ContinuousFundingFacts):
+        return Truth.UNKNOWN
+    paid, unrealised = funding.adverse_paid_since_entry_usd, funding.adverse_unrealised_usd
+    rate, predicted = funding.relative_rate, funding.relative_rate_prediction
+    low, high = funding.min_relative_rate, funding.max_relative_rate
+    published, next_publication = funding.published_ns, funding.next_publication_ns
+    if (
+        paid is None
+        or unrealised is None
+        or rate is None
+        or predicted is None
+        or low is None
+        or high is None
+        or published is None
+        or next_publication is None
+    ):
+        return Truth.UNKNOWN
+    if not published <= facts.now_ns < next_publication:
+        return Truth.UNKNOWN
+    sign = side_sign(profile.side)
+    current = min(Fraction(high), max(Fraction(low), Fraction(rate)))
+    prediction = min(Fraction(high), max(Fraction(low), Fraction(predicted)))
+    adverse_next = max(_ZERO, sign * current, sign * prediction)
+    held = Fraction(state.quantity)
+    notional = notional_usd(filters, held, Fraction(facts.mark))
+    total = Fraction(paid) + Fraction(unrealised) + adverse_next * notional
+    budget = risk_usd(profile, filters, held)
+    return Truth.TRUE if total >= Fraction(profile.funding.hard_fraction) * budget else Truth.FALSE
+
+
 def funding_close_due(
     profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
 ) -> bool:
     """PM-6: inside ``[T_f - tau_f, T_f)``, ``F >= phi_hard R_usd``, or ``F >= phi R_usd`` with the
     hard deadline before the funding after ``T_f``."""
     funding = facts.funding
+    if isinstance(funding, ContinuousFundingFacts):
+        return continuous_funding_close_due(profile, state, facts, filters) is Truth.TRUE
     if funding is None:
         return False
     policy = profile.funding
@@ -1002,6 +1058,11 @@ def decide_manage(
     _liquidation_rule(ctx, candidates, notes)
     _invalidation_rule(ctx, candidates, notes)
     _time_rules(ctx, candidates)
+    if (
+        isinstance(facts.funding, ContinuousFundingFacts)
+        and continuous_funding_close_due(profile, state, facts, filters) is Truth.UNKNOWN
+    ):
+        notes.add(HoldNote.FUNDING_UNKNOWN)
     requested = _cluster_rules(ctx, candidates, notes)
     _protection_rules(ctx, candidates, notes)
     return _assemble(
@@ -1117,4 +1178,96 @@ def manage_merge(
         review=ReviewOutcome.APPLIED,
         requested=code.review_requested,
         deadline_ns=code.hard_deadline_ns,
+    )
+
+
+def _reduce_fraction(quantity: Decimal, held: Decimal) -> Decimal:
+    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
+        return quantity / held
+
+
+def management_intent(
+    entry: TradeIntent,
+    *,
+    trade_ref: str,
+    entry_client_id: str | None,
+    state: ManageState | ManagementIntentState,
+    step: ManageStep,
+    trigger_ref: str,
+    now_ns: int,
+) -> TradeIntent:
+    """Translate OP15's bounded action set through the real TradeIntent validator.
+
+    PLN-5 (.cache/p10-design/PLAN.md OP0): a TradeIntent is built only in its exact homes, and
+    this module is OP15's; the OP16 runtime (trader.positions.manager) calls this and builds none
+    itself. ``entry`` is the original validated entry intent, ``trade_ref`` and
+    ``entry_client_id`` the actual trade identity bound after the first fill.
+    """
+    action = INTENT_ACTION_OF[step.action]
+    target = entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
+    if target is None:
+        raise ValueError("a cancel needs the actual owned entry client id")
+    protection = None
+    if action is IntentAction.MOVE_PROTECTION:
+        protection = ProtectionSpec.model_validate(
+            {
+                "stop": {
+                    "trigger_price": decimal_text(
+                        step.stop if step.stop is not None else state.stop
+                    ),
+                    "working_type": WorkingType.MARK_PRICE.value,
+                },
+                "take_profits": [],
+                "trailing": {
+                    "activation_price": decimal_text(step.activate_price)
+                    if step.activate_price is not None
+                    else None,
+                    "callback_rate": decimal_text(step.callback_rate),
+                }
+                if step.callback_rate is not None
+                else None,
+            }
+        )
+    fraction = None
+    if action is IntentAction.REDUCE:
+        if step.quantity is None:
+            raise ValueError("a reduction needs its OP15 quantity")
+        fraction = _reduce_fraction(step.quantity, state.quantity)
+    return TradeIntent.model_validate(
+        entry.model_dump(mode="json")
+        | {
+            "action": action,
+            "trade_ref": trade_ref,
+            "target_ref": target,
+            "trigger_ref": trigger_ref,
+            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
+            # Their existing IntentKey legs must remain distinct in this version.
+            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
+            "order_kind": OrderKind.MARKET
+            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
+            else None,
+            "entry_price": None,
+            "time_in_force": None,
+            "sizing": None,
+            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
+            "leverage_request": None,
+            "margin_type_pref": None,
+            "protection": protection,
+            "invalidation_price": None,
+            "timeframe": entry.timeframe if protection is not None else None,
+            "authority_ref": None,
+            "authority_kind": None,
+            "authority_valid_until_utc_ns": None,
+            "authority_scope": None,
+            # This reducing operation is not another conditional FIRE. The
+            # unchanged original entry retains all seven OP2 facts; only its
+            # lineage/adaptation attribution carries into this management intent.
+            # Its own operation horizon is supplied by the management owner.
+            "plan_id": None,
+            "budget_class": None,
+            "authority_size_factor": None,
+            "not_after_utc_ns": None,
+            "fire_ref_price": None,
+            "created_utc_ns": now_ns,
+        }
     )

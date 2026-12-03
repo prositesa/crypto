@@ -1369,3 +1369,63 @@ def capture_decision_context(  # noqa: PLR0913 - original complete context captu
         record_at_utc_ns=record_at_utc_ns,
         aggregate=aggregate,
     )
+
+
+class _EvaluationPolicyOperand(_Stored):
+    """Complete policy operands, with every unknown extension supplied explicitly."""
+
+    legacy: _Policy
+    paper_fee_model: JsonObject | None
+    settlement_limits: SettlementLimits | None
+    settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None
+    native_guard_record: JsonObject | None
+
+
+def encode_evaluation_policy(policy: EvaluationPolicy) -> bytes:
+    """Encode operands only; admission, byte allocations and source references belong to callers."""
+    native_guard = policy.guard if isinstance(policy.guard, PaperNativeGuardFacts) else None
+    legacy = policy if native_guard is None else replace(policy, guard=None)
+    source = _EvaluationPolicyOperand(
+        legacy=_Policy.of(legacy),
+        paper_fee_model=_v2_paper_fee_model(policy),
+        settlement_limits=policy.settlement_limits,
+        settlement_total_loss_fraction=policy.settlement_total_loss_fraction,
+        native_guard_record=None if native_guard is None else native_guard_record(native_guard),
+    )
+    return canonical_bytes(plain_object(source))
+
+
+def decode_evaluation_policy(data: bytes) -> EvaluationPolicy:
+    """Restore the original legacy, v2 extensions and native guard grammars without a decision."""
+    source = _EvaluationPolicyOperand.model_validate_json(
+        canonical_bytes(loads_strict(data)), strict=True
+    )
+    legacy = source.legacy.restore()
+    guard = legacy.guard
+    if source.native_guard_record is not None:
+        if guard is not None:
+            raise ValueError("policy operands require one original guard representation")
+        guard = native_guard_from_record(source.native_guard_record)
+    fee = (
+        None
+        if source.paper_fee_model is None
+        else paper_fee_model_from_record(source.paper_fee_model)
+    )
+    return replace(
+        legacy,
+        guard=guard,
+        paper_fee_selection=None if fee is None else fee[0],
+        paper_fee_effective_at_utc_ns=None if fee is None else fee[1],
+        settlement_limits=source.settlement_limits,
+        settlement_total_loss_fraction=source.settlement_total_loss_fraction,
+    )
+
+
+def encode_derived_inputs(derived: DerivedInputs) -> bytes:
+    """Encode the original derived-input grammar, including tuple-keyed mappings."""
+    return canonical_bytes(plain_object(_Derived.of(derived)))
+
+
+def decode_derived_inputs(data: bytes) -> DerivedInputs:
+    """Restore original derived operands; this performs no decision or new statistics."""
+    return _Derived.model_validate_json(canonical_bytes(loads_strict(data)), strict=True).restore()

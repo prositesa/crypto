@@ -56,6 +56,7 @@ from trader_domain.venue_core import (
     CoreAlgo,
     CoreFill,
     CoreOrder,
+    CoreTrade,
     MarketFrame,
     VenueCore,
     VenueRefusal,
@@ -238,17 +239,35 @@ class SimExchange:
             core.advance()
             self._capture(core)
 
-    def observe(self, key: InstrumentKey, frame: MarketFrame) -> None:
+    def observe(
+        self, key: InstrumentKey, frame: MarketFrame, *, book_sequence: int | None = None
+    ) -> None:
         core = self._core(key)
         if type(frame) is not MarketFrame or frame.utc_ns < self.clock.now_utc_ns():
             raise ValueError("script observations have native nondecreasing virtual time")
         if core.frame is not None and frame.sequence <= core.frame.sequence:
             raise ValueError("script frame sequence must advance before changing virtual time")
+        core.preflight_observation(frame, book_sequence=book_sequence)
         # Orders ready before the frame meet the book current at their ready time first; an
         # order ready exactly at the frame's instant meets the supplied current book.
         self._step_before(frame.utc_ns)
         self.clock.advance_ns(frame.utc_ns - self.clock.now_utc_ns())
-        core.observe(frame)
+        core.observe(frame, book_sequence=book_sequence)
+        self._capture(core)
+
+    def observe_trade(self, key: InstrumentKey, trade: CoreTrade, *, available_ns: int) -> None:
+        """Apply the original print at its separately recorded availability instant."""
+        core = self._core(key)
+        if (
+            type(available_ns) is not int
+            or available_ns < self.clock.now_utc_ns()
+            or available_ns < trade.event_utc_ns
+        ):
+            raise ValueError("recorded trade availability retains its actual clock domain")
+        core.preflight_trade(trade)
+        self._step_before(available_ns)
+        self.clock.advance_ns(available_ns - self.clock.now_utc_ns())
+        core.observe_trade(trade)
         self._capture(core)
 
     def inject_adl(

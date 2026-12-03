@@ -617,14 +617,13 @@ class BrainService:
             done, _pending = await asyncio.wait(
                 (market, orders), return_when=asyncio.FIRST_COMPLETED
             )
-            market_ready = market in done
             if orders in done:
                 self._orders_event.clear()
         except BaseException as primary:
             await self._finish_market_waiters((market, orders), primary)
             raise
         await self._finish_market_waiters((market, orders))
-        return market_ready
+        return market.done() and not market.cancelled()
 
     async def _finish_market_waiters(
         self, tasks: tuple[asyncio.Task[object], ...], primary: BaseException | None = None

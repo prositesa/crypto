@@ -19,12 +19,14 @@ from trader.risk.paper_prepared import (
     _claim_native_paper_entry,
     _prepared_capture,
 )
+from trader.sys.service.paper_entry_used import record_entry_used
 from trader.sys.service.paper_plans import NativePaperPlans, _take_native_paper_entry_stage
 
 if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.risk.engine import RiskEngine
     from trader.risk.prepared import EntryCommitted
+    from trader.sys.service.paper_entry_used import EntryUsedReceiver
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.exec_journal import DispatchRecord
 
@@ -42,7 +44,12 @@ class NativePaperEntryPublication:
     """One completed actual Runtime/Risk/plan association, never a machine grant."""
 
     def __init__(
-        self, *, runtime: NativePaperRuntime, risk: RiskEngine, plans: NativePaperPlans
+        self,
+        *,
+        runtime: NativePaperRuntime,
+        risk: RiskEngine,
+        plans: NativePaperPlans,
+        entry_used_receiver: EntryUsedReceiver[object] | None = None,
     ) -> None:
         owner = plans._owned()
         repository = runtime.require_started_repository()
@@ -58,6 +65,7 @@ class NativePaperEntryPublication:
         self._owner = _PublicationOwner(
             runtime, risk, plans, repository, asyncio.get_running_loop()
         )
+        self._entry_used_receiver = entry_used_receiver
 
     async def commit_async(
         self,
@@ -87,4 +95,10 @@ class NativePaperEntryPublication:
             raise InvalidCommit("PAPER_ENTRY_PREPARATION_PUBLICATION_OWNER_CHANGED")
         # The repository verifies actual original Store return +FULL registry,
         # accounts the financial root and consumes the one-use receipt itself.
-        return await owner.repository.commit_entry_async(loan)
+        origin_json, original_deadline = loan.data.origin, loan.deadline_ns
+        result = await owner.repository.commit_entry_async(loan)
+        if self._entry_used_receiver is not None:
+            # The loan is now retired. Use only its captured immutable origin
+            # and the SAME actual committed return, never the prepared getters.
+            record_entry_used(origin_json, result, deadline_ns=original_deadline)
+        return result

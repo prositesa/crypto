@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from decimal import Decimal
 from hashlib import sha256
+from typing import TYPE_CHECKING
 
 from tests.unit.domain.quality_support import make_global, symbol_verdict
 from tests.unit.lab import FAMILY, KEY, make_candle, make_job
@@ -42,6 +43,7 @@ from trader_domain.lab_input import (
     GeneratedStrategyNamespace,
     RiskSourcePublication,
 )
+from trader_domain.lab_retune_source import restore_retune_source
 from trader_domain.lab_spec import RegistrationSource, TimeWindow
 from trader_domain.lab_vocab import DataTier, LabLabel
 from trader_domain.latency_model import Profile
@@ -139,6 +141,12 @@ from trader_lab.plan_source import (
 from trader_lab.risk_source import CausalRiskSource, NativeRiskSnapshot, decode_risk_publications
 from trader_lab.runner import AddressedCase, BacktestMode, BacktestRunner, KernelResult
 
+if TYPE_CHECKING:
+    from trader_domain.lab_batch import RegisteredBatch
+    from trader_domain.lab_spec import JobSpec
+    from trader_domain.learn_adapt import AdaptationSet, RuleVersion
+    from trader_domain.strategy_definition import CodeRuleDefinition
+
 # Independent product-contract pin for the original setup/authority horizon.
 assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
 
@@ -155,6 +163,49 @@ EXIT_MINUTES = 7 * FRAME.one_minute_bars
 
 
 @dataclass(frozen=True, slots=True)
+class EntryStudyBinding:
+    """Original caller-owned study membership, supplied before any replay or result."""
+
+    batch: "RegisteredBatch"
+    trial_ref: str
+    family_rule_spec: RegistrationSource
+
+
+type EntryStudyBinder = Callable[
+    [JobSpec, CodeRuleDefinition, RuleVersion, AdaptationSet, DataManifest], EntryStudyBinding
+]
+
+
+def _bind_entry_study(
+    job: "JobSpec",
+    composer: ComposerCase,
+    manifest: DataManifest,
+    events: tuple[ReplayEvent, ...],
+    bind_study: EntryStudyBinder | None,
+) -> "tuple[JobSpec, EntryStudyBinding | None]":
+    if bind_study is None:
+        return job, None
+    study = bind_study(job, composer.definition, composer.version, composer.adaptation, manifest)
+    restore_retune_source(study.batch)
+    bound_job = next((row for row in study.batch.jobs if row.trial_ref == study.trial_ref), None)
+    if (
+        bound_job is None
+        or bound_job.context != job.context
+        or bound_job.parameters_sha256 != job.parameters_sha256
+        or bound_job.experiment.rule_spec_sha256 != study.family_rule_spec.sha256
+    ):
+        raise ValueError("study binding selects its original job, parameters and source context")
+    if any(
+        not bound_job.experiment.window.start_ns
+        <= event.available_ns
+        < bound_job.experiment.window.end_ns
+        for event in events
+    ):
+        raise ValueError("original native inputs remain inside their prebound study window")
+    return bound_job, study
+
+
+@dataclass(frozen=True, slots=True)
 class ManagementEntryCase:
     source: RawPlanSource
     setup: Crp3Setup
@@ -168,6 +219,7 @@ class ManagementEntryCase:
     fired_at: AggTradePrint
     filled_at: AggTradePrint
     manifest: DataManifest
+    study: EntryStudyBinding | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -828,6 +880,7 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
     native_latency_ns: int = 0,
     episode_source_bytes: int | None = None,
     processing_clock: ManualClock | None = None,
+    bind_study: EntryStudyBinder | None = None,
 ) -> ManagementEntryCase:
     """Actual M15 generated entry, retained at its first native fill and STOP ACK."""
     _validate_additional_financial_boundaries(additional_financial_boundaries)
@@ -903,7 +956,13 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
     ):
         raise ValueError("declared future fixture DATA lies after entry inside the original job")
     manifest = source_manifest(job, (*prefix, *entry_events, *future_events))
-    job = changed(job, context=changed(job.context, data_manifest_hash=manifest.data_manifest_hash))
+    job, study = _bind_entry_study(
+        changed(job, context=changed(job.context, data_manifest_hash=manifest.data_manifest_hash)),
+        composer,
+        manifest,
+        (*prefix, *entry_events, *future_events),
+        bind_study,
+    )
     publications = _publications(crossings[0], setup_ms)
     source = RawPlanSource(
         job,
@@ -1037,7 +1096,9 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
         source,
         fire,
         definition=definition,
-        family_rule_spec=family_bytes(definition),
+        family_rule_spec=family_bytes(definition)
+        if study is None
+        else study.family_rule_spec.document_json.encode("utf-8"),
         strategy=strategy,
         authority=authority,
         seed=seed,
@@ -1066,7 +1127,9 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
         if episode_source_bytes is None
         else EpisodeSourceRegistration(
             job=source.job,
-            batch_id=generated_batch(source.job).batch_id,
+            batch_id=generated_batch(source.job).batch_id
+            if study is None
+            else study.batch.batch_id,
             strategy=GeneratedStrategyNamespace(
                 strategy_version_id=strategy.strategy_version_id,
                 definition_sha256=strategy.definition_sha256,
@@ -1091,6 +1154,7 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
         fired_at,
         filled_at,
         manifest,
+        study,
     )
 
 

@@ -293,7 +293,7 @@ def case(
     template = make_job()
     experiment = ExperimentSpec.model_validate(
         {
-            **template.experiment.model_dump(mode="json"),
+            **template.experiment.model_dump(mode="python"),
             "experiment_ref": plan.study_id,
             "grid_sha256": grid_sha256(grid),
             "window": {"start_ns": plan.window_start_ns, "end_ns": plan.window_end_ns},

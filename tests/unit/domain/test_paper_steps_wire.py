@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.guard_wire import B3Steps, GlobalSteps, StepsPending, VenueSteps
 from trader_domain.native_wire import decode_native_wire, native_wire
 from trader_domain.risk_ceilings import PaperSteps
@@ -106,5 +107,8 @@ def test_external_mapping_keys_and_values_keep_native_validation(before: str, af
     ],
 )
 def test_external_fields_cannot_be_defaulted_or_discarded(before: str, after: str) -> None:
+    external = canonical_bytes(
+        loads_strict(LEGACY_WIRE.replace(before, after).encode("ascii"))
+    ).decode("ascii")
     with pytest.raises(ValueError, match="discarded, defaulted or altered fields"):
-        decode_native_wire(TypeAdapter(PaperSteps), LEGACY_WIRE.replace(before, after))
+        decode_native_wire(TypeAdapter(PaperSteps), external)

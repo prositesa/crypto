@@ -68,6 +68,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from tests.unit.lab.management_case import EntryStudyBinder
     from trader_domain.learn_records import Shortfall, ShortfallInput
     from trader_lab.episode_source import EpisodeAcceptedSource
 
@@ -81,6 +82,7 @@ def prepared_entry(
     capture: bool = True,
     processing: ManualClock | None = None,
     cancelled: Callable[[], bool] | None = None,
+    bind_study: EntryStudyBinder | None = None,
 ) -> tuple[ManagementEntryCase, tuple[ReplayEvent, ...]]:
     setup_ns = (
         composer_case(timeframe=FRAME, warm=False, start_ms=MANAGEMENT_START_MS)
@@ -131,6 +133,7 @@ def prepared_entry(
         episode_source_bytes=EPISODE_SOURCE_CAP if capture else None,
         processing_clock=processing,
         cancelled=cancelled,
+        bind_study=bind_study,
     )
     assert entry.runner.finance is not None
     for snapshot in entry.runner.finance.snapshots():
@@ -152,7 +155,7 @@ def original_document(
     entry: ManagementEntryCase, snapshot: ReferenceFinanceSnapshot
 ) -> tuple[LabFinancialEpisodeDocument, EpisodeAcceptedSource | None]:
     job = entry.runner.job
-    batch = generated_batch(job)
+    batch = generated_batch(job) if entry.study is None else entry.study.batch
     prefix = reference_lifecycle_prefix(snapshot)
     assert not prefix.issues
     assert prefix.open_episode is None

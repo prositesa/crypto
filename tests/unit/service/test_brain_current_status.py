@@ -282,7 +282,7 @@ async def _native_history_data(
 
 
 @asynccontextmanager
-async def startup_data(
+async def startup_data(  # noqa: PLR0915 -- One rig lifetime: genuine startup, then its one owned close outcome.
     tmp_path: Path,
     root: Path,
     patch: pytest.MonkeyPatch,

@@ -127,10 +127,26 @@ class TriggerEngine:
     async def close(self) -> None:
         self._closed = True
         pending = self._pending
+        failure: BaseException | None = None
         try:
             if pending is not None:
                 await asyncio.shield(pending)
+        except BaseException as error:
+            if pending is None or not pending.done():
+                # An observer's cancellation is not physical completion. Keep
+                # the actual delivery and its pins until its terminal result.
+                raise
+            failure = error
         finally:
             if pending is None or pending.done():
                 self._pending = None
-        await self._book.close()
+        try:
+            await self._book.close()
+        except BaseException as cleanup_error:
+            if failure is not None:
+                raise BaseExceptionGroup(
+                    "plan delivery and cleanup failures", [failure, cleanup_error]
+                ) from None
+            raise
+        if failure is not None:
+            raise failure

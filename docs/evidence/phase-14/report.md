@@ -120,6 +120,11 @@ LabModel parent roundtrip, remain Linux UNRUN. The old source witness 89060dddd3
 is retained without any before/after runtime claim. The native immutable policy
 publisher/effective H configuration capture, P16 enrollment and actual restriction
 effects remain missing or owner integrations; a packet cannot replace those facts.
+The missing rollback H key declarations are now a bounded P14 candidate task in
+NEW config/learn_policy_keys.py and its direct control only. Their accepted values
+come from PLAN5.7/section7; original key factories and the existing H/AI-NEVER namespace
+are reused. Central registry/default export/consistency and the native configuration
+reader stay owner-held until their specific integration release.
 
 The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
 Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.

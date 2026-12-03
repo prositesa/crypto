@@ -268,6 +268,14 @@ def test_the_public_report_says_it_proves_nothing_about_the_key_or_the_account()
     assert ids == {"NV-PING-KEY", "NV-PING-ACCOUNT"}
 
 
+def test_the_public_report_sends_the_user_to_the_safebox_not_a_retired_command() -> None:
+    # P6R-08: Core holds no key and ``exchange status`` is retired (review finding 3).
+    for item in public_not_verified_items():
+        assert "SafeBox" in item.to_close
+        assert "exchange status" not in item.to_close
+        assert "stored API key" not in item.to_close
+
+
 # --- probe answers -------------------------------------------------------------------------------
 
 

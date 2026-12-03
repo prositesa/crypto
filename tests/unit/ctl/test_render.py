@@ -346,6 +346,7 @@ def test_the_ping_report_names_what_it_proves_and_what_it_does_not() -> None:
     assert "1 symbols, 1 in status TRADING" in text
     assert "NV-PING-KEY" in text
     assert "NV-PING-ACCOUNT" in text
+    assert "exchange status" not in text  # P6R-08: the key checks belong to the SafeBox.
     assert "PASSED: 3 of 3 checks passed" in text
     assert "ACCOUNT MODES" not in text
     assert "BALANCES" not in text

@@ -354,13 +354,16 @@ def public_not_verified_items() -> tuple[NotVerified, ...]:
                 "A ping sends no key and no signature. Whether fapi REST accepts an Ed25519 "
                 "signature is BX-PROBE-14 and is answered only by a signed read."
             ),
-            to_close="Run: exchange status (needs the stored API key; it is made by you).",
+            to_close=(
+                "Read through the SafeBox at the keyed session: only the SafeBox holds the "
+                "key, and its gate makes the signed reads (Core holds no key)."
+            ),
         ),
         NotVerified(
             item_id="NV-PING-ACCOUNT",
             statement="The account modes, balances, positions and orders are as required.",
             reason="Nothing about an account can be read without a key.",
-            to_close="Run: exchange status.",
+            to_close="Read through the SafeBox gate at the keyed session.",
         ),
     )
 

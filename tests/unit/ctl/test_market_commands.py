@@ -56,7 +56,8 @@ def test_the_usage_lists_both_market_commands_next_to_the_others() -> None:
     text = "\n".join(app.usage_lines())
     assert "market universe [--family perp|quarterly|tradfi|coinm]" in text
     assert "market check [--seconds N] [--symbols S1,S2 | --families F1,F2] [--all]" in text
-    assert "exchange status" in text
+    assert "exchange ping" in text
+    assert "exchange status" not in text  # Retired with the Core vault (P6R-08).
     assert "exit codes: 0 all checks passed" in text
 
 

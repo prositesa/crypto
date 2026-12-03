@@ -56,6 +56,30 @@ work list below is resumed; no component or pause becomes GREEN.
 
 ## Current built source after resume
 
+### Public account cut contract and original read owner
+
+The public L0 account cut codec now binds the outer digest to the decoded body's
+original semantic source_identity. It excludes delivery-only audit advancement,
+validates the closed native fields, and bounds raw bytes/text before JSON parsing
+or combined UTF-8 allocation. The same integrated review closed the raw-byte P2.
+The neutral PaperAccountReadPort exposes only selected frame bytes and actual
+admitted scopes; its caller must supply the original deadline and native bounds.
+No FinancialCut, authorities or execution permits cross this contract.
+
+Actual source SHA06402a1c and port55f28f80 are frozen. The original 57 causal
+codec cases remain authored; Ruff/format/strict mypy3 pass after test-only native
+annotation/import/layout corrections. Functional/Linux execution is UNRUN.
+The previous account reader remains unaccepted: cumulative physical raw reads,
+first-SQL deadline, selected-frame admission and after-FULL notification must be
+proved on the actual original PAPER source before the account service is bound.
+
+Original P14 owner read API7008 was composed by its three named methods with
+all19 older methods literal unchanged; actual WriterSHA b82fbfdd matches its owner.
+Its original29-case evidence belongs to that owner source. Receiving Ruff/mypy5
+pass; receiving runtime and full read-closure evidence remain UNRUN. No new
+Writer, ledger, SQL migration, financial algorithm or deadline is introduced.
+
+
 Ten actual source/test paths now compose the reviewed capture v4, observer v2
 and original P14/P15 narrow-budget source under Claude P6 release on main
 `88f9e3877461e0eed2655bef89bf1e113bd68de8`.

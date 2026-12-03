@@ -153,6 +153,7 @@ import sys
 import tarfile
 import tempfile
 import threading
+import time
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -161,7 +162,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path, PurePath
 from types import MappingProxyType, ModuleType
-from typing import IO, Any, Final, Protocol, Self, cast
+from typing import IO, Any, Final, Literal, Protocol, Self, cast, overload
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
@@ -696,17 +697,21 @@ class ContainerSpec:
     user: str = CONTAINER_USER
 
 
-def create_args(spec: ContainerSpec, name: str) -> list[str]:
-    """The ``docker create`` argument list: removed on exit, an init, never pulled, offline
-    unless ``spec.network``, uid 1000, ``MEMORY_LIMIT``. Only the native platform: a container
-    of another architecture would run under emulation."""
+def create_args(spec: ContainerSpec, name: str, *, auto_remove: bool = True) -> list[str]:
+    """The original default argv; retained leases defer removal until owned cleanup.
+
+    An init, never pulled, offline unless requested, uid 1000, bounded memory and
+    the native platform remain unchanged in both ownership modes.
+    """
     if spec.platform != NATIVE_PLATFORM:
         raise UsageError(f"no {spec.platform} container: {EMULATION_WITHDRAWN}")
     args = [
-        "docker", "create", "--name", name, "--rm", "--init", "--pull=never",
+        "docker", "create", "--name", name, "--init", "--pull=never",
         "--platform", spec.platform, "--network", "bridge" if spec.network else "none",
         "--user", spec.user, "--memory", MEMORY_LIMIT, "--workdir", WORK,
     ]  # fmt: skip
+    if auto_remove:
+        args.insert(4, "--rm")
     for key, value in spec.labels:
         args += ["--label", f"{key}={value}"]
     for mount in spec.mounts:
@@ -1548,7 +1553,7 @@ def inner_main(args: argparse.Namespace) -> int:
 
 
 def _docker(
-    args: Sequence[str], timeout_s: int = QUICK_TIMEOUT_S
+    args: Sequence[str], timeout_s: float = QUICK_TIMEOUT_S
 ) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(
@@ -1632,40 +1637,254 @@ def _remove_if_stale(name: str, seen: dict[str, str]) -> None:
         seen[name] = ident
 
 
-def acquire_slot(spec: ContainerSpec) -> str:
-    """Create the container under the first free slot name (a host-wide semaphore: docker refuses
-    a second container of the same name) and return that name."""
+@dataclass(frozen=True, slots=True)
+class _ContainerLease:
+    name: str
+    container_id: str
+
+
+@overload
+def acquire_slot(spec: ContainerSpec, *, retained: Literal[False] = False) -> str: ...
+
+
+@overload
+def acquire_slot(spec: ContainerSpec, *, retained: Literal[True]) -> _ContainerLease: ...
+
+
+def acquire_slot(spec: ContainerSpec, *, retained: bool = False) -> str | _ContainerLease:
+    """Acquire the original slot; production keeps its actual created instance until cleanup."""
     seen: dict[str, str] = {}
-    waited = 0
+    deadline = _container_now() + SLOT_WAIT_S
     announced = False
     pause = threading.Event()
     while True:
         for index in range(SLOT_COUNT):
             name = _slot_name(index)
-            done = _docker(create_args(spec, name))
+            done = _container_call(create_args(spec, name, auto_remove=not retained), deadline)
             if done.returncode == 0:
-                return name
+                ident = done.stdout.strip()
+                if re.fullmatch(r"[0-9a-f]{64}", ident) is None:
+                    raise InfraError("docker create returned no actual container ID; custody held")
+                return _ContainerLease(name, ident) if retained else name
             if "already in use" not in done.stderr:
                 raise InfraError(f"docker create failed: {done.stderr.strip()}")
-            _remove_if_stale(name, seen)
-        if waited >= SLOT_WAIT_S:
+            if not retained:
+                _remove_if_stale(name, seen)
+        remaining = deadline - _container_now()
+        if remaining <= 0:
             raise InfraError(f"no free slot of {SLOT_COUNT} after {SLOT_WAIT_S} s")
         if not announced:
             print("all slots are busy (other gates are running); waiting", flush=True)
             announced = True
-        pause.wait(SLOT_POLL_S)
-        waited += SLOT_POLL_S
+        pause.wait(min(SLOT_POLL_S, remaining))
 
 
 @dataclass
 class ContainerOutcome:
-    """How one container ended and what it printed."""
+    """How one container ended and what it printed; old constructor fields stay intact."""
 
     name: str
     exit_code: int
     log: Path
     result: dict[str, Any] | None
     timed_out: bool = False
+    container_id: str | None = None
+    retired: bool | None = None
+
+
+@dataclass(slots=True)
+class _ContainerCapture:
+    lease: _ContainerLease
+    log: Path
+    processing_deadline: float
+    cleanup_deadline: float
+    process: subprocess.Popen[bytes] | None = None
+    timer: threading.Timer | None = None
+    handle: IO[bytes] | None = None
+    exit_code: int | None = None
+    result: dict[str, Any] | None = None
+    timed_out: bool = False
+    retired: bool = False
+    client_forced: bool = False
+    output_complete: bool = False
+    output_failure: BaseException | None = None
+    original: BaseException | None = None
+    failures: list[BaseException] = field(default_factory=list)
+    stop_failures: list[BaseException] = field(default_factory=list)
+    physical: list[dict[str, Any]] = field(default_factory=list)
+
+
+class ContainerOwnershipError(InfraError):
+    """Retain the actual instance, completed output and unresolved local/physical custody."""
+
+    def __init__(self, capture: _ContainerCapture) -> None:
+        self.capture = capture
+        kinds = "; ".join(
+            f"{type(error).__name__}: {str(error)[:384]}" for error in capture.failures
+        )
+        original = "" if capture.original is None else type(capture.original).__name__
+        super().__init__(
+            f"container {capture.lease.container_id} ownership/capture unproven "
+            f"(client={None if capture.process is None else capture.process.pid}; "
+            f"original={original}; cleanup={kinds}; log={capture.log})"
+        )
+
+
+def _container_now() -> float:
+    # Tool process-control clock; never a product import or a market-fact timestamp.
+    return time.monotonic()  # noqa: TID251 -- Same host clock used by threading.Timer.
+
+
+def _container_remaining(deadline: float) -> float:
+    remaining = deadline - _container_now()
+    if remaining <= 0:
+        raise InfraError("original container operation deadline expired; custody held")
+    return remaining
+
+
+def _container_call(args: Sequence[str], deadline: float) -> subprocess.CompletedProcess[str]:
+    return _docker(args, timeout_s=min(QUICK_TIMEOUT_S, _container_remaining(deadline)))
+
+
+def _container_observe(
+    capture: _ContainerCapture, args: Sequence[str]
+) -> subprocess.CompletedProcess[str]:
+    row: dict[str, Any] = {"operation": args[1], "id": capture.lease.container_id}
+    try:
+        done = _container_call(args, capture.cleanup_deadline)
+    except BaseException as error:  # Preserve the actual bounded operation failure.
+        row.update(failure=type(error).__name__, detail=str(error)[:1024])
+        capture.physical.append(row)
+        raise
+    row.update(exit=done.returncode, stdout=done.stdout[:1024], stderr=done.stderr[:1024])
+    capture.physical.append(row)
+    return done
+
+
+def _container_note(handle: IO[bytes], capture: _ContainerCapture, stage: str) -> None:
+    row = {
+        "stage": stage,
+        "name": capture.lease.name,
+        "id": capture.lease.container_id,
+        "processing_deadline": capture.processing_deadline,
+        "cleanup_deadline": capture.cleanup_deadline,
+        "client_pid": None if capture.process is None else capture.process.pid,
+        "client_exit": capture.exit_code,
+        "timed_out": capture.timed_out,
+        "retired": capture.retired,
+        "output_complete": capture.output_complete,
+        "client_forced": capture.client_forced,
+        "physical": capture.physical,
+        "errors": [
+            {"kind": type(error).__name__, "detail": str(error)[:384]} for error in capture.failures
+        ],
+        "stop_errors": [
+            {"kind": type(error).__name__, "detail": str(error)[:384]}
+            for error in capture.stop_failures
+        ],
+    }
+    handle.write(b"LINUX-GATE-CONTAINER " + json.dumps(row, sort_keys=True).encode("ascii") + b"\n")
+    handle.flush()
+
+
+def _container_reap_client(capture: _ContainerCapture) -> bool:
+    process = capture.process
+    if process is None:
+        return True
+    try:
+        if process.poll() is None:
+            process.wait(
+                timeout=min(QUICK_TIMEOUT_S, _container_remaining(capture.cleanup_deadline))
+            )
+    except BaseException as error:  # noqa: BLE001 -- Retain actual cleanup interruption.
+        capture.failures.append(error)
+        try:
+            if process.poll() is None:
+                capture.client_forced = True
+                process.kill()  # This exact owned local client, never a discovered PID/name.
+            process.wait(
+                timeout=min(QUICK_TIMEOUT_S, max(0.0, capture.cleanup_deadline - _container_now()))
+            )
+        except BaseException as failure:  # noqa: BLE001 -- Keep kill/reap debt with the first cause.
+            capture.failures.append(failure)
+    try:
+        capture.exit_code = process.poll()
+    except BaseException as error:  # noqa: BLE001 -- An unreadable client is not retirement proof.
+        capture.failures.append(error)
+        return False
+    return capture.exit_code is not None
+
+
+def _container_join_timer(capture: _ContainerCapture) -> bool:
+    timer = capture.timer
+    if timer is None:
+        return True
+    try:
+        timer.cancel()
+        if timer.is_alive():
+            timer.join(timeout=min(QUICK_TIMEOUT_S, _container_remaining(capture.cleanup_deadline)))
+        if timer.is_alive():
+            capture.failures.append(InfraError("original container timer is not retired"))
+            return False
+    except BaseException as error:  # noqa: BLE001 -- Keep the same timer and interruption debt.
+        capture.failures.append(error)
+        return False
+    return True
+
+
+def _container_terminal_id(capture: _ContainerCapture, *, release: bool = True) -> None:
+    ident = capture.lease.container_id
+    command = ["docker", "inspect", "--format", "{{.Id}} {{.State.Running}} {{.State.Pid}}", ident]
+    state = _container_observe(capture, command)
+    if state.returncode:
+        raise InfraError(f"owned container inspect exit {state.returncode}: {state.stderr[:512]}")
+    try:
+        actual_id, running, pid = state.stdout.strip().split()
+    except ValueError as error:
+        raise InfraError("actual retained container terminal identity is unproven") from error
+    if (
+        actual_id != ident
+        or running not in {"true", "false"}
+        or not pid.isdigit()
+        or (running == "false" and pid != "0")
+        or (running == "true" and int(pid) <= 0)
+    ):
+        raise InfraError("actual retained container terminal identity is unproven")
+    if running == "true":
+        stopped = _container_observe(capture, ["docker", "kill", ident])
+        if stopped.returncode:
+            raise InfraError(
+                f"owned container stop exit {stopped.returncode}: {stopped.stderr[:512]}"
+            )
+        ended = _container_observe(capture, ["docker", "wait", ident])
+        if ended.returncode or not ended.stdout.strip().isdigit():
+            raise InfraError(
+                f"owned container wait exit {ended.returncode}: "
+                f"{ended.stdout[:128]} {ended.stderr[:512]}"
+            )
+        state = _container_observe(capture, command)
+        if state.returncode or state.stdout.strip().split() != [ident, "false", "0"]:
+            raise InfraError("owned container is not physically terminal")
+        capture.output_complete = False
+        raise InfraError("client ended before its container; stopped owned ID, output custody held")
+    if not release:
+        return  # Quiesce only; incomplete local/output custody keeps this slot reserved.
+    removed = _container_observe(capture, ["docker", "rm", "--volumes", ident])
+    if removed.returncode or removed.stdout.strip() != ident:
+        raise InfraError(
+            f"owned container/anonymous-volume removal exit {removed.returncode}: "
+            f"{removed.stdout[:128]} {removed.stderr[:512]}"
+        )
+    gone = _container_observe(
+        capture,
+        ["docker", "ps", "-a", "--no-trunc", "--filter", f"id={ident}", "--format", "{{.ID}}"],
+    )
+    if gone.returncode or gone.stdout.strip():
+        raise InfraError(
+            f"owned container ID query exit {gone.returncode}: "
+            f"{gone.stdout[:128]} {gone.stderr[:512]}"
+        )
+    capture.retired = True
 
 
 def _kill(name: str) -> None:
@@ -1692,40 +1911,177 @@ def _copy_stream(stream: IO[bytes] | None, handle: IO[bytes], *, echo: bool) -> 
             echo = _echo_output(chunk)
 
 
+def _container_execute(
+    capture: _ContainerCapture, handle: IO[bytes], stop_container: Callable[[], None]
+) -> None:
+    def on_timeout() -> None:
+        capture.timed_out = True
+        stop_container()
+
+    capture.process = subprocess.Popen(
+        ["docker", "start", "--attach", capture.lease.container_id],
+        stdout=handle,
+        stderr=subprocess.STDOUT,
+    )
+    capture.timer = threading.Timer(
+        max(0.0, capture.processing_deadline - _container_now()), on_timeout
+    )
+    capture.timer.start()
+    try:
+        capture.exit_code = capture.process.wait(
+            timeout=max(0.0, capture.processing_deadline - _container_now())
+        )
+        if _container_now() >= capture.processing_deadline:
+            capture.timed_out = True
+            stop_container()
+    except subprocess.TimeoutExpired:
+        capture.timed_out = True
+        stop_container()
+
+
+def _container_cancel_timer(capture: _ContainerCapture) -> None:
+    if capture.timer is None:
+        return
+    try:
+        capture.timer.cancel()
+    except BaseException as error:  # noqa: BLE001 -- Continue the same cleanup after interruption.
+        capture.failures.append(error)
+
+
+def _container_finish(capture: _ContainerCapture, handle: IO[bytes] | None) -> None:
+    _container_cancel_timer(capture)
+    client_reaped = _container_reap_client(capture)
+    timer_retired = _container_join_timer(capture)
+    if handle is not None:
+        try:
+            if client_reaped:
+                _container_note(handle, capture, "client_retired")
+        except BaseException as error:  # noqa: BLE001 -- Completed DATA and publication debt coexist.
+            capture.output_failure = error
+            capture.failures.append(error)
+        finally:
+            try:
+                handle.close()
+            except BaseException as error:  # noqa: BLE001 -- Failed spool close keeps custody held.
+                capture.output_failure = error
+                capture.failures.append(error)
+            if handle.closed:
+                capture.handle = None
+    _container_read_result(capture, echo=False)
+    capture.output_complete = (
+        client_reaped
+        and capture.handle is None
+        and not capture.client_forced
+        and capture.output_failure is None
+    )
+    capture_complete = capture.output_complete or capture.process is None
+    if timer_retired:
+        try:
+            _container_terminal_id(
+                capture,
+                release=client_reaped and capture.handle is None and capture_complete,
+            )
+        except BaseException as error:  # noqa: BLE001 -- Retain actual physical cleanup debt.
+            capture.failures.append(error)
+    if client_reaped and capture.handle is None:
+        try:
+            with capture.log.open("ab") as retired_log:
+                _container_note(retired_log, capture, "retired" if capture.retired else "held")
+        except BaseException as error:  # noqa: BLE001 -- Metadata error remains visible after retirement.
+            capture.failures.append(error)
+
+
+def _container_cleanup(capture: _ContainerCapture, handle: IO[bytes] | None) -> None:
+    try:
+        _container_finish(capture, handle)
+    except BaseException as error:  # noqa: BLE001 -- Original error and unexpected cleanup coexist.
+        capture.failures.append(error)
+        if handle is not None:
+            try:
+                handle.close()
+            except BaseException as failure:  # noqa: BLE001 -- Keep actual close debt.
+                capture.failures.append(failure)
+            if handle.closed:
+                capture.handle = None
+
+
+def _container_read_result(capture: _ContainerCapture, *, echo: bool) -> None:
+    try:
+        text = capture.log.read_text(encoding="utf-8", errors="replace")
+        try:
+            capture.result = find_result(text)
+        except ValueError:
+            capture.result = None
+        if echo:
+            with capture.log.open("rb") as output:
+                for chunk in output:
+                    if not _echo_output(chunk):
+                        break
+    except BaseException as error:  # noqa: BLE001 -- Completed output and observer failure coexist.
+        capture.output_failure = error
+        capture.failures.append(error)
+
+
 def run_container(
     spec: ContainerSpec, log: Path, timeout_s: int, *, echo: bool = False
 ) -> ContainerOutcome:
-    """Run one container in a slot; its output goes to ``log`` (and the terminal if ``echo``)."""
+    """One retained slot/ID, original log spool and fixed processing/cleanup horizons."""
     spec = _e18_docker_spec(spec, log)
-    name = acquire_slot(spec)
-    timed_out = threading.Event()
+    lease = acquire_slot(spec, retained=True)
+    processing_deadline = _container_now() + timeout_s
+    capture = _ContainerCapture(
+        lease, log, processing_deadline, processing_deadline + QUICK_TIMEOUT_S
+    )
+    stop_lock = threading.Lock()
+    stop_started = False
 
-    def on_timeout() -> None:
-        timed_out.set()
-        _kill(name)
+    def stop_container() -> None:
+        nonlocal stop_started
+        try:
+            with stop_lock:
+                if stop_started:
+                    return
+                stop_started = True
+            done = _container_observe(capture, ["docker", "kill", lease.container_id])
+            if done.returncode:
+                capture.stop_failures.append(
+                    InfraError(f"owned container stop exit {done.returncode}: {done.stderr[:512]}")
+                )
+        except BaseException as error:  # noqa: BLE001 -- Retain timer/interrupt stop failure.
+            capture.stop_failures.append(error)
 
-    timer = threading.Timer(timeout_s, on_timeout)
+    handle: IO[bytes] | None = None
     try:
-        with log.open("wb") as handle:
-            process = subprocess.Popen(
-                ["docker", "start", "--attach", name],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-            )
-            timer.start()
-            _copy_stream(process.stdout, handle, echo=echo)
-            exit_code = process.wait()
-    except BaseException:
-        _kill(name)
-        raise
+        handle = log.open("wb")
+        capture.handle = handle
+        _container_note(handle, capture, "created")
+        _container_execute(capture, handle, stop_container)
+    except BaseException as error:  # noqa: BLE001 -- Original cancellation survives physical cleanup.
+        capture.original = error
+        stop_container()
     finally:
-        timer.cancel()
-    text = log.read_text(encoding="utf-8", errors="replace")
-    try:
-        result = find_result(text)
-    except ValueError:
-        result = None
-    return ContainerOutcome(name, exit_code, log, result, timed_out=timed_out.is_set())
+        _container_cleanup(capture, handle)
+    if echo:
+        _container_read_result(capture, echo=True)
+    if not capture.retired or capture.failures:
+        raise ContainerOwnershipError(capture) from capture.original
+    if capture.original is not None:
+        capture.original.add_note(
+            f"owned container {lease.container_id} retired; output retained at {log}"
+        )
+        raise capture.original
+    if capture.exit_code is None:
+        capture.failures.append(InfraError("actual Docker client exit is unproven"))
+        raise ContainerOwnershipError(capture)
+    return ContainerOutcome(
+        lease.name,
+        capture.exit_code,
+        log,
+        capture.result,
+        timed_out=capture.timed_out,
+        container_id=lease.container_id,
+        retired=True,
+    )
 
 
 def _git_dirs(root: Path) -> tuple[Path, Path]:
@@ -2653,8 +3009,12 @@ def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
         raise InfraError("dependency resolver requires the actual qualified Linux x86 image")
     run_dir = new_run_directory(label)
     _write_json(run_dir / "dependency-plan.json", plan)
-    with tempfile.TemporaryDirectory(prefix="linux-gate-dependency-") as temporary:
-        public = Path(temporary)
+    # A held actual instance still owns its input mount; retain this exact source directory.
+    public_owner = tempfile.TemporaryDirectory(prefix="linux-gate-dependency-", delete=False)
+    custody_error: ContainerOwnershipError | None = None
+    outcome: ContainerOutcome | None = None
+    try:
+        public = Path(public_owner.name)
         _dependency_materialize(public, source, plan)
         spec = ContainerSpec(
             image=image,
@@ -2667,20 +3027,38 @@ def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
             mounts=(Mount("/input", str(public), "bind", readonly=True),),
             labels=_labels(label, DEPENDENCY_MODE),
         )
-        outcome = run_container(
-            spec, run_dir / "dependency-resolve.log", DEPENDENCY_TIMEOUT_S, echo=True
-        )
-    result = outcome.result or {}
-    gone = _docker(["docker", "inspect", "--format", "{{.Id}}", outcome.name])
-    removed = (
-        gone.returncode != 0
-        and not gone.stdout.strip()
-        and f"No such object: {outcome.name}" in gone.stderr
-    )
+        try:
+            outcome = run_container(
+                spec, run_dir / "dependency-resolve.log", DEPENDENCY_TIMEOUT_S, echo=True
+            )
+        except ContainerOwnershipError as error:
+            custody_error = error
+            captured = error.capture
+            outcome = None
+    finally:
+        if (
+            outcome is not None and outcome.container_id is not None and outcome.retired is True
+        ) or (custody_error is not None and custody_error.capture.retired):
+            public_owner.cleanup()
+    ident: str | None
+    if outcome is None:
+        if custody_error is None:
+            raise InfraError("original container result is absent")
+        captured = custody_error.capture
+        result = captured.result or {}
+        ident, name = captured.lease.container_id, captured.lease.name
+        actual_exit, timed_out, removed = captured.exit_code, captured.timed_out, captured.retired
+    else:
+        result = outcome.result or {}
+        ident, name = outcome.container_id, outcome.name
+        actual_exit, timed_out = outcome.exit_code, outcome.timed_out
+        removed = bool(ident) and outcome.retired is True
     problems = dependency_findings(result, plan)
     if not removed:
         problems.append("dependency original x86 container retirement is unproven")
-    if outcome.exit_code or outcome.timed_out:
+    if custody_error is not None:
+        problems.append(str(custody_error))
+    if actual_exit is None or actual_exit != 0 or timed_out:
         problems.append("dependency x86 container did not complete successfully")
     if not problems:
         with (run_dir / "resolution.json").open("xb") as output:
@@ -2697,7 +3075,8 @@ def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
             "qualification": DEPENDENCY_QUALIFICATION,
             "pytest_leg_accepted": False,
             "phase_accepted": False,
-            "container": {"name": outcome.name, "exit": outcome.exit_code, "removed": removed},
+            "container": {"name": name, "id": ident, "exit": actual_exit, "removed": removed},
+            "input_directory": {"path": public_owner.name, "retained": not removed},
         },
     )
     print(f"{verdict} {label}: dependency-resolve BUILD_DATA_ONLY; {shown(run_dir)}")

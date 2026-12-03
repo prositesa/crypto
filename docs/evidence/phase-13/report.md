@@ -21,7 +21,7 @@ Current construction: repair the measured observer late-attach coverage P2;
 consume the original bounded read-budget seam after the current owner release;
 join original market capture/financial/stage sources and the genuine PAPER
 start/order/FULL/reopen composition. P12 keeps the passive Core writer; P10
-keeps the immutable L2 producer; no stopped P16 source work is resumed.
+keeps the immutable L2 producer; P16 remains its own owner under its separately published resume.
 The remaining list below stays the single closure list.
 
 ### Historical user stop
@@ -66,7 +66,7 @@ and original P14/P15 narrow-budget source under Claude P6 release on main
   during an original in-flight request immediately retains UNKNOWN, including before
   any operation and after that old request finishes. Observer diagnostics retain
   exception type/event only; original wire, loan, deadline and resource ownership
-  stay unchanged. The actual native bootstrap attachment is the next source hunk.
+  stay unchanged. The original native bootstrap attachment is now built as the follow-up below.
 - WriterConnection.narrow_read_budget and the three LearnRealism read contexts are
   byte-exact original c220 source. Nested reads keep the original child deadline;
   no SQL, migration, writer, receipt or financial math changes.
@@ -88,6 +88,37 @@ The actual observer test SHA is
 `b0ddae3b59439ad59702cd551f2da3212a4774db5f1b515c5486e614415d0b19`.
 RAW-time capture production, native source/lifetime binding, genuine paired H6,
 mode/twin and the retained remaining rows stay OPEN.
+
+### Original service lifetime attachment
+
+ProductionExecutionBootstrap now optionally receives the existing TransportSpy,
+attaches it to the same original HTTP transport before parts/workers are created,
+and exposes its metadata handle. The observer closes only after the original
+HTTP owner reports successful close; unretired workers and close failures retain
+the resource, observer and original debt/error. The default caller and all38
+unaffected methods/constructor statements remain unchanged. This consumes the
+named Claude release; it adds no role, operating mode, deadline, readiness or
+financial approval. Startup/worker activity without an actual parent operation
+remains UNKNOWN; binding that real finite session is still required.
+
+PaperVenue.observation_keys is the agreed synchronous P10 producer port: read one
+installed immutable state or the configured pre-genesis keys, with no Store/I/O.
+Same integrated reviewer CLOSED0 for both source additions. Bootstrap afterimage
+SHA `d5f03b818063b8d40470bcc0707d58ec95b53666a38a72d07d169ccdd93e0d44`;
+venue getter SHA `a85a246714cb6c686fb942d086d27680d89d208894cef8f0fc0e98469ef1786a`.
+The three actual-factory/default/close-failure controls retain all13 assertions
+and8 raises/fail after test-only fixture extraction; test SHA
+`3a0e8d4c31ec3ba075d17cbcbe6a95a4d63c0e5ed93d782219e174b09292234b`.
+Compile and affected Ruff/format/strict mypy pass. Functional/native remain UNRUN.
+
+The current P6 x86 notice removes per-run admission for focused legs (up to two
+per owner); whole gates remain exclusive after notice. Native target locks and
+source readiness still apply. Existing actual public PAPER nodes are already in
+this carrier: both default IOC terminal/FULL/reopen nodes in
+`test_default_paper_full_path.py`, plus the positive RTT/fill/protection node in
+`test_native_paper_market_refresh.py`. The first file is byte-exact with P6
+8dff; other call-chain files differ, so acceptance/reuse waits on the actual
+current-source Linux result, not a name or constructor association.
 
 ## Proven source and existing evidence
 

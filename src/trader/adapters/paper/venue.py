@@ -797,6 +797,13 @@ class PaperVenue:
                 ),
             )
 
+    def observation_keys(self) -> tuple[InstrumentKey, ...]:
+        """Read the installed observation scope without loading the Store."""
+        state = self._state
+        if state is not None:
+            return tuple(row.profile.key for row in state.engines)
+        return tuple(row.key for row in self.settings.profiles)
+
     async def observe_trade(
         self,
         key: InstrumentKey,

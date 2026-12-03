@@ -100,6 +100,11 @@ if TYPE_CHECKING:
     from trader.adapters.base.face_context import RegistryInput
     from trader.adapters.binance.budget import WeightBudget
     from trader.adapters.binance.settings import BinanceReadSettings
+    from trader.adapters.paper.transport_spy import (
+        NativeSpySession,
+        ObservedHttpTransport,
+        TransportSpy,
+    )
     from trader.execution.engine import ExecutionReport
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingsOutcome
@@ -266,6 +271,7 @@ class ProductionExecutionBootstrap:
         self._market_closed = False
         self._market_error: BaseException | None = None
         self._http: HttpTransport | None = None
+        self._http_observation: NativeSpySession | None = None
         self._streams: StreamTransport | None = None
         self._hub: MarketHub | None = None
         # These are actual constructor-owned public inputs, not a PAPER root.
@@ -674,12 +680,20 @@ class ProductionExecutionBootstrap:
     def observation_wait_ms(self) -> int:
         return _startup_wait(self._settings)
 
+    def native_http_observation(self) -> NativeSpySession | None:
+        """Retained original metadata handle; no physical transport or readiness grant."""
+        return self._http_observation
+
     def market_settings(self) -> MarketConfig:
         return self._config
 
     @asynccontextmanager
     async def runtime(  # noqa: C901, PLR0912, PLR0915 -- One native worker/transport lifetime, independent cleanup.
-        self, clock: Clock, *, coinm_host: StreamHost | None = None
+        self,
+        clock: Clock,
+        *,
+        coinm_host: StreamHost | None = None,
+        transport_spy: TransportSpy | None = None,
     ) -> AsyncIterator[MarketRuntime]:
         if self._closed or self._entered or clock is not self._clock:
             raise RuntimeInputsUnavailableError("NATIVE_MARKET_LIFETIME_CHANGED")
@@ -697,6 +711,10 @@ class ProductionExecutionBootstrap:
                 scrubber,
             )
             self._http = http
+            if transport_spy is not None:
+                self._http_observation = transport_spy.observe_native(
+                    cast("ObservedHttpTransport", http)
+                )
             streams = create_stream_transport(
                 StreamSettings(
                     allowed_origins=frozenset(PRODUCTION_STREAM_ORIGINS.values()),
@@ -851,6 +869,13 @@ class ProductionExecutionBootstrap:
                     await http.aclose()
                 except BaseException as error:  # noqa: BLE001 -- Preserve failures and attempt independent retirement.
                     market_failures.append(error)
+                else:
+                    observation = self._http_observation
+                    if observation is not None:
+                        try:
+                            observation.close()
+                        except BaseException as error:  # noqa: BLE001 -- Retain metadata retirement failure beside original lifetime debt.
+                            market_failures.append(error)
             if market_failures:
                 self._market_error = BaseExceptionGroup(
                     "NATIVE_MARKET_RETIREMENT_UNCONFIRMED", market_failures

@@ -62,16 +62,20 @@ def _native_model[T: BaseModel](model: type[T], text: str) -> T:
     return value
 
 
-def _aggregate(text: str | None) -> AggregateContext | None:
+def _aggregate(text: str | None) -> None:
+    """Retain canonical aggregate DATA; only its financial owner can bind state slots."""
     if text is None:
-        return None
+        return
     record = loads_strict(_canonical_native(text))
     if not isinstance(record, dict) or not isinstance(record.get("states"), list):
         raise TypeError("original aggregate source retains its native state slots")
-    states = tuple(
-        RiskState.model_validate_json(canonical_bytes(row), strict=True) for row in record["states"]
-    )
-    return AggregateContext.from_record(record, states=states)
+
+
+def require_aggregate(snapshot: NativeRiskSnapshot) -> AggregateContext | None:
+    """Require an owner-bound aggregate only for the selected causal publication."""
+    if snapshot.publication.aggregate_json is not None and snapshot.aggregate is None:
+        raise RiskSourceUnavailableError("GENERATED_AGGREGATE_FINANCIAL_OWNER_UNAVAILABLE")
+    return snapshot.aggregate
 
 
 def decode_risk_publications(
@@ -97,6 +101,7 @@ def decode_risk_publications(
         remaining -= len(publication.canonical_bytes())
         if remaining < 0:
             raise ValueError("original risk publications exceed their byte allocation")
+        _aggregate(publication.aggregate_json)
         snapshots.append(
             NativeRiskSnapshot(
                 publication=publication,
@@ -108,7 +113,7 @@ def decode_risk_publications(
                 derived=None
                 if publication.derived_json is None
                 else decode_derived_inputs(_canonical_native(publication.derived_json)),
-                aggregate=_aggregate(publication.aggregate_json),
+                aggregate=None,
             )
         )
         checkpoint()
@@ -288,7 +293,7 @@ class CausalRiskSource:
             state=state,
             derived=snapshot.derived,
             policy=snapshot.policy,
-            aggregate=snapshot.aggregate,
+            aggregate=require_aggregate(snapshot),
             execution=execution,
             fill=fill,
             deadline_mono_ns=deadline_mono_ns,

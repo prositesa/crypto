@@ -10,13 +10,16 @@ from decimal import Decimal
 import pytest
 from pydantic import TypeAdapter
 
+from tests.unit.lab.management_case import management_exit_case
 from tests.unit.lab.test_crp3_plan import composer_case
 from tests.unit.lab.test_reference_finance import finance_case, runner
 from tests.unit.lab.test_reference_lifecycle import closed_source
 from tests.unit.lab.test_reference_lifecycle_order import funding_after
+from tests.unit.lab.test_risk_source import original_wire_case
 from tests.unit.plans.test_crp3_economics import append_frame, economics, selected_case
 from trader_domain.candles import Timeframe
 from trader_domain.clock import NS_PER_S
+from trader_domain.lab_input import RiskSourcePublication
 from trader_domain.latency_model import Profile
 from trader_domain.manage_vocab import ManageAction, ManagementIntentState, ManageReason
 from trader_domain.plan_eval import Tri
@@ -30,7 +33,13 @@ from trader_lab.job import decode_recorded_wire, recorded_wire
 from trader_lab.management import (
     ManagementSourceUnavailableError,
     crp3_exit_steps,
+    evaluate_management,
     held_management_origin,
+)
+from trader_lab.risk_source import (
+    CausalRiskSource,
+    RiskSourceUnavailableError,
+    decode_risk_publications,
 )
 from trader_lab.runner import AddressedCase, RunnerExecutionError
 
@@ -179,3 +188,62 @@ def test_actual_delayed_fill_without_stop_ack_stays_unavailable_and_preserves_ba
     assert stress.management_unavailable == "ORIGINAL_MANAGEMENT_FIXED_STOP_ACK_UNAVAILABLE"
     with pytest.raises(ManagementSourceUnavailableError, match="FIXED_STOP_UNAVAILABLE"):
         held_management_origin(stress)
+
+
+@pytest.mark.parametrize("aggregate_present", [False, True])
+def test_original_management_requires_selected_aggregate_financial_owner(
+    aggregate_present: bool,
+) -> None:
+    case = management_exit_case()
+    assert case.entry.runner.finance is not None
+    captured = case.risk_source.snapshots[0]
+    expected, _ = original_wire_case()
+    publication = RiskSourcePublication.capture(
+        before_event=captured.publication.before_event,
+        source_ref="synthetic-original-management-aggregate-source",
+        available_ns=captured.publication.available_ns,
+        inputs=captured.inputs,
+        policy=captured.policy,
+        observation=captured.observation,
+        derived=captured.derived,
+        aggregate=expected.aggregate if aggregate_present else None,
+    )
+    decoded = decode_risk_publications(
+        (publication,),
+        max_publications=1,
+        max_publication_bytes=1_048_576,
+        checkpoint=lambda: case.entry.runner.checkpoint(case.entry.completed),
+    )
+    source = CausalRiskSource(
+        case.risk_source.job,
+        case.risk_source.limits,
+        case.risk_source.execution,
+        decoded,
+        max_publications=1,
+        max_publication_bytes=1_048_576,
+        checkpoint=lambda: case.entry.runner.checkpoint(case.entry.completed),
+    )
+    before = case.entry.runner.finance.snapshots()
+    if aggregate_present:
+        with pytest.raises(
+            RiskSourceUnavailableError, match="AGGREGATE_FINANCIAL_OWNER_UNAVAILABLE"
+        ):
+            evaluate_management(
+                case.produced[0],
+                source,
+                case.entry.runner,
+                case.boundary,
+                completed=case.entry.completed,
+            )
+        assert decoded[0].aggregate is None
+        assert decoded[0].publication.aggregate_json == publication.aggregate_json
+    else:
+        decision = evaluate_management(
+            case.produced[0],
+            source,
+            case.entry.runner,
+            case.boundary,
+            completed=case.entry.completed,
+        )
+        assert decision.answer == case.decisions[0].answer
+    assert case.entry.runner.finance.snapshots() == before

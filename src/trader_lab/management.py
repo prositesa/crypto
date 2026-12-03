@@ -34,7 +34,7 @@ from trader_lab.finance import (
     ReferenceManagementState,
 )
 from trader_lab.lifecycle import ReferenceEpisodeSource, reference_lifecycle_prefix
-from trader_lab.risk_source import CausalRiskSource
+from trader_lab.risk_source import CausalRiskSource, require_aggregate
 from trader_lab.runner import BacktestRunner, KernelResult
 
 __all__ = (
@@ -115,7 +115,7 @@ def evaluate_management(
         state,
         snapshot.derived,
         snapshot.policy,
-        aggregate=snapshot.aggregate,
+        aggregate=require_aggregate(snapshot),
     )
     missing: tuple[str, ...] = ("ORIGINAL_RISK_CONTEXT_AUDIT_ANCHOR_UNAVAILABLE",)
     if snapshot.derived is None:

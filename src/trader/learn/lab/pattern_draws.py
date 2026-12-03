@@ -1,9 +1,11 @@
-"""Read original P12 pattern evidence without inventing the missing matched-R source.
+"""Read original P12 financial evidence without inventing a matched-pattern source.
 
 The committed trial's scalar return series and baseline p-value do not retain its
 episode identities, matched strata or original risk denominator. They cannot be
-upgraded into PatternCandidate draws. This adapter reads the actual original cut,
-registration and sealed outcome, returning those references beside explicit HOLDs.
+upgraded into PatternCandidate draws. Typed FinancialEpisodeRecords retain their
+exact R/risk/currency provenance, but their nullable refs are no registered role,
+stratum or discovery/confirmation definition. BASE/STRESS is an execution profile,
+never a matched role or a genuine 2x-cost result. Missing sources remain HOLD.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
+from hashlib import sha256
 from typing import TYPE_CHECKING
 
 from trader.store.audit_db import AuditHead, AuditLog
@@ -22,14 +25,18 @@ from trader_domain.lab_ledger import (
     TrialDelivery,
     sealed_series,
 )
-from trader_domain.lab_records import TrialRecord
+from trader_domain.lab_records import FinancialEpisodeRecord, TrialRecord
 from trader_domain.lab_vocab import INT64_MAX
+from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from decimal import Decimal
 
     from trader.store.connection import WriterConnection
     from trader.store.repos.lab import LabIngestReceipt, LabTrialOrigin, RegisteredBatch
+    from trader_domain.lab_financial_document import FinancialEpisodeMissing
+    from trader_domain.latency_model import Profile
     from trader_domain.learn_memory import PatternCandidate
 
 
@@ -46,11 +53,33 @@ class PatternDrawHold(StrEnum):
     RISK_UNIT_PROVENANCE_UNAVAILABLE = "RISK_UNIT_PROVENANCE_UNAVAILABLE"
     CLUSTER_DEPENDENCE_SOURCE_UNAVAILABLE = "CLUSTER_DEPENDENCE_SOURCE_UNAVAILABLE"
     BASELINE_DRAW_SOURCE_UNAVAILABLE = "BASELINE_DRAW_SOURCE_UNAVAILABLE"
+    FINANCIAL_BINDINGS_INCOMPLETE = "FINANCIAL_BINDINGS_INCOMPLETE"
+    FINANCIAL_FACTS_INCOMPLETE = "FINANCIAL_FACTS_INCOMPLETE"
     SOURCE_ALLOCATION_LIMIT = "SOURCE_ALLOCATION_LIMIT"
 
 
 class PatternDrawDeadlineError(TimeoutError):
     """The original caller horizon ended; no replacement deadline is created."""
+
+
+@dataclass(frozen=True, slots=True)
+class FinancialEpisodeFacts:
+    """One specific original sealed LAB document, not a native PAPER/trade receipt.
+
+    The complete original window, seed, models, risk unit, exact R, currencies and
+    nullable cost/pair/stratum references remain in record.document and its job.
+    Neither an exact ratio nor a reference is upgraded into a statistical input.
+    """
+
+    record: FinancialEpisodeRecord
+    record_sha256: str
+    job_sha256: str
+    run_seal_sha256: str
+    book: RiskBook
+    hypothetical: bool
+    profile: Profile
+    missing_bindings: tuple[str, ...]
+    missing_facts: tuple[FinancialEpisodeMissing, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +91,7 @@ class PartialPatternSourceFacts:
     origin: LabTrialOrigin
     sealed_return_series: tuple[Decimal, ...] | None
     sealed_block_series: tuple[Decimal, ...] | None
+    financial_episodes: tuple[FinancialEpisodeFacts, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +131,89 @@ def _series(
     return returns, blocks, holds
 
 
+def _financial_episodes(
+    registered: RegisteredBatch,
+    receipt: LabIngestReceipt,
+    origin: LabTrialOrigin,
+    check: Callable[[], None],
+) -> tuple[FinancialEpisodeFacts, ...]:
+    delivery = origin.outcome
+    if not isinstance(delivery, TrialDelivery):
+        return ()
+    job = origin.entry.job
+    if (
+        job not in registered.jobs
+        or delivery.job != job
+        or origin.entry.seal_sha256 != delivery.seal.sha256
+        or delivery.seal.job_sha256 != job.digest()
+    ):
+        raise RepositoryConflictError("PATTERN_ORIGINAL_FINANCIAL_JOB_DISAGREES")
+    result = []
+    for record in delivery.records:
+        check()
+        if not isinstance(record, FinancialEpisodeRecord):
+            continue
+        # origin_for already decoded the original rows and verified their RunSeal.
+        # Reuse the owner's exact cross-job contract; never reparse owned records.
+        record.require_job(job)
+        document = record.document
+        if (
+            document.batch_id != registered.batch_id
+            or document.batch_id != origin.batch_id
+            or document.batch_id != receipt.result.batch_id
+        ):
+            raise RepositoryConflictError("PATTERN_ORIGINAL_FINANCIAL_BATCH_DISAGREES")
+        if (
+            document.registration_source is not None
+            and document.registration_source != registered.source
+        ):
+            raise RepositoryConflictError("PATTERN_ORIGINAL_FINANCIAL_REGISTRATION_DISAGREES")
+        if job.context.book is not RiskBook.BACKTEST or not job.context.hypothetical:
+            raise RepositoryConflictError("PATTERN_ORIGINAL_FINANCIAL_CONTEXT_DISAGREES")
+        result.append(
+            FinancialEpisodeFacts(
+                record=record,
+                record_sha256=sha256(record.canonical_bytes()).hexdigest(),
+                job_sha256=job.digest(),
+                run_seal_sha256=delivery.seal.sha256,
+                book=record.context.book,
+                hypothetical=record.context.hypothetical,
+                profile=document.profile,
+                missing_bindings=document.missing_bindings,
+                missing_facts=document.missing_facts,
+            )
+        )
+        check()
+    return tuple(result)
+
+
+def _source_holds(
+    registered: RegisteredBatch,
+    receipt: LabIngestReceipt,
+    financial: tuple[FinancialEpisodeFacts, ...],
+    series_holds: tuple[PatternDrawHold, ...],
+) -> tuple[PatternDrawHold, ...]:
+    # Exact sealed risk DATA now exists. Its unrelated missing native bindings
+    # and matched-role sources stay explicit, without a pass.
+    missing = [
+        *series_holds,
+        *(
+            reason
+            for reason in _MISSING_PATTERN_SOURCE
+            if not financial or reason is not PatternDrawHold.RISK_UNIT_PROVENANCE_UNAVAILABLE
+        ),
+    ]
+    if any(row.missing_bindings for row in financial):
+        missing.append(PatternDrawHold.FINANCIAL_BINDINGS_INCOMPLETE)
+    if any(row.missing_facts for row in financial):
+        missing.append(PatternDrawHold.FINANCIAL_FACTS_INCOMPLETE)
+    if registered.source is None:
+        missing.append(PatternDrawHold.REGISTRATION_DOCUMENT_UNAVAILABLE)
+    if receipt.result.result_document is None:
+        missing.append(PatternDrawHold.RESULT_DOCUMENT_UNAVAILABLE)
+    return tuple(missing)
+
+
 def _result_size(
     writer: WriterConnection, batch_id: str, cut: AuditHead, maximum: int
 ) -> int | PatternDrawHold:
@@ -124,9 +237,9 @@ def _result_size(
 class PatternDrawReader:
     """Use the existing Core Writer and P12 receipt/origin readers, without writes.
 
-    Missing matched-source facts remain HOLD even when an opaque registration/result
-    document or a report scalar happens to have a suggestive name. A future original
-    source adapter must bind per-episode R/risk/strata before using the P12 sampler.
+    Missing matched-source facts remain HOLD even beside original financial records.
+    A future original source must bind roles, strata, split/time domains and the
+    LE1 numeric boundary before this reader can invoke the existing P12 sampler.
     """
 
     def __init__(self, repository: LabRepository, *, max_records: int, max_bytes: int) -> None:
@@ -214,16 +327,15 @@ class PatternDrawReader:
                 if origin.ingest_audit != receipt.ingest_audit:
                     raise RepositoryConflictError("PATTERN_ORIGINAL_INGEST_DISAGREES")
                 returns, blocks, holds = _series(origin)
-                missing = [*holds, *_MISSING_PATTERN_SOURCE]
-                if registered.source is None:
-                    missing.append(PatternDrawHold.REGISTRATION_DOCUMENT_UNAVAILABLE)
-                if receipt.result.result_document is None:
-                    missing.append(PatternDrawHold.RESULT_DOCUMENT_UNAVAILABLE)
+                financial = _financial_episodes(registered, receipt, origin, check)
+                missing = _source_holds(registered, receipt, financial, holds)
                 check()
                 return PatternDrawRead(
-                    PartialPatternSourceFacts(registered, receipt, origin, returns, blocks),
+                    PartialPatternSourceFacts(
+                        registered, receipt, origin, returns, blocks, financial
+                    ),
                     None,
-                    tuple(missing),
+                    missing,
                 )
 
         result = self.repository.owner.call(operation)

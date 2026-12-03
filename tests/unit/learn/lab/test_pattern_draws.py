@@ -4,19 +4,25 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import hashlib
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.lab.test_financial_document import references
 from tests.unit.lab.test_lab_ledger import delivery
+from tests.unit.lab.test_lab_ledger import policy as statistical_policy
+from tests.unit.lab.test_reference_lifecycle import closed_source
 from tests.unit.store.conftest import clock, data_dir
 from tests.unit.store.test_lab import batch, lab_owner, outcomes
+from tests.unit.store.test_lab_registration_source import source as registration_source
 from tests.unit.store.test_lab_registration_source import with_source
 from tests.unit.store.test_lab_result_document import audit_head, document
 
 from trader.learn.lab.pattern_draws import (
+    FinancialEpisodeFacts,
     PatternDrawDeadlineError,
     PatternDrawHold,
     PatternDrawReader,
@@ -24,13 +30,20 @@ from trader.learn.lab.pattern_draws import (
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
-from trader.store.repos.base import RepositoryError
-from trader.store.repos.lab import LabRepository
+from trader.store.repos.base import RepositoryConflictError, RepositoryError
+from trader.store.repos.lab import LabRepository, RegisteredBatch
 from trader.store.writer_thread import WriterThread
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS
-from trader_domain.lab_ledger import TrialDelivery
+from trader_domain.lab_financial_document import FinancialEpisodeMissing
+from trader_domain.lab_ledger import GridPoint, Registration, TrialDelivery
+from trader_domain.lab_records import FinancialEpisodeRecord, RunSeal
 from trader_domain.lab_result_document import BatchResultDocument
+from trader_domain.lab_spec import RegistrationSource, RunManifest
+from trader_domain.latency_model import Profile
 from trader_domain.risk_intent import RiskBook
+from trader_lab.financial_document import financial_episode_document, financial_episode_record
+from trader_lab.lifecycle import bind_reference_closure_candidate, reference_lifecycle_prefix
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -38,6 +51,10 @@ if TYPE_CHECKING:
 
     from trader.store.connection import Params, Row
     from trader_domain.clock import ManualClock
+    from trader_domain.lab_spec import JobSpec
+    from trader_domain.risk_inputs import InstrumentRiskSpec
+    from trader_lab.finance import ReferenceFinanceSnapshot
+    from trader_lab.lifecycle import BoundReferenceClosureCandidate
 
 __all__ = ["clock", "data_dir", "lab_owner"]
 
@@ -405,4 +422,270 @@ def test_pending_caller_transaction_cannot_claim_committed_pattern_source(
             )
 
     lab_owner.call(pending)
+    assert audit_head(lab_owner, clock) == cut
+
+
+@dataclass(frozen=True, slots=True)
+class FinancialFixture:
+    registered: RegisteredBatch
+    completed: TrialDelivery
+    closures: tuple[BoundReferenceClosureCandidate, ...]
+    snapshots: tuple[ReferenceFinanceSnapshot, ...]
+
+
+def financial_batch(job: JobSpec, source: RegistrationSource) -> RegisteredBatch:
+    return RegisteredBatch(
+        registration=Registration(
+            experiment=job.experiment,
+            grid=(GridPoint(trial_ref=job.trial_ref, parameters_sha256=job.parameters_sha256),),
+        ),
+        jobs=(job,),
+        policy=statistical_policy(),
+        deadline_utc_ns=batch().deadline_utc_ns,
+        source=source,
+    )
+
+
+def financial_fixture(
+    registered: RegisteredBatch,
+    instrument: InstrumentRiskSpec,
+    snapshots: tuple[ReferenceFinanceSnapshot, ...],
+    *,
+    closure_batch_id: str,
+    source: RegistrationSource | None,
+) -> FinancialFixture:
+    job = registered.jobs[0]
+    # These two structural terminal rows remain controlled component DATA. The
+    # original financial producer below supplies the actual R/risk facts, and no
+    # report scalar or worker-runtime authority is claimed for this fixture.
+    controlled = delivery(job, returns=(), blocks=(), effective_t=None, supplied_dsr=D(0))
+    closures = []
+    rows = list(controlled.records)
+    for snapshot in snapshots:
+        original = bind_reference_closure_candidate(
+            reference_lifecycle_prefix(snapshot).closed[0],
+            snapshot,
+            job=job,
+            batch_id=closure_batch_id,
+            instrument=instrument,
+        )
+        assert original is not None
+        closures.append(original)
+        original_document = financial_episode_document(
+            job, original, snapshot, replace(references(), registration_source=source)
+        )
+        rows.append(financial_episode_record(original_document, sequence=len(rows)))
+    records = tuple(rows)
+    manifest = RunManifest.for_job(job)
+    return FinancialFixture(
+        registered,
+        TrialDelivery(
+            job=job,
+            manifest=manifest,
+            records=records,
+            seal=RunSeal.build(job, manifest, records),
+        ),
+        tuple(closures),
+        snapshots,
+    )
+
+
+def assert_original_financial_fact(
+    fact: FinancialEpisodeFacts,
+    row: FinancialEpisodeRecord,
+    closure: BoundReferenceClosureCandidate,
+    snapshot: ReferenceFinanceSnapshot,
+    completed: TrialDelivery,
+) -> None:
+    original = row.document
+    assert fact.record == row
+    assert fact.record_sha256 == hashlib.sha256(row.canonical_bytes()).hexdigest()
+    assert fact.job_sha256 == completed.job.digest()
+    assert fact.run_seal_sha256 == completed.seal.sha256
+    assert fact.book is RiskBook.BACKTEST
+    assert fact.hypothetical is True
+    assert fact.profile is snapshot.profile
+    assert fact.missing_bindings == closure.missing_bindings == original.missing_bindings
+    assert fact.missing_facts == original.missing_facts
+    assert original.net_r == closure.net_r
+    assert original.native_cash_change == closure.native_cash_change
+    assert original.original_risk == closure.original_risk
+    assert original.original_risk.risk_unit.fraction() > 0
+    assert original.net_r.canonical_bytes() == closure.net_r.canonical_bytes()
+    assert original.original_risk.risk_unit.canonical_bytes() == (
+        closure.original_risk.risk_unit.canonical_bytes()
+    )
+    assert original.cash_settlement_currency == snapshot.engine.profile.margin_asset
+    assert original.commission_asset == snapshot.engine.profile.commission_asset
+    assert original.fee_source_ref == snapshot.engine.profile.fee_source
+    assert original.funding_source_ref == snapshot.engine.profile.funding_source
+    assert original.job.context.models.cost_model_version == (
+        completed.job.context.models.cost_model_version
+    )
+    assert original.job.context.seed == completed.job.context.seed
+    assert original.job.experiment.window == completed.job.experiment.window
+    assert original.registered_pair_role_ref is None
+    assert original.matched_stratum_ref is None
+    assert original.cluster_ref is None
+    assert original.dependence_lags is None
+    assert original.cost_policy_ref is None
+    assert FinancialEpisodeMissing.REGISTERED_PAIR_ROLE_REFERENCE in fact.missing_facts
+    assert FinancialEpisodeMissing.COST_POLICY_REFERENCE in fact.missing_facts
+
+
+def test_original_financial_producer_seal_and_full_ingest_keep_exact_risk_and_missing_facts(
+    lab_owner: WriterThread, clock: ManualClock
+) -> None:
+    job, instrument, snapshots = closed_source()
+    repository = LabRepository(lab_owner)
+    registered = repository.register(financial_batch(job, registration_source()))
+    fixture = financial_fixture(
+        registered,
+        instrument,
+        snapshots,
+        closure_batch_id=registered.batch_id,
+        source=registered.source,
+    )
+    repository.ingest(registered.batch_id, (fixture.completed,))
+    cut = audit_head(lab_owner, clock)
+    read = reader(repository).read(
+        registered.batch_id,
+        job.trial_ref,
+        through_audit=cut,
+        deadline_ns=horizon(lab_owner),
+    )
+    partial = read.partial_source
+    assert partial is not None
+    assert partial.receipt.ingest_audit == partial.origin.ingest_audit == cut
+    assert partial.origin.outcome == fixture.completed
+    assert partial.sealed_return_series == partial.sealed_block_series == ()
+    assert tuple(fact.profile for fact in partial.financial_episodes) == (
+        Profile.BASE,
+        Profile.STRESS,
+    )
+    records = tuple(
+        row for row in fixture.completed.records if isinstance(row, FinancialEpisodeRecord)
+    )
+    for fact, row, closure, snapshot in zip(
+        partial.financial_episodes, records, fixture.closures, snapshots, strict=True
+    ):
+        assert_original_financial_fact(fact, row, closure, snapshot, fixture.completed)
+    assert read.candidate is None
+    assert set(read.holds) == (
+        MISSING_MATCHED_SOURCE - {PatternDrawHold.RISK_UNIT_PROVENANCE_UNAVAILABLE}
+    ) | {
+        PatternDrawHold.FINANCIAL_BINDINGS_INCOMPLETE,
+        PatternDrawHold.FINANCIAL_FACTS_INCOMPLETE,
+        PatternDrawHold.RESULT_DOCUMENT_UNAVAILABLE,
+    }
+    assert audit_head(lab_owner, clock) == cut
+
+
+def test_original_financial_facts_use_ingest_cut_and_survive_specific_receipt_reopen(
+    lab_owner: WriterThread, data_dir: Path, clock: ManualClock
+) -> None:
+    job, instrument, snapshots = closed_source()
+    repository = LabRepository(lab_owner)
+    registered = repository.register(financial_batch(job, registration_source()))
+    registration_cut = audit_head(lab_owner, clock)
+    fixture = financial_fixture(
+        registered,
+        instrument,
+        snapshots,
+        closure_batch_id=registered.batch_id,
+        source=registered.source,
+    )
+    repository.ingest(registered.batch_id, (fixture.completed,))
+    committed = audit_head(lab_owner, clock)
+    invisible = reader(repository).read(
+        registered.batch_id,
+        job.trial_ref,
+        through_audit=registration_cut,
+        deadline_ns=horizon(lab_owner),
+    )
+    assert invisible.partial_source is None
+    assert invisible.holds == (PatternDrawHold.INGEST_NOT_VISIBLE_AT_CUT,)
+    repository.stage(registered.batch_id, "DONE")
+    repository.stage(registered.batch_id, "RETIRED")
+    lab_owner.call(
+        lambda writer: AuditLog(writer, clock).append(
+            "CONTROLLED_UNRELATED_FINANCIAL_PATTERN_READ",
+            {"component": "unit-only-financial-record-custody"},
+            AuditContext("SYSTEM", "unit.pattern-financial-read", RiskBook.BACKTEST),
+        )
+    )
+    later_cut = audit_head(lab_owner, clock)
+    original = reader(repository).read(
+        registered.batch_id,
+        job.trial_ref,
+        through_audit=later_cut,
+        deadline_ns=horizon(lab_owner),
+    )
+    assert original.partial_source is not None
+    assert original.partial_source.receipt.ingest_audit == committed
+    assert original.partial_source.origin.ingest_audit == committed
+    assert original.partial_source.financial_episodes
+    assert original.candidate is None
+    lab_owner.close()
+    restarted = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        assert (
+            reader(LabRepository(restarted)).read(
+                registered.batch_id,
+                job.trial_ref,
+                through_audit=later_cut,
+                deadline_ns=horizon(restarted),
+            )
+            == original
+        )
+        assert audit_head(restarted, clock) == later_cut
+    finally:
+        restarted.close()
+
+
+@pytest.mark.parametrize("foreign", ["batch", "registration"])
+def test_original_foreign_batch_or_source_is_not_attributed_to_the_target_registration(
+    lab_owner: WriterThread, clock: ManualClock, foreign: Literal["batch", "registration"]
+) -> None:
+    job, instrument, snapshots = closed_source()
+    repository = LabRepository(lab_owner)
+    target = repository.register(financial_batch(job, registration_source()))
+    external_json = canonical_bytes({"component": "independent-financial-registration"})
+    independent = repository.register(
+        financial_batch(
+            job,
+            RegistrationSource(
+                kind="CONTROLLED_INDEPENDENT_REGISTRATION",
+                ref="component-independent-financial-registration",
+                document_json=external_json.decode("ascii"),
+                sha256=hashlib.sha256(external_json).hexdigest(),
+            ),
+        )
+    )
+    assert target.batch_id != independent.batch_id
+    fixture = financial_fixture(
+        target,
+        instrument,
+        snapshots,
+        closure_batch_id=independent.batch_id if foreign == "batch" else target.batch_id,
+        source=independent.source if foreign == "registration" else target.source,
+    )
+    repository.ingest(target.batch_id, (fixture.completed,))
+    cut = audit_head(lab_owner, clock)
+    error = (
+        "PATTERN_ORIGINAL_FINANCIAL_BATCH_DISAGREES"
+        if foreign == "batch"
+        else "PATTERN_ORIGINAL_FINANCIAL_REGISTRATION_DISAGREES"
+    )
+    with pytest.raises(RepositoryConflictError, match=error):
+        reader(repository).read(
+            target.batch_id,
+            job.trial_ref,
+            through_audit=cut,
+            deadline_ns=horizon(lab_owner),
+        )
+    assert repository.get(target.batch_id).result is not None
+    assert repository.get(independent.batch_id).result is None
     assert audit_head(lab_owner, clock) == cut

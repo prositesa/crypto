@@ -2682,7 +2682,6 @@ class VenueCore:
                     or order is None
                     or (
                         timing.event_utc_ns < (self._genesis_utc_ns or 0)
-                        or timing.event_utc_ns > timing.available_utc_ns
                         or timing.available_utc_ns > applied.processed_ns
                         or timing.posted_utc_ns > applied.processed_ns
                         or timing.posted_utc_ns != fill.utc_ns

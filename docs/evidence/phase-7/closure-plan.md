@@ -11,7 +11,9 @@ PR268, actual main2423108ae10e4cce98bb4a4a10cd3f59c5bb466d (all four readbacks m
 
 
 
-Current repair: DIAG-P7-PAPER-AND-CLOSE-7D60-XB-20261203 ended with three collection errors and zero test bodies reached. The measured cycle was scores -> final_labels -> scores._major. Archive908b7420 preserves six CRC/raw-matching files; exact source7d604a stayed clean, owned Docker0. The one-file correction restores donor841a's function-local FINAL import, preserving all scoring/parser/error logic; static checks pass, Linux after-repair remains pending. It grants no PAPER/durable/restart, Daily/defaults-export, old70 or phase acceptance.
+Current repair: the donor841 function-local FINAL import fixes the measured scores/final_labels collection cycle. Full HOST PG on3d15 was GREEN; exact eight-case DIAG76399 then reached execution and ended5PASS/3FAIL, with no individual passed-node artifact. Archive36878d03 preserves six CRC/raw-matching files, source3d15 stayed clean and owned Docker0. All three displayed failures are original finally/service.close -> admission.close -> operational metadata PAPER_RUNTIME_LIFETIME_CHANGED; no earlier body success is inferred. P8's exact582B reducing-close repair is independently source-reviewed but remains unadopted pending owner composition; its separate controls supply no borrowed P7 acceptance.
+
+Two further original-B failures have bounded test-only repairs: the human-canary queue control now witnesses the actual retained heap row until native retirement (same cancel/no-duplicate/accounting assertions; one old-to-new node association), and the failed-graph cleanup closes the original Charter reader alongside the other three before the unchanged workers_retired assertion. Static checks pass; their failed/affected Linux qualification remains pending. Daily/defaults-export, old70, native PAPER/durable/restart and full phase acceptance remain open.
 
 Phase 7 continues on PR204 under P7-RESUME-CLOSURE-TEST2-20261202. Use trader-test2 (`--target test2`)
 for native tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202: Phase 7

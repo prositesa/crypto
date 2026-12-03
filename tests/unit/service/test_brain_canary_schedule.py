@@ -901,7 +901,7 @@ def _two_provider_answer(rig: data.CodexRig, issued: _Issued, session: Session) 
     )
 
 
-async def _other_probe_before_hidden_queue(
+async def _other_probe_before_held_send(
     rig: data.CodexRig,
     owner: AutomaticCanaryOwner,
     other: status_data.CompletedData,
@@ -941,11 +941,11 @@ async def _hold_other_human_send(rig: data.CodexRig, channel: _HeldInvocationCha
     return rig.owner._calls[ProviderId.CLAUDE_CLI]
 
 
-def _published_hidden_queue_snapshot(
+def _published_retained_queue_snapshot(
     rig: data.CodexRig, target: _Issued, other: _Issued, channel: _HeldInvocationChannel
 ) -> None:
     assert target.job.request.request_id in rig.runtime._queued
-    assert not any(row[3].future is target.future for row in rig.runtime._queue)
+    assert any(row[3].future is target.future for row in rig.runtime._queue)
     assert target.job.request.request_id not in rig.runtime._pending
     assert rig.runtime._pending[other.job.request.request_id].queued.future is other.future
     assert not other.future.done()
@@ -1012,26 +1012,26 @@ def _two_provider_final_accounting(rig: data.CodexRig, cancelled: _Issued) -> No
     assert not rig.runtime._queue
 
 
-def test_hidden_native_retained_human_queue_still_blocks_unattempted_source(
+def test_cancelled_human_queue_remains_busy_until_native_retirement(
     tmp_path: Path, owned_status_files: Path
 ) -> None:
     async def run() -> None:
         async with _two_provider_queue_rig(tmp_path, owned_status_files) as (rig, other, channel):
             target = await _paced_human_job(rig)
             async with _owner(rig) as owner:
-                await _other_probe_before_hidden_queue(rig, owner, other, channel)
+                await _other_probe_before_held_send(rig, owner, other, channel)
                 assert target.future in owner._watching
                 issued_other = await _hold_other_human_send(rig, channel)
-                _published_hidden_queue_snapshot(rig, target, issued_other, channel)
+                _published_retained_queue_snapshot(rig, target, issued_other, channel)
                 assert not target.future.done()
                 assert target.future.cancel()
                 # Only the actual original Future callback wakes the native
                 # automatic pump. Cancellation leaves original _queued owned.
                 await asyncio.sleep(0)
                 await asyncio.sleep(0)
-                admitted_while_hidden = data.P in owner._calls
-                seen_while_hidden = data.P in owner._seen
-                _published_hidden_queue_snapshot(rig, target, issued_other, channel)
+                admitted_while_queued = data.P in owner._calls
+                seen_while_queued = data.P in owner._seen
+                _published_retained_queue_snapshot(rig, target, issued_other, channel)
                 assert target.future.cancelled()
                 await _finish_two_provider_original_work(rig, owner, other, channel)
                 _two_provider_final_accounting(rig, target)
@@ -1041,8 +1041,8 @@ def test_hidden_native_retained_human_queue_still_blocks_unattempted_source(
                 assert not owner._task.done()
                 # Every original/automatic call and the actual cancelled-row
                 # retirement is complete before either captured final oracle.
-                assert not admitted_while_hidden
-                assert not seen_while_hidden
+                assert not admitted_while_queued
+                assert not seen_while_queued
 
     asyncio.run(run())
 

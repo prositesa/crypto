@@ -131,6 +131,7 @@ pytest loads it as a plugin (``-p scripts.linux_gate``) that records every outco
 """
 
 import argparse
+import base64
 import builtins
 import fnmatch
 import gzip
@@ -152,15 +153,16 @@ import sys
 import tarfile
 import tempfile
 import threading
+import time
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePath
 from types import MappingProxyType, ModuleType
-from typing import IO, Any, Final, Protocol, Self, cast
+from typing import IO, Any, Final, Literal, Protocol, Self, cast, overload
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
@@ -480,7 +482,7 @@ VENV_MARKER: Final = ".trader-test-venv.json"
 VENV_SCHEMA: Final = "linux-gate-router-venv-v1"
 # The jobs a router run can do: one leg, the spot check, both legs. Each leg and the spot check is
 # a part with its own fresh tree; the inner run of a part runs mode pytest (a leg) or arm64.
-ROUTER_MODES: Final = ("pytest", "arm64", "legs")
+ROUTER_MODES: Final = ("pytest", "arm64", "legs", "dependency-resolve")
 SPOT_PART: Final = "spot"
 ROUTER_PARTS: Final = (*LEGS, SPOT_PART)
 # The setup of a router run (the runner's unpacked snapshot, the cached venv) and of each part
@@ -501,6 +503,7 @@ ROUTER_BUDGETS: Final[Mapping[str, int]] = {
     "pytest": VENV_BUILD_TIMEOUT_S + PYTEST_TIMEOUT_S,
     "arm64": VENV_BUILD_TIMEOUT_S + ARM64_TIMEOUT_S,
     "legs": VENV_BUILD_TIMEOUT_S + 2 * PYTEST_TIMEOUT_S,
+    "dependency-resolve": 660,
 }
 # A run directory this much older than a new run (by the router times in their names) belongs to
 # no live run: its budget, the kill grace, the upload and a margin are over.
@@ -694,17 +697,21 @@ class ContainerSpec:
     user: str = CONTAINER_USER
 
 
-def create_args(spec: ContainerSpec, name: str) -> list[str]:
-    """The ``docker create`` argument list: removed on exit, an init, never pulled, offline
-    unless ``spec.network``, uid 1000, ``MEMORY_LIMIT``. Only the native platform: a container
-    of another architecture would run under emulation."""
+def create_args(spec: ContainerSpec, name: str, *, auto_remove: bool = True) -> list[str]:
+    """The original default argv; retained leases defer removal until owned cleanup.
+
+    An init, never pulled, offline unless requested, uid 1000, bounded memory and
+    the native platform remain unchanged in both ownership modes.
+    """
     if spec.platform != NATIVE_PLATFORM:
         raise UsageError(f"no {spec.platform} container: {EMULATION_WITHDRAWN}")
     args = [
-        "docker", "create", "--name", name, "--rm", "--init", "--pull=never",
+        "docker", "create", "--name", name, "--init", "--pull=never",
         "--platform", spec.platform, "--network", "bridge" if spec.network else "none",
         "--user", spec.user, "--memory", MEMORY_LIMIT, "--workdir", WORK,
     ]  # fmt: skip
+    if auto_remove:
+        args.insert(4, "--rm")
     for key, value in spec.labels:
         args += ["--label", f"{key}={value}"]
     for mount in spec.mounts:
@@ -1546,7 +1553,7 @@ def inner_main(args: argparse.Namespace) -> int:
 
 
 def _docker(
-    args: Sequence[str], timeout_s: int = QUICK_TIMEOUT_S
+    args: Sequence[str], timeout_s: float = QUICK_TIMEOUT_S
 ) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(
@@ -1630,40 +1637,260 @@ def _remove_if_stale(name: str, seen: dict[str, str]) -> None:
         seen[name] = ident
 
 
-def acquire_slot(spec: ContainerSpec) -> str:
-    """Create the container under the first free slot name (a host-wide semaphore: docker refuses
-    a second container of the same name) and return that name."""
+@dataclass(frozen=True, slots=True)
+class _ContainerLease:
+    name: str
+    container_id: str
+
+
+@overload
+def acquire_slot(spec: ContainerSpec, *, retained: Literal[False] = False) -> str: ...
+
+
+@overload
+def acquire_slot(spec: ContainerSpec, *, retained: Literal[True]) -> _ContainerLease: ...
+
+
+def acquire_slot(spec: ContainerSpec, *, retained: bool = False) -> str | _ContainerLease:
+    """Acquire the original slot; production keeps its actual created instance until cleanup."""
     seen: dict[str, str] = {}
-    waited = 0
+    deadline = _container_now() + SLOT_WAIT_S
     announced = False
     pause = threading.Event()
     while True:
         for index in range(SLOT_COUNT):
             name = _slot_name(index)
-            done = _docker(create_args(spec, name))
+            done = _container_call(create_args(spec, name, auto_remove=not retained), deadline)
             if done.returncode == 0:
-                return name
+                ident = done.stdout.strip()
+                if re.fullmatch(r"[0-9a-f]{64}", ident) is None:
+                    raise InfraError("docker create returned no actual container ID; custody held")
+                return _ContainerLease(name, ident) if retained else name
             if "already in use" not in done.stderr:
                 raise InfraError(f"docker create failed: {done.stderr.strip()}")
-            _remove_if_stale(name, seen)
-        if waited >= SLOT_WAIT_S:
+            if not retained:
+                _remove_if_stale(name, seen)
+        remaining = deadline - _container_now()
+        if remaining <= 0:
             raise InfraError(f"no free slot of {SLOT_COUNT} after {SLOT_WAIT_S} s")
         if not announced:
             print("all slots are busy (other gates are running); waiting", flush=True)
             announced = True
-        pause.wait(SLOT_POLL_S)
-        waited += SLOT_POLL_S
+        pause.wait(min(SLOT_POLL_S, remaining))
 
 
 @dataclass
 class ContainerOutcome:
-    """How one container ended and what it printed."""
+    """How one container ended and what it printed; old constructor fields stay intact."""
 
     name: str
     exit_code: int
     log: Path
     result: dict[str, Any] | None
     timed_out: bool = False
+    container_id: str | None = None
+    retired: bool | None = None
+
+
+@dataclass(slots=True)
+class _ContainerCapture:
+    lease: _ContainerLease
+    log: Path
+    processing_deadline: float
+    cleanup_deadline: float
+    process: subprocess.Popen[bytes] | None = None
+    timer: threading.Timer | None = None
+    handle: IO[bytes] | None = None
+    exit_code: int | None = None
+    result: dict[str, Any] | None = None
+    result_complete: bool = False
+    result_span: tuple[int, int] | None = None
+    spool_size: int | None = None
+    timed_out: bool = False
+    retired: bool = False
+    client_forced: bool = False
+    output_complete: bool = False
+    output_failure: BaseException | None = None
+    original: BaseException | None = None
+    failures: list[BaseException] = field(default_factory=list)
+    stop_failures: list[BaseException] = field(default_factory=list)
+    physical: list[dict[str, Any]] = field(default_factory=list)
+
+
+class ContainerOwnershipError(InfraError):
+    """Retain the actual instance, completed output and unresolved local/physical custody."""
+
+    def __init__(self, capture: _ContainerCapture) -> None:
+        self.capture = capture
+        kinds = "; ".join(
+            f"{type(error).__name__}: {str(error)[:384]}" for error in capture.failures
+        )
+        original = "" if capture.original is None else type(capture.original).__name__
+        super().__init__(
+            f"container {capture.lease.container_id} ownership/capture unproven "
+            f"(client={None if capture.process is None else capture.process.pid}; "
+            f"original={original}; cleanup={kinds}; log={capture.log})"
+        )
+
+
+def _container_now() -> float:
+    # Tool process-control clock; never a product import or a market-fact timestamp.
+    return time.monotonic()  # noqa: TID251 -- Same host clock used by threading.Timer.
+
+
+def _container_remaining(deadline: float) -> float:
+    remaining = deadline - _container_now()
+    if remaining <= 0:
+        raise InfraError("original container operation deadline expired; custody held")
+    return remaining
+
+
+def _container_call(args: Sequence[str], deadline: float) -> subprocess.CompletedProcess[str]:
+    return _docker(args, timeout_s=min(QUICK_TIMEOUT_S, _container_remaining(deadline)))
+
+
+def _container_observe(
+    capture: _ContainerCapture, args: Sequence[str]
+) -> subprocess.CompletedProcess[str]:
+    row: dict[str, Any] = {"operation": args[1], "id": capture.lease.container_id}
+    try:
+        done = _container_call(args, capture.cleanup_deadline)
+    except BaseException as error:  # Preserve the actual bounded operation failure.
+        row.update(failure=type(error).__name__, detail=str(error)[:1024])
+        capture.physical.append(row)
+        raise
+    row.update(exit=done.returncode, stdout=done.stdout[:1024], stderr=done.stderr[:1024])
+    capture.physical.append(row)
+    return done
+
+
+def _container_note(handle: IO[bytes], capture: _ContainerCapture, stage: str) -> None:
+    row = {
+        "stage": stage,
+        "name": capture.lease.name,
+        "id": capture.lease.container_id,
+        "processing_deadline": capture.processing_deadline,
+        "cleanup_deadline": capture.cleanup_deadline,
+        "client_pid": None if capture.process is None else capture.process.pid,
+        "client_exit": capture.exit_code,
+        "timed_out": capture.timed_out,
+        "retired": capture.retired,
+        "output_complete": capture.output_complete,
+        "result_complete": capture.result_complete,
+        "result_span": capture.result_span,
+        "spool_size": capture.spool_size,
+        "client_forced": capture.client_forced,
+        "physical": capture.physical,
+        "errors": [
+            {"kind": type(error).__name__, "detail": str(error)[:384]} for error in capture.failures
+        ],
+        "stop_errors": [
+            {"kind": type(error).__name__, "detail": str(error)[:384]}
+            for error in capture.stop_failures
+        ],
+    }
+    handle.write(b"LINUX-GATE-CONTAINER " + json.dumps(row, sort_keys=True).encode("ascii") + b"\n")
+    handle.flush()
+
+
+def _container_reap_client(capture: _ContainerCapture) -> bool:
+    process = capture.process
+    if process is None:
+        return True
+    try:
+        if process.poll() is None:
+            process.wait(
+                timeout=min(QUICK_TIMEOUT_S, _container_remaining(capture.cleanup_deadline))
+            )
+    except BaseException as error:  # noqa: BLE001 -- Retain actual cleanup interruption.
+        capture.failures.append(error)
+        try:
+            if process.poll() is None:
+                capture.client_forced = True
+                process.kill()  # This exact owned local client, never a discovered PID/name.
+            process.wait(
+                timeout=min(QUICK_TIMEOUT_S, max(0.0, capture.cleanup_deadline - _container_now()))
+            )
+        except BaseException as failure:  # noqa: BLE001 -- Keep kill/reap debt with the first cause.
+            capture.failures.append(failure)
+    try:
+        capture.exit_code = process.poll()
+    except BaseException as error:  # noqa: BLE001 -- An unreadable client is not retirement proof.
+        capture.failures.append(error)
+        return False
+    return capture.exit_code is not None
+
+
+def _container_join_timer(capture: _ContainerCapture) -> bool:
+    timer = capture.timer
+    if timer is None:
+        return True
+    try:
+        timer.cancel()
+        if timer.is_alive():
+            timer.join(timeout=min(QUICK_TIMEOUT_S, _container_remaining(capture.cleanup_deadline)))
+        if timer.is_alive():
+            capture.failures.append(InfraError("original container timer is not retired"))
+            return False
+    except BaseException as error:  # noqa: BLE001 -- Keep the same timer and interruption debt.
+        capture.failures.append(error)
+        return False
+    return True
+
+
+def _container_terminal_id(capture: _ContainerCapture, *, release: bool = True) -> None:
+    ident = capture.lease.container_id
+    command = ["docker", "inspect", "--format", "{{.Id}} {{.State.Running}} {{.State.Pid}}", ident]
+    state = _container_observe(capture, command)
+    if state.returncode:
+        raise InfraError(f"owned container inspect exit {state.returncode}: {state.stderr[:512]}")
+    try:
+        actual_id, running, pid = state.stdout.strip().split()
+    except ValueError as error:
+        raise InfraError("actual retained container terminal identity is unproven") from error
+    if (
+        actual_id != ident
+        or running not in {"true", "false"}
+        or not pid.isdigit()
+        or (running == "false" and pid != "0")
+        or (running == "true" and int(pid) <= 0)
+    ):
+        raise InfraError("actual retained container terminal identity is unproven")
+    if running == "true":
+        stopped = _container_observe(capture, ["docker", "kill", ident])
+        if stopped.returncode:
+            raise InfraError(
+                f"owned container stop exit {stopped.returncode}: {stopped.stderr[:512]}"
+            )
+        ended = _container_observe(capture, ["docker", "wait", ident])
+        if ended.returncode or not ended.stdout.strip().isdigit():
+            raise InfraError(
+                f"owned container wait exit {ended.returncode}: "
+                f"{ended.stdout[:128]} {ended.stderr[:512]}"
+            )
+        state = _container_observe(capture, command)
+        if state.returncode or state.stdout.strip().split() != [ident, "false", "0"]:
+            raise InfraError("owned container is not physically terminal")
+        capture.output_complete = False
+        raise InfraError("client ended before its container; stopped owned ID, output custody held")
+    if not release:
+        return  # Quiesce only; incomplete local/output custody keeps this slot reserved.
+    removed = _container_observe(capture, ["docker", "rm", "--volumes", ident])
+    if removed.returncode or removed.stdout.strip() != ident:
+        raise InfraError(
+            f"owned container/anonymous-volume removal exit {removed.returncode}: "
+            f"{removed.stdout[:128]} {removed.stderr[:512]}"
+        )
+    gone = _container_observe(
+        capture,
+        ["docker", "ps", "-a", "--no-trunc", "--filter", f"id={ident}", "--format", "{{.ID}}"],
+    )
+    if gone.returncode or gone.stdout.strip():
+        raise InfraError(
+            f"owned container ID query exit {gone.returncode}: "
+            f"{gone.stdout[:128]} {gone.stderr[:512]}"
+        )
+    capture.retired = True
 
 
 def _kill(name: str) -> None:
@@ -1690,40 +1917,264 @@ def _copy_stream(stream: IO[bytes] | None, handle: IO[bytes], *, echo: bool) -> 
             echo = _echo_output(chunk)
 
 
+def _container_execute(
+    capture: _ContainerCapture, handle: IO[bytes], stop_container: Callable[[], None]
+) -> None:
+    def on_timeout() -> None:
+        capture.timed_out = True
+        stop_container()
+
+    capture.process = subprocess.Popen(
+        ["docker", "start", "--attach", capture.lease.container_id],
+        stdout=handle,
+        stderr=subprocess.STDOUT,
+    )
+    capture.timer = threading.Timer(
+        max(0.0, capture.processing_deadline - _container_now()), on_timeout
+    )
+    capture.timer.start()
+    try:
+        capture.exit_code = capture.process.wait(
+            timeout=max(0.0, capture.processing_deadline - _container_now())
+        )
+        if _container_now() >= capture.processing_deadline:
+            capture.timed_out = True
+            stop_container()
+    except subprocess.TimeoutExpired:
+        capture.timed_out = True
+        stop_container()
+
+
+def _container_cancel_timer(capture: _ContainerCapture) -> None:
+    if capture.timer is None:
+        return
+    try:
+        capture.timer.cancel()
+    except BaseException as error:  # noqa: BLE001 -- Continue the same cleanup after interruption.
+        capture.failures.append(error)
+
+
+def _container_finish(capture: _ContainerCapture, handle: IO[bytes] | None) -> None:
+    _container_cancel_timer(capture)
+    client_reaped = _container_reap_client(capture)
+    timer_retired = _container_join_timer(capture)
+    if handle is not None:
+        try:
+            if client_reaped:
+                _container_note(handle, capture, "client_retired")
+        except BaseException as error:  # noqa: BLE001 -- Completed DATA and publication debt coexist.
+            capture.output_failure = error
+            capture.failures.append(error)
+        finally:
+            try:
+                handle.close()
+            except BaseException as error:  # noqa: BLE001 -- Failed spool close keeps custody held.
+                capture.output_failure = error
+                capture.failures.append(error)
+            if handle.closed:
+                capture.handle = None
+    capture.output_complete = (
+        client_reaped
+        and capture.handle is None
+        and not capture.client_forced
+        and capture.output_failure is None
+    )
+    capture_complete = capture.output_complete or capture.process is None
+    if timer_retired:
+        try:
+            _container_terminal_id(
+                capture,
+                release=client_reaped and capture.handle is None and capture_complete,
+            )
+        except BaseException as error:  # noqa: BLE001 -- Retain actual physical cleanup debt.
+            capture.failures.append(error)
+    if client_reaped and capture.handle is None:
+        try:
+            with capture.log.open("ab") as retired_log:
+                _container_note(retired_log, capture, "retired" if capture.retired else "held")
+        except BaseException as error:  # noqa: BLE001 -- Metadata error remains visible after retirement.
+            capture.failures.append(error)
+
+
+def _container_cleanup(capture: _ContainerCapture, handle: IO[bytes] | None) -> None:
+    try:
+        _container_finish(capture, handle)
+    except BaseException as error:  # noqa: BLE001 -- Original error and unexpected cleanup coexist.
+        capture.failures.append(error)
+        if handle is not None:
+            try:
+                handle.close()
+            except BaseException as failure:  # noqa: BLE001 -- Keep actual close debt.
+                capture.failures.append(failure)
+            if handle.closed:
+                capture.handle = None
+
+
+def _container_result_span(
+    stream: IO[bytes], capture: _ContainerCapture, size: int
+) -> tuple[int, int] | None:
+    """Locate the last printed result with fixed-size reads, without copying whole lines/logs."""
+    marker = RESULT_MARKER.encode("ascii")
+    prefix = b""
+    line_start = 0
+    position = 0
+    span: tuple[int, int] | None = None
+    while position < size:
+        _container_remaining(capture.cleanup_deadline)
+        block = stream.readline(min(65536, size - position))
+        if not block:
+            raise InfraError("closed container spool ended before its observed size")
+        position += len(block)
+        _container_remaining(capture.cleanup_deadline)
+        if len(prefix) < len(marker):
+            prefix += block[: len(marker) - len(prefix)]
+        if block.endswith(b"\n") or position == size:
+            if prefix == marker:
+                span = (line_start + len(marker), position)
+            line_start, prefix = position, b""
+    return span
+
+
+def _container_load_result(capture: _ContainerCapture) -> None:
+    _container_remaining(capture.cleanup_deadline)
+    with capture.log.open("rb") as output:
+        before = os.fstat(output.fileno())
+        if not stat.S_ISREG(before.st_mode):
+            raise InfraError("container spool is not a closed regular file")
+        capture.spool_size = before.st_size
+        capture.result_span = _container_result_span(output, capture, before.st_size)
+        if capture.result_span is None:
+            return
+        start, end = capture.result_span
+        if not 0 <= start <= end <= before.st_size:
+            raise InfraError("container result span exceeds its observed spool")
+        output.seek(start)
+        record = bytearray()
+        while len(record) < end - start:
+            _container_remaining(capture.cleanup_deadline)
+            block = output.read(min(65536, end - start - len(record)))
+            if not block:
+                raise InfraError("container result span ended before its observed bound")
+            record.extend(block)
+            _container_remaining(capture.cleanup_deadline)
+        after = os.fstat(output.fileno())
+        if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
+            after.st_dev,
+            after.st_ino,
+            after.st_size,
+            after.st_mtime_ns,
+        ):
+            raise InfraError("closed container spool changed during result capture")
+    _container_remaining(capture.cleanup_deadline)
+    loaded = json.loads(record)
+    capture.result = loaded if isinstance(loaded, dict) else None
+    capture.result_complete = isinstance(loaded, dict)
+    _container_remaining(capture.cleanup_deadline)
+
+
+def _container_read_result(capture: _ContainerCapture) -> None:
+    """Post-retirement capture, with original H and the complete spool retained.
+
+    The old arbitrary-dict ABI has no fixed JSON allocation bound. The measured
+    last span alone is decoded after retirement; stdlib decode is not hard-preemptible.
+    Its completed value is retained before the expired-H recheck.
+    """
+    if not capture.retired:
+        return
+    try:
+        _container_load_result(capture)
+    except BaseException as error:  # noqa: BLE001 -- Retired fact and capture debt coexist.
+        capture.output_failure = error
+        capture.failures.append(error)
+        if not isinstance(error, Exception) and capture.original is None:
+            capture.original = error
+
+
+def _container_error_capture(error: BaseException) -> _ContainerCapture | None:
+    """The retained resource handle from the SAME original exception, never supplied IDs."""
+    if isinstance(error, ContainerOwnershipError):
+        return error.capture
+    captured = getattr(error, "_linux_gate_container_capture", None)
+    return captured if isinstance(captured, _ContainerCapture) else None
+
+
+def _container_echo_pointer(capture: _ContainerCapture) -> None:
+    """Echo only the retained log pointer; observer failure cannot erase original cancellation."""
+    try:
+        _echo_output(f"container output retained at {capture.log}\n".encode())
+    except BaseException as error:  # noqa: BLE001 -- Observer failure and actual completion coexist.
+        capture.failures.append(error)
+        if not isinstance(error, Exception) and capture.original is None:
+            capture.original = error
+
+
 def run_container(
     spec: ContainerSpec, log: Path, timeout_s: int, *, echo: bool = False
 ) -> ContainerOutcome:
-    """Run one container in a slot; its output goes to ``log`` (and the terminal if ``echo``)."""
+    """One retained slot/ID, original log spool and fixed processing/cleanup horizons."""
     spec = _e18_docker_spec(spec, log)
-    name = acquire_slot(spec)
-    timed_out = threading.Event()
+    lease = acquire_slot(spec, retained=True)
+    processing_deadline = _container_now() + timeout_s
+    capture = _ContainerCapture(
+        lease, log, processing_deadline, processing_deadline + QUICK_TIMEOUT_S
+    )
+    stop_lock = threading.Lock()
+    stop_started = False
 
-    def on_timeout() -> None:
-        timed_out.set()
-        _kill(name)
+    def stop_container() -> None:
+        nonlocal stop_started
+        try:
+            with stop_lock:
+                if stop_started:
+                    return
+                stop_started = True
+            done = _container_observe(capture, ["docker", "kill", lease.container_id])
+            if done.returncode:
+                capture.stop_failures.append(
+                    InfraError(f"owned container stop exit {done.returncode}: {done.stderr[:512]}")
+                )
+        except BaseException as error:  # noqa: BLE001 -- Retain timer/interrupt stop failure.
+            capture.stop_failures.append(error)
 
-    timer = threading.Timer(timeout_s, on_timeout)
+    handle: IO[bytes] | None = None
     try:
-        with log.open("wb") as handle:
-            process = subprocess.Popen(
-                ["docker", "start", "--attach", name],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-            )
-            timer.start()
-            _copy_stream(process.stdout, handle, echo=echo)
-            exit_code = process.wait()
-    except BaseException:
-        _kill(name)
-        raise
+        handle = log.open("wb")
+        capture.handle = handle
+        _container_note(handle, capture, "created")
+        _container_execute(capture, handle, stop_container)
+    except BaseException as error:  # noqa: BLE001 -- Original cancellation survives physical cleanup.
+        capture.original = error
+        stop_container()
     finally:
-        timer.cancel()
-    text = log.read_text(encoding="utf-8", errors="replace")
-    try:
-        result = find_result(text)
-    except ValueError:
-        result = None
-    return ContainerOutcome(name, exit_code, log, result, timed_out=timed_out.is_set())
+        _container_cleanup(capture, handle)
+    _container_read_result(capture)
+    if echo:
+        _container_echo_pointer(capture)
+    if capture.original is not None:
+        capture.original.__dict__["_linux_gate_container_capture"] = capture
+        capture.original.add_note(
+            f"owned container {lease.container_id}: retired={capture.retired}; "
+            f"result_complete={capture.result_complete}; full output retained at {log}"
+        )
+        raise capture.original
+    if capture.process is not None and not capture.result_complete and not capture.failures:
+        capture.failures.append(
+            InfraError("container result capture is incomplete; full spool retained")
+        )
+    if not capture.retired or capture.failures:
+        raise ContainerOwnershipError(capture)
+    if capture.exit_code is None:
+        capture.failures.append(InfraError("actual Docker client exit is unproven"))
+        raise ContainerOwnershipError(capture)
+    return ContainerOutcome(
+        lease.name,
+        capture.exit_code,
+        log,
+        capture.result,
+        timed_out=capture.timed_out,
+        container_id=lease.container_id,
+        retired=True,
+    )
 
 
 def _git_dirs(root: Path) -> tuple[Path, Path]:
@@ -2019,6 +2470,761 @@ def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
 # =================================================================================================
 
 
+DEPENDENCY_MODE: Final = "dependency-resolve"
+DEPENDENCY_PLAN: Final = "dependency-resolve.json"
+DEPENDENCY_TIMEOUT_S: Final = 660  # Existing AnyIO outer resolver budget, unchanged.
+DEPENDENCY_OUTPUT_LIMIT: Final = 1048576
+DEPENDENCY_PLAN_LIMIT: Final = 65536
+DEPENDENCY_CONTAINER_TMP: Final = "/tmp"  # noqa: S108 -- Private scratch of this fresh Docker container, never a host path.
+DEPENDENCY_INPUTS: Final = (
+    "scripts/linux_gate.py",
+    "scripts/lock.py",
+    "pyproject.toml",
+    "requirements.lock",
+    "requirements-dev.lock",
+    "deps/locks/core.lock",
+    "deps/locks/dash.lock",
+    "deps/locks/shim.lock",
+    "deps/locks/harness.lock",
+    "deps/locks/ctl.lock",
+    "deps/locks/lab.lock",
+)
+DEPENDENCY_PLAN_FIELDS: Final = frozenset(
+    ["arch", "cutoff", "format", "image", "inputs", "names", "source_head", "source_tree", "target"]
+)
+DEPENDENCY_QUALIFICATION: Final = "BUILD_DATA_ONLY"
+DEPENDENCY_CPU_SOURCE: Final = "https://download.pytorch.org/whl/cpu/torch/"
+_DEPENDENCY_RESOLVER_PROGRAM: Final = r'''
+import base64, hashlib, json, os, platform, select, signal, stat
+import subprocess, sys, time
+LIMIT = 1048576
+RESOLVE_SECONDS = 600.0
+GRACE_SECONDS = 5.0
+def require(ok, word):
+    if not ok:
+        raise ValueError(word)
+
+INPUT_NAMES = ('scripts/linux_gate.py',
+ 'scripts/lock.py',
+ 'pyproject.toml',
+ 'requirements.lock',
+ 'requirements-dev.lock',
+ 'deps/locks/core.lock',
+ 'deps/locks/dash.lock',
+ 'deps/locks/shim.lock',
+ 'deps/locks/harness.lock',
+ 'deps/locks/ctl.lock',
+ 'deps/locks/lab.lock')
+PLAN_FIELDS = {'arch',
+ 'cutoff',
+ 'format',
+ 'image',
+ 'inputs',
+ 'names',
+ 'source_head',
+ 'source_tree',
+ 'target'}
+
+def process_members(pgid):
+    """Finite stat-only census of this original process group; never read any environ/cmdline."""
+    result = []
+    with os.scandir("/proc") as entries:
+        all_names = []
+        for entry in entries:
+            require(len(all_names) < 4096, "PROCESS_CENSUS_OVERFLOW_HOLD")
+            all_names.append(entry.name)
+    for name in all_names:
+        if not name.isdecimal():
+            continue
+        try:
+            with open("/proc/" + name + "/stat", encoding="ascii") as stream:
+                raw = stream.read(4096)
+        except FileNotFoundError:
+            continue
+        fields = raw[raw.rfind(")") + 2:].split()
+        if len(fields) > 3 and fields[0] not in {"Z", "X"} and fields[2] == str(pgid):
+            require(fields[3] == str(pgid), "OWN_SESSION_GROUP_JOIN_FAILED")
+            result.append(int(name))
+    return result
+
+def drain_owned(process, pidfd, timeout, buffers):
+    readers = {process.stdout.fileno(): "stdout", process.stderr.fileno(): "stderr"}
+    end = time.monotonic() + timeout
+    overflow = False
+    terminal = False
+    while time.monotonic() < end:
+        watched = ([pidfd] if not terminal else []) + list(readers)
+        if not watched:
+            return not overflow, True
+        ready, _, _ = select.select(watched, [], [], max(0.0, end-time.monotonic()))
+        for fd in ready:
+            if fd == pidfd:
+                terminal = True
+                continue
+            raw = os.read(fd, 65536)
+            if not raw:
+                readers.pop(fd)
+                continue
+            key = readers[fd]
+            room = max(0, LIMIT - len(buffers[key]))
+            buffers[key].extend(raw[:room])
+            if len(raw) > room:
+                overflow = True
+                buffers["overflow"] = True
+        if overflow or (terminal and not readers):
+            return not overflow, not readers
+    return False, not readers
+
+def retire_owned(process, pidfd, buffers, report):
+    """Only this unreaped Popen session; no supplied PID and no stale/age ownership."""
+    require(not report.get("retirement_attempted"), "OWN_RETIREMENT_ALREADY_ATTEMPTED")
+    require(report.get("session_verified") is True and report.get("pid") == process.pid
+            and report.get("pgid") == process.pid and pidfd is not None,
+            "ORIGINAL_VERIFIED_SESSION_REQUIRED")
+    report["retirement_attempted"] = True
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        require(process.returncode is None, "LEADER_REAPED_BEFORE_GROUP_RETIREMENT")
+        if not process_members(process.pid):
+            break
+        try:
+            os.killpg(process.pid, sig)
+        except ProcessLookupError:
+            pass
+        end = time.monotonic() + GRACE_SECONDS
+        while process_members(process.pid) and time.monotonic() < end:
+            if pidfd is not None:
+                drain_owned(process, pidfd, min(0.05, max(0.0, end-time.monotonic())), buffers)
+            time.sleep(min(0.02, max(0.0, end-time.monotonic())))
+    require(not process_members(process.pid), "OWN_GROUP_STILL_LIVE_HOLD")
+    report["group_empty"] = True
+    if pidfd is not None:
+        ready, _, _ = select.select([pidfd], [], [], 0)
+        require(bool(ready), "OWN_LEADER_NOT_TERMINAL_HOLD")
+    report["exit"] = process.wait(timeout=0)
+    report["reaped"] = True
+
+
+def read_inputs(root, plan):
+    require(set(plan['inputs']) == set(plan['names']), 'DEPENDENCY_INPUT_SET_CHANGED')
+    result = {}
+    for name in plan['names']:
+        require(name in INPUT_NAMES, 'DEPENDENCY_INPUT_NAME_REFUSED')
+        path = root + '/' + name
+        descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            before = os.fstat(descriptor)
+            require(stat.S_ISREG(before.st_mode) and before.st_size <= LIMIT,
+                    'DEPENDENCY_INPUT_NOT_BOUNDED_REGULAR')
+            raw = os.read(descriptor, LIMIT + 1)
+            require(len(raw) == before.st_size and not os.read(descriptor, 1),
+                    'DEPENDENCY_INPUT_SIZE_CHANGED')
+            after = os.fstat(descriptor)
+            require((before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)
+                    == (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns),
+                    'DEPENDENCY_INPUT_CHANGED')
+            result[name] = hashlib.sha256(raw).hexdigest()
+        finally:
+            os.close(descriptor)
+    require(result == plan['inputs'], 'DEPENDENCY_INPUT_HASH_CHANGED')
+    return result
+
+def cancelled(number, frame):
+    raise KeyboardInterrupt('dependency resolution cancelled')
+
+def owned(command, environment, root, report):
+    process = subprocess.Popen(command, cwd=root, env=environment,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, start_new_session=True)
+    pidfd = None
+    eof = False
+    buffers = {'stdout':bytearray(), 'stderr':bytearray()}
+    state = report['resolver'] = {'pid':process.pid, 'pgid':process.pid,
+              'reaped':False,'group_empty':False,'bounded':False,'pipes_eof':False,
+              'pipes_closed':False,'pidfd_closed':False}
+    try:
+        require(os.getpgid(process.pid) == process.pid and os.getsid(process.pid) == process.pid,
+                'OWN_SESSION_REQUIRED')
+        state['session_verified'] = True
+        pidfd = os.pidfd_open(process.pid)
+        ok, eof = drain_owned(process, pidfd, RESOLVE_SECONDS, buffers)
+        state['bounded'] = ok
+        if process_members(process.pid):
+            ok = False
+        if not ok:
+            retire_owned(process, pidfd, buffers, state)
+        if not eof:
+            _, eof = drain_owned(process, pidfd, GRACE_SECONDS, buffers)
+        require(not process_members(process.pid), 'OWN_GROUP_STILL_LIVE_HOLD')
+        state['group_empty'] = True
+        require(select.select([pidfd],[],[],0)[0], 'OWN_LEADER_NOT_TERMINAL_HOLD')
+        if not state['reaped']:
+            state['exit'] = process.wait(timeout=0)
+            state['reaped'] = True
+        require(ok and eof and process.returncode == 0, 'DEPENDENCY_RESOLUTION_FAILED')
+    finally:
+        if not state['reaped'] and not state.get('retirement_attempted'):
+            try:
+                if pidfd is None and state.get('session_verified') is True:
+                    # The exact unreaped Popen/session still owns this numeric group.
+                    # Establish the same real kernel handle before the sole retirement.
+                    pidfd = os.pidfd_open(process.pid)
+                retire_owned(process, pidfd, buffers, state)
+            except BaseException as failure:
+                state['retirement_failure'] = type(failure).__name__
+        if state['reaped'] and not eof and pidfd is not None:
+            try:
+                _, eof = drain_owned(process, pidfd, GRACE_SECONDS, buffers)
+            except BaseException as failure:
+                state['pipe_eof_failure'] = type(failure).__name__
+        state['stdout_b64'] = base64.b64encode(buffers['stdout']).decode('ascii')
+        state['stderr_b64'] = base64.b64encode(buffers['stderr']).decode('ascii')
+        state['stdout_sha256'] = hashlib.sha256(buffers['stdout']).hexdigest()
+        state['stderr_sha256'] = hashlib.sha256(buffers['stderr']).hexdigest()
+        state['output_limit_hit'] = bool(buffers.get('overflow'))
+        state['pipes_eof'] = eof
+        closed = []
+        for stream in (process.stdout,process.stderr):
+            try:
+                stream.close()
+                closed.append(True)
+            except BaseException as failure:
+                state['pipe_close_failure'] = type(failure).__name__
+        state['pipes_closed'] = len(closed) == 2
+        if pidfd is not None:
+            try:
+                os.close(pidfd)
+                state['pidfd_closed'] = True
+            except BaseException as failure:
+                state['pidfd_close_failure'] = type(failure).__name__
+
+def native_owned(command, environment, root, report, keep_fds):
+    # This child belongs to the ORIGINAL official router group. Only its outer
+    # owner may retire that whole group; this inner process never signals itself.
+    require(keep_fds and all(type(fd) is int and fd >= 0 for fd in keep_fds),
+            'ORIGINAL_ROUTER_LOCK_DESCRIPTOR_REQUIRED')
+    for descriptor in keep_fds:
+        require(stat.S_ISREG(os.fstat(descriptor).st_mode), 'ORIGINAL_ROUTER_LOCK_TYPE_REQUIRED')
+    group, session = os.getpgrp(), os.getsid(0)
+    process = subprocess.Popen(command, cwd=root, env=environment,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, pass_fds=tuple(keep_fds))
+    state = report['resolver'] = {
+        'pid':process.pid, 'pgid':group, 'sid':session,
+        'custody':'ORIGINAL_ROUTER_GROUP', 'reaped':False, 'group_empty':False,
+        'bounded':False, 'pipes_eof':False, 'pipes_closed':False, 'pidfd_closed':False,
+        'requires_outer_cleanup':True,
+    }
+    pidfd = None
+    eof = False
+    buffers = {'stdout':bytearray(), 'stderr':bytearray()}
+    try:
+        require(os.getpgid(process.pid) == group and os.getsid(process.pid) == session,
+                'ORIGINAL_ROUTER_SESSION_REQUIRED')
+        state['session_verified'] = True
+        pidfd = os.pidfd_open(process.pid)
+        ok, eof = drain_owned(process, pidfd, RESOLVE_SECONDS, buffers)
+        state['bounded'] = ok
+        if select.select([pidfd],[],[],0)[0]:
+            state['exit'] = process.wait(timeout=0)
+            state['reaped'] = True
+        require(ok and eof and state['reaped'] and state['exit'] == 0,
+                'DEPENDENCY_RESOLUTION_FAILED')
+    finally:
+        state['stdout_b64'] = base64.b64encode(buffers['stdout']).decode('ascii')
+        state['stderr_b64'] = base64.b64encode(buffers['stderr']).decode('ascii')
+        state['stdout_sha256'] = hashlib.sha256(buffers['stdout']).hexdigest()
+        state['stderr_sha256'] = hashlib.sha256(buffers['stderr']).hexdigest()
+        state['output_limit_hit'] = bool(buffers.get('overflow'))
+        state['pipes_eof'] = eof
+        closed = []
+        for stream in (process.stdout,process.stderr):
+            try:
+                stream.close()
+                closed.append(True)
+            except BaseException as failure:
+                state['pipe_close_failure'] = type(failure).__name__
+        state['pipes_closed'] = len(closed) == 2
+        if pidfd is not None:
+            try:
+                os.close(pidfd)
+                state['pidfd_closed'] = True
+            except BaseException as failure:
+                state['pidfd_close_failure'] = type(failure).__name__
+
+def main():
+    require(len(sys.argv) == 6, 'DEPENDENCY_FIXED_ARGV_REQUIRED')
+    root, temporary, raw, kept, marker = sys.argv[1:]
+    require(len(kept) <= 4096, 'DEPENDENCY_DESCRIPTOR_BOUND_EXCEEDED')
+    keep_fds = json.loads(kept)
+    require(type(keep_fds) is list, 'DEPENDENCY_DESCRIPTOR_LIST_REQUIRED')
+    require(len(raw) <= 65536, 'DEPENDENCY_PLAN_BOUND_EXCEEDED')
+    plan = json.loads(raw)
+    report = {'format':'linux-gate.dependency-resolve.v1','qualification':'BUILD_DATA_ONLY',
+              'pytest_leg_accepted':False,'phase_accepted':False,'plan':plan,
+              'complete':False,'source_unchanged':False,'steps':{}}
+    failure = None
+    previous = signal.signal(signal.SIGTERM,cancelled)
+    try:
+        require(set(plan) == PLAN_FIELDS, 'DEPENDENCY_PLAN_FIELDS_REFUSED')
+        require(set(plan['names']) == set(INPUT_NAMES) and len(plan['names']) == len(INPUT_NAMES),
+                'DEPENDENCY_INPUT_SET_CHANGED')
+        if os.geteuid() == 0:
+            os.setgroups([])
+            os.setresgid(1000,1000,1000)
+            os.setresuid(1000,1000,1000)
+        require(os.getresuid() == (1000,1000,1000) and os.getresgid() == (1000,1000,1000),
+                'DEPENDENCY_TESTER_IDENTITY_REQUIRED')
+        runtime = {'system':platform.system().lower(),'machine':platform.machine(),
+                   'python':platform.python_version(),'glibc':platform.libc_ver()[1],
+                   'python_executable':sys.executable}
+        report['runtime'] = runtime
+        require(runtime['system'] == 'linux' and runtime['machine'] == plan['arch']
+                and sys.version_info[:2] == (3,14) and platform.libc_ver() == ('glibc','2.41'),
+                'DEPENDENCY_ACTUAL_NATIVE_RUNTIME_REQUIRED')
+        read_inputs(root,plan)
+        command = [sys.executable,'-I','-B',root+'/scripts/lock.py','--root',root,'resolve',
+                   '--arch',plan['arch'],'--python',sys.executable,
+                   '--hold-from',root+'/requirements-dev.lock','--extend-group','lab',
+                   '--uploaded-prior-to',plan['cutoff'],'--image',plan['image'],'--out','-']
+        report['command'] = command
+        environment = {'PATH':'/usr/local/bin:/usr/bin:/bin','HOME':temporary,
+                       'TMPDIR':temporary,'LANG':'C.UTF-8','PYTHONDONTWRITEBYTECODE':'1'}
+        if plan['target'] == 'x86':
+            require(not keep_fds, 'DEPENDENCY_X86_HAS_NO_ROUTER_LOCK')
+            owned(command,environment,root,report)
+        else:
+            native_owned(command,environment,root,report,keep_fds)
+    except BaseException as error:
+        failure = error
+        report['failure'] = type(error).__name__
+        report['detail'] = str(error)[:1024]
+    finally:
+        try:
+            read_inputs(root,plan)
+            report['source_unchanged'] = True
+        except BaseException as error:
+            report['source_failure'] = type(error).__name__
+        state = report.get('resolver',{})
+        captured = all(state.get(k) is True for k in
+                       ('session_verified','reaped','pipes_eof','pipes_closed','pidfd_closed'))
+        report['capture_complete'] = captured and report['source_unchanged']
+        report['complete'] = (report['capture_complete'] and state.get('group_empty') is True
+                              and plan.get('target') == 'x86')
+        code = 0 if failure is None and report['capture_complete'] else 1
+        report['steps']['dependency-resolve'] = {'exit':code}
+        signal.signal(signal.SIGTERM,previous)
+        print(marker+json.dumps(report,sort_keys=True,separators=(',',':')),flush=True)
+    if isinstance(failure,(KeyboardInterrupt,SystemExit)):
+        raise failure
+    return code
+if __name__ == '__main__':
+    raise SystemExit(main())
+'''
+
+
+def _dependency_request(image: str, cutoff: str, *, native: bool) -> None:
+    prefix = "routeros-config-sha256:" if native else "sha256:"
+    if re.fullmatch(re.escape(prefix) + r"[0-9a-f]{64}", image) is None:
+        raise UsageError("dependency resolver needs the explicit qualified runtime identity")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", cutoff) is None:
+        raise UsageError("dependency resolver needs an explicit UTC upload cutoff")
+    try:
+        datetime.strptime(cutoff, "%Y-%m-%dT%H:%M:%S%z")
+    except ValueError as error:
+        raise UsageError("dependency resolver upload cutoff is invalid") from error
+
+
+def _dependency_public_source() -> tuple[str, str, tuple[tuple[str, str, str], ...]]:
+    """Reuse the official immutable Git reader for this fixed public input closure."""
+    head = _role_git_bytes("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    tree = _role_git_bytes("rev-parse", "--verify", head + "^{tree}").decode("ascii").strip()
+    if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, tree)):
+        raise InfraError("dependency source needs the actual Git head/tree")
+    names = ("--", *DEPENDENCY_INPUTS)
+    modified = _role_git_bytes("diff-files", "--name-only", "-z", *names)
+    ignored = _role_git_bytes(
+        "ls-files", "--cached", "--ignored", "--exclude-standard", "-z", *names
+    )
+    if modified or ignored:
+        raise InfraError("dependency public inputs must be clean and eligible")
+    public: dict[str, tuple[str, str]] = {}
+    for row in _role_git_bytes("ls-tree", "--full-tree", "-r", "-z", head, *names).split(b"\0"):
+        if row:
+            metadata, name = row.decode("ascii").split("\t", 1)
+            mode, kind, oid = metadata.split()
+            if kind != "blob" or mode not in {"100644", "100755"}:
+                raise InfraError("dependency public inputs must be regular Git blobs")
+            public[name] = (mode, oid)
+    index: dict[str, tuple[str, str]] = {}
+    for row in _role_git_bytes("ls-files", "--stage", "-z", *names).split(b"\0"):
+        if row:
+            metadata, name = row.decode("ascii").split("\t", 1)
+            mode, oid, stage = metadata.split()
+            if stage != "0":
+                raise InfraError("dependency public input conflict must be preserved")
+            index[name] = (mode, oid)
+    if set(public) != set(DEPENDENCY_INPUTS) or index != public:
+        raise InfraError("dependency requires its complete unchanged committed public inputs")
+    rows = tuple((name, *public[name]) for name in DEPENDENCY_INPUTS)
+    return head, tree, rows
+
+
+def _dependency_capture(
+    image: str, cutoff: str, target: str
+) -> tuple[dict[str, bytes], dict[str, Any]]:
+    _dependency_request(image, cutoff, native=target != "x86")
+    before = _dependency_public_source()
+    head, tree, rows = before
+    source = {}
+    for name, _mode, oid in rows:
+        raw = _role_git_bytes("cat-file", "blob", oid)
+        blob = b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw
+        if (
+            len(raw) > DEPENDENCY_OUTPUT_LIMIT
+            or hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid
+        ):
+            raise InfraError("dependency immutable public input differs or exceeds its bound")
+        source[name] = raw
+    if _dependency_public_source() != before:
+        raise InfraError("dependency immutable Git source changed during capture")
+    plan = {
+        "format": "linux-gate.dependency-plan.v1",
+        "source_head": head,
+        "source_tree": tree,
+        "arch": "x86_64" if target == "x86" else "aarch64",
+        "target": target,
+        "image": image,
+        "cutoff": cutoff,
+        "names": list(DEPENDENCY_INPUTS),
+        "inputs": {name: hashlib.sha256(source[name]).hexdigest() for name in DEPENDENCY_INPUTS},
+    }
+    return source, plan
+
+
+def _dependency_materialize(
+    directory: Path, source: Mapping[str, bytes], plan: Mapping[str, Any]
+) -> None:
+    for name, raw in source.items():
+        leaf = directory.joinpath(*name.split("/"))
+        leaf.parent.mkdir(parents=True, exist_ok=True)
+        with leaf.open("xb") as output:
+            output.write(raw)
+    with (directory / DEPENDENCY_PLAN).open("xb") as output:
+        output.write(_role_canonical(plan))
+
+
+def _dependency_argv(
+    root: PurePath,
+    temporary: PurePath,
+    plan: Mapping[str, Any],
+    python: str,
+    *,
+    keep_fds: Sequence[int] = (),
+) -> list[str]:
+    compile(_DEPENDENCY_RESOLVER_PROGRAM, "<dependency resolver owned child>", "exec")
+    return [
+        python,
+        "-I",
+        "-B",
+        "-c",
+        _DEPENDENCY_RESOLVER_PROGRAM,
+        root.as_posix(),
+        temporary.as_posix(),
+        json.dumps(plan, sort_keys=True, separators=(",", ":")),
+        json.dumps(list(keep_fds)),
+        RESULT_MARKER,
+    ]
+
+
+def dependency_resolution_bytes(result: Mapping[str, Any]) -> bytes:
+    state = result.get("resolver", {})
+    if type(state) is not dict or type(state.get("stdout_b64")) is not str:
+        raise ValueError("dependency resolver stdout unavailable")
+    raw = base64.b64decode(state["stdout_b64"], validate=True)
+    if len(raw) > DEPENDENCY_OUTPUT_LIMIT or hashlib.sha256(raw).hexdigest() != state.get(
+        "stdout_sha256"
+    ):
+        raise ValueError("dependency resolver captured bytes differ")
+    return raw
+
+
+def dependency_findings(
+    result: Mapping[str, Any], plan: Mapping[str, Any] | None = None
+) -> list[str]:
+    try:
+        actual = result["plan"]
+        if (
+            type(actual) is not dict
+            or set(actual) != DEPENDENCY_PLAN_FIELDS
+            or actual.get("format") != "linux-gate.dependency-plan.v1"
+            or (plan is not None and actual != dict(plan))
+        ):
+            return ["dependency source/target plan differs"]
+        runtime, state = result["runtime"], result["resolver"]
+        if (
+            type(runtime) is not dict
+            or type(state) is not dict
+            or (
+                actual["target"] != "x86"
+                and (
+                    type(result.get("child_exit")) is not int
+                    or result["child_exit"] != 0
+                    or result.get("outer_owned_cleanup") is not True
+                    or state.get("custody") != "ORIGINAL_ROUTER_GROUP"
+                    or state.get("requires_outer_cleanup") is not False
+                    or type(state.get("pgid")) is not int
+                    or state["pgid"] <= 1
+                    or state["pgid"] != result.get("router", {}).get("owner", {}).get("pgid")
+                )
+            )
+        ):
+            return ["dependency original child identity/custody/outer cleanup is unproven"]
+        if (
+            result.get("format") != "linux-gate.dependency-resolve.v1"
+            or result.get("qualification") != DEPENDENCY_QUALIFICATION
+            or result.get("pytest_leg_accepted") is not False
+            or result.get("phase_accepted") is not False
+            or result.get("complete") is not True
+            or result.get("source_unchanged") is not True
+            or any(
+                state.get(k) is not True
+                for k in (
+                    "session_verified",
+                    "reaped",
+                    "group_empty",
+                    "pipes_eof",
+                    "pipes_closed",
+                    "pidfd_closed",
+                )
+            )
+            or state.get("output_limit_hit") is not False
+            or type(state.get("exit")) is not int
+            or state["exit"] != 0
+            or result.get("failure")
+        ):
+            return ["dependency original child/source completion is unproven"]
+        document = json.loads(dependency_resolution_bytes(result))
+        expected = {
+            "requirements.lock",
+            "requirements-dev.lock",
+            *(f"deps/locks/{n}.lock" for n in ("core", "dash", "shim", "harness", "ctl", "lab")),
+        }
+        if (
+            type(document) is not dict
+            or runtime.get("system") != "linux"
+            or runtime.get("machine") != actual["arch"]
+            or not re.fullmatch(r"3\.14\.\d+", runtime.get("python", ""))
+            or runtime.get("glibc") != "2.41"
+            or document.get("format") != 1
+            or document.get("arch") != actual["arch"]
+            or document.get("python") != runtime["python"]
+            or document.get("glibc") != runtime["glibc"]
+            or document.get("image") != actual["image"]
+            or document.get("uploaded_prior_to") != actual["cutoff"]
+            or document.get("group_extension") != {"group": "lab"}
+            or document.get("wheel_sources") != [DEPENDENCY_CPU_SOURCE]
+            or "pin_change" in document
+            or set(document.get("locks", {})) != expected
+        ):
+            return ["dependency resolution is not the actual native additive LAB result"]
+        return []  # noqa: TRY300 -- Complete validation stays in one closed result boundary.
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return ["dependency bounded original result is malformed"]
+
+
+def _dependency_router_job(
+    base: Path,
+    work: Path,
+    job: "RouterJob",
+    child: "ChildRunner",
+    keep_fds: Sequence[int],
+    steps: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    raw = (work / DEPENDENCY_PLAN).read_bytes()
+    if len(raw) > DEPENDENCY_PLAN_LIMIT:
+        raise InfraError("dependency plan exceeds its bound")
+    plan = json.loads(raw)
+    if (plan.get("target"), plan.get("image"), plan.get("cutoff")) != (
+        job.target,
+        job.dependency_image,
+        job.dependency_cutoff,
+    ):
+        raise InfraError("dependency original job/plan differs")
+    environment = {
+        "PATH": ROUTER_SYSTEM_PATH,
+        "HOME": str(base / "home"),
+        "TMPDIR": str(base / "tmp"),
+        "LANG": "C.UTF-8",
+    }
+    code, result, tail = child(
+        _dependency_argv(work, base / "tmp", plan, ROUTER_PYTHON, keep_fds=keep_fds),
+        environment,
+        base,
+        keep_fds,
+    )
+    if result is None:
+        return {
+            "steps": {**steps, DEPENDENCY_MODE: {"exit": code or EXIT_INFRA, "tail": tail}},
+            "complete": False,
+        }
+    result["child_exit"] = code
+    owner = _read_json_object(base / ROUTER_OWNER)
+    state = result.get("resolver", {})
+    if state.get("pgid") != owner.get("pgid"):
+        result["capture_complete"] = False
+        result["failure"] = "DEPENDENCY_ORIGINAL_ROUTER_GROUP_CHANGED"
+    return {
+        **result,
+        "steps": {**steps, **result.get("steps", {})},
+        "complete": False,
+        "router": {"run": base.name, "owner": owner},
+    }
+
+
+def _dependency_pack(
+    staging: Path, pack: Path, label: str, job: "RouterJob"
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    source, plan = _dependency_capture(job.dependency_image, job.dependency_cutoff, job.target)
+    public = staging / "dependency-inputs"
+    public.mkdir(mode=0o700)
+    _dependency_materialize(public, source, plan)
+    document = job_document(label, job, venv=venv_key(public))
+    counts = write_pack(public, [*DEPENDENCY_INPUTS, DEPENDENCY_PLAN], pack, document)
+    return {**counts, "dependency_plan": plan}, document
+
+
+def _dependency_x86_document(
+    label: str,
+    plan: Mapping[str, Any],
+    public: Path,
+    outcome: ContainerOutcome | None,
+    captured: _ContainerCapture | None,
+    failure: BaseException | None,
+    *,
+    input_removed: bool,
+) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    ident: str | None = None
+    name: str | None = None
+    actual_exit: int | None = None
+    removed, timed_out = False, False
+    if captured is not None:
+        result = captured.result or {}
+        ident, name = captured.lease.container_id, captured.lease.name
+        actual_exit, timed_out, removed = captured.exit_code, captured.timed_out, captured.retired
+    elif outcome is not None:
+        result = outcome.result or {}
+        ident, name = outcome.container_id, outcome.name
+        actual_exit, timed_out = outcome.exit_code, outcome.timed_out
+        removed = bool(ident) and outcome.retired is True
+    problems = dependency_findings(result, plan)
+    if not removed:
+        problems.append("dependency original x86 container retirement is unproven")
+    if failure is not None:
+        problems.append(f"{type(failure).__name__}: {str(failure)[:512]}")
+    if actual_exit is None or actual_exit != 0 or timed_out:
+        problems.append("dependency x86 container did not complete successfully")
+    return {
+        **result,
+        "head": plan["source_head"],
+        "label": label,
+        "verdict": "RED" if problems else "GREEN",
+        "findings": problems,
+        "qualification": DEPENDENCY_QUALIFICATION,
+        "pytest_leg_accepted": False,
+        "phase_accepted": False,
+        "container": {"name": name, "id": ident, "exit": actual_exit, "removed": removed},
+        "input_directory": {"path": str(public), "retained": not input_removed},
+        "original_error": None
+        if failure is None
+        else {"kind": type(failure).__name__, "detail": str(failure)[:512]},
+    }
+
+
+def _dependency_x86_resolution(run_dir: Path, outcome: ContainerOutcome | None) -> None:
+    result = outcome.result if outcome is not None else None
+    if result is None:
+        raise InfraError("dependency result absent after actual completion")
+    with (run_dir / "resolution.json").open("xb") as output:
+        output.write(dependency_resolution_bytes(result))
+
+
+def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
+    source, plan = _dependency_capture(image, cutoff, "x86")
+    observed = _docker(
+        ["docker", "image", "inspect", "--format", "{{.Id}} {{.Os}} {{.Architecture}}", image]
+    )
+    if observed.returncode or observed.stdout.strip() != f"{image} linux amd64":
+        raise InfraError("dependency resolver requires the actual qualified Linux x86 image")
+    run_dir = new_run_directory(label)
+    _write_json(run_dir / "dependency-plan.json", plan)
+    public_owner = tempfile.TemporaryDirectory(prefix="linux-gate-dependency-", delete=False)
+    public = Path(public_owner.name)
+    outcome: ContainerOutcome | None = None
+    captured: _ContainerCapture | None = None
+    failure: BaseException | None = None
+    input_removed = False
+    try:
+        # Durable run metadata before materialisation/create: even pre-birth failure has a pointer.
+        initial = _dependency_x86_document(
+            label, plan, public, None, None, None, input_removed=False
+        )
+        initial.update(verdict="UNKNOWN", stage="INPUT_OWNED_BEFORE_CONTAINER_BIRTH")
+        _write_json(run_dir / "summary.json", initial)
+        _dependency_materialize(public, source, plan)
+        spec = ContainerSpec(
+            image=image,
+            command=tuple(
+                _dependency_argv(
+                    Path("/input"), Path(DEPENDENCY_CONTAINER_TMP), plan, CONTAINER_PATHS.python
+                )
+            ),
+            network=True,
+            mounts=(Mount("/input", str(public), "bind", readonly=True),),
+            labels=_labels(label, DEPENDENCY_MODE),
+        )
+        outcome = run_container(
+            spec, run_dir / "dependency-resolve.log", DEPENDENCY_TIMEOUT_S, echo=True
+        )
+    except BaseException as error:  # noqa: BLE001 -- Publish the original exception's actual custody.
+        failure, captured = error, _container_error_capture(error)
+    finally:
+        if (captured is not None and captured.retired) or (
+            outcome is not None and outcome.container_id is not None and outcome.retired is True
+        ):
+            try:
+                public_owner.cleanup()
+                input_removed = True
+            except BaseException as error:  # noqa: BLE001 -- Cleanup debt cannot erase first cause.
+                if failure is None:
+                    failure = error
+                else:
+                    failure.add_note(
+                        f"input directory cleanup failed: {type(error).__name__}: {error}"
+                    )
+    document = _dependency_x86_document(
+        label, plan, public, outcome, captured, failure, input_removed=input_removed
+    )
+    try:
+        if document["verdict"] == "GREEN":
+            _dependency_x86_resolution(run_dir, outcome)
+        _write_json(run_dir / "summary.json", {**document, "stage": "CONTAINER_ATTEMPT_ENDED"})
+    except BaseException as error:  # Keep actual source pointer and primary error.
+        if failure is None:
+            raise
+        failure.add_note(f"result publication failed: {type(error).__name__}: {error}")
+        raise failure from error
+    if failure is not None and not isinstance(failure, ContainerOwnershipError):
+        failure.add_note(
+            f"dependency input directory {public}; retained={not input_removed}; "
+            f"actual retirement={document['container']['removed']}; "
+            f"receipt={run_dir / 'summary.json'}"
+        )
+        raise failure
+    print(f"{document['verdict']} {label}: dependency-resolve BUILD_DATA_ONLY; {shown(run_dir)}")
+    return EXIT_RED if document["verdict"] != "GREEN" else EXIT_GREEN
+
+
 @dataclass(frozen=True, slots=True)
 class RouterJob:
     """What one router run does: ``pytest`` (one leg with ``args``), ``arm64`` (the spot check)
@@ -2031,6 +3237,8 @@ class RouterJob:
     args: tuple[str, ...] = ()
     root_control: str = ""
     target: str = ROUTER_DEFAULT_TARGET
+    dependency_image: str = ""
+    dependency_cutoff: str = ""
 
     def __post_init__(self) -> None:
         """Refuse a job the router runner cannot do."""
@@ -2041,6 +3249,12 @@ class RouterJob:
             raise UsageError(f"a router pytest job needs a leg of {list(LEGS)}")
         if self.mode != "pytest" and (self.leg or self.args):
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+        if self.mode == DEPENDENCY_MODE:
+            if self.target != "test5" or self.root_control:
+                raise UsageError("dependency build accepts only the assigned closed test5 job")
+            _dependency_request(self.dependency_image, self.dependency_cutoff, native=True)
+        elif self.dependency_image or self.dependency_cutoff:
+            raise UsageError("dependency inputs belong only to the dependency build job")
         validate_router_pytest_args(self.args)
         if self.root_control and (
             self.root_control
@@ -2147,6 +3361,11 @@ def job_document(label: str, job: RouterJob, *, venv: str) -> dict[str, Any]:
         "venv": validate_venv_key(venv),
         **({"root_control": job.root_control} if job.root_control else {}),
         **({"target": job.target} if job.target != ROUTER_DEFAULT_TARGET else {}),
+        **(
+            {"dependency_image": job.dependency_image, "dependency_cutoff": job.dependency_cutoff}
+            if job.mode == DEPENDENCY_MODE
+            else {}
+        ),
     }
 
 
@@ -2648,6 +3867,21 @@ class RouterLock:
         os.close(self.fd)
 
 
+def _router_job_release(lock: RouterLock, job: RouterJob) -> None:
+    if job.mode == DEPENDENCY_MODE:
+        # Keep the actual original PGID record until the whole group is retired.
+        # Closing this owner does not LOCK_UN an inherited child's same lock.
+        os.close(lock.fd)
+    else:
+        lock.release()
+
+
+def _router_job_completed(job: RouterJob, result: Mapping[str, Any]) -> bool:
+    if job.mode == DEPENDENCY_MODE:
+        return result.get("capture_complete") is True
+    return bool(result["complete"])
+
+
 def _root_role_release(lock: RouterLock, run: str) -> None:
     """An unresolved marker keeps its original record after the native flock is released."""
     import fcntl  # noqa: PLC0415 - governed native Linux only
@@ -3049,6 +4283,8 @@ def _router_job(  # noqa: PLR0913 -- Preserve original ports plus the fixed prot
             **_router_root_control(base, job, files, child, keep_fds, steps),
             "router": result["router"],
         }
+    if job.mode == DEPENDENCY_MODE:
+        return _dependency_router_job(base, work, job, child, keep_fds, steps)
     if venv_key(work) != key:
         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
         return result
@@ -3153,11 +4389,11 @@ def router_inner_main(
                 finally:
                     side.drop(side.tester)
         finally:
-            lock.release()
+            _router_job_release(lock, loaded[0])
     _write_json(base / ROUTER_RESULT, result)
     with suppress(BrokenPipeError):
         print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
-    return EXIT_GREEN if result["complete"] else EXIT_INFRA
+    return EXIT_GREEN if _router_job_completed(loaded[0], result) else EXIT_INFRA
 
 
 def router_clean_main(  # noqa: PLR0913 -- Original cleanup ports plus exact expected transport owner/job.
@@ -3192,8 +4428,12 @@ def router_clean_main(  # noqa: PLR0913 -- Original cleanup ports plus exact exp
         ):
             print("original transport completion owner/job is foreign, changing or active")
             return EXIT_INFRA
-    if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
+    original_owner = _read_json_object(base / ROUTER_OWNER)
+    if stop_group(original_owner, grace_s):
         print(f"stopped the processes of run {run}", flush=True)
+    if group_alive(original_owner):
+        print("original owned router group remains live; preserved its run directory", flush=True)
+        return EXIT_INFRA
     shutil.rmtree(base, ignore_errors=True)
     removed = (
         clean_scratch(runs, scratch, private, run, e18_run=run)
@@ -5268,8 +6508,11 @@ def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/ow
     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
         staging = Path(tmp)
         check_target(link, staging)
-        document = job_document(label, job, venv=venv_key(ROOT))
-        counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
+        if job.mode == DEPENDENCY_MODE:
+            counts, document = _dependency_pack(staging, staging / ROUTER_PACK, label, job)
+        else:
+            document = job_document(label, job, venv=venv_key(ROOT))
+            counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
         e18 = not job.root_control and any(
             part.mode == "pytest" and _e18_selected(part.args) for _name, part in job.parts()
         )
@@ -5395,6 +6638,12 @@ def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/ow
                       f"{ROUTER_RUNS}", flush=True)  # fmt: skip
     if completion_owner is not None and not removed:
         result = None  # Failed terminal/ownership retirement never becomes a judged completion.
+    if job.mode == DEPENDENCY_MODE and result is not None:
+        state = result.get("resolver", {})
+        state["group_empty"] = removed
+        state["requires_outer_cleanup"] = not removed
+        result["outer_owned_cleanup"] = removed
+        result["complete"] = result.get("capture_complete") is True and removed
     return run, result, removed, {**counts, **({"e18_inputs": inputs} if inputs else {})}
 
 
@@ -6379,6 +7628,27 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
             f"{target_note(link.target)}"
         )
         return EXIT_INFRA
+    if job.mode == DEPENDENCY_MODE:
+        findings = dependency_findings(result, counts.get("dependency_plan"))
+        if not removed:
+            findings.append("dependency original native namespace retirement is unproven")
+        if not findings:
+            with (run_dir / "resolution.json").open("xb") as output:
+                output.write(dependency_resolution_bytes(result))
+        verdict = "RED" if findings else "GREEN"
+        _write_json(
+            run_dir / "summary.json",
+            {
+                **summary,
+                "verdict": verdict,
+                "findings": findings,
+                "qualification": DEPENDENCY_QUALIFICATION,
+                "pytest_leg_accepted": False,
+                "phase_accepted": False,
+            },
+        )
+        print(f"{verdict} {label}: dependency-resolve BUILD_DATA_ONLY; {shown(run_dir)}")
+        return EXIT_RED if findings else EXIT_GREEN
     findings = router_findings(job, result)
     if job.mode != "arm64" and not job.root_control:
         observed = observe({"router": {"steps": result.get("steps", {})}})
@@ -6403,6 +7673,13 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", maxsplit=1)[0])
     commands = parser.add_subparsers(dest="command", required=True)
+    dependency = commands.add_parser(
+        DEPENDENCY_MODE, help="actual native additive LAB resolution; BUILD_DATA_ONLY"
+    )
+    dependency.add_argument("--label", required=True)
+    dependency.add_argument("--target", choices=("x86", "test5"), default="x86")
+    dependency.add_argument("--image", required=True)
+    dependency.add_argument("--uploaded-prior-to", required=True)
     image = commands.add_parser("image", help="build the runner image if its key changed")
     image.add_argument("--rebuild", action="store_true")
     image.add_argument("--arch", choices=sorted(IMAGE_REPOSITORIES), default="amd64")
@@ -6490,7 +7767,7 @@ def _rest(values: Sequence[str]) -> list[str]:
     return list(values[1:]) if values[:1] == ["--"] else list(values)
 
 
-def _dispatch(args: argparse.Namespace) -> int:
+def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Seven closed CLI operations.
     if args.command == "inner":
         args.rest = _rest(args.rest)
         return inner_main(args)
@@ -6506,6 +7783,8 @@ def _dispatch(args: argparse.Namespace) -> int:
             f"{EMULATION_WITHDRAWN}; the locks in the tree stay as they are"
         )
     label = validate_label(args.label)
+    if args.command == DEPENDENCY_MODE and args.target == "x86":
+        return dependency_x86_main(label, args.image, args.uploaded_prior_to)
     if args.command == "gate":
         return gate_main(label, serial=True) if args.serial else gate_main(label)
     job = _router_job_of(args)
@@ -6518,6 +7797,13 @@ def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
     """The router job of a router subcommand (``arm64`` is the spot check on the router), on the
     test container ``--target`` names (the default when it names none)."""
     target = getattr(args, "target", ROUTER_DEFAULT_TARGET)
+    if args.command == DEPENDENCY_MODE:
+        return RouterJob(
+            DEPENDENCY_MODE,
+            target=target,
+            dependency_image=args.image,
+            dependency_cutoff=args.uploaded_prior_to,
+        )
     if args.command == "arm64":
         return RouterJob("arm64", target=target)
     if args.command == "router-pytest":
@@ -6797,7 +8083,13 @@ def _loaded_job(
         raise UsageError("invalid Root control")
     target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
     job = RouterJob(
-        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, target
+        str(document.get("mode")),
+        str(document.get("leg")),
+        tuple(args),
+        root_control,
+        target,
+        dependency_image=document.get("dependency_image", ""),
+        dependency_cutoff=document.get("dependency_cutoff", ""),
     )
     return job, files, validate_venv_key(str(document.get("venv")))
 

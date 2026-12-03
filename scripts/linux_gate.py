@@ -14544,6 +14544,12 @@ E18_INPUT_MOUNT: Final = "/run/si5-e18-input"
 E18_PREFIX: Final = "/run/si5-e18-tool-fixture"
 
 
+FN16_KEY_UI_TEST_FILES: Final = (
+    "tests/safebox/consent/test_key_entry_native.py",
+    "tests/safebox/consent/test_key_entry_recovery.py",
+)
+
+
 def _e18_selected(args: Sequence[str]) -> bool:
     """Resource preparation only; never a change to collection, scope or acceptance."""
     paths: list[str] = []
@@ -14558,6 +14564,10 @@ def _e18_selected(args: Sequence[str]) -> bool:
     return not paths or any(
         path == E18_NODE
         or ("::" not in path and (path == E18_TEST or E18_TEST.startswith(path + "/")))
+        or any(
+            path.split("::", 1)[0] == native or ("::" not in path and native.startswith(path + "/"))
+            for native in FN16_KEY_UI_TEST_FILES
+        )
         for path in paths
     )
 

@@ -307,6 +307,87 @@ def classify(
     return read
 
 
+@dataclass(frozen=True, slots=True)
+class ActivationPermissionCheck:
+    """Connect-time public facts only; G2's original periodic classifier is unchanged."""
+
+    problems: tuple[str, ...]
+    reported_expiry: str | None
+
+
+def check_activation_permissions(  # noqa: C901, PLR0912, PLR0915 -- Collect every native venue-specific connect-time grant problem.
+    venue: Venue, status: int, body: bytes, *, now_ns: int
+) -> ActivationPermissionCheck:
+    """Check trading ON and unused grants OFF on the original signed response.
+
+    Native field types are documented at Binance Wallet Get API Key Permission,
+    Bybit v5 Get API Key Information, and OKX Get Account Configuration.
+    Binance Futures symbol-whitelist is not applicable by the explicit user decision.
+    """
+    problems: list[str] = []
+    expiry: str | None = None
+    try:
+        document: object = json.loads(body)
+    except ValueError:
+        return ActivationPermissionCheck(("TRADING_PERMISSION_UNPROVEN",), None)
+    if status != HTTP_OK or not isinstance(document, dict):
+        return ActivationPermissionCheck(("TRADING_PERMISSION_UNPROVEN",), None)
+    if venue is Venue.BINANCE:
+        if document.get("enableReading") is not True or document.get("enableFutures") is not True:
+            problems.append("TRADING_PERMISSION_REQUIRED")
+        if any(document.get(name) is not False for name in BINANCE_RISKY | {"enableFixReadOnly"}):
+            problems.append("UNUSED_PERMISSIONS_NOT_OFF")
+        # Futures whitelist is not applicable; unused Spot/Margin grants still must be OFF.
+        reported = document.get("tradingAuthorityExpirationTime")
+        if reported is not None:
+            if type(reported) is not int or reported < 0:
+                problems.append("KEY_EXPIRY_UNPROVEN")
+            elif reported > 0:
+                expiry = str(reported)
+                if reported * 1_000_000 <= now_ns:
+                    problems.append("KEY_EXPIRED")
+    elif venue is Venue.BYBIT:
+        row = document.get("result")
+        if not isinstance(row, dict):
+            return ActivationPermissionCheck(("TRADING_PERMISSION_UNPROVEN",), None)
+        readonly = row.get("readOnly")
+        groups = row.get("permissions")
+        contracts = groups.get("ContractTrade") if isinstance(groups, dict) else None
+        if not (
+            type(readonly) is int
+            and readonly == 0
+            and isinstance(contracts, list)
+            and len(contracts) == len(BYBIT_SAFE["ContractTrade"])
+            and all(type(item) is str for item in contracts)
+            and set(contracts) == BYBIT_SAFE["ContractTrade"]
+        ):
+            problems.append("TRADING_PERMISSION_REQUIRED")
+        if _bybit(document).outcome is not Outcome.OFF:
+            problems.append("UNUSED_PERMISSIONS_NOT_OFF")
+        reported = row.get("expiredAt")
+        if reported is not None:
+            if type(reported) is str:
+                expiry = reported
+            else:
+                problems.append("KEY_EXPIRY_UNPROVEN")
+    elif venue is Venue.OKX:
+        data = document.get("data")
+        row = data[0] if isinstance(data, list) and len(data) == 1 else None
+        perm = row.get("perm") if isinstance(row, dict) else None
+        tokens = {word.strip() for word in perm.split(",")} if type(perm) is str else set()
+        if "trade" not in tokens:
+            problems.append("TRADING_PERMISSION_REQUIRED")
+        if not tokens or tokens - OKX_SAFE:
+            problems.append("UNUSED_PERMISSIONS_NOT_OFF")
+    else:
+        grants = document.get("permissions")
+        if not isinstance(grants, dict) or grants.get("general") != "FULL_ACCESS":
+            problems.append("TRADING_PERMISSION_REQUIRED")
+        if _kraken(document).outcome is not Outcome.OFF:
+            problems.append("UNUSED_PERMISSIONS_NOT_OFF")
+    return ActivationPermissionCheck(tuple(dict.fromkeys(problems)), expiry)
+
+
 # ---------------------------------------------------------------------------------------------
 # The book
 # ---------------------------------------------------------------------------------------------
@@ -335,6 +416,9 @@ class _Slot:
     observed_signing_fingerprint_sha256: str | None = None
     identity_read_ns: int | None = None
     fingerprint_ok: bool = False
+    candidate_fingerprint: str | None = None
+    candidate_read_ns: int | None = None
+    activation_pending: bool = False
     ip_bound: bool = True
 
 
@@ -368,6 +452,45 @@ class PermissionBook:
         slot.fingerprint_ok = (
             slot.observed_fingerprint is not None and slot.observed_fingerprint == fingerprint
         )
+
+    def offer_candidate(self, venue: Venue, read: PermissionRead, at_ns: int) -> None:
+        """Retain a real signed candidate identity without replacing active permission facts."""
+        slot = self._slots.get(venue)
+        if slot is None:
+            slot = _Slot(connected=False, ladder_ns=at_ns, next_read_ns=at_ns)
+            self._slots[venue] = slot
+        if read.outcome not in {Outcome.ON, Outcome.OFF} or read.fingerprint is None:
+            slot.candidate_fingerprint, slot.candidate_read_ns = None, None
+            return
+        slot.candidate_fingerprint = read.fingerprint
+        slot.candidate_read_ns = at_ns
+
+    def clear_candidate(self, venue: Venue) -> None:
+        slot = self._slots.get(venue)
+        if slot is not None:
+            slot.candidate_fingerprint, slot.candidate_read_ns = None, None
+
+    def begin_activation(self, venue: Venue, at_ns: int) -> None:
+        """The native pending act blocks entries, never the old key's protection."""
+        slot = self._slots.get(venue)
+        if slot is None:
+            slot = _Slot(connected=False, ladder_ns=at_ns, next_read_ns=at_ns)
+            self._slots[venue] = slot
+        slot.activation_pending = True
+
+    def abort_activation(self, venue: Venue) -> None:
+        """Only before a durable-intent attempt; preserve original connected state."""
+        slot = self._slots.get(venue)
+        if slot is not None:
+            slot.activation_pending = False
+
+    def end_activation(self, venue: Venue, at_ns: int) -> None:
+        slot = self._slots.get(venue)
+        if slot is not None:
+            slot.connected = True
+            slot.activation_pending = False
+            slot.candidate_fingerprint, slot.candidate_read_ns = None, None
+            slot.next_read_ns = at_ns
 
     # --- reads -------------------------------------------------------------------------------
 
@@ -529,12 +652,16 @@ class PermissionBook:
 
     # --- answers -------------------------------------------------------------------------------
 
-    def state(self, venue: Venue, now_ns: int) -> PermissionState:
+    def state(self, venue: Venue, now_ns: int) -> PermissionState:  # noqa: PLR0911 -- Preserve each original state plus the real native pending act.
         slot = self._slots.get(venue)
-        if slot is None or not slot.connected:
+        if slot is None:
             return PermissionState.NOT_CONNECTED
         if slot.on:
             return PermissionState.ON
+        if slot.activation_pending:
+            return PermissionState.UNKNOWN
+        if not slot.connected:
+            return PermissionState.NOT_CONNECTED
         if slot.hard_unknown or slot.last_off_ns is None:
             return PermissionState.UNKNOWN
         if now_ns - slot.last_off_ns >= OFF_VALID_NS:
@@ -544,6 +671,12 @@ class PermissionBook:
     def observed_identity(self, venue: Venue, now_ns: int) -> str | None:
         """A good signed read's identity, no older than the original activation cadence."""
         slot = self._slots.get(venue)
+        if (
+            slot is not None
+            and slot.candidate_read_ns is not None
+            and 0 <= now_ns - slot.candidate_read_ns <= FRESH_OFF_NS
+        ):
+            return slot.candidate_fingerprint
         if (
             slot is None
             or not slot.connected
@@ -564,7 +697,10 @@ class PermissionBook:
     def approved(self, venue: Venue) -> bool:
         """The fingerprint matches his baseline and the key is bound to RELAY_IPS only."""
         slot = self._slots.get(venue)
-        return slot is None or not slot.connected or (slot.fingerprint_ok and slot.ip_bound)
+        return slot is None or (
+            not slot.activation_pending
+            and (not slot.connected or (slot.fingerprint_ok and slot.ip_bound))
+        )
 
     def _reason(self, slot: _Slot) -> Reason:
         if self._relay_path:

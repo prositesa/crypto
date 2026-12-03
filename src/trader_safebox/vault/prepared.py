@@ -9,7 +9,9 @@ in-flight read drain or an activation safe point.
 Staged asymmetric keys still come from KeyManager.signer(staged=True), including
 its actual private/public pair check and original load_generation. Sealed HMAC
 intake still comes from SealedIntake.consume; it remains unsaved and has no load
-generation. Immutable SDK/Python copies cannot be promised erased.
+generation. Kraken intake supplies the same decoded HmacSigningKey used by the
+native base64-secret loader; this source does not decode or re-encode it again.
+Immutable SDK/Python copies cannot be promised erased.
 """
 
 from __future__ import annotations

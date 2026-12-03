@@ -69,6 +69,9 @@
  "row_hosts": {
   "BN-R-API-RESTRICTIONS": [
    "api.binance.com"
+  ],
+  "BN-R-ACCOUNT-UID": [
+   "api.binance.com"
   ]
  },
  "read_prefixes": [
@@ -2638,6 +2641,34 @@
    "why": "signed GET read with its DOC weight (4.6, G18)"
   },
   {
+   "id": "BN-R-ACCOUNT-UID",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/api/v3/account",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 20,
+   "weight_without_symbol": null,
+   "weight_source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/account : Account information USER_DATA, IP weight 20",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "Signed UID for same-account renewal; exact GET on existing host, not Spot trading."
+  },
+  {
    "id": "BN-R-UM-EXCHANGE-INFO",
    "kind": "READ",
    "method": "GET",
@@ -2973,6 +3004,13 @@
   }
  ],
  "selectors": [
+  {
+   "segment": "USD_M",
+   "host": "api.binance.com",
+   "prefix": "/api/v3/account",
+   "when": [],
+   "why": "Only the exact UID READ row admits this host; no broad read prefix or WRITE row."
+  },
   {
    "segment": "BINANCE_SPOT",
    "host": "api.binance.com",

@@ -48,7 +48,7 @@ _TAG_BYTES = 16
 _NANOSECONDS = 1_000_000_000
 _BINARY = re.compile(r"[A-Za-z0-9_-]+\Z", re.ASCII)
 _IDENTIFIER = re.compile(r"[0-9a-f]{32}\Z", re.ASCII)
-_VENUES = frozenset({"bybit", "okx"})
+_VENUES = frozenset({"bybit", "okx", "kraken"})
 _PURPOSES = frozenset({"CONNECT", "RENEW"})
 _REFUSAL = "sealed intake refused"
 _NO_EXPORT = "sealed intake cannot be copied or pickled"
@@ -223,6 +223,14 @@ def _holder(plaintext: bytes, venue: str, masker: Masker) -> HmacSigningKey:
             passphrase = Secret.from_text(_text(value["passphrase"]))
         masker.add(api_key_id)
         masker.add(secret)
+        if venue == "kraken":
+            # Match the original native hmac_signer(base64_secret=True) exactly.
+            with secret.view() as window:
+                decoded = base64.b64decode(window, validate=True)
+            secret.wipe()
+            secret = Secret(decoded)
+            del decoded
+            masker.add(secret)
         if passphrase is not None:
             masker.add(passphrase)
         validate_api_key_id(api_key_id)

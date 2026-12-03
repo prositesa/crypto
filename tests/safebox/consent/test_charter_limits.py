@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 def test_legacy_document_and_live_consent_keep_their_original_identity(tmp_path: Path) -> None:
     defaults, _ = image_defaults()
-    legacy = replace(defaults, brain_charter_max_bytes=None)
+    legacy = replace(defaults, brain_charter_max_bytes=None, venue_key_intake=None)
     with book(tmp_path, seed=legacy) as first:
         assert first.consent.ceilings.charter_max_bytes() == CHARTER_DEFAULT_BYTES == 3072
         first.consent.go_live(peer="sbweb", active={Venue.BINANCE}, release_sha256=RELEASE)
@@ -42,7 +42,16 @@ def test_legacy_document_and_live_consent_keep_their_original_identity(tmp_path:
         numbers = answer["numbers"]
         assert isinstance(numbers, dict)
         assert "brain_charter_max_bytes" not in numbers
-        assert answer["effective"] == {"brain_charter_max_bytes": 3072}
+        assert "venue_key_intake" not in numbers
+        assert answer["effective"] == {
+            "brain_charter_max_bytes": 3072,
+            "venue_key_intake": {
+                "ttl_s": 600,
+                "max_per_10min": 5,
+                "max_failures": 5,
+                "lockout_s": 900,
+            },
+        }
         assert answer["sha256"] == first.consent.ceilings.current().sha256
         rendered = render_numbers({"available": True, **answer})
         assert 'data-num="brain_charter_max_bytes"' in rendered

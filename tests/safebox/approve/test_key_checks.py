@@ -2,6 +2,8 @@
 
 import html
 
+import pytest
+
 from tests.safebox.approve.support import INTAKE_ID, INTAKE_PUBLIC
 from trader_safebox.approve import web
 
@@ -91,3 +93,63 @@ def test_binance_keeps_generated_key_path_without_unsupported_sealed_intake() ->
     assert 'data-verb="key.generate"' in page
     assert 'name="key_id"' in page
     assert 'data-verb="key.begin"' not in page
+
+
+def test_numbers_project_actual_effective_key_policy_without_changing_document() -> None:
+    policy = {"ttl_s": 601, "max_per_10min": 6, "max_failures": 4, "lockout_s": 902}
+    original: dict[str, object] = {"guard": {"gap_budget": True}}
+    page = web.render_numbers(
+        {
+            "available": True,
+            "version": 3,
+            "numbers": original,
+            "effective": {"venue_key_intake": policy},
+        }
+    )
+    for key, value in policy.items():
+        assert f'data-num="venue_key_intake.{key}" data-type="int" value="{value}"' in page
+    assert "مدة صلاحية إدخال المفتاح بالثواني" in page
+    assert "venue_key_intake" not in original
+
+
+def test_numbers_keep_stored_key_policy_ahead_of_effective_fallback() -> None:
+    stored = {"ttl_s": 333, "max_per_10min": 4, "max_failures": 2, "lockout_s": 555}
+    page = web.render_numbers(
+        {
+            "available": True,
+            "version": 3,
+            "numbers": {"venue_key_intake": stored},
+            "effective": {"venue_key_intake": dict.fromkeys(stored, 987654)},
+        }
+    )
+    assert 'data-num="venue_key_intake.ttl_s" data-type="int" value="333"' in page
+    assert "987654" not in page
+
+
+@pytest.mark.parametrize(
+    "policy",
+    [
+        None,
+        {"ttl_s": 600},
+        {"ttl_s": True, "max_per_10min": 5, "max_failures": 5, "lockout_s": 900},
+        {"ttl_s": 600, "max_per_10min": 5, "max_failures": 5, "lockout_s": "900"},
+        {
+            "ttl_s": 600,
+            "max_per_10min": 5,
+            "max_failures": 5,
+            "lockout_s": 900,
+            "provider_text": '<img src="https://example.invalid/policy">',
+        },
+    ],
+)
+def test_numbers_do_not_render_malformed_or_extended_effective_key_policy(policy: object) -> None:
+    page = web.render_numbers(
+        {
+            "available": True,
+            "version": 3,
+            "numbers": {"guard": {"gap_budget": True}},
+            "effective": {"venue_key_intake": policy},
+        }
+    )
+    assert 'data-num="venue_key_intake.' not in page
+    assert "example.invalid" not in page

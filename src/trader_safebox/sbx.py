@@ -61,6 +61,7 @@ from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend, Root
 from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
 from trader_safebox.consent.charter import CharterGet, CharterStore
 from trader_safebox.consent.confirmed_charter import ConfirmedCharter
+from trader_safebox.consent.key_entry import KeyEntry, KeyEntryInputs
 from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
 from trader_safebox.consent.venues import ACTOR_START, SwitchReason
 from trader_safebox.gate.admission import AcceptedConnection
@@ -118,6 +119,7 @@ from trader_safebox.gate.web import (
     WEB_MODE,
     WEB_SOCKET,
     Devices,
+    LeaseWebHandler,
     WebActs,
     WebHandler,
     serve_web,
@@ -254,6 +256,10 @@ class Seams:
     mail_password: Callable[[], str] | None = None
     """The vault's app password, read at send time (composed by the vault's unlock with the
     keys): sbox then sends through mail/smtp.SmtpTransport. None: receipts wait in the outbox."""
+    key_manager: KeyManager | None = None
+    """The SAME native manager as VaultKeys; no parallel signer or Vault owner."""
+    key_entry_inputs: KeyEntryInputs | None = None
+    """Original retained Masker and actual production policy/budgets; absent is unavailable."""
     key_activation: KeyActivation | None = None
     """MV22's two-phase activation of a staged, checked key (SI4/SI8); None: refused."""
     release_sha256: Callable[[], str] = lambda: ""
@@ -331,7 +337,9 @@ def bootstrap_retirement_unconfirmed(error: BaseException) -> bool:
         return True
     retention = getattr(error, "_sbox_run_retention", None)
     return isinstance(retention, _RunRetention) and any(
-        isinstance(owner, Listener) for owner in retention.owners
+        isinstance(owner, Listener)
+        or (isinstance(owner, KeyEntry) and owner.retirement_unconfirmed())
+        for owner in retention.owners
     )
 
 
@@ -728,6 +736,7 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
     ledger: Ledger,
     clock: Clock,
     charter: ConfirmedCharter | None = None,
+    key_entry: KeyEntry | None = None,
 ) -> ConnectionHandler:
     """web.sock: pairing without a device; his acts, the devices and the views after the check."""
     approvals = ApprovalViews(ledger, clock)
@@ -736,6 +745,13 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
         unstable,
         pass_freeze=seams.pass_freeze,
         account_change=consent.account_change,
+        key_view=(
+            key_entry.view
+            if key_entry is not None
+            else (lambda _venue: {"job": "KEY_ENTRY_UNAVAILABLE"})
+            if seams.key_manager is not None
+            else None
+        ),
         sections={
             "header": HeaderView(consent.phrase),
             "numbers": NumbersView(consent),
@@ -751,12 +767,34 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
         activate=seams.key_activation,
         devices=web.devices,
     )
+    native_keys = seams.key_manager is not None
+    key_handlers: Mapping[str, LeaseWebHandler] = {}
+    if key_entry is not None:
+        key_handlers = key_entry.handlers()
+    elif native_keys:
+
+        def unavailable(
+            _lease: AcceptedConnection, cookie: str, _args: Mapping[str, object]
+        ) -> Mapping[str, object]:
+            # The original lease was checked for its exact incoming verb.
+            with ledger.transaction() as tx:
+                web.devices.require_in(tx, cookie, clock.now_utc_ns())
+            return {"refused": "KEY_ENTRY_UNAVAILABLE"}
+
+        key_handlers = dict.fromkeys(
+            ("key.generate", "key.begin", "key.submit", "key.check", "key.activate", "key.cancel"),
+            unavailable,
+        )
     return serve_web(
-        _unique(acts.handlers(), his.handlers(), web.pairing.device_handlers()),
+        _unique(
+            acts.handlers(), his.handlers(native_keys=native_keys), web.pairing.device_handlers()
+        ),
         web.devices,
         ledger,
         clock,
-        lease_handlers=_unique(his.lease_handlers(), {} if charter is None else charter.handlers()),
+        lease_handlers=_unique(
+            his.lease_handlers(), key_handlers, {} if charter is None else charter.handlers()
+        ),
         no_device=web.pairing.web_handlers(),
     )
 
@@ -774,6 +812,7 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
     pins: PinTable | None,
     web: _WebStores | None,
     charter: ConfirmedCharter | None = None,
+    key_entry: KeyEntry | None = None,
 ) -> list[Listener]:
     """web.sock (pairing, then his SI5/SI7 acts after the device check) and attest.sock."""
     found: list[Listener] = []
@@ -782,7 +821,7 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
             raise ValueError("web.sock without its stores")
         handler = _web_handler(
             web, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
-            ledger=ledger, clock=clock, charter=charter,
+            ledger=ledger, clock=clock, charter=charter, key_entry=key_entry,
         )  # fmt: skip
         found.append(
             Listener(
@@ -854,6 +893,7 @@ def _listeners(  # noqa: PLR0913 - every part explicit
     web: _WebStores | None,
     startup_report: selftest.SelftestReport | None = None,
     charter: ConfirmedCharter | None = None,
+    key_entry: KeyEntry | None = None,
 ) -> list[Listener]:
     """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
     pins = (
@@ -915,7 +955,7 @@ def _listeners(  # noqa: PLR0913 - every part explicit
     )
     listeners.extend(_side_listeners(
         layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
-        ledger=ledger, clock=clock, pins=pins, web=web, charter=charter,
+        ledger=ledger, clock=clock, pins=pins, web=web, charter=charter, key_entry=key_entry,
     ))  # fmt: skip
     return listeners
 
@@ -983,9 +1023,9 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
             return "HALT"
         return "LIVE_OFF" if any(io.dispatcher.ready(v) for v in Venue) else "KEY_MISSING"
 
-    io.start()
     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
     web: _WebStores | None = None
+    key_entry: KeyEntry | None = None
     extra_devices: Devices | None = None
     attest_store: AttestStore | None = None
     started: list[Listener] = []
@@ -996,10 +1036,32 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
     unretired_listeners: list[Listener] = []
     run_retirement_failed = False
     try:
+        web = _served_web_stores(layout, ledger=ledger, clock=clock)
+        if (
+            seams.key_manager is not None
+            and isinstance(seams.keys, VaultKeys)
+            and shell is not None
+            and web is not None
+            and seams.key_entry_inputs is not None
+        ):
+            key_entry = KeyEntry(
+                manager=seams.key_manager,
+                keys=seams.keys,
+                io=io,
+                consent=consent,
+                ledger=ledger,
+                devices=web.devices,
+                shell=shell,
+                clocks=clocks,
+                weights=weights,
+                clock=clock,
+                inputs=seams.key_entry_inputs,
+            )
+            key_entry.recover()
+        io.start()
         protected = protect(journal, steps)
         if shell is not None:
             shell.start()  # reads, streams, backstops and GuardFacts every 1 s
-        web = _served_web_stores(layout, ledger=ledger, clock=clock)
         charter: ConfirmedCharter | None = None
         if seams.bound_state is not None:
             if web is None:
@@ -1043,7 +1105,8 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
         listeners = _listeners(
             layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
             unstable=unstable, consent=consent, ready=io.dispatcher.ready, ledger=ledger,
-            clock=clock, web=web, startup_report=startup_report, charter=charter,
+            clock=clock, web=web, startup_report=startup_report,
+            charter=charter, key_entry=key_entry,
         )  # fmt: skip
         for listener in listeners:
             started.append(listener)
@@ -1071,12 +1134,25 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
             failures.append(error)
             listeners_retired = False
             unretired_listeners.append(listener)
+    entry_retired = True
+    if key_entry is not None:
+        try:
+            key_entry.drain()
+        except BaseException as error:  # noqa: BLE001 -- A native key job still borrows the runtime owners.
+            failures.append(error)
+            run_retirement_failed = True
+            entry_retired = False
     try:
-        _stop_run(shell, io, web if listeners_retired else None)
+        if entry_retired:
+            _stop_run(shell, io, web if listeners_retired and key_entry is None else None)
+            if key_entry is not None:
+                key_entry.close()
+                if listeners_retired and web is not None:
+                    web.close()
     except BaseException as error:  # noqa: BLE001 -- Keep independent guard/IO debt with the run result.
         failures.append(error)
         run_retirement_failed = True
-    if listeners_retired:
+    if listeners_retired and entry_retired:
         if attest_store is not None:
             try:
                 attest_store.close()
@@ -1095,6 +1171,8 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
     if result_error is not None and (unretired_listeners or run_retirement_failed):
         owners: list[object] = list(unretired_listeners)
         if run_retirement_failed:
+            if key_entry is not None:
+                owners.append(key_entry)
             owners.append(io)
             if shell is not None:
                 owners.append(shell)
@@ -1272,9 +1350,11 @@ def bootstrap_bound(bound: BoundState, *, tls_owner: TlsInitOwner | None = None)
         return 78
     clock = SystemClock()
     tls = TlsCa(bound.vault, clock)
+    manager = KeyManager(bound.vault, clock)
     seams = replace(
         production_seams(),
-        keys=VaultKeys(KeyManager(bound.vault, clock)),
+        keys=VaultKeys(manager),
+        key_manager=manager,
         portal_issuer=tls.issue_portal_leaf,
         portal_public_ca=tls.public_certificate,
         bound_state=bound,

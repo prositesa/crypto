@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
 
-from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
+from trader_safebox.ledger import Ledger, LedgerKind, LedgerTransaction, LedgerTx
 from trader_safebox.wire import Venue, VenueSwitchState
 
 ALL_VENUES: Final = "ALL"
@@ -93,7 +93,7 @@ class VenueSwitches:
 
     def _set(
         self,
-        tx: LedgerTx,
+        tx: LedgerTx | LedgerTransaction,
         venue: Venue,
         state: VenueSwitchState,
         reason: SwitchReason | None,
@@ -155,7 +155,7 @@ class VenueSwitches:
         return changes
 
     def key_activated(
-        self, tx: LedgerTx, venue: Venue, *, first: bool, peer: str
+        self, tx: LedgerTx | LedgerTransaction, venue: Venue, *, first: bool, peer: str
     ) -> list[tuple[Venue, SwitchRecord]]:
         """key.activate after the full check: a FIRST connect starts a NOT_CONNECTED venue; a
         renewal (``first`` False) keeps whatever record he left."""

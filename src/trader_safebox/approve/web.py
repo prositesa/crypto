@@ -68,6 +68,7 @@ import hmac
 import html
 import ipaddress
 import json
+import math
 import re
 import secrets
 import socket
@@ -83,6 +84,7 @@ from pathlib import Path
 from typing import Final, Protocol, cast
 from urllib.parse import parse_qsl, urlsplit
 
+from trader_safebox.process_guard import guard_process
 from trader_safebox.wire import Venue
 
 PORT: Final = 844
@@ -183,6 +185,7 @@ inside the box. A plaintext secret field is refused before web.sock (MV-M01)."""
 
 def prepare_process() -> None:
     """MX-2: every thread sbweb may start gets a 1 MiB stack, set before any thread starts."""
+    guard_process()
     threading.stack_size(STACK_BYTES)
 
 
@@ -214,9 +217,24 @@ def _canonical(value: object) -> bytes:
 class SboxLink:
     """One web.sock connection per call, each under its own deadline (never a shared queue)."""
 
-    def __init__(self, connect: Connector, *, deadline_s: float = CALL_S) -> None:
+    def __init__(
+        self,
+        connect: Connector,
+        *,
+        deadline_s: float = CALL_S,
+        key_operation_wait_s: float | None = None,
+    ) -> None:
+        if key_operation_wait_s is not None and (
+            isinstance(key_operation_wait_s, bool)
+            or not math.isfinite(key_operation_wait_s)
+            or key_operation_wait_s <= 0
+        ):
+            raise ValueError("key operation wait must be finite and positive")
         self._connect = connect
         self._deadline_s = deadline_s
+        # Only the actual configured owner supplies a calibrated key envelope.
+        # None preserves the original transport bound; it proves no alignment.
+        self._key_operation_wait_s = key_operation_wait_s
 
     async def ask(self, verb: str, payload: Mapping[str, object]) -> Mapping[str, object] | None:
         try:
@@ -225,8 +243,11 @@ class SboxLink:
             return None
         if len(body) > FRAME_MAX:
             return None
+        wait_s = self._deadline_s
+        if verb == "key.activate" and self._key_operation_wait_s is not None:
+            wait_s = self._key_operation_wait_s
         try:
-            async with asyncio.timeout(self._deadline_s):
+            async with asyncio.timeout(wait_s):
                 reader, writer = await self._connect()
                 try:
                     writer.write(len(body).to_bytes(4, "big") + body)
@@ -594,10 +615,19 @@ def _flat(prefix: str, value: object, out: list[tuple[str, object]]) -> None:
         out.append((prefix, value))
 
 
+KEY_INTAKE_NUMBER_LABELS: Final = {
+    "venue_key_intake.ttl_s": "مدة صلاحية إدخال المفتاح بالثواني",
+    "venue_key_intake.max_per_10min": "أقصى محاولات إنشاء أو إدخال خلال عشر دقائق",
+    "venue_key_intake.max_failures": "أقصى محاولات إرسال فاشلة قبل القفل",
+    "venue_key_intake.lockout_s": "مدة القفل بالثواني",
+}
+
+
 def _number_input(key: str, value: object) -> str:
     text = str(value).lower() if type(value) is bool else str(value)
+    label = KEY_INTAKE_NUMBER_LABELS.get(key, key)
     return (
-        f'<label class="row"><span dir="ltr">{_e(key)}</span><input data-num="{_e(key)}" '
+        f'<label class="row"><span dir="auto">{_e(label)}</span><input data-num="{_e(key)}" '
         f'data-type="{type(value).__name__}" value="{_e(text)}" data-old="{_e(text)}"></label>'
     )
 
@@ -631,6 +661,15 @@ def render_numbers(answer: Mapping[str, object] | None) -> str:
         cap = effective.get("brain_charter_max_bytes")
         if type(cap) is int:
             values["brain_charter_max_bytes"] = cap
+    if "venue_key_intake" not in values and isinstance(effective, dict):
+        policy = effective.get("venue_key_intake")
+        fields = {"ttl_s", "max_per_10min", "max_failures", "lockout_s"}
+        if (
+            isinstance(policy, dict)
+            and set(policy) == fields
+            and all(type(item) is int for item in policy.values())
+        ):
+            values["venue_key_intake"] = dict(policy)
     numbers = _numbers_form(
         "numbers", "ceilings.save", values, version, "حفظ (القديم والجديد وتأكيد واحد)"
     )
@@ -702,8 +741,8 @@ _KEY_PROBLEMS: Final = {
         "عطّل صلاحيات Spot وMargin والسحب والتحويل وكل صلاحية غير لازمة للبوت."
     ),
     "SYMBOL_WHITELIST_UNPROVEN": (
-        "لم تثبت حالة قائمة الرموز؛ الميزة موثقة لدى Binance لتداول "
-        "Spot وMargin فقط، وشرط التفعيل يحتاج حسمًا."
+        "قائمة الرموز غير منطبقة على Futures؛ أعد الفحص بالإصدار المحدث "
+        "مع إبقاء Spot وMargin معطّلتين."
     ),
     "KEY_EXPIRED": "المنصة ترفض صلاحية المفتاح المنتهية؛ جدده من موقعها ثم أعد الفحص.",
     "ACCOUNT_MODE_UNPROVEN": (

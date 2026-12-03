@@ -1789,7 +1789,7 @@ class VenueCore:
             collateral,
         )
 
-    def _execution_times(self) -> CoreExecutionTimes | None:
+    def _execution_times(self, posted_utc_ns: int) -> CoreExecutionTimes | None:
         trade = self._active_trade
         if (
             self.model_version != _FM2_MODEL_VERSION
@@ -1797,7 +1797,7 @@ class VenueCore:
             or trade.available_utc_ns is None
         ):
             return None
-        return CoreExecutionTimes(trade.event_utc_ns, trade.available_utc_ns, self._now())
+        return CoreExecutionTimes(trade.event_utc_ns, trade.available_utc_ns, posted_utc_ns)
 
     def _fill(
         self,
@@ -1826,6 +1826,9 @@ class VenueCore:
             self.collateral += change
             if native is not None:
                 self.native_allocation, self.collateral = native
+            fill_utc_ns = (
+                self._now() if self._active_matched is None else self._active_matched.match_ns
+            )
             fill = CoreFill(
                 row.order_id,
                 quantity,
@@ -1833,7 +1836,7 @@ class VenueCore:
                 maker,
                 fee,
                 realized,
-                self._now() if self._active_matched is None else self._active_matched.match_ns,
+                fill_utc_ns,
                 liquidation,
                 model_version=self.model_version,
                 liquidation_reason=(
@@ -1844,7 +1847,7 @@ class VenueCore:
                 ),
                 gap_replay=gap_replay,
                 mark_state=self._observed_mark_state() if liquidation else None,
-                execution_times=self._execution_times(),
+                execution_times=self._execution_times(fill_utc_ns),
             )
             self.fills.append(fill)
             self._audit_fill(fill)

@@ -1,6 +1,6 @@
 """Passive original print times persist without changing matching or financial results."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -11,7 +11,10 @@ from pydantic import TypeAdapter
 from tests.unit.sim import NOW, core, frame, order, profile
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import Side, TimeInForce
+from trader_domain.lab_risk_unit import OriginalEntryFill
 from trader_domain.paper_queue import QueuePolicy
+from trader_domain.risk_records import content_hash, plain_object
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import (
     CoreExecutionTimes,
     CoreFill,
@@ -22,6 +25,12 @@ from trader_domain.venue_core import (
 from trader_domain.venue_profile import VenueProfile
 
 D = Decimal
+_LEGACY_FILL_WIRE = (
+    b'{"order_id":"original-order","quantity":"1","price":"99","maker":true,'
+    b'"commission":"0.0198","realized_pnl":"0","utc_ns":123,"liquidation":false,'
+    b'"adl":false,"model_version":1,"calibration":"UNCALIBRATED",'
+    b'"liquidation_reason":null,"liquidation_price_source":null,"gap_replay":false}'
+)
 
 
 def _profile() -> VenueProfile:
@@ -117,15 +126,9 @@ def test_old_model2_unknown_availability_stays_absent_through_the_existing_codec
 
 def test_legacy_model1_fill_retains_its_exact_original_json_bytes() -> None:
     codec = TypeAdapter(CoreFill)
-    original = (
-        b'{"order_id":"original-order","quantity":"1","price":"99","maker":true,'
-        b'"commission":"0.0198","realized_pnl":"0","utc_ns":123,"liquidation":false,'
-        b'"adl":false,"model_version":1,"calibration":"UNCALIBRATED",'
-        b'"liquidation_reason":null,"liquidation_price_source":null,"gap_replay":false}'
-    )
-    fill = codec.validate_json(original, strict=True)
+    fill = codec.validate_json(_LEGACY_FILL_WIRE, strict=True)
     assert fill.execution_times is None
-    assert codec.dump_json(fill) == original
+    assert codec.dump_json(fill) == _LEGACY_FILL_WIRE
 
 
 def test_book_only_model2_fill_does_not_infer_public_print_availability() -> None:
@@ -146,3 +149,122 @@ def test_passive_timestamp_data_adds_no_cross_domain_ordering_decision() -> None
 def test_timestamp_data_uses_the_original_native_time_domain_validation(bad_time: int) -> None:
     with pytest.raises(ValueError, match="native nonnegative integer"):
         CoreExecutionTimes(event_utc_ns=bad_time, available_utc_ns=1, posted_utc_ns=2)
+
+
+class _AdvancingReadClock(ManualClock):
+    """An injected source clock whose UTC samples can differ within one operation."""
+
+    def __init__(self) -> None:
+        super().__init__(NOW)
+        self.advancing = False
+        self.reads = 0
+
+    def now_utc_ns(self) -> int:
+        self.reads += 1
+        sample = super().now_utc_ns()
+        if self.advancing:
+            self.advance_ns(1)
+        return sample
+
+
+def _advancing_fill(*, known: bool) -> tuple[VenueCore, _AdvancingReadClock]:
+    clock = _AdvancingReadClock()
+    engine = VenueCore(
+        _profile(), clock, wallet=D(100000), isolated_collateral=D(10000), leverage=10
+    )
+    engine.observe(frame(bids=(("99", "3"),)), book_sequence=500)
+    engine.accept(order(engine.profile, quantity="2", price="99", tif=TimeInForce.GTX))
+    clock.advance_ns(41)
+    clock.advancing = True
+    engine.observe_trade(
+        CoreTrade(
+            7,
+            NOW + 11,
+            D(99),
+            D(4),
+            Side.SELL,
+            "original:7",
+            available_utc_ns=NOW + 41 if known else None,
+        )
+    )
+    return engine, clock
+
+
+def test_posting_reuses_the_original_fill_clock_sample_without_an_extra_clock_read() -> None:
+    known, known_clock = _advancing_fill(known=True)
+    unknown, unknown_clock = _advancing_fill(known=False)
+    metadata = known.fills[0].execution_times
+    assert metadata is not None
+    assert metadata.posted_utc_ns == known.fills[0].utc_ns == unknown.fills[0].utc_ns
+    assert known_clock.reads == unknown_clock.reads
+    assert replace(known.fills[0], execution_times=None) == unknown.fills[0]
+    assert known.wallet == unknown.wallet
+
+
+@pytest.mark.parametrize(
+    ("version", "old_hash"),
+    [
+        (1, "283373ad8c6c99cb8e02ae6138f7a38a022ed44409758c2180c5aa8305bc2298"),
+        (2, "181821fcf0764cc0df4f6c9a27a22d87db25747fc7dddb93811f1320d24aa261"),
+    ],
+)
+def test_absent_new_metadata_preserves_literal_prechange_native_content_hash(
+    version: int, old_hash: str
+) -> None:
+    wire = _LEGACY_FILL_WIRE.replace(
+        b'"model_version":1', f'"model_version":{version}'.encode("ascii")
+    )
+    fill = TypeAdapter(CoreFill).validate_json(wire, strict=True)
+    assert content_hash(core_content(fill)) == old_hash
+    assert content_hash(asdict(fill)) != old_hash
+    assert core_content(fill)["mark_state"] is None
+
+
+def test_known_execution_metadata_remains_in_the_original_content_and_hash_binding() -> None:
+    wire = _LEGACY_FILL_WIRE.replace(b'"model_version":1', b'"model_version":2')
+    original = TypeAdapter(CoreFill).validate_json(wire, strict=True)
+    first = replace(original, execution_times=CoreExecutionTimes(100, 120, 123))
+    second = replace(original, execution_times=CoreExecutionTimes(100, 121, 123))
+    assert core_content(first) == asdict(first)
+    assert content_hash(core_content(first)) != content_hash(core_content(original))
+    assert content_hash(core_content(first)) != content_hash(core_content(second))
+
+
+def test_snapshot_projection_covers_original_fill_audit_and_order_fill_locations() -> None:
+    unknown, _ = _filled(available_ns=None)
+    record = plain_object(core_content(unknown.export_state()))
+    fills, audits, orders = record["fills"], record["fill_audits"], record["orders"]
+    assert isinstance(fills, list)
+    assert isinstance(audits, list)
+    assert isinstance(orders, list)
+    first_fill, first_audit, first_order = fills[0], audits[0], orders[0]
+    assert isinstance(first_fill, dict)
+    assert isinstance(first_audit, dict)
+    assert isinstance(first_order, dict)
+    nested = first_order["fills"]
+    assert isinstance(nested, list)
+    nested_fill = nested[0]
+    assert isinstance(nested_fill, dict)
+    assert "execution_times" not in first_fill
+    assert "execution_times" not in first_audit
+    assert "execution_times" not in nested_fill
+    assert first_fill["mark_state"] is None
+    assert record["native_allocation"] is None
+    known, _ = _filled(available_ns=NOW + 41)
+    assert core_content(known.export_state()) == asdict(known.export_state())
+
+
+def test_original_risk_fill_keeps_its_persisted_hash_after_reopen(tmp_path: Path) -> None:
+    """LR11 reference DATA only; this fixture grants no approval or closed-trade authority."""
+    stored = (
+        b'{"fill_index":0,"fill_sha256":"283373ad8c6c99cb8e02ae6138f7a38a022ed44409758c2180c5aa8305bc2298",'
+        b'"exchange_ns":123,"quantity":"1","price":"99"}'
+    )
+    path = tmp_path / "original-risk-fill.json"
+    path.write_bytes(stored)
+    original_risk_fill = OriginalEntryFill.from_bytes(path.read_bytes())
+    fill = TypeAdapter(CoreFill).validate_json(_LEGACY_FILL_WIRE, strict=True)
+    assert original_risk_fill.fill_sha256 == content_hash(core_content(fill))
+    assert original_risk_fill.exchange_ns == fill.utc_ns
+    assert original_risk_fill.quantity == fill.quantity
+    assert original_risk_fill.price == fill.price

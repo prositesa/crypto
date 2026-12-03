@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P9 ENTRY CAPTURE RECEIVER 2026-12-03 / Root01a23055 helper p9_entry_capture_receive / win-naji: isolated codex/p9-entry-capture-1ec-20261203 from exact Root1ec; own only the 16 named P11 capture70bcd production hunks. Preserve HUMAN book/EV/mode/window/WORK and existing canonical definitions; no Runtime/Budget/native framing or second manager. Source/static only until official affected Linux admission. No independent sync watcher; Root coordinates the existing official lock.
+
 - P9 RESUMED 2026-12-03 by explicit user request (Root Codex01a23055 / win-naji; PR31 codex/p9-ensemble): continue to full closure, native test4 after x86. Preserve saved source f758 and all historical evidence. Single owners are building actual native completion/Pending/Budget retirement, receiving PUB983 plus Actor72d, and P11 entry capture70bcd; RiskFeedback b7 and PUB983 now have SAME conditional source review18f63ec4, runtime UNRUN. Known P9 Linux/native/SSH jobs0; no allocation is implied by resume. One remaining list: phase-9/report.md. Preserve the existing official sync lock and shared owners; no competing sync watcher or lock override. Phase remains OPEN.
 
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.

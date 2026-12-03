@@ -79,10 +79,11 @@ if TYPE_CHECKING:
 
 
 @asynccontextmanager
-async def _owner(rig: data.CodexRig) -> AsyncIterator[AutomaticCanaryOwner]:
+async def _owner(rig: data.CodexRig, *, start: bool = True) -> AsyncIterator[AutomaticCanaryOwner]:
     owner = AutomaticCanaryOwner(rig.owner)
     rig.admin.bind_canary_event(owner.event)
-    owner.start()
+    if start:
+        owner.start()
     try:
         yield owner
     finally:
@@ -465,8 +466,8 @@ def test_failed_automatic_task_still_retires_genuine_owned_market_task(
 
     async def run() -> None:
         async with (
-            data.rig(tmp_path, owned_status_files) as rig,
-            _owner(rig) as owner,
+            data.rig(tmp_path, owned_status_files, start_owners=False) as rig,
+            _owner(rig, start=False) as owner,
         ):
             pack_directory = tmp_path / "close-packs"
             pack_directory.mkdir(mode=0o700)
@@ -488,13 +489,16 @@ def test_failed_automatic_task_still_retires_genuine_owned_market_task(
                 PackPolicy((24, 32, 48, 30, 30)),
                 market.parts.clock_service.exchange_time,
             )
+            await rig.runtime.start()
+            rig.owner.start()
+            owner.start()
             events = service._events
             assert events is not None
             automatic_task = owner._task
             assert automatic_task is not None
             # Use the defining production coroutine and its real bound Hub
-            # subscription/cycle. Runtime is already started by the fixture;
-            # no socket, fake waiter coroutine or feed readiness is supplied.
+            # subscription/cycle after the actual owners start. No socket,
+            # fake waiter coroutine or feed readiness is supplied.
             market_task = asyncio.create_task(service._market_events())
             service._event_task = market_task
             # Actual protected-file corruption makes the original native

@@ -241,7 +241,12 @@ async def _connect(
 
 @asynccontextmanager
 async def rig(
-    tmp_path: Path, owned_status_files: Path, *, model_set: bool = True, bind_owner: bool = True
+    tmp_path: Path,
+    owned_status_files: Path,
+    *,
+    model_set: bool = True,
+    bind_owner: bool = True,
+    start_owners: bool = True,
 ) -> AsyncIterator[CodexRig]:
     clock = ManualClock(old.AT_NS)
     journal_dir = tmp_path / "journal"
@@ -281,8 +286,9 @@ async def rig(
                 owned_status_files,
                 model_set=model_set,
             )
-            await runtime.start()
-            owner.start()
+            if start_owners:
+                await runtime.start()
+                owner.start()
             yield CodexRig(
                 clock,
                 journal,

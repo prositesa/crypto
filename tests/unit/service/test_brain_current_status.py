@@ -281,7 +281,7 @@ async def _native_history_data(
 
 
 @asynccontextmanager
-async def startup_data(
+async def startup_data(  # noqa: PLR0913 -- Independent fixture options retain their original callers.
     tmp_path: Path,
     root: Path,
     patch: pytest.MonkeyPatch,
@@ -290,6 +290,7 @@ async def startup_data(
     cleanup_debt: bool = False,
     spec_data: ProviderSpec | None = None,
     initial_release_data: dict[str, object] | None = None,
+    start_owners: bool = True,
 ) -> AsyncIterator[StartupData]:
     clock = ManualClock(old.AT_NS, NS_PER_S)
     journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
@@ -346,8 +347,9 @@ async def startup_data(
             ),
             channel,
         )
-        await runtime.start()
-        owner.start()
+        if start_owners:
+            await runtime.start()
+            owner.start()
         try:
             yield StartupData(
                 clock,
@@ -667,8 +669,12 @@ def test_real_service_preserves_primary_while_current_and_existing_cleanup_all_r
     automatic_primary: bool,
 ) -> None:
     async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+        async with startup_data(
+            tmp_path, owned_status_files, monkeypatch, start_owners=False
+        ) as value:
             service = _service(value)
+            await value.runtime.start()
+            value.owner.start()
             primary, current_error, cleanup_error = (
                 LookupError("automatic DATA primary"),
                 OSError("current DATA secondary"),
@@ -729,8 +735,12 @@ def test_original_service_start_primary_is_retained_when_current_close_also_fail
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+        async with startup_data(
+            tmp_path, owned_status_files, monkeypatch, start_owners=False
+        ) as value:
             service = _service(value)
+            await value.runtime.start()
+            value.owner.start()
             primary, cleanup = LookupError("startup DATA primary"), OSError("current DATA cleanup")
             seen: list[str] = []
 

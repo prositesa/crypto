@@ -55,6 +55,7 @@ from trader_domain.brain_records import (
     AdminVerb,
     BrainAdminRecord,
     BrainAdminRecordV2,
+    DayAnchorRecord,
     JournalEntry,
     SwitchReason,
 )
@@ -1017,8 +1018,11 @@ def test_human_paper_selection_is_bound_to_actual_reopened_settings(tmp_path: Pa
         assert isinstance(result, aw.AdminStateV2)
         assert (result.state, result.storage_revision) == ("APPLIED", 2)
         prefix = journal.replay()
-        assert len(prefix) == len(started) + 1
-        row = prefix[-1].record
+        assert prefix[: len(started)] == started
+        day_anchor, selection = prefix[len(started) :]
+        assert isinstance(day_anchor.record, DayAnchorRecord)
+        assert selection.prev_hash == day_anchor.record_hash
+        row = selection.record
         assert isinstance(row, BrainAdminRecord)
         assert row.verb is AdminVerb.CYCLE_SET
         assert row.actor == "HUMAN"
@@ -1026,17 +1030,35 @@ def test_human_paper_selection_is_bound_to_actual_reopened_settings(tmp_path: Pa
         original = files.current_paper_origin()
         assert original is not None
         assert original.book.value == "PAPER"
-        assert original.settings_generation == result.generation
-        assert original.settings_record_hash == result.journal_hash == prefix[-1].record_hash
+        assert original.settings_generation == result.generation == 1
+        assert original.settings_record_hash == result.journal_hash == selection.record_hash
         assert original.settings_sha256 == result.settings_sha256 == row.after_sha256
 
         files.close()
-        stored = (tmp_path / "settings.json").read_bytes()
+        settings_path = tmp_path / "settings.json"
+        stored = settings_path.read_bytes()
         restored = admin.SettingsFile(tmp_path, journal, base)
         try:
             assert restored.current_paper_origin() == original
-            assert (tmp_path / "settings.json").read_bytes() == stored
+            assert settings_path.read_bytes() == stored
             owner = admin.BrainAdmin(base, runtime, restored)
+            repeated = owner.handle(request(restored, changes=(paper,)))
+            assert isinstance(repeated, aw.AdminStateV2)
+            assert (
+                repeated.state,
+                repeated.storage_revision,
+                repeated.generation,
+                repeated.journal_hash,
+                repeated.settings_sha256,
+            ) == (
+                "CURRENT",
+                2,
+                original.settings_generation,
+                original.settings_record_hash,
+                original.settings_sha256,
+            )
+            assert (journal.replay(), settings_path.read_bytes()) == (prefix, stored)
+
             predict = aw.SettingChangeV2(key="ai.book", value="PREDICT_ONLY")
             result = owner.handle(request(restored, changes=(predict,)))
             assert isinstance(result, aw.AdminStateV2)

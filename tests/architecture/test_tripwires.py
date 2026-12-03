@@ -5291,6 +5291,7 @@ def test_static_http_refuses_same_raw_context_mutants(fault: str) -> None:
     assets_source = (SRC_ROOT / "trader_dash/assets.py").read_text(encoding="utf-8")
     _assert_portal_static_app(source, assets_source)
     tree = ast.parse(source)
+    tree = ast.parse(ast.unparse(tree))
     original = scan_scope_law(tree, "src/trader_dash/app.py")
     http = _portal_core_class(tree, "_HTTP")
     if fault == "route-kind":

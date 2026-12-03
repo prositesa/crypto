@@ -833,6 +833,8 @@
 # provider.ollama.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
 # unset by default (no seed value): provider.ollama.models.final
 
+# ai.book: class H, AI reach NEVER; brain PLAN5.4 B8/B17: HUMAN only; LIVE held by B18
+"ai.book" = "PREDICT_ONLY"
 # ai.early.enabled: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
 "ai.early.enabled" = false
 # ai.early.cadence_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
@@ -903,3 +905,31 @@
 "ensemble.weights.half_life_days" = 30
 # ensemble.weights.step_cap: class H, AI reach NEVER; brain PLAN5.4 B4/B6/B9; proposed defaults to be calibrated; HUMAN-owned ensemble settings
 "ensemble.weights.step_cap" = "0.10"
+
+# provider.ollama.num_thread: class H, AI reach NEVER; P8 owned local server contract 2026-12-02; LocalLimits engineering ceilings; explicit configuration after native measurement, no operational defaults
+# unset by default (no seed value): provider.ollama.num_thread
+# provider.ollama.num_ctx: class H, AI reach NEVER; P8 owned local server contract 2026-12-02; LocalLimits engineering ceilings; explicit configuration after native measurement, no operational defaults
+# unset by default (no seed value): provider.ollama.num_ctx
+# provider.ollama.num_predict: class H, AI reach NEVER; P8 owned local server contract 2026-12-02; LocalLimits engineering ceilings; explicit configuration after native measurement, no operational defaults
+# unset by default (no seed value): provider.ollama.num_predict
+# provider.ollama.timeout_s: class H, AI reach NEVER; P8 owned local server contract 2026-12-02; LocalLimits engineering ceilings; explicit configuration after native measurement, no operational defaults
+# unset by default (no seed value): provider.ollama.timeout_s
+# provider.ollama.max_response_bytes: class H, AI reach NEVER; P8 owned local server contract 2026-12-02; LocalLimits engineering ceilings; explicit configuration after native measurement, no operational defaults
+# unset by default (no seed value): provider.ollama.max_response_bytes
+
+# manage.be_r: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
+"manage.be_r" = "1.0"
+# manage.funding.tau_s: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
+"manage.funding.tau_s" = 600
+# manage.trail.activate_r: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
+"manage.trail.activate_r" = "1.5"
+# manage.trail.m: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
+"manage.trail.m" = "3"
+# manage.tradfi.weekend_hold: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
+"manage.tradfi.weekend_hold" = false
+# manage.btc_shock_be: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
+"manage.btc_shock_be" = true
+# manage.review.interval_s: class H, AI reach NEVER; P10-11 PLAN OP17: four-hour review cadence; native positive seconds
+"manage.review.interval_s" = 14400
+# manage.review.max_per_day: class H, AI reach NEVER; P10-11 PLAN K17/OP17: at most 24 review calls daily across providers
+"manage.review.max_per_day" = 24

@@ -395,7 +395,7 @@ def _fold_protection_history(
     document = loads_strict(value.plan_origin_json.encode("ascii"))
     if type(document) is not dict:
         return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-    if document.get("format") == "trader.native-plan-origin.v1":
+    if document.get("format") in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}:
         if state.plan is not None and state.plan != value.plan_origin_json:
             return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
         return replace(state, plan=value.plan_origin_json)
@@ -466,7 +466,10 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
             document = loads_strict(prior.plan_origin_json.encode("ascii"))
             if type(document) is not dict:
                 raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-            if document.get("format") == "trader.native-plan-origin.v1":
+            if document.get("format") in {
+                "trader.native-plan-origin.v1",
+                "trader.native-plan-origin.v2",
+            }:
                 if plan is not None and plan != prior.plan_origin_json:
                     raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
                 plan = prior.plan_origin_json
@@ -495,7 +498,9 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
         facts = _PLAN_FACTS_ADAPTER.validate_json(document["facts_json"], strict=True)
         request = _ORDER_REQUEST_ADAPTER.validate_json(document["request_json"], strict=True)
         approval.verify()
-        return PrimaryPlanFields(approval, spec, facts, request)
+        return PrimaryPlanFields(
+            approval, spec, facts, request, document.get("management_entry_json")
+        )
 
     fields = primary_plan_fields(plan, build_plan)
     approval, spec, facts, request = fields.approval, fields.spec, fields.facts, fields.request

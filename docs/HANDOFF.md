@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P9 HORIZON BEFORE CLAIM 2026-12-03 helper p9_cold_snapshot_control / win-naji: isolated auxiliary DIAG from original P12 3357 plus current-main4cf docs; own exact Root2 math/EvidenceRef alias, exact P9 97a NEW3 and test-only short-horizon witness. No source predicate fix, LabRecord/RunSeal/worker/ledger/finance change or job launch. Actual source qualification/native custody remains OPEN; Root coordinates original sync and execution.
+
 - SHARED P12 2026-12-03 Root e4de / win-naji: p12_source_inventory built NEW learn/lab/runtime.py and direct test_lab_runtime.py on codex/p12-core-runtime-e4de, returning integration to Root: actual ModelChannel/LabBacktestTransport via original RetainedJob, recipe FD custody, cancellation/drain/reap and retained partial/error. Ruff/format/mypy/AST GREEN; real Unix/thread/recovery controls remain runtime UNRUN, SAME review/official qualification pending. Existing process/channel/Store/coordinator bodies are unchanged; canonical sync LOCK_HELD is preserved.
 
 - SHARED P12 2026-12-03 Root e4de / win-naji: p12_source_inventory built the released lab_records.py financial-document row/union, NEW trader_lab/financial_document.py and direct controls on codex/p12-financial-document-e4de; returned hunks to Root integration. Original DTO cdf5 and trade_ref_of_intent reused, cash/R copied, native missing bindings retained; Ruff/format/mypy/AST GREEN, runtime UNRUN. Same review/qualification must include the finance owner's ordered-income lifecycle successor; worker/Store/seal/statistics bodies remain with their existing owners.

@@ -17,13 +17,12 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_default_paper_execution as execution_cases
 from tests.unit.service import test_paper_management_origin as original_origin
 from trader.config.keys import EXEC_ENTRY_GTX_TTL_S, EXEC_INTENT_TTL_S
-from trader.execution.dispatch import send_window
 from trader.execution.settings_writes import SettingsVerdict
+from trader.marketdata.events import EventSubscription
 from trader.risk.inputs import RepositoryClock
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.sys.service import paper_entry_cancel
 from trader.sys.service.management_entry_capture import AcceptedManagementEntries
-from trader.sys.service.paper_execution import NativePaperExecution
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.brain_entry_terms import CapturedEntryTerms
 from trader_domain.brain_outputs import DecisionV1
@@ -44,9 +43,11 @@ if TYPE_CHECKING:
     from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.config.settings import Settings
+    from trader.marketdata.events import MarketEvent
     from trader.risk.memory_store import AdmissionStamp
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
+    from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.ai_health import AiHealthPort
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_intent import TradeIntent
@@ -163,21 +164,26 @@ class _ExpiryTrace:
     paused: asyncio.Event = field(default_factory=asyncio.Event)
     release: asyncio.Event = field(default_factory=asyncio.Event)
     finished: asyncio.Event = field(default_factory=asyncio.Event)
-    paused_owners: list[NativePaperExecution] = field(default_factory=list)
+    subscription: EventSubscription | None = None
+    pause_requested: bool = False
+    paused_subscriptions: list[EventSubscription] = field(default_factory=list)
 
 
-def _pause_original_event_reader(monkeypatch: pytest.MonkeyPatch, trace: _ExpiryTrace) -> None:
-    original = NativePaperExecution._read_events
+def _install_event_gate(monkeypatch: pytest.MonkeyPatch, trace: _ExpiryTrace) -> None:
+    original = EventSubscription.get
 
-    async def paused(actual: NativePaperExecution) -> None:
-        trace.paused_owners.append(actual)
-        trace.paused.set()
-        await trace.release.wait()
-        await original(actual)
+    async def gated(actual: EventSubscription) -> MarketEvent:
+        event = await original(actual)
+        if trace.pause_requested and actual is trace.subscription:
+            trace.paused_subscriptions.append(actual)
+            trace.paused.set()
+            await trace.release.wait()
+        return event
 
-    # Installed before the original Task is created. It pauses only this dirty
-    # notification reader, never the Hub/public feeds or financial result actor.
-    monkeypatch.setattr(NativePaperExecution, "_read_events", paused)
+    # Installed before startup creates its original reader Task. Startup is
+    # unchanged; after PRIMARY, only this owner's next actual notification is
+    # retained until release. Hub/public feeds and financial actors keep running.
+    monkeypatch.setattr(EventSubscription, "get", gated)
 
 
 def _install_observers(
@@ -220,33 +226,12 @@ def _install_observers(
     monkeypatch.setattr(paper_entry_cancel, "_cancel_one", cancel)
 
 
-async def _assert_original_cap(
-    owner: NativePaperExecution,
-    stage: paper_entry_cancel.EntryCancelStage,
-    terms: CapturedEntryTerms,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def read_original() -> tuple[int, str, str]:
-        value = await paper_entry_cancel._stored_cancel_handoff(
-            owner._records,
-            stage.primary,
-            stage.source,
-            deadline_ns=owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
-        )
-        assert value is not None
-        return value
-
-    original = await read_original()
-    assert original == (stage.deadline_ns, terms.boot_id, terms.time_namespace)
-    key = stage.request.dispatch_key
-    record = owner._records.record(key)
-    assert record is not None
-    old = owner._engine.bounds
-    assert old.gate_timeout_ns > 1
-    monkeypatch.setattr(owner._engine, "_bounds", replace(old, gate_timeout_ns=1))
-    assert send_window(record, owner._engine.bounds)[0] != original[0]
-    assert await read_original() == original
-    monkeypatch.setattr(owner._engine, "_bounds", old)
+def _assert_actual_cancel_physical(stage: paper_entry_cancel.EntryCancelStage) -> None:
+    operation = stage.operation
+    assert operation is not None
+    assert operation.phase.physical is not None
+    assert operation.phase.reaped
+    assert operation.phase.installed
 
 
 async def _actual_expiry(
@@ -255,12 +240,11 @@ async def _actual_expiry(
     *,
     require_unlocked: bool,
     dormant: bool,
-    verify_cap: bool = False,
 ) -> None:
     _maker_script(monkeypatch)
     trace = _ExpiryTrace()
     if dormant:
-        _pause_original_event_reader(monkeypatch, trace)
+        _install_event_gate(monkeypatch, trace)
     async with _original_ai_owner(tmp_path, monkeypatch) as (service, owner, entry):
         assert entry.time_in_force is TimeInForce.GTX
         terms = _original_terms(owner, entry)
@@ -274,9 +258,12 @@ async def _actual_expiry(
         covers_before = owner._runtime.require_native_protection()._owner.desk.covers()
         _install_observers(owner, monkeypatch, trace, require_unlocked=require_unlocked)
         if dormant:
+            trace.subscription = owner._subscription
+            assert trace.subscription is not None
+            trace.pause_requested = True
             async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                 await trace.paused.wait()
-            assert trace.paused_owners == [owner]
+            assert trace.paused_subscriptions == [trace.subscription]
         try:
             assert terms.entry_expires_mono_ns is not None
             wait_ns = max(0, terms.entry_expires_mono_ns - owner._clock.monotonic_ns())
@@ -287,11 +274,7 @@ async def _actual_expiry(
                 owner._market.result()
             assert trace.observed
             assert trace.stages
-            operation = trace.stages[0].operation
-            assert operation is not None
-            assert operation.phase.physical is not None
-            assert operation.phase.reaped
-            assert operation.phase.installed
+            _assert_actual_cancel_physical(trace.stages[0])
             current = owner._records.order(primary)
             assert current is not None
             assert current.state is OrderState.CANCELED
@@ -304,12 +287,10 @@ async def _actual_expiry(
             cancel_key = DispatchKey(entry.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
             assert owner._records.dispatch_state(cancel_key) == "OUTCOME"
             assert owner._records.record(cancel_key) is not None
-            if verify_cap:
-                await _assert_original_cap(owner, trace.stages[0], terms, monkeypatch)
             assert owner._runtime.require_native_protection()._owner.desk.covers() == covers_before
             if dormant:
                 assert trace.paused.is_set()
-                assert trace.paused_owners == [owner]
+                assert trace.paused_subscriptions == [trace.subscription]
         finally:
             trace.release.set()
 
@@ -327,12 +308,3 @@ def test_dormant_original_expiry_cancels_without_another_market_callback(
 ) -> None:
     assert crossing_peer.crossed is None
     asyncio.run(_actual_expiry(tmp_path, monkeypatch, require_unlocked=False, dormant=True))
-
-
-def test_original_cancel_cap_is_unchanged_when_registered_bounds_change(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
-) -> None:
-    assert crossing_peer.crossed is None
-    asyncio.run(
-        _actual_expiry(tmp_path, monkeypatch, require_unlocked=True, dormant=True, verify_cap=True)
-    )

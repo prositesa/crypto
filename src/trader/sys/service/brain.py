@@ -42,6 +42,7 @@ from trader.sys.service.brain_baselines import HubBaselineSource
 from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader.sys.service.brain_cycle import production_cycle
+from trader.sys.service.brain_entry import NativeBrainEntryPreparer
 from trader.sys.service.brain_final_labels import FinalHubSource, FinalLabelProducer
 from trader.sys.service.brain_installation import (
     InstallationSnapshot,
@@ -58,6 +59,7 @@ from trader.sys.service.brain_installation import (
 from trader.sys.service.brain_installation_history import NativeHistory
 from trader.sys.service.brain_labels import production_labels
 from trader.sys.service.brain_market import HubFacts
+from trader.sys.service.brain_orders import BrainOrderConsumer
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_snapshots import production_daily_snapshots
 from trader.sys.service.brain_status_listener import BrainStatusListener
@@ -78,8 +80,9 @@ if TYPE_CHECKING:
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
     from trader.sys.service.brain_account_context import ContextIdentityReader
+    from trader.sys.service.brain_entry import EntryExpectancySource
     from trader.sys.service.brain_labels import OrdinaryLabelOwner
-    from trader.sys.service.brain_orders import BrainOrderConsumer
+    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
     from trader_domain.brain_wire import RunnerHello
@@ -598,6 +601,27 @@ class BrainService:
         owner.require_service_binding(self._journal, self.runtime.clock, self.order_authorities)
         self._orders = owner
         self._orders_event.set()
+
+    def bind_native_orders(
+        self,
+        bootstrap: ProductionExecutionBootstrap,
+        expectancy: EntryExpectancySource,
+    ) -> None:
+        """Borrow actual Core inputs and source through the existing order lifetime."""
+        files, packs, authorities = self._settings_file, self._packs, self.order_authorities
+        if files is None or packs is None or authorities is None:
+            raise RuntimeRefusedError("BRAIN_ENTRY_OWNER_UNAVAILABLE")
+        prepare = NativeBrainEntryPreparer(bootstrap, self.runtime, files, authorities, expectancy)
+        self.bind_orders(
+            BrainOrderConsumer(
+                self._journal,
+                self.runtime.clock,
+                authorities=authorities,
+                load_pack=packs.get,
+                bootstrap=bootstrap,
+                prepare=prepare,
+            )
+        )
 
     def begin_close_orders(self) -> None:
         """Seal order admission before the existing financial owners begin quiescence."""

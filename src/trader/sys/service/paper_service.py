@@ -67,8 +67,15 @@ if TYPE_CHECKING:
     from trader.risk.clock_source import OwnedClockConfig
     from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativeQuoteInputs
+    from trader.store.repos.paper_entry_used import EntryUsedSourcePage
     from trader.sys.service.paper_clock import NativePaperClockBundle
-    from trader.sys.service.paper_entry_used import EntryUsedReceiver, EntryUsedReplayNeeded
+    from trader.sys.service.paper_entry_used import (
+        EntryUsedCoreProgressPort,
+        EntryUsedGenerationSnapshot,
+        EntryUsedReceiver,
+        EntryUsedRecoveryCut,
+        EntryUsedReplayNeeded,
+    )
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
@@ -442,6 +449,21 @@ class NativePaperService:
     def entry_used_replay_needed(self) -> EntryUsedReplayNeeded | None:
         """SAME active actor's recovery DATA; absence/disablement is no Core FULL proof."""
         return _required_service_execution(self).entry_used_replay_needed
+
+    def entry_used_generation_snapshot(self) -> EntryUsedGenerationSnapshot:
+        return _required_service_execution(self).entry_used_generation_snapshot()
+
+    def clear_entry_used_replay(
+        self,
+        snapshot: EntryUsedGenerationSnapshot,
+        *,
+        page: EntryUsedSourcePage,
+        progress: EntryUsedCoreProgressPort | None,
+        paper_ack: tuple[int, int] | None,
+    ) -> EntryUsedRecoveryCut:
+        return _required_service_execution(self).clear_entry_used_replay(
+            snapshot, page=page, progress=progress, paper_ack=paper_ack
+        )
 
     async def start_execution(self) -> None:
         """Start the SAME native Hub and actual paired MARKET before admission."""

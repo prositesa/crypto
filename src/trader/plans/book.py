@@ -8,7 +8,7 @@ operations before providers retire. No lock is held across risk, Store or pin I/
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Protocol, TypeVar
 
 from trader.plans.rules import RESTART_GAP_MS
@@ -18,6 +18,7 @@ from trader_domain.plan_eval import (
     Decision,
     DecisionKind,
     Evaluation,
+    Tri,
     intent_of_plan,
 )
 from trader_domain.plan_records import (
@@ -294,7 +295,14 @@ class PlanBook:
                 return await self._change(
                     record, status=ExecutionPlanStatus.SUSPENDED, reason=reason
                 )
-            return await self._change(record, status=ExecutionPlanStatus.ARMED, reason=None)
+            state = record.evaluator_state
+            if record.status is ExecutionPlanStatus.SUSPENDED:
+                # A new arming lifetime cannot reuse the old tape's offsets,
+                # trigger edge or ARM window. Counts and immutable limits stay.
+                state = replace(state, previous=Tri.UNKNOWN, arm_until_ms=None, crosses=())
+            return await self._change(
+                record, status=ExecutionPlanStatus.ARMED, reason=None, evaluator_state=state
+            )
 
         return await self._operation(plan_id, operation)
 
@@ -529,7 +537,13 @@ class PlanBook:
             elif restart_gap_ms > RESTART_GAP_MS:
                 status, reason = ExecutionPlanStatus.INVALIDATED, "RESTART_GAP"
             else:
-                status, reason = ExecutionPlanStatus.SUSPENDED, "RESTART_RECHECK_REQUIRED"
+                status = ExecutionPlanStatus.SUSPENDED
+                # Restart is no evidence that the original OCO position is flat.
+                reason = (
+                    "OCO_UNTIL_FLAT"
+                    if record.reason == "OCO_UNTIL_FLAT"
+                    else "RESTART_RECHECK_REQUIRED"
+                )
             await self._change(record, status=status, reason=reason, observed_utc_ns=now_utc_ns)
 
     async def close(self) -> None:

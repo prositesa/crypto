@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import PurePosixPath, PureWindowsPath
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
@@ -37,6 +38,23 @@ def _plan() -> dict[str, Any]:
         "names": list(gate.DEPENDENCY_INPUTS),
         "inputs": dict.fromkeys(gate.DEPENDENCY_INPUTS, "3" * 64),
     }
+
+
+@pytest.mark.parametrize("path_type", [PurePosixPath, PureWindowsPath])
+def test_dependency_argv_preserves_fixed_linux_paths_on_each_host_path_type(
+    path_type: type[PurePosixPath | PureWindowsPath],
+) -> None:
+    original = _plan()
+    argv = gate._dependency_argv(
+        path_type("/input"),
+        path_type(gate.DEPENDENCY_CONTAINER_TMP),
+        original,
+        gate.CONTAINER_PATHS.python,
+        keep_fds=(3,),
+    )
+    assert argv[5:7] == ["/input", gate.DEPENDENCY_CONTAINER_TMP]
+    assert json.loads(argv[7]) == original
+    assert json.loads(argv[8]) == [3]
 
 
 def _result() -> dict[str, Any]:

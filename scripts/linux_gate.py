@@ -159,7 +159,7 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePath
 from types import MappingProxyType, ModuleType
 from typing import IO, Any, Final, Protocol, Self, cast
 
@@ -2465,8 +2465,8 @@ def _dependency_materialize(
 
 
 def _dependency_argv(
-    root: Path,
-    temporary: Path,
+    root: PurePath,
+    temporary: PurePath,
     plan: Mapping[str, Any],
     python: str,
     *,
@@ -2479,8 +2479,8 @@ def _dependency_argv(
         "-B",
         "-c",
         _DEPENDENCY_RESOLVER_PROGRAM,
-        str(root),
-        str(temporary),
+        root.as_posix(),
+        temporary.as_posix(),
         json.dumps(plan, sort_keys=True, separators=(",", ":")),
         json.dumps(list(keep_fds)),
         RESULT_MARKER,

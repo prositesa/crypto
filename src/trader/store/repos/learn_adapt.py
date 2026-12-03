@@ -330,6 +330,26 @@ class LearnAdaptRepository:
         self._human_event(writer, pointer_event)
         return AdaptSnapshot(manifest, version, event_sequence, event_raw, rules)
 
+    def capture_pending(self, writer: WriterConnection, *, deadline_ns: int) -> AdaptSnapshot:
+        """Read the original current state inside the caller's SAME Core FULL unit."""
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_CAPTURE_CALLER_TRANSACTION_REQUIRED")
+        budget = (
+            writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
+            if writer._active_read_budget() is not None  # noqa: SLF001 -- Keep the caller's actual physical lease/token.
+            else writer.read_budget(lambda: self._deadline(deadline_ns))
+        )
+        with budget:
+            check = writer.check_read_budget
+            check()
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
+            check()
+            result = self._capture(writer)
+            check()
+            return result
+
     async def capture(self, *, deadline_ns: int) -> AdaptSnapshot:
         def operation(writer: WriterConnection) -> AdaptSnapshot:
             self._deadline(deadline_ns)

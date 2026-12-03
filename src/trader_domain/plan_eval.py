@@ -1068,6 +1068,42 @@ _OBSERVATION_SOURCES: Final = MappingProxyType(
 """The source whose observation each event type carries."""
 
 
+def closed_bar_condition(
+    pred: Predicate,
+    bars: Sequence[ClosedBar],
+    now_ms: int,
+    *,
+    bar_grace_ms: int,
+) -> Tri:
+    """The original V1/V2 closed-bar reader, shared by plans and code-rule setup.
+
+    Future closes never enter the supplied window. The existing tape already
+    supplies that prefix; callers with original closed Candles use this same body.
+    """
+    if pred.kind not in (PredicateKind.VOLUME_RATIO, PredicateKind.TAKER_IMBALANCE):
+        raise ValueError("closed_bar_condition reads original V1 or V2 predicates")
+    bars = tuple(bar for bar in bars if bar.close_ms <= now_ms)
+    frame_ms = pred.tf.milliseconds
+    if not bars or now_ms - bars[-1].close_ms > frame_ms + bar_grace_ms:
+        return Tri.UNKNOWN
+    value = Fraction(pred.value)
+    if pred.kind is PredicateKind.TAKER_IMBALANCE:
+        last = bars[-1]
+        if last.quote_volume == 0:
+            return Tri.UNKNOWN
+        imbalance = (2 * last.taker_buy_quote - last.quote_volume) / last.quote_volume
+        return _compare(imbalance, pred.op, value)
+    count = pred.window_s * MS_PER_S // frame_ms
+    if len(bars) < count + BASELINE_BARS:
+        return Tri.UNKNOWN
+    baseline = sorted(bar.quote_volume for bar in bars[-count - BASELINE_BARS : -count])
+    median = (baseline[_MEDIAN_PAIR[0]] + baseline[_MEDIAN_PAIR[1]]) / 2
+    if median == 0:
+        return Tri.UNKNOWN
+    recent = sum((bar.quote_volume for bar in bars[-count:]), Fraction(0))
+    return _compare(recent / (count * median), pred.op, value)
+
+
 class _Pass:
     """One evaluation of one plan: reads the tape and collects the slot memories and notes."""
 
@@ -1196,26 +1232,8 @@ class _Pass:
     # -- bars, book, mark ---------------------------------------------------------------------
 
     def bars(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
-        frame_ms = pred.tf.milliseconds
         bars = self.tape.closed_bars(self.symbol_of(pred), pred.tf, self.now)
-        if not bars or self.now - bars[-1].close_ms > frame_ms + self.params.bar_grace_ms:
-            return Tri.UNKNOWN
-        value = Fraction(pred.value)
-        if pred.kind is PredicateKind.TAKER_IMBALANCE:
-            last = bars[-1]
-            if last.quote_volume == 0:
-                return Tri.UNKNOWN
-            imbalance = (2 * last.taker_buy_quote - last.quote_volume) / last.quote_volume
-            return _compare(imbalance, pred.op, value)
-        count = pred.window_s * MS_PER_S // frame_ms
-        if len(bars) < count + BASELINE_BARS:
-            return Tri.UNKNOWN
-        baseline = sorted(bar.quote_volume for bar in bars[-count - BASELINE_BARS : -count])
-        median = (baseline[_MEDIAN_PAIR[0]] + baseline[_MEDIAN_PAIR[1]]) / 2
-        if median == 0:
-            return Tri.UNKNOWN
-        recent = sum((bar.quote_volume for bar in bars[-count:]), Fraction(0))
-        return _compare(recent / (count * median), pred.op, value)
+        return closed_bar_condition(pred, bars, self.now, bar_grace_ms=self.params.bar_grace_ms)
 
     def spread(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
         top = self.tape.top(self.symbol_of(pred))

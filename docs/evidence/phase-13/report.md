@@ -129,6 +129,24 @@ The actual observer test SHA is
 RAW-time capture production, native source/lifetime binding, genuine paired H6,
 mode/twin and the retained remaining rows stay OPEN.
 
+### Exception-flow and DATA-origin tripwires
+
+The generic EXC analysis now follows real try/except/else/finally flow. A new
+error, an exception-group filter or an unknown compound cannot be relabeled as
+the original crash by a bare final raise. A group must actually retain the
+original failure. Ten causal programs are actual test functions, with the
+scanner reading the same functions that execute; no dynamic exec or source-site
+permission is added. Intentional invalid-flow fixture lines have narrow lint
+annotations only; their AST bodies and all causal assertions remain unchanged.
+
+VEN refusal branches use their real unconditional no-routing refusal rather
+than the canceled source-site census. WLW3 whole-state DATA/restore-origin
+permission is retired by Rule5; all66 WLW1/2 write controls and13 physical writer
+grants remain. The same integrated review closed V4/V5 logic findings; actual
+Ruff/format4 and strict mypy4 pass with explicit AST-equivalent layout association.
+Functional/Linux checks are UNRUN. TransportSpy's retained error channels are
+not accepted by these repairs; their original-source retention fix remains open.
+
 ### Shared immutable capture contract
 
 The single original CapturedMarketInputs alias is consumed byte-exact from P10

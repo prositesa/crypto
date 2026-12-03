@@ -248,43 +248,166 @@ def _raises_original(
     )
 
 
+def _block_exits(
+    body: list[ast.stmt],
+    caught: str | None,
+    resolver: Resolver,
+    aliases: dict[str, str],
+    *,
+    active_original: bool = True,
+) -> set[str]:
+    """Keep terminal paths while only fallthrough reaches the following statement."""
+    exits = {"fallthrough"}
+    for statement in body:
+        if "fallthrough" not in exits:
+            break
+        exits.remove("fallthrough")
+        exits.update(
+            _statement_exits(statement, caught, resolver, aliases, active_original=active_original)
+        )
+    return exits
+
+
+def _statement_exits(
+    statement: ast.stmt,
+    caught: str | None,
+    resolver: Resolver,
+    aliases: dict[str, str],
+    *,
+    active_original: bool,
+) -> set[str]:
+    if isinstance(statement, ast.Raise):
+        original = _raises_original(statement, caught, resolver, aliases)
+        if statement.exc is None and not active_original:
+            original = False
+        return {"original" if original else "raised"}
+    if isinstance(statement, ast.If):
+        return _block_exits(
+            statement.body, caught, resolver, aliases, active_original=active_original
+        ) | _block_exits(
+            statement.orelse, caught, resolver, aliases, active_original=active_original
+        )
+    if isinstance(statement, ast.TryStar) and any(
+        _block_exits(handler.body, None, resolver, aliases) != {"original"}
+        for handler in statement.handlers
+    ):
+        # A filtering handler can remove the original leaf while another leaf propagates.
+        return {"unknown"}
+    if isinstance(statement, ast.Try | ast.TryStar):
+        return _try_exits(statement, caught, resolver, aliases, active_original=active_original)
+    if isinstance(statement, ast.Return | ast.Break | ast.Continue):
+        exits = {"stopped"}
+    elif isinstance(statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass):
+        exits = {"fallthrough"}
+    else:
+        exits = {"unknown"}
+    return exits
+
+
+def _catches_every_crash(
+    handler: ast.ExceptHandler, resolver: Resolver, aliases: dict[str, str]
+) -> bool:
+    return handler.type is None or any(
+        isinstance(part, ast.Name | ast.Attribute)
+        and _qualified(part, resolver, aliases) in _BROAD_EXCEPTIONS
+        for part in ast.walk(handler.type)
+    )
+
+
+def _handler_exits(
+    handlers: list[ast.ExceptHandler],
+    body_exits: set[str],
+    caught: str | None,
+    resolver: Resolver,
+    aliases: dict[str, str],
+) -> set[str]:
+    active = {True} if "original" in body_exits else set()
+    if body_exits.intersection({"fallthrough", "raised", "unknown"}) or not active:
+        active |= {False}
+    result: set[str] = set()
+    for handler in handlers:
+        bound = None if handler.name == caught else caught
+        for original in active:
+            result.update(
+                _block_exits(handler.body, bound, resolver, aliases, active_original=original)
+            )
+    return result
+
+
+def _try_exits(
+    statement: ast.Try | ast.TryStar,
+    caught: str | None,
+    resolver: Resolver,
+    aliases: dict[str, str],
+    *,
+    active_original: bool,
+) -> set[str]:
+    body = _block_exits(statement.body, caught, resolver, aliases, active_original=active_original)
+    raised = body.intersection({"original", "raised"})
+    if any(_catches_every_crash(handler, resolver, aliases) for handler in statement.handlers):
+        raised = set()
+    exits = body.difference({"fallthrough", "original", "raised"}) | raised
+    if "fallthrough" in body:
+        exits.update(
+            _block_exits(
+                statement.orelse, caught, resolver, aliases, active_original=active_original
+            )
+        )
+    exits.update(_handler_exits(statement.handlers, body, caught, resolver, aliases))
+    return _final_exits(
+        statement.finalbody, exits, caught, resolver, aliases, active_original=active_original
+    )
+
+
+def _final_exits(
+    finalbody: list[ast.stmt],
+    exits: set[str],
+    caught: str | None,
+    resolver: Resolver,
+    aliases: dict[str, str],
+    *,
+    active_original: bool,
+) -> set[str]:
+    if not finalbody:
+        return exits
+    result: set[str] = set()
+    for previous in exits:
+        final = _block_exits(
+            finalbody,
+            caught,
+            resolver,
+            aliases,
+            active_original=previous == "original"
+            or (previous in {"fallthrough", "stopped"} and active_original),
+        )
+        result.update(final - {"fallthrough"})
+        if "fallthrough" in final:
+            result.add(previous)
+    return result
+
+
 def _all_paths_reraise(
     body: list[ast.stmt], caught: str | None, resolver: Resolver, aliases: dict[str, str]
 ) -> bool:
-    for index, statement in enumerate(body):
-        if isinstance(statement, ast.Raise):
-            return _raises_original(statement, caught, resolver, aliases)
-        if isinstance(statement, ast.If):
-            tail = body[index + 1 :]
-            return _all_paths_reraise(statement.body + tail, caught, resolver, aliases) and (
-                _all_paths_reraise(statement.orelse + tail, caught, resolver, aliases)
-            )
-        if not isinstance(
-            statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass
-        ):
-            return False
-    return False
+    return _block_exits(body, caught, resolver, aliases) == {"original"}
 
 
-def _finally_overrides(node: ast.ExceptHandler, parents: dict[ast.AST, ast.AST]) -> bool:
+def _finally_overrides(
+    node: ast.ExceptHandler,
+    parents: dict[ast.AST, ast.AST],
+    caught: str | None,
+    resolver: Resolver,
+    aliases: dict[str, str],
+) -> bool:
     current: ast.AST = node
     while current in parents:
         parent = parents[current]
         if isinstance(parent, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda):
             break
         if isinstance(parent, ast.Try | ast.TryStar) and current not in parent.finalbody:
-            pending: list[ast.AST] = list(parent.finalbody)
-            while pending:
-                part = pending.pop()
-                if isinstance(
-                    part, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda
-                ):
-                    continue
-                if isinstance(part, ast.Return | ast.Break | ast.Continue) or (
-                    isinstance(part, ast.Raise) and part.exc is not None
-                ):
-                    return True
-                pending.extend(ast.iter_child_nodes(part))
+            final = _block_exits(parent.finalbody, caught, resolver, aliases)
+            if final - {"fallthrough", "original"}:
+                return True
         current = parent
     return False
 
@@ -305,14 +428,17 @@ def _exception_findings(
     ):
         caught = node.name
         if caught is not None and any(
-            isinstance(part, ast.Name)
-            and part.id == caught
-            and isinstance(part.ctx, ast.Store | ast.Del)
+            (
+                isinstance(part, ast.Name)
+                and part.id == caught
+                and isinstance(part.ctx, ast.Store | ast.Del)
+            )
+            or (isinstance(part, ast.ExceptHandler) and part.name == caught)
             for statement in node.body
             for part in ast.walk(statement)
         ):
-            caught = None  # A rebound name cannot prove the original error is grouped.
-        if not _finally_overrides(node, parents) and _all_paths_reraise(
+            caught = None  # A rebound or shadowed name cannot identify the original error.
+        if not _finally_overrides(node, parents, caught, resolver, aliases) and _all_paths_reraise(
             node.body, caught, resolver, aliases
         ):
             return []

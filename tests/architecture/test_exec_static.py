@@ -2,8 +2,11 @@
 
 import ast
 import hashlib
-from inspect import getsourcefile
+from contextlib import nullcontext
+from inspect import getsource, getsourcefile
 from pathlib import Path
+from textwrap import dedent
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -30,6 +33,10 @@ from tests.architecture.rules.sources import (
     scan_text,
 )
 from trader.config.phase_gate import live_lock_open as native_live_lock_open
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from contextlib import AbstractContextManager
 
 ENGINE = "src/trader/execution/engine.py"
 
@@ -1110,3 +1117,322 @@ def test_real_native_order_outcome_issuers_have_only_four_exact_owned_calls() ->
             counts[name] += count
     assert findings == []
     assert counts == dict.fromkeys(_ORDER_OUTCOME_CONSTRUCTION, 1)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        (
+            "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e"
+            "xcept BaseException as closing: raise BaseExceptionGroup('both', [orig"
+            "inal, closing])\n    raise\n"
+        ),
+        (
+            "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e"
+            "xcept ValueError: note()\n    else: note()\n    finally: release()\n    r"
+            "aise\n"
+        ),
+        (
+            "try: work()\nexcept BaseException:\n    tr"
+            "y: cleanup()\n    finally: release()\n    "
+            "raise\n"
+        ),
+        "try: work()\nexcept BaseException:\n    try: return\n    finally: raise\n",
+        (
+            "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e"
+            "xcept BaseException as closing:\n        try: record()\n        finally:"
+            " raise BaseExceptionGroup('both', [original, closing])\n    raise\n"
+        ),
+    ],
+)
+def test_original_crash_survives_cleanup_try_else_and_finally(source: str) -> None:
+    wrapped = "def consume():\n" + "".join(
+        "    " + line for line in source.splitlines(keepends=True)
+    )
+    assert scan_text(scan_exec_controls, wrapped, ENGINE) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "try: work()\nexcept BaseException:\n    try: cleanup()\n    finally: pass\n",
+        (
+            "try: work()\nexcept BaseException:\n    tr"
+            "y: cleanup()\n    except ValueError: retu"
+            "rn\n    raise\n"
+        ),
+        "try: work()\nexcept BaseException:\n    try: cleanup()\n    finally: return\n    raise\n",
+        "try: work()\nexcept BaseException:\n    try: raise\n    except BaseException: pass\n",
+        (
+            "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e"
+            "xcept BaseException as closing: raise BaseExceptionGroup('lost', [clos"
+            "ing])\n    raise\n"
+        ),
+        (
+            "try: work()\nexcept BaseException:\n    try: cleanup()\n    except ValueE"
+            "rror: pass\n    else: return\n    raise\n"
+        ),
+        (
+            "try: work()\nexcept BaseException:\n    tr"
+            "y: raise\n    finally: raise ValueError('"
+            "replacement')\n"
+        ),
+        (
+            "try: work()\nexcept BaseException: raise\nfinally:\n    try: cleanup()\n  "
+            "  except ValueError: return\n"
+        ),
+    ],
+)
+def test_cleanup_flow_cannot_hide_a_crash_behind_try_or_an_unreachable_tail(source: str) -> None:
+    wrapped = "def consume():\n" + "".join(
+        "    " + line for line in source.splitlines(keepends=True)
+    )
+    assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, wrapped, ENGINE))
+
+
+def _shadowed_cleanup_fixture(
+    work_error: BaseException,
+    cleanup_error: BaseException,
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException as error:  # noqa: BLE001, F841 -- Intentional crash-flow fixture.
+        try:
+            raise cleanup_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+        except BaseException as error:  # noqa: BLE001 -- Intentional crash-flow fixture.
+            raise BaseExceptionGroup(("cleanup only"), [error, error])  # noqa: B904 -- Intentional crash-flow fixture.
+
+
+_SHADOWED_CLEANUP_SOURCE = dedent(getsource(_shadowed_cleanup_fixture))
+
+
+def _outer_bare_shadow_fixture(
+    work_error: BaseException,
+    cleanup: "Callable[[], None]",
+    recorded: list[BaseException],
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException as error:  # noqa: F841 -- Intentional crash-flow fixture.
+        try:
+            cleanup()
+        except ValueError as error:
+            recorded.append(error)
+        raise
+
+
+_OUTER_BARE_SHADOW_SOURCE = dedent(getsource(_outer_bare_shadow_fixture))
+
+
+def _filtered_group_fixture(
+    work_error: BaseException,
+    cleanup_error: BaseException,
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException as error:  # noqa: BLE001 -- Intentional crash-flow fixture.
+        try:
+            raise BaseExceptionGroup("both", [error, cleanup_error])
+        except* ValueError:
+            pass
+
+
+_FILTERED_GROUP_SOURCE = dedent(getsource(_filtered_group_fixture))
+
+
+def _reraised_subgroup_fixture(
+    work_error: BaseException,
+    cleanup_error: BaseException,
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException as error:  # noqa: BLE001 -- Intentional crash-flow fixture.
+        try:
+            raise BaseExceptionGroup("both", [error, cleanup_error])
+        except* ValueError:  # noqa: TRY203 -- Intentional crash-flow fixture.
+            raise
+
+
+_RERAISED_SUBGROUP_SOURCE = dedent(getsource(_reraised_subgroup_fixture))
+
+
+def _crash_from_fixture(operation: "Callable[[], None]") -> BaseException:
+    with pytest.raises((ValueError, RuntimeError, BaseExceptionGroup)) as failure:
+        operation()
+    return failure.value
+
+
+def test_a_shadowed_cleanup_name_cannot_stand_for_the_original_work_error() -> None:
+    work_error: BaseException = ValueError("work")
+    cleanup_error: BaseException = RuntimeError("cleanup")
+    failure = _crash_from_fixture(
+        lambda: _shadowed_cleanup_fixture(work_error, cleanup_error),
+    )
+    assert isinstance(failure, BaseExceptionGroup)
+    assert failure.exceptions == (cleanup_error, cleanup_error)
+    assert work_error not in failure.exceptions
+    assert any(
+        row.rule == "EXC-1"
+        for row in scan_text(scan_exec_controls, _SHADOWED_CLEANUP_SOURCE, ENGINE)
+    )
+
+
+def test_outer_bare_raise_keeps_its_actual_error_after_a_shadowed_cleanup_binding() -> None:
+    work_error: BaseException = RuntimeError("work")
+    cleanup_error: BaseException = ValueError("reported cleanup")
+    recorded: list[BaseException] = []
+
+    def cleanup() -> None:
+        raise cleanup_error
+
+    failure = _crash_from_fixture(
+        lambda: _outer_bare_shadow_fixture(work_error, cleanup, recorded),
+    )
+    assert failure is work_error
+    assert recorded == [cleanup_error]
+    assert scan_text(scan_exec_controls, _OUTER_BARE_SHADOW_SOURCE, ENGINE) == []
+
+
+def test_except_star_cannot_hide_a_removed_original_leaf_behind_a_remaining_error() -> None:
+    work_error: BaseException = ValueError("work")
+    cleanup_error: BaseException = RuntimeError("cleanup")
+    failure = _crash_from_fixture(
+        lambda: _filtered_group_fixture(work_error, cleanup_error),
+    )
+    assert isinstance(failure, BaseExceptionGroup)
+    assert failure.exceptions == (cleanup_error,)
+    assert failure.subgroup(ValueError) is None
+    assert any(
+        row.rule == "EXC-1" for row in scan_text(scan_exec_controls, _FILTERED_GROUP_SOURCE, ENGINE)
+    )
+
+
+def test_except_star_that_reraises_every_selected_subgroup_keeps_both_errors() -> None:
+    work_error: BaseException = ValueError("work")
+    cleanup_error: BaseException = RuntimeError("cleanup")
+    failure = _crash_from_fixture(
+        lambda: _reraised_subgroup_fixture(work_error, cleanup_error),
+    )
+    assert isinstance(failure, BaseExceptionGroup)
+    assert failure.subgroup(ValueError) is not None
+    assert failure.subgroup(RuntimeError) is not None
+    assert scan_text(scan_exec_controls, _RERAISED_SUBGROUP_SOURCE, ENGINE) == []
+
+
+def _filtered_finally_fixture(
+    work_error: BaseException,
+    cleanup_error: BaseException,
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException as error:  # noqa: BLE001 -- Intentional crash-flow fixture.
+        try:
+            try:
+                raise BaseExceptionGroup("both", [error, cleanup_error])
+            except* ValueError:
+                pass
+        finally:
+            raise
+
+
+_FILTERED_FINALLY_SOURCE = dedent(getsource(_filtered_finally_fixture))
+
+
+def _for_new_error_finally_fixture(
+    work_error: BaseException,
+    cleanup_error: BaseException,
+    _original_context: "AbstractContextManager[None]",
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException:  # noqa: BLE001 -- Intentional crash-flow fixture.
+        try:
+            for _ in (None,):
+                raise cleanup_error
+        finally:
+            raise
+
+
+_FOR_NEW_ERROR_FINALLY_SOURCE = dedent(getsource(_for_new_error_finally_fixture))
+
+
+def _with_new_error_finally_fixture(
+    work_error: BaseException,
+    cleanup_error: BaseException,
+    original_context: "AbstractContextManager[None]",
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException:  # noqa: BLE001 -- Intentional crash-flow fixture.
+        try:
+            with original_context:
+                raise cleanup_error
+        finally:
+            raise
+
+
+_WITH_NEW_ERROR_FINALLY_SOURCE = dedent(getsource(_with_new_error_finally_fixture))
+
+
+def _unknown_finally_original_group_fixture(
+    work_error: BaseException,
+    cleanup_error: BaseException,
+) -> None:
+    try:
+        raise work_error  # noqa: TRY301 -- Intentional crash-flow fixture.
+    except BaseException as error:  # noqa: BLE001 -- Intentional crash-flow fixture.
+        try:
+            for _ in (None,):
+                raise cleanup_error
+        finally:
+            raise BaseExceptionGroup("kept", [error, cleanup_error])
+
+
+_UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE = dedent(getsource(_unknown_finally_original_group_fixture))
+
+
+def test_bare_finally_cannot_restore_an_original_leaf_removed_by_except_star() -> None:
+    work_error: BaseException = ValueError("work")
+    cleanup_error: BaseException = RuntimeError("cleanup")
+    failure = _crash_from_fixture(
+        lambda: _filtered_finally_fixture(work_error, cleanup_error),
+    )
+    assert isinstance(failure, BaseExceptionGroup)
+    assert failure.exceptions == (cleanup_error,)
+    assert failure.subgroup(ValueError) is None
+    assert any(
+        row.rule == "EXC-1"
+        for row in scan_text(scan_exec_controls, _FILTERED_FINALLY_SOURCE, ENGINE)
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "operation"),
+    [
+        (_FOR_NEW_ERROR_FINALLY_SOURCE, _for_new_error_finally_fixture),
+        (_WITH_NEW_ERROR_FINALLY_SOURCE, _with_new_error_finally_fixture),
+    ],
+)
+def test_bare_finally_cannot_relabel_a_new_error_inside_an_unmodeled_compound(
+    source: str,
+    operation: "Callable[[BaseException, BaseException, AbstractContextManager[None]], None]",
+) -> None:
+    work_error: BaseException = ValueError("work")
+    cleanup_error: BaseException = RuntimeError("cleanup")
+    failure = _crash_from_fixture(
+        lambda: operation(work_error, cleanup_error, nullcontext()),
+    )
+    assert failure is cleanup_error
+    assert failure is not work_error
+    assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
+
+
+def test_explicit_final_group_can_keep_the_original_after_an_unmodeled_compound() -> None:
+    work_error: BaseException = ValueError("work")
+    cleanup_error: BaseException = RuntimeError("cleanup")
+    failure = _crash_from_fixture(
+        lambda: _unknown_finally_original_group_fixture(work_error, cleanup_error),
+    )
+    assert isinstance(failure, BaseExceptionGroup)
+    assert failure.exceptions == (work_error, cleanup_error)
+    assert scan_text(scan_exec_controls, _UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE, ENGINE) == []

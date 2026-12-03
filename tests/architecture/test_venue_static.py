@@ -8,8 +8,9 @@ value first, and these rules keep it so for every file of ``src/``:
 
     VEN-1  a binary branch over ``ContractVenue`` (a comparison ``is``, ``is not``, ``==``, ``!=``,
            ``in`` or ``not in`` with a member, or a ``case`` pattern of a member) outside
-           ``GUARDED_BRANCHES``, or inside it without a ``require_binance_segment`` call on the
-           compared value on an earlier line of the same function. (Task MV1 replaced the two
+           a preceding ``require_binance_segment`` call on the same operand, unless the
+           comparison itself guarantees an unconditional unsupported-input refusal.
+           (Task MV1 replaced the two
            branches of the Phase 4 risk inputs by the total per-segment table
            ``risk_inputs._SEGMENT_RULES``; no branch is pending any more.)
     VEN-2  an iteration over ``ContractVenue`` itself (``for x in ContractVenue``, a comprehension
@@ -52,10 +53,12 @@ import re
 import tokenize
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from inspect import getsource
 from itertools import pairwise
 from pathlib import Path
+from textwrap import dedent
 from types import MappingProxyType
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 import pytest
 
@@ -82,6 +85,9 @@ from trader_domain.venues import (
     venue_of,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 ENUM_NAME: Final = "ContractVenue"
 GUARD: Final = "require_binance_segment"
 _MARKET_ENDPOINTS = "src/trader/adapters/binance/market_endpoints.py"
@@ -105,68 +111,9 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
     }
 )
 
-# VEN-1: original14 K1 sites and E1 write rejection remain after retiring funding-history.
+# VEN-1 checks real operand guards and refusal semantics, without a closed source-site census.
 
-# R17: exact native Binance/PAPER owners and statistics DATA; each has its real early guard.
-NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
-    {
-        ("src/trader/risk/native_paper.py", "NativeMarketQuotes.refresh"),
-        (
-            "src/trader/sys/service/paper_financial_source.py",
-            "_native_quote_refresh_adapter.refresh",
-        ),
-        ("src/trader/sys/service/paper_financial_source.py", "_native_quote_quote_adapter.quote"),
-        ("src/trader/sys/service/binance_capabilities.py", "NativeBinanceCapabilities.snapshot"),
-        ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
-        ("src/trader/sys/service/paper_financial_source.py", "NativePaperFinancialSource.__init__"),
-        ("src/trader/sys/service/paper_funding.py", "_snapshot"),
-        ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
-        ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
-        ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
-        ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
-        ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
-        ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
-        ("src/trader_domain/usdm_funding_history.py", "_instrument"),
-        (
-            "src/trader/sys/service/paper_financial_source.py",
-            "NativePaperFinancialSource._check_unexposed_market_source",
-        ),
-        ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
-        ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
-    }
-)
 
-TRADE_DISPLAY_GUARDED_BRANCHES: Final = frozenset(
-    {("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")}
-)
-
-GUARDED_BRANCHES: Final = (
-    frozenset(
-        {
-            (_MARKET_ENDPOINTS, "_host_of"),
-            (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
-            (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
-            (_MARKET_ENDPOINTS, "premium_index_endpoint"),
-            ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
-            ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
-            ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
-            ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
-            (_RESTMETER, "MeteredRest.fetch_book_tickers"),
-            (_RESTMETER, "MeteredRest.fetch_mark_prices"),
-            ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
-            (_FACTS, "MarketFacts.listing_of"),
-            (_FACTS, "MarketFacts.book_of"),
-            ("src/trader_domain/market_models.py", "stream_host_for"),
-            (_OUTCOMES, "_write_rejection"),
-            (_EXEC_MACHINE, "_algo_binance_queries"),
-            ("src/trader_domain/binance_write.py", "_number"),
-            ("src/trader_domain/binance_write.py", "_amend_params"),
-            ("src/trader_domain/binance_write.py", "_gate_shape"),
-        }
-    )
-    | NATIVE_PAPER_GUARDED_BRANCHES
-    | TRADE_DISPLAY_GUARDED_BRANCHES
-)
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
 ITERATION_FILES: Final = frozenset(
     {"src/trader_domain/contract_family.py", "src/trader_domain/venues.py"}
@@ -566,19 +513,110 @@ def _typed_margin_branches(tree: ast.Module, label: str) -> set[ast.Compare]:
     return found
 
 
+def _refusal_members(node: ast.expr, names: EnumNames) -> bool:
+    """A closed literal member set, with no unknown element that could admit a fallback."""
+    if isinstance(node, ast.Tuple | ast.List | ast.Set):
+        return bool(node.elts) and all(_member(item, names) is not None for item in node.elts)
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in _COLLECTION_CALLS
+        and len(node.args) == 1
+    ):
+        return _refusal_members(node.args[0], names)
+    return False
+
+
+def _refusal_operands(test: ast.expr, names: EnumNames) -> set[ast.Compare]:
+    if any(
+        isinstance(item, ast.Call | ast.Await | ast.Yield | ast.YieldFrom | ast.NamedExpr)
+        for item in ast.walk(test)
+    ):
+        return set()
+    if isinstance(test, ast.BoolOp) and isinstance(test.op, ast.Or):
+        return set().union(*(_refusal_operands(value, names) for value in test.values))
+    if not isinstance(test, ast.Compare) or len(test.ops) != 1 or _members_of(test.left, names):
+        return set()
+    right, operator = test.comparators[0], test.ops[0]
+    single = isinstance(operator, ast.IsNot | ast.NotEq) and _member(right, names) is not None
+    members = isinstance(operator, ast.NotIn) and _refusal_members(right, names)
+    return {test} if single or members else set()
+
+
+def _refusal_reaches_caller(node: ast.If, parents: dict[ast.AST, ast.AST]) -> bool:
+    """An enclosing handler or final control transfer cannot turn refusal into a route."""
+    current: ast.AST = node
+    while current in parents:
+        parent = parents[current]
+        if isinstance(parent, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda):
+            break
+        if isinstance(parent, ast.With | ast.AsyncWith):
+            return False
+        if isinstance(parent, ast.Try | ast.TryStar):
+            if current in parent.body and any(
+                len(handler.body) != 1
+                or not isinstance(handler.body[0], ast.Raise)
+                or handler.body[0].exc is not None
+                for handler in parent.handlers
+            ):
+                return False
+            if current not in parent.finalbody and any(
+                isinstance(item, ast.Return | ast.Break | ast.Continue)
+                for statement in parent.finalbody
+                for item in ast.walk(statement)
+            ):
+                return False
+        current = parent
+    return True
+
+
+def _passive_refusal_raise(node: ast.Raise) -> bool:
+    """A plain exception construction cannot hide another executed operation."""
+    if node.exc is None:
+        return False
+    expressions = (
+        [node.exc.func, *node.exc.args, *(item.value for item in node.exc.keywords)]
+        if isinstance(node.exc, ast.Call)
+        else [node.exc]
+    )
+    if node.cause is not None:
+        expressions.append(node.cause)
+    return not any(
+        isinstance(item, ast.Call | ast.Await | ast.Yield | ast.YieldFrom | ast.NamedExpr)
+        for expression in expressions
+        for item in ast.walk(expression)
+    )
+
+
+def _refusal_branches(tree: ast.Module) -> set[ast.Compare]:
+    """Unsupported alone must enter a non-routing, unconditional refusal body."""
+    names = enum_names(tree)
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    found: set[ast.Compare] = set()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.If)
+            and not node.orelse
+            and len(node.body) == 1
+            and isinstance(node.body[0], ast.Raise)
+            and _passive_refusal_raise(node.body[0])
+            and _refusal_reaches_caller(node, parents)
+        ):
+            found.update(_refusal_operands(node.test, names))
+    return found
+
+
 def scan_branches(tree: ast.Module, label: str) -> list[Violation]:
     """VEN-1 over one module."""
     guards = _guards(tree)
     typed_models = _typed_margin_branches(tree, label)
+    refusals = _refusal_branches(tree)
     findings: list[Violation] = []
     for scope, node, value in _branch_nodes(tree):
-        if node in typed_models:
+        if node in typed_models or node in refusals:
             continue
         line = node.lineno
-        site = (label, scope)
-        if site not in GUARDED_BRANCHES:
-            findings.append(Violation(label, line, "VEN-1", f"unlisted branch in {scope or '-'}"))
-        elif not _guarded(guards.get(scope, []), line, value):
+        if not _guarded(guards.get(scope, []), line, value):
             findings.append(Violation(label, line, "VEN-1", f"unguarded branch in {scope}"))
     return findings
 
@@ -1133,9 +1171,6 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     found = _typed_margin_branches(tree, _RISK_VERIFY)
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
-    assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
-    )
 
 
 def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
@@ -1276,31 +1311,6 @@ _WRITE_BRANCH_SOURCE = (
 
 
 def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
-    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) - {
-        (_OUTCOMES, "_write_rejection"),
-        (_EXEC_MACHINE, "_algo_binance_queries"),
-        ("src/trader_domain/binance_write.py", "_number"),
-        ("src/trader_domain/binance_write.py", "_amend_params"),
-        ("src/trader_domain/binance_write.py", "_gate_shape"),
-    } == {
-        (_MARKET_ENDPOINTS, "_host_of"),
-        (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
-        (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
-        (_MARKET_ENDPOINTS, "premium_index_endpoint"),
-        ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
-        ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
-        ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
-        ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
-        (_RESTMETER, "MeteredRest.fetch_book_tickers"),
-        (_RESTMETER, "MeteredRest.fetch_mark_prices"),
-        ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
-        (_FACTS, "MarketFacts.listing_of"),
-        (_FACTS, "MarketFacts.book_of"),
-        ("src/trader_domain/market_models.py", "stream_host_for"),
-    }
-    assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
-    )
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
         "WRITE_INDETERMINATE_EXTRA",
@@ -1332,18 +1342,8 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
             + "    require_binance_segment(segment)\n",
             "unguarded branch in _write_rejection",
         ),
-        (
-            "src/trader_domain/copied_outcomes.py",
-            _WRITE_BRANCH_SOURCE,
-            "unlisted branch in _write_rejection",
-        ),
-        (
-            _OUTCOMES,
-            _WRITE_BRANCH_SOURCE.replace("def _write_rejection", "def copied_write_rejection"),
-            "unlisted branch in copied_write_rejection",
-        ),
     ],
-    ids=["missing-guard", "wrong-operand", "late-guard", "copied-file", "copied-function"],
+    ids=["missing-guard", "wrong-operand", "late-guard"],
 )
 def test_e1_write_branch_registration_still_requires_the_native_guard(
     label: str, source: str, detail: str
@@ -1390,21 +1390,6 @@ def test_private_write_rejection_refuses_foreign_segments_before_any_lookup(
     monkeypatch.setattr(outcomes, "WRITE_REJECTED_EXTRA", ForbiddenLookup())
     with pytest.raises(ValueError, match="Binance"):
         outcomes._write_rejection(segment, -2010)
-
-
-def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
-    seen: set[tuple[str, str]] = set()
-    for path in SRC_CODE:
-        label = label_of(path)
-        tree = ast.parse(path.read_bytes())
-        seen.update((label, scope) for scope, _, _ in _branches(tree))
-    assert GUARDED_BRANCHES - seen == set()
-    assert {
-        ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
-    } == TRADE_DISPLAY_GUARDED_BRANCHES
-    assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
-    )  # 15 retained original sites + E2 algo query + three native write helpers
 
 
 def test_the_risk_inputs_branch_on_no_segment() -> None:
@@ -1545,26 +1530,10 @@ _E2_QUERY_SOURCE = (
 
 
 def test_e2_query_registration_preserves_all_remaining_prior_guarded_sites() -> None:
-    assert (_EXEC_MACHINE, "_algo_binance_queries") in GUARDED_BRANCHES
-    assert (
-        len(
-            GUARDED_BRANCHES
-            - NATIVE_PAPER_GUARDED_BRANCHES
-            - TRADE_DISPLAY_GUARDED_BRANCHES
-            - {
-                (_EXEC_MACHINE, "_algo_binance_queries"),
-                ("src/trader_domain/binance_write.py", "_number"),
-                ("src/trader_domain/binance_write.py", "_amend_params"),
-                ("src/trader_domain/binance_write.py", "_gate_shape"),
-            }
-        )
-        == 15
-    )
-    assert (_OUTCOMES, "_write_rejection") in GUARDED_BRANCHES
     assert scan_branches(ast.parse(_E2_QUERY_SOURCE), _EXEC_MACHINE) == []
 
 
-@pytest.mark.parametrize("fault", ["missing", "wrong", "late", "file", "name"])
+@pytest.mark.parametrize("fault", ["missing", "wrong", "late"])
 def test_e2_query_row_still_requires_its_native_guard(fault: str) -> None:
     source = _E2_QUERY_SOURCE
     label = _EXEC_MACHINE
@@ -1577,10 +1546,6 @@ def test_e2_query_row_still_requires_its_native_guard(fault: str) -> None:
     elif fault == "late":
         source = source.replace("    require_binance_segment(segment)\n", "")
         source += "    require_binance_segment(segment)\n"
-    elif fault == "file":
-        label = "src/trader_domain/copied_machine.py"
-    else:
-        source = source.replace("def _algo_binance_queries", "def copied_queries")
     findings = scan_branches(ast.parse(source), label)
     assert len(findings) == 1
     assert findings[0].rule == "VEN-1"
@@ -1688,69 +1653,165 @@ def _native_guard_model(site: tuple[str, str], fault: str) -> str:
     return source
 
 
-def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() -> None:
-    expected = frozenset(
-        {
-            ("src/trader/risk/native_paper.py", "NativeMarketQuotes.refresh"),
-            (
-                "src/trader/sys/service/paper_financial_source.py",
-                "_native_quote_refresh_adapter.refresh",
-            ),
-            (
-                "src/trader/sys/service/paper_financial_source.py",
-                "_native_quote_quote_adapter.quote",
-            ),
-            (
-                "src/trader/sys/service/binance_capabilities.py",
-                "NativeBinanceCapabilities.snapshot",
-            ),
-            ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
-            (
-                "src/trader/sys/service/paper_financial_source.py",
-                "NativePaperFinancialSource.__init__",
-            ),
-            ("src/trader/sys/service/paper_funding.py", "_snapshot"),
-            ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
-            ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
-            ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
-            ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
-            ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
-            ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
-            ("src/trader_domain/usdm_funding_history.py", "_instrument"),
-            (
-                "src/trader/sys/service/paper_financial_source.py",
-                "NativePaperFinancialSource._check_unexposed_market_source",
-            ),
-            ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
-            ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
-        }
-    )
-    assert expected == NATIVE_PAPER_GUARDED_BRANCHES
-    assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
-    assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
-    )
-    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
-    assert not any(
-        label.endswith("recon_model.py") for label, _name in NATIVE_PAPER_GUARDED_BRANCHES
-    )
-
-
-@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
+@pytest.mark.parametrize("site", sorted(_NATIVE_PAPER_GUARD_OPERANDS))
 def test_native_paper_guard_model_is_clean_only_at_its_actual_site(site: tuple[str, str]) -> None:
     assert scan_branches(ast.parse(_native_guard_model(site, "healthy")), site[0]) == []
 
 
 @pytest.mark.parametrize(
     "fault",
-    ["missing", "late", "wrong_operand", "copied_function", "foreign_file", "second_operand"],
+    ["missing", "late", "wrong_operand", "second_operand"],
 )
-@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
+@pytest.mark.parametrize("site", sorted(_NATIVE_PAPER_GUARD_OPERANDS))
 def test_native_paper_guard_model_refuses_missing_foreign_or_non_dominating_calls(
     site: tuple[str, str], fault: str
 ) -> None:
     source = _native_guard_model(site, fault)
-    label = "src/not_the_owner.py" if fault == "foreign_file" else site[0]
+    label = site[0]
     findings = scan_branches(ast.parse(source), label)
     assert len(findings) == 1
     assert findings[0].rule == "VEN-1"
+
+
+@pytest.mark.parametrize("copied", [False, True])
+def test_valid_early_venue_guard_does_not_require_a_registered_source_site(copied: bool) -> None:
+    source = _WRITE_BRANCH_SOURCE
+    if copied:
+        source = source.replace("def _write_rejection", "def another_function")
+    assert scan_branches(ast.parse(source), "src/unregistered_component.py") == []
+
+
+@pytest.mark.parametrize(
+    "guard",
+    [
+        "scope.segment is not ContractVenue.USD_M",
+        "scope.segment != ContractVenue.USD_M",
+        "scope.segment not in (ContractVenue.USD_M,)",
+    ],
+)
+def test_explicit_profile_refusal_preserves_the_actual_backtest_usdm_usdt_shape(guard: str) -> None:
+    source = (
+        "def inputs(profile):\n"
+        "    scope = profile.capabilities.scope\n"
+        f"    if scope.book != 'BACKTEST' or {guard} or profile.margin_asset != 'USDT':\n"
+        "        raise ValueError('original supported profile required')\n"
+        "    return profile\n"
+    )
+    assert scan_branches(ast.parse(source), "src/unregistered_finance.py") == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        (
+            "def inputs(scope, other):\n    if scope.segment is not ContractVenue.US"
+            "D_M and other:\n        raise ValueError('partial refusal')\n"
+        ),
+        (
+            "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  "
+            "      return 'fallback-route'\n"
+        ),
+        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        pass\n",
+        (
+            "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  "
+            "      execute_financial_write()\n        raise ValueError('too late')\n"
+        ),
+        (
+            "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  "
+            "      scope.route = 'fallback'\n        raise ValueError('too late')\n"
+        ),
+        (
+            "def inputs(scope):\n    if scope.segment not in (ContractVenue.USD_M, u"
+            "nknown):\n        raise ValueError('open fallback')\n"
+        ),
+        (
+            "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  "
+            "      try: raise ValueError('swallowed')\n        except ValueError: pa"
+            "ss\n"
+        ),
+        (
+            "def inputs(scope):\n    try:\n        if scope.segment is not ContractVe"
+            "nue.USD_M:\n            raise ValueError('unsupported')\n    except Valu"
+            "eError: pass\n    return 'fallback'\n"
+        ),
+        (
+            "def inputs(scope):\n    try:\n        if scope.segment is not ContractVe"
+            "nue.USD_M:\n            raise ValueError('unsupported')\n    finally: re"
+            "turn 'fallback'\n"
+        ),
+        (
+            "def inputs(scope):\n    with suppress(ValueError):\n        if scope.seg"
+            "ment is not ContractVenue.USD_M:\n            raise ValueError('unsuppo"
+            "rted')\n    return 'fallback'\n"
+        ),
+        (
+            "def inputs(scope):\n    if execute_financial_write() or scope.segment i"
+            "s not ContractVenue.USD_M:\n        raise ValueError('too late')\n"
+        ),
+    ],
+)
+def test_refusal_exemption_cannot_admit_unsupported_fallback_or_execution(source: str) -> None:
+    assert rules_of(scan_branches(ast.parse(source), "src/unregistered_finance.py")) == {"VEN-1"}
+
+
+def _nested_write_refusal_fixture(
+    segment: ContractVenue,
+    execute_financial_write: "Callable[[], str]",
+) -> None:
+    if segment is not ContractVenue.USD_M:
+        raise ValueError(execute_financial_write())
+
+
+_NESTED_WRITE_REFUSAL_SOURCE = dedent(getsource(_nested_write_refusal_fixture))
+
+
+class PolicyRefusalError(Exception):
+    pass
+
+
+def _plain_custom_refusal_fixture(
+    segment: ContractVenue,
+) -> None:
+    if segment is not ContractVenue.USD_M:
+        raise PolicyRefusalError("unsupported")
+
+
+_PLAIN_CUSTOM_REFUSAL_SOURCE = dedent(getsource(_plain_custom_refusal_fixture))
+
+_AWAITED_WRITE_REFUSAL_SOURCE = (
+    "async def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n"
+    "        raise ValueError(await execute_financial_write())\n"
+)
+
+_CHAINED_WRITE_REFUSAL_SOURCE = (
+    "def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n      "
+    "  raise ValueError('unsupported') from execute_financial_write()\n"
+)
+
+
+def test_a_raise_expression_that_executes_a_write_is_not_a_preflight_refusal() -> None:
+    writes: list[str] = []
+
+    def execute_financial_write() -> str:
+        writes.append("executed")
+        return "after write"
+
+    with pytest.raises(ValueError, match="after write"):
+        _nested_write_refusal_fixture(ContractVenue.BYBIT_LINEAR, execute_financial_write)
+    assert writes == ["executed"]
+    assert rules_of(
+        scan_branches(ast.parse(_NESTED_WRITE_REFUSAL_SOURCE), "src/unregistered_finance.py")
+    ) == {"VEN-1"}
+
+
+def test_a_plain_custom_exception_constructor_remains_a_real_refusal() -> None:
+    with pytest.raises(PolicyRefusalError, match="unsupported"):
+        _plain_custom_refusal_fixture(ContractVenue.BYBIT_LINEAR)
+    assert (
+        scan_branches(ast.parse(_PLAIN_CUSTOM_REFUSAL_SOURCE), "src/unregistered_finance.py") == []
+    )
+
+
+@pytest.mark.parametrize("source", [_AWAITED_WRITE_REFUSAL_SOURCE, _CHAINED_WRITE_REFUSAL_SOURCE])
+def test_awaited_or_chained_execution_cannot_be_hidden_inside_a_refusal(source: str) -> None:
+    assert rules_of(scan_branches(ast.parse(source), "src/unregistered_finance.py")) == {"VEN-1"}

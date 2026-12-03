@@ -387,16 +387,15 @@ async def _actual_setting_chain(
 
             def close() -> None:
                 failure = case.close_error
-                if failure is None:
-                    original_close()
-                    return
-                assert case.runtime._failure is failure
-                assert case.runtime._closed
-                assert case.runtime._retired
-                assert case.runtime._job.physical_reaped
-                with pytest.raises(RuntimeError) as refusal_1:
-                    original_close()
-                assert refusal_1.value.args == ("PAPER_RUNTIME_LIFETIME_CHANGED",)
+                if failure is not None:
+                    # The Runtime failed and retired first. Retiring the admission still
+                    # succeeds: close requests no live Runtime (P8-RETAINED-PAPER-CLOSE-20261203).
+                    assert case.runtime._failure is failure
+                    assert case.runtime._closed
+                    assert case.runtime._retired
+                    assert case.runtime._job.physical_reaped
+                original_close()
+                assert original.admission._closed
 
             lifetime.setattr(original.admission, "close", close)
             records = NativePaperOrderRecords(case.runtime, original.admission)

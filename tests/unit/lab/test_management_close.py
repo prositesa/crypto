@@ -6,7 +6,10 @@ results. These controls do not qualify a whole generated archive job or worker.
 """
 
 from dataclasses import dataclass
+<<<<<<< HEAD
 from typing import TYPE_CHECKING
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
 import pytest
 from pydantic import TypeAdapter
@@ -34,17 +37,23 @@ from trader_domain.manage_vocab import ManageAction
 from trader_domain.native_wire import decode_native_wire, native_wire
 from trader_domain.replay_merge import ReplayClock
 from trader_domain.venue_core import VenueCore
+<<<<<<< HEAD
 from trader_domain.venue_data import core_request_data
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_lab.finance import ReferenceEpisodeManagementSource, ReferenceFinanceSnapshot
 from trader_lab.financial_document import financial_episode_document, financial_episode_record
 from trader_lab.generated_driver import GeneratedAllocation, GeneratedCaseDriver
 from trader_lab.lifecycle import bind_reference_closure_candidate, reference_lifecycle_prefix
 from trader_lab.runner import RunnerCancelledError, RunnerDeadlineError
 
+<<<<<<< HEAD
 if TYPE_CHECKING:
     from trader_domain.venue_core import CoreOrder
     from trader_domain.venue_models import OrderRequest
 
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
 class OriginalManagementInputs(NoSignalInputs):
     """Only original already-produced economic/publication DATA, never a risk callback."""
@@ -106,6 +115,7 @@ def closed() -> ClosedManagementCase:
     return ClosedManagementCase(case, driver, case.entry.runner.finance.snapshots())
 
 
+<<<<<<< HEAD
 def _assert_native_close_data(
     native: "CoreOrder", entry: "CoreOrder", request: "OrderRequest", *, at_ns: int
 ) -> None:
@@ -117,6 +127,8 @@ def _assert_native_close_data(
     assert native.request.envelope is None
 
 
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 def test_owner_planner_native_close_and_public_protection_cleanup(
     closed: ClosedManagementCase,
 ) -> None:
@@ -130,12 +142,17 @@ def test_owner_planner_native_close_and_public_protection_cleanup(
         (execution,) = snapshot.management_executions
         source = decision.produced.state
         entry = next(row for row in snapshot.engine.orders if row.order_id == source.entry_order_id)
+<<<<<<< HEAD
         dispatch = source.entry.dispatch
         assert dispatch is not None
         original_request = dispatch.request
         assert entry.request == core_request_data(original_request)
         request = plan_management_order(
             original_request=original_request,
+=======
+        request = plan_management_order(
+            original_request=entry.request,
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
             intent=decision.produced.intent,
             step=decision.produced.step,
             scope=entry.request.scope,
@@ -146,15 +163,26 @@ def test_owner_planner_native_close_and_public_protection_cleanup(
         assert execution.decision == decision
         assert execution.error_type is None
         assert execution.native_order is not None
+<<<<<<< HEAD
         _assert_native_close_data(
             execution.native_order, entry, request, at_ns=case.boundary.available_ns
         )
+=======
+        assert execution.native_order.status is OrderStatus.FILLED
+        assert execution.native_order.ready_ns == case.boundary.available_ns
+        assert execution.native_order.updated_ns == case.boundary.available_ns
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         assert (
             execution.native_order.request.dispatch_key.purpose is DispatchPurpose.MANAGEMENT_CLOSE
         )
         assert request.envelope is not None
+<<<<<<< HEAD
         assert original_request.envelope is not None
         assert request.envelope == system_envelope(original_request.envelope)
+=======
+        assert entry.request.envelope is not None
+        assert request.envelope == system_envelope(entry.request.envelope)
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         assert request.envelope.origin is GateOrigin.SYSTEM
         assert request.envelope.effect is GateEffect.RISK_REDUCING
         assert request.envelope.authority_ref is None

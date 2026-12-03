@@ -134,8 +134,12 @@ def _exit_join(snapshot: ReferenceFinanceSnapshot, episode: _Episode, order: Cor
         and execution.native_order is not None
         and execution.native_order.order_id == order.order_id
         and execution.native_order.request == order.request
+<<<<<<< HEAD
         and isinstance(execution.request, OrderRequest)
         and core_request_data(execution.request) == order.request
+=======
+        and execution.request == order.request
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         and execution.decision.produced.state.entry == episode.accepted
         and execution.decision.produced.state.entry_order_id == episode.order.order_id
         and execution.decision.produced.state.profile is snapshot.profile

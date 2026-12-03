@@ -5,6 +5,10 @@ are explicit synthetic caller DATA, not an accepted native entry or dispatch.
 The native entry/risk/close integration controls belong to the same consumer.
 """
 
+<<<<<<< HEAD
+=======
+from dataclasses import asdict
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from decimal import Decimal
 
 import pytest
@@ -24,7 +28,10 @@ from trader_domain.replay_events import event_order_key
 from trader_domain.replay_facts import ReplayMarketFacts
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
+<<<<<<< HEAD
 from trader_domain.venue_content import core_content
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_lab.finance import ReferenceManagementState
 from trader_lab.job import decode_recorded_wire, recorded_wire
 from trader_lab.management import (
@@ -105,7 +112,11 @@ def test_actual_first_fill_and_fixed_stop_ack_create_only_the_filled_profile_gen
     assert state.profile is Profile.BASE
     assert state.job_sha256 == job.digest()
     assert state.first_fill == base.engine.fills[state.first_fill_index]
+<<<<<<< HEAD
     assert state.first_fill_sha256 == content_hash(core_content(state.first_fill))
+=======
+    assert state.first_fill_sha256 == content_hash(asdict(state.first_fill))
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
     assert state.trade_ref == trade_ref_of_intent(base.accepted[0].intent)
     assert state.entry == base.accepted[0]
     assert state.stop_active

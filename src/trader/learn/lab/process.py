@@ -355,6 +355,59 @@ class FileLabDiagnostics:
             )
         return result
 
+    def recover(self, batch_id: str, job_sha256: str) -> FailedBacktestRun | None:
+        """Read existing process evidence; a missing owner ACK remains explicitly missing."""
+        before = self.read(batch_id, job_sha256, "BEFORE_RETIRE")
+        after = self.read(batch_id, job_sha256, "CLEANUP_RESULT")
+        # Admission is published first. Reading it last also covers a concurrent
+        # first publisher whose BEFORE appeared while these records were read.
+        admission = self.read_admission(batch_id, job_sha256)
+        if admission is not None:
+            for artifact in (before, after):
+                if artifact is not None:
+                    _require_admission(admission, artifact)
+        if before is None:
+            if admission is not None or after is not None:
+                raise LabAdmissionHeldError(admission, before, after)
+            return None
+        self.publish(before)  # Retry any previously failed directory durability barrier.
+        if after is not None:
+            if after.before_sha256 != before.digest() or any(
+                getattr(after, field) != getattr(before, field)
+                for field in (
+                    "failure",
+                    "recipe_sha256",
+                    "deadline_utc_ns",
+                    "deadline_ns",
+                    "delivery_deadline_ns",
+                    "cleanup_deadline_ns",
+                    "admission_attempted",
+                )
+            ):
+                raise ValueError("cleanup evidence must bind its original admission and failure")
+            if before.opened != after.opened and not (
+                before.opened is None
+                and before.admission_attempted
+                and isinstance(after.opened, ModelStarted)
+                and after.retired is not None
+            ):
+                raise ValueError("cleanup birth must be a received original-owner identity")
+            self.publish(after)
+        no_admission = not before.admission_attempted and before.opened is None
+        if not no_admission and (after is None or not after.cleanup_complete):
+            raise LabAdmissionHeldError(admission, before, after)
+        latest = before if after is None else after
+        return FailedBacktestRun(
+            failure=before.failure,
+            before=before,
+            before_durable=True,
+            failure_durable=False,
+            after=after,
+            capture=latest.payload.capture(),
+            retired=latest.retired,
+            recovered=True,
+        )
+
 
 def _claim_admission(directory: int, name: str, data: bytes) -> bool:
     # _publish intentionally permits identical retries. Admission instead needs exactly
@@ -514,59 +567,8 @@ class LabBacktestTransport:
         self.max_recipe_bytes = max_recipe_bytes
 
     def recover(self, batch_id: str, job_sha256: str) -> FailedBacktestRun | None:
-        """Read existing process evidence; a missing owner ACK remains explicitly missing."""
-        before = self.diagnostics.read(batch_id, job_sha256, "BEFORE_RETIRE")
-        after = self.diagnostics.read(batch_id, job_sha256, "CLEANUP_RESULT")
-        # Admission is published first. Reading it last also covers a concurrent
-        # first publisher whose BEFORE appeared while these records were read.
-        admission = self.diagnostics.read_admission(batch_id, job_sha256)
-        if admission is not None:
-            for artifact in (before, after):
-                if artifact is not None:
-                    _require_admission(admission, artifact)
-        if before is None:
-            if admission is not None or after is not None:
-                raise LabAdmissionHeldError(admission, before, after)
-            return None
-        self.diagnostics.publish(
-            before
-        )  # Retry any previously failed directory durability barrier.
-        if after is not None:
-            if after.before_sha256 != before.digest() or any(
-                getattr(after, field) != getattr(before, field)
-                for field in (
-                    "failure",
-                    "recipe_sha256",
-                    "deadline_utc_ns",
-                    "deadline_ns",
-                    "delivery_deadline_ns",
-                    "cleanup_deadline_ns",
-                    "admission_attempted",
-                )
-            ):
-                raise ValueError("cleanup evidence must bind its original admission and failure")
-            if before.opened != after.opened and not (
-                before.opened is None
-                and before.admission_attempted
-                and isinstance(after.opened, ModelStarted)
-                and after.retired is not None
-            ):
-                raise ValueError("cleanup birth must be a received original-owner identity")
-            self.diagnostics.publish(after)
-        no_admission = not before.admission_attempted and before.opened is None
-        if not no_admission and (after is None or not after.cleanup_complete):
-            raise LabAdmissionHeldError(admission, before, after)
-        latest = before if after is None else after
-        return FailedBacktestRun(
-            failure=before.failure,
-            before=before,
-            before_durable=True,
-            failure_durable=False,
-            after=after,
-            capture=latest.payload.capture(),
-            retired=latest.retired,
-            recovered=True,
-        )
+        """Recover the original diagnostic body; missing owner proof remains missing."""
+        return self.diagnostics.recover(batch_id, job_sha256)
 
     def run(
         self,
@@ -1288,6 +1290,7 @@ def _resource_errors(result: WorkerOutput, request: WorkerRequest) -> tuple[str,
         or result.recorded_plans_wire is not None
         or result.finance_wire is not None
         or result.generated_wire is not None
+        or result.financial_bundle_wire is not None
     )
     if result.resources is None:
         return ("LAB_WORKER_RESOURCES_REQUIRED",) if execution else ()

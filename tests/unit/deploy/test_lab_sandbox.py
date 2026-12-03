@@ -87,11 +87,11 @@ os.write(1,(json.dumps({'new_sockets_denied':len(denied),'udp_denied':True,
 
 CHILD = r"""
 import ctypes,errno,fcntl,mmap,os,resource,socket,sys
-root,mode,source,after_exec=sys.argv[1:]
+root,mode,source,after_exec,workload=sys.argv[1:]
 resource.setrlimit(resource.RLIMIT_CORE,(0,0))
 sys.path.insert(0,root)
 from deploy.router import lab_sandbox as sandbox
-policy=sandbox.LabSandboxPolicy(workload='BACKTEST_JOB')
+policy=sandbox.LabSandboxPolicy(workload=workload)
 libc=ctypes.CDLL(None,use_errno=True)
 libc.prctl.restype=ctypes.c_int
 libc.syscall.restype=ctypes.c_long
@@ -164,18 +164,19 @@ finally:
 """
 
 
-def command(tmp_path: Path, mode: str) -> list[str]:
+def command(tmp_path: Path, mode: str, *, workload: str = "BACKTEST_JOB") -> list[str]:
     compile(CHILD, "<lab-sandbox-child>", "exec")
     compile(AFTER_EXEC, "<lab-sandbox-after-exec>", "exec")
     source = tmp_path / "original-batch"
     source.write_bytes(PAYLOAD)
-    return [sys.executable, "-I", "-c", CHILD, str(ROOT), mode, str(source), AFTER_EXEC]
+    return [sys.executable, "-I", "-c", CHILD, str(ROOT), mode, str(source), AFTER_EXEC, workload]
 
 
+@pytest.mark.parametrize("workload", ["BACKTEST_JOB", "MODEL_INFERENCE"])
 def test_filter_survives_exec_and_denies_network_while_original_pipe_and_file_io_work(
-    tmp_path: Path,
+    tmp_path: Path, workload: str
 ) -> None:
-    result = run_owned(command(tmp_path, "exercise"), timeout_s=WAIT_SECONDS)
+    result = run_owned(command(tmp_path, "exercise", workload=workload), timeout_s=WAIT_SECONDS)
     assert result.returncode == 0, result.stderr
     assert result.stderr == ""
     assert '"new_sockets_denied": 4' in result.stdout
@@ -185,10 +186,13 @@ def test_filter_survives_exec_and_denies_network_while_original_pipe_and_file_io
     assert '"exec_inherited": true' in result.stdout
 
 
+@pytest.mark.parametrize("workload", ["BACKTEST_JOB", "MODEL_INFERENCE"])
 def test_actual_kernel_installation_failure_stops_before_exec_and_remains_visible(
-    tmp_path: Path,
+    tmp_path: Path, workload: str
 ) -> None:
-    result = run_owned(command(tmp_path, "install-failure"), timeout_s=WAIT_SECONDS)
+    result = run_owned(
+        command(tmp_path, "install-failure", workload=workload), timeout_s=WAIT_SECONDS
+    )
     assert result.returncode == 78
     assert result.stdout == ""
     assert "LAB_SANDBOX_INSTALL_FAILED result=-1 errno=13" in result.stderr
@@ -196,11 +200,19 @@ def test_actual_kernel_installation_failure_stops_before_exec_and_remains_visibl
 
 
 @pytest.mark.parametrize("mode", ["legacy-range", "x32", "compat"])
+@pytest.mark.parametrize("workload", ["BACKTEST_JOB", "MODEL_INFERENCE"])
 def test_unsupported_syscall_range_and_compat_cannot_bypass_native_filter(
-    tmp_path: Path, mode: str
+    tmp_path: Path, mode: str, workload: str
 ) -> None:
     if mode != "legacy-range" and os.uname().machine != "x86_64":
         pytest.skip("x32/int80 controls execute only on their actual native x86-64 host")
-    result = run_owned(command(tmp_path, mode), timeout_s=WAIT_SECONDS)
+    result = run_owned(command(tmp_path, mode, workload=workload), timeout_s=WAIT_SECONDS)
     assert result.returncode == -signal.SIGSYS
     assert "UNSUPPORTED_ABI_REACHED" not in result.stderr
+
+
+def test_unknown_workload_refuses_before_kernel_install_or_exec(tmp_path: Path) -> None:
+    result = run_owned(command(tmp_path, "exercise", workload="UNDECLARED"), timeout_s=WAIT_SECONDS)
+    assert result.returncode != 0
+    assert result.stdout == ""
+    assert "closed pipe-only workload" in result.stderr

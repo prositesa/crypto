@@ -353,6 +353,11 @@ def _adverse(level: Decimal, side: Side, bps: Decimal, multiplier: int) -> Decim
         return (level * factor).scaleb(-4)
 
 
+def adverse_execution_price(level: Decimal, side: Side, bps: Decimal, multiplier: int) -> Decimal:
+    """Use the original FM2 adverse-price primitive; matching owns its inputs."""
+    return _adverse(level, side, bps, multiplier)
+
+
 def _worse(side: Side, *levels: Decimal) -> Decimal:
     return max(levels) if side is Side.BUY else min(levels)
 

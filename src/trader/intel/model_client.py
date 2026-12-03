@@ -9,6 +9,7 @@ results remain available until their caller explicitly acknowledges them.
 from __future__ import annotations
 
 import asyncio
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -40,15 +41,15 @@ class ModelClientError(RuntimeError):
 
 
 @dataclass(slots=True)
-class _Request:
-    task: asyncio.Task[LogitObservation] = field(init=False)
-    observation: LogitObservation | None = None
-    audit: SentimentObservationAudit | None = None
+class _Request[Response, Audit]:
+    task: asyncio.Task[Response] = field(init=False)
+    observation: Response | None = None
+    audit: Audit | None = None
     error: BaseException | None = None
     retired: bool = False
 
 
-class ModelClient:
+class _ModelTransport[Request, Response, Audit, Ready](ABC):
     """One in-flight request and an explicitly bounded retained-result collection.
 
     ``retire_worker(deadline_ns)`` must confirm actual worker/session/pipe
@@ -62,7 +63,6 @@ class ModelClient:
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
         *,
-        model: SentimentModel,
         runtime_sha256: str,
         worker_uid: int,
         worker_pid: int,
@@ -78,13 +78,13 @@ class ModelClient:
         if type(worker_uid) is not int or worker_uid <= 0:
             raise ValueError("an explicit non-root worker UID is required")
         self._reader, self._writer = reader, writer
-        self._model, self._runtime = model, runtime_sha256
+        self._runtime = runtime_sha256
         self._uid, self._pid, self._clock = worker_uid, worker_pid, clock
         self._request_limit, self._response_limit = max_request_bytes, max_response_bytes
         self._capacity, self._retire_worker = retained_results, retire_worker
-        self._requests: dict[str, _Request] = {}
+        self._requests: dict[str, _Request[Response, Audit]] = {}
         self._active: str | None = None
-        self._ready: ModelWorkerReady | None = None
+        self._ready: Ready | None = None
         self._closed = False
         self._worker_retired = False
         self._physical_retired = False
@@ -114,14 +114,14 @@ class ModelClient:
             data.extend(piece)
         raise ModelClientError("worker response exceeds its explicit byte bound")
 
-    async def start(self, *, deadline_ns: int) -> ModelWorkerReady:
+    async def start(self, *, deadline_ns: int) -> Ready:
         """Consume actual readiness from the already-launched worker once."""
         if self._closed or self._broken or self._starting or self._ready is not None:
             raise ModelClientError("worker readiness is not available for another start")
         self._starting = True
         try:
             async with asyncio.timeout(self._remaining(deadline_ns)):
-                ready = ModelWorkerReady.from_record(await self._line())
+                ready = self._decode_ready(await self._line())
             self._check_ready(ready)
         except BaseException:
             self._broken = True
@@ -132,36 +132,29 @@ class ModelClient:
         finally:
             self._starting = False
 
-    def _check_ready(self, ready: ModelWorkerReady) -> None:
-        if (
-            ready.model != self._model
-            or ready.runtime_sha256 != self._runtime
-            or ready.worker_uid != self._uid
-            or ready.worker_pid != self._pid
-            or ready.max_request_bytes != self._request_limit
-            or ready.max_response_bytes != self._response_limit
-        ):
-            raise ModelClientError("worker readiness differs from its serving identity")
+    @abstractmethod
+    def _decode_ready(self, value: object) -> Ready: ...
 
-    def prefilter(self, *, budget: NewsBudget) -> NewsSentimentPrefilter:
-        """Build the actual existing Core news flow over this ready transport."""
-        if self._ready is None or self._closed or self._broken:
-            raise ModelClientError("the actual worker must be ready before Core composition")
-        return NewsSentimentPrefilter(self, self._model, self._clock, budget=budget)
+    @abstractmethod
+    def _check_ready(self, ready: Ready) -> None: ...
 
-    async def _exchange(self, request: ClassificationRequest, entry: _Request) -> LogitObservation:
+    @abstractmethod
+    def _payload(self, request: Request) -> bytes: ...
+
+    @abstractmethod
+    def _response(self, request: Request, value: object) -> Response: ...
+
+    @abstractmethod
+    def _audit(self, request: Request, response: Response) -> Audit: ...
+
+    async def _exchange(self, request: Request, entry: _Request[Response, Audit]) -> Response:
         try:
             payload = self._payload(request)
             self._writer.write(payload + b"\n")
             await self._writer.drain()
             response = self._response(request, await self._line())
             entry.observation = response
-            audit = observation_audit(
-                request,
-                response,
-                returned_utc_ns=self._clock.now_utc_ns(),
-                returned_mono_ns=self._clock.monotonic_ns(),
-            )
+            audit = self._audit(request, response)
         except BaseException as error:
             self._broken = True
             entry.error = error
@@ -170,38 +163,20 @@ class ModelClient:
             entry.audit = audit
             return response
 
-    def _payload(self, request: ClassificationRequest) -> bytes:
-        payload = canonical_bytes(request.to_record())
-        if len(payload) > self._request_limit:
-            raise ValueError("classification request exceeds its explicit byte bound")
-        return payload
-
-    def _response(self, request: ClassificationRequest, value: object) -> LogitObservation:
-        response = model_worker_response_from_record(value)
-        if isinstance(response, ModelWorkerFault):
-            if response.request_ref != request.request_ref:
-                raise ModelClientError("worker error belongs to another request")
-            raise ModelClientError(f"worker classification failed: {response.code}")
-        if response.runtime_sha256 != self._runtime:
-            raise ModelClientError("worker response changed runtime identity")
-        return response
-
-    async def classify(self, request: ClassificationRequest) -> LogitObservation:
+    async def _send(self, request: Request, *, request_ref: str, deadline_ns: int) -> Response:
         """Send the original request once; cancellation retains the owned response task."""
         if self._ready is None or self._closed or self._broken:
             raise ModelClientError("worker is not ready for classification")
-        if request.model != self._model:
-            raise ValueError("request model differs from the loaded worker")
         if self._active is not None:
             raise ModelClientError("the previous request must be retired first")
-        if request.request_ref in self._requests:
+        if request_ref in self._requests:
             raise ModelClientError("request already has a retained result")
         if len(self._requests) >= self._capacity:
             raise ModelClientError("completed results require caller acknowledgement")
-        remaining = self._remaining(request.deadline_ns)
-        entry = _Request()
-        self._requests[request.request_ref] = entry
-        self._active = request.request_ref
+        remaining = self._remaining(deadline_ns)
+        entry: _Request[Response, Audit] = _Request()
+        self._requests[request_ref] = entry
+        self._active = request_ref
         task = asyncio.create_task(self._exchange(request, entry))
         entry.task = task
         try:
@@ -212,10 +187,15 @@ class ModelClient:
                 return task.result()
             raise
 
-    def completed(self, request_ref: str) -> SentimentObservationAudit | None:
+    def completed(self, request_ref: str) -> Audit | None:
         """An actual complete response, including after cancellation/deadline."""
         entry = self._requests.get(request_ref)
         return None if entry is None else entry.audit
+
+    @property
+    def retained_request_refs(self) -> tuple[str, ...]:
+        """Actual allocated records, including faults and late response tasks."""
+        return tuple(self._requests)
 
     def acknowledge(self, request_ref: str) -> None:
         """Release only a retired request after its caller retained the result/error."""
@@ -326,3 +306,98 @@ class ModelClient:
             raise
         else:
             await self._close_local(deadline_ns)
+
+
+class ModelClient(
+    _ModelTransport[
+        "ClassificationRequest",
+        LogitObservation,
+        "SentimentObservationAudit",
+        ModelWorkerReady,
+    ]
+):
+    """Original FinBERT ClassificationPort over the single shared owned transport."""
+
+    def __init__(  # noqa: PLR0913 -- Preserve the original explicit connection/owner ABI.
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        *,
+        model: SentimentModel,
+        runtime_sha256: str,
+        worker_uid: int,
+        worker_pid: int,
+        clock: Clock,
+        max_request_bytes: int,
+        max_response_bytes: int,
+        retained_results: int,
+        retire_worker: Callable[[int], Awaitable[None]],
+    ) -> None:
+        self._model = model
+        super().__init__(
+            reader,
+            writer,
+            runtime_sha256=runtime_sha256,
+            worker_uid=worker_uid,
+            worker_pid=worker_pid,
+            clock=clock,
+            max_request_bytes=max_request_bytes,
+            max_response_bytes=max_response_bytes,
+            retained_results=retained_results,
+            retire_worker=retire_worker,
+        )
+
+    def _decode_ready(self, value: object) -> ModelWorkerReady:
+        return ModelWorkerReady.from_record(value)
+
+    def _check_ready(self, ready: ModelWorkerReady) -> None:
+        if (
+            ready.model != self._model
+            or ready.runtime_sha256 != self._runtime
+            or ready.worker_uid != self._uid
+            or ready.worker_pid != self._pid
+            or ready.max_request_bytes != self._request_limit
+            or ready.max_response_bytes != self._response_limit
+        ):
+            raise ModelClientError("worker readiness differs from its serving identity")
+
+    def prefilter(self, *, budget: NewsBudget) -> NewsSentimentPrefilter:
+        """Build the actual existing Core news flow over this ready transport."""
+        if self._ready is None or self._closed or self._broken:
+            raise ModelClientError("the actual worker must be ready before Core composition")
+        return NewsSentimentPrefilter(self, self._model, self._clock, budget=budget)
+
+    def _payload(self, request: ClassificationRequest) -> bytes:
+        payload = canonical_bytes(request.to_record())
+        if len(payload) > self._request_limit:
+            raise ValueError("classification request exceeds its explicit byte bound")
+        return payload
+
+    def _response(self, request: ClassificationRequest, value: object) -> LogitObservation:
+        response = model_worker_response_from_record(value)
+        if isinstance(response, ModelWorkerFault):
+            if response.request_ref != request.request_ref:
+                raise ModelClientError("worker error belongs to another request")
+            raise ModelClientError(f"worker classification failed: {response.code}")
+        if response.runtime_sha256 != self._runtime:
+            raise ModelClientError("worker response changed runtime identity")
+        return response
+
+    def _audit(
+        self, request: ClassificationRequest, response: LogitObservation
+    ) -> SentimentObservationAudit:
+        return observation_audit(
+            request,
+            response,
+            returned_utc_ns=self._clock.now_utc_ns(),
+            returned_mono_ns=self._clock.monotonic_ns(),
+        )
+
+    async def classify(self, request: ClassificationRequest) -> LogitObservation:
+        if self._ready is None or self._closed or self._broken:
+            raise ModelClientError("worker is not ready for classification")
+        if request.model != self._model:
+            raise ValueError("request model differs from the loaded worker")
+        return await self._send(
+            request, request_ref=request.request_ref, deadline_ns=request.deadline_ns
+        )

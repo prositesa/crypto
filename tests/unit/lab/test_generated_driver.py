@@ -86,9 +86,12 @@ class NoSignalInputs:
 
     risk: CausalRiskSource
 
+<<<<<<< HEAD
     def context_publication(self, event: ReplayEvent) -> GeneratedContextPublication | None:
         return None
 
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
     def economics_for(self, profile: Profile, plan_id: str) -> Crp3Economics | None:
         raise AssertionError("no accepted entry needs original exit economics")
 

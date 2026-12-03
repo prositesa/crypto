@@ -1183,7 +1183,7 @@ def test_legacy_attempt_without_complete_terminal_proof_is_held_without_invented
 
 
 @pytest.mark.parametrize("observation", ["valid", "missing", "wrong_uid", "unlimited"])
-@pytest.mark.parametrize("source", ["recorded", "generated"])
+@pytest.mark.parametrize("source", ["recorded", "generated", "financial_bundle"])
 def test_execution_observations_require_original_resource_admission_before_binding(
     tmp_path: Path,
     observation: str,
@@ -1234,9 +1234,11 @@ def test_execution_observations_require_original_resource_admission_before_bindi
         fields: dict[str, object] = {"resources": None if observation == "missing" else resources}
         if source == "recorded":
             fields.update(phase="EXECUTE", job_verified=True, recipe_verified=True)
-        else:
+        elif source == "generated":
             # Opaque synthetic prefix only: no phase/hash flag can supply this guard.
             fields["generated_wire"] = "{}"
+        else:
+            fields["financial_bundle_wire"] = "{}"
         output = WorkerOutput.model_validate(diagnostic(request).model_dump() | fields)
         reader, writer = os.pipe2(os.O_CLOEXEC)
         try:

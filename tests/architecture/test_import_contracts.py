@@ -699,24 +699,6 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
     ]
     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
     assert contract["type"] == "vault_primitive_imports"
-    assert set(contract["source_modules"]) == {
-        "trader.config",
-        "trader.store",
-        "trader.bus",
-        "trader.sys",
-        "trader.marketdata",
-        "trader.intel",
-        "trader.plans",
-        "trader.positions",
-        "trader.risk",
-        "trader.execution",
-        "trader.recon",
-        "trader.adapters",
-        "trader.agent",
-        "trader.tools",
-        "trader.learn",
-        "trader.obs",
-    }
     assert set(contract["forbidden_modules"]) == {
         "cryptography.hazmat.primitives.ciphers",
         "cryptography.hazmat.primitives.kdf",

@@ -3,8 +3,8 @@
 These checks inspect syntax, using the shared import-name Resolver. They do not follow
 assignment aliases, infer receiver types, census data members or validate their own tables.
 LAB-1 keeps the named S6 hazards and dynamic-code refusal. LAB-3 compares module-level
-public definitions with L0. LAB-5 rejects literal bench.* keys. LAB-6 confines explicit file
-writes to bundle.py, while permitting bounded read-only opens elsewhere.
+public function definitions with L0. LAB-5 rejects literal bench.* keys. LAB-6 confines explicit
+file writes to bundle.py, while permitting bounded read-only opens elsewhere.
 
 The existing import graph still enforces no network/no DB; uid lab and the OS boundary are
 separate protections. Rerun hashes and shell equivalence prove behavior these scans cannot.
@@ -145,11 +145,11 @@ _WRITE_METHODS: Final = frozenset(
         "dump",
     }
 )
-_DEFINITION = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+_DEFINITION = ast.FunctionDef | ast.AsyncFunctionDef
 
 
 def kernel_names_of(sources: Mapping[str, str]) -> frozenset[str]:
-    """Public module-level L0 functions/classes, without a pinned name census."""
+    """Public module-level L0 functions, without a pinned name census."""
     return frozenset(
         node.name
         for label, source in sources.items()

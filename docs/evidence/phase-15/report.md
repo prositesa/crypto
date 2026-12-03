@@ -45,6 +45,8 @@ The next original diagnostic DIAG-P15-CONSTRUCTION-GETTER-XB-20261203 ran13 expl
 
 Archivef4ca78a2dd4e0d4bc59ee7ba46e798dab5c2ae0c9d4c39d7481f9ed687f0f88a has6 CRC/original-byte-verified members; raw logs are canonical, exact ownedDocker0, sourcebranchcodex/p15-diag-construction-getter-20261203 preserved and temporaryworktree removed. Canonical workflow changed during the loaded job; archive used the exact original1c77/11b80 bytes from qualified400c, independently equal to published syncf120. No canonical tool rollback, new execution, receipt relabel or phase acceptance occurred. P12 latest financial consumer source is frozen separately; its original13marks failures remain OPEN until coherent-source integration and actual Linux execution.
 
+The four-path architecture repair now has SAME independent source-C0 and AST/Ruff/format/strict3/TOML-frontier PASS. It adds the missing AR-P14 guidance metadata, removes the redundant handwritten primitive-module census and limits LAB3 financial-kernel name checks to functions rather than unrelated DATA class names. Configured source/forbidden/indirect/plugin frontiers and genuine function/no-Core/DB/network/determinism controls are unchanged. This addresses three measured D13 architecture causes; actual AR-D01 cycles and AR-P10 Root-only paths remain OPEN for original dependency inversion/neutral DATA factoring. Runtime is UNRUN; the old985PASS/7FAIL evidence is unchanged.
+
 ## Remaining work
 
 | Obligation | Required next evidence |

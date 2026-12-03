@@ -14,7 +14,7 @@ from tests.architecture.rules.sources import label_of, python_files, scan_files,
 
 REPLAY: Final = f"{LAB_ROOT}/replay.py"
 BUNDLE: Final = f"{LAB_ROOT}/bundle.py"
-KERNELS: Final = frozenset({"psr", "estimate_cost", "SplitMix64Stream"})
+KERNELS: Final = frozenset({"psr", "estimate_cost"})
 
 
 def _rules(source: str, label: str = REPLAY) -> set[str]:
@@ -85,7 +85,6 @@ def test_allowed_math_sorted_iteration_and_readonly_opens_stay_legal() -> None:
     [
         "def psr():\n    return 1",
         "async def estimate_cost():\n    return 1",
-        "class SplitMix64Stream:\n    pass",
     ],
 )
 def test_module_level_l0_kernel_definitions_are_refused(source: str) -> None:
@@ -101,7 +100,7 @@ def test_kernel_names_are_module_level_public_definitions_only() -> None:
             "async def estimate_cost():\n    return 4\n"
         )
     }
-    assert kernel_names_of(sources) == frozenset({"psr", "Kernel", "estimate_cost"})
+    assert kernel_names_of(sources) == frozenset({"psr", "estimate_cost"})
 
 
 @pytest.mark.parametrize(

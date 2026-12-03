@@ -513,6 +513,7 @@ class PortalVerb(StrEnum):
     ACCOUNT_EQUITY_SERIES = "account.equity_series"
     LEARN_STATUS = "learn.status"
     RECOVERY_OBSERVATIONS = "recovery.observations"
+    PROMOTION_CATALOGUE = "promotion.catalogue"
     SETTINGS_VIEW = "settings.view"
     ARCHIVE_STATUS = "archive.status"
     TAPE_STATUS = "tape.status"
@@ -609,6 +610,7 @@ PORTAL_VERB_SPECS: Final = MappingProxyType(
         PortalVerb.ACCOUNT_EQUITY_SERIES: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
         PortalVerb.LEARN_STATUS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
         PortalVerb.RECOVERY_OBSERVATIONS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+        PortalVerb.PROMOTION_CATALOGUE: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
         PortalVerb.SETTINGS_VIEW: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
         PortalVerb.ARCHIVE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
         PortalVerb.TAPE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
@@ -927,6 +929,8 @@ PORTAL_LEARNING_VERBS: Final = frozenset({PortalVerb.LEARN_STATUS})
 """Read through the closed V2 codec in portal_learning_wire, outside PortalRequest V1."""
 PORTAL_RECOVERY_VERBS: Final = frozenset({PortalVerb.RECOVERY_OBSERVATIONS})
 """Read through the closed V2 recovery codec, outside the original V1 union."""
+PORTAL_PROMOTION_VERBS: Final = frozenset({PortalVerb.PROMOTION_CATALOGUE})
+"""Read through the closed V2 promotion codec, outside the original V1 union."""
 PORTAL_DEFERRED_VERBS: Final = MappingProxyType(
     {
         PortalVerb.ORDERS_MANUAL_PREVIEW: "FN6",

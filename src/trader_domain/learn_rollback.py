@@ -50,6 +50,7 @@ from trader_domain.learn_vocab import Direction, LearnLayer
 
 D = Decimal
 DAY_NS: Final = 86_400_000_000_000
+HOUR_NS: Final = DAY_NS // 24
 _MAX_REF_CHARS: Final = 160
 _HASH: Final = re.compile(r"[0-9a-f]{64}")
 _CALIBRATION_LAYERS: Final = frozenset(
@@ -210,6 +211,41 @@ class RollbackPolicy:
                 raise ValueError("share thresholds lie strictly between 0 and 1")
         if not _ONE <= self.freq_throttle < self.freq_rollback:
             raise ValueError("runaway multiples satisfy 1 <= throttle < rollback")
+
+
+def _major_duration(value: Decimal, scale: int, *, positive: bool = False) -> int:
+    if (
+        type(value) is not Decimal
+        or not value.is_finite()
+        or value < 0
+        or value != value.to_integral_value()
+        or (positive and value == 0)
+        or value > INT64_MAX // scale
+    ):
+        raise ValueError("SYS.POLICY_INCOMPLETE: MAJOR duration is an integral bounded value")
+    return int(value) * scale
+
+
+@dataclass(frozen=True, slots=True)
+class MajorPolicy:
+    """Actual effective promo policy values, including demotion pins; no defaults.
+
+    Core binds this policy and RollbackPolicy to the same frozen policy content.
+    The values are promo.demote.exec_incidents.window_days, .aal.max_hours and
+    .dq.max_hours. The published plan's 30/72/12 are not runtime fallbacks.
+    """
+
+    policy_hash: str
+    execution_window_days: Decimal
+    quorum_max_hours: Decimal
+    dq_max_hours: Decimal
+
+    def __post_init__(self) -> None:
+        if type(self.policy_hash) is not str or _HASH.fullmatch(self.policy_hash) is None:
+            raise ValueError("a MAJOR policy hash is lowercase sha256 hex")
+        _major_duration(self.execution_window_days, DAY_NS, positive=True)
+        _major_duration(self.quorum_max_hours, HOUR_NS)
+        _major_duration(self.dq_max_hours, HOUR_NS)
 
 
 @dataclass(frozen=True, slots=True)

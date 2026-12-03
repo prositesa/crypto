@@ -182,6 +182,7 @@ from trader_domain.risk_state import (
     transition_records,
 )
 from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent, UserEvent
+from trader_domain.venue_data import core_request_data
 from trader_domain.venue_models import (
     AlgoRequest,
     CancelRequest,
@@ -2127,7 +2128,7 @@ class NativePaperFinancialSource:
         operation = _economic_operation_current(self, venue)
         expected = {name: getattr(request, name) for name in OrderRequest.model_fields}
         expected["envelope"] = None
-        projected = OrderRequest.model_validate(expected, strict=True)
+        projected = core_request_data(request)
         encoded = loads_strict(operation.request_bytes)
         if type(encoded) is not dict:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_WIRE_REQUIRED")

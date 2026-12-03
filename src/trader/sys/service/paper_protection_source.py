@@ -40,6 +40,7 @@ from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import AlgoEvent, OrderEvent
+from trader_domain.venue_data import core_request_data
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation
@@ -485,9 +486,7 @@ def protection_algo_data(
     deadline_ns: int,
 ) -> AlgoRequest:
     require_protection_envelope(source, venue, token, request, deadline_ns)
-    expected = dict(request)
-    expected["envelope"] = None
-    return AlgoRequest.model_validate(expected, strict=True)
+    return core_request_data(request)
 
 
 def protection_order_data(
@@ -498,9 +497,7 @@ def protection_order_data(
     deadline_ns: int,
 ) -> OrderRequest:
     require_protection_envelope(source, venue, token, request, deadline_ns)
-    expected = dict(request)
-    expected["envelope"] = None
-    return OrderRequest.model_validate(expected, strict=True)
+    return core_request_data(request)
 
 
 def transition_operation(operation: _EconomicOperation) -> str:

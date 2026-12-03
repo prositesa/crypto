@@ -150,7 +150,7 @@ def test_actual_sim_primary_growth_keeps_completed_target(  # noqa: PLR0915 -- O
                     now=clock.now_utc_ns(),
                     mark=str(entry_price),
                     contract=str(entry_price),
-                    bids=((str(entry_price - filters.tick), "10"),),
+                    bids=((str(entry_price - 2 * filters.tick), "10"),),
                     asks=((str(entry_price - filters.tick), "10"),),
                 ),
             )

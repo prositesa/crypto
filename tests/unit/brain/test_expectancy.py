@@ -160,6 +160,4 @@ def test_unknown_keeps_full_manifest_counts_and_references() -> None:
     assert result.included_count == 2
     assert result.not_filled_count == 1
     assert result.void_count == 1
-    assert result.source_refs == (
-        "source/open", "source/never-filled", "source/void", "source/win"
-    )
+    assert result.source_refs == ("source/open", "source/never-filled", "source/void", "source/win")

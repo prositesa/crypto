@@ -82,8 +82,9 @@ class ExpectancyCohortV1(_EvaluationData):
 class NetProfitOutcomeV1(_EvaluationData):
     """One original outcome; absent financial facts remain absent.
 
-    ``net_pnl`` is the native financial writer's net cash result after fees,
-    funding and conversions, with actual fill prices already incorporating
+    ``net_pnl`` is the native writer's trade-specific net cash result after
+    fees, funding and conversions; deposits, withdrawals and valuation-only
+    changes are excluded. Actual fill prices already incorporate
     spread/slippage. No cost is subtracted a second time here. ``initial_risk``
     is the original frozen risk unit, never a current reconstructed stop.
     Source and component refs identify the original records; their syntax

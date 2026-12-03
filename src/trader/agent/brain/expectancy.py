@@ -28,7 +28,12 @@ class ExpectancyComparison(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class ExpectancyEstimate:
-    """An exact point estimate with coverage; no calibration/admission claim."""
+    """Exact estimate and complete observed counts; no admission claim.
+
+    If the manifest itself is invalid, no outcome is counted. For a valid
+    manifest, all observed statuses and source refs are retained even when
+    one unresolved outcome makes the expected value UNKNOWN.
+    """
 
     target_sha256: str
     cohort_ref: str
@@ -86,18 +91,22 @@ def expectancy_of(
     ordered = _cohort_outcomes(target_sha, cohort, outcomes)
     if isinstance(ordered, str):
         return result(ordered)
+    reason = None
     for outcome in ordered:
         value = _outcome_value(target, cohort, outcome)
         refs.append(outcome.source_ref)
-        if isinstance(value, str):
-            return result(value)
         if outcome.status is OutcomeStatus.VOID:
             voids += 1
-        if value is not None:
-            values.append(value)
         if outcome.status is OutcomeStatus.NOT_FILLED:
             not_filled += 1
-    return result(None if values else "EXPECTANCY_NO_ELIGIBLE_OUTCOMES")
+        if isinstance(value, str):
+            if reason is None:
+                reason = value
+        elif value is not None:
+            values.append(value)
+    if reason is None and not values:
+        reason = "EXPECTANCY_NO_ELIGIBLE_OUTCOMES"
+    return result(reason)
 
 
 def _cohort_outcomes(

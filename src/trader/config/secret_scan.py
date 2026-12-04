@@ -20,14 +20,32 @@ import re
 from collections.abc import Iterator, Mapping
 from typing import Final
 
+from trader_domain.portal_devices import parse_device_token
+
 # SECURITY.md section 12 redaction patterns, plus the shapes of the credentials this project
 # deals with. Case-insensitive.
 _MARKERS: Final = re.compile(
     r"-----BEGIN"  # PEM block
+    # Native envelopes carry unpadded base64url even without an alphanumeric run.
+    r"|(?<![a-z0-9_-])tvk1\.[a-z0-9_-]{43}\.[a-z0-9_-]{6}(?![a-z0-9_-])"
+    r"|(?<![a-z0-9_-])(?:__host-trader_dev|trader_dev|__host-sb_device|__host-sb_pre)"
+    r"""\\*["']?\s*[:=]\s*\\*["']?[a-z0-9_-]{43}(?![a-z0-9_-])"""
     r"|signature="  # signed query string
     r"|x-mbx-apikey"  # Binance key header
     r"|\bbearer\s+[a-z0-9._~+/-]{8,}"  # bearer token
-    r"|\b(?:api[_-]?key|secret|passw(?:or)?d|token)\s*[=:]"  # name=value assignment
+    # A prefixed name starts after "_" too; quoted names occur in JSON/repr.
+    r"|(?<![a-z0-9])(?:api[_-]?key|secret(?:[_-]?key)?|passw(?:or)?d|passphrase|token)"
+    r"""\\*["']?\s*[=:]"""
+    # Transport header names may be quoted pairs, not only name:value text.
+    r"|(?<![a-z0-9])(?:authorization|x-mbx-apikey|x-bapi-api-key|x-bapi-sign|"
+    r"ok-access-(?:key|sign|passphrase)|authent)"
+    r"""(?:\\*["']?\s*[:=]|\\*["']\s*,)"""
+    r"|(?<![a-z0-9_])(?:gh[pousr]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,})"
+    r"(?![a-z0-9_])"
+    r"|(?<![a-z0-9_-])eyj[a-z0-9_-]{2,}\.[a-z0-9_-]{2,}\."
+    r"[a-z0-9_-]{8,}(?![a-z0-9_-])"
+    r"""|(?<![a-z0-9])(?:pair|pairing)[_-]?code\\*["']?\s*[=:]\s*"""
+    r"""\\*["']?[a-z2-7]{8}(?![a-z2-7])"""
     r"|\bsk-[a-z0-9_-]{20,}"  # API-key style prefix
     r"|\bakia[0-9a-z]{16}\b",  # cloud access key id
     re.IGNORECASE,
@@ -38,7 +56,20 @@ _MARKERS: Final = re.compile(
 # documents (ULID 26, client id 36 with a hyphen, symbol 20). Accepted engineering bound EB-11
 # (docs/evidence/step-1b/config-deferred-keys-and-bounds.md).
 LONG_TOKEN_MIN_CHARS: Final = 40
-_LONG_TOKEN: Final = re.compile(rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}")
+# Preserve the original alphanumeric rule. Standard base64 also uses +/;
+# padded base64url encodes the native 32-byte key as 43 characters and "=".
+# Do not treat every long underscore/hyphen identifier or artifact path as base64.
+_LONG_TOKEN: Final = re.compile(
+    rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}"
+    rf"|(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/]{{{LONG_TOKEN_MIN_CHARS},}}"
+    r"={0,2}(?![A-Za-z0-9+/_=-])"
+    r"|(?<![A-Za-z0-9+/_=-])[A-Za-z0-9_-]{43}=(?![A-Za-z0-9+/_=-])"
+)
+
+# Candidate boundaries are fixed to the native 32-byte unpadded token family.
+# The original codec, rather than a broad identifier heuristic, decides whether
+# a candidate is canonical. Public artifact paths keep their original rules.
+_NATIVE_TOKEN: Final = re.compile(r"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])")
 
 # SECURITY.md section 12: a secret renders as three asterisks everywhere.
 REDACTED: Final = "***"
@@ -56,7 +87,15 @@ class TreeTooDeepError(ValueError):
 
 def looks_like_secret(text: str) -> bool:
     """Return True when ``text`` matches a secret pattern. The text is never logged."""
-    return _MARKERS.search(text) is not None or _LONG_TOKEN.search(text) is not None
+    if _MARKERS.search(text) is not None or _LONG_TOKEN.search(text) is not None:
+        return True
+    for candidate in _NATIVE_TOKEN.finditer(text):
+        try:
+            parse_device_token(candidate.group())
+        except ValueError:
+            continue
+        return True
+    return False
 
 
 def redact_name(name: str) -> str:
@@ -68,6 +107,10 @@ def redact_name(name: str) -> str:
     """
     if not looks_like_secret(name):
         return name
+    # A native envelope or JWT crossing separators remains one credential span.
+    # Masking just its token must not expose the remaining prefix or checksum.
+    if any("." in match.group() for match in _MARKERS.finditer(name)):
+        return REDACTED
     shown = ".".join(REDACTED if looks_like_secret(part) else part for part in name.split("."))
     return REDACTED if looks_like_secret(shown) else shown
 

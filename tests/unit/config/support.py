@@ -52,7 +52,13 @@ def valid_bootstrap() -> BootstrapConfig:
 # SYS.CLASS_VIOLATION), typed in from both plans: the hard limits (Phase 4 plan decision D-23) and
 # the promotion criteria (brain plan B0). Since the merge of 2026-10-16 ONE mechanism carries the
 # rule, the ``human_rows_only`` flag of the GL 2.14 row; this is its one test table.
-HUMAN_ROWS_ONLY_NAMESPACES: Final[tuple[str, ...]] = ("promo.", "risk.limits.", "risk.guard.")
+HUMAN_ROWS_ONLY_NAMESPACES: Final[tuple[str, ...]] = (
+    "promo.",
+    "risk.limits.",
+    "risk.guard.",
+    "learn.",
+    "lab.",
+)
 
 HUMAN = ActorRef(kind=ActorKind.HUMAN)
 SYSTEM = ActorRef(kind=ActorKind.SYSTEM)

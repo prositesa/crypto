@@ -1781,3 +1781,9 @@ def package_content_findings(
         if entry.name != "__init__.py" and entry.relative_to(base).as_posix() not in module_homes
     )
     return findings
+
+
+# LE4 opens Core learning without granting a restricted operation.
+_PHASE_14 = "ARCHITECTURE AR-P-14"
+PHASE_14_PACKAGES = frozenset({"trader.learn"})
+PHASE_14_GRANTS: tuple[Grant, ...] = ()

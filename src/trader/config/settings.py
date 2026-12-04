@@ -105,6 +105,8 @@ def _check_row(key: AnyKey, rule: NamespaceRule | None, row: ConfigRow) -> list[
         )
     if key.cls is KeyClass.A:
         issues += _check_class_a_row(key.name, at, rule, row)
+    elif key.cls is KeyClass.S:
+        issues += _check_class_s_row(key.name, at, row)
     elif key.cls is KeyClass.C and not key.restrictable:
         issues.append(
             ConfigIssue(
@@ -131,6 +133,30 @@ def _check_row(key: AnyKey, rule: NamespaceRule | None, row: ConfigRow) -> list[
                 IssueKind.CLASS_VIOLATION,
                 key.name,
                 at + "only the user sets this key; a row of another actor is refused",
+            )
+        )
+    return issues
+
+
+def _check_class_s_row(name: str, at: str, row: ConfigRow) -> list[ConfigIssue]:
+    """Validate stored lineage; native Store publication authenticates the caller."""
+    issues: list[ConfigIssue] = []
+    if row.actor.kind is ActorKind.AI:
+        issues.append(
+            ConfigIssue(IssueKind.CLASS_VIOLATION, name, at + "an AI cannot write class S")
+        )
+    if not (row.rationale and row.rationale.strip()):
+        issues.append(
+            ConfigIssue(IssueKind.EVIDENCE_REQUIRED, name, at + "class S needs a rationale")
+        )
+    if row.actor.kind is ActorKind.SYSTEM and not any(
+        ref.startswith(("prp_", "evs_", "chg_")) for ref in row.evidence_refs
+    ):
+        issues.append(
+            ConfigIssue(
+                IssueKind.EVIDENCE_REQUIRED,
+                name,
+                at + "a SYSTEM class S row needs proposal, evaluation or change evidence",
             )
         )
     return issues

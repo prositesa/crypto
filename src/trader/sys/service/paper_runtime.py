@@ -250,6 +250,12 @@ class NativePaperRuntime:
             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
         return store
 
+    def require_learning_source(self) -> PaperRepository:
+        """Borrow this completed native PAPER root for learning reads."""
+        self._current()
+        self.require_configuration_store()
+        return cast("PaperRepository", self._opened_paper)
+
     def require_opened_configuration_store(self) -> ExecutionStoreRuntime:
         """Actual completed Store constructor origin, not observed startup/ACTIVE."""
         self.require_current_metadata()

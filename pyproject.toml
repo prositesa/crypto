@@ -700,3 +700,20 @@ forbidden_modules = ["trader.intel", "trader.intel.**", "trader.plans", "trader.
 allow_indirect_imports = false
 as_packages = false
 broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
+
+[[tool.importlinter.contracts]]
+id = "AR-P-14-LEARN"
+name = "AR-P-14: learning uses L0 ports and the existing Store, bus and configuration"
+type = "forbidden"
+source_modules = ["trader.learn"]
+forbidden_modules = [
+    "trader.adapters",
+    "trader.admin.vault",
+    "trader.execution",
+    "trader.marketdata",
+    "trader.recon",
+    "trader.risk",
+    "trader_dash",
+    "trader_harness",
+]
+allow_indirect_imports = false

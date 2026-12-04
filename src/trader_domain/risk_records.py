@@ -39,7 +39,7 @@ import re
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from enum import Enum, StrEnum
-from typing import Annotated, Final, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Final, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -59,6 +59,9 @@ from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import Symbol
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_intent import RiskBook
+
+if TYPE_CHECKING:
+    from trader_domain.risk_trace import UsedRiskTrace
 
 GENESIS_HASH: Final = "0" * 64
 """The ``prev_hash`` of the first record of a chain."""
@@ -414,6 +417,14 @@ class RiskCheckRecord(ChainedRecord):
     Their syntax and integrity do not establish source authority or a complete
     executable context. The future application/context contract owns that check.
     """
+
+    @property
+    def used_risk_trace(self) -> "UsedRiskTrace | None":
+        """Typed DATA from this sealed record's verdict, without a duplicate payload."""
+        from trader_domain.risk_trace import UsedRiskTrace  # noqa: PLC0415
+
+        recorded = self.verdict.get("used_risk_trace")
+        return None if recorded is None else UsedRiskTrace.model_validate(recorded)
 
     record_kind: Literal[RecordKind.RISK_CHECK]
     book: RiskBook

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Same-package original PAPER replay, on its owned Writer.
 from bisect import bisect_right
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
@@ -50,10 +50,15 @@ from trader_domain.exec_machine import (
     OrderEvidence,
     OrderRecord,
     PendingOp,
+    TradeEffectKind,
+    TradeFillEvidence,
+    TradeReconcileEvidence,
     TradeRecord,
     TradeState,
+    trade_step,
 )
 from trader_domain.exec_plan import PlanFacts
+from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
@@ -61,6 +66,7 @@ from trader_domain.paper_protection import (
     PrimaryPlanFields,
     primary_plan_fields,
     protection_journal_data,
+    terminal_child_fill_prefix,
 )
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, WorkingType
@@ -70,6 +76,7 @@ from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, Ve
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
+    from typing import Protocol
 
     from trader.store.connection import WriterConnection
     from trader.store.repos.events import OutboxEvent
@@ -80,7 +87,55 @@ if TYPE_CHECKING:
     from trader_domain.paper_ports import PaperEngineRecord, PaperFillFacts
     from trader_domain.venue_models import VenueScope
 
+    class _CheckpointCommitSource(Protocol):
+        def protection_checkpoint_committed(
+            self, captured: object, writer: WriterConnection, event_id: str
+        ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectionCheckpointFills:
+    """DATA projected from the exact checked checkpoint's original native fill rows."""
+
+    native_fill_ids: tuple[tuple[str, str], ...]
+    fill_ids: tuple[tuple[str, str], ...]
+    reduced_quantity: Decimal
+    reduction_fills: tuple[VenueFill, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _CheckedReductions:
+    projection: ProtectionCheckpointFills
+    saved: PaperSaved | None
+
+
+@dataclass(frozen=True, slots=True)
+class _CheckedCheckpoint:
+    origin: PaperProtectionOrigin
+    trade: TradeRecord
+    fill_projection: ProtectionCheckpointFills | None
+    saved: PaperSaved | None = None
+    completion: _TradeCompletion | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectionCheckpointCut:
+    """Specific committed checkpoint DATA, not a permission or an effect receipt."""
+
+    event_id: str
+    sequence: int
+    cover_sha256: str
+    image: bytes
+    # Derived from the same immutable image/rows, not another reference coordinate or grant.
+    fill_projection: ProtectionCheckpointFills | None = field(default=None, compare=False)
+
+
 PROTECTION_CHECKPOINT_KIND = "PAPER_PROTECTION_CHECKPOINT_V1"
+TRADE_COMPLETED_KIND = "TRADE_COMPLETED"
+type _TradeCompletion = tuple[
+    TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]
+]
+_TRADE_COMPLETION_ADAPTER: TypeAdapter[_TradeCompletion] = TypeAdapter(_TradeCompletion)
 
 _ALGO_OR_ORDER_EVENT_ADAPTER: TypeAdapter[AlgoEvent | OrderEvent] = TypeAdapter(
     AlgoEvent | OrderEvent
@@ -602,6 +657,82 @@ def _capture_protection_origin(
     return origin
 
 
+def _check_checkpoint_reductions(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    checkpoint: OutboxEvent,
+    origin: PaperProtectionOrigin,
+    trade: TradeRecord,
+) -> _CheckedReductions:
+    """Replay the recorded reduction IDs against the checkpoint's historical Saved."""
+    entry_ids = {(fill.order_id, fill.trade_id) for fill in origin.fills}
+    if not entry_ids.issubset(trade.fill_ids):
+        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_ENTRY_FILLS_REQUIRED")
+    reductions = set(trade.fill_ids) - entry_ids
+    if not reductions and trade.reduced_quantity == 0:
+        native_ids = tuple((fill.order_id, fill.trade_id) for fill in origin.fills)
+        return _CheckedReductions(
+            ProtectionCheckpointFills(
+                native_ids, tuple(sorted(native_ids)), trade.reduced_quantity, ()
+            ),
+            None,
+        )
+    saved = _checkpoint_saved(paper, writer, checkpoint, trade.scope)
+    orders = {
+        row.order_id: row
+        for engine in read_items(writer, saved.transition.state.engines)
+        if engine.profile.key == trade.key
+        for row in read_items(writer, engine.orders)
+        if row.request.dispatch_key.intent_id == origin.dispatch.key.intent_id
+        and row.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+    }
+    amount = Fraction(0)
+    skipped: set[str] = set()
+    opening = {(fill.order_id, fill.trade_id): fill for fill in origin.fills}
+    complete_ids: list[tuple[str, str]] = []
+    verified_reductions: list[VenueFill] = []
+    for item in read_items(writer, saved.transition.fills):
+        fill = item.fill
+        identity = fill.order_id, fill.trade_id
+        if identity in opening:
+            if fill != opening[identity]:
+                raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_OPENING_FILL_CHANGED")
+            complete_ids.append(identity)
+        if fill.key != trade.key or fill.order_id not in orders:
+            continue
+        if identity not in reductions:
+            skipped.add(fill.order_id)
+            continue
+        order = orders[fill.order_id]
+        if (
+            fill.order_id in skipped
+            or fill.scope != trade.scope
+            or fill.ownership is not Ownership.OWN
+            or order.ownership is not Ownership.OWN
+            or not order.request.reduce_only
+            or (fill.client_id, fill.side) != (order.request.client_id, order.request.side)
+            or fill.side is trade.entry_side
+        ):
+            raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_REDUCING_FILL_CHANGED")
+        reductions.remove(identity)
+        amount += Fraction(fill.quantity)
+        verified_reductions.append(fill)
+        complete_ids.append(identity)
+    if reductions or amount != Fraction(trade.reduced_quantity):
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_REDUCING_FILL_CHANGED")
+    # Preserve Saved chronology above; E2's fill_ids field uses canonical identity order.
+    # Sorting identities retains duplicates, so cardinality/omissions still refuse.
+    canonical_ids = tuple(sorted(complete_ids))
+    if canonical_ids != trade.fill_ids:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_FILL_ORDER_CHANGED")
+    return _CheckedReductions(
+        ProtectionCheckpointFills(
+            tuple(complete_ids), canonical_ids, trade.reduced_quantity, tuple(verified_reductions)
+        ),
+        saved,
+    )
+
+
 def check_checkpoint(
     paper: PaperRepository,
     writer: WriterConnection,
@@ -609,6 +740,17 @@ def check_checkpoint(
     *,
     checkpoint: OutboxEvent | None = None,
 ) -> PaperProtectionOrigin:
+    """Preserve the original origin-returning API after one full native-row validation."""
+    return _checked_checkpoint(paper, writer, payload, checkpoint=checkpoint).origin
+
+
+def _checked_checkpoint(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    payload: object,
+    *,
+    checkpoint: OutboxEvent | None = None,
+) -> _CheckedCheckpoint:
     """Replay joins the stored image to its actual original fill/plan window."""
     fields = {
         "format",
@@ -621,10 +763,18 @@ def check_checkpoint(
         "cover_sha256",
         "previous_cover_sha256",
     }
+    extended = type(payload) is dict and payload.get("format") == (
+        "trader.native-paper-protection-checkpoint.v2"
+    )
+    expected_fields = fields | {"trade_completion_json"} if extended else fields
     if (
         type(payload) is not dict
-        or set(payload) != fields
-        or payload["format"] != "trader.native-paper-protection-checkpoint.v1"
+        or set(payload) != expected_fields
+        or payload["format"]
+        not in {
+            "trader.native-paper-protection-checkpoint.v1",
+            "trader.native-paper-protection-checkpoint.v2",
+        }
         or type(payload["event_ordinal"]) is not int
         or any(
             type(payload[key]) is not str
@@ -692,7 +842,100 @@ def check_checkpoint(
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_FILL_CHECKPOINT_CHANGED")
 
-    return origin
+    completion: _TradeCompletion | None = None
+    if extended:
+        completion = _retained_trade_completion(payload, trade)
+    fill_projection = None
+    saved: PaperSaved | None = None
+    if checkpoint is not None:
+        reductions = _check_checkpoint_reductions(paper, writer, checkpoint, origin, trade)
+        fill_projection, saved = reductions.projection, reductions.saved
+    return _CheckedCheckpoint(origin, trade, fill_projection, saved, completion)
+
+
+def _retained_trade_completion(payload: dict[str, Any], trade: TradeRecord) -> _TradeCompletion:
+    """Decode original retained transition DATA, never derive an effect from CLOSED."""
+    raw = payload.get("trade_completion_json")
+    if type(raw) is not str:
+        raise AuditIntegrityError("PAPER_TRADE_COMPLETED_ORIGINAL_TRANSITION_REQUIRED")
+    document = loads_strict(raw.encode("utf-8"))
+    completion = _TRADE_COMPLETION_ADAPTER.validate_json(raw, strict=True)
+    before, evidence, after, effects = completion
+    if (
+        canonical_bytes(document) != raw.encode("utf-8")
+        or TradeEffectKind.TRADE_COMPLETED not in effects
+        or after != trade
+        or before.trade_id != after.trade_id
+        or (before.scope, before.key, before.family) != (after.scope, after.key, after.family)
+        or before.open_quantity != 0
+        or after.open_quantity != 0
+        or after.state is not TradeState.CLOSED
+        or evidence.protection.ledger_quantity != 0
+    ):
+        raise AuditIntegrityError("PAPER_TRADE_COMPLETED_ORIGINAL_TRANSITION_CHANGED")
+    return completion
+
+
+def _trade_completed_payload(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    checkpoint: OutboxEvent,
+    image: _CheckpointImage,
+    origin: PaperProtectionOrigin,
+    saved: PaperSaved,
+) -> dict[str, Any] | None:
+    """The original checkpoint FULL publishes its one retained machine effect."""
+    if "trade_completion_json" not in checkpoint.payload:
+        return None
+    _retained_trade_completion(checkpoint.payload, image.trade)
+    engine = _checkpoint_engine(writer, image, saved)
+    _check_cover_position(writer, image, saved.transition.fills, engine)
+    if not writer.transaction_active or engine.quantity != 0:
+        raise AuditIntegrityError("PAPER_TRADE_COMPLETED_ACTUAL_FLAT_FULL_REQUIRED")
+    text = checkpoint.payload["trade_completion_json"]
+    if type(text) is not str:
+        raise AuditIntegrityError("PAPER_TRADE_COMPLETED_ORIGINAL_TRANSITION_REQUIRED")
+    transition_hash = sha256(text.encode("utf-8")).hexdigest()
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind=? AND "
+        "json_extract(payload_json,'$.trade_id')=?",
+        (TRADE_COMPLETED_KIND, image.trade.trade_id),
+    )
+    if rows:
+        journal = paper._risk
+        if len(rows) != 1 or journal is None or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_TRADE_COMPLETED_DUPLICATE_ORIGINAL")
+        previous = journal._event(writer, rows[0][0])
+        if (
+            previous.payload.get("transition_sha256") != transition_hash
+            or previous.payload.get("primary_publication_id") != origin.publication_id
+            or AuditLog(writer, paper.owner.clock).payload(previous.audit_sequence)
+            != previous.payload
+        ):
+            raise AuditIntegrityError("PAPER_TRADE_COMPLETED_ORIGINAL_CHANGED")
+        return None
+    return {
+        "format": "trader.native-paper-trade-completed.v1",
+        "trade_id": image.trade.trade_id,
+        "trade_completion_json": text,
+        "transition_sha256": transition_hash,
+        "primary_publication_id": origin.publication_id,
+        "event_ordinal": origin.event_ordinal,
+        "source_publication_id": checkpoint.payload["source_publication_id"],
+        "checkpoint_event_id": checkpoint.event_id,
+        "checkpoint_sequence": checkpoint.sequence,
+        "checkpoint_audit_sequence": checkpoint.audit_sequence,
+        "paper_result_event_id": saved.event_id,
+        "paper_result_sequence": saved.sequence,
+        "paper_result_audit_sequence": saved.audit_sequence,
+        "paper_result_revision": saved.revision,
+        "closed_utc_ns": saved.transition.utc_ns,
+        "paper_transition_sha256": sha256(encode_transition(saved.transition)).hexdigest(),
+        # Preserve the complete original plan, including every V2 field when present.
+        "opening_plan_json": origin.plan_json,
+        "opening_plan": loads_strict(origin.plan_json.encode("utf-8")),
+        "take_profit_ordinal": None,
+    }
 
 
 @lru_cache(maxsize=1)
@@ -748,7 +991,7 @@ def _checkpoint_text(checkpoint: OutboxEvent, key: str) -> str:
 
 def _checkpoint_row(
     paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent
-) -> None:
+) -> _CheckedCheckpoint:
     paper._home(writer)
     if (
         paper._risk is None
@@ -758,7 +1001,7 @@ def _checkpoint_row(
         != checkpoint.payload
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_EVENT_REQUIRED")
-    check_checkpoint(paper, writer, checkpoint.payload, checkpoint=checkpoint)
+    return _checked_checkpoint(paper, writer, checkpoint.payload, checkpoint=checkpoint)
 
 
 def _checkpoint_saved(
@@ -815,7 +1058,7 @@ def _check_cover_position(
     orders = {row.order_id: row for row in read_items(writer, engine.orders)}
     if len(orders) != len(engine.orders):
         raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_ORDER_IDS_CHANGED")
-    entries: set[tuple[str, str]] = set()
+    trade_fill_ids: set[tuple[str, str]] = set()
     filled, reduced, net = Fraction(0), Fraction(0), Fraction(0)
     for row in read_items(writer, fills):
         fill = row.fill
@@ -837,7 +1080,6 @@ def _check_cover_position(
             if fill.side is not trade.entry_side:
                 raise AuditIntegrityError("PAPER_PROTECTION_ENTRY_FILL_SIDE_CHANGED")
             filled += Fraction(fill.quantity)
-            entries.add((fill.order_id, fill.trade_id))
         else:
             if (
                 fill.side is trade.entry_side
@@ -846,10 +1088,11 @@ def _check_cover_position(
             ):
                 raise AuditIntegrityError("PAPER_PROTECTION_REDUCING_FILL_REQUIRED")
             reduced += Fraction(fill.quantity)
+        trade_fill_ids.add((fill.order_id, fill.trade_id))
     if (
         filled != Fraction(trade.filled_quantity)
         or reduced != Fraction(trade.reduced_quantity)
-        or entries != set(read_items(writer, trade.fill_ids))
+        or trade_fill_ids != set(read_items(writer, trade.fill_ids))
         or net != Fraction(engine.quantity)
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED")
@@ -1170,6 +1413,96 @@ def check_delivery_consumption_owner(
     _check_delivery_owner_data(paper, writer, record, saved, event_ordinal, image, current)
 
 
+def _check_working_stop_child(
+    writer: WriterConnection,
+    image: _CheckpointImage,
+    record: DispatchRecord,
+    current: PaperSaved,
+    saved: PaperSaved,
+    event_ordinal: int,
+) -> None:
+    """Consume observed child progress without discharging a PRIMARY protection effect."""
+    trade, algo = image.trade, image.algo
+    if (
+        algo is None
+        or algo.state is not AlgoState.TRIGGERED
+        or algo.pending_op is not PendingOp.NONE
+        or algo.child_order_id is None
+        or algo.request.dispatch_key != record.key
+        or algo.request.algo_type is not AlgoType.STOP_MARKET
+        or algo.request.working_type is not WorkingType.MARK_PRICE
+        or algo.request.price_protect
+        or algo.request.trigger_price != trade.stop.trigger_price
+        or record.key.purpose is not DispatchPurpose.PROTECT_STOP
+        or trade.state is not TradeState.CLOSING
+        or trade.closing_client_id != record.client_id
+        or trade.open_quantity <= 0
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
+    engine = _checkpoint_engine(writer, image, current)
+    parents = tuple(row for row in read_items(writer, engine.algos) if row.algo_id == algo.algo_id)
+    children = tuple(
+        row for row in read_items(writer, engine.orders) if row.order_id == algo.child_order_id
+    )
+    if len(parents) != 1 or len(children) != 1:
+        raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
+    parent, child = parents[0], children[0]
+    checkpoint_quantity = Fraction(algo.engine_cumulative_quantity)
+    joined_trade = trade
+    if child.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+        event = _delivery_event(saved, event_ordinal)
+        original = _checkpoint_engine(writer, image, saved)
+        if not isinstance(event, OrderEvent) or child not in read_items(writer, original.orders):
+            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_CHILD_PREFIX_REQUIRED")
+        fills = tuple(
+            row.fill
+            for row in read_items(writer, saved.transition.fills)
+            if row.fill.key == trade.key and row.fill.order_id == child.order_id
+        )
+        try:
+            prefix = terminal_child_fill_prefix(
+                event,
+                child,
+                fills,
+                read_items(writer, saved.transition.events[event_ordinal + 1 :]),
+            )
+        except ValueError as error:
+            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_CHILD_PREFIX_REQUIRED") from error
+        if event.cumulative_quantity != checkpoint_quantity:
+            raise AuditIntegrityError("PAPER_PROTECTION_CHILD_PROGRESS_TOTAL_CHANGED")
+        pending_ids = {(fill.order_id, fill.trade_id) for fill in fills[prefix:]}
+        if pending_ids.intersection(trade.fill_ids):
+            raise AuditIntegrityError("PAPER_PROTECTION_CHILD_PROGRESS_ALREADY_APPLIED")
+        # Join the full current position using the genuine retained suffix only for
+        # validation. The checkpoint above still includes only this original receipt.
+        try:
+            joined_trade, _ = trade_step(
+                trade, TradeFillEvidence(fills[prefix:], event.stamp.received_mono_ns)
+            )
+        except ValueError as error:
+            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_CHILD_PREFIX_REQUIRED") from error
+        checkpoint_quantity = Fraction(child.executed_quantity)
+    _check_cover_position(
+        writer, replace(image, trade=joined_trade), current.transition.fills, engine
+    )
+    open_quantity = Fraction(joined_trade.open_quantity)
+    if (
+        parent.request != algo.request.model_copy(update={"envelope": None})
+        or parent.status is not AlgoStatus.TRIGGERED
+        or parent.child_order_id != child.order_id
+        or child.ownership is not Ownership.OWN
+        or child.request.dispatch_key != record.key
+        or child.request.client_id != record.client_id
+        or not child.request.reduce_only
+        or child.request.side is trade.entry_side
+        or child.executed_quantity != checkpoint_quantity
+        or Fraction(child.request.quantity) - Fraction(child.executed_quantity) < open_quantity
+        or Fraction(engine.quantity)
+        != (open_quantity if trade.entry_side is Side.BUY else -open_quantity)
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
+
+
 def _check_delivery_owner_data(
     paper: PaperRepository,
     writer: WriterConnection,
@@ -1185,6 +1518,9 @@ def _check_delivery_owner_data(
     if record != _delivery_record(paper, writer, key):
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_DELIVERY_DISPATCH_CHANGED")
     _check_delivery_parent(writer, image, record, saved, event)
+    if image.status == "PENDING" and not image.unsettled:
+        _check_working_stop_child(writer, image, record, current, saved, event_ordinal)
+        return
     if image.unsettled or image.status not in {"VERIFIED", "FLAT"}:
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING")
     _check_checkpoint_cover(
@@ -1276,6 +1612,113 @@ def latest_checkpoint(
     return result
 
 
+def _checkpoint_cut(
+    paper: PaperRepository, writer: WriterConnection, event: OutboxEvent
+) -> ProtectionCheckpointCut:
+    return _checkpoint_cut_from_checked(event, _checkpoint_row(paper, writer, event))
+
+
+def checked_checkpoint_data(
+    paper: PaperRepository, writer: WriterConnection, event: OutboxEvent
+) -> tuple[ProtectionCheckpointCut, _CheckedCheckpoint]:
+    """One original historical check and its retained DATA; never an admission."""
+    checked = _checkpoint_row(paper, writer, event)
+    return _checkpoint_cut_from_checked(event, checked), checked
+
+
+def _checkpoint_cut_from_checked(
+    event: OutboxEvent, checked: _CheckedCheckpoint
+) -> ProtectionCheckpointCut:
+    image = _checkpoint_text(event, "cover_json").encode("ascii")
+    digest = _checkpoint_text(event, "cover_sha256")
+    if sha256(image).hexdigest() != digest:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_DIGEST_CHANGED")
+    if checked.fill_projection is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_FILL_PROJECTION_REQUIRED")
+    return ProtectionCheckpointCut(
+        event.event_id, event.sequence, digest, image, checked.fill_projection
+    )
+
+
+def checkpoint_recovery_cut(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    origin: PaperProtectionOrigin,
+    *,
+    deadline_ns: int,
+) -> ProtectionCheckpointCut | None:
+    """Capture one original predecessor on the actual committed Writer."""
+    paper._verify_native_owner()
+    if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+    with writer.read_budget(read_check(paper, writer, deadline_ns)), financial_job_scope():
+        paper._sync(writer, paper._financial_scopes)
+        previous = latest_checkpoint(paper, writer, origin)
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND "
+            "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+            (PROTECTION_CHECKPOINT_KIND, origin.trade_id),
+        )
+        if not rows:
+            if previous is not None:
+                raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_PREDECESSOR_CHANGED")
+            return None
+        if type(rows[0][0]) is not str or paper._risk is None:
+            raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_JOURNAL_REQUIRED")
+        result = _checkpoint_cut(paper, writer, paper._risk._event(writer, rows[0][0]))
+        if previous != (result.cover_sha256, result.image):
+            raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_PREDECESSOR_CHANGED")
+        return result
+
+
+def reconcile_failed_checkpoint(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    origin: PaperProtectionOrigin,
+    predecessor: ProtectionCheckpointCut | None,
+    attempted_payload: bytes | None,
+    *,
+    deadline_ns: int,
+) -> ProtectionCheckpointCut | None:
+    """Read this settled attempt or its absence; a later/foreign row is never proof."""
+    paper._verify_native_owner()
+    if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+    with writer.read_budget(read_check(paper, writer, deadline_ns)), financial_job_scope():
+        paper._sync(writer, paper._financial_scopes)
+        journal = paper._risk
+        if journal is None:
+            raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_JOURNAL_REQUIRED")
+        before_sequence = 0
+        if predecessor is not None:
+            before = journal._event(writer, predecessor.event_id)
+            if (
+                before.payload.get("trade_id") != origin.trade_id
+                or _checkpoint_cut(paper, writer, before) != predecessor
+            ):
+                raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_PREDECESSOR_CHANGED")
+            before_sequence = predecessor.sequence
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND "
+            "json_extract(payload_json,'$.trade_id')=? AND seq>? ORDER BY seq",
+            (PROTECTION_CHECKPOINT_KIND, origin.trade_id, before_sequence),
+        )
+        if not rows:
+            return predecessor
+        if len(rows) != 1 or type(rows[0][0]) is not str or attempted_payload is None:
+            raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_FOREIGN_CHECKPOINT")
+        actual = journal._event(writer, rows[0][0])
+        if (
+            canonical_bytes(actual.payload) != attempted_payload
+            or actual.payload.get("primary_publication_id") != origin.publication_id
+            or actual.payload.get("event_ordinal") != origin.event_ordinal
+            or actual.payload.get("previous_cover_sha256")
+            != (None if predecessor is None else predecessor.cover_sha256)
+        ):
+            raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_ATTEMPT_CHANGED")
+        return _checkpoint_cut(paper, writer, actual)
+
+
 def _checkpoint_effect_completion(
     journal: PaperRiskRepository,
     writer: WriterConnection,
@@ -1307,7 +1750,7 @@ def _checkpoint_effect_completion(
         return None
 
 
-def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/effect receipts share one atomic FULL.
+def publish_checkpoint(  # noqa: PLR0912, PLR0915 -- Terminal checkpoint and delivery/effect receipts share one atomic FULL.
     paper: PaperRepository,
     writer: WriterConnection,
     captured: object,
@@ -1399,6 +1842,26 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
                 consumption_payload,
                 consumption_audit.sequence,
             )
+        with writer.read_budget(budget):
+            completed_payload = _trade_completed_payload(
+                paper, writer, checkpoint, image, origin, processing
+            )
+        if completed_payload is not None:
+            completed_context = AuditContext("SYSTEM", "paper.trade.completed", RiskBook.PAPER)
+            completed_audit = AuditLog(writer, paper.owner.clock).append_pending(
+                TRADE_COMPLETED_KIND, completed_payload, completed_context
+            )
+            outbox_pending(
+                writer,
+                paper.owner.clock,
+                completed_context,
+                TRADE_COMPLETED_KIND,
+                completed_payload,
+                completed_audit.sequence,
+            )
+    cast("_CheckpointCommitSource", source).protection_checkpoint_committed(
+        captured, writer, checkpoint_id
+    )
     try:
         still_trusted = paper._trust is trusted
         paper._trust = None

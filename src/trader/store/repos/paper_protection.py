@@ -21,6 +21,7 @@ from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
+from trader.store.raw_read_admission import admit_raw_read
 from trader.store.repos.base import RepositoryConflictError, outbox_pending
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
 from trader.store.repos.paper_risk import (
@@ -1442,6 +1443,22 @@ def consume_checkpoint(
     trade_id = event.payload["trade_id"]
     if type(trade_id) is not str:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_TRADE_REQUIRED")
+    admit_raw_read(
+        writer,
+        lambda: (
+            size
+            for row in writer.query(
+                (
+                    "SELECT "
+                    'COALESCE(length(CAST("payload_json" AS BLOB)),0)'
+                    " FROM event_outbox WHERE kind=? AND seq<? AND "
+                    "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1"
+                ),
+                (PROTECTION_CHECKPOINT_KIND, event.sequence, trade_id),
+            )
+            for size in row
+        ),
+    )
     rows = writer.query(
         "SELECT payload_json FROM event_outbox WHERE kind=? AND seq<? AND "
         "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
@@ -1986,6 +2003,23 @@ def _check_delivery_prefix(
     from trader.store.repos.paper import _scope  # noqa: PLC0415 -- Exact original durable cursor grammar.
 
     consumer = "paper-events:" + _scope(saved.transition.scope)
+    admit_raw_read(
+        writer,
+        lambda: (
+            size
+            for row in writer.query(
+                (
+                    "SELECT "
+                    'COALESCE(length(CAST("seq" AS BLOB)),0)'
+                    ',COALESCE(length(CAST("payload_json" AS BLOB)),0)'
+                    " FROM audit_log WHERE action='OUTBOX_ACK' AND seq<? AND "
+                    "json_extract(payload_json,'$.consumer')=? ORDER BY seq DESC LIMIT 1"
+                ),
+                (row.audit_sequence, consumer),
+            )
+            for size in row
+        ),
+    )
     cursors = writer.query(
         "SELECT seq,payload_json FROM audit_log WHERE action='OUTBOX_ACK' AND seq<? AND "
         "json_extract(payload_json,'$.consumer')=? ORDER BY seq DESC LIMIT 1",

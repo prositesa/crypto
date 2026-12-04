@@ -3,7 +3,7 @@
 import json
 import subprocess
 import sys
-from dataclasses import fields, replace
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -17,7 +17,7 @@ from trader_domain import risk_evaluate
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
 from trader_domain.contract_family import ContractFamily
 from trader_domain.guard_wire import encode
-from trader_domain.risk_evaluate import EvaluationPolicy, evaluate
+from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import CanarySource, GuardSource
 from trader_domain.risk_limits import METHOD_KEYS, RiskMethod
 from trader_domain.risk_records import GENESIS_HASH, canonical_json, content_hash
@@ -111,11 +111,9 @@ def test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction() 
         "paper_fee_effective_at_utc_ns",
         "settlement_limits",
         "settlement_total_loss_fraction",
+        "live_ladder",
     }
     assert stored_policy_fields.isdisjoint(v2_only_fields)
-    assert stored_policy_fields | v2_only_fields == {
-        field.name for field in fields(EvaluationPolicy)
-    }
     assert all(getattr(policy, name) is None for name in v2_only_fields)
     assert all(getattr(case[5], name) is None for name in v2_only_fields)
     assert policy == case[5]

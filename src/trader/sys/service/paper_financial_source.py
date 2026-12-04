@@ -100,6 +100,7 @@ from trader.store.runtime import (
     ExecutionStoreRuntime,
 )
 from trader.sys.service import paper_entry_cancel, paper_recovery
+from trader.sys.service.native_paper_v2 import native_usdm_paper_profile_v2
 from trader.sys.service.paper_configuration import (
     _SETTINGS_VALUE_IDENTITY,
     NativePaperConfiguration,
@@ -149,6 +150,8 @@ from trader_domain.paper_financial import (
 )
 from trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import (
+    PAPER_QUEUE_FORMAT,
+    PAPER_QUEUE_MODEL,
     PaperContractPrint,
     PaperDelivery,
     PaperIntentContext,
@@ -158,6 +161,7 @@ from trader_domain.paper_ports import (
     encode_state,
     encode_transition,
 )
+from trader_domain.paper_queue import QueuePolicy
 from trader_domain.risk_book import RiskScope, _down
 from trader_domain.risk_inputs import (
     LiquiditySource,
@@ -198,9 +202,11 @@ from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
 
+    from trader.adapters.paper.feed import PaperTradeObservation
     from trader.execution.engine import ExecEngine
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingAuditEntry
+    from trader.marketdata.feeds import FeedPolicy
     from trader.risk.cash import OpeningCashRequirement
     from trader.risk.memory_store import _Root
     from trader.risk.native_paper import (
@@ -226,12 +232,16 @@ if TYPE_CHECKING:
         _ProtectionStage,
         _ReceiverQuery,
     )
+    from trader.sys.service.paper_trade import PaperTradeCapture
     from trader.sys.service.retained_job import RetainedJob
-    from trader_domain.market_models import HubQuoteStatistics24hRead
+    from trader_domain.market_models import HubQuoteStatistics24hRead, StreamHost
+    from trader_domain.paper_capture import CapturedMarketInputs
     from trader_domain.paper_financial import PaperNativeProjection
+    from trader_domain.paper_ports import PaperContractPrices
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
     from trader_domain.venue_models import VenueScope
+    from trader_domain.venue_profile import VenueProfile
     from trader_domain.virtual_account import VirtualAccountConfig
 
 
@@ -578,6 +588,12 @@ class _EconomicOperation:
     entry_cancel: paper_entry_cancel.EntryCancelStage | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class _MarketPrint:
+    observation: PaperTradeObservation
+    captured: Mapping[InstrumentKey, CapturedMarketInputs]
+
+
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
 class _MarketPending:
     """Actual pre-await custody only; it cannot enroll or commit a transition."""
@@ -597,6 +613,7 @@ class _MarketPending:
     resources: AsyncExitStack
     phase: _EconomicPhase
     route: Literal["FLAT", "SETTINGS", "PRIMARY"]
+    trade: _MarketPrint | None = None
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -904,6 +921,99 @@ def _reserved_margin(ledger: ReservationLedger, pool: PaperPoolLedger) -> Decima
     )
 
 
+def _native_queue_selection(
+    keys: tuple[InstrumentKey, ...],
+    policies: object,
+) -> dict[InstrumentKey, QueuePolicy] | None:
+    if policies is None:
+        return None
+    if not isinstance(policies, tuple):
+        raise NativePaperFinancialUnavailableError("PAPER_NATIVE_IMMUTABLE_QUEUE_POLICIES_REQUIRED")
+    selected: dict[InstrumentKey, QueuePolicy] = {}
+    for row in policies:
+        if not isinstance(row, tuple):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_NATIVE_IMMUTABLE_QUEUE_POLICIES_REQUIRED"
+            )
+        match row:
+            case (key, policy):
+                if (
+                    not isinstance(key, InstrumentKey)
+                    or key not in keys
+                    or key in selected
+                    or not isinstance(policy, QueuePolicy)
+                    or policy.profile != "BASE"
+                ):
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_NATIVE_BASE_POLICY_PER_INSTRUMENT_REQUIRED"
+                    )
+                selected[key] = policy
+            case _:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_NATIVE_IMMUTABLE_QUEUE_POLICIES_REQUIRED"
+                )
+    if set(selected) != set(keys):
+        raise NativePaperFinancialUnavailableError(
+            "PAPER_NATIVE_BASE_POLICY_PER_INSTRUMENT_REQUIRED"
+        )
+    return selected
+
+
+def _require_native_paper_keys(keys: tuple[InstrumentKey, ...]) -> None:
+    try:
+        # VEN-1: the guard call sits on an earlier line than the USD-M branch.
+        foreign = any(
+            (
+                require_binance_segment(key.segment),
+                key.segment is not ContractVenue.USD_M,
+            )[1]
+            for key in keys
+        )
+    except ValueError:
+        foreign = True
+    if foreign:
+        raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+
+
+def _native_profile_selection(
+    loan: NativePaperProfileInputs,
+    market: BinanceMarketSource,
+    keys: tuple[InstrumentKey, ...],
+    selected_queues: Mapping[InstrumentKey, QueuePolicy] | None,
+    *,
+    rtt_age: int,
+    deadline_ns: int,
+) -> tuple[tuple[VenueProfile, ...], Literal[1, 2]]:
+    """Construct profile DATA while the caller retains its original source resources."""
+    fill_version: Literal[1, 2] = 1
+    if selected_queues is None:
+        profiles = tuple(
+            native_usdm_paper_profile(
+                loan,
+                market,
+                key,
+                rtt_max_age_ns=rtt_age,
+                deadline_ns=deadline_ns,
+            )
+            for key in keys
+        )
+    else:
+        profiles = tuple(
+            native_usdm_paper_profile_v2(
+                loan,
+                market,
+                key,
+                queue_policy=selected_queues[key],
+                rtt_max_age_ns=rtt_age,
+                deadline_ns=deadline_ns,
+            )
+            for key in keys
+        )
+        # All original owned factories succeeded at the same original H.
+        fill_version = PAPER_QUEUE_MODEL
+    return profiles, fill_version
+
+
 class NativePaperFinancialSource:
     """One actual Core/public-source lifetime, with actual retained bootstrap work."""
 
@@ -916,24 +1026,15 @@ class NativePaperFinancialSource:
         *,
         deadline_ns: int,
         authorities: AuthoritySource | None = None,
+        queue_policies: tuple[tuple[InstrumentKey, QueuePolicy], ...] | None = None,
     ) -> None:
         self._authorities = authorities
+        self._trade_capture: PaperTradeCapture | None = None
         if not _source_inputs_valid(settings, store, market, keys):
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+        selected_queues = _native_queue_selection(keys, queue_policies)
         clock = cast("SystemClock", store.clock)
-        try:
-            # VEN-1: the guard call sits on an earlier line than the USD-M branch.
-            foreign = any(
-                (
-                    require_binance_segment(key.segment),
-                    key.segment is not ContractVenue.USD_M,
-                )[1]
-                for key in keys
-            )
-        except ValueError:
-            foreign = True
-        if foreign:
-            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+        _require_native_paper_keys(keys)
         funding = NativePaperFunding(market, keys)
         funding.require_source(market, keys)
         if market._bundle._clock is not store.clock:
@@ -956,15 +1057,8 @@ class NativePaperFinancialSource:
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_FINANCIAL_LATENCY_SOURCE_UNSUPPORTED"
                 )
-            profiles = tuple(
-                native_usdm_paper_profile(
-                    loan,
-                    market,
-                    key,
-                    rtt_max_age_ns=rtt_age,
-                    deadline_ns=deadline_ns,
-                )
-                for key in keys
+            profiles, fill_version = _native_profile_selection(
+                loan, market, keys, selected_queues, rtt_age=rtt_age, deadline_ns=deadline_ns
             )
             if any(profile.family is not ContractFamily.CRYPTO_PERPETUAL for profile in profiles):
                 raise NativePaperFinancialUnavailableError(
@@ -1034,7 +1128,7 @@ class NativePaperFinancialSource:
                     queue_factor=settings.get(PAPER_QUEUE_AHEAD_FACTOR),
                     fault_rate=settings.get(PAPER_FAULT_RATE),
                     seed=settings.get(PAPER_SEED),
-                    fill_model_version=1,
+                    fill_model_version=fill_version,
                     calibration="UNCALIBRATED",
                     financial_policy_sha256=policy_hash(policy),
                 )
@@ -2175,6 +2269,126 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_MARKET_ORIGINAL_CLOCK_REQUIRED")
         return clock
 
+    def _check_market_trade(
+        self, runtime: NativePaperRuntime, observation: PaperTradeObservation
+    ) -> _EconomicBinding:
+        _origin, binding = _economic_bound(self)
+        economic = binding.economic
+        if (
+            runtime is not binding.runtime()
+            or economic is None
+            or asyncio.get_running_loop() is not binding.loop
+            or observation.data is None
+            or observation.trade is None
+            or observation.gap is not None
+            or observation.unavailable
+            or observation.key not in economic.venue.observation_keys()
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE")
+        _economic_actor(economic, source=self)
+        _economic_venue_binding(self, economic.venue)
+        self._require_market_trade_profile(economic.venue)
+        return economic
+
+    def _check_market_trade_receipt(self, observation: PaperTradeObservation) -> None:
+        origin = _CHECK_SOURCE(self)
+        if observation.data is None:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE")
+        receipt = observation.data.origin.receipt
+        age = origin.clock.monotonic_ns() - receipt.mono_ns
+        if not 0 <= age <= origin.max_age_ns:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_TRADE_RECEIPT_EXPIRED")
+
+    @staticmethod
+    def _require_market_trade_profile(venue: PaperVenue) -> None:
+        state = venue._state
+        if (
+            venue.settings.fill_model_version != PAPER_QUEUE_MODEL
+            or any(row.maker_queue is None for row in venue.settings.profiles)
+            or (
+                state is not None
+                and (
+                    state.fill_model_version != PAPER_QUEUE_MODEL
+                    or state.format_version != PAPER_QUEUE_FORMAT
+                    or any(row.profile.maker_queue is None for row in state.engines)
+                )
+            )
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_NATIVE_FM2_PROFILE_REQUIRED")
+
+    def paper_trade_feed(
+        self,
+        runtime: NativePaperRuntime,
+        *,
+        expected_host: StreamHost,
+        max_keys: int,
+        maxlen: int,
+        policy: FeedPolicy,
+    ) -> PaperTradeCapture:
+        """Attach original all-engine capture before this same broker's RAW queue.
+
+        This does not select or upgrade a fill model. The retained native factory
+        must already supply its actual FM2 policy and installed state. Legacy v1
+        refuses before subscribing or changing the shared hook.
+        """
+        from trader.sys.service.paper_trade import PaperCaptureLimits, PaperTradeCapture  # noqa: PLC0415 -- Compose only after the original financial Source is bound.
+
+        origin, binding = _economic_bound(self)
+        economic = binding.economic
+        if (
+            runtime is not binding.runtime()
+            or economic is None
+            or asyncio.get_running_loop() is not binding.loop
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_BOUND_CALLER_REQUIRED")
+        _economic_actor(economic, source=self)
+        _economic_venue_binding(self, economic.venue)
+        self._require_market_trade_profile(economic.venue)
+        if self._trade_capture is not None and not self._trade_capture.closed:
+            raise NativePaperFinancialUnavailableError("PAPER_CAPTURE_ALREADY_OPEN")
+        _economic_prices(economic)
+        captured = PaperTradeCapture(
+            economic.owners.hub,
+            economic.venue.market.view,
+            cast("PaperContractPrices", economic.prices),
+            economic.venue.observation_keys,
+            economic.venue.scope,
+            origin.clock,
+            PaperCaptureLimits(
+                expected_host=expected_host,
+                max_age_ns=origin.max_age_ns,
+                max_keys=max_keys,
+                maxlen=maxlen,
+                policy=policy,
+            ),
+        )
+        self._trade_capture = captured
+        return captured
+
+    async def observe_market_trade(
+        self,
+        runtime: NativePaperRuntime,
+        observation: PaperTradeObservation,
+        *,
+        deadline_ns: int,
+    ) -> PaperSaved:
+        """Apply one captured print through the original retained MARKET/FULL path."""
+        economic = self._check_market_trade(runtime, observation)
+        actual_trade = observation.trade
+        if actual_trade is None:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE")
+        _owner, _engine, methods = _economic_actor(economic, source=self)
+        machine = methods["_snapshot"](economic.records)
+        # Select only the existing original-history cases. Each original guard
+        # still checks its matching physical predecessor inside MARKET admission.
+        route: Literal["FLAT", "SETTINGS", "PRIMARY"] = "PRIMARY"
+        if not machine.orders:
+            route = "SETTINGS" if machine.dispatches or machine.dispatch_states else "FLAT"
+        trade = _MarketPrint(observation, MappingProxyType(dict(observation.captured_inputs())))
+        return await self._observe_market(
+            runtime, deadline_ns=deadline_ns, route=route, trade=trade
+        )
+
     async def refresh_market(self, runtime: NativePaperRuntime, *, deadline_ns: int) -> PaperSaved:
         """Run exactly one original refresh under retained, non-send ownership."""
         return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
@@ -2200,12 +2414,25 @@ class NativePaperFinancialSource:
         """
         return await self._observe_market(runtime, deadline_ns=deadline_ns, route="SETTINGS")
 
+    def _check_new_market_route(
+        self,
+        route: Literal["FLAT", "SETTINGS", "PRIMARY"],
+        machine: NativePaperMachineSnapshot,
+    ) -> None:
+        if route == "FLAT" and (machine.orders or machine.dispatches or machine.dispatch_states):
+            raise NativePaperFinancialUnavailableError("PAPER_FLAT_MARKET_NEVER_TRADED_REQUIRED")
+        if route == "PRIMARY" and not machine.orders:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_EXISTING_PRIMARY_REQUIRED")
+        if route == "SETTINGS":
+            self._check_settings_market_machine(machine)
+
     async def _observe_market(
         self,
         runtime: NativePaperRuntime,
         *,
         deadline_ns: int,
         route: Literal["FLAT", "SETTINGS", "PRIMARY"],
+        trade: _MarketPrint | None = None,
     ) -> PaperSaved:
         origin, binding = _economic_bound(self)
         economic, caller = binding.economic, asyncio.current_task()
@@ -2225,12 +2452,8 @@ class NativePaperFinancialSource:
         owner, engine, methods = _economic_actor(economic, source=self)
         repository = owner.repository
         machine = methods["_snapshot"](economic.records)
-        if route == "FLAT" and (machine.orders or machine.dispatches or machine.dispatch_states):
-            raise NativePaperFinancialUnavailableError("PAPER_FLAT_MARKET_NEVER_TRADED_REQUIRED")
-        if route == "PRIMARY" and not machine.orders:
-            raise NativePaperFinancialUnavailableError("PAPER_MARKET_EXISTING_PRIMARY_REQUIRED")
-        if route == "SETTINGS":
-            self._check_settings_market_machine(machine)
+        if trade is None:
+            self._check_new_market_route(route, machine)
         _economic_prices(economic)
         now = origin.clock.monotonic_ns()
         deadline = min(deadline_ns, now + origin.read_wait_ns)
@@ -2254,6 +2477,7 @@ class NativePaperFinancialSource:
             resources,
             phase,
             route,
+            trade,
         )
         ready = asyncio.Event()
         task = binding.loop.create_task(self._run_market(pending, ready))
@@ -2475,6 +2699,49 @@ class NativePaperFinancialSource:
             phase,
         )
 
+    async def _market_trade_duplicate(self, pending: _MarketPending) -> PaperSaved | None:
+        """Read under the already-retained pending; acquire no physical operation."""
+        captured_trade = pending.trade
+        if captured_trade is not None:
+            observation = captured_trade.observation
+            self._check_market_trade(pending.runtime, observation)
+            trade = observation.trade
+            if trade is None:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE"
+                )
+            duplicate = await pending.binding.venue.trade_receipt_with_deadline(
+                observation.key, trade, deadline_ns=pending.deadline_ns
+            )
+            _market_pending_permission(self, pending)
+            if duplicate is not None:
+                # Original pending-only retirement handles the real read and
+                # barrier. No funding/capture/new economic operation/install.
+                return duplicate
+            self._check_market_trade_receipt(observation)
+            self._check_new_market_route(
+                pending.route, cast("NativePaperMachineSnapshot", pending.machine)
+            )
+        return None
+
+    async def _apply_market_observation(self, operation: _MarketOperation) -> PaperSaved:
+        """Apply on the parent's issued physical handle and original retained task."""
+        pending = operation.pending
+        captured_trade = pending.trade
+        if captured_trade is None:
+            return await operation.binding.venue.refresh()
+        self._check_market_trade(pending.runtime, captured_trade.observation)
+        self._check_market_trade_receipt(captured_trade.observation)
+        trade = captured_trade.observation.trade
+        if trade is None:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE")
+        return await operation.binding.venue.observe_trade(
+            captured_trade.observation.key,
+            trade,
+            captured=captured_trade.captured,
+            deadline_ns=pending.deadline_ns,
+        )
+
     async def _run_market(self, pending: _MarketPending, ready: asyncio.Event) -> _EconomicOutcome:
         await ready.wait()
         _market_pending_issued(self, pending)
@@ -2495,6 +2762,10 @@ class NativePaperFinancialSource:
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_MARKET_RETAINED_RESOURCES_REQUIRED"
                 )
+            duplicate = await self._market_trade_duplicate(pending)
+            if duplicate is not None:
+                outcome.value = duplicate
+                return outcome
             repository = pending.binding.owners.repository
             await resources.enter_async_context(repository.admission(RiskBook.PAPER))
             _market_pending_current(self, pending)
@@ -2506,7 +2777,7 @@ class NativePaperFinancialSource:
             pending.binding.operations[task] = operation
             pending.binding.issued[id(operation)] = operation, ()
             _market_current(self, operation)
-            outcome.value = await operation.binding.venue.refresh()
+            outcome.value = await self._apply_market_observation(operation)
             await paper.owner.run(lambda writer: _economic_barrier(paper, writer))
             operation.phase.reaped = True
             if not operation.phase.installed:
@@ -5904,9 +6175,16 @@ class NativePaperFinancialSource:
         if economic.operations or economic.issued or economic.market_pending or economic.failures:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT")
 
-    def close(self) -> None:
-        origin = _CHECK_SOURCE(self, allow_closed=True)
-        origin.closed[0] = True
+    def _close_trade_capture(self) -> BaseException | None:
+        capture = self._trade_capture
+        if capture is not None:
+            try:
+                capture.close()
+            except BaseException as error:  # noqa: BLE001 -- Preserve interrupts while completing the original Source retirement.
+                return error
+        return None
+
+    def _retire_source_origin(self, origin: _SourceOrigin) -> None:
         retained = bool(_protection_operation("close_pending")(self))
         for binding in origin.bound:
             for life in _primary_query_lifecycles(binding):
@@ -5947,6 +6225,22 @@ class NativePaperFinancialSource:
         origin.funding.close()
         if not retained:
             origin.bound.clear()
+
+    def close(self) -> None:
+        origin = _CHECK_SOURCE(self, allow_closed=True)
+        origin.closed[0] = True
+        capture_error = self._close_trade_capture()
+        try:
+            self._retire_source_origin(origin)
+        except BaseException as error:
+            if capture_error is not None:
+                raise BaseExceptionGroup(
+                    "PAPER capture cleanup and original Source retirement failed",
+                    [capture_error, error],
+                ) from None
+            raise
+        if capture_error is not None:
+            raise capture_error
 
 
 def _fresh_restore_cut(origin: _SourceOrigin, binding: _RuntimeBinding) -> NativePaperFundingCut:
@@ -6127,9 +6421,20 @@ def load_native_flat_financial_source(
     *,
     deadline_ns: int,
     authorities: AuthoritySource | None = None,
+    queue_policies: tuple[tuple[InstrumentKey, QueuePolicy], ...] | None = None,
 ) -> NativePaperFinancialSource:
+    if queue_policies is None:
+        return NativePaperFinancialSource(
+            settings, store, market, keys, deadline_ns=deadline_ns, authorities=authorities
+        )
     return NativePaperFinancialSource(
-        settings, store, market, keys, deadline_ns=deadline_ns, authorities=authorities
+        settings,
+        store,
+        market,
+        keys,
+        deadline_ns=deadline_ns,
+        authorities=authorities,
+        queue_policies=queue_policies,
     )
 
 

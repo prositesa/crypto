@@ -53,7 +53,7 @@ class PaperSettings(BaseModel):
     queue_factor: Decimal
     fault_rate: Annotated[Decimal, Field(ge=0, le=1, allow_inf_nan=False)]
     seed: Annotated[StrictInt, Field(ge=0)]
-    fill_model_version: Literal[1]
+    fill_model_version: Literal[1, 2]
     calibration: Literal["UNCALIBRATED"]
     financial_policy_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = Field(
         default=None, exclude_if=_absent_financial
@@ -80,8 +80,16 @@ class PaperSettings(BaseModel):
             or len(keys) != len(self.capital)
         ):
             raise ValueError("every distinct profile has exactly one explicit capital allocation")
-        if self.impact_bps != 0 or self.queue_factor != 1:
-            raise ValueError("model v1 implements declared zero impact and unit queue factor only")
+        if self.impact_bps != 0:
+            raise ValueError("only declared zero impact is implemented")
+        if self.fill_model_version == 1:
+            if self.queue_factor != 1 or any(p.maker_queue is not None for p in self.profiles):
+                raise ValueError("model v1 implements unit queue factor without FM2 policy")
+        elif any(
+            p.maker_queue is None or p.maker_queue.ahead_factor != self.queue_factor
+            for p in self.profiles
+        ):
+            raise ValueError("model v2 requires each explicit queue policy and its declared factor")
         for profile in self.profiles:
             caps = profile.capabilities
             if (

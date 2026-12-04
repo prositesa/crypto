@@ -15,7 +15,7 @@ The engine's marked-equity ledger is independent of the guard's E_v ledger.
 from decimal import ROUND_FLOOR, Context, Decimal
 from enum import StrEnum
 from fractions import Fraction
-from typing import Annotated, Final, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
 
@@ -368,6 +368,29 @@ class ResumeAuthorization(_Model):
     trip_ids: tuple[StrictStr, ...]
 
 
+class LiveCapitalState(_Model):
+    """Audited SYSTEM state inside the existing per-account RiskState journal."""
+
+    mode: Literal["SMALL", "LADDER"]
+    rung: Share
+    ai_share: Share | None
+    source_ref: Annotated[StrictStr, Field(min_length=1)]
+    revision: Annotated[NonnegativeInt, Field(ge=1)]
+    ai_source_ref: StrictStr | None
+    step_started_exchange_ms: NonnegativeInt
+    drawdown_trip_id: StrictStr | None
+    drawdown_resume_ref: StrictStr | None
+    step_facts_ref: StrictStr | None
+
+    @model_validator(mode="after")
+    def _capital_state(self) -> Self:
+        if self.rung not in (Decimal("0.10"), Decimal("0.25"), Decimal("0.50"), Decimal(1)):
+            raise ValueError("an approved SYSTEM capital rung is required")
+        if (self.ai_share is None) != (self.ai_source_ref is None):
+            raise ValueError("AI tightening retains its original source reference")
+        return self
+
+
 class RiskState(_Model):
     book: RiskBook
     scope: RiskScope
@@ -376,6 +399,9 @@ class RiskState(_Model):
     ledger: NavLedger
     day: DayLedger
     working: WorkingLimits = WorkingLimits()
+    capital_ladder: LiveCapitalState | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     trips: tuple[Trip, ...] = ()
     consecutive_losses: NonnegativeInt = 0
     malformed_streak: NonnegativeInt = 0
@@ -425,6 +451,10 @@ class RiskState(_Model):
         identities = [(trip.kind, trip.source, trip.scope) for trip in self.trips]
         if len(ids) != len(set(ids)) or len(identities) != len(set(identities)):
             raise ValueError("an active trip has one id and one scoped identity")
+        if self.capital_ladder is not None and (
+            self.scope.kind is not ScopeKind.VENUE or self.book is not RiskBook.LIVE
+        ):
+            raise ValueError("capital ladder state belongs to one native LIVE account")
         if self.durable and self.status is StateStatus.FRESH:
             raise ValueError("a durable account is never FRESH")
         return self

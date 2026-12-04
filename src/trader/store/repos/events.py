@@ -9,13 +9,17 @@ from typing import TYPE_CHECKING
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, now
 from trader.store.audit_db import AuditLog as Audit
+from trader.store.connection import WriterConnection
+from trader.store.raw_read_admission import admit_raw_read
 from trader.store.repos.base import RepositoryConflictError
 from trader_domain.canonical_json import loads_strict
 from trader_domain.financial_job_scope import once_by_bytes_detached
 from trader_domain.risk_records import JsonObject, canonical_json, plain_object
 
 if TYPE_CHECKING:
-    from trader.store.connection import ReaderConnection, WriterConnection
+    from collections.abc import Iterator
+
+    from trader.store.connection import ReaderConnection
     from trader.store.writer_thread import WriterThread
 
 
@@ -54,6 +58,27 @@ def read_events(
         or not 1 <= limit <= MAX_EVENT_BATCH
     ):
         raise ValueError("outbox read bounds refused")
+    if isinstance(handle, WriterConnection):
+        admit_raw_read(
+            handle,
+            lambda: (
+                size
+                for row in handle.query(
+                    (
+                        "SELECT "
+                        'COALESCE(length(CAST("seq" AS BLOB)),0)'
+                        ',COALESCE(length(CAST("event_id" AS BLOB)),0)'
+                        ',COALESCE(length(CAST("kind" AS BLOB)),0)'
+                        ',COALESCE(length(CAST("payload_json" AS BLOB)),0)'
+                        ',COALESCE(length(CAST("payload_hash" AS BLOB)),0)'
+                        ',COALESCE(length(CAST("audit_seq" AS BLOB)),0)'
+                        " FROM event_outbox WHERE seq>? ORDER BY seq LIMIT ?"
+                    ),
+                    (after, limit),
+                )
+                for size in row
+            ),
+        )
     rows = handle.query(
         (
             "SELECT seq,event_id,kind,payload_json,payload_hash,audit_seq FROM"
@@ -83,6 +108,23 @@ def read_events(
             != event_id
         ):
             raise AuditIntegrityError("OUTBOX_ID_CHANGED")
+        if isinstance(handle, WriterConnection):
+
+            def measure_lengths(audit_seq: int = audit_seq) -> Iterator[object]:
+                return (
+                    size
+                    for row in handle.query(
+                        (
+                            "SELECT "
+                            'COALESCE(length(CAST("payload_json" AS BLOB)),0)'
+                            " FROM audit_log WHERE seq=?"
+                        ),
+                        (audit_seq,),
+                    )
+                    for size in row
+                )
+
+            admit_raw_read(handle, measure_lengths)
         audited = handle.query("SELECT payload_json FROM audit_log WHERE seq=?", (audit_seq,))
         if len(audited) != 1 or audited[0][0] != body:
             raise AuditIntegrityError("OUTBOX_AUDIT_BINDING_CHANGED")

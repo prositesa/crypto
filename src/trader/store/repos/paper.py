@@ -30,6 +30,7 @@ from genesis, exactly as before.
 
 from __future__ import annotations
 
+import asyncio
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
@@ -3533,6 +3534,74 @@ class PaperRepository:
 
         return self.owner.call(read)
 
+    async def operation_with_deadline(
+        self, scope: VenueScope, operation_id: str, *, deadline_ns: int
+    ) -> PaperSaved | None:
+        """Read the checked original receipt on this owner within the caller's H.
+
+        The old synchronous operation executes inline on its actual Writer,
+        under this read lease. No event-loop call(), new thread, write, Store,
+        clock or replacement deadline is introduced. Cancellation settles this
+        same original submitted read before it is propagated.
+        """
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("PAPER_OPERATION_ORIGINAL_READ_DEADLINE_REQUIRED")
+        owner, clock = self.owner, self.owner.clock
+
+        def deadline() -> None:
+            if self.owner is not owner or owner.clock is not clock:
+                raise RepositoryError("PAPER_OPERATION_ORIGINAL_OWNER_CHANGED")
+            if clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED")
+
+        def read(writer: WriterConnection) -> PaperSaved | None:
+            def check() -> None:
+                deadline()
+                if not owner.audit_connection_is_owned(writer):
+                    raise RepositoryError("PAPER_OPERATION_ORIGINAL_WRITER_REQUIRED")
+
+            check()
+            active = writer._active_read_budget() is not None
+            with writer.narrow_read_budget(check) if active else writer.read_budget(check):
+                writer.check_read_budget()
+                # WriterThread.call is inline on this SAME actual owner thread.
+                # This keeps the existing operation body/call shape unchanged.
+                result = self.operation(scope, operation_id)
+                writer.check_read_budget()
+                return result
+
+        deadline()
+        task = asyncio.create_task(owner.run(_in_job_scope(read)), name="paper-operation-read")
+        result = await self._settle_operation_read(task)
+        deadline()
+        return result
+
+    @staticmethod
+    async def _settle_operation_read(
+        task: asyncio.Task[PaperSaved | None],
+    ) -> PaperSaved | None:
+        """Settle the same original read before propagating any caller withdrawal."""
+        cancelled: asyncio.CancelledError | None = None
+        while True:
+            try:
+                result = await asyncio.shield(task)
+            except asyncio.CancelledError as error:
+                if task.cancelled():
+                    raise
+                if cancelled is None:
+                    cancelled = error
+            except BaseException as error:
+                if cancelled is not None:
+                    raise BaseExceptionGroup(
+                        "PAPER receipt read cancellation and original Store failure",
+                        [cancelled, error],
+                    ) from None
+                raise
+            else:
+                if cancelled is not None:
+                    raise cancelled
+                return result
+
     def batches(self, scope: VenueScope, *, after: int, limit: int) -> tuple[PaperSaved, ...]:
         if (
             type(after) is not int
@@ -3650,9 +3719,9 @@ class PaperRepository:
         self.owner.call(_in_job_scope(write))
 
     def result_batches(
-        self, scope: VenueScope, *, after: int, limit: int
+        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int | None = None
     ) -> tuple[PaperResultBatch, ...]:
-        """The PAPER result export: quality always travels with the actual cuts."""
+        """Original result/gap export, optionally bounded by the unchanged read horizon."""
         if (
             type(after) is not int
             or after < 0
@@ -3660,27 +3729,51 @@ class PaperRepository:
             or not 1 <= limit <= _BATCH
         ):
             raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
+        if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
+            raise RepositoryError("PAPER_RESULT_ORIGINAL_READ_DEADLINE_REQUIRED")
+        owner, clock = self.owner, self.owner.clock
 
         def read(writer: WriterConnection) -> tuple[PaperResultBatch, ...]:
-            self._sync(writer, self._scopes(scope))
-            chain = self._chains.get(_scope(scope))
-            if chain is None:
-                return ()
-            start = bisect_right(chain.sequences, after)
-            stop = min(start + limit, len(chain.revisions))
-            if start >= stop:
-                return ()
-            return tuple(
-                result_batch(
-                    saved,
-                    from_utc_ns=chain.genesis.transition.utc_ns,
-                    gaps=tuple(self._result_gaps),
-                    coverage_complete=self._result_coverage_complete,
-                )
-                for saved in self._rebuild(writer, chain, start, stop)
-            )
+            def check() -> None:
+                if (
+                    self.owner is not owner
+                    or owner.clock is not clock
+                    or not owner.audit_connection_is_owned(writer)
+                ):
+                    raise RepositoryError("PAPER_RESULT_ORIGINAL_WRITER_REQUIRED")
+                if deadline_ns is not None and clock.monotonic_ns() >= deadline_ns:
+                    raise TimeoutError("PAPER_RESULT_ORIGINAL_READ_DEADLINE_EXPIRED")
 
-        return self.owner.call(read)
+            with nullcontext() if deadline_ns is None else writer.read_budget(check):
+                writer.check_read_budget()
+                self._sync(writer, self._scopes(scope))
+                writer.check_read_budget()
+                chain = self._chains.get(_scope(scope))
+                if chain is None:
+                    return ()
+                start = bisect_right(chain.sequences, after)
+                stop = min(start + limit, len(chain.revisions))
+                if start >= stop:
+                    return ()
+                gaps = []
+                for gap in self._result_gaps:
+                    writer.check_read_budget()
+                    gaps.append(gap)
+                result = []
+                for saved in self._rebuild(writer, chain, start, stop):
+                    writer.check_read_budget()
+                    result.append(
+                        result_batch(
+                            saved,
+                            from_utc_ns=chain.genesis.transition.utc_ns,
+                            gaps=tuple(gaps),
+                            coverage_complete=self._result_coverage_complete,
+                        )
+                    )
+                    writer.check_read_budget()
+                return tuple(result)
+
+        return owner.call(_in_job_scope(read))
 
     def learning_batches(
         self, scope: VenueScope, *, after: int, limit: int
@@ -4056,11 +4149,37 @@ class PaperRepository:
             full.backend,
         )
 
-    async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
+    @staticmethod
+    def _check_commit_deadline(check: Callable[[], None] | None) -> None:
+        if check is not None:
+            check()
+
+    async def commit(self, transition: PaperTransition) -> PaperSaved:
+        return await self._commit(transition)
+
+    async def commit_with_deadline(
+        self, transition: PaperTransition, *, deadline_ns: int
+    ) -> PaperSaved:
+        """Original commit restricted by H in this SAME owner's monotonic domain."""
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("PAPER_COMMIT_ORIGINAL_DEADLINE_REQUIRED")
+        clock = self.owner.clock
+
+        def check() -> None:
+            if clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("PAPER_COMMIT_DEADLINE")
+
+        check()
+        return await self._commit(transition, check=check)
+
+    async def _commit(  # noqa: C901, PLR0915 -- Preserve original FULL/accounting body.
+        self, transition: PaperTransition, *, check: Callable[[], None] | None = None
+    ) -> PaperSaved:
         # The venue already constructed this typed transition. Its canonical/semantic
         # encoding belongs to _commit_pending's actual Writer job before authored SQL;
         # do not serialize/decode an in-process copy in another job first. Measured
         # native original protection: _persist consumed 2.058 s of the same deadline.
+        self._check_commit_deadline(check)
         proposed = transition
         financial_inputs = None
         ports = self._native_flat_ports
@@ -4111,7 +4230,10 @@ class PaperRepository:
                 None if economic is None else source.economic_predecessor(self, economic, writer)
             )
             try:
-                with writer.transaction():
+                transaction = (
+                    writer.transaction() if check is None else writer.transaction(check=check)
+                )
+                with transaction:
                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
             except BaseException:
                 self._trust = None
@@ -4159,6 +4281,7 @@ class PaperRepository:
             return saved
 
         def apply_job(writer: WriterConnection) -> PaperSaved:
+            self._check_commit_deadline(check)
             # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: inside this one Writer job each immutable
             # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
             # observation commit encoded the cut/policy 21 times and the transition 7 times).
@@ -4167,6 +4290,7 @@ class PaperRepository:
 
         # WriterThread delivers only after the original FULL transaction exits.
         try:
+            self._check_commit_deadline(check)
             saved = await self.owner.run(apply_job)
             if ports is not None:
                 await source.after_full(proposed)

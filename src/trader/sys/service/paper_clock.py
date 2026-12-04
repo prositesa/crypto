@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from trader.marketdata.clock_sync import RestTimeSource
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.sys.service.paper_runtime import NativePaperRuntime
-    from trader_domain.clock import ClockOffsetPolicy, OffsetEstimate
+    from trader_domain.clock import ClockOffsetPolicy, ClockOffsetSnapshot, OffsetEstimate
     from trader_domain.clock_service import (
         ClockRefreshResult,
         OwnedClockRound,
@@ -156,6 +156,11 @@ class _ClockService:
     def clock_refused(self) -> Callable[[], None]:
         self._bundle._require_open()
         return self._bundle._handler
+
+    def offset_snapshot(self) -> ClockOffsetSnapshot:
+        """Read the original owned snapshot without restamping, refreshing or projecting it."""
+        self._bundle._require_open()
+        return self._original.offset_snapshot()
 
     def estimate(self) -> OffsetEstimate:
         return self._bundle.exchange_time.estimate()

@@ -18,8 +18,8 @@ of every request at INFO; a scrubbing filter is attached to it for the life of t
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable, Mapping
-from contextlib import suppress
+from collections.abc import Awaitable, Callable, Iterator, Mapping
+from contextlib import contextmanager, suppress
 from typing import Final
 
 import httpx2
@@ -42,7 +42,12 @@ from trader.adapters.base.transport.model import (
     HttpResponse,
     TransportSettings,
 )
-from trader.adapters.base.transport.protocol import HttpSession
+from trader.adapters.base.transport.protocol import (
+    HttpAttemptObservation,
+    HttpAttemptObserver,
+    HttpSession,
+    _AttemptPolicy,
+)
 from trader.adapters.base.transport.scrub import PatternScrubber, Scrubber, ScrubbingLogFilter
 from trader.adapters.base.transport.tls import build_tls_context
 from trader.adapters.base.transport.wire import (
@@ -238,14 +243,45 @@ class Httpx2Transport:
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
         """Send ``request`` once; see ``HttpTransport.send``."""
-        if self._closed:
-            raise TransportClosedError("the transport is closed")
-        prepared = prepare_request(request, self._settings)
+        with self._observed_attempt(request.method.value, request.path) as attempt:
+            if self._closed:
+                raise TransportClosedError("the transport is closed")
+            try:
+                prepared = prepare_request(request, self._settings)
+            except RequestRefusedError:
+                if attempt is not None:
+                    attempt.policy(allowed=False)
+                raise
+            if attempt is not None:
+                attempt.policy(allowed=True)
 
-        def exchange(tracker: PhaseTracker, start_ns: int) -> Awaitable[HttpResponse]:
-            return self._exchange(prepared, deadlines, tracker, start_ns)
+            def exchange(tracker: PhaseTracker, start_ns: int) -> Awaitable[HttpResponse]:
+                return self._exchange(prepared, deadlines, tracker, start_ns)
 
-        return await self._guarded(prepared, deadlines, exchange)
+            return await self._guarded(prepared, deadlines, exchange)
+
+    def observe_attempts(self, observer: HttpAttemptObserver) -> HttpAttemptObservation:
+        """Install metadata observation on this SAME resource, without changing its ownership.
+
+        The source supplies per-operation attribution; this transport holds no mutable role.
+        """
+        current = getattr(self, "_attempt_observation", None)
+        if current is not None and not current.closed:
+            raise RuntimeError("an HTTP attempt observation is already active")
+        observation = HttpAttemptObservation(observer)
+        if self._in_flight > 0:
+            observation.mark_incomplete_start()
+        self._attempt_observation = observation
+        return observation
+
+    @contextmanager
+    def _observed_attempt(self, method: str, path: str) -> Iterator[_AttemptPolicy | None]:
+        observation = getattr(self, "_attempt_observation", None)
+        if observation is None or observation.closed:
+            yield None
+        else:
+            with observation.attempt(method, path) as policy:
+                yield policy
 
     def open_session(self, origin: str) -> HttpSession:
         """A session to ``origin``: sequential GETs on one kept-alive connection."""
@@ -259,31 +295,39 @@ class Httpx2Transport:
         self, holder: _Holder, request: HttpRequest, deadlines: Deadlines
     ) -> HttpResponse:
         """One request of a session. Called by ``_Httpx2Session``; the checks are made here."""
-        if self._closed or holder.closed:
-            raise TransportClosedError("the session is closed")
-        check_session_origin(request, holder.origin)
-        if holder.busy:
-            raise RequestRefusedError("a session carries one request at a time")
-        prepared = prepare_request(request, self._settings, keep_alive=True)
-
-        async def exchange(tracker: PhaseTracker, start_ns: int) -> HttpResponse:
-            client = holder.client
-            if client is None:
-                client = holder.client = self._new_client(keep_alive=True)
+        with self._observed_attempt(request.method.value, request.path) as attempt:
+            if self._closed or holder.closed:
+                raise TransportClosedError("the session is closed")
+            check_session_origin(request, holder.origin)
+            if holder.busy:
+                raise RequestRefusedError("a session carries one request at a time")
             try:
-                return await self._send_on(client, prepared, deadlines, tracker, start_ns)
-            except BaseException:
-                # A fault, a deadline or a cancellation: this connection is never used again.
-                await self._drop_client(holder)
+                prepared = prepare_request(request, self._settings, keep_alive=True)
+            except RequestRefusedError:
+                if attempt is not None:
+                    attempt.policy(allowed=False)
                 raise
-            finally:
-                client.cookies.clear()
+            if attempt is not None:
+                attempt.policy(allowed=True)
 
-        holder.busy = True
-        try:
-            return await self._guarded(prepared, deadlines, exchange)
-        finally:
-            holder.busy = False
+            async def exchange(tracker: PhaseTracker, start_ns: int) -> HttpResponse:
+                client = holder.client
+                if client is None:
+                    client = holder.client = self._new_client(keep_alive=True)
+                try:
+                    return await self._send_on(client, prepared, deadlines, tracker, start_ns)
+                except BaseException:
+                    # A fault, a deadline or a cancellation: this connection is never used again.
+                    await self._drop_client(holder)
+                    raise
+                finally:
+                    client.cookies.clear()
+
+            holder.busy = True
+            try:
+                return await self._guarded(prepared, deadlines, exchange)
+            finally:
+                holder.busy = False
 
     async def close_session(self, holder: _Holder) -> None:
         """End a session: close its client, which aborts a request in flight. Idempotent."""

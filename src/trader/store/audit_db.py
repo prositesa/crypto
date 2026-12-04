@@ -9,17 +9,19 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from functools import partial
 from threading import Lock
 from typing import TYPE_CHECKING, Final
 from weakref import WeakKeyDictionary
 
 from trader.store.connection import ReaderConnection, WriterConnection
+from trader.store.raw_read_admission import admit_raw_read
 from trader_domain.canonical_json import loads_strict
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json, plain_object
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
     from trader.store.store import Store
     from trader.store.writer_thread import WriterThread
@@ -32,6 +34,40 @@ _FIELDS: Final = (
     "esult,payload_json,payload_hash,prev_hash,row_hash,risk_record_ha"
     "sh"
 )
+
+
+def _audit_batch_lengths(writer: WriterConnection, expected: AuditHead) -> Iterator[object]:
+    return (
+        size
+        for row in writer.query(
+            (
+                "SELECT "
+                'COALESCE(length(CAST("seq" AS BLOB)),0)'
+                ',COALESCE(length(CAST("database_name" AS BLOB)),0)'
+                ',COALESCE(length(CAST("book" AS BLOB)),0)'
+                ',COALESCE(length(CAST("ts_utc_ns" AS BLOB)),0)'
+                ',COALESCE(length(CAST("ts_ns" AS BLOB)),0)'
+                ',COALESCE(length(CAST("actor" AS BLOB)),0)'
+                ',COALESCE(length(CAST("component" AS BLOB)),0)'
+                ',COALESCE(length(CAST("user" AS BLOB)),0)'
+                ',COALESCE(length(CAST("ai_provider" AS BLOB)),0)'
+                ',COALESCE(length(CAST("ai_model" AS BLOB)),0)'
+                ',COALESCE(length(CAST("action" AS BLOB)),0)'
+                ',COALESCE(length(CAST("input_ref" AS BLOB)),0)'
+                ',COALESCE(length(CAST("decision" AS BLOB)),0)'
+                ',COALESCE(length(CAST("risk_result" AS BLOB)),0)'
+                ',COALESCE(length(CAST("execution_result" AS BLOB)),0)'
+                ',COALESCE(length(CAST("payload_json" AS BLOB)),0)'
+                ',COALESCE(length(CAST("payload_hash" AS BLOB)),0)'
+                ',COALESCE(length(CAST("prev_hash" AS BLOB)),0)'
+                ',COALESCE(length(CAST("row_hash" AS BLOB)),0)'
+                ',COALESCE(length(CAST("risk_record_hash" AS BLOB)),0)'
+                " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?"
+            ),
+            (expected.sequence, BATCH),
+        )
+        for size in row
+    )
 
 
 class AuditIntegrityError(ValueError):
@@ -256,10 +292,12 @@ class AuditLog:
         return head
 
     def _verify_after(self, expected: AuditHead, *, anchor: AuditHead | None = None) -> AuditHead:
-        writer = self.handle if type(self.handle) is WriterConnection else None
+        writer = self.handle if isinstance(self.handle, WriterConnection) else None
         while True:
             if self._abort_check is not None:
                 self._abort_check()
+            if writer is not None:
+                admit_raw_read(writer, partial(_audit_batch_lengths, writer, expected))
             rows = self.handle.query(
                 "SELECT " + _FIELDS + " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?",  # noqa: S608 - identifiers are fixed source constants; values are bound
                 (expected.sequence, BATCH),
@@ -327,6 +365,23 @@ class AuditLog:
         return tuple(found)
 
     def payload(self, sequence: int) -> JsonObject:
+        handle = self.handle
+        if isinstance(handle, WriterConnection):
+            admit_raw_read(
+                handle,
+                lambda: (
+                    size
+                    for row in handle.query(
+                        (
+                            "SELECT "
+                            'COALESCE(length(CAST("payload_json" AS BLOB)),0)'
+                            " FROM audit_log WHERE seq=?"
+                        ),
+                        (sequence,),
+                    )
+                    for size in row
+                ),
+            )
         rows = self.handle.query("SELECT payload_json FROM audit_log WHERE seq=?", (sequence,))
         if not rows or type(rows[0][0]) is not str:
             raise AuditIntegrityError("AUDIT_EFFECT_REFERENCE_MISSING")
@@ -351,11 +406,8 @@ class NativeAuditPrefix:
     def __init__(self, writer: WriterConnection, owner: WriterThread) -> None:
         from trader.store.writer_thread import WriterThread as NativeWriter  # noqa: PLC0415 - native owner, avoid import cycle
 
-        if (
-            type(writer) is not WriterConnection
-            or type(owner) is not NativeWriter
-            or not writer.audit_observer_owned
-            or not (NativeWriter.audit_connection_is_owned(owner, writer))
+        if not writer.audit_observer_owned or not (
+            NativeWriter.audit_connection_is_owned(owner, writer)
         ):
             raise AuditIntegrityError("AUDIT_NATIVE_PREFIX_OWNER_REQUIRED")
         self._writer, self._owner = writer, owner

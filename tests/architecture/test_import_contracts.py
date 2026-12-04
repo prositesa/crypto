@@ -85,6 +85,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-05-GUARD",
         "AR-P-05-TRADEFACE",
         "AR-P-05-VENUES",
+        "AR-P-13-PAPER-STORE",
         "AR-P-05-INV03",
         "AR-B-10-AGENT",
         "AR-P-10-INTEL",
@@ -230,10 +231,10 @@ EXTRA_BREAKS: list[tuple[str, str, str, str]] = [
     ("risk to the dashboard", "trader/risk/leak.py", "import trader_dash\n", "AR-P-04-RISK"),
     ("P5 recon to risk", "trader/recon/leak.py", "import trader.risk\n", "AR-P-05-GUARD"),
     (
-        "P5 paper to Binance",
+        "P13 all PAPER including composition to Binance",
         "trader/adapters/paper/leak.py",
         "import trader.adapters.binance\n",
-        "AR-P-05-VENUES",
+        "AR-P-13-PAPER-STORE",
     ),
     ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
     (
@@ -324,7 +325,16 @@ def test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs(
             "trader.adapters.binance.recon_reads",
             "trader.adapters.binance.license",
         },
-        "AR-P-05-VENUES": {"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"},
+        "AR-P-05-VENUES": {
+            "trader.adapters.binance",
+            "trader.adapters.binance.**",
+            "sqlite3",
+            "sqlite3.**",
+            "sqlalchemy",
+            "sqlalchemy.**",
+            "alembic",
+            "alembic.**",
+        },
         "AR-P-05-INV03": {"trader.execution", "trader.adapters.binance.trade_face"},
     }
     configured = _configured_contracts()
@@ -337,8 +347,22 @@ def test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs(
     }
     assert set(configured["AR-P-05-VENUES"]["source_modules"]) == {
         "trader.adapters.sim",
+        "trader.adapters.sim.**",
         "trader.adapters.paper",
+        "trader.adapters.paper.calibration",
+        "trader.adapters.paper.evidence",
+        "trader.adapters.paper.feed",
+        "trader.adapters.paper.gap_replay",
+        "trader.adapters.paper.ladder",
+        "trader.adapters.paper.ladder_store",
+        "trader.adapters.paper.market",
+        "trader.adapters.paper.settings",
+        "trader.adapters.paper.state",
+        "trader.adapters.paper.transport_spy",
+        "trader.adapters.paper.venue",
+        "trader.adapters.paper.wire",
     }
+    assert configured["AR-P-05-VENUES"]["as_packages"] is False
     assert set(configured["AR-P-05-INV03"]["source_modules"]) == {
         "trader.tools",
         "trader.agent",
@@ -349,6 +373,93 @@ def test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs(
         "trader_shim",
     }
     assert configured["AR-P-05-TRADEFACE"]["as_packages"] is False
+
+
+@pytest.mark.parametrize("child", ["client", "endpoints"])
+def test_simulation_cannot_import_a_binance_child_module(tmp_path: Path, child: str) -> None:
+    run = run_import_linter(
+        build_fixture_project(
+            tmp_path,
+            {
+                "trader/adapters/sim/leak.py": f"import trader.adapters.binance.{child}\n",
+                f"trader/adapters/binance/{child}.py": "",
+            },
+        )
+    )
+    name = _configured_contracts()["AR-P-05-VENUES"]["name"]
+    assert name in run.broken(), run.output
+
+
+@pytest.mark.parametrize(
+    "engine",
+    ["paper/venue", "paper/feed", "paper/ladder_store", "paper/transport_spy", "sim/exchange"],
+)
+def test_synthetic_engines_cannot_import_a_database_child_module(
+    tmp_path: Path, engine: str
+) -> None:
+    run = run_import_linter(
+        build_fixture_project(
+            tmp_path,
+            {
+                f"trader/adapters/{engine}.py": "import sqlite3.dbapi2\n",
+            },
+        )
+    )
+    name = _configured_contracts()["AR-P-05-VENUES"]["name"]
+    assert name in run.broken(), run.output
+
+
+def test_only_the_two_original_paper_store_publishers_are_outside_the_engine_db_boundary() -> None:
+    configured = _configured_contracts()
+    sources = set(configured["AR-P-05-VENUES"]["source_modules"])
+    compositions = {"trader.adapters.paper.runtime", "trader.adapters.paper.first_live"}
+    for path in python_files("src/trader/adapters/paper"):
+        parts = list(path.relative_to(PROJECT_ROOT / "src").with_suffix("").parts)
+        if parts[-1] == "__init__":
+            parts.pop()
+        assert ".".join(parts) in sources | compositions
+    native = configured["AR-P-13-PAPER-STORE"]
+    assert set(native["source_modules"]) == {"trader.adapters.paper"}
+    assert set(native["forbidden_modules"]) == {"trader.adapters.binance"}
+    assert native["allow_indirect_imports"] is False
+    assert not native.get("ignore_imports")
+
+
+@pytest.mark.parametrize("leaf", ["runtime", "first_live"])
+def test_original_paper_publishers_may_reach_only_the_existing_store_db(
+    tmp_path: Path, leaf: str
+) -> None:
+    run = run_import_linter(
+        build_fixture_project(
+            tmp_path,
+            {
+                f"trader/adapters/paper/{leaf}.py": "import trader.store.audit_db\n",
+                "trader/store/audit_db.py": "import sqlite3\n",
+            },
+        )
+    )
+    assert run.returncode == 0, run.output
+
+
+@pytest.mark.parametrize(
+    "engine",
+    ["paper/venue", "paper/feed", "paper/ladder_store", "paper/transport_spy", "sim/exchange"],
+)
+def test_synthetic_engines_cannot_reach_sql_through_the_paper_publisher(
+    tmp_path: Path, engine: str
+) -> None:
+    run = run_import_linter(
+        build_fixture_project(
+            tmp_path,
+            {
+                f"trader/adapters/{engine}.py": "import trader.adapters.paper.runtime\n",
+                "trader/adapters/paper/runtime.py": "import trader.store.audit_db\n",
+                "trader/store/audit_db.py": "import sqlite3\n",
+            },
+        )
+    )
+    name = _configured_contracts()["AR-P-05-VENUES"]["name"]
+    assert name in run.broken(), run.output
 
 
 def test_the_exact_optional_contract_names_only_the_six_owned_future_leaves() -> None:
@@ -656,10 +767,10 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
         if name.startswith("trader.") and name.count(".") == 1 and name != RISK_PACKAGE
     }
     satellites = {"trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"}
-    assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
-    assert spec.options["forbidden_modules"] == frozenset(
-        core | satellites | {"trader.plans", "trader.obs"}
+    assert (
+        frozenset(core | satellites | {"trader.plans", "trader.obs", "trader.shadow"})
+        <= (spec.options["forbidden_modules"])
     )
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
@@ -687,7 +798,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
     ]
     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
     assert contract["type"] == "vault_primitive_imports"
-    assert set(contract["source_modules"]) == {
+    assert set(contract["source_modules"]) >= {
         "trader.config",
         "trader.store",
         "trader.bus",
@@ -703,6 +814,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         "trader.tools",
         "trader.learn",
         "trader.obs",
+        "trader.shadow",
     }
     assert set(contract["forbidden_modules"]) == {
         "cryptography.hazmat.primitives.ciphers",

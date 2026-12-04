@@ -314,6 +314,9 @@ class WriterConnection:
         self._read_budget_token: object | None = None
         self._read_budget_check: Callable[[], None] | None = None
         self._read_budget_error: BaseException | None = None
+        self._transaction_check: Callable[[], None] | None = None
+        self._transaction_progress: Callable[[], int] | None = None
+        self._transaction_error: BaseException | None = None
         self._health_lock = Lock()
         self._health_integrity: bool | None = None
         self._health_audit: bool | None = None
@@ -564,10 +567,84 @@ class WriterConnection:
         """Problems of the database file itself: a second name (hard link), a replaced file."""
         return self._lock.database_problems()
 
+    @staticmethod
+    def _check_transaction_start(check: Callable[[], None] | None) -> None:
+        if check is not None:
+            check()
+
+    def _admit_transaction_commit(self) -> None:
+        self.check_transaction_budget()
+        self._retire_transaction_budget()
+
+    def _take_transaction_error(self) -> BaseException | None:
+        error = self._transaction_error
+        self._retire_transaction_budget()
+        return error
+
+    @staticmethod
+    def _raise_transaction_error(
+        error: BaseException,
+        budget_error: BaseException | None,
+        *,
+        cleanup_error: BaseException | None = None,
+    ) -> None:
+        if budget_error is None:
+            return
+        interrupted = (
+            isinstance(error, sqlite3.Error)
+            and getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_INTERRUPT
+        )
+        errors = [budget_error] if error is budget_error or interrupted else [budget_error, error]
+        if cleanup_error is not None:
+            errors.append(cleanup_error)
+        if len(errors) == 1:
+            if errors[0] is error:
+                return
+            raise errors[0] from None
+        raise BaseExceptionGroup("transaction budget and original failure", errors) from None
+
+    def check_transaction_budget(self) -> None:
+        """Restrict only the actual transaction, never grant SQL or financial access."""
+        if self._transaction_error is not None:
+            raise self._transaction_error
+        check = self._transaction_check
+        if check is not None:
+            try:
+                check()
+            except BaseException as error:
+                self._transaction_error = error
+                raise
+
+    def _start_transaction_budget(self, check: Callable[[], None] | None) -> None:
+        if check is None:
+            return
+        self._transaction_check = check
+
+        def progress() -> int:
+            try:
+                self.check_transaction_budget()
+            except BaseException:  # noqa: BLE001 -- Original exception retained and re-raised outside SQLite.
+                return 1
+            return 0
+
+        self._transaction_progress = progress
+        self._connection().set_progress_handler(progress, 1000)
+        self.check_transaction_budget()
+
+    def _retire_transaction_budget(self) -> None:
+        try:
+            if self._transaction_progress is not None:
+                self._connection().set_progress_handler(None, 0)
+        finally:
+            self._transaction_check = None
+            self._transaction_progress = None
+            self._transaction_error = None
+
     def check_read_budget(self) -> None:
         """Check the current physical read/decoder lease, without granting any access."""
         if self._read_budget_error is not None:
             raise self._read_budget_error
+        self.check_transaction_budget()
         check = self._read_budget_check
         if check is not None:
             try:
@@ -586,7 +663,8 @@ class WriterConnection:
         # Restore these before an enclosing transaction may roll back. Installing
         # the authorizer also invalidates cached statements from the prior policy.
         try:
-            conn.set_progress_handler(None, 0)
+            progress = self._transaction_progress
+            conn.set_progress_handler(progress, 0 if progress is None else 1000)
             conn.set_authorizer(self._audit_observer)
         finally:
             self._read_budget_token = None
@@ -646,6 +724,47 @@ class WriterConnection:
         finally:
             self._restore_read_budget(token, conn)
 
+    @contextmanager
+    def narrow_read_budget(self, check: Callable[[], None]) -> Iterator[None]:
+        """Narrow an active read lease without replacing its token or SQLite policy.
+
+        The original progress handler checks both deadlines. Child failures do
+        not poison the still-valid parent; an observed parent failure stays
+        sticky until that original parent context closes.
+        """
+        self._connection()
+        token, parent_check = self._read_budget_token, self._read_budget_check
+        if token is None or parent_check is None:
+            raise StoreError(
+                StoreRefusal.TRANSACTION_STATE, "WRITER_NARROW_READ_BUDGET_PARENT_REQUIRED"
+            )
+        self.check_read_budget()
+        parent_error = self._read_budget_error
+        parent_failure: BaseException | None = None
+
+        def narrowed_check() -> None:
+            nonlocal parent_failure
+            try:
+                parent_check()
+            except BaseException as error:
+                parent_failure = error
+                raise
+            check()
+
+        self._read_budget_check = narrowed_check
+        try:
+            self.check_read_budget()
+            yield
+            self.check_read_budget()
+        except sqlite3.Error:
+            if self._read_budget_error is not None:
+                raise self._read_budget_error from None
+            raise
+        finally:
+            if self._read_budget_token is token:
+                self._read_budget_check = parent_check
+                self._read_budget_error = parent_error if parent_failure is None else parent_failure
+
     def query(self, sql: str, params: Params = ()) -> list[Row]:
         """Run a read statement on the writer connection and return all rows.
 
@@ -666,6 +785,8 @@ class WriterConnection:
             self._health_error(error)
             if self._read_budget_error is not None:
                 raise self._read_budget_error from None
+            if self._transaction_error is not None:
+                raise self._transaction_error from None
             raise
 
     def execute(self, sql: str, params: Params = ()) -> WriteResult:
@@ -674,32 +795,40 @@ class WriterConnection:
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
+        self.check_transaction_budget()
         try:
             with self._config_execution(sql), _writer_refusals(sql):
                 cursor = self._connection().execute(sql, params)
             try:
+                self.check_transaction_budget()
                 return WriteResult(rowcount=cursor.rowcount, lastrowid=cursor.lastrowid)
             finally:
                 cursor.close()
         except sqlite3.Error as error:
             self._health_error(error)
+            if self._transaction_error is not None:
+                raise self._transaction_error from None
             raise
 
     def executemany(self, sql: str, seq_of_params: Sequence[Params]) -> int:
         """Run one write statement for every parameter set; returns the total rowcount."""
+        self.check_transaction_budget()
         try:
             with self._config_execution(sql), _writer_refusals(sql):
                 cursor = self._connection().executemany(sql, seq_of_params)
             try:
+                self.check_transaction_budget()
                 return cursor.rowcount
             finally:
                 cursor.close()
         except sqlite3.Error as error:
             self._health_error(error)
+            if self._transaction_error is not None:
+                raise self._transaction_error from None
             raise
 
     @contextmanager
-    def transaction(self) -> Iterator[None]:  # noqa: C901, PLR0912 -- Preserve original health/rollback structure with an explicit leaked read-lease refusal.
+    def transaction(self, *, check: Callable[[], None] | None = None) -> Iterator[None]:  # noqa: C901, PLR0912 -- Preserve original health/rollback structure with an explicit leaked read-lease refusal.
         """``BEGIN IMMEDIATE`` ... ``COMMIT``; any exception rolls back and propagates.
 
         Nesting is refused: one atomic unit per call (AR-DB-01 "one transaction").
@@ -711,6 +840,7 @@ class WriterConnection:
             )
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
+        self._check_transaction_start(check)
         try:
             conn.execute("BEGIN IMMEDIATE").close()
         except sqlite3.Error as error:
@@ -719,17 +849,22 @@ class WriterConnection:
         self._in_transaction = True
         self._health_audit_pending = False
         try:
+            self._start_transaction_budget(check)
             yield
             current_budget = self._active_read_budget()
             if current_budget is not None:
                 self._restore_read_budget(current_budget, conn)
                 raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
+            # A COMMIT admitted before H remains owned through actual FULL/cleanup.
+            # Its completion is not vetoed by a later clock/deadline observation.
+            self._admit_transaction_commit()
             conn.execute("COMMIT").close()
             if self._health_audit_pending:
                 with self._health_lock:
                     if self._health_integrity is not False and not self._health_chain_failed:
                         self._health_audit = True
         except BaseException as error:
+            budget_error = self._take_transaction_error()
             retained_budget = self._active_read_budget()
             if retained_budget is not None:
                 self._restore_read_budget(retained_budget, conn)
@@ -743,7 +878,9 @@ class WriterConnection:
                     conn.execute("ROLLBACK").close()
             except sqlite3.Error as rollback_error:
                 self._health_error(rollback_error)
+                self._raise_transaction_error(error, budget_error, cleanup_error=rollback_error)
                 raise
+            self._raise_transaction_error(error, budget_error)
             raise
         finally:
             self._in_transaction = False

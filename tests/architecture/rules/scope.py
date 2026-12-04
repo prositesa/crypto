@@ -743,6 +743,8 @@ PHASE_10_PACKAGES = frozenset({"trader.intel", "trader.plans"})
 PHASE_11_PACKAGES: frozenset[str] = frozenset()
 PHASE_10_GRANTS: tuple[Grant, ...] = ()
 PHASE_11_GRANTS: tuple[Grant, ...] = ()
+# P13 opens only its actual shadow coordinator; no restricted capability grant.
+PHASE_13_PACKAGES = frozenset({"trader.shadow"})
 PHASE_19_PACKAGES = frozenset({"trader.sys.power"})
 PHASE_19_GRANTS: tuple[Grant, ...] = ()
 

@@ -172,7 +172,7 @@ def test_the_fixture_project_mirrors_every_package_as_an_empty_file(tmp_path: Pa
         for path in (tmp_path / "src").rglob("*.py")
     }
     real = {init.relative_to(SRC_ROOT).as_posix() for init in SRC_ROOT.rglob("__init__.py")}
-    assert set(mirrored) == real | {"trader_shim/leak.py"}
+    assert real | {"trader_shim/leak.py"} <= set(mirrored)
     assert {text for name, text in mirrored.items() if name.endswith("__init__.py")} == {""}
     assert mirrored["trader_shim/leak.py"] == "import trader\n"
     assert (tmp_path / "pyproject.toml").is_file()

@@ -60,6 +60,7 @@ from trader_domain.risk_inputs import (
     FundingSample,
     GuardLeverageBound,
     GuardOrigin,
+    LiveCapitalAllocation,
     NativePaperDataSource,
     RiskInputs,
 )
@@ -508,6 +509,8 @@ class DecisionContext(_Stored):
             or policy.settlement_total_loss_fraction is not None
         ):
             raise ValueError("v1 cannot store configured settlement policy; use v2")
+        if policy.live_ladder is not None:
+            raise ValueError("v1 cannot store capital allocation policy; use v2")
         payload = _Payload.model_validate(
             plain_object(
                 {
@@ -606,6 +609,10 @@ class _PayloadV2(_Stored):
         default=None, exclude_if=lambda value: value is None
     )
     settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    live_ladder: LiveCapitalAllocation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -752,7 +759,12 @@ class DecisionContextV2(_Stored):
             limits,
             pre_state,
             derived,
-            replace(policy, settlement_limits=None, settlement_total_loss_fraction=None),
+            replace(
+                policy,
+                settlement_limits=None,
+                settlement_total_loss_fraction=None,
+                live_ladder=None,
+            ),
             record_prev_hash=record_prev_hash,
             record_at_utc_ns=record_at_utc_ns,
         )
@@ -777,6 +789,7 @@ class DecisionContextV2(_Stored):
                     "expected_payload_sha256": digest,
                     "release_sha256": release_sha256,
                     "paper_fee_model": _v2_paper_fee_model(policy),
+                    "live_ladder": policy.live_ladder,
                     "aggregate": None if aggregate is None else aggregate.to_record(),
                     "aggregate_states": None if aggregate is None else aggregate.states,
                     "settlement_limits": policy.settlement_limits,
@@ -810,6 +823,7 @@ class DecisionContextV2(_Stored):
             self.payload.decision.policy.restore(),
             settlement_limits=self.payload.settlement_limits,
             settlement_total_loss_fraction=self.payload.settlement_total_loss_fraction,
+            live_ladder=self.payload.live_ladder,
         )
         if self.payload.paper_fee_model is None:
             return policy
@@ -938,6 +952,10 @@ class _PayloadV3(_Stored):
     settlement_limits: SettlementLimits | None
     settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None
 
+    live_ladder: LiveCapitalAllocation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def aggregate_context(self) -> AggregateContext | None:
         if self.aggregate is None:
             return None
@@ -1044,6 +1062,7 @@ class DecisionContextV3(_Stored):
         original_policy = replace(
             policy,
             guard=None,
+            live_ladder=None,
             settlement_limits=None,
             settlement_total_loss_fraction=None,
         )
@@ -1081,6 +1100,7 @@ class DecisionContextV3(_Stored):
             expected_payload_sha256=digest,
             release_sha256=release_sha256,
             paper_fee_model=_v2_paper_fee_model(policy),
+            live_ladder=policy.live_ladder,
             aggregate=None if aggregate is None else aggregate.to_record(),
             aggregate_states=None if aggregate is None else aggregate.states,
             settlement_limits=policy.settlement_limits,
@@ -1124,6 +1144,7 @@ class DecisionContextV3(_Stored):
         policy = replace(
             data.decision.policy.restore(),
             guard=native_guard_from_record(data.guard_record),
+            live_ladder=data.live_ladder,
             settlement_limits=data.settlement_limits,
             settlement_total_loss_fraction=data.settlement_total_loss_fraction,
         )

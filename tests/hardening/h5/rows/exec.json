@@ -335,12 +335,12 @@
     "fault": "IOC remainder kept (PLAN.md:1463)",
     "kind": "RUN",
     "module": "trader_domain.venue_core",
-    "anchor": "or request.tif in {TimeInForce.IOC, TimeInForce.FOK}",
-    "replacement": "or request.tif in {TimeInForce.FOK}",
+    "anchor": "row = self._book_fills(row, plan, consume_budget=proposed_plan is None)\n            if row.status is not OrderStatus.FILLED and (\n                request.order_type is OrderKind.MARKET\n                or request.tif in {TimeInForce.IOC, TimeInForce.FOK}\n            ):",
+    "replacement": "row = self._book_fills(row, plan, consume_budget=proposed_plan is None)\n            if row.status is not OrderStatus.FILLED and (\n                request.order_type is OrderKind.MARKET\n                or request.tif in {TimeInForce.FOK}\n            ):",
     "killing": [
       "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
     ],
-    "note": "ROOT finite4 campaign payload (P5-E10-FINITE4-M5-V3, source 54f4fa35) and its designated node, VenueCore._execute; anchor re-checked once on this tree (venue_core.py bytes changed since). Covers the E10 VenueCore role of the label; E15 PaperVenue runs the same VenueCore (PLAN.md:959), no separate PaperVenue payload was retained."
+    "note": "ROOT finite4 campaign payload (P5-E10-FINITE4-M5-V3, source 54f4fa35) and its designated node, VenueCore._execute; anchor re-checked once on this tree (venue_core.py bytes changed since). Covers the E10 VenueCore role of the label; E15 PaperVenue runs the same VenueCore (PLAN.md:959), no separate PaperVenue payload was retained. P13 contextual repair: original _execute only; the new matched-booking guard remains unchanged. Same IOC-remains fault, RUN kind and killing node; execution is UNRUN."
   },
   {
     "id": "M5-75",

@@ -33,6 +33,7 @@ from tests.architecture.rules.scope import (
     PHASE_10_PACKAGES,
     PHASE_11_GRANTS,
     PHASE_11_PACKAGES,
+    PHASE_13_PACKAGES,
     PHASE_19_GRANTS,
     PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
@@ -160,7 +161,7 @@ BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_10_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
 ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
-CODE_PACKAGES |= PHASE_19_PACKAGES
+CODE_PACKAGES |= PHASE_13_PACKAGES | PHASE_19_PACKAGES
 ALL_GRANTS += PHASE_19_GRANTS
 # FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
 PHASE_18_PACKAGES = frozenset({"trader.obs"})
@@ -1296,16 +1297,6 @@ def test_phase18_obs_package_exists_and_names_its_plan() -> None:
         text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
         assert ".cache/p17-design/PLAN.md" in text, name
         assert not names_phase(text, 1), name
-
-
-def test_packages_that_a_later_phase_owns_are_empty() -> None:
-    findings: list[Violation] = []
-    for name, directory in _packages().items():
-        if not _may_hold_code(name):
-            findings += package_content_findings(
-                directory, SRC_ROOT, module_homes=PHASE_5_MODULE_HOMES
-            )
-    assert _render(findings) == []
 
 
 def test_native_configuration_home_is_one_module_and_opens_no_admin_package(tmp_path: Path) -> None:

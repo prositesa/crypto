@@ -10,9 +10,17 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
+from typing import TYPE_CHECKING, Literal, Protocol, cast, overload, runtime_checkable
 
-from trader.adapters.paper.market import PaperMarket
+from trader.adapters.paper.gap_replay import (
+    GapReadBudget,
+    PaperGapDeadlineStore,
+    PaperGapFundingHistory,
+    PaperGapFundingSource,
+    PaperGapHistoryLoader,
+    PaperGapReconstruction,
+)
+from trader.adapters.paper.market import PaperMarket, PaperMarketUnavailableError
 from trader.adapters.paper.settings import PaperSettings
 from trader.adapters.paper.state import (
     PaperOperationClock,
@@ -35,8 +43,12 @@ from trader_domain.outcomes import (
     classify_read_outcome,
     classify_write_outcome,
 )
+from trader_domain.paper_gap import PaperGapHistory, PaperGapHistoryUnavailableError
 from trader_domain.paper_native_flat import NativeFlatCapital
 from trader_domain.paper_ports import (
+    PAPER_GAP_FORMAT,
+    PAPER_QUEUE_FORMAT,
+    PAPER_QUEUE_MODEL,
     PaperDelivery,
     PaperEngineRecord,
     PaperIntentContext,
@@ -63,7 +75,15 @@ from trader_domain.user_events import (
     OrderEvent,
     UserEvent,
 )
-from trader_domain.venue_core import CoreAlgo, CoreFill, CoreOrder, VenueCore, VenueRefusal
+from trader_domain.venue_core import (
+    CoreAlgo,
+    CoreFill,
+    CoreOrder,
+    CoreTrade,
+    VenueCore,
+    VenueRefusal,
+)
+from trader_domain.venue_gap import GapReplayCore
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
@@ -89,11 +109,12 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable
+    from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
     from types import FunctionType
 
     from pydantic import BaseModel
 
+    from trader.adapters.paper.market import CapturedMarketInputs
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.market_ports import Waiter
     from trader_domain.paper_financial import PaperFinancialStore
@@ -109,6 +130,13 @@ _NOT_FOUND = -2013
 _NOT_WORKING = -2011
 _INVALID = -2010
 type WriteRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
+
+
+@runtime_checkable
+class _PaperTradeDeadlineStore(Protocol):
+    async def operation_with_deadline(
+        self, scope: VenueScope, operation_id: str, *, deadline_ns: int
+    ) -> PaperSaved | None: ...
 
 
 class _NativeGenesisSource(Protocol):
@@ -200,6 +228,7 @@ class PaperVenue:
             raise ValueError("financial and native Paper ports must use the same original Store")
         self.financial_store = financial_store
         self._lock = asyncio.Lock()
+        self._gap_commits: dict[str, asyncio.Task[PaperSaved]] = {}
         self._saved = store.latest(self.scope)
         self._state: PaperState | None = None
         if self._saved is not None:
@@ -336,8 +365,10 @@ class PaperVenue:
             for profile in self.settings.profiles
         )
         state = PaperState(
-            format_version=1,
-            fill_model_version=1,
+            format_version=PAPER_QUEUE_FORMAT
+            if self.settings.fill_model_version == PAPER_QUEUE_MODEL
+            else 1,
+            fill_model_version=self.settings.fill_model_version,
             calibration="UNCALIBRATED",
             scope=self.scope,
             engines=engines,
@@ -345,7 +376,7 @@ class PaperVenue:
             wire_counter=0,
         )
         transition = PaperTransition(
-            format_version=1,
+            format_version=state.format_version,
             scope=self.scope,
             operation_id="GENESIS",
             operation="GENESIS",
@@ -598,7 +629,7 @@ class PaperVenue:
                 )
         return tuple(result)
 
-    async def _persist(
+    def _transition(
         self,
         before: PaperState,
         cores: dict[InstrumentKey, VenueCore],
@@ -606,10 +637,12 @@ class PaperVenue:
         clock: PaperOperationClock,
         plan: WirePlan,
         commit: _Commit,
-    ) -> PaperSaved:
+        *,
+        expected_revision: int,
+    ) -> PaperTransition:
         state = PaperState(
-            format_version=1,
-            fill_model_version=1,
+            format_version=before.format_version,
+            fill_model_version=before.fill_model_version,
             calibration="UNCALIBRATED",
             scope=self.scope,
             engines=tuple(
@@ -644,13 +677,13 @@ class PaperVenue:
             PaperDelivery(due_utc_ns=clock.now_utc_ns() + plan.event_delay_ns, event=event)
             for event in events
         )
-        transition = PaperTransition(
-            format_version=1,
+        return PaperTransition(
+            format_version=state.format_version,
             scope=self.scope,
             operation_id=commit.operation_id,
             operation=commit.operation,
             input_digest=commit.input_digest,
-            expected_revision=0 if self._saved is None else self._saved.revision,
+            expected_revision=expected_revision,
             utc_ns=clock.now_utc_ns(),
             state=state,
             orders=orders,
@@ -660,30 +693,93 @@ class PaperVenue:
             reply_kind=commit.reply_kind,
             reply_json=commit.reply_json,
         )
+
+    async def _commit_transition(
+        self,
+        transition: PaperTransition,
+        *,
+        monotone: bool = False,
+        deadline_ns: int | None = None,
+    ) -> PaperSaved:
         source, methods = _economic_access(self.store)
         if source is not None:
             methods["enroll_economic"](source, self, transition)
-        saved = await self.store.commit(transition)
+        if deadline_ns is None:
+            saved = await self.store.commit(transition)
+        elif isinstance(self.store, PaperGapDeadlineStore):
+            saved = await self.store.commit_with_deadline(transition, deadline_ns=deadline_ns)
+        else:
+            raise PaperGapHistoryUnavailableError("deadline-bound original Store unavailable")
         if source is None:
-            self._install(saved)
+            if monotone:
+                self._install_gap_current()
+            else:
+                self._install(saved)
         else:
             methods["economic_installed"](source, self, saved)
         return saved
 
+    async def _persist(
+        self,
+        before: PaperState,
+        cores: dict[InstrumentKey, VenueCore],
+        records: dict[InstrumentKey, PaperEngineRecord],
+        clock: PaperOperationClock,
+        plan: WirePlan,
+        commit: _Commit,
+    ) -> PaperSaved:
+        transition = self._transition(
+            before,
+            cores,
+            records,
+            clock,
+            plan,
+            commit,
+            expected_revision=0 if self._saved is None else self._saved.revision,
+        )
+        return await self._commit_transition(transition)
+
+    def _install_gap_current(self) -> None:
+        current = self.store.latest(self.scope)
+        if current is None:
+            raise PaperGapHistoryUnavailableError("acknowledged gap Store cut unavailable")
+        # No await between reading the current cache and monotone installation.
+        installed = self._saved
+        if installed is None or current.revision > installed.revision:
+            self._install(current)
+
     def _prepare(
-        self, before: PaperState, clock: PaperOperationClock, plan: WirePlan
+        self,
+        before: PaperState,
+        clock: PaperOperationClock,
+        plan: WirePlan,
+        *,
+        captured: Mapping[InstrumentKey, CapturedMarketInputs] | None = None,
     ) -> tuple[dict[InstrumentKey, VenueCore], dict[InstrumentKey, PaperEngineRecord]]:
         cores = self._cores(before, clock)
         records = {row.profile.key: row for row in before.engines}
         for key, core in cores.items():
-            values = core.profile.model_dump(mode="python", warnings="error")
+            values = dict(core.profile)
             values["key"] = core.profile.key
             values["latency_ns"] = plan.rtt_ns
             core.profile = type(core.profile).model_validate(values, strict=True)
+            if captured is not None and (key not in captured or captured[key] is None):
+                raise PaperMarketUnavailableError(
+                    "captured market is unavailable for configured key"
+                )
             observation = self.market.observation(
-                core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
+                core.profile,
+                records[key],
+                clock,
+                max_age_ns=self.settings.market_max_age_ns,
+                captured=None if captured is None else captured[key],
             )
-            apply_observation(core, observation.frame, new_book=observation.new_book)
+            apply_observation(
+                core,
+                observation.frame,
+                new_book=observation.new_book,
+                book_sequence=observation.book_update_id,
+            )
             records[key] = capture_engine(
                 core,
                 book_update_id=observation.book_update_id,
@@ -766,6 +862,326 @@ class PaperVenue:
                     contexts=before.contexts,
                 ),
             )
+
+    def observation_keys(self) -> tuple[InstrumentKey, ...]:
+        """Read the installed observation scope without loading the Store."""
+        state = self._state
+        if state is not None:
+            return tuple(row.profile.key for row in state.engines)
+        return tuple(row.key for row in self.settings.profiles)
+
+    def _trade_identity(self, key: InstrumentKey, trade: CoreTrade) -> tuple[str, str]:
+        profile = self._profile(key)
+        if type(trade) is not CoreTrade or profile.maker_queue is None:
+            raise ValueError("original typed trade and explicit FM2 policy required")
+        identity = f"MARKET_TRADE:{key.text}:{trade.sequence}"
+        digest = sha256(
+            canonical_json(
+                (
+                    key.text,
+                    trade.sequence,
+                    trade.event_utc_ns,
+                    trade.price,
+                    trade.quantity,
+                    trade.aggressor.value,
+                    trade.source_event_ref,
+                )
+            ).encode("ascii")
+        ).hexdigest()
+        return identity, digest
+
+    @staticmethod
+    def _checked_trade_receipt(duplicate: PaperSaved | None, digest: str) -> PaperSaved | None:
+        if duplicate is not None and duplicate.transition.input_digest != digest:
+            raise ValueError("trade identity changed its original input")
+        return duplicate
+
+    def _trade_receipt(self, identity: str, digest: str) -> PaperSaved | None:
+        return self._checked_trade_receipt(self.store.operation(self.scope, identity), digest)
+
+    async def _deadline_trade_receipt(
+        self, identity: str, digest: str, *, deadline_ns: int
+    ) -> PaperSaved | None:
+        if not isinstance(self.store, _PaperTradeDeadlineStore):
+            raise PaperMarketUnavailableError("deadline-bound original receipt Store unavailable")
+        duplicate = await self.store.operation_with_deadline(
+            self.scope, identity, deadline_ns=deadline_ns
+        )
+        return self._checked_trade_receipt(duplicate, digest)
+
+    def trade_receipt(self, key: InstrumentKey, trade: CoreTrade) -> PaperSaved | None:
+        """Read the original checked receipt without a new capture, match or install."""
+        return self._trade_receipt(*self._trade_identity(key, trade))
+
+    async def trade_receipt_with_deadline(
+        self, key: InstrumentKey, trade: CoreTrade, *, deadline_ns: int
+    ) -> PaperSaved | None:
+        """Read the same original receipt asynchronously within its owner's H."""
+        identity, digest = self._trade_identity(key, trade)
+        return await self._deadline_trade_receipt(identity, digest, deadline_ns=deadline_ns)
+
+    async def observe_trade(
+        self,
+        key: InstrumentKey,
+        trade: CoreTrade,
+        *,
+        captured: Mapping[InstrumentKey, CapturedMarketInputs] | None = None,
+        deadline_ns: int | None = None,
+    ) -> PaperSaved:
+        """Consume one original ordered print through the existing durable PAPER path.
+
+        The market owner supplies original sequence/provenance in delivery order. This
+        boundary does not subscribe to or reconstruct a coalesced display stream.
+        Explicit captured inputs replace latest reads for every prepared key. The
+        mapping is detached before Store/lock awaits; the original DTOs are frozen.
+        Receipt capture and attribution remain the original producer's job.
+        """
+        identity, digest = self._trade_identity(key, trade)
+        if deadline_ns is not None:
+            if type(deadline_ns) is not int or deadline_ns < 0:
+                raise ValueError("original absolute trade receipt deadline required")
+            if not isinstance(self.store, _PaperTradeDeadlineStore):
+                raise PaperMarketUnavailableError(
+                    "deadline-bound original receipt Store unavailable"
+                )
+        captured_inputs = None if captured is None else dict(captured)
+        async with _economic_lock(self):
+            before = await self._load()
+            if before is None:
+                before = await self._genesis(self._clock())
+            duplicate = (
+                self._trade_receipt(identity, digest)
+                if deadline_ns is None
+                else await self._deadline_trade_receipt(identity, digest, deadline_ns=deadline_ns)
+            )
+            if duplicate is not None:
+                return duplicate
+            clock = self._clock()
+            plan = self._plan(before, clock)
+            cores, records = self._prepare(before, clock, plan, captured=captured_inputs)
+            cores[key].observe_trade(trade)
+            return await self._persist(
+                before,
+                cores,
+                records,
+                clock,
+                plan,
+                commit=_Commit(
+                    operation="MARKET",
+                    operation_id=identity,
+                    input_digest=digest,
+                    reply_kind="NONE",
+                    reply_json="null",
+                    contexts=before.contexts,
+                ),
+            )
+
+    def _gap_duplicate(self, request: PaperGapReconstruction) -> tuple[str, str, PaperSaved | None]:
+        window, saved = request.window, request.saved
+        identity = (
+            f"GAP_REPLAY:{window.key.text}:{saved.sequence}:{saved.revision}:"
+            f"{window.start_open_ms}:{window.stop_open_ms}"
+        )
+        digest = sha256(
+            canonical_json(
+                (
+                    window.key.text,
+                    saved.event_id,
+                    saved.sequence,
+                    saved.revision,
+                    window.start_open_ms,
+                    window.stop_open_ms,
+                )
+            ).encode("ascii")
+        ).hexdigest()
+        duplicate = self.store.operation(self.scope, identity)
+        if duplicate is not None and (
+            duplicate.transition.operation != "GAP_REPLAY"
+            or duplicate.transition.input_digest != digest
+        ):
+            raise ValueError("gap replay identity changed its original request")
+        return identity, digest, duplicate
+
+    def _gap_cut(self, request: PaperGapReconstruction) -> PaperSaved:
+        actual = self.store.latest(self.scope)
+        expected = request.saved
+        if (
+            actual is None
+            or actual.event_id != expected.event_id
+            or actual.sequence != expected.sequence
+            or actual.revision != expected.revision
+            or expected.transition.scope != self.scope
+        ):
+            raise PaperGapHistoryUnavailableError("gap replay saved cut changed")
+        return actual
+
+    async def reconstruct_gap(
+        self,
+        request: PaperGapReconstruction,
+        history: PaperGapHistoryLoader,
+        funding: PaperGapFundingSource,
+        *,
+        deadline_ns: int,
+    ) -> PaperSaved:
+        """Reconstruct supported P5 whole bars on this same durable Venue.
+
+        This never clears result INCOMPLETE or feed continuity. Native financial
+        GAP_REPLAY needs its original Source lease; the existing Source has no
+        such operation, so that unavailable path is explicitly refused.
+        """
+        identity, digest, duplicate = self._gap_duplicate(request)
+        if duplicate is not None:
+            return duplicate
+        pending = self._gap_commits.get(identity)
+        if pending is not None:
+            return await self._settle_gap(pending)
+        source, _methods = _economic_access(self.store)
+        if source is not None:
+            raise PaperGapHistoryUnavailableError("native GAP_REPLAY Source lease unavailable")
+        if not isinstance(self.store, PaperGapDeadlineStore):
+            raise PaperGapHistoryUnavailableError("deadline-bound original Store unavailable")
+        # Composition supplies the same original clock as the Store owner; H is never renewed.
+        budget = GapReadBudget(self.market.clock, deadline_ns, request.bounds)
+        budget.check()
+        self._profile(request.window.key)
+        before = self._gap_cut(request)
+        record = next(
+            row for row in before.transition.state.engines if row.profile.key == request.window.key
+        )
+        if (
+            record.profile.maker_queue is not None
+            or record.profile.external_match is not None
+            or request.window.start_open_ms * 1_000_000 != record.last_time_ns
+            or not request.window.count
+        ):
+            raise PaperGapHistoryUnavailableError(
+                "P5 whole-minute original cut required; partial/FM2 replay unavailable"
+            )
+        async with asyncio.timeout(budget.remaining()):
+            actual = await history.read(request.window, budget=budget)
+            budget.check()
+            prints = await funding.read(
+                request.window,
+                deadline_ns=deadline_ns,
+                max_prints=request.bounds.max_funding_prints,
+            )
+            budget.check()
+        if (
+            prints is None
+            or prints.window != request.window
+            or type(prints.prints) is not tuple
+            or len(prints.prints) > request.bounds.max_funding_prints
+        ):
+            raise PaperGapHistoryUnavailableError("complete actual funding window unavailable")
+        task = self._gap_commits.get(identity)
+        if task is None:
+            task = asyncio.create_task(
+                self._apply_gap(request, actual, prints, budget, identity, digest)
+            )
+            self._gap_commits[identity] = task
+        try:
+            return await self._settle_gap(task)
+        finally:
+            if self._gap_commits.get(identity) is task:
+                del self._gap_commits[identity]
+
+    @staticmethod
+    async def _settle_gap(task: asyncio.Task[PaperSaved]) -> PaperSaved:
+        """A dispatched original FULL/installation is owned through cancellation."""
+        cancelled: asyncio.CancelledError | None = None
+        while True:
+            try:
+                result = await asyncio.shield(task)
+            except asyncio.CancelledError as error:
+                if task.cancelled():
+                    raise
+                if cancelled is None:
+                    cancelled = error
+            except BaseException as error:
+                if cancelled is not None:
+                    raise BaseExceptionGroup(
+                        "gap replay cancellation and original FULL failure", [cancelled, error]
+                    ) from None
+                raise
+            else:
+                if cancelled is not None:
+                    raise cancelled
+                return result
+
+    async def _apply_gap(
+        self,
+        request: PaperGapReconstruction,
+        actual: PaperGapHistory,
+        prints: PaperGapFundingHistory,
+        budget: GapReadBudget,
+        identity: str,
+        digest: str,
+    ) -> PaperSaved:
+        # Loader/funding I/O finished outside the original serialization section.
+        record = next(
+            row
+            for row in request.saved.transition.state.engines
+            if row.profile.key == request.window.key
+        )
+        _identity, _digest, duplicate = self._gap_duplicate(request)
+        if duplicate is not None:
+            return duplicate
+        budget.check()
+        saved = self._gap_cut(request)
+        before_state = saved.transition.state
+        clock = self._clock()
+        capital = next(row for row in self.settings.capital if row.key == request.window.key)
+        original = self._restore(record, clock).export_state()
+        core = GapReplayCore.restore_snapshot(
+            original,
+            clock,
+            initial_wallet=capital.wallet,
+            initial_collateral=capital.isolated_collateral,
+            initial_leverage=capital.leverage,
+        )
+        result = core.replay_gap(actual, prints.prints)
+        budget.check()
+        cores = self._cores(saved.transition.state, clock)
+        cores[request.window.key] = VenueCore.restore_snapshot(
+            result.snapshot,
+            clock,
+            initial_wallet=capital.wallet,
+            initial_collateral=capital.isolated_collateral,
+            initial_leverage=capital.leverage,
+        )
+        upgraded = PaperState(
+            format_version=PAPER_GAP_FORMAT,
+            fill_model_version=before_state.fill_model_version,
+            calibration=before_state.calibration,
+            scope=before_state.scope,
+            engines=before_state.engines,
+            contexts=before_state.contexts,
+            wire_counter=before_state.wire_counter,
+        )
+        plan = self._plan(upgraded, clock)
+        budget.check()
+        transition = self._transition(
+            upgraded,
+            cores,
+            {row.profile.key: row for row in before_state.engines},
+            clock,
+            plan,
+            commit=_Commit(
+                operation="GAP_REPLAY",
+                operation_id=identity,
+                input_digest=digest,
+                reply_kind="NONE",
+                reply_json="null",
+                contexts=before_state.contexts,
+            ),
+            expected_revision=request.saved.revision,
+        )
+        acknowledged = await self._commit_transition(
+            transition, monotone=True, deadline_ns=budget.deadline_ns
+        )
+        # ACK/install is retained before a late expiry is propagated.
+        budget.check()
+        return acknowledged
 
     def _classified[T](
         self, outcome: ClassifiedWriteOutcome, cause: str, snapshot: T | None = None

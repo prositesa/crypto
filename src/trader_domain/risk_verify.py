@@ -43,6 +43,7 @@ from trader_domain.market_models import SessionType
 from trader_domain.market_quality import DataState, GlobalState
 from trader_domain.paper_cash import PaperCashAmount
 from trader_domain.paper_config import PaperConfigKeyOrigin, PaperFeeSelection
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import PaperNativeGuardFacts
 from trader_domain.risk_inputs import (
     BracketBasis,
@@ -1023,16 +1024,7 @@ class _Check:
             ),
             _ZERO,
         )
-        self.base = paying_equity
-        if intent.book is RiskBook.LIVE and policy.live_stage.value == "CONTROLLED":
-            _require(policy.reference_equity is not None)
-            if not (policy.reference_equity is not None):
-                raise ValueError("missing independently required fact")
-            reference = _f(policy.reference_equity)
-            _require(reference > 0)
-            self.base = min(
-                paying_equity, _down(reference * _f(limits.controlled_live_capital_fraction))
-            )
+        self._capital_base(paying_equity)
         _require(self.base > 0 and self.venue in state.scope.venues)
         self._statistics()
 
@@ -1045,6 +1037,71 @@ class _Check:
         return canonical_sha256(
             {"policy_hash": self.policy.policy_hash, "aggregate": self.aggregate.content_hash}
         )
+
+    def _capital_base(self, paying_equity: Fraction) -> None:
+        intent, inputs, limits = self.intent, self.inputs, self.limits
+        state, policy = self.state, self.policy
+        self.base = paying_equity
+        allocation = policy.live_ladder
+        carried = tuple(
+            row for row in inputs.live_capital_allocations if row.venue_id is self.venue
+        )
+        reference_capital = policy.reference_equity
+        if intent.book is RiskBook.LIVE:
+            native_scope = RiskScope.of_venue(self.venue)
+            native = (
+                state
+                if self.aggregate is None
+                else next(
+                    (item for item in self.aggregate.states if item.scope == native_scope), None
+                )
+            )
+            native = _known(native)
+            acknowledged = native.capital_ladder
+            _require(native.scope == native_scope and native.book is RiskBook.LIVE)
+            _require(
+                (allocation is None and not carried and acknowledged is None)
+                or (
+                    allocation is not None
+                    and len(carried) == 1
+                    and carried[0] == allocation
+                    and acknowledged is not None
+                    and native.durable
+                    and native.status is StateStatus.RESTORED
+                    and not native.equity_estimated
+                    and not native.ledger.estimated
+                    and acknowledged.mode == allocation.mode
+                    and acknowledged.rung == allocation.rung
+                    and acknowledged.ai_share == allocation.ai_share
+                    and acknowledged.source_ref == allocation.source_ref
+                    and acknowledged.revision == allocation.revision
+                )
+            )
+            if allocation is not None and allocation.mode == "LADDER":
+                _require(reference_capital == native.ledger.reference_capital)
+                reference_capital = native.ledger.reference_capital
+        else:
+            _require(allocation is None and not carried)
+        if intent.book is RiskBook.LIVE and allocation is not None:
+            if allocation.mode == "SMALL":
+                if allocation.ai_share is not None:
+                    self.base = _down(paying_equity * _f(allocation.ai_share))
+            else:
+                reference = _f(_known(reference_capital))
+                _require(reference > 0)
+                share = _f(allocation.rung)
+                if allocation.ai_share is not None:
+                    share = min(share, _f(allocation.ai_share))
+                self.base = min(paying_equity, _down(reference * share))
+        elif intent.book is RiskBook.LIVE and policy.live_stage.value == "CONTROLLED":
+            _require(policy.reference_equity is not None)
+            if not (policy.reference_equity is not None):
+                raise ValueError("missing independently required fact")
+            reference = _f(policy.reference_equity)
+            _require(reference > 0)
+            self.base = min(
+                paying_equity, _down(reference * _f(limits.controlled_live_capital_fraction))
+            )
 
     def _statistics(self) -> None:
         derived, model = self.derived, self.derived.cvar_model

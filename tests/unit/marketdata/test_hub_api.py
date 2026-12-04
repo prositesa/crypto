@@ -61,7 +61,7 @@ def drain(subscription: EventSubscription) -> list[MarketEvent]:
 
 def everything(rig: HubRig, maxlen: int = 100_000) -> EventSubscription:
     return rig.hub.subscribe_events(
-        list(MarketEventKind), None, maxlen, FeedPolicy.DROP_OLDEST_COUNTED
+        list(MarketEventKind), {BTC, "ETHUSDT"}, maxlen, FeedPolicy.DROP_OLDEST_COUNTED
     )
 
 

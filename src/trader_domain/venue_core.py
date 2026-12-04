@@ -11,7 +11,9 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
-from typing import Final, Literal, Self
+from typing import Annotated, Final, Literal, Self
+
+from pydantic import Field
 
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.contract_family import QuantityUnit
@@ -23,16 +25,29 @@ from trader_domain.exchange_models import (
     Side,
     TimeInForce,
 )
-from trader_domain.exec_ids import Ownership
+from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.market_models import MAX_INT64
+from trader_domain.paper_money import paper_decimal_text
 from trader_domain.paper_native_flat import NativePaperAllocation, pristine_native_allocation
+from trader_domain.paper_queue import (
+    MakerQueue,
+    QueueOrder,
+    QueueProfile,
+    QueueReason,
+    apply_book,
+    apply_trade,
+    start_queue,
+)
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import OrderKind, RiskBook, WorkingType
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, AlgoType, CapabilityStatus, OrderRequest
 from trader_domain.venue_profile import VenueProfile
+from trader_domain.venues import InstrumentKey
 
 _ZERO: Final = Decimal(0)
 _ONE: Final = Decimal(1)
+_FM2_MODEL_VERSION: Final = 2
 # Engineering precision covers the native 40 coefficient digits/30 adjusted exponent;
 # arithmetic always runs in this local context, independent of the ambient one.
 _MATH: Final = Context(prec=400)
@@ -58,6 +73,24 @@ def _gap_flag(value: object, book: RiskBook) -> None:
 def _time(value: int) -> None:
     if type(value) is not int or value < 0:
         raise ValueError("time is native nonnegative integer nanoseconds")
+
+
+def _trade_aggressor(value: object) -> None:
+    if type(value) is not Side:
+        raise TypeError("trade aggressor must be the native side")
+    if value not in {Side.BUY, Side.SELL}:
+        raise ValueError("original trade sequence and known aggressor side required")
+
+
+def _fill_audit_model(profile: object, reason: object, trade_sequence: int | None) -> None:
+    if type(profile) is not str or profile not in {"BASE", "STRESS"}:
+        raise ValueError("native FM2 fill audit profile required")
+    if reason is not None and (
+        type(reason) is not str or reason not in {"QUEUE_FILL", "TRADE_THROUGH"}
+    ):
+        raise ValueError("native FM2 fill audit reason required")
+    if (reason is None) != (trade_sequence is None):
+        raise ValueError("native FM2 fill audit trade/reason linkage required")
 
 
 class VenueRefusal(ValueError):  # noqa: N818 - a venue answer, kept a ValueError for callers
@@ -107,6 +140,10 @@ class MarketFrame:
             raise ValueError("a book must not be crossed or locked")
 
 
+def _absent_mark(value: object) -> bool:
+    return value is None
+
+
 @dataclass(frozen=True, slots=True)
 class CoreFill:
     order_id: str
@@ -118,12 +155,13 @@ class CoreFill:
     utc_ns: int
     liquidation: bool
     adl: bool = False
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
 
     liquidation_reason: LiquidationReason | None = None
     liquidation_price_source: LiquidationPriceSource | None = None
     gap_replay: bool = False
+    mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,7 +176,7 @@ class CoreOrder:
     expiry_reason: str | None
     rejection_code: int | None
     ownership: Ownership = Ownership.OWN
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
 
     @property
@@ -165,7 +203,7 @@ class CoreAlgo:
     extreme: Decimal | None
     activated: bool
     updated_ns: int
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
 
 
@@ -175,8 +213,292 @@ class CoreIncome:
     amount: Decimal
     utc_ns: int
     income_type: str
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
+    mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
+    fill_count_at_income: Annotated[int | None, Field(exclude_if=_absent_mark)] = None
+
+
+@dataclass(frozen=True, slots=True)
+class CoreTrade:
+    """Original admitted print facts; event time stays in the exchange UTC domain.
+
+    The adapter supplies the actual producer reference and admits its original
+    receipt/clock/continuity. This is engine input DATA, not a stream authority.
+    """
+
+    sequence: int
+    event_utc_ns: int
+    price: Decimal
+    quantity: Decimal
+    aggressor: Side
+    source_event_ref: str
+
+    def __post_init__(self) -> None:
+        _time(self.sequence)
+        _time(self.event_utc_ns)
+        _money(self.price, positive=True)
+        _money(self.quantity, positive=True)
+        if self.sequence > MAX_INT64:
+            raise ValueError("original trade sequence and known aggressor side required")
+        _trade_aggressor(self.aggressor)
+        if type(self.source_event_ref) is not str or not self.source_event_ref:
+            raise ValueError("original trade event reference required")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMakerQueue:
+    order_id: str
+    state: MakerQueue
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.order_id) is not str
+            or not self.order_id
+            or type(self.state) is not MakerQueue
+        ):
+            raise ValueError("native queue order identity and state required")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreFillAudit:
+    """Native fill facts retained with the original CoreSnapshot, never a lab job."""
+
+    order_id: str
+    fill_index: int
+    profile: QueueProfile
+    source_event_ref: str
+    book_sequence: int
+    trade_sequence: int | None
+    price: Decimal
+    quantity: Decimal
+    ahead_before: Decimal
+    ahead_after: Decimal
+    reason: QueueReason | None
+    utc_ns: int
+
+    def __post_init__(self) -> None:
+        for value in (self.fill_index, self.book_sequence, self.utc_ns):
+            _time(value)
+        if self.trade_sequence is not None:
+            _time(self.trade_sequence)
+        _fill_audit_model(self.profile, self.reason, self.trade_sequence)
+        if (
+            type(self.order_id) is not str
+            or not self.order_id
+            or type(self.source_event_ref) is not str
+            or not self.source_event_ref
+        ):
+            raise ValueError("native FM2 fill audit provenance required")
+        for amount in (self.price, self.quantity, self.ahead_before, self.ahead_after):
+            paper_decimal_text(amount)
+        if self.price <= 0 or self.quantity <= 0 or min(self.ahead_before, self.ahead_after) < 0:
+            raise ValueError("native FM2 fill audit quantities are outside their domain")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMatchedFill:
+    """One original T0/T1 match, with its original model and time facts.
+
+    Prices already include the matcher's modeled adverse terms. No price,
+    latency, measured availability or missing observation is inferred here.
+    """
+
+    match_ref: str
+    source_event_ref: str
+    key: InstrumentKey
+    side: Side
+    dispatch_key: DispatchKey
+    decision_ns: int
+    arrival_ns: int
+    match_ns: int
+    price: Decimal
+    quantity: Decimal
+    maker: bool
+    final: bool
+    decision_price: Decimal | None
+    arrival_price: Decimal
+    latency_model_version: str
+    latency_source: str
+    cost_model_version: str
+    latency_sample_ref: str | None = None
+    paired_result_ref: str | None = None
+    base_price: Decimal | None = None
+    stress_price: Decimal | None = None
+    labels: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        _matched_instrument(self.key)
+        _matched_dispatch(self.dispatch_key)
+        _trade_aggressor(self.side)
+        for stamp in (self.decision_ns, self.arrival_ns, self.match_ns):
+            _time(stamp)
+        if not self.decision_ns <= self.arrival_ns <= self.match_ns:
+            raise ValueError("original matched decision/arrival/fill chronology required")
+        for amount in (self.price, self.quantity, self.arrival_price):
+            _money(amount, positive=True)
+        for optional_amount in (self.decision_price, self.base_price, self.stress_price):
+            if optional_amount is not None:
+                _money(optional_amount, positive=True)
+        _matched_flags(self.maker, self.final)
+        _matched_refs(
+            self.match_ref,
+            self.source_event_ref,
+            self.latency_model_version,
+            self.latency_source,
+            self.cost_model_version,
+        )
+        for ref in (self.latency_sample_ref, self.paired_result_ref):
+            if ref is not None:
+                _matched_refs(ref)
+        if type(self.labels) is not tuple:
+            raise TypeError("original matched labels must be immutable")
+        _matched_refs(*self.labels)
+
+
+def _matched_instrument(value: object) -> None:
+    if type(value) is not InstrumentKey:
+        raise TypeError("original native matched instrument required")
+
+
+def _matched_dispatch(value: object) -> None:
+    if type(value) is not DispatchKey:
+        raise TypeError("original native matched dispatch identity required")
+
+
+def _matched_flags(*values: object) -> None:
+    if any(type(value) is not bool for value in values):
+        raise ValueError("native matched maker/final flags required")
+
+
+def _matched_refs(*values: object) -> None:
+    if any(type(value) is not str or not value for value in values):
+        raise ValueError("original nonempty matched reference facts required")
+
+
+def _matched_end_status(value: object) -> None:
+    if type(value) is not OrderStatus or value not in {OrderStatus.EXPIRED, OrderStatus.REJECTED}:
+        raise ValueError("original expired or rejected outcome required")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMatchedEnd:
+    """Original terminal T0/T1 outcome, including an order with no fills."""
+
+    end_ref: str
+    source_event_ref: str
+    key: InstrumentKey
+    side: Side
+    dispatch_key: DispatchKey
+    decision_ns: int
+    arrival_ns: int
+    end_ns: int
+    status: Literal[OrderStatus.EXPIRED, OrderStatus.REJECTED]
+    reason: str
+    rejection_code: int | None
+    decision_price: Decimal | None
+    latency_model_version: str
+    latency_source: str
+    cost_model_version: str
+    latency_sample_ref: str | None = None
+    paired_result_ref: str | None = None
+
+    def __post_init__(self) -> None:
+        _matched_instrument(self.key)
+        _matched_dispatch(self.dispatch_key)
+        _trade_aggressor(self.side)
+        for stamp in (self.decision_ns, self.arrival_ns, self.end_ns):
+            _time(stamp)
+        if not self.decision_ns <= self.arrival_ns <= self.end_ns:
+            raise ValueError("original terminal decision/arrival/end chronology required")
+        _matched_end_status(self.status)
+        if self.status is OrderStatus.EXPIRED and self.rejection_code is not None:
+            raise ValueError("an expired outcome cannot carry a rejection code")
+        if self.rejection_code is not None and type(self.rejection_code) is not int:
+            raise TypeError("original rejection code is a native integer")
+        if self.decision_price is not None:
+            _money(self.decision_price, positive=True)
+        _matched_refs(
+            self.end_ref,
+            self.source_event_ref,
+            self.reason,
+            self.latency_model_version,
+            self.latency_source,
+            self.cost_model_version,
+        )
+        for ref in (self.latency_sample_ref, self.paired_result_ref):
+            if ref is not None:
+                _matched_refs(ref)
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMatchedEndAudit:
+    order_id: str
+    ended: CoreMatchedEnd
+
+
+def _gtd_terminal(row: CoreOrder, ended: CoreMatchedEnd) -> bool:
+    expiry = row.request.good_till_date_ms
+    return (
+        row.status is OrderStatus.CANCELED
+        and row.expiry_reason == "GTD"
+        and ended.status is OrderStatus.EXPIRED
+        and expiry is not None
+        and expiry * NS_PER_MS <= row.updated_ns <= ended.end_ns
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMarkObservation:
+    """Admitted original mark DATA without inventing a book or a capture receipt.
+
+    Event and availability stay in their original UTC domains. The caller owns
+    source admission/clock projection; this port cannot make a bar into L2 DATA.
+    """
+
+    source_event_ref: str
+    key: InstrumentKey
+    event_utc_ns: int
+    available_utc_ns: int
+    mark_price: Decimal
+    source_sequence: int | None = None
+
+    def __post_init__(self) -> None:
+        _matched_refs(self.source_event_ref)
+        _matched_instrument(self.key)
+        _time(self.event_utc_ns)
+        _time(self.available_utc_ns)
+        if self.event_utc_ns > self.available_utc_ns:
+            raise ValueError("original mark is not available before its source event")
+        _money(self.mark_price, positive=True)
+        if self.source_sequence is not None:
+            _time(self.source_sequence)
+            if self.source_sequence > MAX_INT64:
+                raise ValueError("original mark sequence exceeds int64")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMarkState:
+    observation: CoreMarkObservation
+    applied_utc_ns: int
+
+    def __post_init__(self) -> None:
+        if type(self.observation) is not CoreMarkObservation:
+            raise TypeError("original typed mark observation required")
+        _time(self.applied_utc_ns)
+        if self.applied_utc_ns < self.observation.available_utc_ns:
+            raise ValueError("mark cannot be consumed before original availability")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMatchedFillAudit:
+    """The original matched input linked to its actual shared financial fill."""
+
+    order_id: str
+    fill_index: int
+    tier: Literal["T0", "T1"]
+    profile: QueueProfile
+    matched: CoreMatchedFill
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,6 +521,13 @@ class CoreSnapshot:
     serial: int
     last_time_ns: int
     native_allocation: NativePaperAllocation | None = None
+    maker_queues: tuple[CoreMakerQueue, ...] = ()
+    fill_audits: tuple[CoreFillAudit, ...] = ()
+    book_sequence: int | None = None
+    trade_sequence: int | None = None
+    matched_fill_audits: tuple[CoreMatchedFillAudit, ...] = ()
+    matched_end_audits: tuple[CoreMatchedEndAudit, ...] = ()
+    external_mark: CoreMarkState | None = None
 
     def __post_init__(self) -> None:
         self._position()
@@ -206,6 +535,165 @@ class CoreSnapshot:
         self._fills()
         self._income()
         self._liquidity()
+        self._maker_state()
+
+    def _maker_state(self) -> None:
+        if self.profile.external_match is not None:
+            self._matched_state()
+            return
+        if self.matched_fill_audits or self.matched_end_audits or self.external_mark is not None:
+            raise ValueError("matched audits require the original external policy")
+        policy = self.profile.maker_queue
+        if policy is None:
+            if (
+                self.maker_queues
+                or self.fill_audits
+                or any(value is not None for value in (self.book_sequence, self.trade_sequence))
+            ):
+                raise ValueError("legacy model cannot carry FM2 queue facts")
+            return
+        if self.frame is not None and self.book_sequence is None:
+            raise ValueError("FM2 state requires the original book sequence")
+        for sequence in (self.book_sequence, self.trade_sequence):
+            if sequence is not None:
+                _time(sequence)
+                if sequence > MAX_INT64:
+                    raise ValueError("FM2 sequence exceeds native int64")
+        by_order = {row.order_id: row for row in self.orders}
+        identities: set[str] = set()
+        for queued in self.maker_queues:
+            order = by_order.get(queued.order_id)
+            state = queued.state
+            with localcontext(_MATH):
+                remaining = (
+                    None if order is None else order.request.quantity - order.executed_quantity
+                )
+            if (
+                queued.order_id in identities
+                or order is None
+                or order.status not in _ACTIVE
+                or not order.resting
+                or state.policy != policy
+                or state.order.side is not order.request.side
+                or state.order.limit_price != order.request.price
+                or state.order.quantity != order.request.quantity
+                or state.remaining_quantity != remaining
+                or state.book_sequence != self.book_sequence
+                or state.trade_sequence != self.trade_sequence
+            ):
+                raise ValueError("FM2 queue/order/source linkage changed")
+            identities.add(queued.order_id)
+        self._maker_audits()
+
+    def _maker_audits(self) -> None:
+        policy = self.profile.maker_queue
+        if policy is None:
+            return
+        expected = {
+            index
+            for index, fill in enumerate(self.fills)
+            if fill.model_version == _FM2_MODEL_VERSION
+        }
+        seen: set[int] = set()
+        for audit in self.fill_audits:
+            _time(audit.fill_index)
+            if audit.fill_index not in expected or audit.fill_index in seen:
+                raise ValueError("FM2 audit must identify exactly one original fill")
+            fill = self.fills[audit.fill_index]
+            if (
+                audit.order_id != fill.order_id
+                or audit.profile != policy.profile
+                or audit.price != fill.price
+                or audit.quantity != fill.quantity
+                or audit.utc_ns != fill.utc_ns
+                or not audit.source_event_ref
+                or audit.ahead_before < 0
+                or audit.ahead_after < 0
+            ):
+                raise ValueError("FM2 audit differs from its actual native fill")
+            seen.add(audit.fill_index)
+        if seen != expected:
+            raise ValueError("FM2 original fill audit is missing")
+
+    def _matched_state(self) -> None:
+        policy = self.profile.external_match
+        if policy is None:
+            raise ValueError("external matched policy required")
+        if (
+            self.maker_queues
+            or self.fill_audits
+            or any(value is not None for value in (self.book_sequence, self.trade_sequence))
+        ):
+            raise ValueError("T0/T1 matched state cannot invent T2 book/queue facts")
+        self._matched_terminal_state()
+        expected = {
+            index
+            for index, fill in enumerate(self.fills)
+            if fill.model_version == _FM2_MODEL_VERSION and not fill.liquidation and not fill.adl
+        }
+        seen: set[int] = set()
+        for audit in self.matched_fill_audits:
+            _time(audit.fill_index)
+            if audit.fill_index not in expected or audit.fill_index in seen:
+                raise ValueError("matched audit must identify one original financial fill")
+            fill = self.fills[audit.fill_index]
+            if (
+                audit.tier != policy.tier
+                or audit.profile != policy.profile
+                or audit.order_id != fill.order_id
+                or audit.matched.price != fill.price
+                or audit.matched.quantity != fill.quantity
+                or audit.matched.maker is not fill.maker
+                or audit.matched.match_ns != fill.utc_ns
+                or audit.matched.key != self.profile.key
+                or audit.matched.dispatch_key
+                != next(
+                    row.request.dispatch_key
+                    for row in self.orders
+                    if row.order_id == audit.order_id
+                )
+                or audit.matched.side
+                is not next(
+                    row.request.side for row in self.orders if row.order_id == audit.order_id
+                )
+            ):
+                raise ValueError("matched audit differs from its original financial fill")
+            seen.add(audit.fill_index)
+        if seen != expected:
+            raise ValueError("original matched fill audit is missing")
+
+    def _matched_terminal_state(self) -> None:
+        by_order = {row.order_id: row for row in self.orders}
+        seen: set[str] = set()
+        for audit in self.matched_end_audits:
+            if type(audit) is not CoreMatchedEndAudit or type(audit.ended) is not CoreMatchedEnd:
+                raise TypeError("original terminal audit required")
+            ended, row = audit.ended, by_order.get(audit.order_id)
+            if (
+                ended.end_ref in seen
+                or row is None
+                or (row.status is not ended.status and not _gtd_terminal(row, ended))
+                or row.request.dispatch_key != ended.dispatch_key
+                or row.request.key != ended.key
+                or row.request.side is not ended.side
+                or (row.updated_ns != ended.end_ns and not _gtd_terminal(row, ended))
+                or row.ready_ns != ended.arrival_ns
+                or row.rejection_code != ended.rejection_code
+                or (
+                    ended.status is OrderStatus.EXPIRED
+                    and row.expiry_reason != ended.reason
+                    and not _gtd_terminal(row, ended)
+                )
+            ):
+                raise ValueError("terminal outcome differs from its original order")
+            seen.add(ended.end_ref)
+        mark = self.external_mark
+        if mark is not None and (
+            type(mark) is not CoreMarkState
+            or mark.observation.key != self.profile.key
+            or mark.applied_utc_ns > self.last_time_ns
+        ):
+            raise ValueError("original mark snapshot chronology/key changed")
 
     def _position(self) -> None:
         if type(self.profile) is not VenueProfile or self.profile.capabilities.scope.book not in {
@@ -266,9 +754,13 @@ class CoreSnapshot:
         if row.updated_ns > self.last_time_ns:
             raise ValueError("snapshot order time changed")
 
-    @staticmethod
-    def _record_tag(version: object, calibration: object) -> None:
-        if type(version) is not int or version != 1 or calibration != "UNCALIBRATED":
+    def _record_tag(self, version: object, calibration: object) -> None:
+        versions = (
+            {1}
+            if self.profile.maker_queue is None and self.profile.external_match is None
+            else {1, 2}
+        )
+        if type(version) is not int or version not in versions or calibration != "UNCALIBRATED":
             raise ValueError("snapshot version/calibration changed")
 
     @staticmethod
@@ -401,6 +893,14 @@ class CoreSnapshot:
                 or row.income_type != "FUNDING_FEE"
             ):
                 raise ValueError("snapshot funding native identity/type changed")
+            prefix = row.fill_count_at_income
+            if prefix is not None:
+                if type(prefix) is not int or not 0 <= prefix <= len(self.fills):
+                    raise ValueError("snapshot funding original fill prefix is out of range")
+                if any(fill.utc_ns > row.utc_ns for fill in self.fills[:prefix]) or any(
+                    fill.utc_ns < row.utc_ns for fill in self.fills[prefix:]
+                ):
+                    raise ValueError("snapshot funding original fill prefix time changed")
         if any(
             type(row.amount) is not Decimal
             or not row.amount.is_finite()
@@ -542,6 +1042,16 @@ class VenueCore:
         # order executes again (a duplicate-order defect stays visible).
         self.closed_client_id_reusable = closed_client_id_reusable
         self._trigger_refusals: set[str] = set()
+        self._maker_queues: dict[str, MakerQueue] = {}
+        self.fill_audits: list[CoreFillAudit] = []
+        self._book_sequence: int | None = None
+        self._trade_sequence: int | None = None
+        self._active_trade: CoreTrade | None = None
+        self._active_queue_audit: tuple[Decimal, Decimal, QueueReason] | None = None
+        self.matched_fill_audits: list[CoreMatchedFillAudit] = []
+        self._active_matched: CoreMatchedFill | None = None
+        self.matched_end_audits: list[CoreMatchedEndAudit] = []
+        self.external_mark: CoreMarkState | None = None
 
     def _now(self) -> int:
         value = self.clock.now_utc_ns()
@@ -551,6 +1061,124 @@ class VenueCore:
     @property
     def inverse(self) -> bool:
         return self.profile.qty_unit is QuantityUnit.CONTRACT_INVERSE
+
+    @property
+    def model_version(self) -> Literal[1, 2]:
+        return (
+            1
+            if self.profile.maker_queue is None and self.profile.external_match is None
+            else _FM2_MODEL_VERSION
+        )
+
+    def _sync_queue(self, row: CoreOrder) -> None:
+        policy, frame = self.profile.maker_queue, self.frame
+        if (
+            policy is None
+            or frame is None
+            or row.status not in _ACTIVE
+            or not row.resting
+            or row.request.price is None
+            or row.ready_ns > self._now()
+        ):
+            self._maker_queues.pop(row.order_id, None)
+            return
+        if row.order_id in self._maker_queues:
+            return
+        sequence = self._book_sequence
+        if sequence is None:
+            raise ValueError("FM2 queue placement requires its original book sequence")
+        levels = frame.bids if row.request.side is Side.BUY else frame.asks
+        displayed = next(
+            (level.quantity for level in levels if level.price == row.request.price), _ZERO
+        )
+        with localcontext(_MATH):
+            remaining = row.request.quantity - row.executed_quantity
+        placed = start_queue(
+            QueueOrder(row.request.side, row.request.price, row.request.quantity),
+            policy,
+            displayed_quantity=displayed,
+            book_sequence=sequence,
+            trade_sequence=self._trade_sequence,
+        )
+        self._maker_queues[row.order_id] = replace(placed, remaining_quantity=remaining)
+
+    def _observe_queue_book(self, frame: MarketFrame, sequence: int) -> None:
+        for identity, queued in tuple(self._maker_queues.items()):
+            levels = frame.bids if queued.order.side is Side.BUY else frame.asks
+            displayed = next(
+                (level.quantity for level in levels if level.price == queued.order.limit_price),
+                _ZERO,
+            )
+            self._maker_queues[identity] = apply_book(
+                queued, sequence=sequence, displayed_quantity=displayed
+            )
+
+    def preflight_trade(self, trade: CoreTrade) -> None:
+        """Check the original print admission without moving time or financial state."""
+        if self.profile.maker_queue is None or self.frame is None:
+            raise ValueError("FM2 trade input requires an explicitly configured observed model")
+        if self._trade_sequence is not None and trade.sequence <= self._trade_sequence:
+            raise ValueError("original FM2 trade sequence did not advance")
+
+    def observe_trade(self, trade: CoreTrade) -> None:
+        """Apply an admitted original print through the existing financial engine.
+
+        The print's event UTC and each order's captured ready UTC share the
+        exchange domain; neither is compared to monotonic time or a fresh offset.
+        Earlier prints move the original sequence but cannot fill that order.
+        """
+        self.preflight_trade(trade)
+        with self._atomic():
+            self.advance()
+            available = trade.quantity
+            pending = sorted(
+                self._maker_queues, key=lambda identity: self.orders[identity].ready_ns
+            )
+            for identity in pending:
+                row, queued = self.orders[identity], self._maker_queues[identity]
+                if trade.event_utc_ns < row.ready_ns:
+                    self._maker_queues[identity] = replace(queued, trade_sequence=trade.sequence)
+                    continue
+                at_price = trade.price == queued.order.limit_price
+                amount = available if at_price else trade.quantity
+                if not amount:
+                    self._maker_queues[identity] = replace(queued, trade_sequence=trade.sequence)
+                    continue
+                step = apply_trade(
+                    queued,
+                    sequence=trade.sequence,
+                    price=trade.price,
+                    quantity=amount,
+                    aggressor=trade.aggressor,
+                )
+                candidate = step.state
+                if step.fill_quantity:
+                    self._active_trade = trade
+                    self._active_queue_audit = (
+                        queued.ahead_quantity,
+                        candidate.ahead_quantity,
+                        step.reason,
+                    )
+                    try:
+                        result = self._execute(
+                            row,
+                            proposed_plan=[(queued.order.limit_price, step.fill_quantity, True)],
+                        )
+                    finally:
+                        self._active_trade = None
+                        self._active_queue_audit = None
+                    self.orders[identity] = result
+                    with localcontext(_MATH):
+                        actual = result.executed_quantity - row.executed_quantity
+                        if at_price:
+                            available -= actual
+                        remaining = result.request.quantity - result.executed_quantity
+                    if result.status not in _ACTIVE:
+                        self._maker_queues.pop(identity)
+                        continue
+                    candidate = replace(candidate, remaining_quantity=remaining)
+                self._maker_queues[identity] = candidate
+            self._trade_sequence = trade.sequence
 
     def _identity(self, prefix: str) -> str:
         self._serial += 1
@@ -638,7 +1266,7 @@ class VenueCore:
             if (
                 no_positive_root
                 and supported_none
-                and self.frame is not None
+                and self._observed_mark_price() is not None
                 and self.collateral >= self.margin_value(self.quantity, self.entry_price)
             ):
                 entry_size = (
@@ -688,11 +1316,14 @@ class VenueCore:
         if request.tif is TimeInForce.GTX and p.capabilities.post_only_tif is not TimeInForce.GTX:
             raise ValueError("post-only is not supported by the supplied profile")
 
-    def accept(self, request: OrderRequest) -> CoreOrder:
+    def _validated_order(self, request: OrderRequest) -> OrderRequest:
         if type(request) is not OrderRequest:
             raise TypeError("order requires its exact native request model")
         request = OrderRequest.model_validate(request, strict=True)
         self._check_request(request)
+        return request
+
+    def _register_order(self, request: OrderRequest, *, ready_ns: int | None = None) -> CoreOrder:
         if any(
             row.request.client_id == request.client_id
             and (row.status in _ACTIVE or not self.closed_client_id_reusable)
@@ -705,15 +1336,241 @@ class VenueCore:
             request,
             OrderStatus.NEW,
             (),
-            now + self.profile.latency_ns,
+            now + self.profile.latency_ns if ready_ns is None else ready_ns,
             now,
             resting=False,
             expiry_reason=None,
             rejection_code=None,
+            model_version=self.model_version,
         )
         self.orders[row.order_id] = row
+        return row
+
+    def accept(self, request: OrderRequest) -> CoreOrder:
+        if self.profile.external_match is not None:
+            raise ValueError("T0/T1 uses its original matched booking input")
+        row = self._register_order(self._validated_order(request))
         self.advance()
         return self.orders[row.order_id]
+
+    def _matched_order(self, request: OrderRequest) -> CoreOrder | None:
+        bound = tuple(
+            row
+            for row in self.own_orders()
+            if row.request.client_id == request.client_id
+            or row.request.dispatch_key == request.dispatch_key
+        )
+        if len(bound) > 1 or (bound and bound[0].request != request):
+            raise ValueError("matched request changed its original client/dispatch identity")
+        return bound[0] if bound else None
+
+    def _matched_replay(self, request: OrderRequest, matched: CoreMatchedFill) -> CoreOrder | None:
+        old = next(
+            (
+                audit
+                for audit in self.matched_fill_audits
+                if audit.matched.match_ref == matched.match_ref
+            ),
+            None,
+        )
+        if old is None:
+            return None
+        row = self.orders[old.order_id]
+        if old.matched != matched or row.request != request:
+            raise ValueError("matched fill identity changed its original input")
+        return row
+
+    @staticmethod
+    def _matched_order_facts(matched: CoreMatchedFill | CoreMatchedEnd) -> tuple[object, ...]:
+        return (
+            matched.key,
+            matched.side,
+            matched.dispatch_key,
+            matched.decision_ns,
+            matched.arrival_ns,
+            matched.decision_price,
+            matched.latency_model_version,
+            matched.latency_source,
+            matched.cost_model_version,
+            matched.latency_sample_ref,
+            matched.paired_result_ref,
+        )
+
+    def _check_matched_origin(
+        self, row: CoreOrder, matched: CoreMatchedFill | CoreMatchedEnd
+    ) -> None:
+        first = next(
+            (audit.matched for audit in self.matched_fill_audits if audit.order_id == row.order_id),
+            None,
+        )
+        if first is None or self._matched_order_facts(first) != self._matched_order_facts(matched):
+            raise ValueError("partial match changed the original order decision/model facts")
+
+    def _check_matched_time(
+        self, request: OrderRequest, matched: CoreMatchedFill, row: CoreOrder | None
+    ) -> None:
+        if row is not None and (row.status not in _ACTIVE or row.ready_ns != matched.arrival_ns):
+            raise ValueError("matched fill does not belong to this active original order")
+        if matched.match_ns != self._now() or matched.match_ns < self._last_time:
+            raise ValueError("matched fill requires its original captured replay instant")
+        if request.good_till_date_ms is not None and (
+            matched.match_ns // NS_PER_MS >= request.good_till_date_ms
+        ):
+            raise ValueError("matched fill follows the original immutable GTD expiry")
+
+    def _check_matched_quantity(
+        self, request: OrderRequest, matched: CoreMatchedFill, row: CoreOrder | None
+    ) -> None:
+        with localcontext(_MATH):
+            executed = _ZERO if row is None else row.executed_quantity
+            remaining = request.quantity - executed
+            if matched.quantity > remaining or matched.quantity % self.profile.quantity_step:
+                raise ValueError("matched quantity exceeds remaining order or original lot step")
+            if request.tif is TimeInForce.FOK and matched.quantity != remaining:
+                raise VenueRefusal(-5021, "original FOK cannot book a partial match")
+            if request.reduce_only and matched.quantity > self._reducible(request):
+                raise VenueRefusal(-2022, "original reduce-only match cannot flip exposure")
+
+    @staticmethod
+    def _check_matched_price(request: OrderRequest, matched: CoreMatchedFill) -> None:
+        if request.price is not None and (
+            matched.price > request.price
+            if request.side is Side.BUY
+            else matched.price < request.price
+        ):
+            raise ValueError("matched price exceeds the original limit")
+        if request.tif is TimeInForce.GTX and not matched.maker:
+            raise VenueRefusal(-5022, "original post-only order cannot book a taker match")
+
+    @staticmethod
+    def _finish_matched(row: CoreOrder, matched: CoreMatchedFill) -> CoreOrder:
+        request = row.request
+        if (
+            matched.final
+            and row.status is not OrderStatus.FILLED
+            and (
+                request.order_type is OrderKind.MARKET
+                or request.tif in {TimeInForce.IOC, TimeInForce.FOK}
+            )
+        ):
+            return replace(
+                row,
+                status=OrderStatus.EXPIRED,
+                expiry_reason="9" if request.order_type is OrderKind.MARKET else "IOC_REMAINDER",
+                updated_ns=matched.match_ns,
+            )
+        return replace(row, resting=True)
+
+    def book_matched(self, request: OrderRequest, matched: CoreMatchedFill) -> CoreOrder:
+        """Book an already-matched T0/T1 fill through the one financial engine.
+
+        The original matcher owns fill selection and model costs. This port
+        preserves its exact price, time, original request and once identity; it
+        neither walks an E10 book nor adds latency a second time.
+        """
+        if self.profile.external_match is None or self.profile.capabilities.scope.book not in {
+            RiskBook.SIMULATION,
+            RiskBook.BACKTEST,
+        }:
+            raise ValueError("matched booking requires isolated T0/T1 simulation policy")
+        if type(matched) is not CoreMatchedFill:
+            raise TypeError("original typed matched fill required")
+        request = self._validated_order(request)
+        if (
+            matched.key != request.key
+            or matched.side is not request.side
+            or matched.dispatch_key != request.dispatch_key
+        ):
+            raise ValueError("matched instrument/side/dispatch differs from the original request")
+        replay = self._matched_replay(request, matched)
+        if replay is not None:
+            return replay
+        row = self._matched_order(request)
+        if row is not None:
+            self._check_matched_origin(row, matched)
+        self._check_matched_time(request, matched, row)
+        self._check_matched_quantity(request, matched, row)
+        self._check_matched_price(request, matched)
+        plan = [(matched.price, matched.quantity, matched.maker)]
+        valid = self._preflight_plan(request, plan, exact_prices=True)
+        with localcontext(_MATH):
+            reference = request.price if request.price is not None else matched.arrival_price
+            valid = valid and (
+                request.reduce_only
+                or self.notional(request.quantity, reference) >= self.profile.minimum_notional
+            )
+        with self._atomic():
+            if row is None:
+                row = self._register_order(request, ready_ns=matched.arrival_ns)
+            if not valid:
+                row = replace(
+                    row,
+                    status=OrderStatus.REJECTED,
+                    rejection_code=-2019,
+                    updated_ns=matched.match_ns,
+                )
+            else:
+                previous = self._active_matched
+                self._active_matched = matched
+                try:
+                    row = self._book_fills(row, plan, exact_prices=True)
+                finally:
+                    self._active_matched = previous
+                row = self._finish_matched(row, matched)
+            self.orders[row.order_id] = row
+            self._last_time = matched.match_ns
+            return row
+
+    def book_matched_terminal(self, request: OrderRequest, ended: CoreMatchedEnd) -> CoreOrder:
+        """Record an original matcher terminal outcome without inventing a fill.
+
+        The matcher supplies its actual terminal reason/code. No price, fee,
+        financial exposure or new matching pass is produced for a no-fill IOC.
+        """
+        if self.profile.external_match is None:
+            raise ValueError("terminal matched input requires isolated T0/T1 policy")
+        if type(ended) is not CoreMatchedEnd:
+            raise TypeError("original typed terminal outcome required")
+        request = self._validated_order(request)
+        if (
+            ended.key != request.key
+            or ended.side is not request.side
+            or ended.dispatch_key != request.dispatch_key
+        ):
+            raise ValueError("terminal instrument/side/dispatch differs from the original request")
+        previous = next(
+            (a for a in self.matched_end_audits if a.ended.end_ref == ended.end_ref), None
+        )
+        if previous is not None:
+            replay = self.orders[previous.order_id]
+            if previous.ended != ended or replay.request != request:
+                raise ValueError("terminal outcome identity changed its original input")
+            return replay
+        row = self._matched_order(request)
+        gtd_terminal = row is not None and _gtd_terminal(row, ended)
+        if row is not None:
+            self._check_matched_origin(row, ended)
+            if (row.status not in _ACTIVE and not gtd_terminal) or row.ready_ns != ended.arrival_ns:
+                raise ValueError("terminal outcome does not belong to this active original order")
+            if row.fills and ended.status is OrderStatus.REJECTED:
+                raise ValueError("an already-filled order cannot become rejected")
+        if ended.end_ns != self._now() or ended.end_ns < self._last_time:
+            raise ValueError("terminal outcome requires its original captured replay instant")
+        with self._atomic():
+            if row is None:
+                row = self._register_order(request, ready_ns=ended.arrival_ns)
+            if not gtd_terminal:
+                row = replace(
+                    row,
+                    status=ended.status,
+                    updated_ns=ended.end_ns,
+                    expiry_reason=ended.reason if ended.status is OrderStatus.EXPIRED else None,
+                    rejection_code=ended.rejection_code,
+                )
+            self.orders[row.order_id] = row
+            self.matched_end_audits.append(CoreMatchedEndAudit(row.order_id, ended))
+            self._last_time = ended.end_ns
+            return row
 
     def own_orders(self) -> tuple[CoreOrder, ...]:
         """Orders this account sent; exchange liquidation/ADL rows never answer a client id."""
@@ -727,6 +1584,7 @@ class VenueCore:
                 raise ValueError("synthetic exchange time cannot move backwards")
             row = replace(row, status=OrderStatus.CANCELED, updated_ns=now)
             self.orders[order_id] = row
+            self._maker_queues.pop(order_id, None)
             self._last_time = now
         return row
 
@@ -743,6 +1601,8 @@ class VenueCore:
     def revise(
         self, order_id: str, *, quantity: Decimal | None, price: Decimal | None
     ) -> CoreOrder:
+        if self.profile.external_match is not None:
+            raise ValueError("external matcher owns T0/T1 amendments and new arrival facts")
         row = self.orders[order_id]
         if row.status not in _ACTIVE:
             raise VenueRefusal(-2011, "only a working order can be amended")
@@ -758,6 +1618,7 @@ class VenueCore:
         if (request.quantity, request.price) == (row.request.quantity, row.request.price):
             raise VenueRefusal(-5027, "an amend must change quantity or price")
         now = self._now()
+        self._maker_queues.pop(order_id, None)
         if request.quantity <= row.executed_quantity or self._post_only_crosses(request):
             # Binance modify: a new quantity at or below the executed one, or a GTX price
             # that would execute at once, cancels the working order (FakeBinance _modify).
@@ -786,6 +1647,8 @@ class VenueCore:
     def _plan(self, row: CoreOrder) -> list[tuple[Decimal, Decimal, bool]]:
         frame = self.frame
         if frame is None:
+            return []
+        if self.profile.maker_queue is not None and row.resting:
             return []
         request = row.request
         side = frame.asks if request.side is Side.BUY else frame.bids
@@ -937,8 +1800,9 @@ class VenueCore:
                 maker,
                 fee,
                 realized,
-                self._now(),
+                self._now() if self._active_matched is None else self._active_matched.match_ns,
                 liquidation,
+                model_version=self.model_version,
                 liquidation_reason=(
                     None if liquidation_provenance is None else liquidation_provenance[0]
                 ),
@@ -946,12 +1810,16 @@ class VenueCore:
                     None if liquidation_provenance is None else liquidation_provenance[1]
                 ),
                 gap_replay=gap_replay,
+                mark_state=self._observed_mark_state() if liquidation else None,
             )
             self.fills.append(fill)
+            self._audit_fill(fill)
             row = replace(
                 row,
                 fills=(*row.fills, fill),
-                updated_ns=self._now(),
+                updated_ns=self._now()
+                if self._active_matched is None
+                else self._active_matched.match_ns,
                 ownership=Ownership.EXCHANGE_LIQUIDATION if liquidation else row.ownership,
             )
             status = (
@@ -960,6 +1828,44 @@ class VenueCore:
                 else OrderStatus.PARTIALLY_FILLED
             )
             return replace(row, status=status)
+
+    def _audit_fill(self, fill: CoreFill) -> None:
+        matched, external = self._active_matched, self.profile.external_match
+        if matched is not None:
+            if external is None:
+                raise ValueError("original matched policy required for matched audit")
+            self.matched_fill_audits.append(
+                CoreMatchedFillAudit(
+                    order_id=fill.order_id,
+                    fill_index=len(self.fills) - 1,
+                    tier=external.tier,
+                    profile=external.profile,
+                    matched=matched,
+                )
+            )
+            return
+        policy, sequence = self.profile.maker_queue, self._book_sequence
+        if policy is None:
+            return
+        if sequence is None:
+            raise ValueError("FM2 fill requires its original book sequence")
+        trade, queued = self._active_trade, self._active_queue_audit
+        self.fill_audits.append(
+            CoreFillAudit(
+                order_id=fill.order_id,
+                fill_index=len(self.fills) - 1,
+                profile=policy.profile,
+                source_event_ref=f"book:{sequence}" if trade is None else trade.source_event_ref,
+                book_sequence=sequence,
+                trade_sequence=None if trade is None else trade.sequence,
+                price=fill.price,
+                quantity=fill.quantity,
+                ahead_before=_ZERO if queued is None else queued[0],
+                ahead_after=_ZERO if queued is None else queued[1],
+                reason=None if queued is None else queued[2],
+                utc_ns=fill.utc_ns,
+            )
+        )
 
     def _initial_refusal(self, row: CoreOrder, best: Decimal | None) -> CoreOrder | None:
         request, now = row.request, self._now()
@@ -993,36 +1899,32 @@ class VenueCore:
                 )
         return None
 
-    def _execute(self, row: CoreOrder) -> CoreOrder:
-        frame = self.frame
-        unselected = (
-            self.native_allocation is not None and self.native_allocation.selected_leverage is None
-        )
-        if frame is None or unselected:
-            return (
-                replace(
-                    row, status=OrderStatus.REJECTED, rejection_code=-2019, updated_ns=self._now()
-                )
-                if unselected
-                else row
-            )
-        request = row.request
-        now = self._now()
-        side = frame.asks if request.side is Side.BUY else frame.bids
+    def _execution_plan(
+        self, row: CoreOrder, proposed_plan: list[tuple[Decimal, Decimal, bool]] | None
+    ) -> list[tuple[Decimal, Decimal, bool]]:
+        if proposed_plan is None:
+            return self._plan(row)
         with localcontext(_MATH):
-            best = side[0].price if side else None
-            refusal = self._initial_refusal(row, best)
-            if refusal is not None:
-                return refusal
-            plan = self._plan(row)
-            available = sum((quantity for _, quantity, _ in plan), _ZERO)
-            if (
-                request.tif is TimeInForce.FOK
-                and available != request.quantity - row.executed_quantity
-            ):
-                return replace(
-                    row, status=OrderStatus.REJECTED, rejection_code=-5021, updated_ns=now
-                )
+            remaining = min(
+                row.request.quantity - row.executed_quantity, self._reducible(row.request)
+            )
+            plan: list[tuple[Decimal, Decimal, bool]] = []
+            for price, amount, maker in proposed_plan:
+                selected = min(remaining, amount)
+                if selected:
+                    plan.append((price, selected, maker))
+                    remaining -= selected
+        return plan
+
+    def _preflight_plan(
+        self,
+        request: OrderRequest,
+        plan: list[tuple[Decimal, Decimal, bool]],
+        *,
+        exact_prices: bool = False,
+    ) -> bool:
+        """The original whole-plan financial check shared by all matching tiers."""
+        with localcontext(_MATH):
             # Preflight the whole proposed fill before consuming liquidity or changing state.
             original = (
                 self.quantity,
@@ -1034,7 +1936,9 @@ class VenueCore:
             valid = True
             try:
                 for level_price, amount, maker in plan:
-                    price = request.price if maker and request.price is not None else level_price
+                    price = level_price
+                    if not exact_prices and maker and request.price is not None:
+                        price = request.price
                     fee = self.margin_value(amount, price) * (
                         self.profile.maker_fee if maker else self.profile.taker_fee
                     )
@@ -1086,6 +1990,63 @@ class VenueCore:
                     self.collateral,
                     self.native_allocation,
                 ) = original
+            return valid
+
+    def _book_fills(
+        self,
+        row: CoreOrder,
+        plan: list[tuple[Decimal, Decimal, bool]],
+        *,
+        exact_prices: bool = False,
+        consume_budget: bool = False,
+    ) -> CoreOrder:
+        """Book preflighted fills through the one original fee/margin/PnL path."""
+        with localcontext(_MATH):
+            for level_price, amount, maker in plan:
+                price = level_price
+                if not exact_prices and maker and row.request.price is not None:
+                    price = row.request.price
+                row = self._fill(row, price, amount, maker=maker)
+                if consume_budget:
+                    self._budget[(row.request.side, level_price)] -= amount
+        return row
+
+    def _execute(
+        self,
+        row: CoreOrder,
+        *,
+        proposed_plan: list[tuple[Decimal, Decimal, bool]] | None = None,
+    ) -> CoreOrder:
+        frame = self.frame
+        unselected = (
+            self.native_allocation is not None and self.native_allocation.selected_leverage is None
+        )
+        if frame is None or unselected:
+            return (
+                replace(
+                    row, status=OrderStatus.REJECTED, rejection_code=-2019, updated_ns=self._now()
+                )
+                if unselected
+                else row
+            )
+        request = row.request
+        now = self._now()
+        side = frame.asks if request.side is Side.BUY else frame.bids
+        with localcontext(_MATH):
+            best = side[0].price if side else None
+            refusal = self._initial_refusal(row, best)
+            if refusal is not None:
+                return refusal
+            plan = self._execution_plan(row, proposed_plan)
+            available = sum((quantity for _, quantity, _ in plan), _ZERO)
+            if (
+                request.tif is TimeInForce.FOK
+                and available != request.quantity - row.executed_quantity
+            ):
+                return replace(
+                    row, status=OrderStatus.REJECTED, rejection_code=-5021, updated_ns=now
+                )
+            valid = self._preflight_plan(request, plan)
             reference = request.price if request.price is not None else best
             if not valid or (
                 reference is not None
@@ -1095,10 +2056,7 @@ class VenueCore:
                 return replace(
                     row, status=OrderStatus.REJECTED, rejection_code=-2019, updated_ns=now
                 )
-            for level_price, amount, maker in plan:
-                price = request.price if maker and request.price is not None else level_price
-                row = self._fill(row, price, amount, maker=maker)
-                self._budget[(request.side, level_price)] -= amount
+            row = self._book_fills(row, plan, consume_budget=proposed_plan is None)
             if row.status is not OrderStatus.FILLED and (
                 request.order_type is OrderKind.MARKET
                 or request.tif in {TimeInForce.IOC, TimeInForce.FOK}
@@ -1114,6 +2072,8 @@ class VenueCore:
             return replace(row, resting=True)
 
     def conditional(self, request: AlgoRequest) -> CoreAlgo:
+        if self.profile.external_match is not None:
+            raise ValueError("external matcher owns T0/T1 conditional selection")
         if type(request) is not AlgoRequest:
             raise TypeError("conditional requires its exact native request model")
         request = AlgoRequest.model_validate(request, strict=True)
@@ -1150,6 +2110,7 @@ class VenueCore:
             None,
             activated=False,
             updated_ns=self._now(),
+            model_version=self.model_version,
         )
         self.algos[row.algo_id] = row
         self.advance()
@@ -1282,18 +2243,44 @@ class VenueCore:
                 self.orders[identity] = replace(
                     row, status=OrderStatus.CANCELED, expiry_reason="GTD", updated_ns=now
                 )
-            elif row.ready_ns <= now:
+            elif row.ready_ns <= now and self.profile.external_match is None:
                 self.orders[identity] = self._execute(row)
+            self._sync_queue(self.orders[identity])
 
-    def observe(self, frame: MarketFrame) -> None:
-        if type(frame) is not MarketFrame or frame.utc_ns != self._now():
-            raise ValueError("a frame must describe the injected clock's exact current instant")
+    def preflight_observation(
+        self, frame: MarketFrame, *, book_sequence: int | None = None
+    ) -> None:
+        """Check original book input requirements before an owner advances its clock."""
         if self.frame is not None and frame.sequence <= self.frame.sequence:
             raise ValueError("book updates must advance; one update cannot refill its budget")
+        if self.profile.maker_queue is not None:
+            if book_sequence is None:
+                raise ValueError("FM2 observation requires its original book sequence")
+            _time(book_sequence)
+            if book_sequence > MAX_INT64 or (
+                self._book_sequence is not None and book_sequence <= self._book_sequence
+            ):
+                raise ValueError("FM2 original book sequence did not advance")
+            with localcontext(_MATH):
+                if any(
+                    level.quantity % self.profile.quantity_step
+                    for level in (*frame.bids, *frame.asks)
+                ):
+                    raise ValueError(
+                        "FM2 displayed book quantity must follow the original native quantity step"
+                    )
+
+    def observe(self, frame: MarketFrame, *, book_sequence: int | None = None) -> None:
+        if type(frame) is not MarketFrame or frame.utc_ns != self._now():
+            raise ValueError("a frame must describe the injected clock's exact current instant")
+        self.preflight_observation(frame, book_sequence=book_sequence)
         # A frame applies whole or not at all: a refusal while it is applied (a synthetic table
         # with no liquidation boundary) restores the previous frame, budget and every record.
         with self._atomic():
             self.frame = frame
+            if self.profile.maker_queue is not None and book_sequence is not None:
+                self._observe_queue_book(frame, book_sequence)
+                self._book_sequence = book_sequence
             self._budget = {
                 (side, row.price): row.quantity
                 for side, levels in ((Side.BUY, frame.asks), (Side.SELL, frame.bids))
@@ -1320,6 +2307,10 @@ class VenueCore:
         fills, income = (self.fills[:], self.income[:])
         funding_ids, budget = (self._funding_ids.copy(), self._budget.copy())
         refusals = self._trigger_refusals.copy()
+        queues, audits = self._maker_queues.copy(), self.fill_audits[:]
+        matched_audits = self.matched_fill_audits[:]
+        ended_audits, external_mark = self.matched_end_audits[:], self.external_mark
+        source_sequences = self._book_sequence, self._trade_sequence
         committed = False
         try:
             yield
@@ -1348,15 +2339,35 @@ class VenueCore:
                 self._budget = budget
                 self._trigger_refusals.clear()
                 self._trigger_refusals.update(refusals)
+                self._maker_queues = queues
+                self.fill_audits[:] = audits
+                self.matched_fill_audits[:] = matched_audits
+                self.matched_end_audits[:] = ended_audits
+                self.external_mark = external_mark
+                self._book_sequence, self._trade_sequence = source_sequences
+
+    def _observed_mark_state(self) -> CoreMarkState | None:
+        mark, frame = self.external_mark, self.frame
+        return (
+            mark
+            if mark is not None and (frame is None or mark.applied_utc_ns >= frame.utc_ns)
+            else None
+        )
+
+    def _observed_mark_price(self) -> Decimal | None:
+        mark = self._observed_mark_state()
+        if mark is not None:
+            return mark.observation.mark_price
+        return None if self.frame is None else self.frame.mark_price
 
     def _check_liquidation(self, *, funding: bool = False, gap_replay: bool = False) -> None:
-        if self.frame is None:
+        mark_price = self._observed_mark_price()
+        if mark_price is None:
             return
-        frame = self.frame
         with localcontext(_MATH):
-            if self.quantity and self.collateral + self.unrealized(
-                frame.mark_price
-            ) <= self.maintenance(frame.mark_price):
+            if self.quantity and self.collateral + self.unrealized(mark_price) <= self.maintenance(
+                mark_price
+            ):
                 boundary = self.liquidation_price()
                 if boundary is not None:
                     # P5 section8: the computed boundary remains the normal price.
@@ -1371,7 +2382,7 @@ class VenueCore:
                     # boundary executes at the injected observed mark. It is an
                     # UNCALIBRATED synthetic bankruptcy, never exchange-verified.
                     self._liquidate(
-                        frame.mark_price,
+                        mark_price,
                         reason="SYNTHETIC_FUNDING_BANKRUPTCY",
                         price_source="INJECTED_OBSERVED_MARK",
                         gap_replay=gap_replay,
@@ -1438,6 +2449,7 @@ class VenueCore:
             expiry_reason=None,
             rejection_code=None,
             ownership=ownership,
+            model_version=self.model_version,
         )
 
     def delever(self, quantity: Decimal, price: Decimal, commission: Decimal) -> CoreOrder:
@@ -1473,8 +2485,10 @@ class VenueCore:
                 utc_ns=self._now(),
                 liquidation=False,
                 adl=True,
+                model_version=self.model_version,
             )
         self.fills.append(fill)
+        self._audit_fill(fill)
         result = replace(
             row, status=OrderStatus.FILLED, fills=(fill,), ownership=Ownership.EXCHANGE_ADL
         )
@@ -1499,18 +2513,29 @@ class VenueCore:
             raise ValueError("synthetic exchange time cannot move backwards")
         if transaction_id in self._funding_ids:
             raise ValueError("a funding transaction cannot be booked twice")
-        if self.frame is None:
+        mark_price = self._observed_mark_price()
+        if mark_price is None:
             raise ValueError("funding needs an explicit mark observation")
         with self.funding_transaction():
             self._last_time = utc_ns
             with localcontext(_MATH):
-                signed_value = self.margin_value(self.quantity, self.frame.mark_price) * (
+                signed_value = self.margin_value(self.quantity, mark_price) * (
                     _ONE if self.quantity >= 0 else -_ONE
                 )
                 amount = -signed_value * rate
                 self.wallet += amount
                 self.collateral += amount
-            row = CoreIncome(transaction_id, amount, utc_ns, "FUNDING_FEE")
+            row = CoreIncome(
+                transaction_id,
+                amount,
+                utc_ns,
+                "FUNDING_FEE",
+                model_version=self.model_version,
+                mark_state=self._observed_mark_state(),
+                fill_count_at_income=(
+                    len(self.fills) if self.model_version == _FM2_MODEL_VERSION else None
+                ),
+            )
             self._funding_ids.add(transaction_id)
             self.income.append(row)
             self._check_liquidation(funding=True, gap_replay=gap_replay)
@@ -1540,6 +2565,15 @@ class VenueCore:
             self._serial,
             self._last_time,
             self.native_allocation,
+            tuple(
+                CoreMakerQueue(identity, state) for identity, state in self._maker_queues.items()
+            ),
+            tuple(self.fill_audits),
+            self._book_sequence,
+            self._trade_sequence,
+            tuple(self.matched_fill_audits),
+            tuple(self.matched_end_audits),
+            self.external_mark,
         ).detached()
 
     @classmethod
@@ -1575,7 +2609,54 @@ class VenueCore:
         core._budget = {(side, price): quantity for side, price, quantity in owned.budget}
         core._funding_ids = set(owned.funding_ids)
         core._serial, core._last_time = owned.serial, owned.last_time_ns
+        core._maker_queues = {row.order_id: row.state for row in owned.maker_queues}
+        core.matched_fill_audits = list(owned.matched_fill_audits)
+        core.matched_end_audits = list(owned.matched_end_audits)
+        core.external_mark = owned.external_mark
+        core.fill_audits = list(owned.fill_audits)
+        core._book_sequence, core._trade_sequence = owned.book_sequence, owned.trade_sequence
         return core
+
+    def observe_matched_mark(self, observation: CoreMarkObservation) -> bool:
+        """Consume an admitted original T0/T1 mark when actually available.
+
+        Liquidation and funding reuse the original financial methods. A mark
+        cannot create liquidity, a conditional order, a source receipt or an
+        earlier financial fill time: the financial cut uses the injected
+        consumption clock and retains the separate original event/availability.
+        """
+        if self.profile.external_match is None:
+            raise ValueError("book-free mark input requires isolated T0/T1 policy")
+        if type(observation) is not CoreMarkObservation:
+            raise TypeError("original typed mark observation required")
+        if observation.key != self.profile.key:
+            raise ValueError("original mark instrument differs from the engine")
+        previous = self.external_mark
+        if previous is not None:
+            old = previous.observation
+            if old.source_event_ref == observation.source_event_ref:
+                if old != observation:
+                    raise ValueError("mark identity changed its original input")
+                return False
+            if (
+                observation.event_utc_ns < old.event_utc_ns
+                or observation.available_utc_ns < old.available_utc_ns
+                or (
+                    observation.source_sequence is not None
+                    and old.source_sequence is not None
+                    and observation.source_sequence <= old.source_sequence
+                )
+            ):
+                raise ValueError("original mark chronology cannot move backwards")
+        now = self._now()
+        if now < self._last_time or observation.available_utc_ns > now:
+            raise ValueError("original mark is not yet available on the injected replay clock")
+        with self._atomic():
+            self.external_mark = CoreMarkState(observation, now)
+            self._last_time = now
+            self._check_liquidation()
+            self.advance()
+        return True
 
     def observe_mark(self, frame: MarketFrame) -> None:
         """Advance actual mark/contract observations without renewing the same book."""

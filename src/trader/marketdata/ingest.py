@@ -32,7 +32,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol, assert_never
 
+from trader.marketdata.events import NativeFrameOrigin
+from trader.marketdata.native_events import NativeEventPublisher
 from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
+from trader_domain.market_models import StreamHost
 from trader_domain.market_ports import (
     BookTopEvent,
     ControlReply,
@@ -121,14 +124,21 @@ class IngestSource:
         canary: str,
         throttled: frozenset[str],
         counters: LinkCounters,
+        *,
+        host: StreamHost | None = None,
     ) -> None:
         """Describe one connection to the ingest path."""
+        self.host = host
         self.name = name
         self.generation = generation
         self.canary = canary
         self.throttled = throttled
         self.counters = counters
         self.last_sequence = 0
+        # One retained actual decoder fault per original connection, not a second event queue.
+        self.native_decode_drop: NativeFrameOrigin | None = None
+        # One actual failed RAW capture/publication, retained across first-series discovery.
+        self.native_sink_failure: NativeFrameOrigin | None = None
 
 
 type DepthSink = Callable[[DepthEvent, Receipt, IngestSource], None]
@@ -196,10 +206,15 @@ class FrameIngest:
         self._sink_failure = sink_failure
         self._malformed_sink = malformed_sink
         self._display = display
+        self._native: NativeEventPublisher | None = None
         # The one kline in reception: the Source joins a raw 1m price to its serving connection.
         self._native_contract_reception: (
             tuple[KlineEvent, Receipt, StreamFrame, IngestSource] | None
         ) = None
+
+    def set_native_sink(self, sink: NativeEventPublisher | None) -> None:
+        """Attach the existing broker's raw producer; old constructor ABI stays unchanged."""
+        self._native = sink
 
     def set_depth_sink(self, sink: DepthSink | None) -> None:
         """Choose where diff depth events go; None: nowhere (they are counted as unhandled)."""
@@ -224,10 +239,12 @@ class FrameIngest:
         counters = source.counters
         counters.frames += 1
         counters.bytes_received += frame.size_bytes
+        previous_sequence = source.last_sequence
         if frame.sequence != source.last_sequence + 1:
             counters.sequence_gaps += 1
         source.last_sequence = frame.sequence
         decoded = self._decoder.decode(frame.text)
+        origin = self._native_capture(frame, source, serving=display_serving)
         match decoded:
             case ControlReply():
                 counters.control_replies += 1
@@ -263,8 +280,79 @@ class FrameIngest:
                 handled = Handled(FrameKind.MALFORMED)
             case _:
                 assert_never(decoded)
+        self._native_publish(decoded, origin, previous_sequence, source)
         self._display_event(decoded, handled, frame, source, display_serving=display_serving)
         return handled
+
+    def _native_capture(
+        self, frame: StreamFrame, source: IngestSource, *, serving: bool
+    ) -> NativeFrameOrigin | None:
+        native = self._native
+        if native is None or not serving:
+            return None
+        try:
+            return native.capture(frame, source)
+        except (
+            ArithmeticError,
+            AttributeError,
+            LookupError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ):
+            self._native_failure(
+                source,
+                NativeFrameOrigin(
+                    frame=frame,
+                    receipt=Receipt.from_frame(frame),
+                    connection=source.name,
+                    generation=source.generation,
+                    host=source.host,
+                    clock=None,  # The failed snapshot read supplied no clock fact.
+                ),
+            )
+            return None
+
+    def _native_publish(
+        self,
+        decoded: DecodedFrame,
+        origin: NativeFrameOrigin | None,
+        previous_sequence: int,
+        source: IngestSource,
+    ) -> None:
+        native = self._native
+        if native is not None and origin is not None:
+            try:
+                native.publish(decoded, origin, previous_sequence, source)
+            except (
+                ArithmeticError,
+                AttributeError,
+                LookupError,
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+            ):
+                self._native_failure(source, origin)
+
+    def _native_failure(self, source: IngestSource, origin: NativeFrameOrigin) -> None:
+        source.native_sink_failure = origin
+        source.counters.sink_errors += 1
+        native = self._native
+        if native is not None:
+            try:
+                native.failed(source, origin.receipt.mono_ns)
+            except (
+                ArithmeticError,
+                AttributeError,
+                LookupError,
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+            ):
+                source.counters.sink_errors += 1
 
     def _display_event(
         self,

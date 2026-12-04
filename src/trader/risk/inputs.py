@@ -68,7 +68,7 @@ from trader_domain.paper_config import (
 )
 from trader_domain.paper_financial import PaperNativeProjection
 from trader_domain.risk_aggregate import AggregatePolicy, CoinHolding, FastBudget
-from trader_domain.risk_book import BookTerms, RiskScope
+from trader_domain.risk_book import BookTerms, RiskScope, ScopeKind
 from trader_domain.risk_ceilings import (
     PaperAccount,
     PaperNativeGuardFacts,
@@ -103,6 +103,7 @@ from trader_domain.risk_inputs import (
     LiquidityFacts,
     LiquiditySource,
     LiveAuthorization,
+    LiveCapitalAllocation,
     MarketFacts,
     MarkSample,
     NativePaperDataSource,
@@ -1269,6 +1270,7 @@ class PolicyTerms:
         paper_fee_selection: PaperFeeSelection | None = None,
         paper_fee_effective_at_utc_ns: int | None = None,
         book_terms: BookTerms | None = None,
+        live_ladder: LiveCapitalAllocation | None = None,
     ) -> EvaluationPolicy:
         """The policy of one intent: these terms with its own per-intent fields; ``book_terms``
         is the collection's (None keeps the configured ones). A configured paper fee model
@@ -1304,6 +1306,7 @@ class PolicyTerms:
             paper_fee_effective_at_utc_ns=paper_fee_effective_at_utc_ns,
             settlement_limits=self.settlement_limits,
             settlement_total_loss_fraction=self.settlement_total_loss_fraction,
+            live_ladder=live_ladder,
         )
 
 
@@ -1356,7 +1359,32 @@ def _of_key(value: object, kind: type, key: InstrumentKey) -> bool:
     return value is None or (type(value) is kind and getattr(value, "key", None) == key)
 
 
-def _inputs(
+def capital_allocations(snapshot: BookSnapshot) -> tuple[LiveCapitalAllocation, ...]:
+    """Project only the acknowledged capital DATA of this same native financial cut."""
+    if snapshot.stamp.book is not RiskBook.LIVE:
+        return ()
+    rows: list[LiveCapitalAllocation] = []
+    for state in snapshot.states:
+        capital = state.capital_ladder
+        if capital is None:
+            continue
+        venue = state.scope.venue
+        if state.scope.kind is not ScopeKind.VENUE or venue is None:
+            raise CollectorUnavailable("capital allocation requires its native venue state")
+        rows.append(
+            LiveCapitalAllocation(
+                venue_id=venue,
+                mode=capital.mode,
+                rung=capital.rung,
+                ai_share=capital.ai_share,
+                source_ref=capital.source_ref,
+                revision=capital.revision,
+            )
+        )
+    return tuple(rows)
+
+
+def _inputs(  # noqa: PLR0913 -- Original input operands plus the same captured financial cut.
     book: RiskBook,
     now_utc_ns: int,
     accounts: tuple[AccountState | PaperAccountState, ...],
@@ -1364,6 +1392,8 @@ def _inputs(
     read: _Read,
     mappings: tuple[CoinMappingFacts, ...],
     native_paper: NativePaperDataSource | None = None,
+    *,
+    snapshot: BookSnapshot | None = None,
 ) -> RiskInputs:
     """The RiskInputs of one collection; a global fact that was not read is UNKNOWN at the
     moment (L0 reads None as failing), never a favorable default."""
@@ -1423,6 +1453,7 @@ def _inputs(
         settlement=None if settlement is None else settlement.quote,
         basis=basis,
         settlement_history=None if settlement is None else settlement.history,
+        live_capital_allocations=() if snapshot is None else capital_allocations(snapshot),
     )
 
 
@@ -1681,6 +1712,9 @@ class RiskCollector:
             paper_fee_selection=None if fees is None else fees[0],
             paper_fee_effective_at_utc_ns=None if fees is None else fees[1],
             book_terms=_collected_book_terms(terms, stage_a),
+            live_ladder=next(
+                (row for row in capital_allocations(snapshot) if row.venue_id is venue), None
+            ),
         )
         if not any(
             account.venue_id is VenueId.KRAKEN
@@ -1692,7 +1726,9 @@ class RiskCollector:
         return PreviewPacket(
             intent=intent,
             expected=expected,
-            inputs=_inputs(book, now, accounts, reservations, read, mappings, native),
+            inputs=_inputs(
+                book, now, accounts, reservations, read, mappings, native, snapshot=snapshot
+            ),
             limits=limits,
             policy=policy,
             derived=None,
@@ -1793,6 +1829,7 @@ class RiskCollector:
             read,
             stage_a.mappings,
             None if native is None else native.source,
+            snapshot=snapshot,
         )
         return inputs, _collected_book_terms(self._terms, stage_a)
 

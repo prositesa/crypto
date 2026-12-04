@@ -140,9 +140,46 @@ class WriterThread:
                 self._write_jobs -= 1
 
     def _admitted_work[T](
-        self, operation: Callable[[WriterConnection], T], retired: threading.Event
+        self,
+        operation: Callable[[WriterConnection], T],
+        retired: threading.Event,
+        *,
+        read_check: Callable[[], None] | None = None,
     ) -> T:
         try:
+            if read_check is not None:
+                writer = self._writer
+                if writer is None or threading.get_ident() != self._owner:
+                    raise WriterClosedError("WRITER_NOT_OWNED")
+                if writer.closed:
+                    raise StoreError(
+                        StoreRefusal.HANDLE_CLOSED, "native health connection required"
+                    )
+                budget = (
+                    writer.narrow_read_budget(read_check)
+                    if writer._active_read_budget() is not None  # noqa: SLF001 -- Same owned native Writer lease.
+                    else writer.read_budget(read_check)
+                )
+                primary_sql: sqlite3.Error | None = None
+
+                def read_operation(handle: WriterConnection) -> T:
+                    nonlocal primary_sql
+                    try:
+                        return operation(handle)
+                    except sqlite3.Error as error:
+                        if handle._read_budget_error is None:  # noqa: SLF001 -- Original Writer's actual VM/deadline translation state.
+                            primary_sql = error
+                        raise
+
+                try:
+                    with budget:
+                        return self._work(read_operation)
+                except BaseException as error:
+                    if primary_sql is not None and error is not primary_sql:
+                        raise BaseExceptionGroup(
+                            "Original owner read SQL and cleanup both failed", [primary_sql, error]
+                        ) from None
+                    raise
             return self._work(operation)
         finally:
             # Retire before Future.set_result can wake the caller. Otherwise an
@@ -153,7 +190,12 @@ class WriterThread:
         if future.cancelled():
             self._retire_writer_job(retired)
 
-    def _submit_work[T](self, operation: Callable[[WriterConnection], T]) -> Future[T]:
+    def _submit_work[T](
+        self,
+        operation: Callable[[WriterConnection], T],
+        *,
+        read_check: Callable[[], None] | None = None,
+    ) -> Future[T]:
         # This lock orders both actual queue admissions, not an idle hint. A
         # financial job admitted first makes metadata fall back immediately.
         retired = threading.Event()
@@ -162,7 +204,12 @@ class WriterThread:
                 raise WriterClosedError("WRITER_CLOSED")
             self._write_jobs += 1
             try:
-                future = self._executor.submit(self._admitted_work, operation, retired)
+                if read_check is None:
+                    future = self._executor.submit(self._admitted_work, operation, retired)
+                else:
+                    future = self._executor.submit(
+                        self._admitted_work, operation, retired, read_check=read_check
+                    )
             except BaseException:
                 retired.set()
                 self._write_jobs -= 1
@@ -326,6 +373,19 @@ class WriterThread:
         if self._closed:
             raise WriterClosedError("WRITER_CLOSED")
         return await asyncio.wrap_future(self._submit_work(operation))
+
+    async def run_read[T](
+        self, operation: Callable[[WriterConnection], T], *, check: Callable[[], None]
+    ) -> T:
+        """Restrict this whole original owner job, including its first SQL and retirement.
+
+        The check owns only caller clock/deadline/lifetime restrictions. The
+        original Writer supplies the read-only policy and physical progress
+        handler; no connection, queue or financial admission is created.
+        """
+        if self._closed:
+            raise WriterClosedError("WRITER_CLOSED")
+        return await asyncio.wrap_future(self._submit_work(operation, read_check=check))
 
     async def read_snapshot[T](
         self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int

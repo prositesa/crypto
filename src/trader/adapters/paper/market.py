@@ -8,9 +8,12 @@ from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.market_ports import MarketView
 from trader_domain.market_quality import VerdictStatus
 from trader_domain.order_book import BookState
+from trader_domain.paper_capture import CapturedMarketInputs
 from trader_domain.paper_ports import PaperContractPrices, PaperContractPrint, PaperEngineRecord
 from trader_domain.venue_core import LiquidityLevel, MarketFrame
 from trader_domain.venue_profile import VenueProfile
+
+__all__ = ["CapturedMarketInputs", "PaperMarket", "PaperMarketUnavailableError", "PaperObservation"]
 
 
 class PaperMarketUnavailableError(ValueError):
@@ -44,18 +47,48 @@ class PaperMarket:
             raise ValueError("owned exchange-time correction unavailable")
         return PaperOperationClock(self.exchange_time.corrected_utc_ns(), self.clock.monotonic_ns())
 
-    def observation(  # noqa: C901 -- Keep the original read boundary; distinguish actual absence from a mismatched listing.
+    def _require_verdict(
+        self, profile: VenueProfile, captured: CapturedMarketInputs | None
+    ) -> None:
+        key = profile.key
+        verdict = None if captured is None else captured[3]
+        if captured is None:
+            verdict = self.view.verdict(key.symbol)
+        if verdict is None:
+            raise PaperMarketUnavailableError("original captured market verdict is unavailable")
+        if captured is not None and (
+            verdict.symbol != key.symbol or verdict.family is not profile.family
+        ):
+            raise ValueError("captured market verdict belongs to another listing")
+        if (
+            verdict.status not in {VerdictStatus.PASS, VerdictStatus.WARN}
+            or verdict.provisional
+            or verdict.excluded
+            or not verdict.gate_open
+            or not verdict.book_judged
+        ):
+            raise ValueError("Phase3 market verdict does not permit current Paper matching")
+
+    def observation(
         self,
         profile: VenueProfile,
         prior: PaperEngineRecord,
         clock: PaperOperationClock,
         *,
         max_age_ns: int,
+        captured: CapturedMarketInputs | None = None,
     ) -> PaperObservation:
         key = profile.key
-        snapshot = self.view.symbol(key.symbol)
-        book = self.view.book(key.symbol, None)
-        contract = self.contract_prices.latest(key)
+        snapshot, book, contract, _verdict = (
+            (
+                self.view.symbol(key.symbol),
+                self.view.book(key.symbol, None),
+                self.contract_prices.latest(key),
+                None,
+            )
+            if captured is None
+            else captured
+        )
         if snapshot is not None and (
             snapshot.record.venue is not key.segment
             or snapshot.record.symbol != key.symbol
@@ -101,15 +134,7 @@ class PaperMarket:
             or top.update_id < book.last_update_id
         ):
             raise ValueError("book/top lineage is unavailable or inconsistent")
-        verdict = self.view.verdict(key.symbol)
-        if (
-            verdict.status not in {VerdictStatus.PASS, VerdictStatus.WARN}
-            or verdict.provisional
-            or verdict.excluded
-            or not verdict.gate_open
-            or not verdict.book_judged
-        ):
-            raise ValueError("Phase3 market verdict does not permit current Paper matching")
+        self._require_verdict(profile, captured)
         if prior.mark_event_ms is not None and mark.event_ms < prior.mark_event_ms:
             raise ValueError("mark publication regressed across committed state")
         if prior.contract_event_ms is not None and contract.event_ms < prior.contract_event_ms:

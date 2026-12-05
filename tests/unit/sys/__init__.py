@@ -1,1 +1,0 @@
-"""System-component unit tests."""

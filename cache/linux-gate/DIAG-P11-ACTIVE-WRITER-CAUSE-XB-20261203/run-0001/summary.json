@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P11-ACTIVE-WRITER-CAUSE-XB-20261203",
+ "head": "73fd847439344ad8c7274e0e185b6579b9292f24",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer"
+ ],
+ "started_utc": "2026-12-03T14:10:10.281382+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 381232,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 92.4,
+   "tail": "{\"files\": 2922, \"directories\": 212, \"skipped\": 0}",
+   "files": 2922,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 143.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

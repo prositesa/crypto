@@ -1,0 +1,55 @@
+{
+  "compile": "PASS6+child1",
+  "Ruff_check": "PASS6",
+  "Ruff_format": "PASS6",
+  "mypy_strict": "PASS6",
+  "behavior": "UNRUN",
+  "Linux_jobs": 0,
+  "baseline": "70e01ecde796dbb0820104586448a4cc9ba8960f",
+  "pins": [
+    {
+      "path": "src/trader/store/connection.py",
+      "sha256": "98b959a74c7891f4de15e21804c32cc4aa43a7f2d84b5d0fe4683a7a49fae326"
+    },
+    {
+      "path": "src/trader/store/database_file.py",
+      "sha256": "f5f8ceb3600400572cf4f616b7ab9199226187c249f255ea8f229401e09f03d1"
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "sha256": "2adc1b56e475ec75df09a47333cae01c3cc73f6e436fca1462539e8c338c03e2"
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "sha256": "5177c6d51e0e310986413b81523d5369fd5645703a9bdb7d1b24da41010949ce"
+    },
+    {
+      "path": "src/trader/admin/ctl/core_init.py",
+      "sha256": "ef7d167adf8736bdeb3a884c1033525318365085cf12f97d4e4cb21004e25669"
+    },
+    {
+      "path": "tests/unit/store/test_initial_core.py",
+      "sha256": "d1d17f6ca9b7291c8b23b34f4cba7c06ea8ed7fc060e4b5cc658e7f57c500d2c"
+    }
+  ],
+  "embedded": [
+    {
+      "name": "_CHILD",
+      "sha256": "af93078226acb613aa919608d0bcfef8690ad8f6dcdbe15d6adc734b9eb36312"
+    }
+  ],
+  "logs": {
+    "ruff-check": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-init-proof-20261203\\ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "ruff-format": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-init-proof-20261203\\ruff-format.log",
+      "sha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209"
+    },
+    "mypy": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-init-proof-20261203\\mypy.log",
+      "sha256": "ab35ee42183d4d6d3ba483825ab037d18a5a15622d03be01d82220b1564851ff"
+    }
+  }
+}

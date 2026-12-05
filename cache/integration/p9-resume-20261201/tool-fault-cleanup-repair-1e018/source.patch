@@ -1,0 +1,300 @@
+diff --git a/src/trader_safebox/attestd/call_fault_execution.py b/src/trader_safebox/attestd/call_fault_execution.py
+index 985fcaa6b0..1bf581a5ce 100644
+--- a/src/trader_safebox/attestd/call_fault_execution.py
++++ b/src/trader_safebox/attestd/call_fault_execution.py
+@@ -182,7 +182,15 @@ class OwnedCallSession:
+         if self._finished:
+             return
+         failed = self._release_descriptors()
+-        await _join_owner(self._completion)
++        try:
++            await _join_owner(self._completion)
++        except BaseException as error:
++            if failed:
++                raise BaseExceptionGroup(
++                    "session owner and descriptor cleanup",
++                    [error, ExecutionHeldError("session descriptor cleanup failed")],
++                ) from None
++            raise
+         if failed:
+             raise ExecutionHeldError("session descriptor cleanup failed")
+         self._finished = True
+@@ -254,16 +262,29 @@ class ToolFaultExecution:
+             raise ExecutionHeldError("trusted pipe factory unavailable")
+         session: OwnedCallSession | None = None
+         claimed = False
++        primary: BaseException | None = None
+         try:
+             session = _native_session(await factory.open(call))
+             session.claim()
+             claimed = True
+             await session.observe(call)
+-        except asyncio.CancelledError:
++        except asyncio.CancelledError as error:
++            primary = error
+             raise
+         except Exception:  # noqa: BLE001 - generic failures are HELD, never a tool event
+-            raise ExecutionHeldError("owned execution unavailable") from None
++            primary = ExecutionHeldError("owned execution unavailable")
++            raise primary from None
++        except BaseException as error:
++            primary = error
++            raise
+         finally:
+             if session is not None and claimed:
+-                await session.finish()
++                try:
++                    await session.finish()
++                except BaseException as error:
++                    if primary is not None:
++                        raise BaseExceptionGroup(
++                            "owned execution and session cleanup", [primary, error]
++                        ) from None
++                    raise
+         return ObservedToolFault(session, call)
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 757ef777b7..b7ec145a84 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -754,7 +754,7 @@ sha256 = "4d7814f4cc7cafa773476e91493ca7ea3826e93be35e4a05f2f27c0267ba203a"
+ [[file]]
+ path = "src/trader_safebox/attestd/call_fault_execution.py"
+ kind = "FILE"
+-sha256 = "dea5d2138289acf82b8ce6ec5a5128bb738a18ff58f7b295b6ced9c6ccc9a246"
++sha256 = "d976f25ade4906175923dd0eb421b11adf41b89011720e8c610179cae75770e5"
+ 
+ 
+ [[file]]
+@@ -2080,3 +2080,8 @@ sha256 = "6c396aa1b5403b422282d19d77487f1c41117101a169e9fc24d971b102a0ffa0"
+ path = "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+ kind = "FILE"
+ sha256 = "778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1"
++
++[[file]]
++path = "tests/safebox/attestd/test_tool_fault_primary_cleanup.py"
++kind = "FILE"
++sha256 = "3a028bf4076ca97e3d29bdbae83c68a86e597cc5fd2ab1e102210090665a95ba"
+diff --git a/tests/safebox/attestd/test_tool_fault_primary_cleanup.py b/tests/safebox/attestd/test_tool_fault_primary_cleanup.py
+new file mode 100644
+index 0000000000..4680b09d2f
+--- /dev/null
++++ b/tests/safebox/attestd/test_tool_fault_primary_cleanup.py
+@@ -0,0 +1,218 @@
++"""Real observe cancellation and owner cleanup; no native execution claim.
++
++The pipe stays open until actual control EOF. A delegating observation wrapper
++records the exception raised by the original watcher without changing it. No
++finish/join mock, pre-made completion/error or private session mutation is used.
++The existing descriptor syscall-fault witness remains a separate exact source.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import os
++import socket
++from pathlib import Path
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.safebox.attestd.test_call_fault import LIMITS, NONBLOCKING, bound, scheduler_turn
++from tests.safebox.attestd.test_tool_fault_descriptor_cancellation import _leaves, _Scenario
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader_safebox.attestd import call_fault_execution as execution
++from trader_safebox.attestd.call_fault_execution import (
++    ExecutionHeldError,
++    OwnedCallSession,
++    ToolFaultExecution,
++)
++from trader_safebox.attestd.tool_watch import (
++    Framing,
++    PipeObservation,
++    WatchLimits,
++    watch_owned_pipe,
++)
++
++if TYPE_CHECKING:
++    from trader_safebox.attestd.protocol import BoundCall
++
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++_PRIVATE = "primary-cleanup-private-canary"
++
++
++class _HeldPipeFactory:
++    def __init__(self, *, fail_cleanup: bool) -> None:
++        self.fail_cleanup = fail_cleanup
++        self.opened = asyncio.Event()
++        self.eof = asyncio.Event()
++        self.finished = asyncio.Event()
++        self.release = asyncio.Event()
++        self.control: socket.socket | None = None
++        self.owner: asyncio.Task[None] | None = None
++
++    async def open(self, call: BoundCall) -> OwnedCallSession:
++        read_fd, write_fd = os.pipe()
++        control, peer = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
++        peer.setblocking(NONBLOCKING)
++
++        async def owner() -> None:
++            try:
++                # Keep stdout open: observe cannot complete before cancellation.
++                assert await asyncio.get_running_loop().sock_recv(peer, 1) == b""
++                self.eof.set()
++                await self.release.wait()
++                if self.fail_cleanup:
++                    raise RuntimeError(_PRIVATE)
++            finally:
++                os.close(write_fd)
++                peer.close()
++                self.finished.set()
++
++        self.owner = asyncio.create_task(owner())
++        self.control = control
++        session = OwnedCallSession(
++            call,
++            read_fd,
++            control,
++            framing=Framing.JSON_LINES,
++            limits=LIMITS,
++            completion=self.owner,
++        )
++        self.opened.set()
++        return session
++
++    async def cleanup(self, task: asyncio.Task[object]) -> None:
++        self.release.set()
++        if not task.done():
++            task.cancel()
++        await asyncio.gather(task, return_exceptions=True)
++        if self.control is not None:
++            self.control.close()
++        if self.owner is not None:
++            await asyncio.gather(self.owner, return_exceptions=True)
++
++
++class _ObservedWatch:
++    def __init__(self) -> None:
++        self.actual = watch_owned_pipe
++        self.cancelled: list[asyncio.CancelledError] = []
++        self.seen = asyncio.Event()
++
++    async def watch(
++        self,
++        fd: int,
++        control: socket.socket,
++        *,
++        framing: Framing,
++        limits: WatchLimits,
++    ) -> PipeObservation:
++        try:
++            return await self.actual(fd, control, framing=framing, limits=limits)
++        except asyncio.CancelledError as error:
++            self.cancelled.append(error)
++            self.seen.set()
++            raise
++
++
++def _assert_primary_and_cleanup(
++    returned: BaseException,
++    observed: _ObservedWatch,
++    token: object,
++    *,
++    fail_cleanup: bool,
++) -> None:
++    assert len(observed.cancelled) == 1
++    original = observed.cancelled[0]
++    assert len(original.args) == 1
++    assert original.args[0] is token
++    leaves = _leaves(returned)
++    assert any(error is original for error in leaves)
++    failures = [error for error in leaves if isinstance(error, ExecutionHeldError)]
++    if fail_cleanup:
++        assert len(failures) == 1
++        assert str(failures[0]) == "session cleanup failed"
++        assert failures[0].__cause__ is None
++        assert all(_PRIVATE not in str(error) for error in leaves)
++    else:
++        assert returned is original
++        assert failures == []
++
++
++def _fd_count() -> int:
++    return len(tuple(Path("/proc/self/fd").iterdir()))
++
++
++async def _primary_scenario(monkeypatch: pytest.MonkeyPatch, *, fail_cleanup: bool) -> None:
++    before = _fd_count()
++    factory = _HeldPipeFactory(fail_cleanup=fail_cleanup)
++    observed = _ObservedWatch()
++    monkeypatch.setattr(execution, "watch_owned_pipe", observed.watch)
++    task = asyncio.create_task(ToolFaultExecution(factory).execute(bound()))
++    token = object()
++    try:
++        await asyncio.wait_for(factory.opened.wait(), _WAIT_S)
++        assert task.cancel(token)
++        await asyncio.wait_for(observed.seen.wait(), _WAIT_S)
++        await asyncio.wait_for(factory.eof.wait(), _WAIT_S)
++        await scheduler_turn()
++        assert not task.done()
++        assert factory.owner is not None
++        assert not factory.owner.done()
++        assert not factory.finished.is_set()
++        factory.release.set()
++        returned: BaseException | None = None
++        try:
++            await asyncio.wait_for(task, _WAIT_S)
++        except (asyncio.CancelledError, BaseExceptionGroup, ExecutionHeldError) as error:
++            returned = error
++        assert factory.finished.is_set()
++        assert factory.owner.done()
++        assert not factory.owner.cancelled()
++        assert isinstance(factory.owner.exception(), RuntimeError) is fail_cleanup
++        assert returned is not None
++        _assert_primary_and_cleanup(returned, observed, token, fail_cleanup=fail_cleanup)
++    finally:
++        await factory.cleanup(task)
++        assert _fd_count() == before
++
++
++@pytest.mark.parametrize("fail_cleanup", [False, True], ids=["clean-owner", "failed-owner"])
++def test_observe_cancel_keeps_original_primary_after_real_owner_cleanup(
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    fail_cleanup: bool,
++) -> None:
++    asyncio.run(_primary_scenario(monkeypatch, fail_cleanup=fail_cleanup))
++
++
++class _OwnerFailScenario(_Scenario):
++    def __init__(self) -> None:
++        super().__init__()
++        self.factory.fail_cleanup = True
++
++    def assert_owner_finished_at_return(self) -> None:
++        assert self.completed_at_return == [(True, True)]
++        assert self.factory.owner is not None
++        assert self.factory.owner.done()
++        assert not self.factory.owner.cancelled()
++        assert isinstance(self.factory.owner.exception(), RuntimeError)
++        assert self.pool.snapshot().total == 0
++        assert self.writer.data == b""
++        assert self.events == []
++
++    def assert_both_original_cancel_and_descriptor_failure(self, returned: BaseException) -> None:
++        super().assert_both_original_cancel_and_descriptor_failure(returned)
++        leaves = _leaves(returned)
++        cleanup = [
++            error
++            for error in leaves
++            if isinstance(error, ExecutionHeldError) and str(error) == "session cleanup failed"
++        ]
++        assert len(cleanup) == 1
++        assert cleanup[0].__cause__ is None
++        assert all("cleanup-canary-not-for-output" not in str(error) for error in leaves)
++
++
++def test_descriptor_failure_keeps_original_cancel_and_real_owner_failure(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    asyncio.run(_OwnerFailScenario().exercise(monkeypatch))

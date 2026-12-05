@@ -1,0 +1,143 @@
+{
+  "scope": "candidate-only original P10 capture prerequisites on Root54d22; no RAW/runtime acceptance",
+  "source_pins": {
+    "collector": "37f9851b159b70f36eb98d664f42c5506139626e",
+    "hooks": "4182f65974",
+    "cas": "23a8e5b7b0fc64befeb4fa76b8188e41cbf59615"
+  },
+  "base_head_observed": "54d22d8bd36eef15fef6b42c2e43062b7dfa9267",
+  "alias_retained_exact": "src/trader_domain/paper_capture.py",
+  "nq_dependencies": [
+    {
+      "path": "src/trader_domain/trade_display.py",
+      "selected_ast_equal_to": "7d9be4358f",
+      "names": [
+        "AggregateTrade"
+      ],
+      "sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+      "changed": false
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_stream.py",
+      "selected_ast_equal_to": "7d9be4358f",
+      "names": [
+        "_aggregate_event",
+        "_optional_price"
+      ],
+      "sha256": "7451398cb482a7d438fd7ee40ffb7e486cb107fc26ce543b1564179ca6b38ff1",
+      "changed": false
+    }
+  ],
+  "preservation": {
+    "src/trader/marketdata/book_sync.py": {
+      "unchanged_existing_methods": 60,
+      "changed_existing_methods": [
+        "_Entry.__init__",
+        "BookSynchroniser.commit_generation",
+        "BookSynchroniser._finish_build",
+        "BookSynchroniser.on_depth",
+        "BookSynchroniser._apply_serving",
+        "BookSynchroniser._restart_build_after_overflow",
+        "BookSynchroniser.snapshot_arrived"
+      ],
+      "new_methods": [
+        "BookSynchroniser._book_origin",
+        "BookSynchroniser.book_origin"
+      ]
+    },
+    "src/trader/marketdata/events.py": {
+      "unchanged_existing_methods": 34,
+      "changed_existing_methods": [
+        "MarketEvent.__post_init__"
+      ],
+      "new_methods": [
+        "MarketEvent._check_paper_capture"
+      ]
+    },
+    "src/trader/marketdata/snapshots.py": {
+      "unchanged_existing_methods": 21,
+      "changed_existing_methods": [
+        "SnapshotScheduler.fetch"
+      ],
+      "new_methods": []
+    },
+    "src/trader/marketdata/native_events.py": {
+      "unchanged_existing_methods": 15,
+      "changed_existing_methods": [
+        "NativeEventPublisher.__init__",
+        "NativeEventPublisher.publish"
+      ],
+      "new_methods": [
+        "NativeEventPublisher.compare_paper_capture",
+        "NativeEventPublisher.set_paper_capture",
+        "_capture_original"
+      ]
+    },
+    "src/trader/marketdata/session.py": {
+      "unchanged_existing_methods": 95,
+      "changed_existing_methods": [],
+      "new_methods": [
+        "MarketHub.compare_paper_capture",
+        "MarketHub.paper_book_origin",
+        "MarketHub.set_paper_capture"
+      ]
+    }
+  },
+  "validation": {
+    "ast_compile": "8/8 PASS",
+    "ruff": "UNRUN",
+    "mypy": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "patch_sha256": "e5c6a730b0f0a13e09268d4a71959c56ee49d64a9d32637d4a92ac55827150ac",
+  "paths": [
+    {
+      "path": "src/trader/marketdata/paper_capture.py",
+      "before_sha256": null,
+      "after_sha256": "3a0818f794fde127b88a6d3b3785691d3557b3e3f681c02c5076c3ae5f81e252",
+      "bytes": 10564
+    },
+    {
+      "path": "tests/unit/marketdata/test_paper_capture.py",
+      "before_sha256": null,
+      "after_sha256": "262b77d4393bfe695983f8807a80adf712e8bed150cfda1625bdf77aa8097821",
+      "bytes": 15667
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "before_sha256": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+      "after_sha256": "53c4ce7cfa44fd341cdb6b748f3031aae79c24831559ae56effe85caeb0c6629",
+      "bytes": 70469
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "before_sha256": "03e4630588f2b86215ca901b2d64610e3f1afeb95e15c44bb9740b0524985936",
+      "after_sha256": "5dc8aa605e1ef5cb97657ee27c01c656af47d92d95c07c9161c15583e3d610e8",
+      "bytes": 23252
+    },
+    {
+      "path": "src/trader/marketdata/snapshots.py",
+      "before_sha256": "1155c721a6701d9c76a783845880d779c396f377b43438db3c535878dc3f91fc",
+      "after_sha256": "ccc56a4c168ea399c1b6d011595944733406eb7bcd66c0b4f047c77b815b73e9",
+      "bytes": 16166
+    },
+    {
+      "path": "tests/unit/marketdata/test_raw_capture_hooks.py",
+      "before_sha256": null,
+      "after_sha256": "6112dd083982ce30a57de0c86db38276bf3c64169f1a9be9c39733fddec878f6",
+      "bytes": 8919
+    },
+    {
+      "path": "src/trader/marketdata/native_events.py",
+      "before_sha256": "76bdf2336392dd198197ccfa28e079053ada72ac5e6cc260d00e1c94fd1aeed8",
+      "after_sha256": "bac26c660d228837e1b3e56a899dbc1b990fb46be535e3b71e541ad280237558",
+      "bytes": 14872
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "before_sha256": "73d2930c06237709284b3b1082c8ebbed2c7059645d4d6c5e67246b058ac309f",
+      "after_sha256": "9f70401ba67afa53465f66dcb02e3a3e80b7fdd3f07280569d740667bb0271da",
+      "bytes": 64755
+    }
+  ]
+}

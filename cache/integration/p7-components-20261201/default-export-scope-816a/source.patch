@@ -1,0 +1,19 @@
+diff --git a/_wf/claude-85437152/pregate.py b/_wf/claude-85437152/pregate.py
+--- a/_wf/claude-85437152/pregate.py
++++ b/_wf/claude-85437152/pregate.py
+@@ -876,6 +876,15 @@
+         affected.add(browser_test)
+         leg_a.add(browser_test)
+         io_files.extend(browser_inputs)
++    # This existing registry test opens the generated UTF-8 settings example.
++    defaults_export = "config/settings/defaults.export.toml"
++    defaults_test = "tests/unit/config/test_export_and_scan.py"
++    if defaults_export in changed and defaults_test not in tracked:
++        failures.append("changed defaults export requires the tracked registry export test: " + defaults_test)
++    elif defaults_export in changed:
++        affected.add(defaults_test)
++        leg_a.add(defaults_test)
++        io_files.append(defaults_export)
+     affected = sorted(a for a in affected if not any(a.startswith(b + "/") for b in affected if b != a))
+     leg_a = sorted(a for a in leg_a if not any(a.startswith(b + "/") for b in leg_a if b != a))
+     # 7 async fixture loops (lesson 41) over every tracked test-tree file, committed bytes

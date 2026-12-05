@@ -1,0 +1,5 @@
+# REVIEW ONLY: NO DISPATCH GRANT. Not the missing old C621 inline command.
+# Fixed test3; existing trust/agent only; no credential/identity-file reads.
+$taskProgram = 'C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/integration/p8-original-primitive-recovery-read-offer-20261203/read-owner-fixed.py.txt'
+if ((Get-FileHash -LiteralPath $taskProgram -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'e85f73889a0b72e1ab483ebccd665b03db5993f6d565a78c39f27685c9600482') { throw 'READ_OFFER_SOURCE_CHANGED' }
+Get-Content -LiteralPath $taskProgram -Raw -Encoding utf8 | & 'C:/Windows/System32/OpenSSH/ssh.exe' '-T' '-p' '22' '-o' 'BatchMode=yes' '-o' 'ConnectTimeout=8' '-o' 'StrictHostKeyChecking=yes' '-o' 'ServerAliveInterval=30' '-o' 'ServerAliveCountMax=6' '--' 'root@172.31.0.5' 'exec /usr/local/bin/python3.14 -I -S -B -'

@@ -1,0 +1,221 @@
+--- a/src/trader_domain/paper_account_read.py
++++ b/src/trader_domain/paper_account_read.py
+@@ -5,6 +5,7 @@
+ an explicit unavailable value, always beside its original asset coordinate.
+ """
+ 
++from codecs import iterencode
+ from collections.abc import Mapping
+ from dataclasses import asdict, dataclass, fields
+ from hashlib import sha256
+@@ -12,7 +13,7 @@
+ 
+ from pydantic import StrictBool, TypeAdapter
+ 
+-from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_records import JsonObject, Sha256Hex, plain_object
+@@ -237,19 +238,46 @@
+     )
+ 
+ 
++def _cut_raw_bytes(value: bytes | str, *, max_bytes: int | None) -> bytes:
++    """Bound raw input before JSON parsing or a combined UTF-8 allocation."""
++    if type(max_bytes) is not int or max_bytes <= 0:
++        raise ValueError("PAPER_ACCOUNT_CUT_RAW_BYTE_BOUND_REQUIRED")
++    if isinstance(value, bytes):
++        if len(value) > max_bytes:
++            raise ValueError("PAPER_ACCOUNT_CUT_RAW_BYTES_EXCEEDED")
++        return value
++    text = str.__str__(value)
++    if len(text) > max_bytes:  # UTF-8 cannot contain fewer bytes than Unicode characters.
++        raise ValueError("PAPER_ACCOUNT_CUT_RAW_BYTES_EXCEEDED")
++    size = 0
++    try:
++        # The original UTF-8 support emits one bounded character at a time.
++        for part in iterencode(text, "utf-8", errors="strict"):
++            size += len(part)
++            if size > max_bytes:
++                raise ValueError("PAPER_ACCOUNT_CUT_RAW_BYTES_EXCEEDED")
++    except UnicodeEncodeError:
++        # Same public canonical JSON error/policy as its original text encoder.
++        raise CanonicalJsonError("text holds a lone surrogate: it is not Unicode") from None
++    return text.encode("utf-8")  # The measured combined allocation is now <= the caller bound.
++
++
+ def decode_paper_account_cut(
+-    value: object, *, expected_sha256: str | None = None
++    value: object, *, expected_sha256: str | None = None, max_bytes: int | None = None
+ ) -> PaperAccountReadCut:
+     """Decode the existing closed cut shape and optionally bind envelope to body.
+ 
+-    Bytes use the original strict JSON reader. Valid Mapping copies are equally
+-    accepted; no creator/identity evidence or database lookup is involved.
++    Raw bytes/text require an explicit positive caller max_bytes before the
++    original strict JSON reader runs. The caller supplies its native frame
++    admission, never an allowance inferred from this payload's own length.
++    Mapping copies have already crossed the caller's bounded wire parser and
++    remain unchanged; no creator/identity evidence or database lookup exists.
+     Digest mismatch is invalid transport DATA (ValueError). It is separate from
+     a repository's verified-current-cut/request comparison and its 409 outcome.
+     Optional source facts remain None; decoding invents no missing facts.
+     """
+-    if isinstance(value, bytes):
+-        value = loads_strict(value)
++    if isinstance(value, bytes | str):
++        value = loads_strict(_cut_raw_bytes(value, max_bytes=max_bytes))
+     data = _cut_object(value, _CUT_FIELDS)
+     venue = VenueId(_CUT_TEXT.validate_python(data["venue_id"], strict=True))
+     segment = ContractVenue(_CUT_TEXT.validate_python(data["segment"], strict=True))
+--- a/tests/unit/domain/test_paper_account_cut_codec.py
++++ b/tests/unit/domain/test_paper_account_cut_codec.py
+@@ -3,11 +3,13 @@
+ from copy import deepcopy
+ from dataclasses import asdict, replace
+ from types import MappingProxyType
+-from typing import cast
++from typing import TYPE_CHECKING, cast
+ 
+ import pytest
+ 
+-from trader_domain.canonical_json import canonical_bytes
++from trader_domain import paper_account_read as codec
++from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
++from trader_domain.health_wire import MAX_FRAME_BYTES
+ from trader_domain.paper_account_read import (
+     PaperAccountReadCut,
+     PaperAccountSourceRef,
+@@ -16,6 +18,10 @@
+ )
+ 
+ 
++if TYPE_CHECKING:
++    from collections.abc import Iterable, Iterator
++
++
+ def example(initialized: bool = True) -> PaperAccountReadCut:
+     head = PaperAccountSourceRef(
+         7, "a" * 64, "PAPER_TRANSITION_V1", 11, "b" * 64, "c" * 64, 2, "d" * 64,
+@@ -40,7 +46,9 @@
+ ) -> None:
+     original = example(initialized)
+     assert paper_account_cut_sha256(original) == expected
+-    decoded = decode_paper_account_cut(canonical_bytes(asdict(original)), expected_sha256=expected)
++    decoded = decode_paper_account_cut(
++        canonical_bytes(asdict(original)), expected_sha256=expected, max_bytes=MAX_FRAME_BYTES,
++    )
+     assert decoded == original
+     assert paper_account_cut_sha256(decoded) == expected
+ 
+@@ -142,7 +150,7 @@
+     floating = wire.replace(b'"source_sequence":8', b'"source_sequence":8.0', 1)
+     for payload in (duplicate, floating):
+         with pytest.raises(ValueError):
+-            decode_paper_account_cut(payload)
++            decode_paper_account_cut(payload, max_bytes=MAX_FRAME_BYTES)
+ 
+ 
+ def test_nullable_unknown_fields_remain_unknown_without_invented_facts() -> None:
+@@ -153,3 +161,100 @@
+     assert decoded.financial_revision is None and decoded.financial_sha256 is None
+     assert decoded.financial_as_of_utc_ns is None
+     assert not decoded.coverage_complete
++
++
++def observe_parser(monkeypatch: pytest.MonkeyPatch) -> list[int]:
++    calls: list[int] = []
++    original = codec.loads_strict
++    def parse(raw: bytes) -> object:
++        calls.append(len(raw))
++        return original(raw)
++    monkeypatch.setattr(codec, "loads_strict", parse)
++    return calls
++
++
++def observe_encoder(monkeypatch: pytest.MonkeyPatch) -> list[str]:
++    calls: list[str] = []
++    original = codec.iterencode
++    def encode(
++        values: Iterable[str], encoding: str, errors: str = "strict",
++    ) -> Iterator[bytes]:
++        calls.append(encoding)
++        return original(values, encoding, errors)
++    monkeypatch.setattr(codec, "iterencode", encode)
++    return calls
++
++
++@pytest.mark.parametrize("text_variant", [False, True])
++def test_raw_exact_native_frame_boundary_and_overflow_stop_before_parser_or_encoding(
++    monkeypatch: pytest.MonkeyPatch, text_variant: bool,
++) -> None:
++    calls = observe_parser(monkeypatch)
++    encodings = observe_encoder(monkeypatch)
++    wire = canonical_bytes(asdict(example()))
++    boundary = wire + b" " * (MAX_FRAME_BYTES - len(wire))
++    larger = boundary + b" "
++    value = boundary.decode("ascii") if text_variant else boundary
++    oversized = larger.decode("ascii") if text_variant else larger
++    assert decode_paper_account_cut(value, max_bytes=MAX_FRAME_BYTES) == example()
++    assert calls == [MAX_FRAME_BYTES]
++    assert encodings == (["utf-8"] if text_variant else [])
++    with pytest.raises(ValueError, match=r"^PAPER_ACCOUNT_CUT_RAW_BYTES_EXCEEDED$"):
++        decode_paper_account_cut(oversized, max_bytes=MAX_FRAME_BYTES)
++    assert calls == [MAX_FRAME_BYTES]
++    assert encodings == (["utf-8"] if text_variant else [])
++
++
++@pytest.mark.parametrize("text_variant", [False, True])
++@pytest.mark.parametrize("bound", [None, True, False, 0, -1, "128", 1.0])
++def test_raw_input_requires_explicit_native_positive_caller_budget_before_parser(
++    monkeypatch: pytest.MonkeyPatch, text_variant: bool, bound: object,
++) -> None:
++    calls = observe_parser(monkeypatch)
++    encodings = observe_encoder(monkeypatch)
++    wire = canonical_bytes(asdict(example()))
++    value = wire.decode("ascii") if text_variant else wire
++    with pytest.raises(ValueError, match=r"^PAPER_ACCOUNT_CUT_RAW_BYTE_BOUND_REQUIRED$"):
++        decode_paper_account_cut(value, max_bytes=cast("int | None", bound))
++    assert calls == encodings == []
++
++
++def test_multibyte_utf8_size_is_measured_within_native_cap_before_combined_encoding(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    calls = observe_parser(monkeypatch)
++    encodings = observe_encoder(monkeypatch)
++    original = example()
++    head = original.scope_head
++    assert head is not None
++    unicode_cut = replace(original, scope_head=replace(head, kind="é"))
++    base = canonical_bytes(asdict(original)).decode("ascii").replace("PAPER_TRANSITION_V1", "é")
++    boundary = base + " " * (MAX_FRAME_BYTES - len(base.encode("utf-8")))
++    assert len(boundary) == MAX_FRAME_BYTES - 1
++    assert decode_paper_account_cut(
++        boundary, expected_sha256=paper_account_cut_sha256(unicode_cut), max_bytes=MAX_FRAME_BYTES,
++    ) == unicode_cut
++    oversized = boundary + " "
++    assert len(oversized) == MAX_FRAME_BYTES  # Character precheck passes; UTF-8 demand does not.
++    with pytest.raises(ValueError, match=r"^PAPER_ACCOUNT_CUT_RAW_BYTES_EXCEEDED$"):
++        decode_paper_account_cut(oversized, max_bytes=MAX_FRAME_BYTES)
++    assert calls == [MAX_FRAME_BYTES]
++    assert encodings == ["utf-8", "utf-8"]
++
++
++@pytest.mark.parametrize("raw", [b"\xff", "\ud800"])
++def test_original_utf8_and_canonical_text_errors_are_preserved(raw: bytes | str) -> None:
++    with pytest.raises(CanonicalJsonError):
++        decode_paper_account_cut(raw, max_bytes=MAX_FRAME_BYTES)
++
++
++def test_mapping_path_stays_parser_free_without_new_raw_byte_budget(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    calls = observe_parser(monkeypatch)
++    encodings = observe_encoder(monkeypatch)
++    original = example()
++    assert decode_paper_account_cut(
++        MappingProxyType(asdict(original)), expected_sha256=paper_account_cut_sha256(original),
++    ) == original
++    assert calls == encodings == []

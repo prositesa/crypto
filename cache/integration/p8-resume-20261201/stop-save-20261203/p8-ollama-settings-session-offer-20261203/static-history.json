@@ -1,0 +1,19 @@
+{
+  "infra_only": [
+    {
+      "command": "Canonical venv -I -B check_offer.py.txt",
+      "failure": "PermissionError creating owned artifact static.stdout.txt; no source RED, ACL changes or source writes",
+      "resolution": "Read-only venv analyzer emits only bounded artifact outputs; normal authorized C:/Python314 authoring process writes them under same owned offer directory"
+    }
+  ],
+  "source_findings_repaired": [
+    "CoreServer import order and _serve branch count13: narrow paired-family dispatcher preserves original branches",
+    "Optional registration additions pushed _AdminLifetime._prepare beyond statement budget: factor only new private optional helpers",
+    "Clock used at runtime in an existing module without postponed annotations: import actual Clock normally",
+    "New wire type alias converted to PEP695; private persistence type import moved to TYPE_CHECKING",
+    "Test unused SLF001 directives removed and exact injected-error match added",
+    "Initial virtual import lookup selected stale canonical editable checkout; corrected actual Root/src +Root search paths and absolute Root config, no skip/ignore/cast",
+    "Factory/source properties use runtime str validation rather than tautological Literal checks"
+  ],
+  "verification": "Final11 compile/Ruff/format and virtual13 strict mypy pass on exact final pin matrix; all tests UNRUN"
+}

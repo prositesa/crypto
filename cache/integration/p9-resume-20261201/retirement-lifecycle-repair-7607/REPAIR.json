@@ -1,0 +1,151 @@
+{
+  "status": "MEASURED_LIFECYCLE_REPAIR_CANDIDATE_AFTER_UNRUN",
+  "head": "76073295456f870cbfe1a73986ae290b85b6b284",
+  "tree": "c5ceb405a085647c38c1289c8d659082a6a9767a",
+  "branch": "codex/p9-retirement-lifecycle-60c0",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-retirement-lifecycle-60c0",
+  "measured_before_source": "4dab992ac8d7890b74afb485d4910ad549ff271f",
+  "before_actual": {
+    "session": 67541,
+    "label": "DIAG-P9-RETAIN-LIFECYCLE-4DAB-BEFORE-XB",
+    "terminal": "2FAILED/3PASS",
+    "pytest_s": 3.29,
+    "failures": [
+      {
+        "node": "tests/safebox/attestd/test_native_completion_lifecycle.py::test_repeated_handler_cancel_joins_child_cleanup_before_releasing_original_slot",
+        "measured": "repeated handler cancellation interrupted actual child cleanup",
+        "evidence_sha256": "b859ae069bd229b84afd0819d4adb07484c1161045b4a55dec2423a1e1bd7bfa"
+      },
+      {
+        "node": "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_escaping_child_cleanup_group_retains_both_original_error_identities",
+        "measured": "actual escaping cancellation/cleanup group discarded",
+        "evidence_sha256": "1dd943f7d6cb8a69888dccaec3c84f9a59e518d21152605cd773dd030c969b2e"
+      }
+    ]
+  },
+  "paths": [
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "before_bytes": 46592,
+      "before_sha256": "644cd3aa9e79ba1c40da0583a9bba2bbef2b462093a511f8beec2f9b00f2d4ce",
+      "after_bytes": 49119,
+      "after_sha256": "9c62781d33dbc88a1fdf911c794ee9174694fbaf119082d0b26e06c4c0fe89a6",
+      "after_blob": "8bea10825f3227dc39e984d07096fad93d4758d2"
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "before_bytes": 52003,
+      "before_sha256": "ca34beaf806d1071b4c8fc2d8fa33909b00ebd20ad2f833e2f67a2de5b3928e9",
+      "after_bytes": 52003,
+      "after_sha256": "3e9055a7f9700939de2f83ea56a0c034dfe4c85332e690b1fb1bd067d8994f74",
+      "after_blob": "93695addd879be0d2359d97c357c96f4eff8541b"
+    }
+  ],
+  "patch_bytes": 8433,
+  "patch_sha256": "fd1d3cb302ce33a2e5912c718660a1eddd8378031c0c7d55ba25fef7c1c0c861",
+  "sole_old_function_changed": [
+    ".AttestServer._admitted_connection"
+  ],
+  "unchanged_old_functions": [
+    ".ExecutionPort.execute",
+    "._bound_execution_result",
+    ".LocalRenderPort.render_local",
+    ".AttestationPort.submit",
+    "._PeerSocket.family",
+    "._PeerSocket.fileno",
+    "._PeerSocket.getsockopt",
+    "._seconds",
+    ".peer_uid",
+    ".peer_identity",
+    ".read_call",
+    ".read_request",
+    "._checked_frame",
+    "._frame_payload",
+    "._optional",
+    "._checked_execution",
+    "._check_live",
+    "._close_quietly",
+    "._send_with_descriptor",
+    ".AttestServer.__init__",
+    ".AttestServer._ready",
+    ".AttestServer.start",
+    ".AttestServer._executed",
+    ".AttestServer._executed_with_terminal",
+    ".AttestServer._executed_reply",
+    ".AttestServer._reply",
+    ".AttestServer._produce",
+    ".AttestServer._send",
+    ".AttestServer._local_render_reply",
+    ".AttestServer._local_render_connection",
+    ".AttestServer._call_connection",
+    ".AttestServer._refuse_admission",
+    ".AttestServer._close_writer",
+    ".AttestServer._authenticated",
+    ".AttestServer._account_lookup_connection",
+    ".AttestServer._account_operation_connection",
+    ".AttestServer._status_connection",
+    ".AttestServer._status_control",
+    ".AttestServer._signin_connection",
+    ".AttestServer.handle_connection"
+  ],
+  "unchanged_old_function_count": 40,
+  "new_helpers": [
+    "._admitted_error",
+    "._join_admitted",
+    "._join_admitted.cancel_owned",
+    "._join_admitted.failure"
+  ],
+  "same_tests": [
+    {
+      "path": "tests/safebox/attestd/test_native_completion_lifecycle.py",
+      "raw_sha256": "815c7b3d73f93cf7e70286a9e0b263cfe906bd03c3cb88a834b00a5d26d47f73",
+      "unchanged": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_native_completion_cancellation.py",
+      "raw_sha256": "3ed6789e43663f30b88eabf5769881ae2f211982fa55aa4e8a084d5bfeb94c12",
+      "unchanged": true
+    },
+    {
+      "path": "tests/unit/brain/test_native_completion_exchange.py",
+      "raw_sha256": "0892281bdfff65013c6c872c6ddf5c13bd5bf80a1470d0cc7f383d23a130998d",
+      "unchanged": true
+    }
+  ],
+  "manifest": "only actual combined server FILE row changed; all other rows exact",
+  "contract": {
+    "join": "SAME one gather(work,disconnect,return_exceptions=True) is shielded and joined despite repeated caller cancellation; no second owner/queue/timer/uncancel",
+    "known_own_cancel": "only actual Task.cancel(unique object) accepted from non-cancelling state, matching actual message and cancellation count; preexisting/extra cancellation not exempt",
+    "harvest": "Task.result only after same gather finishes; escaping original BaseExceptionGroup/OSError objects retained; original handler primary identity remains and cleanup errors are grouped after all joins",
+    "delivery": "original same bounded send, actual post-close Root terminal only; no proof from EOF/timeout, no fallback when send_started or peer ended; original classified ordinary attestation OSError->CLI_ERROR unchanged",
+    "FD": "owned original output descriptor finalized after actual child cleanup; its OSError remains visible with primary/child errors",
+    "slot": "original lease released only after joins, delivery attempt and owned descriptor finalization"
+  },
+  "B": [
+    "tests/safebox/attestd/test_native_completion_cancellation.py::test_live_handler_cancellation_retains_actual_post_close_terminal_for_zero_fd_reply",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_repeated_handler_cancel_joins_child_cleanup_before_releasing_original_slot",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_escaping_child_cleanup_group_retains_both_original_error_identities",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_peer_eof_before_executed_return_does_not_fabricate_completion",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_cancel_during_actual_partial_send_does_not_append_second_completion_frame"
+  ],
+  "A_file_io_subset": [
+    "tests/safebox/attestd/test_native_completion_cancellation.py::test_live_handler_cancellation_retains_actual_post_close_terminal_for_zero_fd_reply",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_repeated_handler_cancel_joins_child_cleanup_before_releasing_original_slot",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_escaping_child_cleanup_group_retains_both_original_error_identities",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_peer_eof_before_executed_return_does_not_fabricate_completion",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_cancel_during_actual_partial_send_does_not_append_second_completion_frame"
+  ],
+  "static": {
+    "compile": "PASS1",
+    "Ruff": "PASS1",
+    "format": "PASS1",
+    "normal_strict_mypy": "PASS1 unchanged import closure; no-incremental/no-sqlite-cache/cache-dir=NUL",
+    "diff_check": "PASS"
+  },
+  "SAME_review": "PENDING original parent integrated reviewer only",
+  "After_Linux": "UNRUN",
+  "native": "UNRUN",
+  "jobs": 0,
+  "sync_competitor": false,
+  "limits": "No client/Core/Runtime/time/management/work/localrender/ENTRY/source profile/wire changes; no C0/runtime/native/financial/phase credit from static"
+}

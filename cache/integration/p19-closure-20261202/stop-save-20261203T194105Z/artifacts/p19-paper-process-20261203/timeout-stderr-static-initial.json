@@ -1,0 +1,26 @@
+{
+  "base": "7486a1b0b65f6f037634b10f5f16b2e89c246a05",
+  "source_sha256": "3d9417f159fbc6f6c4a82926cd222c1f037a6d94d8641a244f9c014383f114f8",
+  "only_effect": "retain existing bounded TimeoutExpired.stderr as an exception note",
+  "module_and_unchanged_child_compile": "PASS",
+  "all_await_AST_unchanged": true,
+  "all_other_module_and_Backend_method_AST_unchanged": true,
+  "results": {
+    "ruff": {
+      "exit": 1,
+      "stdout": "too-many-statements: Too many statements (55 > 50)\n   --> tests\\integration\\service\\test_p19_paper_process_recovery.py:716:15\n    |\n714 |             raise cancellations[0]\n715 |\n716 |     async def _retire(self) -> None:  # noqa: C901, PLR0912 -- Preserve every independent original child/owner/channel outcome.\n    |               ^^^^^^^\n717 |         failures: list[BaseException] = []\n718 |         if self.server is not None:\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 1,
+      "stdout": "tests\\integration\\service\\test_p19_paper_process_recovery.py:740: error: If condition is always true  [redundant-expr]\nFound 1 error in 1 file (checked 1 source file)\n",
+      "stderr": ""
+    }
+  },
+  "behavior": "UNRUN_SUCCESSOR"
+}

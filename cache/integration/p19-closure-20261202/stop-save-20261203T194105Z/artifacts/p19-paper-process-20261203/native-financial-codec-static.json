@@ -1,0 +1,28 @@
+{
+  "base": "eec25045b46d157bbbcf04529af5e2d52fb9c8f3",
+  "measured_cause": "EEC physical census reaches financial.model_dump_json and PydanticSerializationError: mappingproxy; original encode_financial handles this exact native mapping representation",
+  "source_sha256": "3802f83b09ecd4c71b68a5646da602771228516f7808acab869c4b8d792ac528",
+  "module_and_unchanged_child_compile": "PASS",
+  "await_contracts_unchanged_except_sameH_forwarding_to_existing_audit_callback": true,
+  "all_four_audit_calls_pass_original_horizon": true,
+  "actual_SQL_H_guard": "original WriterConnection.read_budget + AuditLog abort_check, same original H, no timeout increase",
+  "results": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  },
+  "product_delta": [],
+  "behavior": "UNRUN_SUCCESSOR"
+}

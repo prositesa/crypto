@@ -1,0 +1,53 @@
+diff --git a/src/trader/store/snapshots.py b/src/trader/store/snapshots.py
+index 9174daa7be412aecc411b5d306e447a93f674fa7..f77ff31c5a09d92815ac21434e20bd53786bcac1 100644
+--- a/src/trader/store/snapshots.py
++++ b/src/trader/store/snapshots.py
+@@ -24,7 +24,7 @@ from dataclasses import dataclass
+ from typing import TYPE_CHECKING, Final, Protocol, Self
+ 
+ from trader.store.connection import CheckpointMode
+-from trader.store.constants import CORE_DB_FILENAME, DATABASE_FILE_MODE
++from trader.store.constants import CORE_DB_FILENAME
+ from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
+ from trader.store.migrate import schema_digest
+ from trader.store.settings import DatabaseSettings
+@@ -331,9 +331,7 @@ def _opened(directory: Directory, name: str, *, create: bool = False) -> Iterato
+     _entry(name)
+     directory.check()
+     owner = _Descriptor(
+-        os.open(
+-            name, _CREATE_FLAGS if create else _READ_FLAGS, DATABASE_FILE_MODE, dir_fd=directory.fd
+-        )
++        os.open(name, _CREATE_FLAGS if create else _READ_FLAGS, 0o600, dir_fd=directory.fd)
+     )
+     with _cleanup_after(owner.close):
+         fd = owner.fd
+diff --git a/tests/unit/store/test_snapshot_cycle.py b/tests/unit/store/test_snapshot_cycle.py
+index ab58855f97a157c2fee7438cafd27adeacc4aa6b..7bafc7011debab887be2882dd7cf9cf0a8f232f0 100644
+--- a/tests/unit/store/test_snapshot_cycle.py
++++ b/tests/unit/store/test_snapshot_cycle.py
+@@ -8,6 +8,7 @@ from __future__ import annotations
+ 
+ import errno
+ import os
++import stat
+ from pathlib import Path
+ from threading import Event
+ from typing import TYPE_CHECKING
+@@ -101,7 +102,15 @@ def _run(case: Case, instant: int) -> tuple[SnapshotResult, ...]:
+ def test_cycle_provisions_fixed_children_and_publishes_original_checked_sqlite(case: Case) -> None:
+     cycle, clock, settings, schema, backups, sqlite = case
+     assert tuple(backups.iterdir()) == ()
+-    results = cycle.run_due(now_utc_ms=_NOW_MS, interval_h=6, budget=_budget(clock))
++    previous_umask = os.umask(0o022)
++    try:
++        results = cycle.run_due(now_utc_ms=_NOW_MS, interval_h=6, budget=_budget(clock))
++    finally:
++        os.umask(previous_umask)
++    for result in results:
++        assert stat.S_IMODE(result.path.stat().st_mode) == 0o600
++        complete = result.path.with_name(marker_name(result.path.name))
++        assert stat.S_IMODE(complete.stat().st_mode) == 0o600
+     assert tuple(result.marker.kind for result in results) == (
+         SnapshotKind.RECENT_6H,
+         SnapshotKind.DAILY,

@@ -1,0 +1,2857 @@
+--- a/src/trader/agent/brain/scores.py
++++ b/src/trader/agent/brain/scores.py
+@@ -3,19 +3,40 @@
+ from __future__ import annotations
+ 
+ import re
+-from dataclasses import dataclass
++from dataclasses import (
++    asdict,
++    dataclass,
++)
++from decimal import Decimal
++from fractions import Fraction
+ from typing import TYPE_CHECKING, Final
+ 
+ from trader.agent.brain.daily_snapshots import (
++    DailySnapshotIndex,
+     DailySnapshotRefusedError,
+     eligible_snapshot_entries,
++    expected_weights,
++    weight_identity,
+ )
++from trader.agent.brain.final_labels import final_score_cells
+ from trader.agent.brain.pool import OrdinaryCall, PoolRefusedError, original_call_plan
++from trader_domain.brain_calibration import (
++    CalibrationRow,
++    CellCalibration,
++    calibrate_cell,
++    calibration_snapshot,
++    successor_calibration_prior,
++)
+ from trader_domain.brain_catalog import Role
+ from trader_domain.brain_ids import MAX_INT64
+ from trader_domain.brain_outputs import ForecastStatus, OutputSchemaId
+-from trader_domain.brain_pack import EvidencePack
++from trader_domain.brain_pack import (
++    EvidencePack,
++    SymbolFacts,
++    SymbolStats,
++)
+ from trader_domain.brain_records import (
++    GENESIS_HASH,
+     AiCallRecord,
+     AiCallRecordV3,
+     AiDispatchRecordV3,
+@@ -23,33 +44,55 @@
+     CalibrationSnapshotRecordV2,
+     CheckStatus,
+     CycleStartedRecordV3,
++    DailySnapshotPlannedRecord,
++    ExchangeTimingV1,
+     JournalEntry,
++    JournalRecord,
+     LabelKind,
+     NativeOutcomeLabel,
+     OutcomeLabelRecord,
+     OutcomeLabelRecordV2,
+     PoolRecord,
++    PoolView,
+     PredictionRecord,
++    ScorePolicySnapshotV1,
+     ScoreRecord,
+     WeightSnapshotRecord,
+     WeightSnapshotRecordV2,
+ )
+ from trader_domain.brain_scoring import (
++    CellScore,
++    Probs,
+     ScoreCell,
+     ScoredForecast,
+     ScoreKind,
++    cell_score,
+     probs_of_counts,
+     probs_of_percents,
++    skill_estimates,
++    successor_prior,
+ )
+-from trader_domain.brain_targets import TARGET_VERSION
++from trader_domain.brain_targets import (
++    TARGET_VERSION,
++    LabelStatus,
++)
++from trader_domain.brain_weights import (
++    DEFAULT_PARENT,
++    BrainSkill,
++    PoolRow,
++    WeightPolicy,
++    WeightSnapshot,
++    w_clim_next,
++    weight_snapshot,
++)
+ from trader_domain.brain_wire import CallOutcome, CallPurpose
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Hashable, Iterable, Sequence
+ 
+-    from trader_domain.brain_pack import SymbolFacts, SymbolStats
+-    from trader_domain.brain_records import JournalRecord
+-    from trader_domain.brain_scoring import Probs
++    from trader.agent.brain.journal import BrainJournal
++    from trader_domain.clock import Clock
++    from trader_domain.clock_service import OwnedExchangeObservation
+ 
+ _VERSION: Final = re.compile(
+     r"(?:rust-v)?(0|[1-9][0-9]{0,8})\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?"
+@@ -60,6 +103,11 @@
+ _FOUR_HOURS: Final = 14400
+ 
+ _PREDICTION_PREFIX: Final = "prd_"
++
++type _PoolKey = tuple[Role, int, int]
++type _Identity = tuple[tuple[object, ...], int, str]
++
++_KINDS: Final = (ScoreRecord, WeightSnapshotRecord, CalibrationSnapshotRecord)
+ 
+ type _CellKey = tuple[str, str, str, int, int, int]
+ 
+@@ -82,6 +130,48 @@
+     def __init__(self, code: str) -> None:
+         super().__init__(code)
+         self.code = code
++
++
++@dataclass(frozen=True, slots=True)
++class ScorePolicy:
++    """The injected scoring settings: the cycle cadence, the weight rule and the pool parent.
++
++    Raises:
++        ValueError: a value is out of its range.
++    """
++
++    cadence_s: int
++    weights: WeightPolicy
++    parent: Decimal = DEFAULT_PARENT
++
++    def __post_init__(self) -> None:
++        if type(self.cadence_s) is not int or not 1 <= self.cadence_s <= MAX_INT64:
++            raise ValueError("cadence_s is a positive integer")
++        if type(self.weights) is not WeightPolicy:
++            raise ValueError("weights is a WeightPolicy")
++        if type(self.parent) is not Decimal or not self.parent.is_finite():
++            raise ValueError("parent is a finite Decimal")
++
++
++@dataclass(frozen=True, slots=True)
++class ScoreBooks:
++    """Every record of one ``as_of_ms`` and, in ``pending``, those of the kinds asked for that
++    the journal does not hold yet (scores, then weights, then the calibration)."""
++
++    as_of_ms: int
++    scores: tuple[ScoreRecord, ...]
++    weights: tuple[WeightSnapshotRecord, ...]
++    calibration: CalibrationSnapshotRecord | None
++    pending: tuple[JournalRecord, ...]
++
++
++@dataclass(frozen=True, slots=True)
++class BookRun:
++    """One owner run: the hashes of the entries it appended, or the refusal."""
++
++    as_of_ms: int
++    record_hashes: tuple[str, ...]
++    reason: str | None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -132,6 +222,14 @@
+         cell.target_version,
+         cell.horizon_s,
+     )
++
++
++def _pool_key(cell: ScoreCell) -> _PoolKey:
++    return cell.role, cell.target_version, cell.horizon_s
++
++
++def _pool_order(key: _PoolKey) -> tuple[str, int, int]:
++    return key[0].value, key[1], key[2]
+ 
+ 
+ def _major(version: str) -> int:
+@@ -438,6 +536,343 @@
+     return seen
+ 
+ 
++def _chains(seen: _Seen) -> list[list[_CellKey]]:
++    """The cells of each (provider, pool) from the oldest to the current one (C32)."""
++    slots: dict[tuple[str, _PoolKey], list[_CellKey]] = {}
++    for key, (cell, _) in seen.items():
++        slots.setdefault((cell.provider.value, _pool_key(cell)), []).append(key)
++
++    def age(key: _CellKey) -> tuple[int, int, str]:
++        return seen[key][1], key[3], key[2]
++
++    return [
++        sorted(slots[slot], key=age)
++        for slot in sorted(slots, key=lambda slot: (slot[0], _pool_order(slot[1])))
++    ]
++
++
++def _served(view: PoolView) -> Probs | None:
++    """The brains' part of a journaled pool (``brain_ensemble.pool`` without ``w_clim``): each
++    member's recorded share of its calibrated forecast, and the unweighted remainder as the
++    recorded climatology. None when no brain carried weight."""
++    if view.unweighted == 1:
++        return None
++    leftover = Fraction(view.unweighted)
++    up, flat, down = (
++        sum(
++            (Fraction(member.weight) * Fraction(member.probs[index]) for member in view.members),
++            leftover * Fraction(view.clim[index]),
++        )
++        for index in range(3)
++    )
++    return up, flat, down
++
++
++def _pool_row(members: Sequence[ScoredRow], served: PoolRecord) -> PoolRow | None:
++    """The pool row of one (cycle, symbol): the brains' part of the pool that cycle journaled,
++    bound to the cycle's labels. None when no brain carried weight or the labels do not give
++    one outcome."""
++    view = served.pool
++    if any(item.pack_ref != view.pack_ref for item in members):
++        raise ScoreRefusedError("SCORE_POOL_BINDING_REFUSED")
++    brains = _served(view)
++    resolved = [item.row for item in members if item.row.label is LabelStatus.RESOLVED]
++    outcomes = {row.outcome for row in resolved}
++    if brains is None or len(outcomes) != 1:
++        return None
++    outcome = next(iter(outcomes))
++    if outcome is None:
++        return None
++    first = members[0].row
++    clim_up, clim_flat, clim_down = (Fraction(value) for value in view.clim)
++    return PoolRow(
++        cycle_ms=first.cycle_ms,
++        symbol=first.symbol,
++        resolved_ms=max(row.resolved_ms for row in resolved),
++        brains=brains,
++        clim=(clim_up, clim_flat, clim_down),
++        outcome=outcome,
++    )
++
++
++def _pool_rows(journal: _Journal, pool_key: _PoolKey, scored: Sequence[ScoredRow]) -> list[PoolRow]:
++    """The walk-forward rows of a pool: one per labelled (cycle, symbol) whose pool is journaled.
++    A cycle without a ``PoolRecord`` (the pool was refused) gives no row."""
++    if pool_key[1] != TARGET_VERSION:
++        return []
++    groups: dict[tuple[int, str, str], list[ScoredRow]] = {}
++    for item in scored:
++        groups.setdefault((item.row.cycle_ms, item.row.symbol, item.cycle_id), []).append(item)
++    rows: list[PoolRow] = []
++    for (_, symbol, cycle_id), members in sorted(groups.items()):
++        served = journal.pools.get((cycle_id, symbol, pool_key[2]))
++        row = None if served is None else _pool_row(members, served)
++        if row is not None:
++            rows.append(row)
++    return rows
++
++
++def _previous(journal: _Journal, pool_key: _PoolKey, as_of_ms: int) -> WeightSnapshot | None:
++    known = [
++        row
++        for row in journal.weights
++        if (row.snapshot.role, row.snapshot.target_version, row.snapshot.horizon_s) == pool_key
++        and row.snapshot.as_of_ms < as_of_ms
++    ]
++    if not known:
++        return None
++    latest = max(known, key=lambda row: row.snapshot.as_of_ms)
++    if any(
++        row.snapshot.as_of_ms == latest.snapshot.as_of_ms
++        and row.snapshot_sha256 != latest.snapshot_sha256
++        for row in known
++    ):
++        raise ScoreRefusedError("SCORE_PREVIOUS_SNAPSHOT_AMBIGUOUS")
++    return latest.snapshot
++
++
++def _w_clim(
++    rows: Sequence[PoolRow],
++    previous: WeightSnapshot | None,
++    pool_key: _PoolKey,
++    as_of_ms: int,
++    policy: ScorePolicy,
++) -> Decimal:
++    observed = [
++        ScoredForecast(
++            cycle_ms=row.cycle_ms,
++            symbol=row.symbol,
++            kind=ScoreKind.FORECAST,
++            label=LabelStatus.RESOLVED,
++            resolved_ms=row.resolved_ms,
++            probs=row.brains,
++            clim=row.clim,
++            outcome=row.outcome,
++        )
++        for row in rows
++    ]
++    pool_skill = skill_estimates(
++        observed,
++        horizon_s=pool_key[2],
++        cadence_s=policy.cadence_s,
++        as_of_ms=as_of_ms,
++        half_life_days=policy.weights.half_life_days,
++    )[0]
++    return w_clim_next(
++        policy.weights.w_clim_initial if previous is None else previous.w_clim,
++        pool_n_eff=pool_skill.n_eff,
++        rows=rows,
++        as_of_ms=as_of_ms,
++        policy=policy.weights,
++    )
++
++
++def _weights(
++    journal: _Journal,
++    by_cell: dict[_CellKey, list[ScoredRow]],
++    seen: _Seen,
++    scores: dict[_CellKey, CellScore],
++    as_of_ms: int,
++    policy: ScorePolicy,
++) -> list[WeightSnapshot]:
++    pools: dict[_PoolKey, list[BrainSkill]] = {}
++    for chain in _chains(seen):
++        current = scores[chain[-1]]
++        prior = None if len(chain) == 1 else successor_prior(scores[chain[-2]].skill_all)
++        pools.setdefault(_pool_key(current.cell), []).append(
++            BrainSkill(
++                cell=current.cell,
++                all_time=current.skill_all,
++                recent=current.skill_recent,
++                prior=prior,
++            )
++        )
++    snapshots: list[WeightSnapshot] = []
++    for pool_key in sorted(pools, key=_pool_order):
++        previous = _previous(journal, pool_key, as_of_ms)
++        scored = [
++            item for rows in by_cell.values() for item in rows if _pool_key(item.cell) == pool_key
++        ]
++        snapshots.append(
++            weight_snapshot(
++                pools[pool_key],
++                previous=previous,
++                w_clim=_w_clim(
++                    _pool_rows(journal, pool_key, scored), previous, pool_key, as_of_ms, policy
++                ),
++                as_of_ms=as_of_ms,
++                policy=policy.weights,
++                parent=policy.parent,
++            )
++        )
++    return snapshots
++
++
++def _calibrations(
++    by_cell: dict[_CellKey, list[ScoredRow]],
++    seen: _Seen,
++    scores: dict[_CellKey, CellScore],
++    as_of_ms: int,
++    policy: ScorePolicy,
++) -> list[CellCalibration]:
++    maps: list[CellCalibration] = []
++    for chain in _chains(seen):
++        before: CellCalibration | None = None
++        for key in chain:
++            rows = [
++                CalibrationRow(
++                    cycle_ms=item.row.cycle_ms,
++                    symbol=item.row.symbol,
++                    resolved_ms=item.row.resolved_ms,
++                    probs=item.row.probs,
++                    outcome=item.row.outcome,
++                )
++                for item in by_cell.get(key, ())
++                if item.row.probs is not None and item.row.outcome is not None
++            ]
++            before = calibrate_cell(
++                scores[key].cell,
++                rows,
++                n_eff=scores[key].skill_all.n_eff,
++                as_of_ms=as_of_ms,
++                prior=None if before is None else successor_calibration_prior(before),
++                min_n_eff=policy.weights.min_n_eff,
++            )
++            maps.append(before)
++    return maps
++
++
++def _identity(record: _Book) -> _Identity:
++    if isinstance(record, ScoreRecord):
++        key = ("SCORE", *_cell_key(record.score.cell))
++        return key, record.score.as_of_ms, record.score_sha256
++    if isinstance(record, (WeightSnapshotRecord, WeightSnapshotRecordV2)):
++        weights = record.snapshot
++        pool = _pool_order((weights.role, weights.target_version, weights.horizon_s))
++        return ("WEIGHT", *pool), weights.as_of_ms, record.snapshot_sha256
++    return ("CALIBRATION",), record.snapshot.as_of_ms, record.snapshot_sha256
++
++
++def _pending(
++    journal: _Journal,
++    computed: Sequence[_Book],
++    as_of_ms: int,
++    kinds: tuple[type[JournalRecord], ...],
++) -> tuple[_Book, ...]:
++    """The computed records of ``kinds`` the journal does not hold. Refused: a journaled book of
++    a later ``as_of_ms`` (the pool reads the last snapshot), or one of ``kinds`` and of this
++    ``as_of_ms`` that differs. The other kinds of this ``as_of_ms`` are another owner's: they
++    are not compared."""
++    known: dict[tuple[object, ...], str] = {}
++    for record in journal.books:
++        key, as_of, digest = _identity(record)
++        if as_of > as_of_ms:
++            raise ScoreRefusedError("SCORE_AS_OF_REGRESSION_REFUSED")
++        mine = any(record.kind is kind.model_fields["kind"].default for kind in kinds)
++        if mine and as_of == as_of_ms and known.setdefault(key, digest) != digest:
++            raise ScoreRefusedError("SCORE_REPLAY_BINDING_REFUSED")
++    pending: list[_Book] = []
++    for record in computed:
++        if not isinstance(record, kinds):
++            continue
++        key, _, digest = _identity(record)
++        journaled = known.pop(key, None)
++        if journaled is None:
++            pending.append(record)
++        elif journaled != digest:
++            raise ScoreRefusedError("SCORE_REPLAY_BINDING_REFUSED")
++    if known:
++        raise ScoreRefusedError("SCORE_REPLAY_BINDING_REFUSED")
++    return tuple(pending)
++
++
++def score_books(
++    entries: Sequence[JournalEntry],
++    *,
++    load_pack: Callable[[str], EvidencePack | None],
++    as_of_ms: int,
++    at_utc_ns: int,
++    policy: ScorePolicy,
++    kinds: tuple[type[JournalRecord], ...] = _KINDS,
++) -> ScoreBooks:
++    """The SCORE, WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records of ``as_of_ms`` (exchange
++    time) from the journal's ``entries``; ``at_utc_ns`` is only the envelope time of the records.
++    ``pending`` and the comparison with the journaled books are limited to ``kinds``.
++
++    Raises:
++        ScoreRefusedError: an input is missing, ambiguous or bound to another call or pack, or a
++            journaled book contradicts this one.
++        ValueError: a domain rule refuses a row (for example a (cycle, symbol) twice in a cell).
++    """
++    if type(as_of_ms) is not int or not 0 <= as_of_ms <= MAX_INT64:
++        raise ScoreRefusedError("SCORE_AS_OF_REQUIRED")
++    if type(at_utc_ns) is not int or not 0 <= at_utc_ns <= MAX_INT64:
++        raise ScoreRefusedError("SCORE_CLOCK_REFUSED")
++    if type(policy) is not ScorePolicy:
++        raise ScoreRefusedError("SCORE_POLICY_REQUIRED")
++    if (
++        type(kinds) is not tuple
++        or not kinds
++        or len(set(kinds)) != len(kinds)
++        or any(kind not in _KINDS for kind in kinds)
++    ):
++        raise ScoreRefusedError("SCORE_KINDS_REQUIRED")
++
++    journal = _journal(entries, as_of_ms)
++    by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
++    seen = _seen(journal, by_cell, as_of_ms)
++    scores = {
++        key: cell_score(
++            seen[key][0],
++            [item.row for item in by_cell.get(key, ())],
++            as_of_ms=as_of_ms,
++            cadence_s=policy.cadence_s,
++            half_life_days=policy.weights.half_life_days,
++        )
++        for key in sorted(seen)
++    }
++    score_records = tuple(
++        ScoreRecord(at_utc_ns=at_utc_ns, score=score, score_sha256=score.sha256())
++        for key, score in scores.items()
++        if key in by_cell
++    )
++    final = final_score_cells(
++        tuple(entries),
++        load_pack,
++        as_of_ms=as_of_ms,
++        half_life_days=policy.weights.half_life_days,
++        min_n_eff=policy.weights.min_n_eff,
++    )
++    score_records += tuple(
++        ScoreRecord(at_utc_ns=at_utc_ns, score=score, score_sha256=score.sha256())
++        for score in final.scores
++    )
++    weight_records = tuple(
++        WeightSnapshotRecord(
++            at_utc_ns=at_utc_ns, snapshot=snapshot, snapshot_sha256=snapshot.sha256()
++        )
++        for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy)
++    )
++    calibration = None
++    if scores or final.scores:
++        maps = calibration_snapshot(
++            [*_calibrations(by_cell, seen, scores, as_of_ms, policy), *final.maps], as_of_ms
++        )
++        calibration = CalibrationSnapshotRecord(
++            at_utc_ns=at_utc_ns, snapshot=maps, snapshot_sha256=maps.sha256()
++        )
++    computed: list[_Book] = [*score_records, *weight_records]
++    if calibration is not None:
++        computed.append(calibration)
++    return ScoreBooks(
++        as_of_ms=as_of_ms,
++        scores=score_records,
++        weights=weight_records,
++        calibration=calibration,
++        pending=_pending(journal, computed, as_of_ms, kinds),
++    )
++
++
+ def scored_join(
+     entries: Sequence[JournalEntry],
+     *,
+@@ -462,3 +897,170 @@
+         calls=tuple(journal.calls[request_id] for request_id in sorted(journal.calls)),
+         seen=tuple(known[key] for key in sorted(known)),
+     )
++
++
++class _JournalBook:
++    """Durable owner of some kinds of the books: it replays the journal, runs the kernel for
++    its kinds and appends their pending records. The other owner's records are never compared,
++    so a label journaled between the two runs cannot block this one."""
++
++    _kinds: tuple[type[JournalRecord], ...] = ()
++
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        load_pack: Callable[[str], EvidencePack | None],
++        policy: Callable[[], ScorePolicy],
++    ) -> None:
++        if not all(callable(port) for port in (load_pack, policy)):
++            raise ScoreRefusedError("SCORE_OWNER_REQUIRED")
++        self.journal, self.clock = journal, clock
++        self._load, self._policy = load_pack, policy
++        self.last_refusal: str | None = None
++
++    def publish(self, as_of_ms: int) -> BookRun:
++        """Append this owner's pending records of ``as_of_ms`` (exchange time)."""
++        try:
++            entries = self.journal.replay()
++            books = score_books(
++                entries,
++                load_pack=self._load,
++                as_of_ms=as_of_ms,
++                at_utc_ns=self.clock.now_utc_ns(),
++                policy=self._policy(),
++                kinds=self._kinds,
++            )
++            # Every record of the run validates BEFORE the first append.
++            hashes = tuple(self.journal.append(record).record_hash for record in books.pending)
++            self.last_refusal = None
++            return BookRun(as_of_ms, hashes, None)
++        except (ValueError, TypeError, ArithmeticError):
++            self.last_refusal = "SCORE_NATIVE_DATA_REFUSED"
++        except ScoreRefusedError as error:
++            self.last_refusal = error.code
++        return BookRun(as_of_ms, (), self.last_refusal)
++
++
++class WeightBook(_JournalBook):
++    """The journal owner of the WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records."""
++
++    _kinds = (WeightSnapshotRecord, CalibrationSnapshotRecord)
++
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        load_pack: Callable[[str], EvidencePack | None],
++        policy: Callable[[], ScorePolicy],
++    ) -> None:
++        super().__init__(journal, clock, load_pack=load_pack, policy=policy)
++        self._daily_entries: list[JournalEntry] = []
++        self._daily_index = DailySnapshotIndex()
++
++    def daily_source(self) -> tuple[Sequence[JournalEntry], DailySnapshotIndex]:
++        """Extend this same owner's verified prefix; never replay a held prefix."""
++        tip = self._daily_entries[-1].record_hash if self._daily_entries else GENESIS_HASH
++        tail, _count, _current_tip = self.journal.tail_from(len(self._daily_entries), tip)
++        self._daily_entries.extend(tail)
++        self._daily_index.extend(tail)
++        return self._daily_entries, self._daily_index
++
++    def prepare_daily(
++        self,
++        entries: Sequence[JournalEntry],
++        as_of_ms: int,
++        *,
++        policy: ScorePolicySnapshotV1 | None = None,
++    ) -> PreparedDailySnapshots:
++        """Compute one frozen prefix/policy without publishing or consulting later facts."""
++        try:
++            original = (
++                self._policy()
++                if policy is None
++                else ScorePolicy(
++                    cadence_s=policy.cadence_s,
++                    weights=policy.weights.to_policy(),
++                    parent=policy.parent,
++                )
++            )
++            captured = ScorePolicySnapshotV1.model_validate(asdict(original), strict=True)
++            computed = score_books(
++                entries,
++                load_pack=self._load,
++                as_of_ms=as_of_ms,
++                at_utc_ns=self.clock.now_utc_ns(),
++                policy=original,
++                kinds=self._kinds,
++            )
++            return PreparedDailySnapshots(captured, computed.weights, computed.calibration)
++        except ScoreRefusedError as error:
++            raise DailySnapshotRefusedError(error.code) from error
++        except (ValueError, TypeError, ArithmeticError) as error:
++            raise DailySnapshotRefusedError("DAILY_NATIVE_DATA_REFUSED") from error
++
++    def publish_daily(
++        self, planned: JournalEntry, *, observe: Callable[[], OwnedExchangeObservation]
++    ) -> BookRun:
++        """Recompute only the original plan, verify its hashes, append only missing outputs."""
++        entries, index = self.daily_source()
++        selected = index.planned_batch(planned.record_hash)
++        if (
++            selected is None
++            or selected.entry != planned
++            or not isinstance(planned.record, DailySnapshotPlannedRecord)
++        ):
++            raise DailySnapshotRefusedError("DAILY_PLAN_REQUIRED")
++        plan = planned.record
++        computed = self.prepare_daily(
++            entries[: selected.source_count], plan.as_of_ms, policy=plan.policy
++        )
++        calibration_hash = (
++            None if computed.calibration is None else computed.calibration.snapshot_sha256
++        )
++        if (
++            expected_weights(computed.weights) != plan.expected_weights
++            or calibration_hash != plan.calibration_sha256
++        ):
++            raise DailySnapshotRefusedError("DAILY_PLAN_RECOMPUTE_REFUSED")
++        known = {
++            weight_identity(entry.record)
++            for entry in selected.outputs
++            if isinstance(entry.record, WeightSnapshotRecordV2)
++        }
++        have_calibration = any(
++            isinstance(entry.record, CalibrationSnapshotRecordV2) for entry in selected.outputs
++        )
++        missing: list[WeightSnapshotRecord | CalibrationSnapshotRecord] = [
++            row for row in computed.weights if weight_identity(row) not in known
++        ]
++        if computed.calibration is not None and not have_calibration:
++            missing.append(computed.calibration)
++        hashes = []
++        for row in missing:
++            published = ExchangeTimingV1.from_owned(observe())
++            common = {
++                "at_utc_ns": self.clock.now_utc_ns(),
++                "snapshot": row.snapshot,
++                "snapshot_sha256": row.snapshot_sha256,
++                "daily_plan_record_hash": planned.record_hash,
++                "published": published,
++            }
++            model = (
++                WeightSnapshotRecordV2
++                if isinstance(row, WeightSnapshotRecord)
++                else CalibrationSnapshotRecordV2
++            )
++            hashes.append(
++                self.journal.append(model.model_validate(common, strict=True)).record_hash
++            )
++        return BookRun(plan.as_of_ms, tuple(hashes), None)
++
++
++@dataclass(frozen=True, slots=True)
++class PreparedDailySnapshots:
++    policy: ScorePolicySnapshotV1
++    weights: tuple[WeightSnapshotRecord, ...]
++    calibration: CalibrationSnapshotRecord | None
+--- a/src/trader/agent/brain/daily_snapshots.py
++++ b/src/trader/agent/brain/daily_snapshots.py
+@@ -6,17 +6,29 @@
+ from typing import TYPE_CHECKING
+ 
+ from trader_domain.brain_records import (
++    DAILY_DUE_UTC_NS,
++    DAILY_UTC_DAY_NS,
+     GENESIS_HASH,
+     CalibrationSnapshotRecord,
+     CalibrationSnapshotRecordV2,
+     DailySnapshotPlannedRecord,
++    ExchangeTimingV1,
++    ExpectedWeightSnapshotV1,
+     JournalEntry,
+     WeightSnapshotRecord,
+     WeightSnapshotRecordV2,
+ )
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Sequence
++    from collections.abc import (
++        Callable,
++        Sequence,
++    )
++
++    from trader.agent.brain.journal import BrainJournal
++    from trader.agent.brain.scores import WeightBook
++    from trader_domain.clock import Clock
++    from trader_domain.clock_service import OwnedExchangeObservation
+ 
+ 
+ type WeightIdentity = tuple[str, int, int]
+@@ -31,6 +43,18 @@
+ def weight_identity(row: WeightSnapshotRecord | WeightSnapshotRecordV2) -> WeightIdentity:
+     value = row.snapshot
+     return value.role.value, value.target_version, value.horizon_s
++
++
++def expected_weights(rows: Sequence[WeightSnapshotRecord]) -> tuple[ExpectedWeightSnapshotV1, ...]:
++    return tuple(
++        ExpectedWeightSnapshotV1(
++            role=row.snapshot.role,
++            target_version=row.snapshot.target_version,
++            horizon_s=row.snapshot.horizon_s,
++            snapshot_sha256=row.snapshot_sha256,
++        )
++        for row in sorted(rows, key=weight_identity)
++    )
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -102,7 +126,8 @@
+ 
+     def __init__(self, entries: Sequence[JournalEntry] = ()) -> None:
+         self._positions: dict[str, int] = {}
+-        self._days: set[int] = set()
++        self._days: dict[int, str] = {}
++        self._pending: dict[str, None] = {}
+         self._plans: dict[str, tuple[int, JournalEntry, int]] = {}
+         self._outputs: dict[str, list[tuple[int, JournalEntry]]] = {}
+         self._legacy_snapshots: list[tuple[int, JournalEntry]] = []
+@@ -127,7 +152,7 @@
+             )
+             if source_end is None or source_end >= position:
+                 raise DailySnapshotRefusedError("DAILY_SOURCE_PREFIX_REQUIRED")
+-            self._days.add(row.utc_day)
++            self._days[row.utc_day] = entry.record_hash
+             plan_hash = entry.record_hash
+             self._previous[plan_hash] = self._previous_weights(source_end + 1, row.as_of_ms)
+             self._plans[plan_hash] = position, entry, source_end + 1
+@@ -139,13 +164,18 @@
+             self._outputs[plan_hash].append((position, entry))
+         if plan_hash is not None:
+             planned_position, planned, count = self._plans[plan_hash]
+-            self._batches[plan_hash] = _batch(
++            batch = _batch(
+                 planned_position,
+                 planned,
+                 count,
+                 self._previous[plan_hash],
+                 self._outputs[plan_hash],
+             )
++            self._batches[plan_hash] = batch
++            if batch.complete:
++                self._pending.pop(plan_hash, None)
++            else:
++                self._pending[plan_hash] = None
+ 
+     def extend(self, entries: Sequence[JournalEntry]) -> None:
+         for entry in entries:
+@@ -156,6 +186,29 @@
+                 self._error = error.code
+             self._positions[entry.record_hash] = self._count
+             self._count += 1
++
++    def incomplete_batch(self) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        first = next(iter(self._pending), None)
++        return None if first is None else self._batches[first]
++
++    def day_batch(self, utc_day: int) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        plan_hash = self._days.get(utc_day)
++        return None if plan_hash is None else self._batches[plan_hash]
++
++    def planned_batch(self, plan_hash: str) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return self._batches.get(plan_hash)
++
++    def published_batch(self, plan_hash: str) -> DailyBatch:
++        """Read this original owner's actual published plan; unknown hashes stay errors."""
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return self._batches[plan_hash]
+ 
+     def batches(self) -> tuple[DailyBatch, ...]:
+         if self._error is not None:
+@@ -200,8 +253,99 @@
+         return tuple(previous[key][2] for key in sorted(previous))
+ 
+ 
++def daily_batches(entries: Sequence[JournalEntry]) -> tuple[DailyBatch, ...]:
++    """Validate original references and whole output rosters in this exact prefix."""
++    return DailySnapshotIndex(entries).batches()
++
++
+ def eligible_snapshot_entries(
+     entries: Sequence[JournalEntry], *, as_of_ms: int
+ ) -> tuple[JournalEntry, ...]:
+     """V1 eligibility is unchanged; V2 requires a complete, known, on-time batch."""
+     return DailySnapshotIndex(entries).snapshot_entries(as_of_ms=as_of_ms)
++
++
++@dataclass(frozen=True, slots=True)
++class DailySnapshotRun:
++    state: str
++    utc_day: int | None
++    as_of_ms: int | None
++    plan_record_hash: str | None
++    record_hashes: tuple[str, ...]
++    observed: ExchangeTimingV1
++    reason: str | None
++
++
++class DailySnapshots:
++    """Synchronous composition tick over WeightBook and its one authoritative journal."""
++
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        books: WeightBook,
++        observe: Callable[[], OwnedExchangeObservation],
++    ) -> None:
++        if books.journal is not journal or books.clock is not clock or not callable(observe):
++            raise DailySnapshotRefusedError("DAILY_OWNER_REQUIRED")
++        self.journal, self.clock, self.books, self._observe = journal, clock, books, observe
++        self.last_refusal: DailySnapshotRefusedError | None = None
++
++    @staticmethod
++    def _result(batch: DailyBatch, observed: ExchangeTimingV1) -> DailySnapshotRun:
++        return DailySnapshotRun(
++            "COMPLETE" if batch.reason is None else "HOLD",
++            batch.plan.utc_day,
++            batch.plan.as_of_ms,
++            batch.entry.record_hash,
++            tuple(entry.record_hash for entry in batch.outputs),
++            observed,
++            batch.reason,
++        )
++
++    def tick(self) -> DailySnapshotRun:
++        captured = self._observe()
++        observed = ExchangeTimingV1.from_owned(captured)
++        host = captured.point.host_utc_ns
++        day = host // DAILY_UTC_DAY_NS
++        try:
++            self.last_refusal = None
++            entries, index = self.books.daily_source()
++            existing = index.incomplete_batch()
++            if existing is None:
++                existing = index.day_batch(day)
++            if existing is not None and existing.complete:
++                return self._result(existing, observed)
++            if observed.exchange_ms is None:
++                return DailySnapshotRun(
++                    "HOLD", day, None, None, (), observed, "DAILY_EXCHANGE_TIME_UNAVAILABLE"
++                )
++            if existing is None:
++                if host % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS:
++                    return DailySnapshotRun("NOT_DUE", day, None, None, (), observed, None)
++                prepared = self.books.prepare_daily(entries, observed.exchange_ms)
++                plan = DailySnapshotPlannedRecord(
++                    at_utc_ns=self.clock.now_utc_ns(),
++                    utc_day=day,
++                    observed=observed,
++                    as_of_ms=observed.exchange_ms,
++                    source_tip_hash=entries[-1].record_hash if entries else GENESIS_HASH,
++                    policy=prepared.policy,
++                    expected_weights=expected_weights(prepared.weights),
++                    calibration_sha256=None
++                    if prepared.calibration is None
++                    else prepared.calibration.snapshot_sha256,
++                )
++                planned = self.journal.append(plan)
++            else:
++                planned = existing.entry
++            self.books.publish_daily(planned, observe=self._observe)
++            _, index = self.books.daily_source()
++            actual = index.published_batch(planned.record_hash)
++            return self._result(actual, observed)
++        except DailySnapshotRefusedError as error:
++            self.last_refusal = error
++            return DailySnapshotRun(
++                "HOLD", day, observed.exchange_ms, None, (), observed, error.code
++            )
+--- /dev/null
++++ b/src/trader/sys/service/brain_snapshots.py
+@@ -0,0 +1,87 @@
++"""Daily snapshots over the existing private settings, pack and clock owners."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING, cast
++
++from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, DailySnapshots
++from trader.agent.brain.scores import ScorePolicy, WeightBook
++from trader.config.brain_keys import (
++    AI_EARLY_CADENCE_S,
++    ENSEMBLE_LOCAL_WEIGHT_CAP,
++    ENSEMBLE_POOL_W_CLIM_INITIAL,
++    ENSEMBLE_WEIGHTS_HALF_LIFE_DAYS,
++    ENSEMBLE_WEIGHTS_MIN_N_EFF,
++    ENSEMBLE_WEIGHTS_SHRINK_N0,
++    ENSEMBLE_WEIGHTS_STEP_CAP,
++)
++from trader.sys.service.brain_admin import SettingsRefusedError, _merged
++from trader_domain.brain_weights import DEFAULT_PARENT, WeightPolicy
++from trader_domain.canonical_json import canonical_bytes
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++    from trader.agent.brain.runtime import BrainRuntime
++    from trader.config.registry import Key
++    from trader.sys.service.brain_admin import SettingsFile
++    from trader.sys.service.brain_packs import PackStore
++    from trader_domain.brain_adminwire import SettingValueV2
++    from trader_domain.clock_service import ObservedExchangeTime
++
++
++def _setting[T](files: SettingsFile, values: Mapping[str, SettingValueV2], key: Key[T]) -> T:
++    # Reuse this actual file owner's registry. Its IPC projection carries Decimal
++    # as text; the registered key parser restores the strict native bounded value.
++    if key.name not in values:
++        current = _merged(files._base, files.values, registry=files._registry)  # noqa: SLF001 -- Same checked settings owner and actual registered overrides.
++        value = current.get(key)
++        raw = files._registry.adapter(key).dump_json(value, warnings="error")  # noqa: SLF001 -- Same strict native key adapter.
++        return cast("T", files._registry.parse_value(key, raw.decode("utf-8")))  # noqa: SLF001 -- Same original key validator.
++    return cast(
++        "T",
++        files._registry.parse_value(key, canonical_bytes(values[key.name]).decode("utf-8")),  # noqa: SLF001 -- Same actual Core file registry.
++    )
++
++
++def daily_score_policy(files: SettingsFile) -> ScorePolicy:
++    """Read every configurable policy field from current validated HUMAN settings."""
++    try:
++        files.check()
++    except (SettingsRefusedError, OSError) as error:
++        # Only this actual read-only settings owner's local read/closed failure.
++        # JournalBrokenError and pack/journal I/O never enter this adapter.
++        raise DailySnapshotRefusedError("DAILY_SETTINGS_UNAVAILABLE") from error
++    values = files.effective_values(files.values)
++    return ScorePolicy(
++        cadence_s=_setting(files, values, AI_EARLY_CADENCE_S),
++        weights=WeightPolicy(
++            min_n_eff=_setting(files, values, ENSEMBLE_WEIGHTS_MIN_N_EFF),
++            shrink_n0=_setting(files, values, ENSEMBLE_WEIGHTS_SHRINK_N0),
++            half_life_days=_setting(files, values, ENSEMBLE_WEIGHTS_HALF_LIFE_DAYS),
++            step_cap=_setting(files, values, ENSEMBLE_WEIGHTS_STEP_CAP),
++            local_weight_cap=_setting(files, values, ENSEMBLE_LOCAL_WEIGHT_CAP),
++            w_clim_initial=_setting(files, values, ENSEMBLE_POOL_W_CLIM_INITIAL),
++        ),
++        parent=DEFAULT_PARENT,
++    )
++
++
++def production_daily_snapshots(
++    runtime: BrainRuntime,
++    files: SettingsFile,
++    packs: PackStore,
++    exchange_time: ObservedExchangeTime,
++) -> DailySnapshots:
++    """One injected full policy and the same Core journal/clock/pack loader."""
++    if files._journal is not runtime.journal:  # noqa: SLF001 -- Actual settings publication journal, not a caller readiness flag.
++        raise DailySnapshotRefusedError("DAILY_SETTINGS_JOURNAL_REQUIRED")
++    books = WeightBook(
++        runtime.journal,
++        runtime.clock,
++        load_pack=packs.get,
++        policy=lambda: daily_score_policy(files),
++    )
++    return DailySnapshots(
++        runtime.journal, runtime.clock, books=books, observe=exchange_time.observe
++    )
+--- a/src/trader/config/brain_keys.py
++++ b/src/trader/config/brain_keys.py
+@@ -230,6 +230,21 @@
+     "ensemble.weights.half_life_days", 30, 7, 365, source=_P9_SOURCE
+ )
+ 
++ENSEMBLE_POOL_W_CLIM_INITIAL: Final = _decimal("ensemble.pool.w_clim_initial", "0.25", "0", "0.5")
++ENSEMBLE_WEIGHTS_MIN_N_EFF: Final = _integer(
++    "ensemble.weights.min_n_eff", 150, 50, 2000, source=_P9_SOURCE
++)
++ENSEMBLE_WEIGHTS_SHRINK_N0: Final = _integer(
++    "ensemble.weights.shrink_n0", 300, 50, 5000, source=_P9_SOURCE
++)
++ENSEMBLE_WEIGHTS_STEP_CAP: Final = _decimal("ensemble.weights.step_cap", "0.10", "0.01", "0.5")
++DAILY_WEIGHT_H_KEYS: Final[tuple[AnyKey, ...]] = (
++    ENSEMBLE_POOL_W_CLIM_INITIAL,
++    ENSEMBLE_WEIGHTS_MIN_N_EFF,
++    ENSEMBLE_WEIGHTS_SHRINK_N0,
++    ENSEMBLE_WEIGHTS_STEP_CAP,
++)
++
+ P9_H_KEYS: Final[tuple[AnyKey, ...]] = (
+     ENSEMBLE_MODE,
+     ENSEMBLE_LOCAL_WEIGHT_CAP,
+@@ -242,6 +257,7 @@
+     EPISODE_FINAL_TIMEOUT_S,
+     ROUTING_MODE,
+     ENSEMBLE_WEIGHTS_HALF_LIFE_DAYS,
++    *DAILY_WEIGHT_H_KEYS,
+ )
+ 
+ # PLAN5.4/B8: code defaults only; symbols are admitted against the actual Hub
+--- /dev/null
++++ b/src/trader/agent/brain/final_labels.py
+@@ -0,0 +1,518 @@
++"""Pure original FINAL scoring over the actual journal prefix; no publisher."""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from decimal import Decimal
++from typing import TYPE_CHECKING
++
++from trader.agent.brain.labels import LabelRefusedError
++from trader.agent.brain.pool import original_call_plan
++from trader.agent.brain.scores import _major
++from trader_domain.brain_baseline_state import DirectionTargetPayloadV1
++from trader_domain.brain_calibration import CalibrationRow, CellCalibration, calibrate_cell
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_final_label_state import (
++    FinalBarrierTargetV1,
++    FinalLabelPolicyV1,
++    FinalLabelTargetV1,
++)
++from trader_domain.brain_ids import request_id_of
++from trader_domain.brain_outputs import (
++    DecisionAction,
++    DecisionV1,
++    DecisionV2,
++    EntryKind,
++    Parsed,
++    PlanSide,
++    parse_recorded_output,
++    structured_view,
++)
++from trader_domain.brain_records import (
++    AiCallRecordV3,
++    AiCallRecordV4,
++    AiDispatchRecordV3,
++    CandidateRecord,
++    CheckStatus,
++    CycleStartedRecordV3,
++    DecisionRecord,
++    DecisionRecordV2,
++    DecisionRecordV3,
++    EpisodeOpenedRecord,
++    JournalEntry,
++    LabelKind,
++    OutcomeLabelRecordV3,
++    PoolRecord,
++)
++from trader_domain.brain_scoring import (
++    CellScore,
++    ScoreCell,
++    ScoredForecast,
++    ScoreKind,
++    cell_score,
++    probs_of_counts,
++    probs_of_percents,
++)
++from trader_domain.brain_targets import (
++    CLIMATOLOGY_HORIZONS_S,
++    DEFAULT_LABEL_POLICY,
++    TARGET_VERSION,
++    DirectionTarget,
++    LabelPolicy,
++    reference_open_ms,
++)
++from trader_domain.brain_wire import CallOutcome, CallPurpose
++from trader_domain.canonical_json import canonical_sha256
++
++if TYPE_CHECKING:
++    from trader.agent.brain.labels import PackLoader
++    from trader_domain.brain_pack import EvidencePack, SymbolFacts
++    from trader_domain.contract_family import ContractFamily
++
++
++_HOUR = CLIMATOLOGY_HORIZONS_S[0]
++
++
++@dataclass(frozen=True, slots=True, repr=False)
++class FinalLabelSubject:
++    decision: DecisionRecordV3
++    decision_record_hash: str
++    call: AiCallRecordV3
++    final_call_record_hash: str
++    opening: EpisodeOpenedRecord
++    start: CycleStartedRecordV3
++    pack: EvidencePack
++    answer: DecisionV1 | DecisionV2
++    facts: SymbolFacts
++
++
++@dataclass(frozen=True, slots=True)
++class FinalUnavailable:
++    decision_id: str
++    reason: str
++
++
++@dataclass(frozen=True, slots=True)
++class FinalSubjects:
++    subjects: tuple[FinalLabelSubject, ...]
++    unavailable: tuple[FinalUnavailable, ...]
++
++
++def final_subjects(  # noqa: C901, PLR0912, PLR0915 -- One physical original-request/dispatch/receipt/decision join.
++    entries: tuple[JournalEntry, ...], load_pack: PackLoader
++) -> FinalSubjects:
++    """Original physical joins only; a refused/legacy/missing answer grants no forecast."""
++    by_hash = {
++        entry.record_hash: (position, entry.record) for position, entry in enumerate(entries)
++    }
++    subjects: list[FinalLabelSubject] = []
++    missing: list[FinalUnavailable] = []
++    decisions: dict[str, DecisionRecordV3] = {}
++    for position, entry in enumerate(entries):
++        decision = entry.record
++        if isinstance(decision, (DecisionRecord, DecisionRecordV2)):
++            missing.append(
++                FinalUnavailable(decision.decision_id, "FINAL_EXCHANGE_TIMING_UNAVAILABLE")
++            )
++            continue
++        if not isinstance(decision, DecisionRecordV3):
++            continue
++        previous = decisions.setdefault(decision.decision_id, decision)
++        if previous != decision:
++            raise LabelRefusedError("FINAL_DECISION_AMBIGUOUS")
++        if any(row.decision.decision_id == decision.decision_id for row in subjects):
++            continue
++        if decision.final_call_record_hash is None or decision.outcome.final is None:
++            missing.append(
++                FinalUnavailable(decision.decision_id, "FINAL_PARSED_ANSWER_UNAVAILABLE")
++            )
++            continue
++        try:
++            opened_pos, opened = by_hash[decision.episode_opened_record_hash]
++            call_pos, call = by_hash[decision.final_call_record_hash]
++            if isinstance(call, AiCallRecordV4):
++                missing.append(FinalUnavailable(decision.decision_id, "FINAL_CORE_REFUSAL"))
++                continue
++            if not isinstance(opened, EpisodeOpenedRecord) or not isinstance(call, AiCallRecordV3):
++                raise TypeError("original FINAL opening/call missing")  # noqa: TRY301 -- Retain original binding failure through the typed label boundary.
++            start_pos, start = by_hash[opened.started_record_hash]
++            candidate_pos, candidate = by_hash[opened.candidate_record_hash]
++            dispatch_pos, dispatch = by_hash[call.dispatch_record_hash]
++            if not isinstance(dispatch, AiDispatchRecordV3):
++                raise TypeError("original FINAL dispatch missing")  # noqa: TRY301 -- Same original native dispatch binding.
++            if isinstance(candidate, CandidateRecord):
++                original_pools = [
++                    (index, row.record)
++                    for index, row in enumerate(entries[:candidate_pos])
++                    if isinstance(row.record, PoolRecord)
++                    and (
++                        row.record.cycle_id,
++                        row.record.pool.symbol,
++                        row.record.pool.horizon_s,
++                        row.record.pool.pack_ref,
++                        row.record.pool_sha256,
++                    )
++                    == (
++                        candidate.cycle_id,
++                        candidate.symbol,
++                        candidate.horizon_s,
++                        candidate.pack_ref,
++                        candidate.pool_sha256,
++                    )
++                ]
++                if len(original_pools) != 1 or original_pools[0][0] <= start_pos:
++                    raise ValueError("original FINAL candidate pool differs")  # noqa: TRY301 -- Same immutable original source join.
++            plan_pos, _ = by_hash[dispatch.planned_record_hash]
++            entry_index = {row.record_hash: row for row in entries}
++            plan = original_call_plan(
++                call,
++                entry_index[call.dispatch_record_hash],
++                entry_index[dispatch.planned_record_hash],
++            )
++            if (
++                not isinstance(start, CycleStartedRecordV3)
++                or not isinstance(candidate, CandidateRecord)
++                or not start_pos
++                < candidate_pos
++                < opened_pos
++                < plan_pos
++                < dispatch_pos
++                < call_pos
++                < position
++                or (
++                    decision.cycle_id,
++                    decision.episode_id,
++                    decision.outcome.symbol,
++                    decision.outcome.pack_ref,
++                )
++                != (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
++                or (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
++                != (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
++                or (start.cycle_id, start.pack_sha256, start.pack_ref)
++                != (opened.cycle_id, opened.pack_sha256, opened.pack_ref)
++                or plan.episode_opened_record_hash != decision.episode_opened_record_hash
++                or plan.started_record_hash != opened.started_record_hash
++                or plan.original_deadline.deadline_exch_ms > opened.deadline.deadline_exch_ms
++                or plan.original_deadline.deadline_utc_ns > opened.deadline.deadline_utc_ns
++                or (
++                    call.cycle_id,
++                    call.episode_id,
++                    call.symbol,
++                    call.role,
++                    call.purpose,
++                    call.check,
++                )
++                != (
++                    decision.cycle_id,
++                    decision.episode_id,
++                    opened.symbol,
++                    Role.FINAL,
++                    CallPurpose.DECISION,
++                    CheckStatus.PARSED,
++                )
++                or call.result.outcome is not CallOutcome.OK
++                or call.pack_sha256 != opened.pack_sha256
++                or call.result.output_json is None
++            ):
++                raise ValueError("original FINAL scope differs")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            answer = parse_recorded_output(
++                call.result.output_json, call.output_schema_id, mode=plan.schema_mode
++            )
++            vote = decision.outcome.final
++            if (
++                not isinstance(answer, Parsed)
++                or not isinstance(answer.answer, (DecisionV1, DecisionV2))
++                or (vote.provider, vote.account_id, vote.request_id, vote.structured_sha256)
++                != (
++                    call.result.provider_id,
++                    call.result.account_id,
++                    request_id_of(
++                        decision.episode_id,
++                        Role.FINAL,
++                        call.result.provider_id,
++                        0,
++                        round_no=call.round_no,
++                    ),
++                    canonical_sha256(structured_view(answer.answer)),
++                )
++                or (answer.answer.pack_hash, answer.answer.symbol)
++                != (opened.pack_ref, opened.symbol)
++            ):
++                raise ValueError("original FINAL vote differs")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            pack = load_pack(opened.pack_sha256)
++            if pack is None or (pack.content_sha256(), pack.pack_ref) != (
++                opened.pack_sha256,
++                opened.pack_ref,
++            ):
++                raise ValueError("original FINAL pack missing")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            facts = pack.facts_of(opened.symbol)
++            if facts is None:
++                raise ValueError("original FINAL symbol missing")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            received, published = call.received.exchange_ms, decision.published.exchange_ms
++            if received is None or published is None:
++                missing.append(
++                    FinalUnavailable(decision.decision_id, "FINAL_EXCHANGE_TIMING_UNAVAILABLE")
++                )
++                continue
++            if (
++                not received <= published
++                or received > plan.original_deadline.deadline_exch_ms
++                or call.result.received_utc_ns > call.deadline_utc_ns
++            ):
++                raise ValueError("original FINAL timing differs")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            subjects.append(
++                FinalLabelSubject(
++                    decision,
++                    entry.record_hash,
++                    call,
++                    decision.final_call_record_hash,
++                    opened,
++                    start,
++                    pack,
++                    answer.answer,
++                    facts,
++                )
++            )
++        except (KeyError, ValueError, TypeError) as error:
++            raise LabelRefusedError("FINAL_ORIGINAL_BINDING_REFUSED") from error
++    return FinalSubjects(tuple(subjects), tuple(missing))
++
++
++def final_targets(
++    subject: FinalLabelSubject,
++    *,
++    policy: LabelPolicy = DEFAULT_LABEL_POLICY,
++) -> tuple[tuple[FinalLabelTargetV1, ...], tuple[FinalUnavailable, ...]]:
++    """Declare events from actual structured fields; missing plan facts never become truth."""
++    received, published = subject.call.received.exchange_ms, subject.decision.published.exchange_ms
++    if received is None or published is None:
++        raise LabelRefusedError("FINAL_EXCHANGE_TIMING_UNAVAILABLE")
++    targets: list[FinalLabelTargetV1] = []
++    missing: list[FinalUnavailable] = []
++    stats = subject.facts.stats
++    if stats is not None:
++        for horizon in CLIMATOLOGY_HORIZONS_S:
++            target = DirectionTarget(
++                subject.pack.as_of_exch_ms,
++                received,
++                published,
++                horizon,
++                stats.theta_1h if horizon == _HOUR else stats.theta_4h,
++            )
++            targets.append(
++                FinalLabelTargetV1(
++                    label_kind="DIRECTION",
++                    policy=FinalLabelPolicyV1.of(policy),
++                    direction=DirectionTargetPayloadV1.of(target),
++                    barrier=None,
++                )
++            )
++    else:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_FROZEN_TARGET_UNAVAILABLE")
++        )
++    answer = subject.answer
++    if answer.action is DecisionAction.NO_TRADE:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_HYPOTHETICAL_PLAN_UNAVAILABLE")
++        )
++    elif answer.triggers:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_ACTIVATION_FACTS_UNAVAILABLE")
++        )
++    elif reference_open_ms(received) > subject.pack.as_of_exch_ms + answer.valid_for_min * 60000:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_PLAN_EXPIRED_BEFORE_RECEIPT")
++        )
++    else:
++        plan = FinalBarrierTargetV1(
++            side=PlanSide.LONG if answer.action is DecisionAction.ENTER_LONG else PlanSide.SHORT,
++            entry_kind=answer.entry.order_kind,
++            entry=Decimal(answer.entry.price),
++            stop=Decimal(answer.stop.price),
++            take_profit=Decimal(answer.take_profits[0].price),
++            max_hold_s=answer.horizon.max_hold_min * 60,
++            fill_window_s=answer.entry.ttl_min * 60
++            if answer.entry.order_kind is EntryKind.LIMIT
++            else 0,
++            as_of_ms=subject.pack.as_of_exch_ms,
++            receipt_ms=received,
++            recorded_ms=published,
++            entry_low=Decimal(answer.entry.price_low),
++            entry_high=Decimal(answer.entry.price_high),
++        )
++        targets.append(
++            FinalLabelTargetV1(
++                label_kind="BARRIER",
++                policy=FinalLabelPolicyV1.of(policy),
++                direction=None,
++                barrier=plan,
++            )
++        )
++    return tuple(targets), tuple(missing)
++
++
++@dataclass(frozen=True, slots=True)
++class FinalScoredJoin:
++    """Structured source references only; no raw model answer or provider text."""
++
++    decision_id: str
++    cycle_id: str
++    decision_record_hash: str
++    final_call_record_hash: str
++    episode_opened_record_hash: str
++    pack_ref: str
++    account_id: str
++    family: ContractFamily
++    cadence_s: int | None
++    label: OutcomeLabelRecordV3
++    cell: ScoreCell
++    observation: ScoredForecast
++
++
++def final_scored_join(
++    entries: tuple[JournalEntry, ...], load_pack: PackLoader, *, as_of_ms: int
++) -> tuple[FinalScoredJoin, ...]:
++    subjects = {
++        row.decision_record_hash: row for row in final_subjects(entries, load_pack).subjects
++    }
++    rows: list[FinalScoredJoin] = []
++    labels: dict[str, OutcomeLabelRecordV3] = {}
++    for position, entry in enumerate(entries):
++        label = entry.record
++        if (
++            not isinstance(label, OutcomeLabelRecordV3)
++            or label.label_kind is not LabelKind.DIRECTION
++        ):
++            continue
++        original = labels.setdefault(label.label_id, label)
++        if original.model_copy(update={"at_utc_ns": label.at_utc_ns}) != label:
++            raise LabelRefusedError("FINAL_LABEL_CONFLICT_REFUSED")
++        if any(row.label.label_id == label.label_id for row in rows):
++            continue
++        known = label.available.exchange_ms
++        if known is None or known > as_of_ms:
++            continue
++        subject = subjects.get(label.decision_record_hash)
++        if subject is None or subject.decision_record_hash not in {
++            row.record_hash for row in entries[:position]
++        }:
++            raise LabelRefusedError("FINAL_SCORE_ORIGINAL_DECISION_UNAVAILABLE")
++        targets, _ = final_targets(subject, policy=label.target.policy.to_policy())
++        if (
++            label.target not in targets
++            or label.final_call_record_hash != subject.final_call_record_hash
++            or label.pack_sha256 != subject.pack.content_sha256()
++        ):
++            raise LabelRefusedError("FINAL_SCORE_LABEL_BINDING_REFUSED")
++        stats, direction = subject.facts.stats, label.direction
++        if stats is None or direction is None:
++            raise LabelRefusedError("FINAL_FROZEN_TARGET_UNAVAILABLE")
++        triplet = subject.answer.h1 if label.horizon_s == _HOUR else subject.answer.h4
++        probs = probs_of_percents(triplet.up_pct, triplet.flat_pct, triplet.down_pct)
++        cell = ScoreCell(
++            provider=subject.call.result.provider_id,
++            model_id=subject.call.result.model,
++            cli_major=_major(subject.call.result.cli_version),
++            role=Role.FINAL,
++            target_version=TARGET_VERSION,
++            horizon_s=label.horizon_s,
++        )
++        observation = ScoredForecast(
++            subject.pack.as_of_exch_ms,
++            subject.answer.symbol,
++            ScoreKind.FORECAST,
++            label.status,
++            known,
++            probs,
++            probs_of_counts(stats.clim_1h if label.horizon_s == _HOUR else stats.clim_4h),
++            direction.outcome,
++            subject.answer.confidence_pct,
++        )
++        rows.append(
++            FinalScoredJoin(
++                subject.decision.decision_id,
++                subject.decision.cycle_id,
++                subject.decision_record_hash,
++                subject.final_call_record_hash,
++                subject.decision.episode_opened_record_hash,
++                subject.pack.pack_ref,
++                subject.call.result.account_id,
++                subject.facts.family,
++                subject.start.original_cycle_policy.cadence_s,
++                label,
++                cell,
++                observation,
++            )
++        )
++    return tuple(rows)
++
++
++@dataclass(frozen=True, slots=True)
++class FinalCalibrationBooks:
++    scores: tuple[CellScore, ...]
++    maps: tuple[CellCalibration, ...]
++    unavailable: tuple[FinalUnavailable, ...]
++
++
++def final_score_cells(
++    entries: tuple[JournalEntry, ...],
++    load_pack: PackLoader,
++    *,
++    as_of_ms: int,
++    half_life_days: int,
++    min_n_eff: int,
++) -> FinalCalibrationBooks:
++    """Existing score/calibration kernels on a proven homogeneous FINAL population.
++
++    A missing cadence, mixed account or correlated multi-symbol candidate cycle
++    remains explicit insufficient applicability. No new HAC/clustering estimate
++    or weight update is invented here.
++    """
++    if not any(isinstance(entry.record, OutcomeLabelRecordV3) for entry in entries):
++        return FinalCalibrationBooks((), (), ())
++    groups: dict[ScoreCell, list[FinalScoredJoin]] = {}
++    for row in final_scored_join(entries, load_pack, as_of_ms=as_of_ms):
++        groups.setdefault(row.cell, []).append(row)
++    scores: list[CellScore] = []
++    maps: list[CellCalibration] = []
++    missing: list[FinalUnavailable] = []
++    for cell, rows in sorted(
++        groups.items(),
++        key=lambda item: (
++            item[0].provider.value,
++            item[0].model_id,
++            item[0].cli_major,
++            item[0].horizon_s,
++        ),
++    ):
++        cadences = {row.cadence_s for row in rows}
++        accounts = {row.account_id for row in rows}
++        clusters = {(row.cycle_id, row.family) for row in rows}
++        cadence = next(iter(cadences)) if len(cadences) == 1 else None
++        if cadence is None or len(accounts) != 1 or len(clusters) != len(rows):
++            missing.append(
++                FinalUnavailable(
++                    rows[-1].decision_id,
++                    "FINAL_CALIBRATION_POPULATION_UNAVAILABLE",
++                )
++            )
++            continue
++        observed = tuple(row.observation for row in rows)
++        score = cell_score(
++            cell, observed, as_of_ms=as_of_ms, cadence_s=cadence, half_life_days=half_life_days
++        )
++        scored = [
++            CalibrationRow(
++                row.cycle_ms, row.symbol, row.resolved_ms, row.effective_probs, row.outcome
++            )
++            for row in observed
++            if row.outcome is not None
++        ]
++        maps.append(
++            calibrate_cell(
++                cell, scored, n_eff=score.skill_all.n_eff, as_of_ms=as_of_ms, min_n_eff=min_n_eff
++            )
++        )
++        scores.append(score)
++    return FinalCalibrationBooks(tuple(scores), tuple(maps), tuple(missing))
+--- /dev/null
++++ b/src/trader/agent/brain/labels.py
+@@ -0,0 +1,15 @@
++"""Original label kernel error and pack read port; no label owner."""
++
++from collections.abc import Callable
++
++from trader_domain.brain_pack import EvidencePack
++
++type PackLoader = Callable[[str], EvidencePack | None]
++
++
++class LabelRefusedError(RuntimeError):
++    """A typed refusal of the whole labelling pass; ``code`` names the cause."""
++
++    def __init__(self, code: str) -> None:
++        super().__init__(code)
++        self.code = code
+--- /dev/null
++++ b/src/trader_domain/brain_final_label_state.py
+@@ -0,0 +1,217 @@
++"""Closed hypothetical FINAL target/source DATA; no execution or source authority."""
++
++from decimal import Decimal
++from typing import Annotated, Final, Literal, Self
++
++from pydantic import Field, StrictBool, StrictInt, model_validator
++
++from trader_domain.brain_baseline_state import (
++    BaselineBarV1,
++    BaselineScheduleV1,
++    BaselineState,
++    DirectionTargetPayloadV1,
++)
++from trader_domain.brain_ids import MAX_INT64
++from trader_domain.brain_outputs import EntryKind, PlanSide
++from trader_domain.brain_pack import PackSymbol
++from trader_domain.brain_targets import (
++    MAX_FILL_WINDOW_S,
++    MAX_HOLD_S,
++    BarrierPlan,
++    BarrierTarget,
++    LabelPolicy,
++    reference_open_ms,
++)
++from trader_domain.candles import KLINE_MAX_LIMIT, Candle, CandleKind, CandleSource, Timeframe
++from trader_domain.contract_family import ContractVenue
++from trader_domain.market_models import KlinePage
++
++Time = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
++Price = Annotated[Decimal, Field(gt=0, allow_inf_nan=False)]
++MINUTE_S: Final = 60
++FINAL_MAX_PAGE_COUNT: Final = (
++    (MAX_HOLD_S + MAX_FILL_WINDOW_S) // MINUTE_S + KLINE_MAX_LIMIT - 1
++) // KLINE_MAX_LIMIT
++
++
++class FinalBarrierTargetV1(BaselineState):
++    side: PlanSide
++    entry_kind: EntryKind
++    entry: Price
++    stop: Price
++    take_profit: Price
++    max_hold_s: Time
++    fill_window_s: Time
++    as_of_ms: Time
++    receipt_ms: Time
++    recorded_ms: Time
++    entry_low: Price
++    entry_high: Price
++
++    def to_target(self) -> BarrierTarget:
++        return BarrierTarget(
++            BarrierPlan(
++                self.side,
++                self.entry_kind,
++                self.entry,
++                self.stop,
++                self.take_profit,
++                self.max_hold_s,
++                self.fill_window_s,
++            ),
++            self.as_of_ms,
++            self.receipt_ms,
++            self.recorded_ms,
++        )
++
++    @model_validator(mode="after")
++    def _native(self) -> Self:
++        self.to_target()
++        if not self.entry_low <= self.entry <= self.entry_high:
++            raise ValueError("FINAL entry differs from its original price bounds")
++        return self
++
++
++class FinalLabelPolicyV1(BaselineState):
++    embargo_s: Time
++    void_after_s: Time
++    max_record_lag_s: Time
++
++    def to_policy(self) -> LabelPolicy:
++        return LabelPolicy(self.embargo_s, self.void_after_s, self.max_record_lag_s)
++
++    @model_validator(mode="after")
++    def _native(self) -> Self:
++        self.to_policy()
++        return self
++
++    @classmethod
++    def of(cls, policy: LabelPolicy) -> Self:
++        return cls(
++            embargo_s=policy.embargo_s,
++            void_after_s=policy.void_after_s,
++            max_record_lag_s=policy.max_record_lag_s,
++        )
++
++
++class FinalLabelTargetV1(BaselineState):
++    v: Literal[1] = 1
++    label_kind: Literal["DIRECTION", "BARRIER"]
++    price_basis: Literal["LAST_TRADE_1M"] = "LAST_TRADE_1M"
++    cost_basis: Literal["NOT_A_NET_PROFIT_EVENT"] = "NOT_A_NET_PROFIT_EVENT"
++    policy: FinalLabelPolicyV1
++    direction: DirectionTargetPayloadV1 | None
++    barrier: FinalBarrierTargetV1 | None
++
++    @model_validator(mode="after")
++    def _arm(self) -> Self:
++        direction = self.label_kind == "DIRECTION"
++        if direction != (self.direction is not None) or direction == (self.barrier is not None):
++            raise ValueError("FINAL target carries exactly its declared arm")
++        if self.direction is not None and self.direction.horizon_s not in (3600, 14400):
++            raise ValueError("FINAL direction uses its actual h1 or h4 event")
++        return self
++
++    @property
++    def horizon_s(self) -> int:
++        if self.direction is not None:
++            return self.direction.horizon_s
++        if self.barrier is None:
++            raise ValueError("FINAL barrier target is missing")
++        return self.barrier.max_hold_s
++
++    @property
++    def start_ms(self) -> int:
++        target = self.direction if self.direction is not None else self.barrier
++        if target is None:
++            raise ValueError("FINAL original target is missing")
++        return reference_open_ms(target.receipt_ms)
++
++    @property
++    def end_ms(self) -> int:
++        fill = 0 if self.barrier is None else self.barrier.fill_window_s
++        return self.start_ms + (self.horizon_s + fill) * 1000
++
++
++class FinalPageV1(BaselineState):
++    """The same public KlinePage with the endpoint's existing 1500-bar bound."""
++
++    venue: ContractVenue
++    symbol: PackSymbol
++    interval: Literal["1m"]
++    bars: Annotated[tuple[BaselineBarV1, ...], Field(max_length=KLINE_MAX_LIMIT)]
++    forming_dropped: StrictBool
++    requested_limit: Annotated[StrictInt, Field(ge=1, le=KLINE_MAX_LIMIT)]
++    end_ms: Time
++    fetched_utc_ns: Time
++
++    def to_page(self) -> KlinePage:
++        return KlinePage(
++            venue=self.venue,
++            symbol=self.symbol,
++            interval=self.interval,
++            bars=tuple(bar.to_bar() for bar in self.bars),
++            forming_dropped=self.forming_dropped,
++            requested_limit=self.requested_limit,
++            end_ms=self.end_ms,
++            fetched_utc_ns=self.fetched_utc_ns,
++        )
++
++    def candles(self) -> tuple[Candle, ...]:
++        return tuple(
++            Candle.from_bar(
++                symbol=self.symbol,
++                timeframe=Timeframe.M1,
++                kind=CandleKind.TRADE,
++                source=CandleSource.REST,
++                bar=bar,
++                closed=True,
++            )
++            for bar in self.to_page().bars
++        )
++
++    @model_validator(mode="after")
++    def _native(self) -> Self:
++        self.to_page()
++        self.candles()
++        return self
++
++    @classmethod
++    def of(cls, page: KlinePage) -> Self:
++        if page.end_ms is None:
++            raise ValueError("FINAL source requires its original bounded request end")
++        return cls(
++            venue=page.venue,
++            symbol=page.symbol,
++            interval="1m",
++            bars=tuple(BaselineBarV1.of(bar) for bar in page.bars),
++            forming_dropped=page.forming_dropped,
++            requested_limit=page.requested_limit,
++            end_ms=page.end_ms,
++            fetched_utc_ns=page.fetched_utc_ns,
++        )
++
++
++class FinalLabelEvidenceV1(BaselineState):
++    pages: Annotated[tuple[FinalPageV1, ...], Field(min_length=1, max_length=FINAL_MAX_PAGE_COUNT)]
++    completion_mono_ns: Annotated[
++        tuple[Time, ...], Field(min_length=1, max_length=FINAL_MAX_PAGE_COUNT)
++    ]
++    continuous: StrictBool
++    schedule: BaselineScheduleV1 | None
++    schedule_observed_mono_ns: Time | None
++
++    @model_validator(mode="after")
++    def _original_reads(self) -> Self:
++        if len(self.pages) != len(self.completion_mono_ns):
++            raise ValueError("each actual FINAL page retains its own completion")
++        if tuple(sorted(self.completion_mono_ns)) != self.completion_mono_ns:
++            raise ValueError("FINAL reads preserve their original monotonic order")
++        if (self.schedule is None) != (self.schedule_observed_mono_ns is None):
++            raise ValueError("FINAL schedule retains its actual observation")
++        if self.continuous and self.schedule is not None:
++            raise ValueError("continuous FINAL source does not invent a schedule")
++        return self
++
++    def candles(self) -> tuple[Candle, ...]:
++        return tuple(bar for page in self.pages for bar in page.candles())
+--- a/src/trader_domain/brain_ids.py
++++ b/src/trader_domain/brain_ids.py
+@@ -377,3 +377,20 @@
+             raise ValueError("current STATUS lineage requires native text")
+         fields[name] = _matching(value, pattern, name=name)
+     return canonical_sha256(fields)
++
++
++def final_label_id_of(subject_id: str, label_kind: str, horizon_s: int, target_version: int) -> str:
++    """A hypothetical FINAL event identity; direction and barrier never collide."""
++    if type(label_kind) is not str or label_kind not in {"DIRECTION", "BARRIER"}:
++        raise ValueError("FINAL label kind is DIRECTION or BARRIER")
++    return content_id(
++        LABEL_PREFIX,
++        {
++            "v": ID_SCHEME_VERSION,
++            "purpose": "FINAL_HYPOTHETICAL_LABEL",
++            "subject_id": _matching(subject_id, _DECISION, name="subject_id"),
++            "label_kind": label_kind,
++            "horizon_s": _whole(horizon_s, 1, MAX_INT64, "horizon_s"),
++            "target_version": _whole(target_version, 1, MAX_INT64, "target_version"),
++        },
++    )
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -120,6 +120,7 @@
+     grid_value,
+     pool_edge,
+ )
++from trader_domain.brain_final_label_state import FinalLabelEvidenceV1, FinalLabelTargetV1
+ from trader_domain.brain_ids import (
+     MAX_INT64,
+     SHA256_PATTERN,
+@@ -140,6 +141,7 @@
+     cycle_id_of,
+     decision_id_of,
+     episode_id_of,
++    final_label_id_of,
+     label_id_of,
+     management_request_id_of,
+     pack_ref_of,
+@@ -2768,7 +2770,83 @@
+         return self
+ 
+ 
+-type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2
++class OutcomeLabelRecordV3(JournalRecord):
++    """Actual FINAL event truth; always hypothetical and distinct from trade PnL."""
++
++    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
++    v: TimingVersion3 = 3
++    label_id: LabelId
++    subject_id: DecisionId
++    horizon_s: HorizonS
++    target_version: Literal[1] = 1
++    label_kind: LabelKind
++    interpretation: Literal["HYPOTHETICAL"] = "HYPOTHETICAL"
++    status: LabelStatus
++    void_reason: VoidReason | None
++    ready_ms: ExchMs
++    direction: DirectionPart | None
++    barrier: BarrierPart | None
++    decision_record_hash: Sha256Hex
++    episode_opened_record_hash: Sha256Hex
++    final_call_record_hash: Sha256Hex
++    pack_sha256: Sha256Hex
++    target: FinalLabelTargetV1
++    target_sha256: Sha256Hex
++    evidence: FinalLabelEvidenceV1
++    available: ExchangeTimingV1
++
++    @model_validator(mode="after")
++    def _final_event(self) -> Self:
++        if self.label_id != final_label_id_of(
++            self.subject_id, self.label_kind.value, self.horizon_s, self.target_version
++        ):
++            raise ValueError("FINAL label event identity differs")
++        if (self.label_kind.value, self.horizon_s) != (
++            self.target.label_kind,
++            self.target.horizon_s,
++        ) or self.target_sha256 != self.target.sha256():
++            raise ValueError("FINAL original target differs")
++        direction = self.label_kind is LabelKind.DIRECTION
++        if direction != (self.direction is not None) or direction == (self.barrier is not None):
++            raise ValueError("FINAL label carries exactly its declared part")
++        part = self.direction if self.direction is not None else self.barrier
++        if (
++            self.status is LabelStatus.PENDING
++            or (self.status is LabelStatus.VOID) != (self.void_reason is not None)
++            or (self.status is LabelStatus.RESOLVED)
++            != (part is not None and part.outcome is not None)
++        ):
++            raise ValueError("FINAL outcomes retain final status and missing facts")
++        if self.direction is not None and (self.direction.ref_open_ms, self.direction.end_ms) != (
++            self.target.start_ms,
++            self.target.end_ms,
++        ):
++            raise ValueError("FINAL direction reference differs")
++        if self.ready_ms != self.target.end_ms + self.target.policy.embargo_s * 1000:
++            raise ValueError("FINAL ready time differs from its original target policy")
++        point = self.available.observation
++        if (
++            point is None
++            or self.available.exchange_ms is None
++            or self.available.exchange_ms < self.ready_ms
++            or any(at > point.monotonic_ns for at in self.evidence.completion_mono_ns)
++            or (
++                self.evidence.schedule_observed_mono_ns is not None
++                and self.evidence.schedule_observed_mono_ns > point.monotonic_ns
++            )
++        ):
++            raise ValueError("FINAL label lacks actual observed availability")
++        cursor = self.target.start_ms
++        for page in self.evidence.pages:
++            if page.end_ms + 1 - page.requested_limit * 60000 != cursor:
++                raise ValueError("FINAL source pages differ from the declared original window")
++            cursor = page.end_ms + 1
++        if cursor != self.target.end_ms:
++            raise ValueError("FINAL source window is incomplete")
++        return self
++
++
++type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2 | OutcomeLabelRecordV3
+ 
+ 
+ class FinalDecisionOrigin(RecordModel):
+@@ -3483,6 +3561,7 @@
+         (RecordKind.AI_CALL, 4): AiCallRecordV4,
+         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
+         (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
++        (RecordKind.OUTCOME_LABEL, 3): OutcomeLabelRecordV3,
+     }
+ )
+ """Exact closed native pairs.
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -48,6 +48,7 @@
+     AI_EARLY_SYMBOLS,
+     AI_MAX_CONCURRENT_CALLS,
+     CALL_CAP_KEYS,
++    DAILY_WEIGHT_H_KEYS,
+     ENSEMBLE_POOL_MIN_OK,
+     EPISODE_MAX_REPAIR,
+     MIN_GAP_KEYS,
+@@ -176,6 +177,7 @@
+     AI_EARLY_HORIZONS_S,
+     EPISODE_MAX_REPAIR,
+     ENSEMBLE_POOL_MIN_OK,
++    *DAILY_WEIGHT_H_KEYS,
+ )
+ _LEGACY_ALLOWED = MappingProxyType(
+     {key.name: key for key in (*_LEGACY_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
+@@ -336,7 +338,13 @@
+                 raise SettingsRefusedError
+         else:
+             native = registry.parse_value(key, json.dumps(row.value))
+-            aw.SettingChangeV2.model_validate({"key": row.key, "value": native}, strict=True)
++            if key in DAILY_WEIGHT_H_KEYS:
++                raw = registry.adapter(key).dump_json(native, warnings="error")
++                aw.SettingChangeV2.model_validate_json(
++                    canonical_bytes({"key": row.key, "value": loads_strict(raw)}), strict=True
++                )
++            else:
++                aw.SettingChangeV2.model_validate({"key": row.key, "value": native}, strict=True)
+         # Enable rows are booleans only; the registry check keeps never-true providers
+         # false, and BrainAdmin._changes lets only brain.provider.enable write true.
+         if key in PROVIDER_ENABLED_KEYS and type(row.value) is not bool:
+@@ -387,11 +395,19 @@
+     merged = _merged(base, values, registry=registry)
+     result: dict[str, aw.SettingValueV2] = {}
+     for name, key in allowed.items():
+-        if key is AI_BOOK and not any(row.key == name for row in values):
++        if (key is AI_BOOK or key in DAILY_WEIGHT_H_KEYS) and not any(
++            row.key == name for row in values
++        ):
+             continue  # Existing settings bytes and hashes exclude the unset book.
+         value = merged.get_optional(key)
+         if value is not None:
+-            value = registry.parse_value(key, json.dumps(value))
++            if key in DAILY_WEIGHT_H_KEYS:
++                raw = registry.adapter(key).dump_json(value, warnings="error")
++                value = registry.parse_value(key, raw.decode("utf-8"))
++                raw = registry.adapter(key).dump_json(value, warnings="error")
++                value = loads_strict(raw)
++            else:
++                value = registry.parse_value(key, json.dumps(value))
+         result[name] = aw.SettingChangeV2.model_validate(
+             {"key": name, "value": value}, strict=True
+         ).value
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -60,6 +60,7 @@
+ from trader.sys.service.brain_market import HubFacts
+ from trader.sys.service.brain_packs import PackStore
+ from trader.sys.service.brain_portal_view import BrainPortalProjection
++from trader.sys.service.brain_snapshots import production_daily_snapshots
+ from trader.sys.service.brain_status_listener import BrainStatusListener
+ from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
+ from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
+@@ -73,6 +74,7 @@
+     from decimal import Decimal
+ 
+     from trader.agent.brain.cycle import BrainCycleEngine
++    from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
+     from trader.config.settings import Settings
+     from trader.marketdata.events import EventSubscription
+     from trader_domain.brain_catalog import ProviderId
+@@ -570,6 +572,8 @@
+             CurrentStatusOwner.check_binding(current_status_owner)
+         self._current_status_owner = current_status_owner
+         self._cycle: BrainCycleEngine | None = None
++        self._daily: DailySnapshots | None = None
++        self._daily_snapshot_result: DailySnapshotRun | None = None
+         self._baselines: BaselineBook | None = None
+         self._events: EventSubscription | None = None
+         self._event_task: asyncio.Task[None] | None = None
+@@ -622,6 +626,10 @@
+                 marks=current_mark,
+             )
+             self._baselines = self._cycle.baselines
++            if isinstance(exchange_time, ObservedExchangeTime):
++                self._daily = production_daily_snapshots(
++                    self.runtime, self._settings_file, self._packs, exchange_time
++                )
+             if self.admin is not None:
+                 self.admin.bind_cycle_wake(self._cycle.wake)
+             # Notifications only wake a fresh owned-clock/Hub read. No event DTO
+@@ -649,6 +657,11 @@
+             self._packs.put(result.pack)
+         return result
+ 
++    @property
++    def daily_snapshot_result(self) -> DailySnapshotRun | None:
++        """Last daily publication DATA from this existing service owner."""
++        return self._daily_snapshot_result
++
+     async def _market_events(self) -> None:
+         events, cycle = self._events, self._cycle
+         if events is None or cycle is None:
+@@ -656,6 +669,8 @@
+         try:
+             while not self._closed:
+                 await events.get()
++                if self._daily is not None:
++                    self._daily_snapshot_result = self._daily.tick()
+                 cycle.wake()
+         except FeedClosedError:
+             self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
+@@ -676,6 +691,8 @@
+                 AutomaticCanaryOwner.start(self._canary_schedule)
+             await self.server.start()
+             if self._cycle is not None:
++                if self._daily is not None:
++                    self._daily_snapshot_result = self._daily.tick()
+                 await self._cycle.start()
+                 self._event_task = asyncio.create_task(self._market_events())
+             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
+@@ -707,6 +724,7 @@
+         await self._close_after_admission(task)
+ 
+     async def _close_after_admission(self, task: asyncio.Task[None] | None) -> None:
++        market_error: BaseException | None = None
+         try:
+             try:
+                 if self._canary_schedule is not None:
+@@ -714,15 +732,28 @@
+             finally:
+                 if task is not None:
+                     task.cancel()
+-                    await asyncio.gather(task, return_exceptions=True)
++                    (retired,) = await asyncio.gather(task, return_exceptions=True)
++                    if isinstance(retired, BaseException) and not isinstance(
++                        retired, asyncio.CancelledError
++                    ):
++                        market_error = retired
+         except BaseException as primary:
++            if market_error is not None and market_error is not primary:
++                primary = BaseExceptionGroup("BRAIN_CLOSE_FAILURES", [primary, market_error])
+             try:
+                 await self._close_admission_components()
+             except BaseException as cleanup:
+                 raise primary from cleanup
+-            raise
++            raise primary  # noqa: TRY201 -- It can now retain both original owner failures.
+         else:
+-            await self._close_admission_components()
++            try:
++                await self._close_admission_components()
++            except BaseException as cleanup:
++                if market_error is not None:
++                    raise market_error from cleanup
++                raise
++            if market_error is not None:
++                raise market_error
+ 
+     async def _close_admission_components(self) -> None:
+         """Close active STATUS and installation owners before their shared owners."""
+--- /dev/null
++++ b/tests/unit/service/test_p7_daily_production.py
+@@ -0,0 +1,505 @@
++"""Actual daily factory/journal controls; declared inputs confer no native authority."""
++
++from __future__ import annotations
++
++import hashlib
++from dataclasses import dataclass
++from decimal import Decimal
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain import record_builders as source
++from tests.unit.brain.discussion_builders import PACK, PACK_REF
++from tests.unit.brain.pack_builders import (
++    ACCOUNT,
++    AS_OF_MS,
++    CYCLE,
++    evidence_pack,
++    forecast_answer,
++    text,
++)
++from tests.unit.brain.test_admin import request
++from tests.unit.config.support import valid_bootstrap
++from trader.agent.brain import journal as journal_module
++from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError
++from trader.agent.brain.journal import BrainJournal, JournalBrokenError
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import BrainRuntime
++from trader.config.brain_keys import AI_BOOK, DAILY_WEIGHT_H_KEYS
++from trader.config.secret_scan import looks_like_prompt_secret
++from trader.config.settings import build_settings
++from trader.sys.service.brain_admin import (
++    BrainAdmin,
++    SettingsFile,
++    SettingsRefusedError,
++    _effective,
++    _scope,
++    snapshot,
++)
++from trader.sys.service.brain_packs import PackStore
++from trader.sys.service.brain_snapshots import daily_score_policy, production_daily_snapshots
++from trader_domain import brain_adminwire as aw
++from trader_domain.brain_catalog import ProviderId, Role
++from trader_domain.brain_ids import cycle_id_of, request_id_of
++from trader_domain.brain_outputs import ForecastV1
++from trader_domain.brain_records import (
++    CalibrationSnapshotRecordV2,
++    CycleStartedRecord,
++    DailySnapshotPlannedRecord,
++    ForecastCall,
++    JournalRecord,
++    PredictionRecord,
++    WeightSnapshotRecordV2,
++    read_entry,
++)
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256
++from trader_domain.clock import (
++    NS_PER_MS,
++    NS_PER_S,
++    ClockOffsetPolicy,
++    ClockOffsetSnapshot,
++    ClockOffsetUnavailableError,
++    ManualClock,
++    OffsetEstimate,
++    OffsetSample,
++)
++from trader_domain.clock_service import OwnedExchangeObservation
++from trader_domain.venues import VenueId
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader.agent.brain.daily_snapshots import DailySnapshots
++    from trader_domain.brain_records import JournalEntry
++
++
++DAY_NS = 86_400 * NS_PER_S
++DUE_NS = (source.AT_NS // DAY_NS + 1) * DAY_NS + 1800 * NS_PER_S
++
++
++@dataclass
++class ClockData:
++    """Original public offset DATA projected by the same actual test clock."""
++
++    clock: ManualClock
++    offset_ns: int = 0
++    unavailable: bool = False
++
++    def observe(self) -> OwnedExchangeObservation:
++        utc, mono = self.clock.now_utc_ns(), self.clock.monotonic_ns()
++        sample = OffsetSample(self.offset_ns, 0, 0, utc, mono, (utc + self.offset_ns) // NS_PER_MS)
++        state = ClockOffsetSnapshot(
++            policy=ClockOffsetPolicy(),
++            samples=() if self.unavailable else (sample,),
++            invalidated=self.unavailable,
++        )
++        return OwnedExchangeObservation(
++            VenueId.BINANCE, state.project(host_utc_ns=utc, monotonic_ns=mono)
++        )
++
++    def estimate(self) -> OffsetEstimate:
++        return self.observe().point.estimate
++
++    def corrected_utc_ns(self) -> int:
++        point = self.observe().point
++        if not point.estimate.usable_for_signing or point.estimate.offset_ns is None:
++            raise ClockOffsetUnavailableError
++        return point.host_utc_ns + point.estimate.offset_ns
++
++    def signing_timestamp_ms(self) -> int:
++        return self.corrected_utc_ns() // NS_PER_MS
++
++
++def directories(root: Path) -> tuple[Path, Path, Path]:
++    paths = root / "journal", root / "settings", root / "packs"
++    for path in paths:
++        path.mkdir(mode=0o700)
++    return paths
++
++
++def seed_forecast(journal: BrainJournal, clock: ManualClock, packs: PackStore) -> None:
++    """Existing real constructors; no snapshot, score, label or authority is seeded."""
++    assert PACK.content_sha256() == source.PACK_SHA
++    packs.put(PACK)
++    journal.append(
++        CycleStartedRecord(
++            at_utc_ns=clock.now_utc_ns(),
++            cycle_id=CYCLE,
++            boundary_exch_ms=AS_OF_MS,
++            pack_sha256=source.PACK_SHA,
++            pack_ref=PACK_REF,
++            symbols=PACK.symbol_names(),
++            providers=(ProviderId.CLAUDE_CLI,),
++        )
++    )
++    journal.append(source.ai_call())
++    journal.append(source.prediction())
++
++
++def append_later_forecast(journal: BrainJournal, clock: ManualClock, packs: PackStore) -> None:
++    """Actual later source DATA after the frozen daily plan, not a supplied snapshot."""
++    boundary = AS_OF_MS + 86_400_000
++    at = boundary * NS_PER_MS
++    pack = evidence_pack(as_of_ms=boundary)
++    cycle = cycle_id_of(boundary)
++    request_id = request_id_of(cycle, Role.FORECASTER, ProviderId.CODEX_CLI, 0)
++    answer = text(forecast_answer(pack))
++    parsed = ForecastV1.model_validate_json(answer, strict=True)
++    clock.advance_ns(at + 2 - clock.now_utc_ns())
++    packs.put(pack)
++    journal.append(
++        CycleStartedRecord(
++            at_utc_ns=at,
++            cycle_id=cycle,
++            boundary_exch_ms=boundary,
++            pack_sha256=pack.content_sha256(),
++            pack_ref=pack.pack_ref,
++            symbols=pack.symbol_names(),
++            providers=(ProviderId.CODEX_CLI,),
++        )
++    )
++    result = source.call_result(
++        request_id=request_id,
++        provider_id=ProviderId.CODEX_CLI,
++        output_json=answer,
++        output_sha256=hashlib.sha256(answer.encode()).hexdigest(),
++        started_utc_ns=at,
++        received_utc_ns=at + 1,
++        latency_ms=0,
++    )
++    journal.append(
++        source.ai_call(
++            at_utc_ns=at + 1,
++            request_id=request_id,
++            cycle_id=cycle,
++            pack_sha256=pack.content_sha256(),
++            pack_ref=pack.pack_ref,
++            deadline_utc_ns=at + NS_PER_S,
++            result=result,
++        )
++    )
++    call = ForecastCall(
++        cycle_id=cycle,
++        request_id=request_id,
++        provider=ProviderId.CODEX_CLI,
++        account_id=ACCOUNT,
++        model_id=source.MODEL,
++        role=Role.FORECASTER,
++        pack_ref=pack.pack_ref,
++        as_of_exch_ms=boundary,
++        receipt_exch_ms=boundary,
++    )
++    for row in parsed.forecasts:
++        journal.append(PredictionRecord.of_row(row, call, at_utc_ns=at + 2))
++
++
++@pytest.mark.parametrize("known_forecast", [False, True])
++def test_actual_factory_cold_or_insufficient_history_publishes_only_computed_rows(
++    tmp_path: Path, known_forecast: bool
++) -> None:
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    clock = ManualClock(source.AT_NS)
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        try:
++            if known_forecast:
++                seed_forecast(journal, clock, packs)
++            clock.advance_ns(DUE_NS - clock.now_utc_ns())
++            daily = production_daily_snapshots(runtime, files, packs, ClockData(clock))
++            result = daily.tick()
++            assert result.state == "COMPLETE"
++            entries = journal.replay()
++            plans = [e for e in entries if isinstance(e.record, DailySnapshotPlannedRecord)]
++            assert len(plans) == 1
++            plan = plans[0].record
++            assert isinstance(plan, DailySnapshotPlannedRecord)
++            assert plan.policy.weights.to_policy() == daily_score_policy(files).weights
++            assert plan.policy.weights.min_n_eff == 150
++            weights = [e.record for e in entries if isinstance(e.record, WeightSnapshotRecordV2)]
++            calibrations = [
++                e.record for e in entries if isinstance(e.record, CalibrationSnapshotRecordV2)
++            ]
++            assert len(weights) == (2 if known_forecast else 0)
++            assert len(calibrations) == (1 if known_forecast else 0)
++            if known_forecast:
++                assert all(m.n_eff == 0 for row in weights for m in row.snapshot.members)
++                assert all(row.snapshot.w_clim == Decimal("0.25") for row in weights)
++            else:
++                assert plan.expected_weights == ()
++                assert plan.calibration_sha256 is None
++                assert result.record_hashes == ()
++            before = tuple(e.line() for e in entries)
++            assert daily.tick() == result
++            assert tuple(e.line() for e in journal.replay()) == before
++            assert all(read_entry(e.line()) == e for e in entries)
++        finally:
++            files.close()
++            packs.close()
++
++
++def test_actual_factory_due_unknown_cutoff_and_restart_once_per_day(tmp_path: Path) -> None:
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    clock = ManualClock(DUE_NS - 1)
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    observation = ClockData(clock, offset_ns=37 * NS_PER_S)
++    original_lines: tuple[bytes, ...]
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        try:
++            daily = production_daily_snapshots(runtime, files, packs, observation)
++            assert daily.tick().state == "NOT_DUE"
++            assert journal.replay() == ()
++            clock.advance_ns(1)
++            observation.unavailable = True
++            assert daily.tick().reason == "DAILY_EXCHANGE_TIME_UNAVAILABLE"
++            assert journal.replay() == ()
++            observation.unavailable = False
++            published = daily.tick()
++            assert published.as_of_ms == (DUE_NS + observation.offset_ns) // NS_PER_MS
++            original_lines = tuple(e.line() for e in journal.replay())
++        finally:
++            files.close()
++            packs.close()
++    clock.advance_ns(NS_PER_S)
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        try:
++            daily = production_daily_snapshots(runtime, files, packs, observation)
++            assert daily.tick().state == "COMPLETE"
++            assert tuple(e.line() for e in journal.replay()) == original_lines
++            clock.advance_ns(DAY_NS)
++            assert daily.tick().state == "COMPLETE"
++            assert (
++                sum(isinstance(e.record, DailySnapshotPlannedRecord) for e in journal.replay()) == 2
++            )
++        finally:
++            files.close()
++            packs.close()
++
++
++def interrupt_actual_second_output_write(
++    journal: BrainJournal, daily: DailySnapshots, monkeypatch: pytest.MonkeyPatch
++) -> dict[str, JournalEntry]:
++    saved: dict[str, JournalEntry] = {}
++    append, write = journal.append, journal_module._write
++    outputs = 0
++    failing_write = False
++
++    def actual_write(fd: int, data: bytes) -> int:
++        if failing_write:
++            raise OSError("declared second daily output write failure")
++        return write(fd, data)
++
++    def tracked_append(record: JournalRecord) -> JournalEntry:
++        nonlocal outputs, failing_write
++        output = isinstance(record, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2))
++        if output:
++            outputs += 1
++        failing_write = output and outputs == 2
++        try:
++            entry = append(record)
++        finally:
++            failing_write = False
++        if isinstance(record, DailySnapshotPlannedRecord):
++            saved["plan"] = entry
++        elif output and "first" not in saved:
++            saved["first"] = entry
++        return entry
++
++    with monkeypatch.context() as patch:
++        patch.setattr(journal_module, "_write", actual_write)
++        patch.setattr(journal, "append", tracked_append)
++        with pytest.raises(JournalBrokenError):
++            daily.tick()
++    assert journal.broken
++    with pytest.raises(JournalBrokenError):
++        journal.replay()
++    with pytest.raises(JournalBrokenError):
++        daily.tick()
++    assert set(saved) == {"plan", "first"}
++    return saved
++
++
++def test_actual_factory_partial_restart_retains_original_policy_prefix_and_output(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    clock = ManualClock(source.AT_NS)
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    saved: dict[str, JournalEntry]
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        try:
++            seed_forecast(journal, clock, packs)
++            clock.advance_ns(DUE_NS - clock.now_utc_ns())
++            daily = production_daily_snapshots(runtime, files, packs, ClockData(clock))
++            saved = interrupt_actual_second_output_write(journal, daily, monkeypatch)
++        finally:
++            files.close()
++            packs.close()
++    clock.advance_ns(600 * NS_PER_S)
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        try:
++            append_later_forecast(journal, clock, packs)
++            result = production_daily_snapshots(runtime, files, packs, ClockData(clock)).tick()
++            assert result.state == "COMPLETE"
++            assert result.plan_record_hash == saved["plan"].record_hash
++            assert len(result.record_hashes) == 3
++            assert result.record_hashes.count(saved["first"].record_hash) == 1
++            assert all(
++                member.provider is ProviderId.CLAUDE_CLI
++                for entry in journal.replay()
++                if isinstance(entry.record, WeightSnapshotRecordV2)
++                for member in entry.record.snapshot.members
++            )
++            assert (
++                sum(isinstance(e.record, DailySnapshotPlannedRecord) for e in journal.replay()) == 1
++            )
++            assert all(read_entry(e.line()) == e for e in journal.replay())
++        finally:
++            files.close()
++            packs.close()
++
++
++def test_new_weight_settings_use_original_human_writer_and_preserve_unset_legacy_scope(
++    tmp_path: Path,
++) -> None:
++    journal_dir, settings_dir, _ = directories(tmp_path)
++    clock = ManualClock(DUE_NS)
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        files = SettingsFile(settings_dir, journal, base)
++        try:
++            for revision in (1, 2):
++                effective = _effective(base, (), registry=files._registry, revision=revision)
++                legacy_keys = {
++                    name: key
++                    for name, key in _scope(revision).items()
++                    if key is not AI_BOOK and key not in DAILY_WEIGHT_H_KEYS
++                }
++                expected = {name: base.get_optional(key) for name, key in legacy_keys.items()}
++                assert all(key.name not in effective for key in DAILY_WEIGHT_H_KEYS)
++                assert canonical_bytes(effective) == canonical_bytes(expected)
++                unset_models = [name for name in legacy_keys if ".models." in name]
++                assert unset_models
++                assert all(name in effective and effective[name] is None for name in unset_models)
++            with pytest.raises(SettingsRefusedError):
++                _scope(3)
++            old_digest = files.current_digest
++            assert old_digest == canonical_sha256(files.effective_values(()))
++            assert daily_score_policy(files).weights.min_n_eff == 150
++            controller = BrainAdmin(base, runtime, files)
++            reply = controller.handle(
++                request(
++                    files,
++                    changes=(
++                        aw.SettingChangeV2(key="ensemble.pool.w_clim_initial", value="0.35"),
++                        aw.SettingChangeV2(key="ensemble.weights.min_n_eff", value=200),
++                        aw.SettingChangeV2(key="ensemble.weights.shrink_n0", value=400),
++                        aw.SettingChangeV2(key="ensemble.weights.step_cap", value="0.12"),
++                    ),
++                )
++            )
++            assert isinstance(reply, aw.AdminStateV2)
++            actual = daily_score_policy(files).weights
++            assert (actual.min_n_eff, actual.shrink_n0, actual.step_cap, actual.w_clim_initial) == (
++                200,
++                400,
++                Decimal("0.12"),
++                Decimal("0.35"),
++            )
++            assert files.current_digest != old_digest
++            assert files.generation == 1
++        finally:
++            files.close()
++
++
++def test_actual_factory_refuses_another_settings_journal(tmp_path: Path) -> None:
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    other = tmp_path / "other"
++    other.mkdir(mode=0o700)
++    clock = ManualClock(DUE_NS)
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    with (
++        BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal,
++        BrainJournal.open(other, clock, state_digest=provider_state_digest) as foreign,
++    ):
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, foreign, base)
++        try:
++            with pytest.raises(DailySnapshotRefusedError, match="DAILY_SETTINGS_JOURNAL_REQUIRED"):
++                production_daily_snapshots(runtime, files, packs, ClockData(clock))
++            assert journal.replay() == foreign.replay() == ()
++        finally:
++            files.close()
++            packs.close()
+--- /dev/null
++++ b/tests/unit/service/test_p7_daily_tail_controls.py
+@@ -0,0 +1,251 @@
++"""Actual Daily prefix/config/fatal-task controls; no native authority or runtime claim."""
++
++from __future__ import annotations
++
++import asyncio
++import os
++from contextlib import contextmanager
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.brain import record_builders as source
++from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Original short Unix-socket fixture.
++from tests.unit.brain.test_pack_builder import COUNTS
++from tests.unit.config.support import valid_bootstrap
++from tests.unit.marketdata.hubrig import make_hub
++from tests.unit.service.test_p7_daily_production import (
++    DUE_NS,
++    ClockData,
++    append_later_forecast,
++    directories,
++    seed_forecast,
++)
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.pack import PackPolicy
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import BrainRuntime
++from trader.config.secret_scan import looks_like_prompt_secret
++from trader.config.settings import build_settings
++from trader.marketdata.events import MarketEvent, MarketEventKind
++from trader.sys.service.brain import BrainService
++from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError, snapshot
++from trader.sys.service.brain_packs import PackStore, PackStoreError
++from trader.sys.service.brain_snapshots import production_daily_snapshots
++from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
++from trader_domain.clock import ManualClock
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++    from pathlib import Path
++
++    from trader.agent.brain.daily_snapshots import DailySnapshots
++    from trader_domain.brain_records import JournalEntry
++
++
++@dataclass
++class DailyWorld:
++    journal: BrainJournal
++    clock: ManualClock
++    packs: PackStore
++    files: SettingsFile
++    daily: DailySnapshots
++
++
++@contextmanager
++def daily_world(tmp_path: Path, *, forecast: bool = False) -> Iterator[DailyWorld]:
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    clock = ManualClock(source.AT_NS)
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        try:
++            if forecast:
++                seed_forecast(journal, clock, packs)
++            clock.advance_ns(DUE_NS - clock.now_utc_ns())
++            yield DailyWorld(
++                journal,
++                clock,
++                packs,
++                files,
++                production_daily_snapshots(runtime, files, packs, ClockData(clock)),
++            )
++        finally:
++            files.close()
++            packs.close()
++
++
++def test_complete_day_reads_only_verified_tail_and_reuses_the_one_index(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with daily_world(tmp_path, forecast=True) as given:
++        completed = given.daily.tick()
++        assert completed.state == "COMPLETE"
++        entries, index = given.daily.books.daily_source()
++        initial_count = len(entries)
++        initial_tip = entries[-1].record_hash
++        tail = given.journal.tail_from
++        observed: list[tuple[int, str, int]] = []
++
++        def traced_tail(count: int, tip: str) -> tuple[tuple[JournalEntry, ...], int, str]:
++            result = tail(count, tip)
++            observed.append((count, tip, len(result[0])))
++            return result
++
++        def no_whole_history() -> None:
++            raise AssertionError("completed Daily repeated whole-history work")
++
++        monkeypatch.setattr(given.journal, "replay", no_whole_history)
++        monkeypatch.setattr(index, "batches", no_whole_history)
++        monkeypatch.setattr(given.journal, "tail_from", traced_tail)
++        assert given.daily.tick() == completed
++        assert observed == [(initial_count, initial_tip, 0)]
++        append_later_forecast(given.journal, given.clock, given.packs)
++        assert given.daily.tick().plan_record_hash == completed.plan_record_hash
++        assert observed[-1][0] == initial_count
++        assert observed[-1][2] == len(entries) - initial_count
++        assert observed[-1][2] > 0
++        same_entries, same_index = given.daily.books.daily_source()
++        assert same_entries is entries
++        assert same_index is index
++
++
++@pytest.mark.parametrize("fault", ["closed", "read"])
++def test_local_settings_refusal_is_typed_hold_with_its_original_cause(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    with daily_world(tmp_path) as given:
++        failure = OSError("declared local settings read failure")
++        if fault == "closed":
++            given.files.close()
++        else:
++
++            def unreadable() -> None:
++                raise failure
++
++            monkeypatch.setattr(given.files, "_read", unreadable)
++        result = given.daily.tick()
++        assert result.state == "HOLD"
++        assert result.reason == "DAILY_SETTINGS_UNAVAILABLE"
++        refused = given.daily.last_refusal
++        assert refused is not None
++        if fault == "closed":
++            assert isinstance(refused.__cause__, SettingsRefusedError)
++        else:
++            assert refused.__cause__ is failure
++        assert not given.journal.broken
++        assert given.journal.replay() == ()
++
++
++def test_pack_store_debt_is_fatal_and_never_a_local_settings_hold(tmp_path: Path) -> None:
++    with daily_world(tmp_path, forecast=True) as given:
++        before = given.journal.replay()
++        given.packs.close()
++        with pytest.raises(PackStoreError):
++            given.daily.tick()
++        assert given.daily.last_refusal is None
++        assert not given.journal.broken
++        assert given.journal.replay() == before
++
++
++class ServiceLog:
++    def emit(self, event: str, **fields: str | int | None) -> None:
++        del event, fields
++
++
++@pytest.mark.parametrize("cleanup_failure", [False, True])
++def test_completed_market_fault_surfaces_after_all_original_cleanup(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cleanup_failure: bool
++) -> None:
++    async def run() -> None:
++        hub = make_hub()
++        base = build_settings(valid_bootstrap())
++        policy, models = snapshot(base)
++        journal_dir, settings_dir, packs_dir = directories(tmp_path)
++        endpoint = tmp_path / "endpoint"
++        endpoint.mkdir(mode=BRAIN_PARENT_MODE)
++        endpoint.chmod(BRAIN_PARENT_MODE)
++        with BrainJournal.open(
++            journal_dir, hub.clock, state_digest=provider_state_digest
++        ) as journal:
++            runtime = BrainRuntime(
++                journal,
++                hub.clock,
++                policy,
++                {},
++                models,
++                prompt_guard=looks_like_prompt_secret,
++                charter_hash=None,
++            )
++            packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++            service = BrainService(
++                runtime,
++                BrainServer(runtime, path=endpoint / "brain.sock", socket_gid=os.getegid()),
++                journal,
++                ServiceLog(),
++                packs=packs,
++                settings_file=files,
++            )
++            try:
++                service.bind_market(
++                    hub.hub, PackPolicy(COUNTS), hub.parts.clock_service.exchange_time
++                )
++                await service.start()
++                cycle, task = service._cycle, service._event_task
++                assert cycle is not None
++                assert task is not None
++                failure = OSError("declared original market notification failure")
++                cleanup = OSError("declared completed Runtime cleanup failure")
++
++                def failed_wake() -> None:
++                    raise failure
++
++                monkeypatch.setattr(cycle, "wake", failed_wake)
++                if cleanup_failure:
++                    original_close = runtime.close
++
++                    async def completed_then_failed() -> None:
++                        await original_close()
++                        raise cleanup
++
++                    monkeypatch.setattr(runtime, "close", completed_then_failed)
++                hub.hub._broker.publish(
++                    MarketEvent(
++                        kind=MarketEventKind.INVALIDATED,
++                        as_of_mono_ns=hub.clock.monotonic_ns(),
++                        detail="public-daily-fault-control",
++                    )
++                )
++                with pytest.raises(
++                    OSError, match="declared original market notification failure"
++                ) as observed:
++                    await asyncio.wait_for(asyncio.shield(task), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                assert observed.value is failure
++                with pytest.raises(
++                    OSError, match="declared original market notification failure"
++                ) as retired:
++                    await service.close()
++                assert retired.value is failure
++                if cleanup_failure:
++                    assert retired.value.__cause__ is cleanup
++                assert runtime._closed
++                assert service.server.closing
++                with pytest.raises(PackStoreError):
++                    packs.get("f" * 64)
++            finally:
++                await service.close()
++                files.close()
++
++    asyncio.run(run())

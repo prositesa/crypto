@@ -1,0 +1,246 @@
+GROK_ORIGINAL_LABEL = "DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE"
+GROK_ORIGINAL_HEAD = "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25"
+GROK_ORIGINAL_TREE = "4ff49fb6ee6e71eb6d3a23104a3807ee5b687f12"
+GROK_ORIGINAL_RUN = GROK_ORIGINAL_LABEL + "--role-9b93e278f943cc04c952091c2add2abd"
+GROK_ORIGINAL_ARCHIVE_SHA = "2831826abca0f95d4c44aa536060d02904d2e33549cdaa78b8631221f1117913"
+GROK_ORIGINAL_GATE_SHA = "b2e8b5d7f02b5b03a9c8253d2a4ca8e18e02ce2b4fe29429c479a04f3fae3c61"
+GROK_ORIGINAL_DISPOSITION_SHA = "5e111eca8309e091b9278d8d34b9aeae3297e3a629f206b2a29382fe8eaf3430"
+GROK_ORIGINAL_BINDING_SHA = "6ba4d66b95bc9432f4378bd6ebec961ab2182cdda9c07530a762ece91eb5f9b7"
+
+
+def grok_data_options(parser: argparse.ArgumentParser, args: argparse.Namespace, *, has_separator: bool) -> None:
+    forbidden = (
+        args.base, args.selectors, has_separator, args.diagnostic, args.router_reason,
+        args.show_passing_output, args.native_case, args.browser_case, args.native_batch,
+        args.join_native_batch, args.focused_proof, args.recover_native,
+        args.admit_native_recovery, args.final_delta, args.join_final_delta,
+        args.dependency_resolve, args.resolver_image, args.resolver_cutoff,
+    )
+    if args.leg != "B" or args.target != "test3" or args.label == GROK_ORIGINAL_LABEL or any(forbidden):
+        parser.error("Grok original DATA_ONLY recovery needs a NEW B/test3 label and no selectors/launch/other operation")
+
+
+def grok_need(value: object, reason: str) -> None:
+    if not value:
+        raise receipt.ReceiptRefusedError("GROK_ORIGINAL_DATA: " + reason)
+
+
+def grok_original_documents(old: dict[str, Any], run_record: dict[str, Any], creation: dict[str, Any],
+                            guard: dict[str, Any], precondition: dict[str, Any],
+                            disposition: dict[str, Any]) -> None:
+    grok_need(all(type(document) is dict for document in (old, run_record, creation, guard, precondition, disposition)), "original documents malformed")
+    grok_need(old.get("label") == GROK_ORIGINAL_LABEL and old.get("head") == GROK_ORIGINAL_HEAD
+              and old.get("status") == "NATIVE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
+              and type(old.get("exit")) is int and old.get("exit") == 3 and old.get("leg") == "B" and old.get("target") == "test3"
+              and old.get("native_case") == "grok-private-tree-1.0.52"
+              and old.get("pregate_exit") == 0 and old.get("leg_launched") is True
+              and old.get("worktree_removed") is False
+              and old.get("identity") == "PROVEN_CLEAN_AND_UNCHANGED"
+              and old.get("archive_sha256") == GROK_ORIGINAL_ARCHIVE_SHA, "original case result differs")
+    expected_command = ["scripts/linux_gate.py", "router-pytest", "--leg", "B", "--label",
+                        GROK_ORIGINAL_LABEL, "--target", "test3", "--root-control", "grok-private-tree-1.0.52"]
+    scope = run_record.get("scope", {})
+    grok_need(run_record.get("label") == GROK_ORIGINAL_LABEL and run_record.get("state") == "TERMINAL"
+              and type(run_record.get("exit")) is int and run_record.get("exit") == 1 and run_record.get("identity") == "PROVEN_CLEAN_AND_UNCHANGED"
+              and run_record.get("command") == expected_command and type(scope) is dict
+              and scope.get("native_case") == "grok-private-tree-1.0.52"
+              and scope.get("target") == "test3" and scope.get("leg") == "B"
+              and scope.get("pytest_leg_accepted") is False and scope.get("phase_accepted") is False,
+              "original terminal receipt differs")
+    grok_need(type(creation.get("dev")) is int and type(creation.get("ino")) is int and creation == {"format": "linux-gate.role-staging.v1", "run": GROK_ORIGINAL_RUN,
+                           "dev": 27, "ino": 27674307}, "original creation differs")
+    inputs = guard.get("inputs", {})
+    grok_need(guard.get("held") is True and guard.get("head") == GROK_ORIGINAL_HEAD
+              and type(inputs) is dict and inputs.get("binding_sha256") == GROK_ORIGINAL_BINDING_SHA
+              and inputs.get("head") == GROK_ORIGINAL_HEAD and type(inputs.get("source_files")) is int and inputs.get("source_files") == 3070
+              and type(inputs.get("sidecar_files")) is int and inputs.get("sidecar_files") == 1, "original source refusal binding differs")
+    binding = precondition.get("binding", {})
+    grok_need(precondition.get("format") == "linux-gate.precondition-record.v1"
+              and precondition.get("site") == "before-mkrun" and precondition.get("purpose") == "role"
+              and precondition.get("target") == {"host": "root@172.31.0.5", "port": 22}
+              and precondition.get("verdict") == "ADMITTED"
+              and type(binding) is dict and binding.get("run") == GROK_ORIGINAL_RUN
+              and binding.get("head") == GROK_ORIGINAL_HEAD and binding.get("tree") == GROK_ORIGINAL_TREE
+              and binding.get("binding_sha256") == GROK_ORIGINAL_BINDING_SHA
+              and binding.get("linux_gate_sha256") == GROK_ORIGINAL_GATE_SHA, "original precondition differs")
+    proof = disposition.get("proof", {})
+    grok_need(disposition.get("format") == "owned-native-global-runtime-disposition.v1"
+              and disposition.get("label") == GROK_ORIGINAL_LABEL
+              and disposition.get("source_head") == GROK_ORIGINAL_HEAD
+              and disposition.get("archive_sha256") == GROK_ORIGINAL_ARCHIVE_SHA
+              and disposition.get("disposition") == "GLOBAL_RUNTIME_RETIRED_BEFORE_ROLE_EXEC"
+              and disposition.get("global_runtime_period_closed") is True
+              and disposition.get("cleanup_accepted") is False and disposition.get("phase_accepted") is False
+              and disposition.get("namespace_removed") is None
+              and type(proof) is dict and proof.get("owned_run") == GROK_ORIGINAL_RUN
+              and proof.get("dev") == 27 and proof.get("ino") == 27674307
+              and proof.get("standalone_start_has_process_spawn") is False
+              and proof.get("source_refused_emitters_all_before_execve") is True
+              and proof.get("only_execve_line") == 450, "original pre-exec retirement proof differs")
+
+
+def grok_recovery_context(frozen: Path) -> tuple[dict[str, Any], Any]:
+    expected = (CANON / ".cache/integration/frozen" / GROK_ORIGINAL_LABEL).resolve(strict=True)
+    grok_need(frozen == expected and not frozen.is_symlink() and not frozen.is_junction(), "exact original frozen source required")
+    pins: dict[str, str] = {}
+
+    def read(path: Path) -> bytes:
+        grok_need(path.resolve(strict=True).is_relative_to(CANON.resolve())
+                  and not path.is_symlink() and not path.is_junction()
+                  and stat.S_ISREG(path.stat(follow_symlinks=False).st_mode), "canonical regular original input required")
+        raw = path.read_bytes()
+        pins[str(path)] = hashlib.sha256(raw).hexdigest()
+        return raw
+
+    output = CANON / ".cache/integration/qualifications" / GROK_ORIGINAL_LABEL
+    logs = CANON / ".cache/linux-gate" / GROK_ORIGINAL_LABEL / "run-0001"
+    old = json.loads(read(output / "result.json"))
+    receipt_raw = read(CANON / ".cache/integration/receipts" / (GROK_ORIGINAL_LABEL + ".json"))
+    record = json.loads(receipt_raw)
+    creation = json.loads(read(logs / "creation.json"))
+    guard = json.loads(read(logs / "source-guard.json"))
+    precondition = json.loads(read(logs / "precondition-census.json"))
+    disposition_path = CANON / ".cache/integration/p6-resume-20261130/p8-preexec-global-runtime-disposition-20261203/association.json"
+    disposition_raw = read(disposition_path)
+    grok_need(hashlib.sha256(disposition_raw).hexdigest() == GROK_ORIGINAL_DISPOSITION_SHA, "accepted global disposition changed")
+    disposition = json.loads(disposition_raw)
+    grok_original_documents(old, record, creation, guard, precondition, disposition)
+    grok_need(Path(old.get("frozen", "")).resolve() == frozen
+              and Path(record.get("worktree", "")).resolve() == frozen
+              and Path(old.get("receipt", "")).resolve() == (CANON / ".cache/integration/receipts" / (GROK_ORIGINAL_LABEL + ".json")).resolve()
+              and Path(old.get("archive", "")).resolve() == (CANON / ".cache/integration/run-logs" / (GROK_ORIGINAL_LABEL + ".zip")).resolve(), "original evidence paths differ")
+    grok_need(read(logs / "root-role.log") == b"ROOT_ROLE_SOURCE_REFUSED\n", "original bootstrap result differs")
+    cleanup_log = read(logs / "root-role-cleanup.log")
+    grok_need(b"namespace-census.json" in cleanup_log and b"FileNotFoundError" in cleanup_log,
+              "original cleanup failure differs")
+    archive_path = CANON / ".cache/integration/run-logs" / (GROK_ORIGINAL_LABEL + ".zip")
+    archive_raw = read(archive_path)
+    grok_need(hashlib.sha256(archive_raw).hexdigest() == GROK_ORIGINAL_ARCHIVE_SHA, "original archive changed")
+    with zipfile.ZipFile(io.BytesIO(archive_raw)) as saved:
+        grok_need(saved.testzip() is None and len(saved.namelist()) == len(set(saved.namelist())), "original archive CRC/members differ")
+        grok_need(saved.read("receipts/" + GROK_ORIGINAL_LABEL + ".json") == receipt_raw, "original archived receipt changed")
+        prefix = "native-case/run-0001/"
+        for name in ("creation.json", "source-guard.json", "precondition-census.json", "root-role.log", "root-role-cleanup.log"):
+            grok_need(saved.read(prefix + name) == read(logs / name), "original archived evidence changed")
+        binding_raw = saved.read(prefix + "courier/binding.json")
+        grok_need(hashlib.sha256(binding_raw).hexdigest() == GROK_ORIGINAL_BINDING_SHA, "original archived binding changed")
+    current = receipt.ident(frozen)
+    grok_need(current["head"] == GROK_ORIGINAL_HEAD and current["tree"] == GROK_ORIGINAL_TREE
+              and current["detached"] and not current["status_porcelain"], "original source identity changed")
+    for identity in (old.get("before", {}), old.get("after", {}), record.get("before", {}), record.get("after", {})):
+        grok_need(receipt.unchanged(current, identity), "original source association differs")
+    gate_path = frozen / "scripts/linux_gate.py"
+    gate_raw = read(gate_path)
+    grok_need(hashlib.sha256(gate_raw).hexdigest() == GROK_ORIGINAL_GATE_SHA, "original runner changed")
+    spec = importlib.util.spec_from_file_location("grok_original_data_gate", gate_path)
+    if spec is None:
+        raise receipt.ReceiptRefusedError("GROK_ORIGINAL_DATA: original runner unavailable")
+    gate = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = gate
+    exec(compile(gate_raw, str(gate_path), "exec", dont_inherit=True), gate.__dict__)
+    return {"original_label": GROK_ORIGINAL_LABEL, "frozen": str(frozen), "before": current,
+            "original_inputs": pins, "original_archive_sha256": GROK_ORIGINAL_ARCHIVE_SHA,
+            "original_disposition_sha256": GROK_ORIGINAL_DISPOSITION_SHA,
+            "target": "test3", "run": GROK_ORIGINAL_RUN, "creation": [27, 27674307]}, gate
+
+
+def grok_recover_original_data(args: argparse.Namespace, frozen: Path, output: Path) -> int:
+    """One fixed original-case DATA_ONLY cleanup; never launch/qualify/replace an old receipt."""
+    for path in (
+        output, CANON / ".cache/integration/diagnostics" / args.label,
+        CANON / ".cache/integration/run-logs" / (args.label + ".zip"),
+        CANON / ".cache/integration/receipts" / (args.label + ".json"),
+        CANON / ".cache/integration/frozen" / args.label, CANON / ".cache/linux-gate" / args.label,
+    ):
+        grok_need(not receipt.present(path), "fresh DATA_ONLY label required")
+    context, gate = grok_recovery_context(frozen)
+    output.mkdir(parents=True, exist_ok=False)
+    data: dict[str, Any] = {"schema": "grok-original-native-case-data-only-v1", "label": args.label,
+        "qualification": "DATA_ONLY", "status": "ORIGINAL_NATIVE_CASE_DATA_UNPROVEN",
+        "leg_launched": False, "pytest_leg_accepted": False, "native_execution_accepted": False,
+        "phase_accepted": False, "new_runtime_period": False, "original_receipt_changed": None, "original_inputs_unchanged": None,
+        "original_frozen_removed_by_operation": False, "role_directory_removed": None}
+    code = 3
+    primary: BaseException | None = None
+    try:
+        receipt.write_json(output / "association.json", context)
+        receipt.write_json(output / "program.json", {"sha256": hashlib.sha256(GROK_ORIGINAL_PROGRAM.encode()).hexdigest(),
+            "target": "test3/root@172.31.0.5:22", "run": GROK_ORIGINAL_RUN,
+            "source_helper_pins": GROK_ORIGINAL_HELPER_PINS})
+        compile(GROK_ORIGINAL_PROGRAM, "<grok-original-data-only>", "exec", dont_inherit=True)
+        link = gate.RouterLink.default("test3")
+        grok_need(link.target == gate.router_target(name="test3"), "fixed original target required")
+        gate.check_target(link, output)
+        command = shlex.join(("exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c", GROK_ORIGINAL_PROGRAM))
+        remote_exit, text = link.remote(command, cwd=output, log=output / "recovery.remote.log")
+        (output / "remote.stdout.txt").write_text(text, encoding="utf-8")
+        marker = "GROK-ORIGINAL-DATA-RESULT "
+        lines = [line.removeprefix(marker) for line in text.splitlines() if line.startswith(marker)]
+        grok_need(len(lines) == 1 and len(lines[0].encode()) <= 16384, "one bounded remote DATA_ONLY result required")
+        result = json.loads(lines[0])
+        receipt.write_json(output / "router-data-only.json", result)
+        grok_need(type(result) is dict, "remote result malformed")
+        completed = result.get("completed", {})
+        grok_need(type(completed) is dict, "remote completed facts malformed")
+        removed = completed.get("role_directory_removed")
+        if type(removed) is bool:
+            data["role_directory_removed"] = removed
+        grok_need(remote_exit == 0 and result.get("format") == "linux-gate.grok-original-data-recovery.v1"
+                  and result.get("run") == GROK_ORIGINAL_RUN
+                  and type(result.get("creation")) is list and len(result["creation"]) == 2
+                  and all(type(value) is int for value in result["creation"]) and result["creation"] == [27, 27674307]
+                  and result.get("qualification") == "DATA_ONLY"
+                  and result.get("status") == "RECOVERED_ORIGINAL_NATIVE_CASE_DATA_ONLY"
+                  and result.get("source_preexec_disposition_sha256") == GROK_ORIGINAL_DISPOSITION_SHA
+                  and all(result.get(key) is False for key in ("pytest_leg_accepted", "native_execution_accepted", "phase_accepted", "new_runtime_period"))
+                  and all(completed.get(key) is True for key in ("target_flock_owned", "preflight_before_unlink", "role_directory_removed", "lock_record_preserved", "owned_fds_retired")),
+                  "original fixed owner/retirement outcome unproven")
+        recovery_unchanged(context)
+        data["original_inputs_unchanged"] = True
+        data["original_receipt_changed"] = False
+        data["status"] = "RECOVERED_ORIGINAL_NATIVE_CASE_DATA_ONLY"
+        code = 0
+    except Exception as error:
+        primary = error
+        data["error"] = {"type": type(error).__name__, "message": str(error)[:256]}
+        (output / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
+    finally:
+        pending = sys.exception()
+        if pending is None:
+            pending = primary
+        if isinstance(pending, (KeyboardInterrupt, SystemExit)):
+            code = 3
+            data["status"] = "ORIGINAL_NATIVE_CASE_DATA_CANCELLED"
+            data["cancellation"] = type(pending).__name__
+        source_error: BaseException | None = None
+        try:
+            recovery_unchanged(context)
+            data["original_inputs_unchanged"] = True
+            data["original_receipt_changed"] = False
+        except BaseException as recheck_error:
+            source_error = recheck_error
+            code = 3
+            data["status"] = "ORIGINAL_NATIVE_CASE_DATA_UNPROVEN"
+            data["source_recheck_error"] = {"type": type(recheck_error).__name__, "message": str(recheck_error)[:256]}
+        data["exit"] = code
+        try:
+            receipt.write_json(output / "collection.json", data)
+            archive, digest = archive_logs(output, frozen, args.label, include_receipts=False)
+            data.update(archive=str(archive), archive_sha256=digest)
+            receipt.write_json(output / "result.json", data)
+        except BaseException as persistence_error:
+            errors = [pending] if pending is not None else []
+            if source_error is not None and source_error is not pending:
+                errors.append(source_error)
+            if errors:
+                raise BaseExceptionGroup("Grok DATA evidence persistence", [*errors, persistence_error]) from pending
+            raise
+        if source_error is not None:
+            if pending is not None and pending is not source_error:
+                raise BaseExceptionGroup("Grok DATA original source recheck", [pending, source_error]) from pending
+            raise source_error
+    print(json.dumps({"label": args.label, "status": data["status"], "exit": code,
+                      "role_directory_removed": data["role_directory_removed"],
+                      "qualification": "DATA_ONLY", "phase_accepted": False,
+                      "archive": data["archive"], "archive_sha256": data["archive_sha256"]}))
+    return code

@@ -142,7 +142,7 @@
     {
       "id": "P12-NESTED-READ-DEADLINE",
       "priority": "P2",
-      "status": "OPEN",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
       "location_head": "c8c20e9628c486fcd8d135b50d2ac9c8aedd2f0c",
       "also_affects_source": "ad7b4cc9daf3096f1cc98041a80a464f6158aab7:origin_for_pending",
       "title": "An active parent read lease does not enforce the shorter child deadline during SQL",
@@ -155,9 +155,11 @@
       "source_counterexample": "Install a real parent Writer read lease with a later deadline, call the child origin/publication read with a shorter original deadline, and let an actual SQLite statement cross the child deadline while parent checks still pass. The current installed SQL progress callback does not consult the child, so interruption waits for completion or the later parent deadline.",
       "causal_control": "Reuse the original Writer nested-budget controls: cross the child deadline inside real SQL progress under an unchanged live parent lease; require the child timeout during that statement, preserve original exception and parent token/policy, and prove the parent lease still governs after exit. Keep old API/SQL/DTO/origin/seal invariants.",
       "repair": "Use original public narrow_read_budget/read_budget with a guarded full original repository+immutable-deadline physical callback: local reentry flag, deadline-only check on reentry, otherwise original repository+deadline check and finally restore flag. Keep arbitrary original repository budget physically active, Python checks and parent token/authorizer/error restoration. Do not impose an unstated callback identity or repository-lifetime restriction.",
-      "runtime_validation": "UNRUN; reported by P16 source trace and independently confirmed in both exact nullcontext branches and the original Writer progress callback.",
+      "runtime_validation": "UNRUN. Source controls cover real SQLite child expiry with direct/indirect public Writer-check aliases under independent/nested leases, arbitrary repository exceptions/cancellation during SQL with original exception identity, sticky parent failure, source equality and parent/FULL/lease restoration. Reviewer performed read-only source/AST/hash inspection only; no typecheck, product import, SQL or test executed.",
       "source_review_correction": "Original scoped C0 for ad7/c8 remains historical. Nested physical SQL deadline coverage is reopened; other original read/raw-bounds/NULL/seal/visibility invariants remain source-reviewed.",
-      "source_repair_attempt": "f2b3afea1340fab1376948babf013aef1a7fb9a7 changes both active-parent nullcontext branches to original narrow_read_budget, but is not accepted: origin deadline_check and publication physical_check->deadline_check still invoke self.check_budget, so public writer.check_read_budget alias recurses through the installed narrow callback. Independent branches need the same protection."
+      "source_repair_attempt": "f2b3afea1340fab1376948babf013aef1a7fb9a7 changes both active-parent nullcontext branches to original narrow_read_budget, but is not accepted: origin deadline_check and publication physical_check->deadline_check still invoke self.check_budget, so public writer.check_read_budget alias recurses through the installed narrow callback. Independent branches need the same protection.",
+      "repair_head": "355d3d75113b296297236ce7e927706cf717cf32",
+      "source_followup": "The exact355d source retains original read_budget/narrow_read_budget composition and adds a local reentry guard around the full original repository+immutable-deadline callback in both read_publication and origin_for_pending. Only reentry omits the recursive repository callback and checks the same original deadline; finally restores the flag. Arbitrary original repository checks remain physically active during SQL, and original Python checks, parent token/SQL policy and sticky-parent error restoration stay intact. No callback identity, source-origin or lifetime fence is added. Only these two source methods differ from the exact parent; final Root selected-method composition/static admission remains required."
     },
     {
       "id": "P12-PATTERN-READ-RECURSION",
@@ -184,7 +186,7 @@
     {
       "id": "P12-CHRONOS-RETENTION-DEADLINE",
       "priority": "P1",
-      "status": "OPEN",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
       "location_head": "64993db8beeb1d616056109fed1671592d07ecdf",
       "source_blob": "8f8e7a242f1ddec71981c51ec18d92a00936cfe3",
       "locations": [
@@ -199,8 +201,277 @@
       "source_counterexample": "Let Session cleanup remain pending across the original ChronosCycle._finish cleanup timer. Its cancellation is consumed by _settle; the expired original deadline then raises and is caught by _retain_cycle. Supply an external retain callback waiting on an unreleased event. The call at1456 starts after expiry and has no remaining timer to interrupt it.",
       "causal_control": "Use the original cycle and Core bridge with delayed actual session cleanup, cross the unchanged cleanup deadline inside that bridge, and use a gated external retention callback. Require bounded finish under that same deadline, no post-expiry persistence start, and preservation of actual completed/late/error data and explicit unretained/local custody debt. Include cancellation after retention begins without renewing the deadline.",
       "repair": "Bound external retention using the SAME immutable cleanup deadline and original _remaining check/wrapper, retaining actual data and explicit unretained debt if admission is already expired. Preserve public quiesce and same-session cleanup ordering; do not create another deadline or infer persistence ACK.",
-      "runtime_validation": "UNRUN. Source counterexample independently traced read-only; no fix source pin was ready when the user stopped work.",
-      "history": "This is separate from P12-CHRONOS-CLEANUP-ORDER. Its64993 source repair remains source-addressed; the new deadline finding reopens the current Chronos source without erasing that earlier repair or historical OPEN/C0 correction."
+      "runtime_validation": "UNRUN. Direct inside-bridge source control holds the SAME actual session cleanup task, advances the original clock to its admitted cleanup deadline and cancels the original finish while _settle is observing it, then verifies no blocking external retain starts, actual completed data/error and unretained request remain, handles settle and ACK/disposal remain unavailable. This saved WIP offer is not Root adoption, runtime or qualification evidence.",
+      "history": "This is separate from P12-CHRONOS-CLEANUP-ORDER. Its64993 source repair remains source-addressed; the new deadline finding reopens the current Chronos source without erasing that earlier repair or historical OPEN/C0 correction.",
+      "repair_head": "ec91b72f89ec2ba6f77574bbd432ced66fef35f0",
+      "source_followup": "The exact saved ec91 Core-only delta bounds external _retain(actual) using asyncio.timeout(_remaining(self._clock, record.cleanup_deadline_ns)). A consumed outer timer cancellation cannot authorize a new persistence start after expiry: the original remaining check raises before entering the callback. The same immutable original deadline also bounds an admitted async retention wait. Actual record and unretained debt are already saved before this check and remain visible on failure; no new clock/deadline/ACK is created. Only ChronosChannelOwner._retain_cycle differs from exact parent; prior64993 cleanup-order repair remains intact."
+    },
+    {
+      "id": "P12-PASSIVE-EXECUTION-HASH-COMPAT",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "5a4a9d8c5d440d35418fa851ebb14362565875a0",
+      "source_head": "134dfc46a918ec4448e6caeddc2b02615598659e",
+      "locations": [
+        "src/trader_domain/venue_core.py:CoreFill.execution_times",
+        "src/trader_domain/venue_core.py:CoreFillAudit.execution_times",
+        "src/trader_domain/venue_core.py:VenueCore._execution_times",
+        "src/trader_domain/venue_core.py:VenueCore._fill",
+        "src/trader_domain/lab_risk_unit.py:216",
+        "src/trader_domain/lab_risk_unit.py:220",
+        "src/trader_lab/financial_document.py:78",
+        "src/trader_lab/financial_document.py:93"
+      ],
+      "title": "Absent passive execution metadata changes legacy original-content hash joins",
+      "cause": "TypeAdapter excludes the new optional execution_times field when None, so old v1/unknown-v2 native JSON remains byte-identical. dataclasses.asdict still includes the new None key in CoreFill/CoreFillAudit and their nested snapshot/order fills. Existing original-risk/fill/snapshot consumers hash asdict directly, so the same legacy native bytes acquire different derived identities. Separately, _fill stamps its native utc_ns and _execution_times samples _now again for posted_utc_ns rather than reusing that original booking stamp.",
+      "effect": "A preserved pre-change original-risk/closure binding no longer matches the same native snapshot restored with new absent metadata: financial_document._require_closure compares its persisted snapshot_sha256 against the changed asdict hash. Original fill occurrence hashes also change with unknown metadata. A clock moving between the two samples can give posted_utc_ns a different stamp from the original native fill booking time.",
+      "source_counterexample": "Retain an actual original pre134df bound original-risk candidate and its native snapshot/fill bytes with no execution metadata. Restore those exact bytes under134df. TypeAdapter output remains the original bytes, but asdict includes execution_times:null in typed fills/audits, changing content_hash and failing the old snapshot join. A legitimate clock that moves between _fill utc sampling and _execution_times sampling also exposes the second-stamp discrepancy hidden by the unchanged ManualClock tests.",
+      "causal_control": "Use the actual legacy v1 and unknown-v2 filled snapshot and original bound risk/financial join, including repeated fills in snapshot.orders, and require original hashes and codec bytes after restore. Known metadata must remain content-bound. Preserve every other original None field. Separately observe the original native booking stamp once and require fill/audit metadata posted stamp to reuse it without cross-domain chronology refusal.",
+      "repair": "Root approved H6 proposal only, not yet frozen/reviewed: a pure trader_domain.venue_content.core_content over typed CoreFill/CoreFillAudit/CoreSnapshot starts from original asdict and removes ONLY the new execution_times key iff None at actual typed fill/audit positions, including snapshot.orders[*].fills. Preserve all other None fields and bind known metadata. Reuse one original native booking timestamp for fill.utc_ns and passive posted metadata. H6 owns Core/helper/tests; Root maps existing consumers after exact source freeze. No chronology guard or financial/statistical changes.",
+      "runtime_validation": "UNRUN for these actual new controls. The c107 outer-join control at test_shortfall_capture.py377-416 was inspected; it uses the actual native restore/LR11/document/seal path. Literal prechange v1/v2 fill hash pins from e419 are present and unchanged. Root separately reports four additional independent literal pins and same-life assertion; those additional pins were not observed in this exact c107 control and receive no c107 readback association here.",
+      "partial_repair_head": "e4196f2a6bd247a7cf2188e259cda1ac235b535f",
+      "partial_source_followup": "Exact frozen e419 Core/helper delta is scoped source C0. pure venue_content.core_content starts from original asdict and removes ONLY execution_times iff None at typed CoreFill/CoreFillAudit and snapshot.fills/fill_audits/orders[*].fills. Complete CoreSnapshot/CoreOrder/Matched schema inspected: no additional CoreFill-bearing original content location is missed in this ABI. Tuple shape, all other None values and known metadata remain content-bound. _fill reuses the same original single native booking-time sample for fill.utc_ns and execution metadata; no extra clock read or chronology guard remains. Financial amounts, matching/profile behavior and existing native codecs are unchanged by this repair.",
+      "still_open": "Full original hash/source repair is source-addressed only. Actual affected runtime/native/phase evidence remains pending. c107 separately remains CHANGES_REQUIRED for optional report causal-mark binding and is PARTIAL because original postapproval DATA projection/full Dispatch envelope integration is not complete.",
+      "repair_head": "c107238dd8bbd7a16ea5af8520877c37b40865ec",
+      "source_followup": "Exact c107 preserves the already-reviewed e419 Core/helper/test blobs and maps actual CoreFill/CoreSnapshot content hashes in five original consumers: lab_risk_unit, finance, financial_document, episode_source and management. Original income/request hashing stays untouched. Known execution metadata remains bound; only the newly absent typed execution_times key is omitted. The original single booking stamp is reused. Actual source control follows real closed native finance -> native wire/disk/read -> VenueCore.restore_snapshot -> original LR11 closure binding -> financial_episode_document -> FinancialEpisodeRecord -> original JobBundle/RunSeal/decode/verify. Original persisted management first-fill hash joins original risk/document fill hash after restore. No runtime execution credit."
+    },
+    {
+      "id": "P12-REPORT-MARK-CAUSAL-CUT",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "c107238dd8bbd7a16ea5af8520877c37b40865ec",
+      "locations": [
+        "src/trader_lab/shortfall_capture.py:56",
+        "src/trader_lab/shortfall_capture.py:75",
+        "src/trader_lab/shortfall_capture.py:82",
+        "src/trader_lab/shortfall_capture.py:129"
+      ],
+      "title": "Optional report shortfall can use a future management decision mark as a current operand",
+      "cause": "_decision_price checks the captured query/boundary and publication.available_ns, then returns mark.mark_price without establishing that the actual MarkSample stamp is causal at that query. b06 intentionally retains future-stamped samples as raw DATA. The original reducing management P4 path may validly accept a close without entry-market freshness checks, so publication availability alone does not make that otherwise-unused sample a valid report decision mark.",
+      "effect": "An actual valid native management close can acquire a report exit decision benchmark from a sample stamped after the original decision cut. Financial native fills/cash remain valid, but optional gross/cost decomposition can contain look-ahead. This does not justify refusing or reevaluating the native close.",
+      "source_counterexample": "Use the original current management publication and original reducing close path with a retained future-stamped MarketFacts.mark. The original close can be accepted and execute using its actual native frame because entry market freshness is not its reducing-risk requirement. capture_report_decision preserves the publication/sample unchanged. compile_report_shortfall -> managed _exit_price -> _decision_price sees the publication available at the query and emits the future sample price as current Mdec.",
+      "causal_control": "Use the actual native management close and unchanged source capture with the future-stamped sample preserved. Require original native close, protection, cash and retained marks to stay unchanged, while optional compilation returns explicit missing causal decision-mark DATA and does not call the shortfall kernel. Keep existing past/available samples and original no-extra-age-policy behavior.",
+      "repair": "Bind the actual sample stamp domain and decision query causally for the optional report operand; when that proof is absent or the sample is future at that original cut, return explicit report missing data. Keep b06 future-stamped DATA intact. Add no native-close refusal, Kernel/health/age/retry policy, mark restamp or fallback price.",
+      "runtime_validation": "UNRUN. Reviewer independently read exact production two-line delta, actual paired causal control and optional fixture-market forwarding (default empty tuple unchanged), and verified all three exact Git blobs/SHA256/AST parses. Owner reports Ruff/format/strict-mypy3 PASS only. No product import/test/SQL/guard/Linux/job/sync execution. Thirteen original postapproval DATA projection prerequisite failures remain OPEN and are not fixed or relabelled by this repair.",
+      "historical_source_status": "OPEN at originalc107 optional compiler; original finding/counterexample and c107 partial source history remain preserved.",
+      "repair_head": "7040a6bbcbfc8493e11fe676c0fcad6dc02cddc5",
+      "source_followup": "The exact two-line _decision_price repair returns explicit optional missing ORIGINAL_DECISION_MARK_NOT_YET_CAUSAL when the actual MarkSample.as_of_utc_ns is later than its original decision query. Equality remains admitted. b06 captured future-stamped DATA is unchanged, with no native-close/P4/Kernel/health/age/retry policy, fallback price or timestamp renewal. Paired source control supplies a partial UNKNOWN market with no entry health to the real original management factory/P4/native close in both BASE/STRESS: native order is FILLED and position flat, captured mark/publication/query stay original; sample at query compiles the exact99.73 exit operand, while sample at query+NS_PER_MS gives only the explicit optional missing source."
+    },
+    {
+      "id": "P12-COMPOSER-OPERAND-AVAILABILITY",
+      "priority": "P1",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "8ad23bc52fffef32751e7a39933297537de33d95",
+      "original_owner_source_label": "P10 original composer713 availability P1",
+      "locations": [
+        "src/trader_domain/crp3_plan.py:238"
+      ],
+      "title": "CODE_RULE setup availability omitted later-arriving earlier operands",
+      "cause": "Original compose_crp3_plan used only the final chronological candle availability plus the filter timestamp, although setup/ATR consumes all selected stamped candles. An earlier candle in that selected window may arrive later than the final candle, making the reported setup/activation cut precede an actually used operand.",
+      "effect": "A generated setup may be stamped available before all of its real operands are available; the original composer availability P1 remains historical OPEN on the old source.",
+      "repair_head": "b2211112bef986e2ec59b3acfaf6f93a56781ead",
+      "source_followup": "The frozen one-line correction computes max(filters.snapshot.available_ns, *(row.available_ns for row in stamped)). Independent integrated reviewer inspected this exact delta and surrounding original missing/window/expiry logic; all actual selected stamped operands plus the original filter now determine the setup cut, with no invented clock/timer or plan-policy rewrite. Original owner reports SAME source C0; only the corrected pin is offered for Root adoption.",
+      "repair_source_blob": "1e00d61ba0db32e29a01d64ac914030292ceda7f",
+      "runtime_validation": "UNRUN. Original owner late-prior regression/control and source C0 are owner reports; corrected source delta was independently read, not executed. Root type-shadow3 static PASS does not supply runtime/qualification credit. Old protocol/current Root adoption remain separately pending."
+    },
+    {
+      "id": "P12-ENCODING-CLASS-HEADER-REBIND",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "47dbb341d5359b78f3557180a320fb931ac28fe9",
+      "locations": [
+        "tests/architecture/rules/encoding.py:176",
+        "tests/architecture/rules/encoding.py:181",
+        "tests/architecture/rules/encoding.py:157"
+      ],
+      "title": "Binary Literal inference ignores outer-parameter writes evaluated in class headers",
+      "cause": "_parameter_rebound handles nested ClassDef decorators but skips its bases and keyword values. Those header expressions execute in the enclosing function scope, so a NamedExpr there can change the same local mode parameter before fdopen, while the annotation is still borrowed as unchanged binary.",
+      "source_counterexample": "from typing import Literal\nimport os\ndef stream(fd, mode: Literal['rb']):\n    class C((mode := 'r') and object): pass\n    return os.fdopen(fd, mode)\n",
+      "effect": "This valid class construction changes actual mode to text r, but the scanner sees no rebinding, infers rb and omits ENC-2 despite missing encoding. The same hole exists for metaclass=(mode := \"r\") and type.",
+      "causal_control": "Use actual valid class-base and metaclass-keyword source expressions that set the outer mode to text; require original ENC-2. Pair with unchanged class headers that leave a finite binary local parameter intact and keep their original accepted result. Compile source only before actual Linux rule controls; no class/factory/origin waiver.",
+      "repair": "Traverse class bases and keyword values as enclosing-scope evaluations, alongside existing decorators. Preserve the finite nearest-local-parameter contract and nested class/body scope boundaries; do not interpret class execution or invent source-origin checks.",
+      "runtime_validation": "UNRUN. Exact owner Ruff/mypy2/formatter/compile PASS and25 paired source cases are static evidence only. Reviewer read actual narrow delta/control source and Git blobs/SHA256/AST metadata; no scanner/interpreter/product/test execution or adoption.",
+      "repair_head": "13c41a9bdd2c8d4ecd35f1eac869fdb28f38be89",
+      "historical_source_status": "Original47db CHANGES_REQUIRED and its source counterexample remain preserved.",
+      "source_followup": "The existing outer rebinding scan now includes nested ClassDef.bases and every keyword.value along with decorators, while preserving class-body scope boundaries. New valid class-base/metaclass NamedExpr controls actually set the outer parameter to text and retain ENC-2; no broad encoding/FD/factory/source-origin waiver is introduced."
+    },
+    {
+      "id": "P12-ENCODING-COMPREHENSION-ITERABLE",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "47dbb341d5359b78f3557180a320fb931ac28fe9",
+      "locations": [
+        "tests/architecture/rules/encoding.py:118",
+        "tests/architecture/rules/encoding.py:128"
+      ],
+      "title": "Comprehension target shadowing falsely rejects the enclosing outermost iterable",
+      "cause": "_enclosing_function rejects any call under a comprehension when any generator target binds the mode name. Python evaluates the outermost iterable in the enclosing scope, before the comprehension-local target exists, so this check discards the original unchanged function parameter for a valid binary call there.",
+      "source_counterexample": "from typing import Literal\nimport os\ndef stream(fd, mode: Literal['rb']):\n    return [mode for mode in os.fdopen(fd, mode)]\n",
+      "effect": "The actual fdopen uses the enclosing rb parameter, but the new inference falls back to unknown and produces ENC-2, refusing valid binary work. Calls in the comprehension body/inner scope that truly use its target must remain refused.",
+      "causal_control": "Pair the original body-shadow negative with a first-iterable call using the original binary parameter; preserve ENC-2 for actual comprehension-local rebinding/unknown modes and accept the genuine enclosing iterable without encoding.",
+      "repair": "Distinguish the outermost iterable from the comprehension inner scope through actual AST ancestry. Skip only that comprehension binding boundary for its first iterable and keep outer/nested lexical scope checks intact; add no general mode/encoding waiver.",
+      "runtime_validation": "UNRUN. Exact owner Ruff/mypy2/formatter/compile PASS and25 paired source cases are static evidence only. Reviewer read actual narrow delta/control source and Git blobs/SHA256/AST metadata; no scanner/interpreter/product/test execution or adoption.",
+      "repair_head": "13c41a9bdd2c8d4ecd35f1eac869fdb28f38be89",
+      "historical_source_status": "Original47db CHANGES_REQUIRED and its source counterexample remain preserved.",
+      "source_followup": "Actual call ancestor lineage proves when a call is in that comprehension first generator iterable. Only that outer evaluation bypasses its local target-shadow check; body/inner comprehension targets remain UNKNOWN and surrounding lexical boundaries still apply. New actual first-iterable fdopen source control retains the enclosing unchanged binary parameter; existing body-shadow negative remains intact."
+    },
+    {
+      "id": "P12-COMPLETION-VALIDATION-DEADLINE",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "2d3aae7817b3afee900fc2c8ba6871cb81e94e8c",
+      "locations": [
+        "src/trader/store/repos/lab.py:797",
+        "src/trader/store/repos/lab.py:LabRepository.ingest initial result/audit/insert"
+      ],
+      "title": "Completion input validation can cross the original budget before the initial commit",
+      "cause": "The new branch checks the original budget before and after result_completion, then calls actual BatchResultDocument.require_inputs. No budget check follows that outcome-binding/hash validation before initial IngestResult/LAB_INGESTED/INSERT and commit. The validation belongs to the new completed document admission and can consume the remaining immutable deadline.",
+      "effect": "A callback can return while still live, but actual document validation can finish after the original deadline and the expired result can still be committed with audit/census mutations.",
+      "source_counterexample": "Use a genuine registered batch/outcomes and completion returning a valid original BatchResultDocument. Delegate its actual require_inputs validation, then move the injected original processing clock exactly to its existing deadline before returning from that validation. The earlier post-callback check already passed and the current branch has no following budget checkpoint, so it proceeds to initial result/audit/ledger writes.",
+      "causal_control": "Reuse the real FULL/JobBundle completion fixture: expire the same original budget after delegating actual require_inputs, require the original TimeoutError, unchanged result/audit/trial census immediately and after Store reopen, and no late completion/reseal on replay. No new clock/timer or second transaction.",
+      "repair": "Retain existing pre/post callback checks and check the SAME original budget after actual result-document input validation, before initial persistence effects. Preserve original metric/PBO calculation and stored replay behavior.",
+      "runtime_validation": "UNRUN. Exact source/control delta and Git blobs/SHA256/AST parses independently inspected. Owner Ruff/format/strict2 PASS only. No product imports/tests/SQL/native runtime or qualification credit.",
+      "repair_head": "1eb5518f39bc1619112357b0ef78215ffe9eabe7",
+      "historical_source_status": "OPEN/CHANGES_REQUIRED on2d3, preserved with original source counterexample and actual runtime UNRUN.",
+      "source_followup": "Exact successor adds only the SAME original budget checkpoint after actual _require_result_document in the completion branch and before initial result/audit/census effects. Existing pre/post callback checks, legacy/replay paths and original metric/PBO body are unchanged. The new fourteenth genuine completion control delegates actual require_inputs, records the produced/validated original document, then moves the SAME original injected clock to its immutable deadline. It requires original TimeoutError and FULL rollback with no result/audit/census mutation both immediately and after Store reopen."
+    },
+    {
+      "id": "P12-FUNDING-IRRELEVANT-CLOCK-ORDER",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "81b304566e558b92fe4e6845305445976e951cb0",
+      "locations": [
+        "src/trader_domain/venue_core.py:2685",
+        "tests/unit/domain/test_core_funding_window.py:592"
+      ],
+      "title": "Funding rejects genuine drained exposure solely because event and receipt clocks differ",
+      "cause": "funding_exposure still requires execution_times.event_utc_ns <= available_utc_ns. Original CoreTrade/CoreExecutionTimes retain distinct raw domains and the original observe_trade accepts the genuine input; event/receipt ordering alone is not needed once actual event window phase, availability/posting cut and owned prefix are established. The final81b removed event-versus-ready rejection but left this sibling condition.",
+      "effect": "A valid already-filled original native position with both samples before its drained applied cut becomes FundingSourceUnavailableError and cannot receive the required STRESS funding charge solely due to irrelevant clock skew.",
+      "source_counterexample": "The existing frozen test_passive_event_and_receipt_clock_skew_does_not_invent_a_funding_refusal uses real maker acceptance/matching: event=T, available=T-1ms, posted=T+1ms, then advances/drains through T+15s and expects exactly-0.2 for owned long2. The current guard rejects that same actual fill before money booking; no data mutation or fabricated fill is necessary.",
+      "causal_control": "Reuse the exact existing genuine maker clock-skew control unchanged, plus the existing unavailable actual-cut/prefix, phase-back ambiguity and future source controls. Require the original charge with raw timestamps unchanged and no new source acceptance from EOF/caller flags.",
+      "repair": "Remove only the irrelevant event-versus-receipt total-order requirement. Preserve actual genesis/window membership, complete global fill order/phase ambiguity, available/posted <= real applied cut, original posted-fill join and actual source/application coverage checks. Add no retiming, offset, health policy or source-origin fence.",
+      "runtime_validation": "UNRUN. Thirty-three original native source controls remain whole-file byte-identical with SHA256be867634dde584d92434d11f0e31e57d3ff38396f74b5b64265489aa08834ef9. Owner Ruff/format/strict2/compile PASS only; no reviewer funding/product/test/SQL/runtime execution. Full producer/FAST/income-hash/per-episode/time/raw-input-custody/external gaps remain OPEN.",
+      "repair_head": "fe735cdf1fdbe8c072066b82492d6363dbd9b458",
+      "historical_source_status": "OPEN/CHANGES_REQUIRED on81b with its source-contradictory existing genuine control; not a claimed executed failure.",
+      "source_followup": "Exact successor removes only the event_utc_ns > available_utc_ns predicate. Actual genesis, applied availability/posting cut, posted-fill join, phase-back ambiguity, full global prefix, coverage/rate/mark/idempotence and original math/transaction checks remain unchanged. The ENTIRE existing funding control file is byte-identical to81b, including the genuine maker event=T / available=T-1ms / posted=T+1ms and drained-window charge test; original raw timestamps and native fill remain preserved."
+    },
+    {
+      "id": "P12-PAPER-PROJECTION-PORT-KIND",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "priority": "P2",
+      "source_head": "cd63cc579a4b2d579f692c2004b7eac5c5025157",
+      "scope": "Only the two PAPER protection DATA projection wrappers; the public generic DATA helper/prior leaf C0 is not reopened.",
+      "locations": [
+        {
+          "path": "src/trader/sys/service/paper_protection_source.py",
+          "line": 489,
+          "function": "protection_algo_data"
+        },
+        {
+          "path": "src/trader/sys/service/paper_protection_source.py",
+          "line": 500,
+          "function": "protection_order_data"
+        }
+      ],
+      "title": "Generic projection drops the original destination request-kind validation",
+      "cause": "require_protection_envelope delegates to original check_reducing_dispatch, which intentionally accepts each exact AlgoRequest, OrderRequest or CancelRequest against its genuine stage/role/canonical record. The two old wrappers then used their fixed AlgoRequest or OrderRequest strict constructor. The new generic helper constructs type(request), so it does not enforce the wrapper destination kind.",
+      "source_counterexample": "With an actual issued owned emergency/safety-exit OrderRequest stage and its matching token/deadline, protection_algo_data now passes every shared authority/canonical check and returns OrderRequest. With an actual PROTECT_STOP AlgoRequest stage, protection_order_data symmetrically returns AlgoRequest. Previously the fixed destination constructor rejected the incompatible fields/missing required destination fields. No forged stage/origin/envelope or financial-state source is needed.",
+      "required_fix": "Retain the original destination-kind refusal in each wrapper before the generic DATA delegation, or retain the fixed destination typed constructor. Keep all existing stage/role/canonical/source checks and original authoritative request retention unchanged. No global/defining-origin/counterfeit guard is requested.",
+      "causal_control": "Use genuine existing owned reducing order and stop stages: the proper DATA port returns the same native fields without envelope; the wrong protection port refuses before native action. Runtime UNRUN; no test executed by reviewer.",
+      "history": [
+        {
+          "source_head": "cd63cc579a4b2d579f692c2004b7eac5c5025157",
+          "status": "OPEN",
+          "verdict": "CHANGES_REQUIRED",
+          "note": "Original cd63 destination-kind regression/counterexample is preserved; source repair does not retrospectively accept that carrier."
+        }
+      ],
+      "source_fix_head": "462541e62131855b47119ec2a8d59f90777d773b",
+      "source_resolution": "Both ports preserve require_protection_envelope first. Wrong exact native kind runs the original dict(request)/envelopeNone/fixed destination model_validate(strict=True), retaining original ValidationError; matching kind calls the unchanged public projection once. Original shared authority accepts only the exact native union, whose other shapes cannot satisfy the destination required fields. No original authority or financial contract was broadened.",
+      "runtime_status": "UNRUN. New real Algo→wrongOrder control authored/read, not executed. Opposite real emergencyOrder→wrongAlgo stage explicitly NOT_PROVEN; symmetric source guard only."
+    },
+    {
+      "id": "P12-STUDY-PROJECTION-BYTE-BOUND",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "source_head": "605ab3b860274014c049d278a79f37de6ea9d2c8",
+      "title": "Missing-source and retained-error projections bypass the declared projection byte allocation",
+      "locations": [
+        {
+          "path": "src/trader_lab/retune_measurement_wire.py",
+          "line": 331,
+          "function": "execute_study_measurements"
+        },
+        {
+          "path": "src/trader_lab/retune_measurement_wire.py",
+          "line": 353,
+          "function": "execute_study_measurements"
+        },
+        {
+          "path": "src/trader_lab/retune_measurement_wire.py",
+          "line": 365,
+          "function": "execute_study_measurements"
+        }
+      ],
+      "cause": "The only max_projection_bytes check follows the try block. The supported sourceNone return inside that block bypasses it. Cancelled/stopped/error exits also build an unchecked projection, and normal overflow raises StudyMeasurementStoppedError carrying the already oversized projection. Compiled sources/missing rows accumulate before this late check, so the retained error is not necessarily a bounded deliverable prefix.",
+      "source_counterexample": "Use an actual registered batch whose optional source isNone and the same full ordered FailedTrial roster, with max_projection_bytes=1 and otherwise sufficient input allocations. require_study_measurement_input and load accept it; execute331 returns a nonempty projection with designNone and per-job RETUNE_REGISTRATION_SOURCE_REQUIRED entries whose canonical bytes exceed1. No fake grant, financial source or execution is required. A later real checkpoint after a compiled prefix can similarly carry a projection beyond the cap via the unchanged catch exits.",
+      "required_fix": "Use one original canonical projection budget/admission policy for every success/error exit, including the missing-source path. Refuse an allocation below the minimum representable projection before work; retain the last admitted real prefix before admitting further cache/result expansion. Preserve original completed DATA/error/cancellation and immutable checkpoints; do not fabricate zeros, silently discard completed sources, widen the cap or clone an emitter grammar.",
+      "causal_control": "Actual full registered roster plus sourceNone/tiny projection allocation must not return an over-cap success. A later real stop/cancel after an admitted source prefix must retain a bounded original prefix and its cause. Controls/source only; no reviewer test/product execution.",
+      "history": [
+        {
+          "source_head": "605ab3b860274014c049d278a79f37de6ea9d2c8",
+          "status": "OPEN",
+          "verdict": "CHANGES_REQUIRED",
+          "note": "Original failing source/counterexample preserved; source repair gives no retrospective runtime acceptance."
+        }
+      ],
+      "source_fix_head": "95d0360ef7e4d7ff84b9c1ff63a27dfd94db6826",
+      "source_resolution": "A single projection admission tracker first preflights minimum representation, then checks every successful/error projection and each newly completed cache/missing prefix. Successful public return is bounded. Explicit .result retains all actual completed DATA without a byte-bound promise; .admitted_result alone is the last byte-bounded publishable prefix orNone; .pending_result retains actual oversized debt. Cancellation/stop causes remain chained and no completed DATA is silently discarded.",
+      "current_caller_contract": "Future Root worker must seal ONLY.admitted_result after its independent full outer-envelope/framing preflight, retain .result/.pending unexported DATA as UNKNOWN/debt, and keep output debt distinct from physical cleanup/ACK. Neither field presence nor cleanup makes study work complete. This consumer/lifetime contract is not implemented or reviewed by95.",
+      "runtime_status": "No reviewer execution. Owner P15 source C0/static2 and D19 failed-node inventory has no named cap-case failures; absence from that inventory is not whole behavior/qualification GREEN."
+    },
+    {
+      "id": "P12-NATIVE-RECEIVING-MIGRATION9-MISSING",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "source_head": "feb7e29374194aff3a5c44614433327baf38f818",
+      "title": "Received strategy/promotion repositories lack their original durable migration dependency",
+      "locations": [
+        {
+          "path": "src/trader/store/migrate.py",
+          "line": 36,
+          "function": "_MIGRATIONS core.db catalog"
+        },
+        {
+          "path": "src/trader/store/repos/strategy.py",
+          "line": 116,
+          "function": "StrategyRepository._read"
+        }
+      ],
+      "missing_asset": "src/trader/store/migrations/0009_promotion.sql",
+      "cause": "The received Python producer dependency closure includes StrategyRepository and PromotionRepository, whose SQL requires strategy_version, promotion_state, promotion_niche, promotion_record, evidence_snapshot, stage_history and demotion_pin. Target migrations end at0007_learn and define none of these tables. Neither received repository creates them. Original185 contains migration0009 and its core.db catalog tuple; both durable dependencies are absent from feb7.",
+      "source_counterexample": "With a genuine current FULL core.db WriterThread migrated by the target catalog, StrategyRepository constructor55 accepts that owner. Public read401→_run93→read_pending168 (original FULL transaction/budget/audit checks)→_read111 reaches SELECT strategy_version at116. A valid absent-ID read therefore reaches an absent table instead of returning the original missing-registration result. This is a source-derived causal path, not a claim that dormant APIs or ModeR were run.",
+      "required_fix": "Adopt only the exact original185 migration0009 asset and its single(9,0009_promotion.sql) core.db catalog entry, preserving every current migration/Store/budget/identity body. Keep fresh/reopen migration and actual public-read/native qualification explicitly pending; no full Store overwrite or schema acceptance from types.",
+      "original_dependency": {
+        "head": "185a2f61784ec38c1e2625e44177ba9c8f5bd1d5",
+        "path": "src/trader/store/migrations/0009_promotion.sql",
+        "bytes": 4149,
+        "sha256": "1a756ebeb2db8249536d607387546363f4a13a983aea68beeca3c8411d0aaa38",
+        "blob": "16584a50020b314d72630f9f8ddbfb6530cbde88",
+        "catalog_path": "src/trader/store/migrate.py",
+        "catalog_change": "Append only(9,0009_promotion.sql) after(7,0007_learn.sql) in core.db."
+      },
+      "runtime_validation": "UNRUN. No SQL/database/product execution. Appropriate affected control is the actual original FULL migration/fresh/reopen public repository read path; the reviewer did not launch it.",
+      "history": [
+        {
+          "source_head": "feb7e29374194aff3a5c44614433327baf38f818",
+          "status": "OPEN",
+          "verdict": "CHANGES_REQUIRED",
+          "note": "Original failing source/counterexample preserved; source repair gives no retrospective runtime acceptance."
+        }
+      ],
+      "source_fix_head": "75143ab5490ece1a6642f90bc4f005bd816d400a",
+      "source_resolution": "Exact original185 SQL9 asset and single core.db catalog entry adopted. Removing only that tuple recovers the full prior current migrate.py bytes. Original immutable/FULL/identity/transaction paths remain; actual public absent-ID read plus fresh/reopen and7 trigger controls are authored but SQL/runtimeUNRUN."
     }
   ],
   "existing_evidence_association": {
@@ -258,6 +529,125 @@
       "verdict": "CHANGES_REQUIRED",
       "new_finding": "P12-R4",
       "jobs_or_tests_launched": false
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T15:58:14.154674+00:00",
+      "heads": [
+        "7cc4361d2df3b07a4aa7d9bdecc657fc6778941f",
+        "3a65a0ec6bb102417d3b0c4d1d68b79676bc39d6"
+      ],
+      "verdict": "C0_SCOPED_SOURCE_ONLY_RUNTIME_PENDING",
+      "phase_acceptance": false,
+      "scope": "PaperSteps declared serializer and exact R3 immutable composition; same independent review, historical findings preserved. Separate WLW read-only ownership diagnosis remains OPEN."
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T16:03:39.501625+00:00",
+      "head": "cd63cc579a4b2d579f692c2004b7eac5c5025157",
+      "verdict": "CHANGES_REQUIRED",
+      "finding_ids": [
+        "P12-PAPER-PROJECTION-PORT-KIND"
+      ],
+      "phase_acceptance": false,
+      "runtime_validation": "UNRUN; immutable source review only."
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T16:06:57.689629+00:00",
+      "head": "dee1c5a7caeffb5cec451d9c938fcf8a9a9841ed",
+      "verdict": "C0_SCOPED_SOURCE_ONLY",
+      "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "remaining": "Complete actual financial aggregate owner/ModeB producer and runtime qualification OPEN; PAPER PORT KIND OPEN.",
+      "phase_acceptance": false
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T16:21:01.571989+00:00",
+      "head": "760e7b10b400bf1247b729f5009e1c3b0f2660aa",
+      "verdict": "C0_SCOPED_SCHEMA_ONLY",
+      "phase_acceptance": false,
+      "runtime_validation": "All9casesUNRUN; no executable-study/source-complete/admission grant.",
+      "related_PAPER_finding": "P12-PAPER-PROJECTION-PORT-KIND remainsOPEN. Source counterexample was not based on a claimed existing stage builder. Verified genuine normal-cover producer is tests/unit/service/test_native_paper_fill_protection.py:test_delayed_fill_reaches_durable_cover_or_flat280→test_native_paper_market_delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack; its _assert_normal_cover269 explicitly forbids EMERGENCY. Actual begin_stage778/prepare_request1101 require original observed origin/actor/Desk. Wrong-port control must observe the real active stage/token, not fabricate a grant."
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T16:31:27.380866+00:00",
+      "head": "462541e62131855b47119ec2a8d59f90777d773b",
+      "verdict": "C0_SCOPED_SOURCE_ONLY",
+      "finding_ids": [
+        "P12-PAPER-PROJECTION-PORT-KIND"
+      ],
+      "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "phase_acceptance": false,
+      "runtime_validation": "New actual Algo-stage controlUNRUN; opposite emergencyOrder native stage NOT_PROVEN. All source/phase runtime limits retained."
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T17:06:56.266057+00:00",
+      "head": "605ab3b860274014c049d278a79f37de6ea9d2c8",
+      "verdict": "CHANGES_REQUIRED",
+      "finding_ids": [
+        "P12-STUDY-PROJECTION-BYTE-BOUND"
+      ],
+      "phase_acceptance": false,
+      "runtime_validation": "Frozen7source paths only; tests not executed. Missing producer/consumer integrations are recorded separately from the new concrete allocation bug."
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T17:52:52.421711+00:00",
+      "head": "feb7e29374194aff3a5c44614433327baf38f818",
+      "verdict": "CHANGES_REQUIRED_RECEIVING_COMPOSITION",
+      "finding_ids": [
+        "P12-NATIVE-RECEIVING-MIGRATION9-MISSING"
+      ],
+      "phase_acceptance": false,
+      "runtime_validation": "UNRUN; source/import/DDL dependency review only. Original component C0 and historical RED were preserved."
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T18:10:49.890617+00:00",
+      "heads": [
+        "8118c468de5caa8198b7e1fb257e34220ce6704f",
+        "12a0d7e217078162c2e6ffe8ccc062909dc020e9",
+        "2c6551a27db2dfa003c573dcaa51653919f07ed3"
+      ],
+      "verdict": "C0_SCOPED_SOURCE_ONLY",
+      "phase_acceptance": false,
+      "runtime_validation": "All12+18+5new source casesUNRUN. Named API/metadata/owned-copy composition compatible on source inspection, not an exact merged-tree or runtime qualification claim.",
+      "metadata_history": [
+        {
+          "prior_case_count_statement": "All12+18+6new source casesUNRUN. Named API/metadata/owned-copy composition compatible on source inspection, not an exact merged-tree or runtime qualification claim.",
+          "reason": "Original6/combined36 were declared counts; actual snapshot5/combined35. Source hashes and review verdict unchanged."
+        }
+      ]
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T18:31:43.738291+00:00",
+      "heads": [
+        "75143ab5490ece1a6642f90bc4f005bd816d400a",
+        "95d0360ef7e4d7ff84b9c1ff63a27dfd94db6826",
+        "465bc46576272b2ec5bed8ef916eb0e6e1ca91c3"
+      ],
+      "verdict": "C0_SCOPED_SOURCE_ONLY",
+      "finding_ids": [
+        "P12-NATIVE-RECEIVING-MIGRATION9-MISSING",
+        "P12-STUDY-PROJECTION-BYTE-BOUND"
+      ],
+      "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "phase_acceptance": false,
+      "runtime_validation": "No reviewer execution; SQL/native/whole-study/outer-worker/affected numeric qualifications remain pending and historicalRED retained."
+    },
+    {
+      "review_id": "P12-INTEGRATED-E4DE-20261202",
+      "updated_utc": "2026-12-03T18:52:40.230183+00:00",
+      "head": "8065c7f0ad8c724948a7ff5ac2a5d17e11f0b2ab",
+      "docs_only_successor": "748110f71bc935accd3e288a6f845e0584ff96f3",
+      "verdict": "C0_SCOPED_EXECUTABLE_STUDY_DATA_ONLY",
+      "phase_acceptance": false,
+      "runtime_validation": "All8direct casesUNRUN. Outer sizing/binding/source dispatch accepted only; actual pending-data retention and durable Root lifetime success remainOPEN.",
+      "metadata_correction": "Snapshot2c655 has5literal cases; Guard12+Pool18+Snapshot5=35, source hashes unchanged and original erroneous declared counts retained as history."
     }
   ],
   "resource_hold": {
@@ -473,11 +863,1567 @@
         "basis": "Local guard preserves full original repository+H physical checks, checks only unchanged H on reentry, and restores guard in finally. Parent branch and all prior test ASTs are unchanged. Actual-source/HOLD/audit/lease restoration control inspected, not executed.",
         "runtime_validation": "UNRUN; no product imports/tests/SQL/guards/jobs launched.",
         "separate_open_scope": "P12-NESTED-READ-DEADLINE and f2b repository callbacks remain OPEN; this pattern-only repair does not close them."
+      },
+      {
+        "head": "355d3d75113b296297236ce7e927706cf717cf32",
+        "scope": [
+          "src/trader/store/repos/lab.py",
+          "tests/unit/store/test_lab_nested_read_budget.py"
+        ],
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "finding": "P12-NESTED-READ-DEADLINE",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "Guarded full repository+H callbacks preserve physical SQL checks while terminating direct/indirect Writer alias reentry; exact methods changed: LabRepository.origin_for_pending, LabRepository.read_publication. Other source methods match the exact parent AST. Original pending-FULL/SQL/DTO/raw origin/seal/cut invariants are untouched by this repair.",
+        "association": {
+          "head": "355d3d75113b296297236ce7e927706cf717cf32",
+          "parent": "c9e97b2664c6a832b68c30ba73e7e4fc1c3adec9",
+          "source_sha256": "9e9465ed1ffb7d1cee8b71d46e3f24557419d7b2b4ea7ab0f8b52c7b97a772c4",
+          "controls_sha256": "c29cae4489b4a4bb861c01633ba29880cb0dafc86686293b6477237691d8850d",
+          "blobs": {
+            "src/trader/store/repos/lab.py": "d28eac2b830315f686f5a578862632ad657006e4",
+            "tests/unit/store/test_lab_nested_read_budget.py": "97800618cc25802835dbc3b300d6f713c96e6846"
+          },
+          "changed_source_methods": [
+            "LabRepository.origin_for_pending",
+            "LabRepository.read_publication"
+          ],
+          "ast_parse": "PASS"
+        },
+        "runtime_validation": "UNRUN; external saved partial source reviewed as the named delta only. Final selected-method Root integration/static and actual affected controls remain pending."
+      },
+      {
+        "head": "ec91b72f89ec2ba6f77574bbd432ced66fef35f0",
+        "scope": [
+          "src/trader/sys/service/model_channel.py",
+          "tests/unit/sys/service/test_chronos_channel.py"
+        ],
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "finding": "P12-CHRONOS-RETENTION-DEADLINE",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "External retention receives the SAME original cleanup-deadline admission and timeout after session settlement; expiry inside bridge cannot start unbounded persistence. Actual record/unretained custody and previous public-quiesce ordering remain preserved. Only named _retain_cycle method changes from exact parent AST.",
+        "association": {
+          "head": "ec91b72f89ec2ba6f77574bbd432ced66fef35f0",
+          "parent": "4aaa15b61ac55714a49a88adb075014fe56f4d59",
+          "source_sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+          "controls_sha256": "43cd4d138c17a79ab1e1d12a24dfcd847712b4797bcbb38b62323d83a4f1ff15",
+          "blobs": {
+            "src/trader/sys/service/model_channel.py": "1678248dfddb6e321a6844fbf3281efb635deccd",
+            "tests/unit/sys/service/test_chronos_channel.py": "7d717c0373c7a7330d967d97cc693b4d45fd3a90"
+          },
+          "changed_source_methods": [
+            "ChronosChannelOwner._retain_cycle"
+          ],
+          "ast_parse": "PASS"
+        },
+        "runtime_validation": "UNRUN; saved paused P10 source offer, not Root adoption/native/Torch/phase evidence."
+      },
+      {
+        "head": "e8ac32f2f29a45f4d406da40cb8aa23ef2577631",
+        "scope": [
+          "src/trader_domain/crp3_entry.py",
+          "src/trader_domain/lab_financial_document.py",
+          "src/trader_domain/lab_input.py",
+          "src/trader_lab/finance.py",
+          "src/trader_lab/financial_bundle.py",
+          "src/trader_lab/financial_document.py",
+          "src/trader_lab/generated_driver.py",
+          "src/trader_lab/generated_inputs.py",
+          "src/trader_lab/generated_job.py",
+          "src/trader_lab/runner.py"
+        ],
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "basis": "Read all ten actual changed production hunks. Original measured BBO maker bid uses actual listing/freshness/policy and no price fallback; original context/risk/intent/setup capture precedes kernel evaluation while absent labels remain absent. Original first native fill queues, unfilled/first-fill retained prefixes and independent cumulative source allocation remain explicit. Financial source publication joins exact job/batch/profile/native order and uses the existing full escaped-envelope seal budget. Shared completed-prefix composition retains prior/per-case results once through original cancellation/deadline paths. No new concrete defect identified in this bounded delta.",
+        "controls_reviewed": "Source controls for actual beforeBASE/afterBASE/afterSTRESS processing stops retain native orders, original verdict/approval, actual finance and original error class; native-fill/report/capture controls remain UNRUN.",
+        "runtime_validation": "UNRUN; no product import, pytest, guard, SQL, Linux/native/Docker/SSH or job launched by reviewer.",
+        "known_open_scope": [
+          "Actual report marks, LP5.2 labels/source/grouping and complete report producer remain OPEN.",
+          "Final clean integrated source with Root3357 existing report APIs, affected static/runtime evidence and actual Core producer binding remain required.",
+          "Whole fresh archive-to-FIRE/PAPER order/durable result/restart recovery and native phase acceptance are not proved by this source review."
+        ],
+        "excluded_scope": "Root working-tree/WIP composition and any new passive metadata helper proposal are not accepted by this frozen e8 source association."
+      },
+      {
+        "head": "5a4a9d8c5d440d35418fa851ebb14362565875a0",
+        "source_head": "134dfc46a918ec4448e6caeddc2b02615598659e",
+        "scope": [
+          "src/trader_domain/venue_core.py:passive CoreExecutionTimes/CoreTrade availability/CoreFill and CoreFillAudit metadata",
+          "tests/unit/sim/test_execution_times.py"
+        ],
+        "verdict": "CHANGES_REQUIRED",
+        "finding": "P12-PASSIVE-EXECUTION-HASH-COMPAT",
+        "finding_status": "OPEN",
+        "basis": "No invented availability or cross-domain ordering guard; unknown/model1/book-only metadata remains absent and TypeAdapter legacy bytes are covered by source controls. However original asdict hashes include new None fields, breaking preserved original-content joins, and posted metadata samples a second clock stamp instead of the native fill booking stamp.",
+        "runtime_validation": "Ten source controls owner-reported static PASS, runtime UNRUN. No review/runtime credit for proposed unfrozen core_content repair."
+      },
+      {
+        "head": "e4196f2a6bd247a7cf2188e259cda1ac235b535f",
+        "scope": [
+          "src/trader_domain/venue_core.py:passive metadata and same original native booking stamp",
+          "src/trader_domain/venue_content.py",
+          "tests/unit/sim/test_execution_times.py"
+        ],
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "finding": "P12-PASSIVE-EXECUTION-HASH-COMPAT",
+        "finding_status": "OPEN_CONSUMER_MAPPING_PENDING",
+        "basis": "Typed-only original-content projection omits only newly absent execution metadata in every actual fill/audit/order-fill snapshot location; known metadata and every other original None remain bound. Same native booking stamp is sampled once and passed to passive metadata without cross-domain ordering. Original matching/financial/native codecs remain unchanged in this delta.",
+        "files": {
+          "src/trader_domain/venue_core.py": {
+            "bytes": 116959,
+            "sha256": "2cf3569f0c7d1a524e49c739d1e26ec17299249766d130722313d1a0396d57e6",
+            "blob": "06c1492c7a93fffcab888a8fcd5a5026aabf7322"
+          },
+          "src/trader_domain/venue_content.py": {
+            "bytes": 1296,
+            "sha256": "6c29171daf1087bd083ea55ded9030faa537bf7d7bf41e27af47d835502cc8f2",
+            "blob": "6e6ab4c056fbf20014025c4420c31a104bc32b25"
+          },
+          "tests/unit/sim/test_execution_times.py": {
+            "bytes": 11135,
+            "sha256": "11c295aa0f14a34322b5d7e9a06bde847c96f435a5bfc41ffd2e6a5627361b98",
+            "blob": "04f2398d12463ce7746e854fd1b6b317109ed452"
+          }
+        },
+        "known_open_scope": "Root must map only actual CoreFill/CoreSnapshot original-content hash consumers in lab_risk_unit/finance/financial_document/episode_source and supply the unchanged original outer join control. Income/request hashing remains its original contract. This helper-only C0 does not close the full P2 finding.",
+        "runtime_validation": "Sixteen controls UNRUN; owner static3PASS only. Reviewer read-only AST parse/hash/source/control inspection; no imports/tests/jobs/sync."
+      },
+      {
+        "head": "b06d5770c297abf88e30a438a8c0e1d408faac25",
+        "scope": [
+          "src/trader_lab/report_marks.py",
+          "tests/unit/lab/test_report_marks.py"
+        ],
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "basis": "Three capture ports copy the actual selected NativeRiskSnapshot publication/mark, native order ready stamp and original boundary/frame, and supplied native conditional algo/child source. Event/sample/query/ready/processed coordinates remain distinct; no price/health/freshness selector, timestamp renewal, fill/stop/matcher-price fallback, risk reevaluation or native-close authority is added. Missing original market/mark/frame remains explicit marked DATA. Existing native_wire ASCII canonical contract and original adapters encode source; independent positive caller allocation checks both original documents and final canonical output with checkpoints before/after encoding and final capture.",
+        "files": {
+          "src/trader_lab/report_marks.py": {
+            "bytes": 8370,
+            "sha256": "e229741abf778ab110478ff76f1134c5a468ebe1805ef0fef11f175594fc1fa2",
+            "blob": "b76c53b44d91d109dbb20ff46502137a9f9d838c"
+          },
+          "tests/unit/lab/test_report_marks.py": {
+            "bytes": 13480,
+            "sha256": "b0a5ec75ccfefcfa37d52d5aa1e4b3d270e97fe9977b87567d0474bdd65ff77e",
+            "blob": "d6bef6c712b921eb254fc390dad8e74e2c508af9"
+          }
+        },
+        "controls_reviewed": "Declared source controls use original risk publication and actual native ready/conditional/fill paths for BASE/STRESS, preserve old/future sample coordinates and unknown original receipt, retain missing frame without a fill-price fallback, codec-roundtrip original wire, reject unavailable allocation and surface original post-encoding checkpoint failure. Controls were read, not executed.",
+        "runtime_validation": "UNRUN. P15 and Root static2PASS are owner reports only. Reviewer performed bounded read-only source/control/native-codec contract and AST/hash inspection, with no product imports/tests/SQL/Linux/runtime/jobs.",
+        "known_open_scope": [
+          "Actual safe-after-protection capture hooks and compiler are not frozen/reviewed; this leaf alone proves no mark was captured during a real worker run.",
+          "Owner-wide cumulative capture allocation, custody and error retention remain obligations of those actual hooks.",
+          "Actual report marks/source assembly, LP5.2 grouping and whole start-to-PAPER/durable/restart runtime remain OPEN."
+        ],
+        "excluded_wip": "Unfrozen managed-carrier report hooks/compiler are not reviewed or accepted here."
+      },
+      {
+        "head": "c107238dd8bbd7a16ea5af8520877c37b40865ec",
+        "base": "aa1163c1f72c56ddd1e5982fb1fe712b49f8dbd2",
+        "verdict": "CHANGES_REQUIRED_PARTIAL_SOURCE",
+        "scope": [
+          "src/trader_domain/lab_risk_unit.py",
+          "src/trader_domain/venue_core.py",
+          "src/trader_domain/venue_content.py",
+          "src/trader_lab/finance.py",
+          "src/trader_lab/financial_document.py",
+          "src/trader_lab/episode_source.py",
+          "src/trader_lab/management.py",
+          "src/trader_lab/generated_driver.py",
+          "src/trader_lab/report_marks.py",
+          "src/trader_lab/shortfall_capture.py",
+          "tests/unit/lab/test_shortfall_capture.py:actual native capture/stop/restore/LR11/document/RunSeal controls",
+          "tests/unit/sim/test_execution_times.py:unchanged e419 controls"
+        ],
+        "subscope_results": {
+          "legacy_core_content_and_booking_stamp": {
+            "verdict": "C0_SCOPED_SOURCE_ONLY",
+            "finding": "P12-PASSIVE-EXECUTION-HASH-COMPAT",
+            "status": "SOURCE_ADDRESSED_PENDING_RUNTIME"
+          },
+          "report_capture_hooks": {
+            "verdict": "C0_SCOPED_SOURCE_ONLY",
+            "basis": "Queue actual immutable order/frame/boundary at the original native call/ready/conditional-child transition; encode only after existing protection operations, retain completed captures before next checkpoint, late enabling does not synthesize old arrival, independent decision/entry/mark total source framing and visible allocation errors retained. CoreTrade.available_utc_ns is copied from the actual ReplayEvent availability."
+          },
+          "optional_shortfall_compiler": {
+            "verdict": "CHANGES_REQUIRED",
+            "finding": "P12-REPORT-MARK-CAUSAL-CUT",
+            "status": "OPEN"
+          }
+        },
+        "blob_association": {
+          "src/trader_domain/venue_core.py": "06c1492c7a93fffcab888a8fcd5a5026aabf7322",
+          "src/trader_domain/venue_content.py": "6e6ab4c056fbf20014025c4420c31a104bc32b25",
+          "tests/unit/sim/test_execution_times.py": "04f2398d12463ce7746e854fd1b6b317109ed452",
+          "src/trader_domain/lab_risk_unit.py": "3dd387ccd19d8104d5c0de4a164985d078d80e50",
+          "src/trader_lab/finance.py": "5cb04bce17e584fedc5077206745fb10c1453cd3",
+          "src/trader_lab/financial_document.py": "7fe4e3594bdfb5f07778cb1ab8f9c616757ff6e6",
+          "src/trader_lab/episode_source.py": "b7a74e4dac8cff623a1efd3ef16c7a480f714efc",
+          "src/trader_lab/management.py": "a94d51b2d73753e222e08dd88b624eb8dcd84bc6",
+          "src/trader_lab/report_marks.py": "b76c53b44d91d109dbb20ff46502137a9f9d838c",
+          "tests/unit/lab/test_report_marks.py": "d6bef6c712b921eb254fc390dad8e74e2c508af9",
+          "src/trader_lab/shortfall_capture.py": "15adf23356027c50eb890d530d2a27016d3cac38",
+          "tests/unit/lab/test_shortfall_capture.py": "afb3c7529ff580592c712660739008eb89eebdf4"
+        },
+        "unchanged_prior_association": "The e419 Core/helper/execution-times test trio and b06 report-marks source/test blobs are independently identical at c107; their earlier source findings/history carry forward without repeated runtime credit.",
+        "runtime_validation": "New native capture/stop/shortfall/restore controls UNRUN. Owner reports strict mypy32, final test repair typecheck and Ruff/format33 PASS only. No reviewer product imports/tests/SQL/guards/Linux/jobs/sync.",
+        "existing_prerequisite_failure": {
+          "source": "Root reports actual P15 prerequisite result",
+          "passed": 74,
+          "failed": 13,
+          "qualification": false,
+          "status": "OPEN",
+          "cause": "LAB still lacks the original postapproval PAPER DATA projection; original CoreSnapshot envelope ban remains binding. Exact receipt/source association was not supplied in this review task, so no broader c107 test execution claim is inferred."
+        },
+        "known_open_scope": [
+          "Original venue_data pure postapproval DATA extraction is being authored by P15 and is not reviewed here.",
+          "Original full DispatchPlan/envelope retention remains next required consumer source; no CoreSnapshot guard weakening is accepted.",
+          "Actual report/LP5.2 marks/grouping/source delivery and whole pipeline/PAPER/durable/restart/runtime/phase acceptance remain OPEN."
+        ],
+        "control_association_limit": "Exact c107 legacy outer control is present, but additional Root-reported four literal snapshot pins/same-life assertion are not associated to c107 absent an exact successor test pin."
+      },
+      {
+        "head": "b2211112bef986e2ec59b3acfaf6f93a56781ead",
+        "scope": [
+          "src/trader_domain/crp3_plan.py:setup availability max over all actual used stamped operands plus filter"
+        ],
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "finding": "P12-COMPOSER-OPERAND-AVAILABILITY",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "source_blob": "1e00d61ba0db32e29a01d64ac914030292ceda7f",
+        "runtime_validation": "UNRUN; original owner SAME C0 plus independently read exact corrected source delta. Root adoption/runtime pending."
+      },
+      {
+        "head": "7040a6bbcbfc8493e11fe676c0fcad6dc02cddc5",
+        "base": "c107238dd8bbd7a16ea5af8520877c37b40865ec",
+        "scope": [
+          "src/trader_lab/shortfall_capture.py:_decision_price future sample optional missing only",
+          "tests/unit/lab/test_shortfall_capture.py:paired actual management close causal control",
+          "tests/unit/lab/management_case.py:optional original markets with unchanged empty default"
+        ],
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "finding": "P12-REPORT-MARK-CAUSAL-CUT",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "Actual paired control preserves genuine original management P4 acceptance/native FILLED close/flat state for BASE/STRESS under partial UNKNOWN market DATA. Original captured mark/pub/query are retained; query-equal mark produces99.73 exit benchmark and future+NS_PER_MS yields the explicit optional missing report mark. Only the compiler causal source operand is narrowed; capture/native/risk/health/age/retry behavior is unchanged.",
+        "files": {
+          "src/trader_lab/shortfall_capture.py": {
+            "bytes": 13622,
+            "sha256": "2f1c38c39ad521e52aafdd2e6431be5e37feff9ac75a98d7e549d823dfe7f736",
+            "blob": "9d6291d8666526f048d2b946ccaf0afaff6750cc"
+          },
+          "tests/unit/lab/test_shortfall_capture.py": {
+            "bytes": 20953,
+            "sha256": "1eef44415cfd423e77f676772f50dc1001bf6d7131011e2a6181e3bdbbbbdb40",
+            "blob": "008ba7e13d34af1f2d38abdd270fe51aba8f71d3"
+          },
+          "tests/unit/lab/management_case.py": {
+            "bytes": 50960,
+            "sha256": "580edf58f6ee3b2de0259396b6d9fbff8c2b1bdbe60b3f230e76d0b3fa99b2a0",
+            "blob": "4f8d6a195a5971b80bfa754151de29c6ccfbabc4"
+          }
+        },
+        "runtime_validation": "UNRUN. Owner static3 PASS; independent source/control/metadata inspection only. No pipeline/native/qualification claim.",
+        "known_open_scope": [
+          "Public original postapproval PAPER DATA projection is not yet bound; the original thirteen prerequisite failures remain OPEN.",
+          "Original full DispatchPlan/envelope retention, actual report delivery and whole PAPER/durable/restart/native runtime remain pending.",
+          "Original CoreSnapshot envelope ban remains unchanged and binding."
+        ],
+        "excluded_scope": "No other source or unfrozen projection work reviewed in this successor."
+      },
+      {
+        "head": "12b3ecf0097e12a8afbd81818b7292aafe9e87ee",
+        "base": "d92f8fe72dc824993d202a6dfe95ad80e7eded62",
+        "verdict": "C0_COMPOSED_SOURCE_ONLY",
+        "scope": [
+          "ONE P12/P19 same candidate composition and original P19 controller/pin association",
+          "tests/fixtures/p18_workflow_pins/pregate.py.txt:exact runner recipe dynamic consumer scope",
+          "tests/fixtures/p18_workflow_pins/historical_pin_child_controls.py.txt:six appended source contexts"
+        ],
+        "basis": "Reused exact P19 SAME source C0 delivery rather than a new body review: actual receipt df63 binds the finite reexport child ea64 and280 contexts113 valid/167 RED. Both P12/P19 candidate copies are byte-identical; archived parent692 is the original exact parent. Old277 controller AST is identical except active child SHA. Four explicit original35b/currenta544 source blobs are independently byte-identical, retaining the prior strict full map. The P18 seventeen-line hunk selects both original tracked dynamic Linux-runner recipe consumers in B/A/IO, deduplicates existing selection and records missing consumer RED; six appended DATA cases cover both/pairwise/neither consumers, unrelated paths and dedup. Historical child AST is unchanged after removing the appended contexts/helper/main invocation and restoring its active pin.",
+        "pins": {
+          "candidate": {
+            "sha256": "ea64ffc87e04a1ec4319811fa73febb3aaa5f1e485debc3fc199a8183de49435",
+            "bytes": 150180
+          },
+          "parent692": {
+            "sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+            "bytes": 127978
+          },
+          "pregate": {
+            "sha256": "905e6ce1b0f938ea4cfece72a3dffcf95db65ae71d7c5dfc078ab194255cb1fa",
+            "bytes": 60721
+          },
+          "historical_child_controls": {
+            "sha256": "305efe418f93da7e064c05f5bb891826c8a3a6faf81abb53607f478fa95500a6",
+            "bytes": 14282
+          },
+          "reexport_controls": {
+            "sha256": "57200537db06114b0eec1f202cc4d59e8392e58ecce50db1b28171ea52f217e0",
+            "bytes": 1997983
+          },
+          "reexport_controller": {
+            "sha256": "2e99dc97051ec70bebd5fc00033c55a6015b90385464e62201abae3aeeca0be9",
+            "bytes": 2966
+          },
+          "old277_controller": {
+            "sha256": "de549c9a850f2fccf98bab66c9fc1e16cc4c54a405137d71954bc2c5de3da774",
+            "bytes": 11420
+          },
+          "unchanged99publicpack": {
+            "sha256": "14c3987a3ba91486b5260b582e9844c74fe7ccb058e5b84b21810529b215985e",
+            "bytes": 649549
+          }
+        },
+        "reused_review_receipt": {
+          "path": ".cache/integration/p19-closure-20261202/owner-offers/oracle-reexport-c0/delivery.json",
+          "sha256": "df63b788657a3a50c143332214a6eef752e55fd21f64ea27ddbda0bb5e876b1b",
+          "source_review": "SAME_INTEGRATED_CLOSED0",
+          "behavior": "ALL_UNRUN"
+        },
+        "public_context_heads": [
+          "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+          "a5445b1e6da2455cb27f050705efbdb949ce4358"
+        ],
+        "controls_review": "New control source texts/modules AST-parse, metadata byte/hash/pin equality and the actual scope extraction/data expectations inspected only. Actual original consumer Git blobs both read scripts/linux-runner.Dockerfile dynamically. Original99 pack bytes unchanged from parent.",
+        "runtime_validation": "ALL_UNRUN for this composition. Owner static5 PASS only. Frozen5c actual359PASS/1STOP failure, earlier fe18/other RED/UNKNOWN receipts stay attached to their original sources. No live canonical workflow adoption, behavior claim or qualification credit."
+      },
+      {
+        "head": "f60e8a87b5e29196fcb79b70b06ec64c1dcf7ea5",
+        "base": "03517c1fd0c63b2f5ae67281ced392bba4946c17",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader/labdata/recorded_batches.py:encode_recorded_batch and RecordedGap reexport",
+          "src/trader_domain/event_archive.py:bounded original association and parser progress callback",
+          "src/trader_domain/recorded_source.py",
+          "src/trader_domain/replay_read.py",
+          "src/trader_lab/event_archive.py",
+          "tests/unit/lab/test_event_coverage.py"
+        ],
+        "basis": "Independent positive association-byte allocation preserves original source/coverage/gaps/quality without exchange-clock conversion. Registered association ManifestFile participates in original manifest hash and binds exact normalized source/original coverage references; legacy bare association bytes remain unchanged. Original encoder AST, ChunkStore bytes and moved RecordedGap class AST are independently identical. Stream snapshot distinguishes verified file, valid parsed prefix and successfully returned prefix, with OPEN/EOF/CLOSED/FAILED and sticky actual local cleanup debt. Parser callback records a row before its original post-parse checkpoint; failed checkpoint can retain parsed-but-not-returned row. EOF follows actual full parser exhaustion and association count verification, while early close and late parser/count/release failures remain explicit.",
+        "blob_association": {
+          "src/trader/labdata/recorded_batches.py": "cc4defb069c949c23075d9e044e9ccc333aa2e30",
+          "src/trader_domain/event_archive.py": "1305343e62d7c19722031029ab4e05c7d1c4b9e7",
+          "src/trader_domain/recorded_source.py": "4605b35411669acf72b82ad90de1256585e939c3",
+          "src/trader_domain/replay_read.py": "71f47b4ba082bec540c7840056e1138bf699858f",
+          "src/trader_lab/event_archive.py": "82ac20fa5df7fbc80fc97909339c8f832f36628a",
+          "tests/unit/lab/test_event_coverage.py": "277db0cc179943887d690750f06c4a908b67b2fb"
+        },
+        "controls_reviewed": "Fifteen source controls cover original normalized publication/reopen/Merkle association, retained UNKNOWN/open host gap, exact legacy association bytes, parsed-vs-returned original deadline, malformed late prefix, count mismatch FAILED, registered binding refusal, early/unstarted close and original parser failure plus sticky actual release debt. Inspected, not executed.",
+        "runtime_validation": "UNRUN. Owner Ruff/format/mypy6/compile6 PASS only. Reviewer read-only source/AST/hash inspection; no product import/test/SQL/Linux/runtime.",
+        "known_open_scope": "Every receipt is explicitly SOURCE_READ_ONLY. EOF/quality/association retains source facts and grants neither coverage completeness nor financial application ACK, native close, eligible report or phase acceptance."
+      },
+      {
+        "head": "47dbb341d5359b78f3557180a320fb931ac28fe9",
+        "parent": "1ab329ae8408ae086edcff2091453730106cafce",
+        "verdict": "CHANGES_REQUIRED",
+        "scope": [
+          "tests/architecture/rules/encoding.py:finite unchanged local Literal mode inference only",
+          "tests/architecture/test_encoding_literal_modes.py"
+        ],
+        "findings": [
+          "P12-ENCODING-CLASS-HEADER-REBIND",
+          "P12-ENCODING-COMPREHENSION-ITERABLE"
+        ],
+        "baseline": "Original pre-inference encoding blob e2c31 (read through exact a56c415e75653152fbcdb899c6f7188e3f5a9001 source); it is a blob, not a commit. Original strict ASCII/errors and other original encoding checks are unchanged by the inference delta.",
+        "files": {
+          "tests/architecture/rules/encoding.py": {
+            "bytes": 14873,
+            "sha256": "015168ad01c63a3b97958e15958274e45dad4e88861389f7e0ee4262459c8d6d",
+            "blob": "d0162fa28e677a7bd921d601318845ec3f49b8e1"
+          },
+          "tests/architecture/test_encoding_literal_modes.py": {
+            "bytes": 4720,
+            "sha256": "47af29dfb5ee80125bf398b03111fda7dd9853fbdd0909e986af18ccf0b27d50",
+            "blob": "b5cca7d63886eaaf38a774f6b651636a74d2bfea"
+          }
+        },
+        "runtime_validation": "Twenty-two paired controls source-only/UNRUN; exact owner Ruff/format/mypy reports are static only. No interpreter/scanner/test execution by reviewer and no canonical adoption. Two actual lexical holes need exact source repair and causal controls; no generic factory/FD/encoding/source-origin waiver is recommended."
+      },
+      {
+        "head": "13c41a9bdd2c8d4ecd35f1eac869fdb28f38be89",
+        "base": "47dbb341d5359b78f3557180a320fb931ac28fe9",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "tests/architecture/rules/encoding.py:two named lexical repairs only",
+          "tests/architecture/test_encoding_literal_modes.py:three actual causal controls"
+        ],
+        "findings": [
+          "P12-ENCODING-CLASS-HEADER-REBIND",
+          "P12-ENCODING-COMPREHENSION-ITERABLE"
+        ],
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "Class header outer evaluations participate in the original unchanged-parameter rebinding scan; actual first generator iterable ancestry is distinguished from comprehension-local target scope. The exact class-base/metaclass rebind negative controls and original enclosing-parameter first-iterable positive control address the reported counterexamples. Body/inner shadow, original strict ASCII/errors and other original scope refusals remain unchanged in this delta.",
+        "files": {
+          "tests/architecture/rules/encoding.py": {
+            "bytes": 15177,
+            "sha256": "e8b46b18f4d3efc03c2448426fa2458bd9fd08c8d1c912fd6e0e15210435c397",
+            "blob": "c463c81eccb79b6ac59869552ca32469b861ac96"
+          },
+          "tests/architecture/test_encoding_literal_modes.py": {
+            "bytes": 5646,
+            "sha256": "818617bb4bf25a0595e8ec545390fd3b7c92c15c77e4f34e0b3921af9db8e33c",
+            "blob": "c14ce8dc244fc7f0c1d106fdc47d365e7e52072a"
+          }
+        },
+        "runtime_validation": "Twenty-five paired controls UNRUN; owner static2 PASS only. No scanner/interpreter/test/product execution or live adoption by reviewer."
+      },
+      {
+        "head": "da3ab997be02d3eaeb4b1d4b0e7b4262378f1f4f",
+        "base": "765e8a89f06c2584220dcbe0ba41d2cd53b45c44",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader_domain/venue_data.py",
+          "src/trader_lab/finance.py",
+          "src/trader_lab/lifecycle.py",
+          "src/trader_lab/shortfall_capture.py",
+          "tests/unit/domain/test_venue_data.py",
+          "tests/unit/lab/test_core_request_data_finance.py",
+          "affected original native management/entry/partial-close/matched/processing-stop controls"
+        ],
+        "basis": "A single public pure postapproval request-DATA helper preserves every original native request field except envelope, without permission or financial computation. All five original Core entry/conditional/matched-fill/matched-terminal/management ports receive that DATA projection only after their existing authority/source checks. The actual full original DispatchPlan is retained in AcceptedRiskOriginal as the same object before Core and remains separately codec-bound; absent legacy dispatch stays omitted and explicitly unavailable. Original management factories read the actual retained full entry request; CancelRequest and native cancellation are unchanged. Source/lifecycle/shortfall/current managed candidates/pending exposure compare original public DATA projection with actual native DATA, preserving actual native identities and original full request custody. Native errors/completed/partial prefixes keep original retained requests and result data.",
+        "original_public_source": "4d8e075188331f4e4a764da82415cf0ba6e08ad1",
+        "public_source_copy_proof": {
+          "src/trader_domain/venue_data.py": {
+            "bytes_equal": true,
+            "AST_equal": true
+          },
+          "tests/unit/domain/test_venue_data.py": {
+            "bytes_equal": true,
+            "AST_equal": true
+          }
+        },
+        "unchanged_original_bytes": [
+          "src/trader_domain/venue_core.py",
+          "src/trader_domain/venue_models.py",
+          "src/trader_domain/exec_plan.py"
+        ],
+        "blob_association": {
+          "src/trader_domain/venue_data.py": "8d076825fe653a81393f922fb1221b95b0a3833a",
+          "src/trader_lab/finance.py": "a467b4da65493ba90dbc68ca90a120a24dd036bd",
+          "src/trader_lab/lifecycle.py": "294ce89daf996a061556f2e4d6078d04f50b6182",
+          "src/trader_lab/shortfall_capture.py": "35c86a660e8d9d1b480c91baefd1ebf1cc71070d",
+          "tests/unit/domain/test_venue_data.py": "7cc4984f592b974d7b2e0bdafa1903a46690399d",
+          "tests/unit/lab/test_core_request_data_finance.py": "afb465bb5d166467357420c0bad7020c8de8d8c5"
+        },
+        "controls_reviewed": "Genuine original P4/E2 approved requests are projected into original Core entry/STOP/native fill and restored snapshots while authoritative originals remain unchanged. Four actual finance controls observe same dispatch-before-Core identity, separate native/full source codec persistence, fresh real management close/retained full request after reopen and legacy missing dispatch refusal without mutation. Existing T0/T1 no-fill terminal, delayed/cancel/deadline, partial management cancellation and completed-prefix controls are preserved and gain native DATA/full-source assertions.",
+        "runtime_validation": "UNRUN. Owner strict11 plus affected2/Ruff/format static checks only. Original13 actual prerequisite failures remain OPEN until actual affected runtime rerun; no pipeline/native/PAPER/restart/phase acceptance is inferred.",
+        "known_open_scope": [
+          "Original CoreSnapshot envelope ban stays byte-identical; there is no guard relaxation.",
+          "The prior original postapproval DATA projection/full Dispatch source gap is addressed in source only, with failed runtime history preserved.",
+          "Actual whole worker/archive/FIRE/PAPER/durable result/Core DB restart/source delivery, reports and qualification still require their original evidence."
+        ]
+      },
+      {
+        "head": "2d3aae7817b3afee900fc2c8ba6871cb81e94e8c",
+        "verdict": "CHANGES_REQUIRED",
+        "scope": [
+          "src/trader/store/repos/lab.py:ResultCompletion/initial ingest/replay",
+          "src/trader/learn/lab/jobs.py:LabCoordinator.finish keyword forwarding",
+          "src/trader_domain/lab_ledger.py:core_metrics_with_pbo original body extraction",
+          "tests/unit/store/test_lab_result_completion.py",
+          "tests/unit/lab/test_core_metrics_completion.py"
+        ],
+        "finding": "P12-COMPLETION-VALIDATION-DEADLINE",
+        "finding_status": "OPEN",
+        "unaffected_source_basis": "Keyword-only public completion receives original batch/outcomes/metrics/reports and the actual same-call PboEstimate. Original core_metrics body restores exact AST after undoing only PBO return exposure; legacy wrapper selects[0]. Whole trial census, actual NoEdge/Insufficient statuses and metric reports stay original and computed once. Original replay returns stored None/document before factory/population/statistics, preserving explicit document conflict behavior and forbidding late fill/reseal. New completion is inside the same original FULL transaction before initial result/audit/insert, with no new writer/table/DTO/statistics or I/O callback authority. Actual Coordinator -> JobBundle outcomes -> once-PBO N=3 -> durable result/retire/reopen controls are meaningful source controls, but the named validation deadline edge remains.",
+        "blob_association": {
+          "src/trader/store/repos/lab.py": "6f47b452694451ce0541e3d54ee90aed8666a4e9",
+          "src/trader/learn/lab/jobs.py": "df685db325774b49c34f209e6f22f19c436776ba",
+          "src/trader_domain/lab_ledger.py": "83f2c1c96373d5ab3a0e1323cb1a5ae561737a83",
+          "tests/unit/store/test_lab_result_completion.py": "137ac8e23db69c33edf66c7105fb36fcc5dfcbfe",
+          "tests/unit/lab/test_core_metrics_completion.py": "8c16d388098c78398fef5c8cd1c3727b41104f74"
+        },
+        "runtime_validation": "Thirteen real Store/ledger source controls UNRUN. Owner Ruff/format/strict5 PASS only. No reviewer product imports/tests/SQL/statistical kernel/guard execution.",
+        "known_open_scope": "Actual production pure completion caller/report study integration and final source/runtime qualification remain separate; synthetic completion documents in controls assert custody only, not eligible study/report authority."
+      },
+      {
+        "head": "81b304566e558b92fe4e6845305445976e951cb0",
+        "base": "2d9e8e48f6a29f3bfb5a663e194a3022605961b8",
+        "verdict": "CHANGES_REQUIRED_PARTIAL_SOURCE",
+        "scope": [
+          "src/trader_domain/venue_core.py:STRESS funding exposure/window and original funding helper extraction",
+          "src/trader_domain/venue_content.py:typed absent genesis/funding metadata",
+          "src/trader_domain/venue_funding_source.py",
+          "tests/unit/domain/test_core_funding_window.py"
+        ],
+        "finding": "P12-FUNDING-IRRELEVANT-CLOCK-ORDER",
+        "finding_status": "OPEN",
+        "unaffected_source_basis": "Actual global owned fill-prefix order computes independent long/short maxima once per event, preserves all maximum prefix-length ties and refuses phase-back ambiguity rather than sorting projections. Source/applied instrument, counters/sequences, genesis, half-open coverage and actual availability/application cuts remain distinct. Native original funding amount/sign/margin Context400 calculation and native posting/liquidation/outer rollback are reused; original BASE/v1 funding wire is retained. Known economicT, actual posting time and fill_count_at_income prefix remain separate. Compact booked source retains original input/history hashes/refs/selected facts rather than raw rate rows; typed unavailable source makes no money effect. Sixty-three original VenueCore methods independently remain AST-identical; only constructor/funding/export/restore originals change and seven named funding methods are added.",
+        "bt10_source_check": "Original fundingTime1583884800001ms with minute-open1583884800000ms is structurally accepted by MARK_MINUTE_OPEN_APPROX branch mark_event <= fundingT < mark_event+60s, without schedule-alignment assumption or retime. HISTORY_ROW uses the actual exact row economicT. This is a source check only; no original producer/runtime custody claim.",
+        "blob_association": {
+          "src/trader_domain/venue_core.py": "88e897a0b29d175a786805c2e98e06851646bb8d",
+          "src/trader_domain/venue_content.py": "111afb38ab58a190f1eeccb3717a64ad5a656910",
+          "src/trader_domain/venue_funding_source.py": "d107928859163cd761115829139a9b233d3e7879",
+          "tests/unit/domain/test_core_funding_window.py": "f15fd2c55aa729cdf3007fe1d4e6009a624df217"
+        },
+        "known_open_scope": [
+          "Original full funding input/history source custody and actual drained financial application producer are MISSING; source EOF/type/caller fields alone grant no financial ACK.",
+          "Existing financial_document income hashing/FAST/per-episode/time attribution consumers remain Root TODO; no acceptance is inferred from compact Core metadata.",
+          "Book-only/scheduled/ordinary MARKET/STOP fills with execution_times=None remain explicit producer-data gaps; original coverage/source/runtime still required."
+        ],
+        "runtime_validation": "Thirty-three source controls UNRUN, including the existing source-contradictory clock-skew test. Owner four-path Ruff/format/strict PASS only. No reviewer financial kernel/product imports/tests/SQL/native runtime."
+      },
+      {
+        "head": "1eb5518f39bc1619112357b0ef78215ffe9eabe7",
+        "base": "2d3aae7817b3afee900fc2c8ba6871cb81e94e8c",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader/store/repos/lab.py:single original budget check after completion require_inputs",
+          "tests/unit/store/test_lab_result_completion.py:actual validation-expiry FULL rollback/reopen control"
+        ],
+        "finding": "P12-COMPLETION-VALIDATION-DEADLINE",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "Original callback/validation admission is now followed by the original immutable budget before initial effects. Genuine validation delegation and produced==validated control prove the intended edge and full rollback/reopen source path. All prior original metric/PBO/replay/legacy checks remain unchanged.",
+        "files": {
+          "src/trader/store/repos/lab.py": {
+            "bytes": 57036,
+            "sha256": "cfb8d8380cab6dd5306063f5ab40625eab48c234fef30c70b7bb97db3c22f4b1",
+            "blob": "0af22465318834375c74e9768625e767cfde91be"
+          },
+          "tests/unit/store/test_lab_result_completion.py": {
+            "bytes": 17360,
+            "sha256": "b927804d65d0e653d23d40a76d7a7970fca4297214f452c4ae6b9bb1f72d8b04",
+            "blob": "6b1af54141637c409343f3ebb4f8b924b0e80c72"
+          }
+        },
+        "runtime_validation": "Fourteen completion/ledger source controls UNRUN; owner static2 PASS only. No tests/SQL/product code run by reviewer."
+      },
+      {
+        "head": "fe735cdf1fdbe8c072066b82492d6363dbd9b458",
+        "base": "81b304566e558b92fe4e6845305445976e951cb0",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader_domain/venue_core.py:single irrelevant cross-domain predicate removal",
+          "tests/unit/domain/test_core_funding_window.py:unchanged whole33-control source file"
+        ],
+        "finding": "P12-FUNDING-IRRELEVANT-CLOCK-ORDER",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "Only irrelevant event-vs-receipt ordering is removed. Genuine existing native clock-skew fill remains data-causal while all actual application/window/prefix/phase/mark/rate/money checks and every existing control byte remain unchanged. No timestamp is retimed, no source EOF/type becomes financial ACK and no extra policy/financial formula is introduced.",
+        "files": {
+          "src/trader_domain/venue_core.py": {
+            "bytes": 129233,
+            "sha256": "4780023eadd9ce45a7a63f230b2b78f7868595f5c5cbb0deaf5e151e262ac498",
+            "blob": "d911c187df29382a52d5fddcbcdec21eeee2a594"
+          },
+          "tests/unit/domain/test_core_funding_window.py": {
+            "bytes": 24709,
+            "sha256": "be867634dde584d92434d11f0e31e57d3ff38396f74b5b64265489aa08834ef9",
+            "blob": "f15fd2c55aa729cdf3007fe1d4e6009a624df217",
+            "unchanged_from_81b": true
+          }
+        },
+        "runtime_validation": "Thirty-three native source controls UNRUN; owner static2/compile PASS only. No financial runtime/product/test/SQL execution by reviewer.",
+        "known_open_scope": [
+          "Original full funding input/history custody and actual source-to-drained-financial-prefix producer remain MISSING.",
+          "Root financial_document income hashing, FAST, per-episode and actual time-attribution consumers remain TODO.",
+          "Unknown execution metadata on book-only/scheduled/ordinary MARKET/STOP fills, external phase obligations and actual qualification remain OPEN."
+        ]
+      },
+      {
+        "head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "base": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader/learn/lab/model_channel.py:unchanged ChannelBudget",
+          "src/trader/learn/lab/process.py:RuntimeBacktestOwner structural protocol",
+          "src/trader/learn/lab/runtime.py:injected original owner/retained-operation factories",
+          "src/trader/sys/service/backtest_channel.py:exact original bridge move",
+          "src/trader/sys/service/lab_runtime.py:actual Core factories",
+          "tests/unit/lab/test_lab_runtime.py",
+          "tests/unit/lab/test_lab_runtime_recovery.py",
+          "tests/unit/service/test_lab_runtime_factory.py",
+          "tests/unit/sys/service/test_backtest_channel.py"
+        ],
+        "basis": "The original blocking ModelChannelBacktestOwner is moved unchanged to Core service; LAB retains its unchanged immutable ChannelBudget and consumes structural owner/retained-operation factory ports. Actual Core factories capture the same original clock/path/request/budget/wait and bind the same ModelChannelBacktestOwner/RetainedJob at the original allocation/start cuts. Constructor registered-job/UTC/recipe/deadline validation remains before operation resources. Recipe duplication, original cancellation signal, worker-only transport, same-loop guards, retained completed/error state, shielded cleanup, physical reap and independent local disposal debt stay in their original lifetime bodies. No Root launcher/pool, borrowed-FD authority, deadline renewal or Root-ACK disposal shortcut is added.",
+        "independent_preservation": {
+          "source_proof_path": ".cache/p12-model-family-runtime-e4de/.cache/p12-model-family-source-proof.json",
+          "source_proof_sha256": "4b68b355c8343b503e83c0b44fcce08055acb39fe3ca585044d40f50fde0f598",
+          "all_nine_Git_files_match_proof": true,
+          "original_bridge_class_AST_exact": true,
+          "ChannelBudget_AST_exact": true,
+          "original_lifetime_methods_AST_exact": 22,
+          "unchanged_core_bytes": {
+            "src/trader/sys/service/model_channel.py": {
+              "bytes": 65245,
+              "sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+              "blob": "1678248dfddb6e321a6844fbf3281efb635deccd"
+            },
+            "src/trader/sys/service/retained_job.py": {
+              "bytes": 5935,
+              "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+              "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06"
+            }
+          }
+        },
+        "files": {
+          "src/trader/learn/lab/model_channel.py": {
+            "bytes": 693,
+            "sha256": "ae3bf4bd2a65a3c3470dd0abd6c37ca25fa453783fd81f687526a319c456b757",
+            "blob": "12ce1bb58dcc466cf665d468b485a352f88038f8"
+          },
+          "src/trader/learn/lab/process.py": {
+            "bytes": 51174,
+            "sha256": "66531e5ffaef92ef950ec3cf82ee43a94373f98a7d5ae9bd5285daefb35b1d6c",
+            "blob": "faab4fcb706eb4ee8abdd6ae5a9910f15d2f5db2"
+          },
+          "src/trader/learn/lab/runtime.py": {
+            "bytes": 17555,
+            "sha256": "7cbde913856df9c9f9b5f861d19192ba00d0b13fc35bf0e4e5b49abbc562c884",
+            "blob": "253281794a9a52ab9b0d426bdb08e7f574b88d7f"
+          },
+          "src/trader/sys/service/backtest_channel.py": {
+            "bytes": 12547,
+            "sha256": "1c4f7fa1cbcd90299f2324913792b3c7836fbf96518e04312ecd81d855ee818b",
+            "blob": "672b830071107c0469903e8cb8c290248c669752"
+          },
+          "src/trader/sys/service/lab_runtime.py": {
+            "bytes": 2324,
+            "sha256": "547abf593603d019c0a2b16de4a60c44c6ad01dbdafff0d57bf9856ab0640696",
+            "blob": "8d65492d952fb414e581cf3a7617de606d605abc"
+          },
+          "tests/unit/lab/test_lab_runtime.py": {
+            "bytes": 12362,
+            "sha256": "0596a65bc767ee846a0a0f5411f077f33afe9dcc8d32055ae03212169d7e2f9e",
+            "blob": "5e75d738b2e973f0d50d7af1e17f166cf35ae952"
+          },
+          "tests/unit/lab/test_lab_runtime_recovery.py": {
+            "bytes": 15142,
+            "sha256": "7a6d34bcb6afa66e1bce567c78cbc85feff91536fa2718b0403f12646f90c134",
+            "blob": "f65c1caa28b7f07bde05fd4c837a8be2cbf1ecf1"
+          },
+          "tests/unit/service/test_lab_runtime_factory.py": {
+            "bytes": 4035,
+            "sha256": "c6c75e1c0792c385b087258f3e5d4b4bcf49ebca101568f90c28113b4fa307c9",
+            "blob": "d9c8e5e27ab759aaed3c8677b46131e63eadf301"
+          },
+          "tests/unit/sys/service/test_backtest_channel.py": {
+            "bytes": 34072,
+            "sha256": "9d0b57a61cc3de4c604178419febcfed635740f5c084a3f0b26c925ff89e365c",
+            "blob": "f7f762533e9779e8bc4669c495edfc5b71dc2af2"
+          }
+        },
+        "controls_reviewed": "New genuine factory controls close an unused runtime while keeping the original recipe FD/evidence unchanged, and refuse a request bound to a different actual admitted recipe without destroying either source. Existing runtime/recovery/channel control migrations are narrow factory/module/static-type rebinding per the exact owner proof; original lifetime AST preservation was independently verified.",
+        "runtime_validation": "UNRUN. Owner Ruff/format/strict9 PASS only. Independent source/constructor/guard/control and exact Git/hash/AST inspection, with no product import/test/SQL/native/runtime execution.",
+        "known_open_scope": "Actual Core caller/pipeline/native resource qualification and whole phase PAPER/durable/restart proof remain required; the move/factory seam and unchanged old source do not grant new execution/disposal or phase acceptance."
+      },
+      {
+        "head": "69bcd4fc76670513b79a6a45dc7f69c6885f5e97",
+        "base": "b1157e9b85c56ef5dcb5de70f8e8bb60974416bd",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader_domain/initial_risk.py",
+          "src/trader_domain/lab_risk_unit.py:original LR11 expression delegate only",
+          "src/trader_domain/learn_records.py:original Shortfall linear-risk expression delegate only",
+          "tests/unit/domain/test_initial_risk.py",
+          "tests/unit/lab/test_lab_risk_unit.py:append-only actual partial-fill delegate control",
+          "tests/unit/learn/test_records.py:append-only actual contract Shortfall delegate control"
+        ],
+        "basis": "New stdlib-only linear_initial_risk is the exact original Fraction expression abs(planned entry-initial stop)*actual quantity*actual contract multiplier. Both original callers delegate that expression only. Original LR11 actual accepted source/job/profile/side/spec/currency/linear-unit/order/fill/positive-quantity/risk checks remain outside the pure helper and unchanged; unfilled stays unavailable. Original Shortfall input validation and all other gross/cost/fee/funding/settlement terms retain their original Fraction operands and kernel. No Decimal intermediate/rounding, FX, default zero, inverse support, model/authority/parser or new DTO is added.",
+        "files": {
+          "src/trader_domain/initial_risk.py": {
+            "bytes": 525,
+            "sha256": "3ea161cac95c559cc76989f47bcbb243c967aab52393ac9666af05b758da6264",
+            "blob": "d7a8165ed0d4684ab46e515e130f90547379cf58"
+          },
+          "src/trader_domain/lab_risk_unit.py": {
+            "bytes": 9438,
+            "sha256": "7cb56af321cb3d8480a54a82f9a328f21dfef41f0ca31d92c862bb9ac9d49034",
+            "blob": "3f691419ce3691b7146b70cdbae5d6e39709676a"
+          },
+          "src/trader_domain/learn_records.py": {
+            "bytes": 28122,
+            "sha256": "95abffa9e8abcc9fc31d237ab924e143f4f603f013132151e01edc8b85d20999",
+            "blob": "4078db06137a185e270a578fdcd3f52d4a0dae34"
+          },
+          "tests/unit/domain/test_initial_risk.py": {
+            "bytes": 1745,
+            "sha256": "0abd73e720918b3e935d0421ba3413b69691cea08c1f205240ef35b9773be7fd",
+            "blob": "966247b504ec4104fff8b2c932ddbdb71e2d7ed0"
+          },
+          "tests/unit/lab/test_lab_risk_unit.py": {
+            "bytes": 6491,
+            "sha256": "4187a012b515c743840826cd96e4be98b5a5a6a6363fe6ab1403f7deec4bab64",
+            "blob": "d83b397de0f4929676dab55adf8ca57e50b37c8c"
+          },
+          "tests/unit/learn/test_records.py": {
+            "bytes": 34989,
+            "sha256": "4546fe2ae1bfae1044650149461d4a045bbceac7bfa62002dfc637cf52aa3abd",
+            "blob": "d47ffaabb8ecdbd3d12b62e3e391b94d1fb1cda4"
+          }
+        },
+        "controls_reviewed": "Six independent literal fractional/contract-unit cases under Decimal precision3 plus real partial native LR11 delegate parity (actual quantity1/1000; risk6207/5000) and actual OKX contract Shortfall delegate parity (risk2/5, gross67/200, netR67/80). Source/control bodies and original validation contexts read independently; no control was executed.",
+        "runtime_validation": "Eight new source controls UNRUN. Owner compile/Ruff/format/strict6 PASS only; no reviewer monetary kernel/product/test/SQL/runtime execution.",
+        "known_open_scope": "Pure amount is DATA, not financial approval/custody. Native PAPER caller still owns original source/reference/quantity/spec/currency authority and actual runtime qualification; existing H6/other phase gaps are not closed by this extraction."
+      },
+      {
+        "head": "7cc4361d2df3b07a4aa7d9bdecc657fc6778941f",
+        "base": "da3ab997be02d3eaeb4b1d4b0e7b4262378f1f4f",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader_domain/risk_ceilings.py:three PaperSteps mapping serializer annotations and one pure wrapper",
+          "tests/unit/domain/test_paper_steps_wire.py"
+        ],
+        "basis": "Each field-local WrapSerializer copies the already frozen map to dict and delegates that dict to the original declared Mapping[VenueId, exact step type] handler. Original PaperSteps constructor validation, known-venue membership, Decimal checks, caller-map snapshotting and MappingProxyType freeze remain unchanged. Original native_wire strict typed dump, canonical JSON and strict decode plus exact re-encoding remain unchanged. No global serializer/fallback/warning suppression or financial-state constructor is added.",
+        "files": {
+          "src/trader_domain/risk_ceilings.py": {
+            "bytes": 65103,
+            "sha256": "309e8b885ec985aeed509c9e70eb0d6269c1385c99948e17d61d6f195ae8fd25",
+            "blob": "8561a89f81413e91a93cd506124281315441f1c9"
+          },
+          "tests/unit/domain/test_paper_steps_wire.py": {
+            "bytes": 4334,
+            "sha256": "ae974548bdafac54a4da591e33247d52423b7409db3a892cc3576aff7630a4f7",
+            "blob": "9b3cb5942e0c2d02668c429aaa82986f9571a81d"
+          }
+        },
+        "independent_preservation": {
+          "proof_sha256": "ebee2b84003511f53748a5c9004f424566270c20d43a09bacabba4b0e18fa61c",
+          "proof_bytes": 794,
+          "native_wire_bytes": 1687,
+          "native_wire_sha256": "c761fa06aecd6826a42ff692c37fa2ffc971a94cb9849bee53ff3314749535a5",
+          "native_wire_blob": "60cc8e03ab6530aba8180fd800b2468783299055"
+        },
+        "controls_reviewed": "Ten source cases: independent populated/default canonical literals, typed proxy roundtrip, original/decoded immutability and caller-map snapshot; invalid key/Decimal/timestamp/unknown pending venue; omitted/defaulted and extra external fields remain refused by the unchanged typed/canonical decoder. Control bodies read; no behavior executed.",
+        "runtime_validation": "UNRUN. Owner static2 PASS only. Reviewer inspected immutable Git diff, surrounding constructor/codec and exact hashes; no product import/test/SQL/runtime.",
+        "known_open_scope": "Actual Linux serializer behavior and impacted native wire/runtime qualification remain required; source C0 grants no financial/phase acceptance."
+      },
+      {
+        "head": "3a65a0ec6bb102417d3b0c4d1d68b79676bc39d6",
+        "base": "8ab9acb42f1bf15c2fe45eb537f9fcba7a9aa46d",
+        "superseded_carrier": "c4650887b0fcc37fd97518e15c43f07556a985ce",
+        "verdict": "C0_SCOPED_SOURCE_COMPOSITION_ONLY",
+        "scope": [
+          "tests/fixtures/p12_workflow_guards/self_oracle_guard.py.txt",
+          "tests/fixtures/p12_workflow_guards/source.json",
+          "tests/fixtures/p18_workflow_pins/historical_pin_child_controls.py.txt",
+          "tests/fixtures/p18_workflow_pins/pregate.py.txt",
+          "tests/fixtures/p18_workflow_pins/public-git.pack",
+          "tests/fixtures/p18_workflow_pins/source.json",
+          "tests/fixtures/p19_workflow_guards/candidate_guard.py.txt",
+          "tests/fixtures/p19_workflow_guards/reexport_controls.json",
+          "tests/fixtures/p19_workflow_guards/reexport_sourceproof.json",
+          "tests/fixtures/p19_workflow_guards/source.json",
+          "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+          "tests/unit/scaffold/test_p19_oracle_controller.py",
+          "tests/unit/scaffold/test_p19_oracle_reexports.py"
+        ],
+        "basis": "Both active P12/P19 oracle copies are byte-identical reviewed9120. The cumulative received source delta includes enum owner/type-only provisional shape/cache proof and original source_binding integration, executed-versus-dormant source scanning, lexical module TypeAlias scoping, proved callable-callee handling, and actual used imported function annotation/type-parameter dependency analysis. It is not described as only source_reexport_safe changing. Existing P19 independent source C0 is reused through its exact current receipt. P5 pregate changes only the original published protection-source ledger tuple1683 and oracle helper pin; fence125 and historical classification mechanism remain unchanged. P18 runner-scope body/six literal contexts and other controller bodies remain unchanged except the stated pins/coupled historical context.",
+        "files": {
+          "tests/fixtures/p12_workflow_guards/self_oracle_guard.py.txt": {
+            "bytes": 154896,
+            "sha256": "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401"
+          },
+          "tests/fixtures/p12_workflow_guards/source.json": {
+            "bytes": 1358,
+            "sha256": "c8b4c547b4a69830c3b1f7398e4c0c8f5d586b040c0807f2d7d01882d37fb003"
+          },
+          "tests/fixtures/p18_workflow_pins/historical_pin_child_controls.py.txt": {
+            "bytes": 14855,
+            "sha256": "22df80363d4cd1e6dcb87fb07bf4af7471599935eecf4e1b39cbe84fb3fad0ad"
+          },
+          "tests/fixtures/p18_workflow_pins/pregate.py.txt": {
+            "bytes": 60849,
+            "sha256": "1cc294d98975f952e90f1c83722934f65a3a5cc811ea1190200ff9483e6bceca"
+          },
+          "tests/fixtures/p18_workflow_pins/public-git.pack": {
+            "bytes": 663446,
+            "sha256": "eabd56ea002f220f49c7141085ec5e5a24ada0b61e98488953a311e98b272eb8"
+          },
+          "tests/fixtures/p18_workflow_pins/source.json": {
+            "bytes": 29699,
+            "sha256": "3ab80b8f5ebbd582d20ff292d8b80fad454115ae01bc8b462dce4cc762816267"
+          },
+          "tests/fixtures/p19_workflow_guards/candidate_guard.py.txt": {
+            "bytes": 154896,
+            "sha256": "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401"
+          },
+          "tests/fixtures/p19_workflow_guards/reexport_controls.json": {
+            "bytes": 2026234,
+            "sha256": "31722f5cd4008a50e3c84826893c8244fdcdd4c42994ec9b1a0b3a0cf99e7524"
+          },
+          "tests/fixtures/p19_workflow_guards/reexport_sourceproof.json": {
+            "bytes": 7093,
+            "sha256": "ec8d18a9be3e2ab13ef4da77a1fbc2f687654ccd51637f3fa7f8aba0489464ba"
+          },
+          "tests/fixtures/p19_workflow_guards/source.json": {
+            "bytes": 12402,
+            "sha256": "d61a1b28ed327628feceadad78b30e9868a1ea9a084daf2d5cdd4b3251d77226"
+          },
+          "tests/unit/scaffold/test_p18_pregate_adoption_controller.py": {
+            "bytes": 3031,
+            "sha256": "91b883096358689086189d73887e0c3306cf95cc7bb4e3e57fad3eefa582a2df"
+          },
+          "tests/unit/scaffold/test_p19_oracle_controller.py": {
+            "bytes": 11420,
+            "sha256": "2b5f75fb1c0216b3fe06e33a9e0d2da9d1d6f0ac462333f116429fb28d4a34d4"
+          },
+          "tests/unit/scaffold/test_p19_oracle_reexports.py": {
+            "bytes": 2966,
+            "sha256": "b0752954ac0f6a3e29022d1a6012cb7885e64d31b65c4c3a829f48d6ed77e43b"
+          }
+        },
+        "independent_preservation": {
+          "active_oracle_Git_bytes_equal": true,
+          "old280_control_objects_exact_in319": true,
+          "public_pack": {
+            "version": 2,
+            "old_objects": 99,
+            "new_objects": 100,
+            "header_and_SHA1_trailer_valid": true,
+            "all99_original_compressed_object_payloads_exact": true,
+            "only_added_object": {
+              "type": "blob",
+              "oid": "313e4b47b5a88bb015b93234c0801dbdf0cc53cd",
+              "bytes": 70979,
+              "sha256": "a0d6ef79a6874d7b06b0d2a350ddbff692e443de747cb83ae60467275423fefd"
+            }
+          },
+          "historical_ledger": {
+            "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+            "path": "docs/evidence/phase-5/exit-evidence.json",
+            "bytes": 201575,
+            "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+            "line": 1683,
+            "pointer": [
+              "current_protection_default_upgrade",
+              "source_sha256"
+            ],
+            "product_head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+            "source_path": "src/trader/sys/service/paper_protection_source.py",
+            "independent_Git_source_hash_matches_published_field": true
+          },
+          "owner_review_packet": {
+            "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p19-closure-20261202/owner-offers/oracle-reexport-function-c0/",
+            "delivery_bytes": 1717,
+            "delivery_sha256": "68deb5d66d349968f0503e50482ecae312a68a8ad30ef5685941a8aa426126a2",
+            "association_bytes": 861,
+            "association_sha256": "07137a7a06c82dc528e596118ae5db65ddb52a0e68ab5bd22f0a6f599c081a6c",
+            "four_offered_source_control_controller_proof_bytes_match_Git": true
+          }
+        },
+        "controls_reviewed": "All39 added causal source cases and cumulative helper diff were read without running them: dormant owner mutators versus real direct/alias/callback mutation, provisional same-owner dataclass metadata versus actual mutation/evaluated annotation, proved identity callee with scalar versus enum argument, lexical namespace aliases versus actual mutation, and used versus inert function annotation/bound/default observations. Historical child invokes the original parent first; new context binds exact published Git bytes and preserves edited ledger/wrong Git/protected/current-active-pin RED controls. Exact original280 objects are preserved in319.",
+        "history": "Original8d3 actual633PASS/7FAIL and STOP277PASS remain at their original source; c465 incomplete active-copy/manifest closure was detected by Root and superseded by3a65, not accepted as qualification. Old receipts/assets stay in Git.",
+        "runtime_validation": "ALL_SUCCESSOR_BEHAVIOR_UNRUN. Owner static/compile reports only. Reviewer used immutable source/JSON/hash/AST context and stdlib data-only PACK parsing; no fixture/guard/controller/product execution, tests, SQL or jobs.",
+        "known_open_scope": "One current-main official B then required A and authorized workflow-owner adoption remain required. No live canonical workflow asset or phase result was changed by this review."
+      },
+      {
+        "head": "cd63cc579a4b2d579f692c2004b7eac5c5025157",
+        "base": "84303a5cbd055d6988728791dc746c87ebd0934a",
+        "prerequisite": "4d8e075188331f4e4a764da82415cf0ba6e08ad1",
+        "verdict": "CHANGES_REQUIRED",
+        "finding_ids": [
+          "P12-PAPER-PROJECTION-PORT-KIND"
+        ],
+        "scope": [
+          "src/trader/sys/service/paper_financial_source.py:primary_order_data constructor delegation",
+          "src/trader/sys/service/paper_protection_source.py:protection_algo_data/protection_order_data delegations",
+          "src/trader_domain/venue_data.py:exact previously reviewed prerequisite",
+          "tests/unit/domain/test_venue_data.py:exact prerequisite"
+        ],
+        "files": {
+          "src/trader/sys/service/paper_financial_source.py": {
+            "bytes": 314045,
+            "sha256": "a02fac2e8feea98cb9ef32ca32c195777c70910f4fad314d17ffea8f982fbf03",
+            "blob": "52bdc21010de4cab6436ddc7efd2c4148189f16a"
+          },
+          "src/trader/sys/service/paper_protection_source.py": {
+            "bytes": 70865,
+            "sha256": "d4d042b65be3ad2fa2ae77859e22bc7a26edf144d2c6a7d8466dadf3a2727a3b",
+            "blob": "805a47c77329a06659c589957169deda7d7d5e59"
+          },
+          "src/trader_domain/venue_data.py": {
+            "bytes": 658,
+            "sha256": "5f77a26a738bed39db8e4ec122fca034c32caa5caab3f1184f44975cf27671ae",
+            "blob": "8d076825fe653a81393f922fb1221b95b0a3833a"
+          },
+          "tests/unit/domain/test_venue_data.py": {
+            "bytes": 5737,
+            "sha256": "87bc37c2defab3facd94e6d37db229b9836dce5790448816709149f481fbb3e2",
+            "blob": "7cc4984f592b974d7b2e0bdafa1903a46690399d"
+          }
+        },
+        "independent_preservation": {
+          "both_entire_service_files_byte_exact_after_reversing_only_import_and_three_delegations": true,
+          "both_prerequisite_files_exact4d8": true,
+          "venue_core_bytes_unchanged": true,
+          "venue_core_sha256": "70aacbbf168b8adbe0c5ef023ff20867664646c563249ba8fd0e256020ab0d0c",
+          "proof_bytes": 1878,
+          "proof_sha256": "653e3c93ecc13c5e14e33ecf86bb395258ebcf436a2a74d85ff7016e59c21020"
+        },
+        "basis": "Original primary exact OrderRequest, committed PAPER parent, token/deadline and canonical operation.request_bytes checks are retained before projection; original full expected field/type/value and canonical original/projected checks remain afterward. Original protection stage/owned SYSTEM reducing-role/canonical-source validation remains. Generic DATA helper is correct for its existing actual-request-kind contract and exact prerequisite controls remain unchanged. The per-port request-kind restriction previously supplied by the removed fixed constructors is nevertheless lost in the two protection wrappers.",
+        "runtime_validation": "UNRUN. Owner compile/Ruff/format/strict4 reported PASS only. Reviewer read immutable source/constructors/validators/controls and performed stdlib Git/hash/AST/text preservation checks; no product imports/tests/SQL/jobs/sync.",
+        "known_open_scope": "Original valid DATA helper/primary-path source results do not accept the two wrong-kind wrappers or grant native/financial/phase acceptance."
+      },
+      {
+        "head": "dee1c5a7caeffb5cec451d9c938fcf8a9a9841ed",
+        "base": "da3ab997be02d3eaeb4b1d4b0e7b4262378f1f4f",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "scope": [
+          "src/trader_lab/risk_source.py:deferred canonical aggregate DATA and selected require_aggregate",
+          "src/trader_lab/management.py:actual decide aggregate argument",
+          "tests/unit/lab/test_risk_source.py",
+          "tests/unit/lab/test_crp3_management.py"
+        ],
+        "basis": "Raw aggregate canonical JSON and states-list shape remain bounded/validated and the complete original publication is retained, while no RiskState or AggregateContext is constructed from it. Decoding leaves aggregateNone. Single require_aggregate raises RiskSourceUnavailableError(GENERATED_AGGREGATE_FINANCIAL_OWNER_UNAVAILABLE) only on a selected publication with aggregate source present and no owner binding. Entry facts and actual management decide both call that port; no snapshot.aggregate bypass into another LAB decision was found. Entry refusal before preparation is truthful for the currently unsupported aggregate input. Management calls the same port after actual financial preparation/checkpoint, before original decide. Genuine sourceNone remainsNone; future/unselected aggregate source does not blanket-refuse an earlier available boundary.",
+        "files": {
+          "src/trader_lab/risk_source.py": {
+            "bytes": 13110,
+            "sha256": "fef10ad7a35db1d45f9b8562b16c83d1466f32fb998ac6832528a0ef410b8861",
+            "blob": "734fc5594fc770ebef0408ef4cd4dc70c5afe134"
+          },
+          "src/trader_lab/management.py": {
+            "bytes": 9194,
+            "sha256": "ab6eae38dc66ed61944098661a44e3502dcb7f6888f6bb124ea581e85d2f1bdb",
+            "blob": "1cef272f94cbf880b22719590b8e20f0355928a0"
+          },
+          "tests/unit/lab/test_risk_source.py": {
+            "bytes": 35915,
+            "sha256": "27a615c2961a072c143e1ea25912188bdd26b70078b73906e73706ae52cd19d5",
+            "blob": "c7cc958f4d323d41e1ae74a6d33e18b8e7bab39e"
+          },
+          "tests/unit/lab/test_crp3_management.py": {
+            "bytes": 10969,
+            "sha256": "705391474f3699a1cde5167281a35bf035c52c32ccfc313cf6cc15b271226472",
+            "blob": "27234df91ecc11b5abe0780e58224ad27ca4fadf"
+          }
+        },
+        "independent_preservation": {
+          "unchanged_original_Git_bytes_against_da3": {
+            "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+            "src/trader_domain/risk_state.py": "0797ee10ea935f3bb3cb79c9cf009bb296ab557aa5260a82fb5be829f9d9fe1a",
+            "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
+            "src/trader_lab/finance.py": "c560a76fc1ee0e83bd51fadf22b745b53513f27555f3edf8d41508ce2046c54c",
+            "src/trader_lab/runner.py": "ffb3cd2f11efdff30a51de475fc7e8f44d6f849415e99c12e8d420910e89dda1",
+            "src/trader_lab/generated_driver.py": "cf202b144aef0ee5135a61af430e5daf24e6aa2c244c0aac085429b0d7ea71de"
+          },
+          "unchanged_selection": "Original before_event<=boundary AND available_ns<=query; now-only input projection; original checkpoints and cumulative source byte/publication caps.",
+          "unchanged_failure_custody": "No runner/driver/financial owner lifetime or retained-prefix exception body changed. The new source failure propagates through the original error/prefix handling and grants no decision/native action."
+        },
+        "controls_reviewed": "Revised original capture test checks full raw aggregate/state fields retained while typed binding staysNone. Five new literal cases: selected entry refusal; future availability and future boundary preserve earlier original facts then refuse only when selected; real original management RNone answer parity and present-unbound aggregate refusal with existing financial snapshots unchanged. Existing cap/canonical/source-selection controls retained. Control source read without execution.",
+        "runtime_validation": "UNRUN. Owner compile/Ruff/format/strict4 reported PASS only. Immutable source/JSON/hash/AST and existing original caller/constructor review; no product imports/tests/SQL/jobs/sync/guard execution.",
+        "known_open_scope": "Only the raw financial working-state-from-publication defect is source-addressed. ModeB/aggregate still needs complete genuine per-scope financial owner slots and post-prepare binding, original restoration semantics, causal source producer and real affected architecture/Linux/financial runtime qualification. Honest unsupported input is not completed B or whole WLW/phase acceptance."
+      },
+      {
+        "head": "760e7b10b400bf1247b729f5009e1c3b0f2660aa",
+        "base": "b4929cd0264e28821759ea4230ea2fed5e67f69f",
+        "verdict": "C0_SCOPED_SCHEMA_ONLY",
+        "scope": [
+          "src/trader_domain/lab_worker.py:WorkerRequest.task_kind only",
+          "tests/unit/domain/test_worker_task_kind.py"
+        ],
+        "basis": "One optional Literal[STUDY_MEASUREMENTS]|None field is omitted whenNone. Independent reversal removes only that field and recovers the entire original module byte-for-byte. Descriptor types/distinctness, admitted resource ceilings, original immutable processing/delivery deadlines, BacktestMode/reference risk, max_financial_boundaries and all WorkerOutput fields/validation remain unchanged. A closed wire discriminator alone creates no process/admission/dispatcher/Trial or financial authority.",
+        "files": {
+          "src/trader_domain/lab_worker.py": {
+            "bytes": 5153,
+            "sha256": "898841d4aa6add0e212795c725d63cb6a6ef9432f46c33253f34052b705eaaef",
+            "blob": "ced836ea5abae96596776c79e223bdc46724f7ad"
+          },
+          "tests/unit/domain/test_worker_task_kind.py": {
+            "bytes": 2802,
+            "sha256": "540b3126f05d97a9f1ade340a2b16f14ed8c188eb292aa5b68471ae8a8ffee2b",
+            "blob": "8a7f170a8c06bff4ef1dc1ae31ff0547f8449b90"
+          }
+        },
+        "independent_preservation": {
+          "entire_original_module_byte_exact_after_one_field_removal": true,
+          "proof_bytes": 751,
+          "proof_sha256": "e0ccf6fdd7f50c2f78e2e200a3632fa31c9920b91cb98c7a593790bd3998e372"
+        },
+        "controls_reviewed": "Nine source cases: full independent original legacy wire literal/roundtrip, exact purpose-only canonical addition plus original body parity, and closed external values TRIAL/BACKTEST_JOB/MODEL_INFERENCE/empty string/bool/int/list refusal. Original descriptor/resource values and original strict schema remain the test input contract. All nine UNRUN.",
+        "runtime_validation": "UNRUN. Owner compile/Ruff/format/strict2 PASS only. Independent immutable source/diff/constructor/test/byte/hash inspection; no product imports/tests/SQL/jobs/sync.",
+        "known_open_scope": "SCHEMA_ONLY. Root parser/argv and actual fixed purpose admission, job dispatch, ONE StudySpec/data/bounds/seal producer, durable study outcome/journal and runtime qualification remain OPEN_NOT_IMPLEMENTED. This field does not prove executable study admission, source completeness, extra TrialN or phase acceptance."
+      },
+      {
+        "head": "462541e62131855b47119ec2a8d59f90777d773b",
+        "base": "cd63cc579a4b2d579f692c2004b7eac5c5025157",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "finding_ids": [
+          "P12-PAPER-PROJECTION-PORT-KIND"
+        ],
+        "scope": [
+          "src/trader/sys/service/paper_protection_source.py:two destination-kind branches only",
+          "tests/unit/sys/service/test_paper_data_projection.py",
+          "tests/unit/sys/service/__init__.py:docstring package marker"
+        ],
+        "files": {
+          "src/trader/sys/service/paper_protection_source.py": {
+            "bytes": 71203,
+            "sha256": "14b19543656603e72add40d501ab57afc9663dd9ffed044157f669b5f706c042",
+            "blob": "659ea11bfe2542a87dbfd7e460f922b8c6c80892"
+          },
+          "tests/unit/sys/service/test_paper_data_projection.py": {
+            "bytes": 3335,
+            "sha256": "5dadc1f75c7b98abd76b2b3717049b06dc9791ef853b78be1cd9eb0cef59bb9d",
+            "blob": "dae13377487079589b05a88346b3a87e2c1fb675"
+          },
+          "tests/unit/sys/service/__init__.py": {
+            "bytes": 31,
+            "sha256": "980855818f69306c7abc50e2d407cafe921820813d7e0286d468dd285fa4bac6",
+            "blob": "646a65a80b17515c85ffadf83e0b047d25177558"
+          }
+        },
+        "basis": "The two native protection projection wrappers restore only the destination-kind validation lost by cd63. Original shared authority/current-stage/canonical checks stay first and unchanged; the original destination constructor is reused on the wrong-kind path to preserve ValidationError. Matching original type still reaches the exact public DATA helper once. No financial formula, original full authoritative request, operation bytes, stage/owner/guard or CoreSnapshot contract changes.",
+        "independent_preservation": {
+          "entire_PPS_byte_exact_against_cd63_after_removing_two_new_branches": true,
+          "unchanged_Git_files_against_cd63": [
+            "src/trader/sys/service/paper_financial_source.py",
+            "src/trader_domain/venue_data.py",
+            "src/trader_domain/venue_core.py",
+            "tests/unit/domain/test_venue_data.py",
+            "tests/unit/service/test_native_paper_fill_protection.py"
+          ],
+          "proof_bytes": 1876,
+          "proof_sha256": "7fd9c7539e5f93efe948fcc929349e7c409f26ddd75eaf86b4c72e28daa9aa5c"
+        },
+        "controls_reviewed": "New observer wraps the original live Algo DATA method reached by the actual native delayed-fill normal protection pipeline. It obtains the same current economic operation/issued stop request/token/deadline, invokes wrongOrder without mocking require/stage/grant, expects the original ValidationError, then runs the original correct Algo port and retains authoritative request/envelope/operation bytes. Old cd63 would return AlgoRequest from wrongOrder and fail this assertion; no manufactured stage is needed. Existing fixture/test pipeline bytes remain unchanged. Necessary service package marker is docstring-only.",
+        "runtime_validation": "ALL_BEHAVIOR_UNRUN. Owner compile/Ruff/format/strict6 reports only. Exact source/control/hash/text preservation reviewed independently, with no product imports/tests/SQL/jobs/sync.",
+        "known_open_scope": "Opposite genuine emergencyOrder native stage is NOT_PROVEN; only its symmetric source guard is reviewed. Actual affected Linux/native protection/runtime qualification remains required. Scope C0 closes the source finding only and grants no phase/native effect acceptance."
+      },
+      {
+        "head": "605ab3b860274014c049d278a79f37de6ea9d2c8",
+        "verdict": "CHANGES_REQUIRED",
+        "finding_ids": [
+          "P12-STUDY-PROJECTION-BYTE-BOUND"
+        ],
+        "scope": [
+          "src/trader/learn/retune.py",
+          "src/trader/store/repos/lab.py",
+          "src/trader_domain/lab_batch.py",
+          "src/trader_domain/lab_retune_source.py",
+          "src/trader_domain/lab_study_measurements.py",
+          "src/trader_lab/retune_measurement_wire.py",
+          "src/trader_lab/retune_measurements.py"
+        ],
+        "files": {
+          "src/trader/learn/retune.py": {
+            "bytes": 6970,
+            "sha256": "bda01819f59f6330ee59f5d7e6d416416fe21cb43159b8427fc9c846dbcb4161",
+            "blob": "468565eb5400f0b84113e1260843cbe5ee4ce68e"
+          },
+          "src/trader/store/repos/lab.py": {
+            "bytes": 39469,
+            "sha256": "4b8c69983df1689e20e9cca90fd8e052ccd2d77bc668b7b3b53f902d4cb5c184",
+            "blob": "2f5a69f3fac5dcf960754b6d7354be468f9c23a5"
+          },
+          "src/trader_domain/lab_batch.py": {
+            "bytes": 1247,
+            "sha256": "0da66df88518850fdab446afd66c8ecfd2fcb3e499dcb79225baa10eaef5c4c6",
+            "blob": "a8bf664e1b2aa336c3dec6565558ad17e26f3f5b"
+          },
+          "src/trader_domain/lab_retune_source.py": {
+            "bytes": 3093,
+            "sha256": "870563c44f3695a64b090088c935eb3b3bd3fa763f626f1b6f40760dc600e132",
+            "blob": "e76a52e3c3141c90841fc2ac4105d81ad4bb424d"
+          },
+          "src/trader_domain/lab_study_measurements.py": {
+            "bytes": 16063,
+            "sha256": "e698cb74086f57e8f2e7869ff3981770c184133117fa2c705e569e17a64dd816",
+            "blob": "4a7dde5dd4860ef3c5f8ee9cbf2faad2e6873efa"
+          },
+          "src/trader_lab/retune_measurement_wire.py": {
+            "bytes": 15994,
+            "sha256": "55ae27496955b8262a3dff76382d532fca0341a1e9295bcf8801759374067945",
+            "blob": "b190a39b0acacfe2277a1697d4998fe3810cee82"
+          },
+          "src/trader_lab/retune_measurements.py": {
+            "bytes": 27315,
+            "sha256": "37273298b7ab40ddedbf1a78a2f06c2c98cd828e233a20632b81d5f132904dc1",
+            "blob": "739a3abea2367dff66080ff983c264fa5ddf513d"
+          }
+        },
+        "independent_preservation": {
+          "RegisteredBatch_class_AST_exact_move": true,
+          "Store_same_object_reexport": true,
+          "six_original_numeric_DTO_helper_ASTs_exact": [
+            "RetuneMeasurementError",
+            "_count",
+            "_reference",
+            "RetuneBootstrapPolicy",
+            "RetuneReplayCoverage",
+            "RetuneUnavailable"
+          ],
+          "Core_restore_retune_run_keeps_original_committed_batch_binding": true,
+          "Root_newer_Repo_bodies_not_reviewed_or_authorized_for_copy": true
+        },
+        "reviewed_contracts": "Input requires the actual full ordered JobSpec digest roster and bounds cumulative bundle/finance bytes, records, references/cells and bootstrap work. Original bundle decoder requires final LF, exactly3 envelope lines, exact canonical reconstruction and actual RunSeal verification, so new newline record pre-count is consistent. Assembly checks actual bundle.job/seal, FailedTrial.job and episode batch; original shortfall compiler joins profile, accepted intent/hash/approval/verdict/native entry/retained marks before its existing economic source once. Existing numeric checks retain whole candidate roster, actual registered source/cost/profile/fold/pair/maturity and explicit unavailable for empty groups/blocks/pairs. No missing tuple is promoted to zero coverage. Missing source can yield an explicit incomplete DATA projection; that path has the named byte-limit defect.",
+        "delivery_boundary": "Separate lab-study-measurements-v1 domain binds original subject/recipe/payload and full outcome bindings, without borrowing a RunSeal. Received projection checks prefix outcome binding, design window/policy and bounded unique compiled references. These are DATA/corruption/binding checks, not source or worker execution authority. measurement_code_version is DATA; independent Core/Root exact-code/admission and actual source/coverage producer remain necessary. Core must not treat an empty/partial projection as complete or replay statistics/Shortfall to mint authority.",
+        "runtime_validation": "UNRUN. Owner source7 static PASS reported; direct tests are being authored separately and were not part of this frozen review. Reviewer read immutable seven source paths/callers/codecs and exact hashes/AST only; no product import/measurement/test/SQL/job/sync.",
+        "known_open_scope": "New public execute path remains CHANGES_REQUIRED for bounded retained output. Original report/judgement missing facts, actual full StudySpec/input/coverage/pair producer, Root parser/argv/worker-purpose execution, independent admission, durable study result/finalizer and native start→PAPER→durable/recovery proof remain OPEN. No extra TrialN/Core statistics/bootstrap census or whole-study/phase acceptance is granted."
+      },
+      {
+        "head": "feb7e29374194aff3a5c44614433327baf38f818",
+        "base": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "verdict": "CHANGES_REQUIRED_RECEIVING_COMPOSITION",
+        "finding_ids": [
+          "P12-NATIVE-RECEIVING-MIGRATION9-MISSING"
+        ],
+        "scope": "Exact original74 native/financial/capture source-test manifest plus35 Python producer dependencies, accepted bounded PaperSteps/initial-risk/risk-owner/ENC2/test-pin deltas and exact InvocationPublication append. No605/760/H6fe735/eventf60/result1eb/P10generalization adoption.",
+        "proofs": {
+          "native-integration-final-proof.json": {
+            "path": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-native-integration-e4de/.cache/native-integration-final-proof.json",
+            "bytes": 36109,
+            "sha256": "522ccffe5166772e9a3d1b91db61aa7f5e43ff5ac173894b04f468c4de7eeaf4"
+          },
+          "native-manifest-adoption.json": {
+            "bytes": 18463,
+            "sha256": "97742a6a4497f6b3480276be0fc01019893a4c92b88a3547068e8dd98111bd69"
+          },
+          "native-dependency-adoption-proof.json": {
+            "bytes": 16868,
+            "sha256": "e49e7818ae19ed367016d3f232552094c435edfd14700b40e51b4a6b769408c5"
+          },
+          "native-bounded-deltas.json": {
+            "bytes": 2549,
+            "sha256": "75be9dcf1584d4c9a38177d72e26bf5984dec1334ae8e5f72e2708139e051c92"
+          }
+        },
+        "original_offers": {
+          "source_head": "185a2f61784ec38c1e2625e44177ba9c8f5bd1d5",
+          "directory": "C:/Users/NSDAA/CRYPTO/.cache/integration/p15-resume-20261203/source-offers/",
+          "p12-native-closure-185.json": {
+            "bytes": 17549,
+            "sha256": "0f1bc1237df41d2c2e4dd1519d04afd779363cd4204661cfaa6c12c9f670727a"
+          },
+          "p15-producer-dependencies-185.json": {
+            "bytes": 32985,
+            "sha256": "e1243b0ae81835575b3d7073f68fa8324cbc22f8541a5a70be9226dce6bf0f5c"
+          },
+          "source_review_reuse": "Original scoped P15 receiving SourceC0 through185 only. Original D15 223PASS99FAIL26ERROR and D17 64PASS11FAIL/no native remain RED; target composition and runtime are separate."
+        },
+        "independent_preservation": {
+          "actual_target_Git_hash_length_checks": 124,
+          "target_pin_mismatches": 0,
+          "initial74_final_exact": 67,
+          "exact_declared_seven_deviations": [
+            "src/trader_lab/management.py",
+            "src/trader_lab/risk_source.py",
+            "src/trader_domain/lab_risk_unit.py",
+            "tests/unit/lab/test_crp3_management.py",
+            "tests/unit/lab/test_lab_risk_unit.py",
+            "tests/unit/lab/test_crp3_plan.py",
+            "tests/unit/lab/test_risk_source.py"
+          ],
+          "all35_dependency_Git_bytes_match185": true,
+          "dependency_actual_new_files": 30,
+          "existing_package_markers_preserved": 5,
+          "protected_model_family9_and_original_transport2_match_a479": true,
+          "no_missing_eager_internal_module_in_113_source_frontier": true,
+          "InvocationPublication_old_Root_prefix_byte_exact_and_decl_AST_matches185": true,
+          "RegistrationSource_exact_AST_move_to_source_document_with_same_object_reexport": true,
+          "learn_records_delta_is_reviewed69bc_only": true,
+          "ENC2_five_new_helpers_AST_exact13c": true,
+          "ENC2_other_Root_namespace_definitions_unchanged": true,
+          "ENC2_check_open_scan_integrate_reviewed_literal_modes_into_original_Root_ASCII_bodies": true,
+          "ENC2_paired_test_byte_exact13c": true
+        },
+        "critical_paths": {
+          "src/trader_domain/brain_invocation.py": {
+            "bytes": 4582,
+            "sha256": "ec4e79c2c89ad901fadc9886e45332447cffd9c9e2cac1d779f2197afa163cac",
+            "blob": "5f343fe9ca54e0213d8964ba0dcf44dfd6de8166"
+          },
+          "src/trader/store/migrate.py": {
+            "bytes": 7482,
+            "sha256": "2d8d5e03546999864cb3b0f636886dab4437a33db2bf20657e299dd3f4d045ef",
+            "blob": "70fd8a32773545133b2217d5b9bf332a8e16f840"
+          },
+          "src/trader/store/repos/strategy.py": {
+            "bytes": 19466,
+            "sha256": "21a06a3e5391dbdae9a6045f558947531b652170960858f09974872609e2316b",
+            "blob": "35e9986f9ed102e53ac53c29208161357ec9c699"
+          },
+          "src/trader/store/repos/promotion.py": {
+            "bytes": 55422,
+            "sha256": "4f9282d831e9a3dd43b667672ecb530d5836781f1df128771337c1f0ebb1a159",
+            "blob": "30a02d6bf09c0276d25b26747916a063084e6752"
+          },
+          "tests/architecture/rules/encoding.py": {
+            "bytes": 14487,
+            "sha256": "888f8395a6d5a43a4dd94542375de99f6d3224126e8a5f6e163afb78feeac4f2",
+            "blob": "a46a4f4470e8c469d35dc0c6b567fd6065cff9f9"
+          },
+          "tests/architecture/test_encoding_literal_modes.py": {
+            "bytes": 5646,
+            "sha256": "818617bb4bf25a0595e8ec545390fd3b7c92c15c77e4f34e0b3921af9db8e33c",
+            "blob": "c14ce8dc244fc7f0c1d106fdc47d365e7e52072a"
+          }
+        },
+        "reviewed_boundaries": "Generated kernel still uses actual profile financial state and original risk facts; dee1 selected aggregate source refusal and actual owner limitations remain. Original finance/capture/ModeR/instrument/source-body C0 is reused only for matching actual bytes. Appended InvocationPublication is source DATA, not execution/completion proof. Current Store FULL/connection/migrate transaction and original external codecs/guards are preserved. Existing boundary before-hash list refers to the prepared pre-dependency cut, not an assertion that all files equal overalla479: lab_spec is the exact received RegistrationSource reexport and learn_records is the reviewed69bc delta.",
+        "static_association": {
+          "owner_report": "compile124/Ruff113/format113/strict122 PASS only; old missing8/API1 RED retained",
+          "strict_log_bytes": 46,
+          "strict_log_sha256": "fc0ea8be9e617cf939f9fa1095a65bf7b0c98ecb380844796bb8efb6b2abf4f7",
+          "strict_log_read": "Success: no issues found in122 source files; no reviewer rerun"
+        },
+        "runtime_validation": "ALL_NEW_FUNCTIONAL_RUNTIME_UNRUN. Reviewer read immutable source/import/codec/DDL/catalog/offer contracts and exact Git/hash/AST data only. No SQL, product imports, tests, native/Linux/SSH/jobs/sync.",
+        "known_open_scope": "Missing migration9 prevents full receiving closure for dormant new Store APIs. Actual fresh/reopen/migration/native ModeR/source-capture/current-instrument/financial start→PAPER→durable result→recovery proof remains pending; types/import source availability alone grant no SQL/schema/phase acceptance. Excluded followups and Study projection-byte finding remain OPEN in their own exact scopes."
+      },
+      {
+        "head": "8118c468de5caa8198b7e1fb257e34220ce6704f",
+        "base": "feb7e29374194aff3a5c44614433327baf38f818",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader_domain/guard_wire.py:three field-local mapping serializers and one upstream flat helper/export",
+          "src/trader_domain/risk_ceilings.py:PaperSteps same-function private alias",
+          "tests/unit/domain/test_guard_facts_wire.py"
+        ],
+        "files": {
+          "src/trader_domain/guard_wire.py": {
+            "bytes": 32441,
+            "sha256": "dcfe3f5a84e6d2fae7b3d9ce4a845ab9fc1a391a5b9bbd94e23fc9e1cfa2c502",
+            "blob": "b779759f2b31d191e2d29266aba4fcb84ecef04d"
+          },
+          "src/trader_domain/risk_ceilings.py": {
+            "bytes": 64934,
+            "sha256": "aca6e39d72add43822b09737cadd05d9ce72a37d8ac7af233ede10fcec58f96b",
+            "blob": "4d1e0ffffa63047b68d7ed926df25311a5778d08"
+          },
+          "tests/unit/domain/test_guard_facts_wire.py": {
+            "bytes": 5721,
+            "sha256": "aa87e943dab05db575dd1fa84094e83da749b696ae6ac10fb608fc0025a25590",
+            "blob": "61c1ffd82198ae898adfd947eec5cfc298a25313"
+          }
+        },
+        "basis": "Exactly leverage_in_force, registered_authorities and actual outervenues mappings gain field-local WrapSerializer metadata. One flat frozen_mapping_wire passes dict(value) to the original declared key/value handler; three PaperSteps fields consume the same function through the retained _paper_steps_mapping alias. No recursive/untyped serializer, authority-field drop, global warning/fallback, constructor/financial/body/schema change is introduced. Registry labels remain DATA and grant no authority.",
+        "independent_preservation": {
+          "proof_bytes": 2909,
+          "proof_sha256": "62d7829359abe85945d07885fea28f77ca862b8b6bd0f56e4aa0239975088286",
+          "native_wire_VenueProfile_oldPaperStepsTest_bytes_unchanged": true,
+          "guard_codec_get_type_hints_default_strips_Annotated": true,
+          "actual_safebox_parity_schema_uses_fixed_RECORD_TYPES_and_default_get_type_hints": true,
+          "new_helper_not_added_as_wire_record": true
+        },
+        "controls_reviewed": "Twelve authored source cases use original PAPER guard producer graph, native-versus-original legacy full roundtrip, independent leverage/registry literals, immutable original and legacy-decoded maps, and strict external leverage/registry/venue/authority-value refusals. SafeBox original parity source read; no parity/control execution.",
+        "runtime_validation": "All12UNRUN. Owner compile/Ruff/format/strict5 reports only. No reviewer product import/test/SQL/runtime/job/sync.",
+        "known_open_scope": "Actual full graph serializer/SafeBox/native qualification remains required. Field-local metadata and registry DATA do not prove original actor/current authority or whole phase acceptance."
+      },
+      {
+        "head": "12a0d7e217078162c2e6ffe8ccc062909dc020e9",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader_domain/paper_financial.py:neutral required CorePoolInputs/CorePoolProjection and original pool loop extraction",
+          "tests/unit/domain/test_core_pool_projection.py"
+        ],
+        "files": {
+          "src/trader_domain/paper_financial.py": {
+            "bytes": 97667,
+            "sha256": "95d24c47ea6d466b73bfe67de4c0cad090303dc04ac401359ef9b3a07af9a773",
+            "blob": "f19c5c6434a29e16d92e053718a2d323b929d6f4"
+          },
+          "tests/unit/domain/test_core_pool_projection.py": {
+            "bytes": 15897,
+            "sha256": "07f8b3384780d078a784bbacc9d4b0277492710e5b71f3615a9708f53b18ac4c",
+            "blob": "a37a5c299f3f4c2f29771fab394370bb0454fbf6"
+          }
+        },
+        "basis": "The original PAPER pool loop is extracted once with explicit pools/initial-wallet/policy inputs and original PAPER wrapper values; original _pool_terms cash math is unchanged. Neutral facade requires actual declared Core roster/order, common SIM/BACKTEST book, matching pool scope/prices/flows/genesis/history cut, linear crypto-perpetual units, actual held frame and consistent explicit BASE/STRESS labels. None is not relabeled BASE. No currency-text whitelist rejects legitimate KrakenPF/USD accounting. Original reservation book/pool/dispatched-owner scope is checked, while caller custody/genesis/source and pending reservation admission remain original owner obligations, not facts inferred from type/hash.",
+        "independent_preservation": {
+          "original_nonchanged_top_level_definitions_AST_exact": 77,
+          "original_pool_terms_body_AST_exact": true,
+          "PAPER_wrapper_passes_original_initial_map_policy_pools_policy_hash_once": true,
+          "neutral_roster_normalized_to_explicit_initial_wallet_order": true
+        },
+        "controls_reviewed": "Eighteen literal source cases use genuine native Core execution/cash: two members share one pool seed with original fees/funding/flows and canonical reopen; native pending margin once; map-order invariance; real SIM/BACKTEST separation and explicit worlds; exact roster/prices/freshness/ledger scope; future native-cut refusal; KrakenPF/USD accepted; dated/inverse scope explicit; held-frame PnL literal. The fixture empty ledger is declared actual untouched genesis, not a claim of complete reservation ownership.",
+        "runtime_validation": "All18UNRUN. Source/constructor/math extraction/control/AST inspected without product execution. No native/Store/FULL or complete ModeB validation.",
+        "known_open_scope": "Returns original cash graphs only. Actual financial owner pool genesis/start-wallet custody, aggregate/ModeB account/R7 binding and runtime qualification remain OPEN; this port is not a PAPER financial cut, risk grant or durable Store proof."
+      },
+      {
+        "head": "2c6551a27db2dfa003c573dcaa51653919f07ed3",
+        "base": "b92ec0e21cbf7676f39297fea5286c4bce2a67ee",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "scope": [
+          "src/trader_domain/venue_core.py:CoreSnapshot.detached three native model copies only",
+          "tests/unit/domain/test_core_snapshot_detach.py"
+        ],
+        "files": {
+          "src/trader_domain/venue_core.py": {
+            "bytes": 116685,
+            "sha256": "8d515110fcc92c66004949f9ffb2d78a3731c4e24bec9b14952c9569c64a2641",
+            "blob": "a0ec4f100b741488d81d95bc31c9d4c431b8f3b3"
+          },
+          "tests/unit/domain/test_core_snapshot_detach.py": {
+            "bytes": 5699,
+            "sha256": "a4984cbbbcc2ee0b8d4bbe433d7830e6950cf650346762298b63892ec93fb3ac",
+            "blob": "4c4e08120f7d240579ccc7b2b141238f1cf544b8"
+          }
+        },
+        "basis": "Only the internal already-native profile/order/algo JSON→typed-model copying roundtrips become model_copy(deep=True). This preserves valid native Decimal representation and independent nested model copies without changing the original financial/matching/funding bodies. Existing final dataclasses.replace still runs CoreSnapshot.__post_init__ and unchanged _request scope/key/nonNone-envelope and time guards. External snapshot/financial codecs, native_wire, strict external Decimal input and original actual authority refusal remain unchanged.",
+        "independent_preservation": {
+          "proof_bytes": 988,
+          "proof_sha256": "09142a805a3d9b6aeaf265ba3c7dd93b2e75726e6ff3400a330888f67ee0e891",
+          "whole_Core_module_AST_exact_after_restoring_only_detached": true,
+          "external_request_guard_source_read_unchanged": true
+        },
+        "controls_reviewed": "Five cases preserve scientific profile cap/order quantity/algo trigger native values and independent profile/bracket/order/scope copies; original canonical reopen and continued stop execution retain literal wallet money. Genuine original Risk/E2-approved nonNone-envelope request is accepted through the actual native input path and still fails original export snapshot guard. No fake model mutation or own-DATA counterfeit control was added.",
+        "runtime_validation": "All5UNRUN. Owner compile/Ruff/format/strict2 PASS reported only. Original D18 valid-native-Decimal RED remains historical; no current execution/financial/phase acceptance.",
+        "known_open_scope": "Internal valid-native copy repair only; actual affected snapshot/export/reopen/financial/native qualification remains required. No global direct dump_json call or external decoder/persistence grammar was changed.",
+        "metadata_history": [
+          {
+            "recorded_literal_cases": 6,
+            "actual_literal_cases": 5,
+            "reason": "Root corrected original declared count; four test functions with one two-case literal parameterization. Same source/test hashes and scoped C0.",
+            "reported_docs_only_successor": "fbb10e3dc8",
+            "updated_utc": "2026-12-03T18:52:40.230183+00:00"
+          }
+        ],
+        "authored_literal_cases": 5,
+        "authored_test_functions": 4
+      },
+      {
+        "head": "75143ab5490ece1a6642f90bc4f005bd816d400a",
+        "base": "feb7e29374194aff3a5c44614433327baf38f818",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "finding_ids": [
+          "P12-NATIVE-RECEIVING-MIGRATION9-MISSING"
+        ],
+        "scope": [
+          "src/trader/store/migrate.py:one core.db catalogtuple9",
+          "src/trader/store/migrations/0009_promotion.sql:exact original185",
+          "tests/unit/store/test_e4_migrate.py:exact original185 paired expectation",
+          "tests/unit/store/test_promotion_migration.py"
+        ],
+        "files": {
+          "src/trader/store/migrate.py": {
+            "bytes": 7517,
+            "sha256": "0e45f62d7a3e37adb547911b8e86546e910840d0fd0655114d86b098b76324de",
+            "blob": "52d4efa822178eb964cccaff25abe6c51c48aeb5"
+          },
+          "src/trader/store/migrations/0009_promotion.sql": {
+            "bytes": 4149,
+            "sha256": "1a756ebeb2db8249536d607387546363f4a13a983aea68beeca3c8411d0aaa38",
+            "blob": "16584a50020b314d72630f9f8ddbfb6530cbde88"
+          },
+          "tests/unit/store/test_e4_migrate.py": {
+            "bytes": 6196,
+            "sha256": "6787bfdecb540ed04957d8a0ec5c20ba9407007e7ee6e90a44f6f533a96226a7",
+            "blob": "0aaa80cb585425a3329db6963f9190f85a131fd3"
+          },
+          "tests/unit/store/test_promotion_migration.py": {
+            "bytes": 5845,
+            "sha256": "51308ee8b6425e45b81a6e03d52082f4735cdc794992e15ef85a0c11d0d536bb",
+            "blob": "04a2d2ee1bbacceeded8e9564953cc265a20128f"
+          }
+        },
+        "independent_preservation": {
+          "SQL9_bytes_exact185": true,
+          "paired_e4_test_exact185": true,
+          "whole_prior_migrate_bytes_exact_after_tuple9_removal": true
+        },
+        "controls_reviewed": "Actual StrategyRepository.read on a genuine FULL WriterThread returnsNone for an absent original ID, has no strategy/audit rows, closes and reopens the same database. Original7 table update/delete triggers are tested with explicit schema-only rows and AuditLog fixture; they are immutable-table tests, not claims of a valid strategy/promotion grant. Original e4 strict/full/checksum/idempotent/reopen expectations remain, with the genuine new version/tables.",
+        "runtime_validation": "SQL/runtimeUNRUN. Owner compile/Ruff/format/strict3 reported PASS only; no reviewer database execution.",
+        "known_open_scope": "Closes missing-source dependency only. Fresh/reopen/versioned migration and actual affected new repository/native integration qualification remain required. Original feb7 CHANGES_REQUIRED and dormant-API distinction preserved."
+      },
+      {
+        "head": "95d0360ef7e4d7ff84b9c1ff63a27dfd94db6826",
+        "base": "605ab3b860274014c049d278a79f37de6ea9d2c8",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "source_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "finding_ids": [
+          "P12-STUDY-PROJECTION-BYTE-BOUND"
+        ],
+        "scope": [
+          "src/trader_lab/retune_measurement_wire.py:bounded projection admission and visible retained debt",
+          "tests/unit/lab/test_retune_measurement_wire.py:causal cap/stop controls"
+        ],
+        "files": {
+          "src/trader_lab/retune_measurement_wire.py": {
+            "bytes": 19426,
+            "sha256": "71ce68e387a0c6a20b08f0e4b6708fec4e53c6702ab532cc72d4ae3f2c406c30",
+            "blob": "ffdeaeff632f853c58febe64d3d461576c8bb38a"
+          },
+          "tests/unit/lab/test_retune_measurement_wire.py": {
+            "bytes": 16793,
+            "sha256": "e3f7bb7d332139f3fdb18fad864a140a0dc35f2e1697c976a6dfd5324469fab0",
+            "blob": "dccc9ef3156e4c487c7e44fe5d55779e3d1eb17a"
+          }
+        },
+        "basis": "No early missing-source success bypass remains. Initial minimum admission precedes work/checkpoint; missing rows and completed compiled sources are retained then checked immediately; every numeric/general cancelled/stopped/error route retains actual projection and updates independent publication eligibility. There is only one public successful return, after admission. Already-completed actual DATA is not truncated or relabeled incomplete zero; .result/.pending may exceed the projection cap explicitly, while.admitted alone is bounded orNone.",
+        "independent_preservation": {
+          "original_L0_study_schema_numeric_kernel_batch_and_retune_parser_bytes_unchanged_against605": true,
+          "successful_executor_return_line": 458,
+          "success_return_preceded_by_same_admission": true
+        },
+        "controls_reviewed": "Original real observer-stop prefix now checks admitted identity. Tiny minimum blocks decoder/compiler/numeric/observer work; sourceNone with actual full ordered FailedTrial roster exercises1/400/large caps; first overflow retains prior bounded missing prefix and actual debt. Actual cancel/timeout after admitted missing facts preserves cause/identity. Pure unit admission uses original economic source wire as explicit synthetic DATA and does not claim native capture/compiler success.",
+        "runtime_validation": "Reviewer runtimeUNRUN. Owner source C0/static2 and D19 no named cap-case failures reported; not interpreted as a complete successor behavior pass or qualification.",
+        "known_open_scope": "Root worker/sealer must preflight complete outer UTF8/framing overhead and publish only.admitted; preserve pending actualDATA/UNKNOWN separately from cleanup. No actual worker lifetime, full study producer/admission/finalizer/TrialN/phase acceptance inferred."
+      },
+      {
+        "head": "465bc46576272b2ec5bed8ef916eb0e6e1ca91c3",
+        "base": "feb7e29374194aff3a5c44614433327baf38f818",
+        "verdict": "C0_SCOPED_SOURCE_ONLY",
+        "scope": [
+          "src/trader_domain/lab_stats.py:exact-constant branches in raw_moments/politis_white_block only",
+          "tests/unit/domain/test_lab_stats_constant_series.py"
+        ],
+        "files": {
+          "src/trader_domain/lab_stats.py": {
+            "bytes": 22996,
+            "sha256": "7419c2422dd3f39d14bb2e796f19e886194f302ea5493e43d8b10807c2db24fb",
+            "blob": "cae14380d4cdf569511d9f4e97ca3dccf816d1b9"
+          },
+          "tests/unit/domain/test_lab_stats_constant_series.py": {
+            "bytes": 4280,
+            "sha256": "50158acebed0ce3ace6e62b8acf2107b5c186bd094b7d0759ab8c0fa653be0a1",
+            "blob": "bd2f66a0e7d6b0b1a18fcde9cee66b652f026908"
+          }
+        },
+        "basis": "After the original native validation, count and allocation checks, exactly equal projected values take a mathematically degenerate path. Inside original LEARN_CTX34, raw moments retain+first displayed mean, actual zero sample variance and undefined Sharpe/skew/kurtosis; PW retains its documentedNone. No epsilon/tolerance/rounding threshold/new estimator or broad DATA revalidation change. _mean and every nonconstant statement remain original.",
+        "independent_preservation": {
+          "prepared_old_source_same_final_controls_head": "e3b146e752558ca6bfeef59bbaed5d7e6daca918",
+          "whole_old_source_bytes_exact_after_two_branch_removal": true,
+          "new_control_bytes_exact_on_old_source_carrier": true,
+          "proof_bytes": 2312,
+          "proof_sha256": "909d77242f92fbab28fc79b918899cafc74a83431a2ce428c4edbe9707ef2a33"
+        },
+        "controls_reviewed": "Seventeen source cases cover actual ExactRatio thirds/sign/scale projection, native40digit constants and34digit displayed mean, equivalent Decimal representations, original nonconstant literal moment/PW golden plus near small distinct values, invalid allocations/nonfinite values and short series. Same final controls are present on prepared old-source carrier; no old/new behavioral campaign was executed.",
+        "runtime_validation": "All17authored controlsUNRUN. Owner static3 PASS only. Root-reported actual D19 corrected failed node test_nonterminating_financial_ratios_survive_the_original_statistical_boundary line531/pairedNone remains historical RED; this is source repair only.",
+        "known_open_scope": "Affected original statistical/retune boundary and broader functional/native qualification remain required; no complete Study/worker8065/phase behavior grant."
+      },
+      {
+        "head": "8065c7f0ad8c724948a7ff5ac2a5d17e11f0b2ab",
+        "docs_only_successor": "748110f71bc935accd3e288a6f845e0584ff96f3",
+        "verdict": "C0_SCOPED_EXECUTABLE_STUDY_DATA_ONLY",
+        "scope": [
+          "src/trader/learn/retune.py",
+          "src/trader/store/repos/lab.py",
+          "src/trader_domain/lab_batch.py",
+          "src/trader_domain/lab_retune_source.py",
+          "src/trader_domain/lab_study_measurements.py",
+          "src/trader_domain/lab_worker.py",
+          "src/trader_lab/retune_measurements.py",
+          "src/trader_lab/retune_measurement_wire.py",
+          "src/trader_lab/study_worker.py",
+          "src/trader_lab/worker.py",
+          "src/trader_lab/__main__.py",
+          "src/trader/learn/lab/process.py",
+          "tests/unit/lab/test_study_worker.py"
+        ],
+        "manifest": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p12-resume-20261203\\source-offers\\study-worker-first-cut-8065.json",
+          "bytes": 4735,
+          "sha256": "d2a94fc9c9d85a0c7353f895c18416aa1f060221b3797951d99cf050993ec95c",
+          "files": [
+            {
+              "path": "src/trader/learn/retune.py",
+              "bytes": 6807,
+              "sha256": "4c9017af3e61ff2f780acb38ec97e65b485614a4d157abf6152abec66f302fd8",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader/store/repos/lab.py",
+              "bytes": 54414,
+              "sha256": "6392ac8e7f16600c28bc1a651390b9b159422082821d0bc06e8c30fabe206181",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_domain/lab_batch.py",
+              "bytes": 1247,
+              "sha256": "0da66df88518850fdab446afd66c8ecfd2fcb3e499dcb79225baa10eaef5c4c6",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_domain/lab_retune_source.py",
+              "bytes": 3093,
+              "sha256": "870563c44f3695a64b090088c935eb3b3bd3fa763f626f1b6f40760dc600e132",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_domain/lab_study_measurements.py",
+              "bytes": 16063,
+              "sha256": "e698cb74086f57e8f2e7869ff3981770c184133117fa2c705e569e17a64dd816",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_domain/lab_worker.py",
+              "bytes": 7177,
+              "sha256": "6cd12c71e52e55865306166f25e9947db4d29455daf7cd203c0a5a90d2834d0c",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_lab/retune_measurements.py",
+              "bytes": 27315,
+              "sha256": "37273298b7ab40ddedbf1a78a2f06c2c98cd828e233a20632b81d5f132904dc1",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_lab/retune_measurement_wire.py",
+              "bytes": 19426,
+              "sha256": "71ce68e387a0c6a20b08f0e4b6708fec4e53c6702ab532cc72d4ae3f2c406c30",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_lab/study_worker.py",
+              "bytes": 9228,
+              "sha256": "ddb1c15303ba96c724bbbbebad59d597966bd547c7afa901a30e159f179489dc",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_lab/worker.py",
+              "bytes": 13304,
+              "sha256": "769444593f268114ea3c1fed28ba415c7c147dcedecd5a6601376a0048499a18",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader_lab/__main__.py",
+              "bytes": 3894,
+              "sha256": "19e83e8fd5cebc26cc8c6b7c6d8c2282cb195b3251ea9033dec2c5636b0d5f56",
+              "test_defs": []
+            },
+            {
+              "path": "src/trader/learn/lab/process.py",
+              "bytes": 51316,
+              "sha256": "5348d94851eff3300f88283f03be46679ef248b72266470ae80c288c80a02ba2",
+              "test_defs": []
+            },
+            {
+              "path": "tests/unit/lab/test_study_worker.py",
+              "bytes": 11950,
+              "sha256": "30025655c368ff7a0e1857080c600b853da3136c2ffc5d8ecf13ac1c2c5402e8",
+              "test_defs": [
+                "test_fixed_study_dispatch_reaches_original_assembler_and_same_pipe_consumer",
+                "test_declared_projection_and_exact_outer_encoding_budget_precede_work",
+                "test_original_processing_stops_never_run_study_computation",
+                "test_pending_actual_projection_remains_unpublished_and_not_a_measured_ack",
+                "test_selected_study_output_cannot_bind_an_original_trial_request",
+                "test_changed_subject_binding_is_refused_before_original_study_work"
+              ]
+            }
+          ]
+        },
+        "basis": "A closed optional STUDY_MEASUREMENTS CLI request selects the original worker observations/FD reader/immutable checkpoint route before its original numerical assembler. Actual observations are required before reading execution-bound DATA. Subject/recipe byte/hash bounds and actual batch UTC deadline match are checked; inherited605/95 schemas/parser/numeric admission remain. Only the bounded.admitted_result is sealed into the separate StudyDelivery, then the original WorkerOutput/canonical pipe. ClosedMEASURED requires verified inputs/EXECUTE/wire/no unpublished debt/no error and carries no trial result fields. It means completed computation DATA, not a Report, trial, promotion or extraN.",
+        "outer_budget_proof": "Before execute, actual subject/outcomes/resource/fixed delivery/header metadata are serialized with the original canonical encoder. Sizing uses longest INCOMPLETE status/READ_RECIPE phase, false verification flags, maximum12-byte-per-codepoint Ref escape, fixed64hex hashes and maximum byte-size integer. Exactly the already embedded empty projection is subtracted;2*declared projection byte ceiling bounds one additional quote/backslash escape layer because canonical JSON is ASCII. Source/recipe/delivery/WorkerOutput budgets remain independent. Actual final output+LF is checked again; original nonblocking FIFO emitter validates canonical encoding, byte cap and the independent original delivery deadline.",
+        "binding_and_stops": "Actual subject+recipe digests feed the original StudyDelivery builder; public inner delivery decoder is available with original spec/packet. Pipe consumer adds task_kind to existing digest/deadline binding and requires observed resources for both study wire and unpublished metadata. WorkerOutput model prevents study/trial field mixing and requires all bound conditions forMEASURED. Original H/cancellation callback and resource admission stay before work; actual completed admitted DATA remains eligible on processing stop only within its independently admitted delivery deadline. Delivery error is visible ERROR/unpublished metadata, never a new processing budget.",
+        "independent_preservation": {
+          "all13_actual_Git_hash_length_pins_match_manifest": true,
+          "docs748_all13_source_bytes_identical8065": true,
+          "original_CoreModel_Runtime_ModelBridge_Spool_bytes_match_parent": true,
+          "original_RetainedJob_bytes_match_parent": true,
+          "Root_Repo_nonmoved_top_level_AST_bodies_unchanged": 28,
+          "only_changed_process_top_level_bodies": [
+            "DiagnosticArtifact",
+            "_bind_output",
+            "_resource_errors"
+          ],
+          "whole_legacy_worker_AST_exact_after_selected_dispatch_import_branch_removal": true,
+          "original_ascii_canonical_encoder_and_nonblocking_emitter_bodies_read": true,
+          "inherited605_models_parser_batch_numeric_and95admission_hashes_match_reviewed_source": true
+        },
+        "controls_reviewed": "Eight direct source cases use real read-only subject/recipe descriptors and nonblocking pipe, original missing-source/full failed roster assembler, separate delivery decoder and same pipe consumer; independent output preflight before forbidden computation, original cancel/mono/UTC stop before work, bounded admitted prefix plus actual unpublished metadata, wrong purpose and changed subject refusal. Resource observations are explicitly unit fixtures, not real process/OS admission; missing-source measurements are unavailable DATA, not native RETUNE/financial/PAPER proof. No test executed.",
+        "runtime_validation": "All8authored casesUNRUN. Owner compile13/Ruff13/format13/strict12source+1test PASS only. Reviewer used immutable source/contracts/Git/hash/AST inspection; no product imports/tests/SQL/jobs/sync.",
+        "known_open_scope": [
+          "OVERSIZED_ACTUAL_DATA_RETENTION_OPEN: .result/.pending actual completed bytes do not cross the capped pipe. study_unpublished hash/size are visibleUNKNOWN/debt metadata and do NOT retain the bytes. Input custody/replay is not actual result retention. No durable or full lifetime success is accepted for this limitation.",
+          "Actual Root subject/keycatalog/admission/argv/journal/spool/runtime success variant is not implemented in8065. Original CoreModel/RetainedJob/runtime/spool unchanged means no new worker lifetime or cleanup proof was added.",
+          "Pipe output_bound is outer purpose/digest/deadline/resource binding only. Future Core receiver must call original inner StudyDelivery decode with its original spec/packet before treating inner seals/outcome prefix as verified.",
+          "Physical process/FD cleanup and RootACK remain separate from computation/data-debt acknowledgement; no metadata-only retained-by-input or fake completion proof.",
+          "Exact merged accepted-fix/current-main source association, installed measurement CodeVersion admission, full actual subject/coverage/finance/bundle producer, actual lifecycle/Study consumer/durable finalizer and native qualification remain required. Worker field760 or this first executable DATA branch closes none of those phase rows."
+        ]
       }
     ],
     "verdict": "CHANGES_REQUIRED_SCOPED_SOURCE_FINAL_INTEGRATION_PENDING",
     "jobs_or_tests_launched": false,
-    "runtime_validation": "UNRUN; static results reported by source owners are not runtime or qualification evidence.",
+    "runtime_validation": "UNRUN; static reports and scoped source C0 are not runtime/qualification evidence.",
     "known_open_bindings": [
       "evaluate_management returns context_json=None with an explicit unavailable audit anchor; full DecisionContextV2 is not constructed in this source.",
       "Final clean integrated source and actual affected evidence remain required before final review/phase acceptance.",
@@ -490,16 +2436,75 @@
       "Report assembly still needs actual mark captures and LP5.2 labels/source/grouping; exact numeric support and cost source alone prove no eligible report.",
       "Delivery selection and adverse-price delegation do not prove H6 exposure, settlement execution, gross/cost/liquidation or Core integration.",
       "Partial-entry compound close/fresh native cancel is source-wired in a387 with original pending/source/cleanup retention; exact delayed controls and whole runtime integration remain UNRUN/unproved.",
-      "P12-NESTED-READ-DEADLINE is OPEN for active-parent origin_for_pending/read_publication: shorter child SQL deadline needs the released original narrow_read_budget port and exact controls/review.",
+      "P12-NESTED-READ-DEADLINE is source-addressed by355d guarded full repository+H callbacks. Final Root selected-method/static composition and actual independent/nested SQLite controls remain UNRUN/unproved.",
       "Fee occurrence finding is source-addressed by444db with actual new native clip controls still UNRUN; complete report-source/LP5.2 capture integration remains open.",
       "P12-PATTERN-READ-RECURSION is source-addressed by59d6 with full original physical repository+H checks and unchanged old controls; actual runtime remains UNRUN.",
-      "Root LabRepository nested physical SQL deadline finding remains OPEN pending P16 exact source successor/controls; the pattern callback repair does not close that separate finding.",
+      "P12-NESTED-READ-DEADLINE is source-addressed by355d guarded full repository+H callbacks. Final Root selected-method/static composition and actual independent/nested SQLite controls remain UNRUN/unproved.",
       "Budget repairs must preserve original arbitrary repository checks during SQL as well as immutable H and valid Writer-check aliases; the prior H-only independent suggestion is explicitly withdrawn.",
-      "P12-CHRONOS-RETENTION-DEADLINE is OPEN on64993/8f8e: external retention can begin unbounded after the original cleanup timer was consumed during session cleanup. Earlier cleanup-order source repair/history stays preserved; successor source/runtime pending."
+      "P12-CHRONOS-RETENTION-DEADLINE is source-addressed by savedec91 SAME cleanup-deadline external-retain wrapper. Prior64993 cleanup-order repair/history stays preserved; final Root adoption/static and actual Unix/native/Torch/runtime evidence remain UNRUN/unproved.",
+      "P12-PASSIVE-EXECUTION-HASH-COMPAT is source-addressed byc107 five actual consumer mappings plus unchanged e419 typed projection/booking stamp and real native restore/LR11/document/RunSeal source control. Runtime remains UNRUN.",
+      "e8 capture ten production hunks are scoped source C0 only. Actual reports/marks/LP5.2 grouping/Core producer/full start-to-PAPER-durable-restart runtime remain OPEN.",
+      "Report-marks leafb06 is scoped source C0 only: actual safe-after-protection hooks/compiler/cumulative ownership and genuine runtime capture remain unfrozen/unreviewed/unproved. Missing marks are DATA, never native-close authority or refusal.",
+      "P12-REPORT-MARK-CAUSAL-CUT is source-addressed by7040 optional report future-sample missing check and paired actual BASE/STRESS native close control. b06 future-stamped DATA/native risk-close semantics remain unchanged; runtime UNRUN and original thirteen projection prerequisites remain OPEN.",
+      "Actual P15 prerequisite74PASS/13FAIL remains OPEN as runtime history. da3 source binds the original public postapproval DATA projection/full Dispatch retention and keeps the original CoreSnapshot envelope ban byte-identical; only actual affected new runtime evidence can address the old failure result.",
+      "Original P10 composer713 availability P1 remains historical; correctedb221 max(all used stamped availability +filter) is scoped source-addressed/runtimeUNRUN and is the only source offered for adoption.",
+      "ONE12b workflow composition is source C0 only, exact ea64/905e/305e pins and prior controls/history retained; actual B/A/runtime/adoption remain pending and frozen359PASS/1STOP is not relabelled.",
+      "Eventf60 source C0 receipts are SOURCE_READ_ONLY only; source coverage completeness, financial ACK/native execution/restart/phase proof remain separate obligations.",
+      "Encoding47db CHANGES_REQUIRED history is preserved; both named lexical findings are source-addressed by13c41 with25 controls runtimeUNRUN. Actual encoding qualification and adoption remain pending.",
+      "da3 public DATA/native request boundary and full Dispatch source retention are scoped source C0 only; actual13 prerequisite failures, reports and whole native PAPER/durable/restart qualification remain OPEN.",
+      "Generic completion2d3 CHANGES_REQUIRED history is preserved; validation-deadline finding is source-addressed by1eb5518f single original post-validation budget check and genuine FULL rollback/reopen control. Actual14 controls/runtime remain UNRUN.",
+      "Funding81b CHANGES_REQUIRED history is preserved; irrelevant event/receipt ordering finding is source-addressed byfe735 single-predicate removal with complete existing33-control file unchanged/runtimeUNRUN. Producer/FAST/income-hash/per-episode/time/raw-source custody and external gaps remain OPEN.",
+      "Root reports R3 8d3 actual633PASS/7FAIL, with six valid lazy/decorator source reasons returned to P19 and P18 initial IO-union test-only fixffe2. No A/adoption; exact new receipt association not supplied in this task and no RED is relabelled as source or phase GREEN.",
+      "a479 model-family bridge/factory relocation is scoped source C0 only; actual native Core caller/FD/resource/lifetime qualification remains UNRUN despite exact unchanged original Core and22 lifetime ASTs.",
+      "69bc exact stdlib linear initial-risk extraction and two original delegates are scoped source C0 only; eight controls/native PAPER source/custody/runtime remain UNRUN/unproved.",
+      "PaperSteps7cc source C0 only; ten serialization controls/actual Linux wire and impacted runtime remain UNRUN.",
+      "R3 composition3a65 source C0 only; all319 successor behavior, current-main official B/A and workflow-owner adoption remain UNRUN/pending. Old8d3 RED evidence stays intact.",
+      "WLW raw RiskState-from-DATA defect is SOURCE_ADDRESSED_PENDING_RUNTIME bydee1; complete B/aggregate owner slots/postprepare binding/source producer and actual architecture/runtime qualification remainOPEN.",
+      "P12-PAPER-PROJECTION-PORT-KIND: SOURCE_ADDRESSED_PENDING_RUNTIME by462541. Actual Algo-stage controlUNRUN; opposite real emergencyOrder stage NOT_PROVEN/source guard only; affected native/runtime qualification still required.",
+      "Study760e SCHEMA_ONLY C0: optional closed discriminator has no executable parser/argv/dispatch/StudySpec/seal/result implementation or runtime qualification; all9new controlsUNRUN.",
+      "P12-STUDY-PROJECTION-BYTE-BOUND:SOURCE_ADDRESSED_PENDING_RUNTIME by95d; only.admitted bounded/publishable, actual.result/.pending debt retained. Root outer preflight/worker cleanup/debt consumer remainsOPEN.",
+      "P12-NATIVE-RECEIVING-MIGRATION9-MISSING:SOURCE_ADDRESSED_PENDING_RUNTIME by75143; exact originalSQL9/catalog present, actual fresh/reopen/affected native qualification pending.",
+      "Guard8118 C0source only;12typed-producer/native/SafeBox controlsUNRUN.",
+      "Pool12a0 C0source only;18casesUNRUN, actual owner/aggregate/ModeB/StoreFULL binding not provided.",
+      "Snapshot2c655 SOURCE_ADDRESSED_PENDING_RUNTIME;5casesUNRUN, original D18RED and all external codec/authority/runtime obligations retained.",
+      "Stats465 exactconstant sourceC0 only;17controlsUNRUN, original D19 actualRED preserved and worker8065 remains separate/unreviewed.",
+      "Study8065 executable DATA plumbing C0only; all8unit casesUNRUN. Actual oversized bytes retention, Root subject/inner admission/journal/spool/runtime/physical-vs-data debt and full native/durable integration remainOPEN; metadata is not bytes or phaseGREEN."
     ],
     "test_only_successor": "7061df85b6: through-price fixture correction only; no runtime credit.",
-    "updated_utc": "2026-12-03T02:26:20.484150+00:00",
-    "latest_source_head": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
-    "stop_state": "User explicitly stopped work. Completed pattern repair review and new Chronos source finding saved only; no source edits, runtime, tests or sync. No reviewer WIP source edits or pending exec sessions."
+    "updated_utc": "2026-12-03T18:52:40.230183+00:00",
+    "latest_source_head": "8065c7f0ad8c724948a7ff5ac2a5d17e11f0b2ab",
+    "stop_state": "Frozen8065 first executable Study DATA cut and docs748 checked only; mutable phase2 child not reviewed. Snapshot count metadata corrected5/combined35 with prior6/36 history preserved. No source WIP/pending read session/imports/tests/SQL/jobs/sync.",
+    "current_resume_state": "Latest e8 source association and passive metadata P2 saved only. Fee444, Repo355d and Chronosec91 remain SOURCE_ADDRESSED_PENDING_RUNTIME; oldf2 CHANGES_REQUIRED and all historical findings/outcomes are preserved. Root355d keyword-only test repair is outside this source delta; no new source/body adoption inferred.",
+    "latest_root_owner_report": "Owner reports Root7dc integrates original355d source with keyword-only test style repair ef57, exactec91 Core/test mapping22db and pattern59d source; scoped Ruff/mypy2/2/5 PASS, runtime UNRUN. This review carries original source associations forward and does not independently claim those Root tree bytes or runtime qualification.",
+    "ownership_diagnoses": [
+      {
+        "head": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+        "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "scope": "risk_source._aggregate from publication aggregate.states",
+        "measured_chain": "risk_source.py65-74 constructs RiskState from raw publication states, then facts/management pass aggregate to original decide. Original CoreRiskEngine._bound_scope instead rebinds all actual detached repository book slots with AggregateContext.with_states. ReferenceFinanceInput carries only one genuine BINANCE/BACKTEST initial_state per independent BASE/STRESS world, with steps.venues exactly BINANCE; it has no AGGREGATE/multivenue owner slots. Actual financial runner currently supports R only. Entry kernel facts precede finance.prepare/evaluate_trips, so live binding there could be stale after the owner advances trips/R8.",
+        "recommended_contract": "Keep original canonical aggregate publication bytes/presence without RiskState construction. For present unsupported aggregate use, selected-snapshot require_aggregate must explicitly raise GENERATOR_AGGREGATE_OWNER_SLOTS_UNAVAILABLE rather than pass None; genuine source None remains None. Early entry refusal before prepare is safe for an unsupported input and must not reject an unselected future publication. Eventual B needs complete genuine owner slots bound after actual finance.prepare/prepare_management. Existing AggregateContext.from_record exact restoration/record equality stays unchanged; no empty known slots, R8 reset, scope clones, rewritten-original record, TypeAdapter laundering, path waiver or global architecture weakening.",
+        "runtime_validation": "Read-only diagnosis only. Root-reported actual WLW-3 findings remain failures; no fix, runtime or phase credit is inferred.",
+        "history": [
+          {
+            "status": "OPEN_SOURCE_OWNERSHIP_GAP_NO_FIX_REVIEWED",
+            "source_head": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+            "note": "Original raw RiskState construction remains historical OPEN at8dcc; it was not retrospectively accepted."
+          }
+        ],
+        "source_fix_head": "dee1c5a7caeffb5cec451d9c938fcf8a9a9841ed",
+        "remaining_owner_integration": "OPEN: complete B/aggregate actual owner slots, post-prepare binding and producer/runtime/qualification remain required."
+      }
+    ],
+    "runtime_followups": [
+      {
+        "reported_utc": "2026-12-03T16:31:27.380866+00:00",
+        "reported_by": "Root",
+        "subject": "R3 3d42 docs-only merge of3a65 with currentmain; source artifacts unchanged per Root association",
+        "oracle_sha256": "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401",
+        "result": "B663PASS16FAIL",
+        "reported_cause": "Valid stdlib dataclass/STOP regressions; original P19 author owns next source repair. No A/adoption.",
+        "review_status": "Root-reported historical RED preserved. Reviewer launched/read no job/log/guard and did not review mutable/new R3 source."
+      }
+    ]
   }
 }

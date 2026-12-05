@@ -1,0 +1,138 @@
+{
+  "status": "UNAPPLIED_NAMED_OWNER_REQUEST_NOT_AN_IMPLEMENTED_INIT",
+  "base": "428f61c1914a5e2ebf0f7e385d5891f1f6468047",
+  "compared_claude": "958f6847f3c6cb059a8d7c045bdb1d857b21419c",
+  "authority": "canonical PLAN closing AMENDMENT FN23-a; SIMPLIFY-PROPOSAL-20261126 FN23-a",
+  "pins": {
+    "src/trader/admin/ctl/entry.py": {
+      "git_blob": "6a3273cac1cf21932dbc2407bf71688fa963fd92",
+      "sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41"
+    },
+    "deploy/router/supervisor_image.py": {
+      "git_blob": "b3406e55512f6860a65af4df9b5128ee50fbafb3",
+      "sha256": "56842077af46855012a62aa80d2010ddbf686f3148f0b081caae75c8e58e3c49"
+    },
+    "src/trader/store/store.py": {
+      "git_blob": "84ab40131df46133c0a26509bd723805163cc637",
+      "sha256": "2a448f808b9552f3bb3b9085e34790d974b7b96f404e7e89bb1c08f3530e2c5c"
+    },
+    "src/trader/store/database_file.py": {
+      "git_blob": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+      "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7"
+    },
+    "src/trader/store/connection.py": {
+      "git_blob": "9a6e5a793516ceb20978c42902f8b45c41e00d3b",
+      "sha256": "bdb250820d60ed3c61cd042883deeb0ff4020abf7454d249e740886f4f697718"
+    },
+    "src/trader/store/writer_lock.py": {
+      "git_blob": "240c9d35b28dd7baa07b300e41f6a2523fd48751",
+      "sha256": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4"
+    },
+    "src/trader/store/migrate.py": {
+      "git_blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+      "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "git_blob": "547a8aaf0d3b767e7265a68043295cddea91bfe9",
+      "sha256": "982ae2a6363f87ba8275b208e20e43980c862a6eac6e456476077422990eefd6"
+    },
+    "src/trader/admin/vault/vault_commands.py": {
+      "git_blob": "e9cd5095c47d6b521a09023e2e544d11d2839f07",
+      "sha256": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117"
+    }
+  },
+  "proposed_files": {
+    "src/trader/admin/ctl/entry.py": "0011edb0dc5af84376fb31fb053fd1b8d3b7b4a128ec0020e937f94f6ad48f2f",
+    "deploy/router/supervisor_image.py": "f5bc53cd6760229e1f7d801a112ae4f1429bc5f886fd588a5c0d31db77b7be61"
+  },
+  "patch_sha256": "de3d7d75b4c90746a9201d939f7338b053cdd4cbcaedec1f3f0d7ad84f097767",
+  "existing_behavior_preserved": [
+    "vault init and vault init --replace remain existing FileVault handlers",
+    "SI9 source/import wrappers, activation, actual VPS role and ServiceSpec(core) stay unchanged",
+    "only exact ctl ('init',) becomes keyless; malformed init is rejected before PID1 key borrow",
+    "normal KEY_MISSING PAPER is not classified as VaultState.ABSENT"
+  ],
+  "required_original_api": {
+    "store_signature": "Store.open_initial_core(settings: DatabaseSettings, *, check: Callable[[], None], deadline_ns: int) -> WriterConnection",
+    "ownership": "same original Store.open_writer creation path; one original SQLite connection and _ExistingCoreOpen custody; no new actor/pool/writer",
+    "lock_signature": "WriterLock.acquire_initial_core(*, wait_for_dead_holder: bool, check: Callable[[], None], deadline_ns: int, failure: ExistingCoreFailure) -> LockAcquisition",
+    "file_contract": "original resolver strict O_EXCL variant; FileExistsError must never fall through to existing; actual new file FD retained until original SQLite borrower physically retires",
+    "native_builder": "NEW trader.admin.ctl.core_init.main only after original ports exist; fixed original /etc/trader/bootstrap.toml, actual core UID from existing wrapper, original SystemClock",
+    "horizon": "P6 must bind one real immutable initialization H; exec.report_wait_ms is existing preflight input, not assumed to be initialization policy; no guessed duration, new token or CLI budget/path option"
+  },
+  "callgraph": [
+    "existing root wrapper validates actual VPS role and active release -> ServiceSpec(core) without FD3 only for exact init",
+    "ctl.entry exact init -> existing guard_process -> original Core initialization composition (currently missing)",
+    "actual configured data directory and original volume/owner/path checks; no mkdir or supplied database path",
+    "original Store retains actual operation/lock before I/O; observe existing Core without opening it and refuse",
+    "original bounded WriterLock guards the canonical missing-Core sidecar before strict exclusive file creation; recheck absence under lock",
+    "retain creator FD/DatabaseFile identity and reuse original creating Store opener; no second SQLite connect or lock acquisition",
+    "same original writer.existing_core_startup(check, deadline_ns=H) -> migrate(writer, original clock) -> AuditLog(writer, original clock).verify()",
+    "real IOERR/FULL/EIO/ENOSPC/EDQUOT poisons before any dependent application write, checkpoint or clean publication; retain raw/pin/kernel debt and all actual errors",
+    "publish only the actual completed schema/full audit result; no Ready or trading permit; retirement and completed result survive cancellation"
+  ],
+  "normal_start_prerequisite": "original service main must map genuine missing Core / VaultState.ABSENT to DATA_VOLUME_MISSING exit78 without DB/lock/WAL/SHM creation; do not map lawful KEY_MISSING to absent and do not change IOERR exit75",
+  "static": {
+    "ast_compile": "PASS: proposed CLI/wrapper only",
+    "ruff": [
+      {
+        "path": "src/trader/admin/ctl/entry.py",
+        "arguments": [
+          "check",
+          "--no-cache",
+          "--stdin-filename",
+          "src/trader/admin/ctl/entry.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      {
+        "path": "src/trader/admin/ctl/entry.py",
+        "arguments": [
+          "format",
+          "--check",
+          "--no-cache",
+          "--stdin-filename",
+          "src/trader/admin/ctl/entry.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "arguments": [
+          "check",
+          "--no-cache",
+          "--stdin-filename",
+          "deploy/router/supervisor_image.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "arguments": [
+          "format",
+          "--check",
+          "--no-cache",
+          "--stdin-filename",
+          "deploy/router/supervisor_image.py",
+          "-"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "mypy": "NOT_RUN: real core_init composition and original owner methods do not exist; no stubs or ignored missing interfaces supplied"
+  },
+  "product_imported_or_executed": false,
+  "runtime": "UNRUN",
+  "source_applied": false
+}

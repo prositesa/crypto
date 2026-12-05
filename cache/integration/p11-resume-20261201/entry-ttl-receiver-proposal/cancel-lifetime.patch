@@ -1,0 +1,372 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -4257,8 +4257,19 @@
+         ):
+             raise InvalidCommit("PAPER_SYSTEM_ACTUAL_PUBLISHER_UNAVAILABLE")
+         now = self._clock_controller._clock.monotonic_ns()  # noqa: SLF001 -- Same captured original owner Clock.
+-        if type(now) is not int or now < 0 or now >= captured.deadline_ns:
+-            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_HORIZON_EXPIRED")
++        if type(now) is not int or now < 0:
++            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CLOCK_REQUIRED")
++        if now >= captured.deadline_ns:
++            document = loads_strict(captured.origin_json.encode("ascii"))
++            if not (
++                captured.phase is NativePaperSystemPhase.PROTECTION_OUTCOME
++                and isinstance(document, dict)
++                and document.get("format") == "trader.native-paper-entry-cancel-origin.v2"
++            ):
++                raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_HORIZON_EXPIRED")
++            # _check_native_paper_system already checked the actual same-Source
++            # physical outcome; validate its closed v2 DATA again, never a new send.
++            native_entry_cancel_data(captured.origin_json)
+         backend = self._store
+         work = NativePaperWork(
+             self,
+--- a/src/trader/sys/service/paper_entry_cancel.py
++++ b/src/trader/sys/service/paper_entry_cancel.py
+@@ -41,13 +41,18 @@
+ 
+ if TYPE_CHECKING:
+     from trader.adapters.paper.venue import PaperVenue
++    from trader.execution.engine import ExecEngine
+     from trader.marketdata.session import MarketHub
+     from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
+     from trader.sys.service.paper_financial_source import (
+         NativePaperFinancialSource,
+         _EconomicOperation,
+     )
+-    from trader.sys.service.paper_order_records import NativePaperOrderRecords, _ActorOwner
++    from trader.sys.service.paper_order_records import (
++        NativePaperOrderRecords,
++        _ActorOwner,
++        _ActorTask,
++    )
+     from trader.sys.service.paper_plans import NativePaperPlans
+     from trader_domain.exec_journal import DispatchRecord
+     from trader_domain.paper_ports import PaperTransition
+@@ -209,6 +214,14 @@
+     _origin, binding = financial._economic_bound(source)
+     if binding.economic is None or binding.economic.records is not actor:
+         raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_PRIMARY_ACTOR_REQUIRED")
++    if (
++        binding.economic.operations
++        or binding.economic.issued
++        or binding.economic.market_pending
++        or binding.economic.failures
++        or binding.economic.setting_results
++    ):
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_PHYSICAL_DEBT_REQUIRES_COLLECTION")
+     next_due: int | None = None
+     for key, body in tuple(owner.repository.machine_snapshot().orders):
+         target = _entry_ttl_target(actor, key, body)
+@@ -346,8 +359,15 @@
+             from trader.sys.service.paper_protection import _join_market_retirement  # noqa: PLC0415 -- Reuse original physical loan-return behavior, not a new deadline.
+ 
+             await _join_market_retirement(cast("asyncio.Task[None]", operation.phase.task))
+-        if _pending_system_work(stage):
+-            stage.revoked = True  # Retain only a real native Work's outstanding lifetime.
++        retained = None if operation is None else operation.phase.task
++        completed_unconsumed = retained is not None and actor.dispatch_state(cancel_key) in {
++            "CREATED",
++            "SENT",
++        }
++        if _pending_system_work(stage) or completed_unconsumed:
++            # Keep the SAME actual Task/result/error as debt until its terminal
++            # outcome is consumed. This is not a claim that native Work is pending.
++            stage.revoked = True
+         else:
+             owner.state.entry_cancels.pop(task, None)
+ 
+@@ -458,7 +478,16 @@
+             owner.state.tasks.get(task) is not captured.lease
+             or not same_financial_root(owner.repository._capture_root(), captured.root)
+             or owner.repository.machine_snapshot() != captured.machine
+-            or owner.clock.monotonic_ns() >= captured.deadline_ns
++            or (
++                owner.clock.monotonic_ns() >= captured.deadline_ns
++                and not (
++                    stage.expiry is not None
++                    and captured.phase is NativePaperSystemPhase.PROTECTION_OUTCOME
++                    and stage.operation is captured.outcome
++                    and stage.operation is not None
++                    and stage.operation.phase.physical is not None
++                )
++            )
+         ):
+             raise InvalidCommit("PAPER_ENTRY_CANCEL_CURRENT_CAPTURE_CHANGED")
+ 
+@@ -650,6 +679,91 @@
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_CANCELED_TARGET_REQUIRED")
+ 
+ 
++def require_retained_operation(operation: _EconomicOperation) -> None:
++    """Require this original issued loan; no lock state or DTO grants custody."""
++    stage = operation.entry_cancel
++    task = operation.phase.task
++    issued = operation.binding.issued.get(id(operation))
++    if (
++        stage is None
++        or stage.operation is not operation
++        or task is None
++        or operation.binding.operations.get(task) is not operation
++        or issued is None
++        or issued[0] is not operation
++        or stage.actor is not operation.actor
++        or stage.source is not operation.source()
++        or stage.task is not operation.caller
++        or stage.request != operation.request
++        or operation.request_bytes != canonical_bytes(stage.request.model_dump(mode="json"))
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_RETAINED_LOAN_REQUIRED")
++    check_operation(operation)
++
++
++def _retained_cancel_operation(
++    stage: EntryCancelStage | None,
++    source: NativePaperFinancialSource,
++    economic: object,
++    caller: asyncio.Task[object],
++    request: object,
++    key: DispatchKey,
++) -> _EconomicOperation | None:
++    """Collect the real retained operation before any new-action time/idle checks."""
++    if stage is None or stage.operation is None:
++        return None
++    operation = stage.operation
++    if (
++        stage.actor is not operation.actor
++        or stage.task is not caller
++        or operation.caller is not caller
++        or operation.source() is not source
++        or operation.binding is not economic
++        or stage.request != request
++        or operation.request != request
++        or stage.request.dispatch_key != key
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_RETAINED_OPERATION_CHANGED")
++    return operation
++
++
++def _new_cancel_handoff(
++    stage: EntryCancelStage, token: DispatchToken, request: object, venue: PaperVenue
++) -> tuple[ExecEngine, _ActorTask, DispatchRecord, int]:
++    from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Original Task/lease and canonical TX2 only.
++
++    actor = stage.actor
++    owner = _owner(actor)
++    engine = records._engine(actor, owner)
++    caller, lease = records._task(actor, owner, engine)
++    record = actor.record(token.key)
++    if (
++        caller is not stage.task
++        or not lease.system
++        or lease.recovery
++        or request != stage.request
++        or record is None
++        or actor.dispatch_state(token.key) != "SENT"
++        or dict(lease.entries).get(token.key) != canonical_bytes(record.body())
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_TX2_HANDOFF_REQUIRED")
++    verb = WriteOperation.ORDER_CANCEL
++    if (
++        _bind(
++            verb,
++            engine._row(verb, record.scope.segment),
++            stage.request,
++            record,
++            venue,
++            engine._boot_id,
++        )
++        != request
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_TARGET_CHANGED")
++    _handoff, sign = send_window(record, engine.bounds)
++    return engine, lease, record, sign
++
++
+ async def submit_economic(
+     source: NativePaperFinancialSource,
+     venue: PaperVenue,
+@@ -658,78 +772,79 @@
+     *,
+     deadline_ns: int,
+ ) -> object:
+-    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Reuse original retained economic worker and physical publisher.
+-    from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Reuse original SYSTEM Task and TX1/TX2 custody.
+-    from trader.sys.service.paper_protection_source import (  # noqa: PLC0415 -- These existing helpers only retain/observe the original economic worker.
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Original Source owns the same retained economic operation.
++    from trader.sys.service.paper_protection_source import (  # noqa: PLC0415 -- Collect/reap the original operation, not a replacement result wrapper.
+         _observe_protection_operation,
+         _retain_protection_operation,
+     )
+ 
+     origin, binding = financial._economic_bound(source)
+     economic = binding.economic
+-    if (
+-        economic is None
+-        or economic.venue is not venue
+-        or economic.operations
+-        or economic.issued
+-        or economic.failures
+-    ):
++    if economic is None or economic.venue is not venue:
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_IDLE_ECONOMIC_OWNER_REQUIRED")
+     actor = cast("NativePaperOrderRecords", economic.records)
+     owner = _owner(actor)
+-    engine = records._engine(actor, owner)
+-    caller, lease = records._task(actor, owner, engine)
++    caller = asyncio.current_task()
++    if caller is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_CALLER_REQUIRED")
++    existing = _retained_cancel_operation(
++        owner.state.entry_cancels.get(caller), source, economic, caller, request, token.key
++    )
++    if existing is not None:
++        retained = existing.phase.task
++        if retained is None:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_RETAINED_TASK_REQUIRED")
++        # The original observer validates its physical outcome/error. No renewed H or I/O.
++        # _retain_protection_operation assigned this exact Task from _run_economic;
++        # the generic phase slot erases only its static result parameter.
++        return await _observe_protection_operation(
++            existing, cast("asyncio.Task[financial._EconomicOutcome]", retained)
++        )
++    if (
++        economic.operations
++        or economic.issued
++        or economic.market_pending
++        or economic.failures
++        or economic.setting_results
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_IDLE_ECONOMIC_OWNER_REQUIRED")
+     stage = stage_current(actor, caller)
+-    record = actor.record(token.key)
+-    if (
+-        not lease.system
+-        or lease.recovery
+-        or request != stage.request
+-        or record is None
+-        or actor.dispatch_state(token.key) != "SENT"
+-        or dict(lease.entries).get(token.key) != canonical_bytes(record.body())
+-    ):
+-        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_TX2_HANDOFF_REQUIRED")
+-    verb = WriteOperation.ORDER_CANCEL
+-    if (
+-        _bind(
+-            verb,
+-            engine._row(verb, record.scope.segment),
+-            stage.request,
+-            record,
+-            venue,
+-            engine._boot_id,
+-        )
+-        != request
+-    ):
+-        raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_TARGET_CHANGED")
+-    _handoff, sign = send_window(record, engine.bounds)
++    engine, lease, record, sign = _new_cancel_handoff(stage, token, request, venue)
+     deadline = min(deadline_ns, sign, stage.deadline_ns)
+     read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
+     resources, transferred = AsyncExitStack(), False
+     try:
+-        await resources.enter_async_context(owner.repository.admission(RiskBook.PAPER))
+-        stage_current(actor, caller)
++        # All original READ/funding I/O is outside book/venue locks.
++        financial_before = owner.repository._capture_root()
+         snapshot = owner.repository.read(RiskBook.PAPER)
+         if snapshot is None:
+             raise InvalidCommit("PAPER_ENTRY_CANCEL_CURRENT_FINANCIAL_ROOT_REQUIRED")
+         read_source = await owner.repository.capture_source_async(
+             snapshot.stamp, deadline_ns=read_deadline
+         )
+-        _runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, configured = (
+-            _runtime_capture(owner.repository)
+-        )
+-        before = owner.repository._capture_root()
+-        machine = owner.repository.machine_snapshot()
+-        known = financial._economic_known(before, stage.primary)
+-        if actor.record(record.key) != record or actor.dispatch_state(record.key) != "SENT":
+-            raise InvalidCommit("PAPER_ENTRY_CANCEL_TX2_CHANGED_DURING_READ")
+         for key in origin.keys:
+             await origin.funding.refresh(
+                 key, deadline_ns=read_deadline, max_age_ns=origin.max_age_ns
+             )
+-        await resources.enter_async_context(venue._lock)
+         stage_current(actor, caller)
++        if (
++            financial._financial_root_changed(owner.repository, financial_before)
++            or actor.record(record.key) != record
++            or actor.dispatch_state(record.key) != "SENT"
++            or economic.operations
++            or economic.issued
++            or economic.market_pending
++            or economic.failures
++            or economic.setting_results
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_GOVERNING_FACTS_CHANGED_DURING_READ")
++        _runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, configured = (
++            _runtime_capture(owner.repository)
++        )
++        # Recapture fresh current DATA; price/clock pointer movement alone is allowed.
++        before = owner.repository._capture_root()
++        machine = owner.repository.machine_snapshot()
++        known = financial._economic_known(before, stage.primary)
+         phase = financial._EconomicPhase(resources=resources)
+         operation = financial._EconomicOperation(
+             weakref.ref(source),
+@@ -757,6 +872,8 @@
+             entry_cancel=stage,
+         )
+         stage.operation = operation
++        # Synchronous registration hands this SAME operation to the original native
++        # Writer/FULL/CAS path before yielding. No second queue or financial writer.
+         retained = _retain_protection_operation(source, operation, binding)
+         transferred = True
+         return await _observe_protection_operation(operation, retained)
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -2150,7 +2150,11 @@
+ 
+     def check_economic_lock(self, venue: PaperVenue) -> None:
+         operation = _physical_operation_current(self, venue)
+-        if not venue._lock.locked() or operation.phase.task is not asyncio.current_task():
++        if operation.phase.task is not asyncio.current_task():
++            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RETAINED_TASK_REQUIRED")
++        if isinstance(operation, _EconomicOperation) and operation.entry_cancel is not None:
++            paper_entry_cancel.require_retained_operation(operation)
++        elif not venue._lock.locked():
+             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RETAINED_LOCK_REQUIRED")
+ 
+     def market_operation_clock(self, venue: PaperVenue) -> PaperOperationClock | None:
+@@ -6572,7 +6576,7 @@
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OWNER_CHANGED")
+     actor_owner, _engine, _methods = _economic_actor(operation.binding, source=source, worker=True)
+     if operation.entry_cancel is not None:
+-        paper_entry_cancel.check_operation(operation)
++        paper_entry_cancel.require_retained_operation(operation)
+     if operation.protection is not None:
+         _protection_operation("check_economic_stage")(source, operation)
+     if operation.setting is not None:
+@@ -6590,7 +6594,7 @@
+         or repository._digest != operation.previous_digest
+         or repository._configuration is not operation.configuration_epoch
+         or repository.paper_configuration(RiskBook.PAPER) is not operation.configuration
+-        or not operation.binding.venue._lock.locked()
++        or (operation.entry_cancel is None and not operation.binding.venue._lock.locked())
+     ):
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PREEFFECT_CURRENTNESS_LOST")
+     if (
+@@ -6648,11 +6652,11 @@
+         or operation.caller.done()
+         or operation.caller.cancelling()
+         or origin.clock.monotonic_ns() >= operation.deadline_ns
+-        or not venue._lock.locked()
++        or (operation.entry_cancel is None and not venue._lock.locked())
+     ):
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OPERATION_REVOKED")
+     if operation.entry_cancel is not None:
+-        paper_entry_cancel.check_operation(operation)
++        paper_entry_cancel.require_retained_operation(operation)
+     if operation.protection is not None:
+         _protection_operation("check_economic_stage")(source, operation)
+     actor_owner, _engine, _methods = _economic_actor(economic, source=source)

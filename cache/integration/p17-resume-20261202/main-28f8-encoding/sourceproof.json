@@ -1,0 +1,35 @@
+{
+  "imported_main": "28f8db0a5d041188ecb85744afe0defe29697260",
+  "notice": "P17-MAIN-ENCODING-28F8-20261203 posted to actual P6/P12 owners before repair",
+  "scope": "Only isolated P17 receiver encoding; no decision/English/product code change, no canonical-main or P6 carrier write",
+  "files": [
+    {
+      "path": "docs/HANDOFF.md",
+      "changes": [
+        {
+          "line": 289,
+          "before_sha256": "8044a5f415b7d5d0c80b0f983b3028bb5d768071a504e298692920e421f05361",
+          "after_sha256": "e4082a8582a7fc3dc15b928162bf0ddfeac33a2d426d47a5b97349afdb91ba58",
+          "roundtrip": "CP1256 -> UTF8 -> CP1256 EXACT"
+        }
+      ],
+      "all_other_raw_lines": "UNCHANGED",
+      "before_sha256": "43695fa863c4c5d5f4515eb71c3350d2cb156a32600f74aac21a925d0da2769a",
+      "after_sha256": "9f4ef68e690b37d824cb62b382207c049cdc1b017f75ee7467dd6f88358c111a"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "changes": [
+        {
+          "line": 2963,
+          "before_sha256": "5d45be260abaff697d329f6c28e16355b83372298a3d761ac934e09b5402a8ce",
+          "after_sha256": "d00532263207c1503fd6a5977b10a33341ae87bfd40efc7dcf9d7ac203dc7b8d",
+          "roundtrip": "CP1256 -> UTF8 -> CP1256 EXACT"
+        }
+      ],
+      "all_other_raw_lines": "UNCHANGED",
+      "before_sha256": "60ba4156952a58692527ef18c09187fce1f4db183ebebafb39583751b2a021d4",
+      "after_sha256": "b318854532f36fd03733aa0ddb6b3149ce3f4064394559cfa665f9078c73d7df"
+    }
+  ]
+}

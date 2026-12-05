@@ -1,0 +1,1005 @@
+--- a/src/trader/adapters/paper/feed.py
++++ b/src/trader/adapters/paper/feed.py
+@@ -34,16 +34,15 @@
+     from collections.abc import Mapping
+     from decimal import Decimal
+ 
+-    from trader.marketdata.paper_capture import RawPaperCapture
+-    from trader_domain.paper_capture import CapturedMarketInputs
+-
+     from trader.marketdata.events import (
+         EventSubscription,
+         NativeData,
+         NativeDataKey,
+     )
++    from trader.marketdata.paper_capture import RawPaperCapture
+     from trader_domain.clock import Clock, OffsetObservation
+     from trader_domain.market_models import StreamHost
++    from trader_domain.paper_capture import CapturedMarketInputs
+     from trader_domain.venue_models import VenueScope
+     from trader_domain.venues import InstrumentKey
+ 
+--- a/src/trader/adapters/paper/venue.py
++++ b/src/trader/adapters/paper/venue.py
+@@ -952,9 +952,7 @@
+             duplicate = (
+                 self._trade_receipt(identity, digest)
+                 if deadline_ns is None
+-                else await self._deadline_trade_receipt(
+-                    identity, digest, deadline_ns=deadline_ns
+-                )
++                else await self._deadline_trade_receipt(identity, digest, deadline_ns=deadline_ns)
+             )
+             if duplicate is not None:
+                 return duplicate
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -3571,9 +3571,16 @@
+                 return result
+ 
+         deadline()
+-        task = asyncio.create_task(
+-            owner.run(_in_job_scope(read)), name="paper-operation-read"
+-        )
++        task = asyncio.create_task(owner.run(_in_job_scope(read)), name="paper-operation-read")
++        result = await self._settle_operation_read(task)
++        deadline()
++        return result
++
++    @staticmethod
++    async def _settle_operation_read(
++        task: asyncio.Task[PaperSaved | None],
++    ) -> PaperSaved | None:
++        """Settle the same original read before propagating any caller withdrawal."""
+         cancelled: asyncio.CancelledError | None = None
+         while True:
+             try:
+@@ -3593,7 +3600,6 @@
+             else:
+                 if cancelled is not None:
+                     raise cancelled
+-                deadline()
+                 return result
+ 
+     def batches(self, scope: VenueScope, *, after: int, limit: int) -> tuple[PaperSaved, ...]:
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -100,6 +100,7 @@
+     ExecutionStoreRuntime,
+ )
+ from trader.sys.service import paper_entry_cancel, paper_recovery
++from trader.sys.service.native_paper_v2 import native_usdm_paper_profile_v2
+ from trader.sys.service.paper_configuration import (
+     _SETTINGS_VALUE_IDENTITY,
+     NativePaperConfiguration,
+@@ -111,7 +112,6 @@
+     same_restore_period,
+ )
+ from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
+-from trader.sys.service.native_paper_v2 import native_usdm_paper_profile_v2
+ from trader.sys.service.paper_profiles import (
+     NativePaperProfileInputs,
+     load_native_paper_profile_inputs,
+@@ -149,7 +149,6 @@
+     policy_hash,
+ )
+ from trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis
+-from trader_domain.paper_queue import QueuePolicy
+ from trader_domain.paper_ports import (
+     PAPER_QUEUE_FORMAT,
+     PAPER_QUEUE_MODEL,
+@@ -162,6 +161,7 @@
+     encode_state,
+     encode_transition,
+ )
++from trader_domain.paper_queue import QueuePolicy
+ from trader_domain.risk_book import RiskScope, _down
+ from trader_domain.risk_inputs import (
+     LiquiditySource,
+@@ -206,6 +206,7 @@
+     from trader.execution.engine import ExecEngine
+     from trader.execution.intake import IntakeResult
+     from trader.execution.settings_writes import SettingAuditEntry
++    from trader.marketdata.feeds import FeedPolicy
+     from trader.risk.cash import OpeningCashRequirement
+     from trader.risk.memory_store import _Root
+     from trader.risk.native_paper import (
+@@ -233,14 +234,14 @@
+     )
+     from trader.sys.service.paper_trade import PaperTradeCapture
+     from trader.sys.service.retained_job import RetainedJob
+-    from trader.marketdata.feeds import FeedPolicy
+     from trader_domain.market_models import HubQuoteStatistics24hRead, StreamHost
+     from trader_domain.paper_capture import CapturedMarketInputs
++    from trader_domain.paper_financial import PaperNativeProjection
+     from trader_domain.paper_ports import PaperContractPrices
+-    from trader_domain.paper_financial import PaperNativeProjection
+     from trader_domain.risk_inputs import NativePaperSourceV2
+     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
+     from trader_domain.venue_models import VenueScope
++    from trader_domain.venue_profile import VenueProfile
+     from trader_domain.virtual_account import VirtualAccountConfig
+ 
+ 
+@@ -922,7 +923,7 @@
+ 
+ def _native_queue_selection(
+     keys: tuple[InstrumentKey, ...],
+-    policies: tuple[tuple[InstrumentKey, QueuePolicy], ...] | None,
++    policies: object,
+ ) -> dict[InstrumentKey, QueuePolicy] | None:
+     if policies is None:
+         return None
+@@ -937,7 +938,8 @@
+         match row:
+             case (key, policy):
+                 if (
+-                    key not in keys
++                    not isinstance(key, InstrumentKey)
++                    or key not in keys
+                     or key in selected
+                     or not isinstance(policy, QueuePolicy)
+                     or policy.profile != "BASE"
+@@ -955,6 +957,61 @@
+             "PAPER_NATIVE_BASE_POLICY_PER_INSTRUMENT_REQUIRED"
+         )
+     return selected
++
++
++def _require_native_paper_keys(keys: tuple[InstrumentKey, ...]) -> None:
++    try:
++        # VEN-1: the guard call sits on an earlier line than the USD-M branch.
++        foreign = any(
++            (
++                require_binance_segment(key.segment),
++                key.segment is not ContractVenue.USD_M,
++            )[1]
++            for key in keys
++        )
++    except ValueError:
++        foreign = True
++    if foreign:
++        raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
++
++
++def _native_profile_selection(
++    loan: NativePaperProfileInputs,
++    market: BinanceMarketSource,
++    keys: tuple[InstrumentKey, ...],
++    selected_queues: Mapping[InstrumentKey, QueuePolicy] | None,
++    *,
++    rtt_age: int,
++    deadline_ns: int,
++) -> tuple[tuple[VenueProfile, ...], Literal[1, 2]]:
++    """Construct profile DATA while the caller retains its original source resources."""
++    fill_version: Literal[1, 2] = 1
++    if selected_queues is None:
++        profiles = tuple(
++            native_usdm_paper_profile(
++                loan,
++                market,
++                key,
++                rtt_max_age_ns=rtt_age,
++                deadline_ns=deadline_ns,
++            )
++            for key in keys
++        )
++    else:
++        profiles = tuple(
++            native_usdm_paper_profile_v2(
++                loan,
++                market,
++                key,
++                queue_policy=selected_queues[key],
++                rtt_max_age_ns=rtt_age,
++                deadline_ns=deadline_ns,
++            )
++            for key in keys
++        )
++        # All original owned factories succeeded at the same original H.
++        fill_version = PAPER_QUEUE_MODEL
++    return profiles, fill_version
+ 
+ 
+ class NativePaperFinancialSource:
+@@ -977,19 +1034,7 @@
+             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+         selected_queues = _native_queue_selection(keys, queue_policies)
+         clock = cast("SystemClock", store.clock)
+-        try:
+-            # VEN-1: the guard call sits on an earlier line than the USD-M branch.
+-            foreign = any(
+-                (
+-                    require_binance_segment(key.segment),
+-                    key.segment is not ContractVenue.USD_M,
+-                )[1]
+-                for key in keys
+-            )
+-        except ValueError:
+-            foreign = True
+-        if foreign:
+-            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
++        _require_native_paper_keys(keys)
+         funding = NativePaperFunding(market, keys)
+         funding.require_source(market, keys)
+         if market._bundle._clock is not store.clock:
+@@ -1012,32 +1057,9 @@
+                 raise NativePaperFinancialUnavailableError(
+                     "PAPER_FINANCIAL_LATENCY_SOURCE_UNSUPPORTED"
+                 )
+-            fill_version: Literal[1, 2] = 1
+-            if selected_queues is None:
+-                profiles = tuple(
+-                    native_usdm_paper_profile(
+-                        loan,
+-                        market,
+-                        key,
+-                        rtt_max_age_ns=rtt_age,
+-                        deadline_ns=deadline_ns,
+-                    )
+-                    for key in keys
+-                )
+-            else:
+-                profiles = tuple(
+-                    native_usdm_paper_profile_v2(
+-                        loan,
+-                        market,
+-                        key,
+-                        queue_policy=selected_queues[key],
+-                        rtt_max_age_ns=rtt_age,
+-                        deadline_ns=deadline_ns,
+-                    )
+-                    for key in keys
+-                )
+-                # All original owned factories succeeded at the same original H.
+-                fill_version = PAPER_QUEUE_MODEL
++            profiles, fill_version = _native_profile_selection(
++                loan, market, keys, selected_queues, rtt_age=rtt_age, deadline_ns=deadline_ns
++            )
+             if any(profile.family is not ContractFamily.CRYPTO_PERPETUAL for profile in profiles):
+                 raise NativePaperFinancialUnavailableError(
+                     "PAPER_NATIVE_PERPETUAL_FUNDING_REQUIRED"
+@@ -2677,6 +2699,52 @@
+             phase,
+         )
+ 
++    async def _market_trade_duplicate(self, pending: _MarketPending) -> PaperSaved | None:
++        """Read under the already-retained pending; acquire no physical operation."""
++        captured_trade = pending.trade
++        if captured_trade is not None:
++            observation = captured_trade.observation
++            self._check_market_trade(pending.runtime, observation)
++            trade = observation.trade
++            if trade is None:
++                raise NativePaperFinancialUnavailableError(
++                    "PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE"
++                )
++            duplicate = await pending.binding.venue.trade_receipt_with_deadline(
++                observation.key, trade, deadline_ns=pending.deadline_ns
++            )
++            _market_pending_permission(self, pending)
++            if duplicate is not None:
++                # Original pending-only retirement handles the real read and
++                # barrier. No funding/capture/new economic operation/install.
++                return duplicate
++            self._check_market_trade_receipt(observation)
++            self._check_new_market_route(
++                pending.route, cast("NativePaperMachineSnapshot", pending.machine)
++            )
++        return None
++
++    async def _apply_market_observation(self, operation: _MarketOperation) -> PaperSaved:
++        """Apply on the parent's issued physical handle and original retained task."""
++        pending = operation.pending
++        captured_trade = pending.trade
++        if captured_trade is None:
++            return await operation.binding.venue.refresh()
++        else:
++            self._check_market_trade(pending.runtime, captured_trade.observation)
++            self._check_market_trade_receipt(captured_trade.observation)
++            trade = captured_trade.observation.trade
++            if trade is None:
++                raise NativePaperFinancialUnavailableError(
++                    "PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE"
++                )
++            return await operation.binding.venue.observe_trade(
++                captured_trade.observation.key,
++                trade,
++                captured=captured_trade.captured,
++                deadline_ns=pending.deadline_ns,
++            )
++
+     async def _run_market(self, pending: _MarketPending, ready: asyncio.Event) -> _EconomicOutcome:
+         await ready.wait()
+         _market_pending_issued(self, pending)
+@@ -2697,28 +2765,10 @@
+                 raise NativePaperFinancialUnavailableError(
+                     "PAPER_MARKET_RETAINED_RESOURCES_REQUIRED"
+                 )
+-            captured_trade = pending.trade
+-            if captured_trade is not None:
+-                observation = captured_trade.observation
+-                self._check_market_trade(pending.runtime, observation)
+-                trade = observation.trade
+-                if trade is None:
+-                    raise NativePaperFinancialUnavailableError(
+-                        "PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE"
+-                    )
+-                duplicate = await pending.binding.venue.trade_receipt_with_deadline(
+-                    observation.key, trade, deadline_ns=pending.deadline_ns
+-                )
+-                _market_pending_permission(self, pending)
+-                if duplicate is not None:
+-                    # Original pending-only retirement handles the real read and
+-                    # barrier. No funding/capture/new economic operation/install.
+-                    outcome.value = duplicate
+-                    return outcome
+-                self._check_market_trade_receipt(observation)
+-                self._check_new_market_route(
+-                    pending.route, cast("NativePaperMachineSnapshot", pending.machine)
+-                )
++            duplicate = await self._market_trade_duplicate(pending)
++            if duplicate is not None:
++                outcome.value = duplicate
++                return outcome
+             repository = pending.binding.owners.repository
+             await resources.enter_async_context(repository.admission(RiskBook.PAPER))
+             _market_pending_current(self, pending)
+@@ -2730,23 +2780,7 @@
+             pending.binding.operations[task] = operation
+             pending.binding.issued[id(operation)] = operation, ()
+             _market_current(self, operation)
+-            captured_trade = pending.trade
+-            if captured_trade is None:
+-                outcome.value = await operation.binding.venue.refresh()
+-            else:
+-                self._check_market_trade(pending.runtime, captured_trade.observation)
+-                self._check_market_trade_receipt(captured_trade.observation)
+-                trade = captured_trade.observation.trade
+-                if trade is None:
+-                    raise NativePaperFinancialUnavailableError(
+-                        "PAPER_MARKET_ORIGINAL_TRADE_UNAVAILABLE"
+-                    )
+-                outcome.value = await operation.binding.venue.observe_trade(
+-                    captured_trade.observation.key,
+-                    trade,
+-                    captured=captured_trade.captured,
+-                    deadline_ns=pending.deadline_ns,
+-                )
++            outcome.value = await self._apply_market_observation(operation)
+             await paper.owner.run(lambda writer: _economic_barrier(paper, writer))
+             operation.phase.reaped = True
+             if not operation.phase.installed:
+@@ -6144,57 +6178,63 @@
+         if economic.operations or economic.issued or economic.market_pending or economic.failures:
+             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT")
+ 
+-    def close(self) -> None:
+-        origin = _CHECK_SOURCE(self, allow_closed=True)
+-        origin.closed[0] = True
+-        capture_error: BaseException | None = None
++    def _close_trade_capture(self) -> BaseException | None:
+         capture = self._trade_capture
+         if capture is not None:
+             try:
+                 capture.close()
+-            except BaseException as error:
+-                capture_error = error
++            except BaseException as error:  # noqa: BLE001 -- Preserve interrupts while completing the original Source retirement.
++                return error
++        return None
++
++    def _retire_source_origin(self, origin: _SourceOrigin) -> None:
++        retained = bool(_protection_operation("close_pending")(self))
++        for binding in origin.bound:
++            for life in _primary_query_lifecycles(binding):
++                life.revoked = True
++                for key in life.keys.values():
++                    with key.lock:
++                        key.revoked = True
++                retained = retained or bool(
++                    life.tasks
++                    or life.read_queries
++                    or any(
++                        key.loan is not None
++                        or key.capture is not None
++                        or (key.resources_started and not key.resources_closed)
++                        for key in life.keys.values()
++                    )
++                )
++            for operating_pending, _witness in binding.operating_pending.values():
++                if type(operating_pending) is not _OperatingRecoveryPending:
++                    raise NativePaperFinancialUnavailableError(
++                        "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
++                    )
++                operating_pending.revoked = True
++            retained = retained or bool(binding.operating_pending or binding.operating_cuts)
++            economic = binding.economic
++            if economic is not None:
++                for operation in economic.operations.values():
++                    operation.phase.revoked = True
++                for pending in economic.market_pending.values():
++                    pending.phase.revoked = True
++                retained = retained or bool(
++                    economic.operations
++                    or economic.issued
++                    or economic.market_pending
++                    or economic.failures
++                )
++        origin.close_loan()
++        origin.funding.close()
++        if not retained:
++            origin.bound.clear()
++
++    def close(self) -> None:
++        origin = _CHECK_SOURCE(self, allow_closed=True)
++        origin.closed[0] = True
++        capture_error = self._close_trade_capture()
+         try:
+-            retained = bool(_protection_operation("close_pending")(self))
+-            for binding in origin.bound:
+-                for life in _primary_query_lifecycles(binding):
+-                    life.revoked = True
+-                    for key in life.keys.values():
+-                        with key.lock:
+-                            key.revoked = True
+-                    retained = retained or bool(
+-                        life.tasks
+-                        or life.read_queries
+-                        or any(
+-                            key.loan is not None
+-                            or key.capture is not None
+-                            or (key.resources_started and not key.resources_closed)
+-                            for key in life.keys.values()
+-                        )
+-                    )
+-                for operating_pending, _witness in binding.operating_pending.values():
+-                    if type(operating_pending) is not _OperatingRecoveryPending:
+-                        raise NativePaperFinancialUnavailableError(
+-                            "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+-                        )
+-                    operating_pending.revoked = True
+-                retained = retained or bool(binding.operating_pending or binding.operating_cuts)
+-                economic = binding.economic
+-                if economic is not None:
+-                    for operation in economic.operations.values():
+-                        operation.phase.revoked = True
+-                    for pending in economic.market_pending.values():
+-                        pending.phase.revoked = True
+-                    retained = retained or bool(
+-                        economic.operations
+-                        or economic.issued
+-                        or economic.market_pending
+-                        or economic.failures
+-                    )
+-            origin.close_loan()
+-            origin.funding.close()
+-            if not retained:
+-                origin.bound.clear()
++            self._retire_source_origin(origin)
+         except BaseException as error:
+             if capture_error is not None:
+                 raise BaseExceptionGroup(
+--- a/src/trader/sys/service/paper_trade.py
++++ b/src/trader/sys/service/paper_trade.py
+@@ -51,6 +51,17 @@
+         maxlen: int,
+         policy: FeedPolicy,
+     ) -> EventSubscription: ...
++
++
++def _require_capture_swap(
++    hub: PaperCaptureHub,
++    expected: PaperCaptureCallback | None,
++    replacement: PaperCaptureCallback | None,
++    *,
++    message: str,
++) -> None:
++    if not hub.compare_paper_capture(expected, replacement):
++        raise RuntimeError(message)
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -120,12 +131,13 @@
+                 expected_host=limits.expected_host,
+                 max_age_ns=limits.max_age_ns,
+             )
+-            if not hub.compare_paper_capture(None, callback):
+-                raise RuntimeError("PAPER_CAPTURE_HOOK_ALREADY_OWNED")
++            _require_capture_swap(
++                hub, None, callback, message="PAPER_CAPTURE_HOOK_ALREADY_OWNED"
++            )
+         except BaseException as error:
+             try:
+                 subscription.close()
+-            except BaseException as cleanup:
++            except BaseException as cleanup:  # noqa: BLE001 -- Retain cleanup interrupts beside the original construction error.
+                 raise BaseExceptionGroup(
+                     "PAPER capture construction and owned subscription cleanup failed",
+                     [error, cleanup],
+@@ -154,12 +166,16 @@
+         errors: list[BaseException] = []
+         try:
+             self._reader.close()
+-        except BaseException as error:
++        except BaseException as error:  # noqa: BLE001 -- Retire the hook even if owned subscription cleanup is interrupted.
+             errors.append(error)
+         try:
+-            if not self._hub.compare_paper_capture(self._callback, None):
+-                raise RuntimeError("PAPER_CAPTURE_HOOK_OWNERSHIP_CHANGED")
+-        except BaseException as error:
++            _require_capture_swap(
++                self._hub,
++                self._callback,
++                None,
++                message="PAPER_CAPTURE_HOOK_OWNERSHIP_CHANGED",
++            )
++        except BaseException as error:  # noqa: BLE001 -- Preserve every original hook-retirement error or interrupt.
+             errors.append(error)
+         if errors:
+             if len(errors) == 1:
+--- a/tests/unit/paper/test_feed_capture.py
++++ b/tests/unit/paper/test_feed_capture.py
+@@ -5,13 +5,16 @@
+ import asyncio
+ from decimal import Decimal
+ from types import MappingProxyType
++from typing import TYPE_CHECKING
+ 
+ from tests.unit.paper import Inputs, profile
+ from tests.unit.paper.test_feed import BTC, native_rig
+ from trader.adapters.paper.feed import PaperTradeUnavailable
+-from trader.marketdata.events import NativeData
+ from trader.marketdata.paper_capture import CaptureReadError, RawPaperCapture
+-from trader_domain.paper_capture import CapturedMarketInputs
++
++if TYPE_CHECKING:
++    from trader.marketdata.events import NativeData
++    from trader_domain.paper_capture import CapturedMarketInputs
+ 
+ 
+ def _captured(inputs: Inputs) -> CapturedMarketInputs:
+--- a/tests/unit/service/test_native_paper_trade_capture.py
++++ b/tests/unit/service/test_native_paper_trade_capture.py
+@@ -9,11 +9,9 @@
+ import asyncio
+ import json
+ import threading
+-from collections.abc import AsyncIterator, Callable, Collection
+-from contextlib import asynccontextmanager
++from contextlib import asynccontextmanager, suppress
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+-from pathlib import Path
+ from types import MappingProxyType
+ from typing import TYPE_CHECKING, Never, cast
+ 
+@@ -22,26 +20,24 @@
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.paper import Inputs, order, profile, rig
+ from tests.unit.paper.test_feed import BTC, NativeRig, native_rig, paper_scope
++from tests.unit.paper.test_gap_reconstruction import horizon, original_rig
+ from tests.unit.paper.test_market import captured_inputs, captured_model
+-from tests.unit.paper.test_gap_reconstruction import horizon, original_rig
++from tests.unit.service import test_native_paper_initial_state as initial_cases
+ from tests.unit.service import test_native_paper_market_refresh as market_cases
+-from tests.unit.service import test_native_paper_initial_state as initial_cases
++from tests.unit.service import test_native_paper_order_records as actor_cases
+ from tests.unit.service import test_native_paper_system_journal as system_cases
+-from tests.unit.service import test_native_paper_order_records as actor_cases
+ from tests.unit.service.test_native_paper_initial_state import physical_census
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.config.keys import PAPER_QUEUE_AHEAD_FACTOR
+-from trader.marketdata.events import EventSubscription, MarketEventKind, NativeData
+ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+ from trader.marketdata.ingest import FrameIngest, IngestSource, LinkCounters
+ from trader.marketdata.paper_capture import RawPaperCapture
++from trader.risk.inputs import OwnedInstruments
+ from trader.sys.service.paper_financial_source import (
+     NativePaperFinancialUnavailableError,
+     _economic_bound,
+     load_native_flat_financial_source,
+ )
+-from trader.risk.inputs import OwnedInstruments
+-from trader.store.connection import WriterConnection
+ from trader.sys.service.paper_trade import (
+     PaperCaptureCallback,
+     PaperCaptureLimits,
+@@ -59,24 +55,34 @@
+ from trader_domain.venue_ports import DispatchToken
+ 
+ if TYPE_CHECKING:
++    from collections.abc import AsyncIterator, Callable, Collection
+     from concurrent.futures import Future
+-
++    from pathlib import Path
++
++    from tests.unit.paper import Rig
++    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+     from trader.adapters.paper.feed import PaperTradeObservation
++    from trader.adapters.paper.market import CapturedMarketInputs
++    from trader.adapters.paper.venue import PaperVenue
+     from trader.admin.ctl.market_source import BinanceMarketSource
+     from trader.config.settings import Settings
++    from trader.marketdata.events import EventSubscription, MarketEventKind, NativeData
++    from trader.marketdata.paper_capture import BookOrigin
+     from trader.risk.inputs import AuthoritySource
++    from trader.store.connection import WriterConnection
++    from trader.store.repos.paper import _Chain
+     from trader.store.runtime import ExecutionStoreRuntime
+-    from trader.sys.service.paper_financial_source import NativePaperFinancialSource, _EconomicOutcome
+-
+-    from tests.unit.paper import Rig
+-    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+-    from trader.store.repos.paper import _Chain
+     from trader.store.writer_thread import WriterThread
++    from trader.sys.service.paper_financial_source import (
++        NativePaperFinancialSource,
++        _EconomicBinding,
++        _EconomicOutcome,
++    )
++    from trader_domain.order_book import BookView
+     from trader_domain.paper_ports import PaperSaved, PaperState
+-    from trader.marketdata.paper_capture import BookOrigin
+-    from trader_domain.order_book import BookView
++    from trader_domain.venue_models import VenueScope
++    from trader_domain.venue_profile import VenueProfile
+     from trader_domain.venues import InstrumentKey
+-    from trader_domain.venue_models import VenueScope
+ 
+ initial_inputs = market_cases.initial_inputs
+ __all__ = ["initial_inputs"]
+@@ -102,7 +108,7 @@
+             try:
+                 with pytest.raises(
+                     NativePaperFinancialUnavailableError,
+-                    match="^PAPER_NATIVE_FM2_PROFILE_REQUIRED$",
++                    match=r"^PAPER_NATIVE_FM2_PROFILE_REQUIRED$",
+                 ):
+                     case.financial.paper_trade_feed(
+                         case.runtime,
+@@ -260,7 +266,9 @@
+     asyncio.run(check())
+ 
+ 
+-def test_existing_foreign_capture_is_preserved_and_failed_constructor_closes_only_its_queue() -> None:
++def test_existing_foreign_capture_is_preserved_and_failed_constructor_closes_only_its_queue() -> (
++    None
++):
+     with native_rig() as native:
+         hub = _CaptureHub(native)
+ 
+@@ -269,7 +277,7 @@
+ 
+         assert native.publisher.compare_paper_capture(None, foreign)
+         try:
+-            with pytest.raises(RuntimeError, match="^PAPER_CAPTURE_HOOK_ALREADY_OWNED$"):
++            with pytest.raises(RuntimeError, match=r"^PAPER_CAPTURE_HOOK_ALREADY_OWNED$"):
+                 _capture_resource(hub)
+             assert native.broker.subscriptions == 1
+             assert not native.subscription.closed
+@@ -289,7 +297,7 @@
+ 
+         assert native.publisher.compare_paper_capture(original, foreign)
+         try:
+-            with pytest.raises(RuntimeError, match="^PAPER_CAPTURE_HOOK_OWNERSHIP_CHANGED$"):
++            with pytest.raises(RuntimeError, match=r"^PAPER_CAPTURE_HOOK_OWNERSHIP_CHANGED$"):
+                 resource.close()
+             assert not resource.closed
+             assert native.broker.subscriptions == 1
+@@ -298,7 +306,9 @@
+             assert native.publisher.compare_paper_capture(foreign, None)
+ 
+ 
+-def test_resource_close_wakes_actual_pending_read_and_cancelling_a_read_does_not_retire_owner() -> None:
++def test_resource_close_wakes_actual_pending_read_and_cancelling_a_read_does_not_retire_owner() -> (
++    None
++):
+     async def check() -> None:
+         with native_rig() as native:
+             hub = _CaptureHub(native)
+@@ -318,7 +328,8 @@
+                     pending.cancel()
+                     with pytest.raises(asyncio.CancelledError):
+                         await pending
+-                assert not resource.closed
++                closed_before = bool(resource.closed)
++                assert not closed_before
+                 assert native.broker.subscriptions == 2
+                 native.trade()
+                 assert await resource.read(deadline_ns=native.deadline_ns) is not None
+@@ -330,7 +341,8 @@
+                     resource.close()
+                     with pytest.raises(FeedClosedError):
+                         await pending
+-                assert resource.closed
++                closed_after = bool(resource.closed)
++                assert closed_after
+                 assert native.broker.subscriptions == 1
+             finally:
+                 try:
+@@ -339,10 +351,8 @@
+                 finally:
+                     if pending is not None and not pending.done():
+                         pending.cancel()
+-                        try:
++                        with suppress(asyncio.CancelledError):
+                             await pending
+-                        except asyncio.CancelledError:
+-                            pass
+ 
+     asyncio.run(check())
+ 
+@@ -380,9 +390,7 @@
+             await asyncio.shield(job)
+ 
+ 
+-def _observe_read_admission(
+-    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+-) -> asyncio.Event:
++def _observe_read_admission(owner: WriterThread, monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:
+     admitted = asyncio.Event()
+     original = owner._submit_work
+ 
+@@ -435,7 +443,7 @@
+                         r.clock.advance_ns(deadline - r.clock.monotonic_ns())
+                         hold.release.set()
+                         with pytest.raises(
+-                            TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
++                            TimeoutError, match=r"^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+                         ):
+                             await pending
+                 finally:
+@@ -495,7 +503,7 @@
+             executed.clear()
+             expire = True
+             with pytest.raises(
+-                TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
++                TimeoutError, match=r"^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+             ):
+                 await r.repo.operation_with_deadline(
+                     r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+@@ -549,7 +557,7 @@
+             monkeypatch.setattr(r.repo, "_saved_at", saved_at)
+             monkeypatch.setattr(r.owner, "run", run)
+             with pytest.raises(
+-                TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
++                TimeoutError, match=r"^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+             ):
+                 await r.repo.operation_with_deadline(
+                     r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+@@ -641,18 +649,43 @@
+ 
+             monkeypatch.setattr(r.owner, "run", late)
+             with pytest.raises(
+-                TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
++                TimeoutError, match=r"^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+             ):
+                 await r.repo.operation_with_deadline(
+                     r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+                 )
+             assert delivered == [saved]
+             monkeypatch.setattr(r.owner, "run", original_run)
+-            assert await r.repo.operation_with_deadline(
+-                r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
+-            ) == saved
+-
+-    asyncio.run(check())
++            assert (
++                await r.repo.operation_with_deadline(
++                    r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
++                )
++                == saved
++            )
++
++    asyncio.run(check())
++
++
++async def _prepare_inner_trade(
++    r: Rig,
++) -> tuple[VenueProfile, PaperSaved, bytes, CapturedMarketInputs, CoreTrade]:
++    """Return completed immutable setup DATA; the parent retains all physical owners."""
++    configured = captured_model(r, "BASE")
++    request = order(configured, price="100")
++    response = await r.venue.submit_order(
++        DispatchToken(request.dispatch_key), request, deadline_ns=horizon(r)
++    )
++    assert response.snapshot is not None
++    assert response.snapshot.executed_quantity == 0
++    # Keep the actual installed predecessor rather than guessing an ID.
++    saved = r.venue._saved
++    assert saved is not None
++    before = encode_transition(saved.transition)
++    actual_capture = captured_inputs(r)
++    trade = CoreTrade(
++        1, r.clock.now_utc_ns(), Decimal(99), Decimal(1), Side.SELL, "inner-h:1"
++    )
++    return configured, saved, before, actual_capture, trade
+ 
+ 
+ def test_inner_trade_receipt_uses_async_original_h_and_expiry_cannot_book_the_print(
+@@ -663,23 +696,10 @@
+     Native Source factory/custody acceptance remains dependent on its genuine
+     original v2 producer; no native profile guard is replaced here.
+     """
++
+     async def check() -> None:
+         with original_rig(tmp_path / "inner-trade-receipt") as r:
+-            configured = captured_model(r, "BASE")
+-            request = order(configured, price="100")
+-            response = await r.venue.submit_order(
+-                DispatchToken(request.dispatch_key), request, deadline_ns=horizon(r)
+-            )
+-            assert response.snapshot is not None
+-            assert response.snapshot.executed_quantity == 0
+-            # Keep the actual installed predecessor rather than guessing an ID.
+-            saved = r.venue._saved
+-            assert saved is not None
+-            before = encode_transition(saved.transition)
+-            actual_capture = captured_inputs(r)
+-            trade = CoreTrade(
+-                1, r.clock.now_utc_ns(), Decimal(99), Decimal(1), Side.SELL, "inner-h:1"
+-            )
++            configured, saved, before, actual_capture, trade = await _prepare_inner_trade(r)
+             deadline = horizon(r)
+             original_load = r.venue._load
+             hold_manager = _held_original_writer(r.owner)
+@@ -711,7 +731,7 @@
+                     r.clock.advance_ns(deadline - r.clock.monotonic_ns())
+                     hold_box[0].release.set()
+                     with pytest.raises(
+-                        TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
++                        TimeoutError, match=r"^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+                     ):
+                         await pending
+             finally:
+@@ -731,7 +751,10 @@
+             assert encode_transition(current.transition) == before
+             assert current.transition.state.engines[0].quantity == 0
+             assert current.transition.state.engines[0].fills == ()
+-            assert current.transition.state.engines[0].wallet == saved.transition.state.engines[0].wallet
++            assert (
++                current.transition.state.engines[0].wallet
++                == saved.transition.state.engines[0].wallet
++            )
+ 
+     asyncio.run(check())
+ 
+@@ -745,7 +768,7 @@
+     The actual Source still loads its original Core loan, seed, policy, native
+     filters, fees, RTT and same H. No profile, owner flag or guard is supplied.
+     """
+-    original = initial_cases.load_native_flat_financial_source
++    original = load_native_flat_financial_source
+ 
+     def load(
+         settings: Settings,
+@@ -795,7 +818,9 @@
+             assert saved is not None
+             assert saved.transition.state.format_version == 2
+             assert saved.transition.state.fill_model_version == 2
+-            assert all(row.profile.maker_queue is not None for row in saved.transition.state.engines)
++            assert all(
++                row.profile.maker_queue is not None for row in saved.transition.state.engines
++            )
+             native_hub = actual.original.plans._owned().hub
+             initial_hub = case.public_source._hub_required()
+             assert native_hub is not initial_hub
+@@ -813,7 +838,8 @@
+                     maxlen=32,
+                     policy=FeedPolicy.NEVER_DROP_MARK_INCOMPLETE,
+                 )
+-                assert not capture.closed
++                closed_before = bool(capture.closed)
++                assert not closed_before
+                 # Correct construction must not replace the bootstrap hub's hook.
+                 assert not initial_hub.compare_paper_capture(None, None)
+                 assert not native_hub.compare_paper_capture(None, None)
+@@ -825,7 +851,8 @@
+                     assert initial_hub.compare_paper_capture(foreign, None)
+             assert native_hub.compare_paper_capture(None, None)
+             assert capture is not None
+-            assert capture.closed
++            closed_after = bool(capture.closed)
++            assert closed_after
+             assert venue._saved is saved
+             assert not case.owner.machine_snapshot().orders
+ 
+@@ -854,7 +881,7 @@
+             ):
+                 with pytest.raises(
+                     NativePaperFinancialUnavailableError,
+-                    match="^PAPER_NATIVE_BASE_POLICY_PER_INSTRUMENT_REQUIRED$",
++                    match=r"^PAPER_NATIVE_BASE_POLICY_PER_INSTRUMENT_REQUIRED$",
+                 ):
+                     original(
+                         source_settings,
+@@ -1004,6 +1031,7 @@
+     No profile/scope/clock guard or setting acknowledgement is manufactured.
+     The original Kernel and actual TX1 produce the changed CREATED history.
+     """
++
+     async def check() -> None:
+         async with _actual_v2_source(initial_inputs, monkeypatch) as actual:
+             case = actual.original.active.case
+@@ -1044,7 +1072,7 @@
+                     assert venue._saved is current
+                     with pytest.raises(
+                         NativePaperFinancialUnavailableError,
+-                        match="^PAPER_SETTINGS_MARKET_CONFIRMED_LEVERAGE_ONLY_REQUIRED$",
++                        match=r"^PAPER_SETTINGS_MARKET_CONFIRMED_LEVERAGE_ONLY_REQUIRED$",
+                     ):
+                         await case.financial.observe_market_trade(
+                             case.runtime, later, deadline_ns=market_cases._deadline(actual)
+@@ -1060,6 +1088,25 @@
+     asyncio.run(check())
+ 
+ 
++def _assert_native_pending_debt(
++    economic: _EconomicBinding, venue: PaperVenue, before: PaperSaved, hold: _ReadQueueHold
++) -> None:
++    assert economic.market_pending
++    assert venue._saved is before
++    assert not hold.retired.is_set()
++
++
++def _assert_native_read_retired(
++    economic: _EconomicBinding, venue: PaperVenue, before: PaperSaved, before_bytes: bytes
++) -> None:
++    assert not economic.market_pending
++    assert not economic.operations
++    assert not economic.issued
++    assert not economic.failures
++    assert venue._saved is before
++    assert encode_transition(before.transition) == before_bytes
++
++
+ @pytest.mark.parametrize("interrupt", ["cancel", "close"])
+ def test_actual_native_pending_owns_queued_receipt_until_cancel_or_source_close_settles(
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, interrupt: str
+@@ -1069,6 +1116,7 @@
+     This is not a flat-route proxy: the explicit original v2 Source and actual
+     RAW reader produce the trade accepted by its real MarketPending.
+     """
++
+     async def check() -> None:
+         async with _actual_v2_source(initial_inputs, monkeypatch) as actual:
+             case = actual.original.active.case
+@@ -1103,9 +1151,7 @@
+                             else:
+                                 case.financial.close()
+                                 assert prints.capture.closed
+-                            assert economic.market_pending
+-                            assert venue._saved is before
+-                            assert not hold.retired.is_set()
++                            _assert_native_pending_debt(economic, venue, before, hold)
+                             hold.release.set()
+                             # This await, not done()/liveness metadata, proves the
+                             # original read and original physical retirement finished.
+@@ -1114,23 +1160,16 @@
+                             if interrupt == "close":
+                                 with pytest.raises(
+                                     NativePaperFinancialUnavailableError,
+-                                    match="^PAPER_FINANCIAL_SOURCE_CLOSED$",
++                                    match=r"^PAPER_FINANCIAL_SOURCE_CLOSED$",
+                                 ):
+                                     await observer
+-                            assert not economic.market_pending
+-                            assert not economic.operations
+-                            assert not economic.issued
+-                            assert not economic.failures
+-                            assert venue._saved is before
+-                            assert encode_transition(before.transition) == before_bytes
++                            _assert_native_read_retired(economic, venue, before, before_bytes)
+                     finally:
+                         hold.release.set()
+                         if not observer.done():
+                             observer.cancel()
+-                            try:
++                            with suppress(asyncio.CancelledError):
+                                 await observer
+-                            except asyncio.CancelledError:
+-                                pass
+                         if retained is not None and not retained.done():
+                             await asyncio.shield(retained)
+                 assert venue._saved is before

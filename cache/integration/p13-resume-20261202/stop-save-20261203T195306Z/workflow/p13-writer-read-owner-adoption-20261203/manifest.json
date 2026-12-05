@@ -1,0 +1,81 @@
+{
+  "scope": "candidate-only immutable adoption of original P14 owner read API; no new implementation",
+  "receiving_head_observed": "c361e07c7d2cd6cc746f130cc34aaa6b84400647",
+  "owner_commit": "7008e159fb7ac6138a023bf3d9661ef135269840",
+  "owner_writer_sha256": "b82fbfdd358cd1a039942498e446f4653334bc3259c77372bac3015da0c3e524",
+  "paths": [
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "before_sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+      "after_sha256": "b82fbfdd358cd1a039942498e446f4653334bc3259c77372bac3015da0c3e524"
+    },
+    {
+      "path": "tests/unit/store/test_writer_read_budget.py",
+      "before": "ABSENT",
+      "after_sha256": "3ac6ca28a7b4dcdadce4a7e48f65f5007aaaff8f90e554a07e4867a1da6a5bff"
+    }
+  ],
+  "named_method_owner_byte_associations": {
+    "_admitted_work": "b815ef5b0b67ef0fa6a2885864daf28c48588803988e2643c1c594e59fb54d37",
+    "_submit_work": "4932ce53f063a6f2458a52bdcb0dd626877040b8f47ad65460403418282366ad",
+    "run_read": "6296d998155ab5ae2ceea0c18850bb66695d0889204ba0aedb3558c398e7f11f"
+  },
+  "preserved_literal_methods": [
+    "__init__",
+    "_make_reader",
+    "_open",
+    "_work",
+    "_retire_writer_job",
+    "_canceled_writer_job",
+    "closed",
+    "health_snapshot",
+    "audit_connection_is_owned",
+    "_observe_audit_prefix",
+    "observe_audit_prefix",
+    "_observe_configuration",
+    "observe_configuration",
+    "call",
+    "run",
+    "read_snapshot",
+    "schema_fact",
+    "_close",
+    "close"
+  ],
+  "preserved_method_count": 19,
+  "whole_result_writer_matches_owner_bytes": true,
+  "current_named_dependency_differences_from_owner": [
+    "src/trader/store/audit_db.py",
+    "src/trader/store/connection.py",
+    "src/trader/store/migrate.py"
+  ],
+  "dependency_comparison_scope": [
+    "src/trader/store/connection.py",
+    "src/trader/store/reader_thread.py",
+    "src/trader/store/audit_db.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/database_file.py",
+    "src/trader/store/errors.py",
+    "src/trader/store/__init__.py",
+    "tests/unit/store/e4_support.py"
+  ],
+  "protection_association": [
+    "Same original executor, queue, counters and retirement; default None admission unchanged",
+    "Original caller check covers first owner SQL, payload, metadata and final settled read",
+    "Current constructor/_open/_work/run/call/snapshot/poison paths preserved literally",
+    "Original SQL failure and cleanup failure remain visible in the owner group",
+    "No new deadline, connection, observer policy, SQL or financial implementation"
+  ],
+  "qualification_association": {
+    "original_owner_scope": "P14 29 PASS at the immutable owner source, reported by Root",
+    "owner_archive_known_prefix": "e3c2e3ff",
+    "receiving_impact": "PENDING; no receiving runtime/qualification claim"
+  },
+  "validation": {
+    "ast_compile": "2/2 PASS",
+    "checkers": "UNRUN",
+    "tests": "UNRUN",
+    "sql_runtime": "UNRUN",
+    "author_source_application": "UNAPPLIED"
+  },
+  "patch_sha256": "a9096c1eda73fb093dc9a7226e3f3287122b814917ba91b683d808aca9cbaf5a"
+}

@@ -1,0 +1,99 @@
+{
+  "B_unchanged": "All original module AST and exact bytes recover by removing only insertion; affected/modules/io classifier/normalization unchanged.",
+  "adoption_required": "SAME independent source review then P6 original-owner content adoption before any A invocation; never whole-file overwrite foreign tool changes",
+  "after": {
+    "bytes": 58239,
+    "path": "candidate/pregate.py",
+    "sha256": "6ee30799d293630b738f804db94cc8485736d8729eda8b86e0da5e05d1ba2536"
+  },
+  "before": {
+    "path": "_wf/claude-85437152/pregate.py",
+    "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  },
+  "direct_validation_cases_pending": [
+    "Original captured Gate I/O inventory: A8 union exactly2 full-reader files, B10 identical",
+    "Non-I/O edits: A/B unchanged",
+    "Each actual src/tests/scripts/tools I/O root: tracked readers included",
+    "Existing pruned/cache/_wf paths and external roots: no new readers",
+    "Reader absent from source tracked inventory: no invented path or new refusal; preserve old contracts"
+  ],
+  "execution": "UNRUN; no imports/tests/jobs/A/BUILD/native; candidate file not installed or executed",
+  "named_hunk": "_main_with_oracle immediately after original import-edge leg_a.add(target), before affected ARCH insertion",
+  "old40801": "Physical cleanup UNKNOWN/HELD unchanged",
+  "old_actual_source": {
+    "A_before": [
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_container_ownership.py",
+      "tests/unit/scaffold/test_dependency_resolve.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "A_expected_after": [
+      "tests/architecture/test_source_text.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_container_ownership.py",
+      "tests/unit/scaffold/test_dependency_resolve.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "B_label": "P10-CONTAINER-OWNERSHIP-XB-20261203",
+    "B_required_unchanged": [
+      "tests/architecture",
+      "tests/hardening/h3/test_tripwire_mutations.py",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_container_ownership.py",
+      "tests/unit/scaffold/test_dependency_resolve.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "B_status": "RED",
+    "archive_sha256": "d65fe61d3ca227c1897df313d855ee8eb3ee389f546a7b076416e783c7207bd4",
+    "head": "dde2d765c7b0c202ebc962240af474f16c58d288",
+    "pregate_stdout_sha256": "524d9dae8e6c7cf21081ee9986203fab1f3893d73616c382986f5fde6896c18d",
+    "tree": "a426c2b9dd9b3d9f4d8e4369345f17d69a7cc374"
+  },
+  "owner": "Root e4de / p10_sync_handoff / win-naji",
+  "patch": {
+    "bytes": 923,
+    "path": "pregate-a-source-readers.patch",
+    "sha256": "87658288e3f7ce43779d561ec11066cd2592ec0e2dc4cd10107af536785bcb52"
+  },
+  "reader_pins": [
+    {
+      "path": "tests/architecture/test_source_text.py",
+      "sha256": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "b59423dcb7a874be157b087ea6dd6c51df8a4765e7371d4db2c9cb208a42ba0a"
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    }
+  ],
+  "schema": "P10_PREGATE_A_SOURCE_READERS_CANDIDATE_V1",
+  "semantic_delta": "Only leg_a gains actual tracked source-reader files for original added-I/O io_files in CODE_ROOTS outside existing PRUNED_PARTS. No new selector/API/refusal/missing-reader census fence.",
+  "source_association": "65bfb75e623c36a57e263bd3704d34410998ef4f",
+  "source_checks": {
+    "AST_compile": "PASS",
+    "original_AST_after_removing_insertion": "EXACT",
+    "original_bytes_after_removing_insertion": "EXACT",
+    "qualify_receipt_before_after": "BYTE_EXACT"
+  },
+  "status": "SOURCE_ONLY_SAME_REVIEW_PENDING_NOT_ADOPTED",
+  "unchanged_tools": {
+    "qualify.py": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889",
+    "run_with_receipt.py": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+  }
+}

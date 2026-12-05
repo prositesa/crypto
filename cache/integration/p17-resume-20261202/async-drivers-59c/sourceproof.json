@@ -1,0 +1,74 @@
+{
+  "cause": "Actual imported Recovery test module fails strict marker collection; same unregistered pytest.mark.asyncio class in8 owned P17 modules. Original asyncio.run drivers, no plugin or production changes.",
+  "state": "TEST_ONLY_BEHAVIOR_UNRUN",
+  "total": 68,
+  "files": [
+    {
+      "path": "tests/unit/admin_api/test_portal_recovery.py",
+      "before": "f4b336b19e3e3657c36b86d8e41ce6b5bfe7e3a5380db4d88801e23d8c7fbcdd",
+      "after": "1aa3e74b2d618b843676a60754d74e66f2a051474c9bff58afa566cbd9dd4291",
+      "wrapped": 7,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    },
+    {
+      "path": "tests/unit/admin_api/test_portal_learning.py",
+      "before": "56e1d83df6288cfc2e6cc89f98f2b9dd6ffab942758048d2284291bd8ab6e8f8",
+      "after": "11b9cfd5918099c1b000b7828d830e972beee7874ccef873e89bcd6908c6c7fb",
+      "wrapped": 10,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    },
+    {
+      "path": "tests/unit/admin_api/test_account_statements.py",
+      "before": "c199a9738323525bf2176a7d001a5b12f3ce725974f69777bbd07b186e3972b7",
+      "after": "e076f44bd77b39cdf8db04d5df16bdcfb222c0b5845e0d5ed5c50c5979b67efd",
+      "wrapped": 6,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    },
+    {
+      "path": "tests/unit/admin_api/test_portal_accounts.py",
+      "before": "212bb366908554a3f17aee10f4bfda69435c53e00b4f8a7bad0bc4fc8fa1b70a",
+      "after": "3fb070a26309f614c59894ace6c87fd260a85243b2aefa5d7dc4b03f4fae1649",
+      "wrapped": 7,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    },
+    {
+      "path": "tests/unit/dash/test_core_accounts.py",
+      "before": "e68346ae8f00c7171cc7db1dbc85c6e76ff2e0a28db393d89b30362e0f43a5e4",
+      "after": "617273bdecef89b609457cf107904efe91ab21cdf2d83c19651428359157dfde",
+      "wrapped": 6,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    },
+    {
+      "path": "tests/unit/store/test_account_statements.py",
+      "before": "0b59694e9616242e2f5bb29356957f860c239f56563e363d5c293d32114cd1e0",
+      "after": "1233a660287c2722aaab2095588f19acf8cf69bf810ef000c660b1e96959baa7",
+      "wrapped": 7,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    },
+    {
+      "path": "tests/unit/store/test_portal_recovery.py",
+      "before": "4dcc11a01cfb1722e4bedbf1a6e47cdc84072bd19cf9057e166ebf98cecc15dd",
+      "after": "725a32ce579700ee48a8a47b76b727eb3e27c92f6302db2cc9dee61d7ce36d90",
+      "wrapped": 12,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    },
+    {
+      "path": "tests/unit/store/test_portal_account_reads.py",
+      "before": "e66c079e2520a8be42eec875a41723e1fb5febe8c1ee675600fe9f76ea3a5c10",
+      "after": "8a372ea2b674d6814985df670d68f7466bf5339552e0475462e352b78a7d43d9",
+      "wrapped": 13,
+      "body_ast": "IDENTICAL",
+      "other_decorators": "IDENTICAL"
+    }
+  ],
+  "static": "Ruff/format and strictmypy10 PASS including narrow shared READ source; no behavior run on Windows.",
+  "source_head": "c68bd98784e1c2f3256db9cd4ee55191ff92a70b",
+  "scope": "Historical preserved-body driver transformation; later measured account oracle fixes have separate sourceproof."
+}

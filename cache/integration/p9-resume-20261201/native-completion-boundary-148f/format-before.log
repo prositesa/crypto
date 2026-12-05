@@ -1,0 +1,792 @@
+unformatted: File would be reformatted
+  --> src\trader_safebox\attestd\call_fault_execution.py:54:42
+   |
+53 |             if cancelled:
+   -                 raise BaseExceptionGroup("session cancellation and cleanup", [*cancelled, failure]) from None
+54 +                 raise BaseExceptionGroup(
+55 +                     "session cancellation and cleanup", [*cancelled, failure]
+56 +                 ) from None
+57 |             raise failure from None
+58 |         except BaseExceptionGroup as error:
+59 |             if cancelled:
+   -                 raise BaseExceptionGroup("session cancellation and cleanup", [*cancelled, error]) from None
+60 +                 raise BaseExceptionGroup(
+61 +                     "session cancellation and cleanup", [*cancelled, error]
+62 +                 ) from None
+63 |             raise
+   |
+
+unformatted: File would be reformatted
+  --> src\trader_safebox\attestd\native_terminal_contract_proposal.py:29:42
+   |
+28 | ]
+   - type CompletionUnavailableCode = Literal[
+   -     "native_output_unavailable", "attestation_unacknowledged"
+   - ]
+29 + type CompletionUnavailableCode = Literal["native_output_unavailable", "attestation_unacknowledged"]
+30 |
+31 | _UNAVAILABLE_REASONS: Final = frozenset(
+32 |     {"PROV.SANDBOX_UNAVAILABLE", "PROV.CLI_ERROR", "PROV.CANCELLED"}
+33 | )
+   - _UNAVAILABLE_CODES: Final = frozenset(
+   -     {"native_output_unavailable", "attestation_unacknowledged"}
+   - )
+34 + _UNAVAILABLE_CODES: Final = frozenset({"native_output_unavailable", "attestation_unacknowledged"})
+35 | _PAYLOAD_SHA256: Final = re.compile(r"[0-9a-f]{64}")
+   |
+
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:1:79
+    |
+    - """Actual ToolFault pipe/owner cancellation; UNIT DATA, no native close grant.
+    -
+    - Reuse the existing owned PipeFactory and admitted server. Real cleanup and the
+    - original slot are observed; no completed task, status flag or reply is invented.
+    - The old failed cancellation test remains unchanged in test_call_fault.py.
+    - """
+    -
+    - from __future__ import annotations
+    -
+    - import asyncio
+    - from contextlib import asynccontextmanager
+    - from dataclasses import dataclass
+    - from typing import TYPE_CHECKING, cast
+    -
+    - import pytest
+    -
+    - from tests.safebox.attestd.test_call_fault import PipeFactory, bound, scheduler_turn
+    - from tests.safebox.attestd.test_server import MemoryWriter, Sink, packet, request
+    - from tests.safebox.attestd.test_slots import profiles
+    - from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+    - from trader_safebox.attestd.call_fault_execution import ExecutionHeldError, ToolFaultExecution
+    - from trader_safebox.attestd.server import AttestServer
+    - from trader_safebox.attestd.slots import SlotPool
+    -
+    - if TYPE_CHECKING:
+    -     from collections.abc import AsyncIterator, Awaitable
+    -
+    -     from trader_safebox.attestd.call_fault_execution import OwnedCallSession
+    -     from trader_safebox.attestd.protocol import BoundCall
+    -
+    - _WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    -
+    -
+    - def _leaves(error: BaseException) -> tuple[BaseException, ...]:
+    -     if isinstance(error, BaseExceptionGroup):
+    -         return tuple(leaf for child in error.exceptions for leaf in _leaves(child))
+    -     return (error,)
+    -
+    -
+    - class _Factory(PipeFactory):
+    -     def __init__(self) -> None:
+    -         super().__init__()
+    -         self.work: asyncio.Task[object] | None = None
+    -         self.owner: asyncio.Task[None] | None = None
+    -
+    -     async def open(self, call: BoundCall) -> OwnedCallSession:
+    -         self.work = asyncio.current_task()
+    -         session = await super().open(call)
+    -         # The exact transferred fixture cleanup task, never a fabricated completion.
+    -         self.owner = session._completion  # noqa: SLF001
+    -         return session
+    -
+    -
+    - class _ShieldTrace:
+    -     def __init__(self, factory: _Factory) -> None:
+    -         self.factory = factory
+    -         self.actual = asyncio.shield
+    -         self.entered, self.first, self.second = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    -         self.cancelled: list[asyncio.CancelledError] = []
+    -
+    -     def shield[T](self, future: asyncio.Future[T] | Awaitable[T]) -> Awaitable[T]:
+    -         original = self.actual(future)
+    -         if future is not self.factory.owner:
+    -             return original
+    -
+    -         async def observed() -> T:
+    -             self.entered.set()
+    -             try:
+    -                 return await original
+    -             except asyncio.CancelledError as error:
+    -                 self.cancelled.append(error)
+    -                 (self.first if len(self.cancelled) == 1 else self.second).set()
+    -                 raise
+    -
+    -         return observed()
+    -
+    -
+    - @dataclass
+    - class _Running:
+    -     factory: _Factory
+    -     trace: _ShieldTrace
+    -     pool: SlotPool
+    -     writer: MemoryWriter
+    -     handler: asyncio.Task[None]
+    -     events: list[str]
+    -
+    -     def assert_finished_without_reply(self) -> None:
+    -         assert self.factory.finished.is_set()
+    -         assert self.pool.snapshot().total == 0
+    -         assert self.writer.data == b"" and self.events == []
+    -
+    -
+    - @asynccontextmanager
+    - async def _running(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Running]:
+    -     table = profiles()
+    -     profile = table.for_peer(1134)
+    -     factory = _Factory()
+    -     factory.release = asyncio.Event()
+    -     trace = _ShieldTrace(factory)
+    -     monkeypatch.setattr(asyncio, "shield", trace.shield)
+    -     pool, events = SlotPool(table), []
+    -     server = AttestServer(
+    -         table,
+    -         pool,
+    -         execution=ToolFaultExecution(factory),
+    -         attestation=Sink(events),
+    -         frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -     )
+    -     reader, writer = asyncio.StreamReader(), MemoryWriter()
+    -     reader.feed_data(packet(request(profile)))
+    -     handler = asyncio.create_task(
+    -         server._admitted_connection(reader, cast("asyncio.StreamWriter", writer), profile)
+    -     )
+    -     try:
+    -         await asyncio.wait_for(trace.entered.wait(), _WAIT_S)
+    -         await asyncio.wait_for(factory.eof.wait(), _WAIT_S)
+    -         yield _Running(factory, trace, pool, writer, handler, events)
+    -     finally:
+    -         factory.release.set()
+    -         if not handler.done():
+    -             handler.cancel()
+    -         await asyncio.gather(handler, return_exceptions=True)
+    -
+    -
+    - def test_one_owned_work_cancel_keeps_its_token_after_actual_owner_cleanup(
+    -     monkeypatch: pytest.MonkeyPatch,
+    - ) -> None:
+    -     async def run() -> None:
+    -         async with _running(monkeypatch) as state:
+    -             state.handler.cancel("original caller")
+    -             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+    -             assert state.factory.work is not None and state.factory.work.cancelling() == 1
+    -             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+    -             state.factory.release.set()
+    -             with pytest.raises(asyncio.CancelledError) as caught:
+    -                 await asyncio.wait_for(state.handler, _WAIT_S)
+    -             assert caught.value.args == ("original caller",)
+    -             assert len(state.trace.cancelled) == 1 and len(state.trace.cancelled[0].args) == 1
+    -             state.assert_finished_without_reply()
+    -
+    -     asyncio.run(run())
+    -
+    -
+    - def test_extra_work_cancel_remains_visible_with_each_original_observed_object(
+    -     monkeypatch: pytest.MonkeyPatch,
+    - ) -> None:
+    -     async def run() -> None:
+    -         async with _running(monkeypatch) as state:
+    -             state.handler.cancel("original caller")
+    -             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+    -             assert state.factory.work is not None
+    -             foreign = object()
+    -             assert state.factory.work.cancel(foreign)
+    -             await asyncio.wait_for(state.trace.second.wait(), _WAIT_S)
+    -             assert state.factory.work.cancelling() == 2
+    -             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+    -             state.factory.release.set()
+    -             with pytest.raises(BaseExceptionGroup) as caught:
+    -                 await asyncio.wait_for(state.handler, _WAIT_S)
+    -             leaves = _leaves(caught.value)
+    -             assert all(any(leaf is original for leaf in leaves) for original in state.trace.cancelled)
+    -             assert state.trace.cancelled[1].args == (foreign,)
+    -             state.assert_finished_without_reply()
+    -
+    -     asyncio.run(run())
+    -
+    -
+    - def test_cancellation_and_real_owner_cleanup_failure_are_both_visible_and_redacted(
+    -     monkeypatch: pytest.MonkeyPatch,
+    - ) -> None:
+    -     async def run() -> None:
+    -         async with _running(monkeypatch) as state:
+    -             state.factory.fail_cleanup = True
+    -             state.handler.cancel("original caller")
+    -             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+    -             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+    -             state.factory.release.set()
+    -             with pytest.raises(BaseExceptionGroup) as caught:
+    -                 await asyncio.wait_for(state.handler, _WAIT_S)
+    -             leaves = _leaves(caught.value)
+    -             assert any(leaf is state.trace.cancelled[0] for leaf in leaves)
+    -             failures = [leaf for leaf in leaves if isinstance(leaf, ExecutionHeldError)]
+    -             assert len(failures) == 1 and str(failures[0]) == "session cleanup failed"
+    -             assert failures[0].__cause__ is None
+    -             assert "canary" not in str(caught.value)
+    -             state.assert_finished_without_reply()
+    -
+    -     asyncio.run(run())
+    -
+    -
+    - def test_cancelled_actual_owner_never_returns_a_tool_observation() -> None:
+    -     async def run() -> None:
+    -         factory = _Factory()
+    -         factory.release = asyncio.Event()
+    -         work = asyncio.create_task(ToolFaultExecution(factory).execute(bound()))
+    -         try:
+    -             await asyncio.wait_for(factory.eof.wait(), _WAIT_S)
+    -             await scheduler_turn()
+    -             assert factory.owner is not None and factory.owner.cancel("actual owner stopped")
+    -             with pytest.raises(asyncio.CancelledError):
+    -                 await asyncio.wait_for(work, _WAIT_S)
+    -             assert factory.finished.is_set()
+    -         finally:
+    -             factory.release.set()
+    -             if not work.done():
+    -                 work.cancel()
+    -             await asyncio.gather(work, return_exceptions=True)
+    -
+    -     asyncio.run(run())
+1   + """Actual ToolFault pipe/owner cancellation; UNIT DATA, no native close grant.
+2   +
+3   + Reuse the existing owned PipeFactory and admitted server. Real cleanup and the
+4   + original slot are observed; no completed task, status flag or reply is invented.
+5   + The old failed cancellation test remains unchanged in test_call_fault.py.
+6   + """
+7   +
+8   + from __future__ import annotations
+9   +
+10  + import asyncio
+11  + from contextlib import asynccontextmanager
+12  + from dataclasses import dataclass
+13  + from typing import TYPE_CHECKING, cast
+14  +
+15  + import pytest
+16  +
+17  + from tests.safebox.attestd.test_call_fault import PipeFactory, bound, scheduler_turn
+18  + from tests.safebox.attestd.test_server import MemoryWriter, Sink, packet, request
+19  + from tests.safebox.attestd.test_slots import profiles
+20  + from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+21  + from trader_safebox.attestd.call_fault_execution import ExecutionHeldError, ToolFaultExecution
+22  + from trader_safebox.attestd.server import AttestServer
+23  + from trader_safebox.attestd.slots import SlotPool
+24  +
+25  + if TYPE_CHECKING:
+26  +     from collections.abc import AsyncIterator, Awaitable
+27  +
+28  +     from trader_safebox.attestd.call_fault_execution import OwnedCallSession
+29  +     from trader_safebox.attestd.protocol import BoundCall
+30  +
+31  + _WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+32  +
+33  +
+34  + def _leaves(error: BaseException) -> tuple[BaseException, ...]:
+35  +     if isinstance(error, BaseExceptionGroup):
+36  +         return tuple(leaf for child in error.exceptions for leaf in _leaves(child))
+37  +     return (error,)
+38  +
+39  +
+40  + class _Factory(PipeFactory):
+41  +     def __init__(self) -> None:
+42  +         super().__init__()
+43  +         self.work: asyncio.Task[object] | None = None
+44  +         self.owner: asyncio.Task[None] | None = None
+45  +
+46  +     async def open(self, call: BoundCall) -> OwnedCallSession:
+47  +         self.work = asyncio.current_task()
+48  +         session = await super().open(call)
+49  +         # The exact transferred fixture cleanup task, never a fabricated completion.
+50  +         self.owner = session._completion  # noqa: SLF001
+51  +         return session
+52  +
+53  +
+54  + class _ShieldTrace:
+55  +     def __init__(self, factory: _Factory) -> None:
+56  +         self.factory = factory
+57  +         self.actual = asyncio.shield
+58  +         self.entered, self.first, self.second = asyncio.Event(), asyncio.Event(), asyncio.Event()
+59  +         self.cancelled: list[asyncio.CancelledError] = []
+60  +
+61  +     def shield[T](self, future: asyncio.Future[T] | Awaitable[T]) -> Awaitable[T]:
+62  +         original = self.actual(future)
+63  +         if future is not self.factory.owner:
+64  +             return original
+65  +
+66  +         async def observed() -> T:
+67  +             self.entered.set()
+68  +             try:
+69  +                 return await original
+70  +             except asyncio.CancelledError as error:
+71  +                 self.cancelled.append(error)
+72  +                 (self.first if len(self.cancelled) == 1 else self.second).set()
+73  +                 raise
+74  +
+75  +         return observed()
+76  +
+77  +
+78  + @dataclass
+79  + class _Running:
+80  +     factory: _Factory
+81  +     trace: _ShieldTrace
+82  +     pool: SlotPool
+83  +     writer: MemoryWriter
+84  +     handler: asyncio.Task[None]
+85  +     events: list[str]
+86  +
+87  +     def assert_finished_without_reply(self) -> None:
+88  +         assert self.factory.finished.is_set()
+89  +         assert self.pool.snapshot().total == 0
+90  +         assert self.writer.data == b"" and self.events == []
+91  +
+92  +
+93  + @asynccontextmanager
+94  + async def _running(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Running]:
+95  +     table = profiles()
+96  +     profile = table.for_peer(1134)
+97  +     factory = _Factory()
+98  +     factory.release = asyncio.Event()
+99  +     trace = _ShieldTrace(factory)
+100 +     monkeypatch.setattr(asyncio, "shield", trace.shield)
+101 +     pool, events = SlotPool(table), []
+102 +     server = AttestServer(
+103 +         table,
+104 +         pool,
+105 +         execution=ToolFaultExecution(factory),
+106 +         attestation=Sink(events),
+107 +         frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+108 +     )
+109 +     reader, writer = asyncio.StreamReader(), MemoryWriter()
+110 +     reader.feed_data(packet(request(profile)))
+111 +     handler = asyncio.create_task(
+112 +         server._admitted_connection(reader, cast("asyncio.StreamWriter", writer), profile)
+113 +     )
+114 +     try:
+115 +         await asyncio.wait_for(trace.entered.wait(), _WAIT_S)
+116 +         await asyncio.wait_for(factory.eof.wait(), _WAIT_S)
+117 +         yield _Running(factory, trace, pool, writer, handler, events)
+118 +     finally:
+119 +         factory.release.set()
+120 +         if not handler.done():
+121 +             handler.cancel()
+122 +         await asyncio.gather(handler, return_exceptions=True)
+123 +
+124 +
+125 + def test_one_owned_work_cancel_keeps_its_token_after_actual_owner_cleanup(
+126 +     monkeypatch: pytest.MonkeyPatch,
+127 + ) -> None:
+128 +     async def run() -> None:
+129 +         async with _running(monkeypatch) as state:
+130 +             state.handler.cancel("original caller")
+131 +             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+132 +             assert state.factory.work is not None and state.factory.work.cancelling() == 1
+133 +             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+134 +             state.factory.release.set()
+135 +             with pytest.raises(asyncio.CancelledError) as caught:
+136 +                 await asyncio.wait_for(state.handler, _WAIT_S)
+137 +             assert caught.value.args == ("original caller",)
+138 +             assert len(state.trace.cancelled) == 1 and len(state.trace.cancelled[0].args) == 1
+139 +             state.assert_finished_without_reply()
+140 +
+141 +     asyncio.run(run())
+142 +
+143 +
+144 + def test_extra_work_cancel_remains_visible_with_each_original_observed_object(
+145 +     monkeypatch: pytest.MonkeyPatch,
+146 + ) -> None:
+147 +     async def run() -> None:
+148 +         async with _running(monkeypatch) as state:
+149 +             state.handler.cancel("original caller")
+150 +             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+151 +             assert state.factory.work is not None
+152 +             foreign = object()
+153 +             assert state.factory.work.cancel(foreign)
+154 +             await asyncio.wait_for(state.trace.second.wait(), _WAIT_S)
+155 +             assert state.factory.work.cancelling() == 2
+156 +             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+157 +             state.factory.release.set()
+158 +             with pytest.raises(BaseExceptionGroup) as caught:
+159 +                 await asyncio.wait_for(state.handler, _WAIT_S)
+160 +             leaves = _leaves(caught.value)
+161 +             assert all(
+162 +                 any(leaf is original for leaf in leaves) for original in state.trace.cancelled
+163 +             )
+164 +             assert state.trace.cancelled[1].args == (foreign,)
+165 +             state.assert_finished_without_reply()
+166 +
+167 +     asyncio.run(run())
+168 +
+169 +
+170 + def test_cancellation_and_real_owner_cleanup_failure_are_both_visible_and_redacted(
+171 +     monkeypatch: pytest.MonkeyPatch,
+172 + ) -> None:
+173 +     async def run() -> None:
+174 +         async with _running(monkeypatch) as state:
+175 +             state.factory.fail_cleanup = True
+176 +             state.handler.cancel("original caller")
+177 +             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+178 +             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+179 +             state.factory.release.set()
+180 +             with pytest.raises(BaseExceptionGroup) as caught:
+181 +                 await asyncio.wait_for(state.handler, _WAIT_S)
+182 +             leaves = _leaves(caught.value)
+183 +             assert any(leaf is state.trace.cancelled[0] for leaf in leaves)
+184 +             failures = [leaf for leaf in leaves if isinstance(leaf, ExecutionHeldError)]
+185 +             assert len(failures) == 1 and str(failures[0]) == "session cleanup failed"
+186 +             assert failures[0].__cause__ is None
+187 +             assert "canary" not in str(caught.value)
+188 +             state.assert_finished_without_reply()
+189 +
+190 +     asyncio.run(run())
+191 +
+192 +
+193 + def test_cancelled_actual_owner_never_returns_a_tool_observation() -> None:
+194 +     async def run() -> None:
+195 +         factory = _Factory()
+196 +         factory.release = asyncio.Event()
+197 +         work = asyncio.create_task(ToolFaultExecution(factory).execute(bound()))
+198 +         try:
+199 +             await asyncio.wait_for(factory.eof.wait(), _WAIT_S)
+200 +             await scheduler_turn()
+201 +             assert factory.owner is not None and factory.owner.cancel("actual owner stopped")
+202 +             with pytest.raises(asyncio.CancelledError):
+203 +                 await asyncio.wait_for(work, _WAIT_S)
+204 +             assert factory.finished.is_set()
+205 +         finally:
+206 +             factory.release.set()
+207 +             if not work.done():
+208 +                 work.cancel()
+209 +             await asyncio.gather(work, return_exceptions=True)
+210 +
+211 +     asyncio.run(run())
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_native_terminal_issuer.py:1:73
+    |
+    - """The SafeBox issuer and Core mirror keep one primitive completion ABI.
+    -
+    - These are codec/field controls only. A constructed receipt proves no native
+    - custody, authentication, successful close or financial permission.
+    - """
+    -
+    - import hashlib
+    - from dataclasses import asdict, replace
+    - from typing import cast
+    -
+    - import pytest
+    - from pydantic import ValidationError
+    -
+    - from trader_domain.brain_wire import (
+    -     MAX_FRAME_BYTES,
+    -     NativeCallCompletionV1,
+    -     NativeCallOutputCompletionV1,
+    - )
+    - from trader_domain.canonical_json import canonical_bytes
+    - from trader_safebox.attestd.helper_client import HelperError, TerminalReceipt, decode_terminal
+    - from trader_safebox.attestd.native_terminal_contract_proposal import (
+    -     MAX_OUTPUT_DOCUMENT_BYTES,
+    -     CompletionUnavailableCode,
+    -     CompletionUnavailableReason,
+    -     NativeCallTerminalV1,
+    - )
+    - from trader_safebox.attestd.protocol import ProtocolError
+    -
+    - _PAYLOAD = "a" * 64
+    - _REASONS = ("EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL")
+    -
+    -
+    - def _receipt(reason: str = "EXITED", status: int = 0) -> TerminalReceipt:
+    -     return decode_terminal(
+    -         {
+    -             "type": "helper.exit",
+    -             "version": 1,
+    -             "reason": reason,
+    -             "wait_status": status,
+    -             "peak_rss_bytes": 2**63 - 1,
+    -             "cleanup": "COMPLETE",
+    -         }
+    -     )
+    -
+    -
+    - def _mirror(value: NativeCallTerminalV1, reason: str | None, code: str | None) -> bytes:
+    -     document = value.call_output_document
+    -     mirror = NativeCallOutputCompletionV1.model_validate(
+    -         {
+    -             "native_completion": {"call_payload_sha256": _PAYLOAD, **asdict(value.terminal)},
+    -             "output_document": None if document is None else document.decode("ascii"),
+    -             "output_sha256": None if document is None else hashlib.sha256(document).hexdigest(),
+    -             "unavailable_reason": reason,
+    -             "unavailable_code": code,
+    -         },
+    -         strict=True,
+    -     )
+    -     return canonical_bytes(mirror.model_dump(mode="python"))
+    -
+    -
+    - @pytest.mark.parametrize("reason", _REASONS)
+    - @pytest.mark.parametrize("status", [0, 255 << 8, 9, 128 | 64])
+    - @pytest.mark.parametrize("document", [b"", b'{"escaped":"a\\b\\\"c","unicode":"\\u0628"}'])
+    - def test_positive_issuer_bytes_equal_the_unchanged_core_mirror(
+    -     reason: str, status: int, document: bytes
+    - ) -> None:
+    -     receipt = _receipt(reason, status)
+    -     value = NativeCallTerminalV1(_PAYLOAD, receipt, document)
+    -     completion = NativeCallCompletionV1.model_validate(
+    -         {"call_payload_sha256": _PAYLOAD, **asdict(receipt)}, strict=True
+    -     )
+    -     assert value.terminal is receipt
+    -     assert value.completion_document() == canonical_bytes(completion.model_dump(mode="python"))
+    -     assert value.document() == _mirror(value, None, None)
+    -     parsed = NativeCallOutputCompletionV1.model_validate_json(value.document(), strict=True)
+    -     assert parsed.output_document == document.decode("ascii")
+    -     assert parsed.output_sha256 == hashlib.sha256(document).hexdigest()
+    -
+    -
+    - @pytest.mark.parametrize("reason", _REASONS)
+    - @pytest.mark.parametrize("status", [0, 9, 128 | 64])
+    - @pytest.mark.parametrize(
+    -     "unavailable",
+    -     ["PROV.SANDBOX_UNAVAILABLE", "PROV.CLI_ERROR", "PROV.CANCELLED"],
+    - )
+    - @pytest.mark.parametrize("code", ["native_output_unavailable", "attestation_unacknowledged"])
+    - def test_refusal_issuer_bytes_equal_the_unchanged_core_mirror(
+    -     reason: str,
+    -     status: int,
+    -     unavailable: CompletionUnavailableReason,
+    -     code: CompletionUnavailableCode,
+    - ) -> None:
+    -     value = NativeCallTerminalV1(_PAYLOAD, _receipt(reason, status))
+    -     data = value.document(unavailable_reason=unavailable, unavailable_code=code)
+    -     assert data == _mirror(value, unavailable, code)
+    -     parsed = NativeCallOutputCompletionV1.model_validate_json(data, strict=True)
+    -     assert parsed.output_document is None and parsed.output_sha256 is None
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("field", "value"),
+    -     [
+    -         ("reason", "FOREIGN"),
+    -         ("wait_status", True),
+    -         ("wait_status", 65536),
+    -         ("wait_status", 127),
+    -         ("peak_rss_bytes", True),
+    -         ("peak_rss_bytes", 2**63),
+    -         ("exit_code", True),
+    -         ("exit_code", 1),
+    -         ("signal", True),
+    -         ("signal", 1),
+    -     ],
+    - )
+    - def test_invalid_terminal_primitives_are_refused_by_both_sides(field: str, value: object) -> None:
+    -     receipt = replace(_receipt(), **{field: value})
+    -     with pytest.raises((HelperError, ProtocolError)):
+    -         NativeCallTerminalV1(_PAYLOAD, receipt).completion_document()
+    -     with pytest.raises(ValidationError):
+    -         NativeCallCompletionV1.model_validate(
+    -             {"call_payload_sha256": _PAYLOAD, **asdict(receipt)}, strict=True
+    -         )
+    -
+    -
+    - @pytest.mark.parametrize("digest", ["", "a" * 63, "A" * 64, "g" * 64])
+    - def test_invalid_call_hash_is_refused_by_both_sides(digest: str) -> None:
+    -     receipt = _receipt()
+    -     with pytest.raises(ProtocolError):
+    -         NativeCallTerminalV1(digest, receipt).completion_document()
+    -     with pytest.raises(ValidationError):
+    -         NativeCallCompletionV1.model_validate(
+    -             {"call_payload_sha256": digest, **asdict(receipt)}, strict=True
+    -         )
+    -
+    -
+    - def test_output_ascii_and_size_bounds_match_the_core_mirror() -> None:
+    -     assert MAX_OUTPUT_DOCUMENT_BYTES == MAX_FRAME_BYTES
+    -     value = NativeCallTerminalV1(_PAYLOAD, _receipt(), b"x" * MAX_OUTPUT_DOCUMENT_BYTES)
+    -     assert value.document() == _mirror(value, None, None)
+    -     for document in (b"\xff", b"x" * (MAX_OUTPUT_DOCUMENT_BYTES + 1)):
+    -         with pytest.raises(ProtocolError):
+    -             replace(value, call_output_document=document).document()
+    -
+    -
+    - def test_missing_or_foreign_refusal_and_positive_refusal_mix_are_rejected() -> None:
+    -     value = NativeCallTerminalV1(_PAYLOAD, _receipt())
+    -     with pytest.raises(ProtocolError):
+    -         value.document()
+    -     with pytest.raises(ProtocolError):
+    -         value.document(
+    -             unavailable_reason=cast("CompletionUnavailableReason", "PROV.FOREIGN"),
+    -             unavailable_code="native_output_unavailable",
+    -         )
+    -     with pytest.raises(ProtocolError):
+    -         value.document(
+    -             unavailable_reason="PROV.CANCELLED",
+    -             unavailable_code=cast("CompletionUnavailableCode", "FOREIGN"),
+    -         )
+    -     with pytest.raises(ProtocolError):
+    -         replace(value, call_output_document=b"{}").document(
+    -             unavailable_reason="PROV.CANCELLED", unavailable_code="native_output_unavailable"
+    -         )
+1   + """The SafeBox issuer and Core mirror keep one primitive completion ABI.
+2   +
+3   + These are codec/field controls only. A constructed receipt proves no native
+4   + custody, authentication, successful close or financial permission.
+5   + """
+6   +
+7   + import hashlib
+8   + from dataclasses import asdict, replace
+9   + from typing import cast
+10  +
+11  + import pytest
+12  + from pydantic import ValidationError
+13  +
+14  + from trader_domain.brain_wire import (
+15  +     MAX_FRAME_BYTES,
+16  +     NativeCallCompletionV1,
+17  +     NativeCallOutputCompletionV1,
+18  + )
+19  + from trader_domain.canonical_json import canonical_bytes
+20  + from trader_safebox.attestd.helper_client import HelperError, TerminalReceipt, decode_terminal
+21  + from trader_safebox.attestd.native_terminal_contract_proposal import (
+22  +     MAX_OUTPUT_DOCUMENT_BYTES,
+23  +     CompletionUnavailableCode,
+24  +     CompletionUnavailableReason,
+25  +     NativeCallTerminalV1,
+26  + )
+27  + from trader_safebox.attestd.protocol import ProtocolError
+28  +
+29  + _PAYLOAD = "a" * 64
+30  + _REASONS = ("EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL")
+31  +
+32  +
+33  + def _receipt(reason: str = "EXITED", status: int = 0) -> TerminalReceipt:
+34  +     return decode_terminal(
+35  +         {
+36  +             "type": "helper.exit",
+37  +             "version": 1,
+38  +             "reason": reason,
+39  +             "wait_status": status,
+40  +             "peak_rss_bytes": 2**63 - 1,
+41  +             "cleanup": "COMPLETE",
+42  +         }
+43  +     )
+44  +
+45  +
+46  + def _mirror(value: NativeCallTerminalV1, reason: str | None, code: str | None) -> bytes:
+47  +     document = value.call_output_document
+48  +     mirror = NativeCallOutputCompletionV1.model_validate(
+49  +         {
+50  +             "native_completion": {"call_payload_sha256": _PAYLOAD, **asdict(value.terminal)},
+51  +             "output_document": None if document is None else document.decode("ascii"),
+52  +             "output_sha256": None if document is None else hashlib.sha256(document).hexdigest(),
+53  +             "unavailable_reason": reason,
+54  +             "unavailable_code": code,
+55  +         },
+56  +         strict=True,
+57  +     )
+58  +     return canonical_bytes(mirror.model_dump(mode="python"))
+59  +
+60  +
+61  + @pytest.mark.parametrize("reason", _REASONS)
+62  + @pytest.mark.parametrize("status", [0, 255 << 8, 9, 128 | 64])
+63  + @pytest.mark.parametrize("document", [b"", b'{"escaped":"a\\b\\"c","unicode":"\\u0628"}'])
+64  + def test_positive_issuer_bytes_equal_the_unchanged_core_mirror(
+65  +     reason: str, status: int, document: bytes
+66  + ) -> None:
+67  +     receipt = _receipt(reason, status)
+68  +     value = NativeCallTerminalV1(_PAYLOAD, receipt, document)
+69  +     completion = NativeCallCompletionV1.model_validate(
+70  +         {"call_payload_sha256": _PAYLOAD, **asdict(receipt)}, strict=True
+71  +     )
+72  +     assert value.terminal is receipt
+73  +     assert value.completion_document() == canonical_bytes(completion.model_dump(mode="python"))
+74  +     assert value.document() == _mirror(value, None, None)
+75  +     parsed = NativeCallOutputCompletionV1.model_validate_json(value.document(), strict=True)
+76  +     assert parsed.output_document == document.decode("ascii")
+77  +     assert parsed.output_sha256 == hashlib.sha256(document).hexdigest()
+78  +
+79  +
+80  + @pytest.mark.parametrize("reason", _REASONS)
+81  + @pytest.mark.parametrize("status", [0, 9, 128 | 64])
+82  + @pytest.mark.parametrize(
+83  +     "unavailable",
+84  +     ["PROV.SANDBOX_UNAVAILABLE", "PROV.CLI_ERROR", "PROV.CANCELLED"],
+85  + )
+86  + @pytest.mark.parametrize("code", ["native_output_unavailable", "attestation_unacknowledged"])
+87  + def test_refusal_issuer_bytes_equal_the_unchanged_core_mirror(
+88  +     reason: str,
+89  +     status: int,
+90  +     unavailable: CompletionUnavailableReason,
+91  +     code: CompletionUnavailableCode,
+92  + ) -> None:
+93  +     value = NativeCallTerminalV1(_PAYLOAD, _receipt(reason, status))
+94  +     data = value.document(unavailable_reason=unavailable, unavailable_code=code)
+95  +     assert data == _mirror(value, unavailable, code)
+96  +     parsed = NativeCallOutputCompletionV1.model_validate_json(data, strict=True)
+97  +     assert parsed.output_document is None and parsed.output_sha256 is None
+98  +
+99  +
+100 + @pytest.mark.parametrize(
+101 +     ("field", "value"),
+102 +     [
+103 +         ("reason", "FOREIGN"),
+104 +         ("wait_status", True),
+105 +         ("wait_status", 65536),
+106 +         ("wait_status", 127),
+107 +         ("peak_rss_bytes", True),
+108 +         ("peak_rss_bytes", 2**63),
+109 +         ("exit_code", True),
+110 +         ("exit_code", 1),
+111 +         ("signal", True),
+112 +         ("signal", 1),
+113 +     ],
+114 + )
+115 + def test_invalid_terminal_primitives_are_refused_by_both_sides(field: str, value: object) -> None:
+116 +     receipt = replace(_receipt(), **{field: value})
+117 +     with pytest.raises((HelperError, ProtocolError)):
+118 +         NativeCallTerminalV1(_PAYLOAD, receipt).completion_document()
+119 +     with pytest.raises(ValidationError):
+120 +         NativeCallCompletionV1.model_validate(
+121 +             {"call_payload_sha256": _PAYLOAD, **asdict(receipt)}, strict=True
+122 +         )
+123 +
+124 +
+125 + @pytest.mark.parametrize("digest", ["", "a" * 63, "A" * 64, "g" * 64])
+126 + def test_invalid_call_hash_is_refused_by_both_sides(digest: str) -> None:
+127 +     receipt = _receipt()
+128 +     with pytest.raises(ProtocolError):
+129 +         NativeCallTerminalV1(digest, receipt).completion_document()
+130 +     with pytest.raises(ValidationError):
+131 +         NativeCallCompletionV1.model_validate(
+132 +             {"call_payload_sha256": digest, **asdict(receipt)}, strict=True
+133 +         )
+134 +
+135 +
+136 + def test_output_ascii_and_size_bounds_match_the_core_mirror() -> None:
+137 +     assert MAX_OUTPUT_DOCUMENT_BYTES == MAX_FRAME_BYTES
+138 +     value = NativeCallTerminalV1(_PAYLOAD, _receipt(), b"x" * MAX_OUTPUT_DOCUMENT_BYTES)
+139 +     assert value.document() == _mirror(value, None, None)
+140 +     for document in (b"\xff", b"x" * (MAX_OUTPUT_DOCUMENT_BYTES + 1)):
+141 +         with pytest.raises(ProtocolError):
+142 +             replace(value, call_output_document=document).document()
+143 +
+144 +
+145 + def test_missing_or_foreign_refusal_and_positive_refusal_mix_are_rejected() -> None:
+146 +     value = NativeCallTerminalV1(_PAYLOAD, _receipt())
+147 +     with pytest.raises(ProtocolError):
+148 +         value.document()
+149 +     with pytest.raises(ProtocolError):
+150 +         value.document(
+151 +             unavailable_reason=cast("CompletionUnavailableReason", "PROV.FOREIGN"),
+152 +             unavailable_code="native_output_unavailable",
+153 +         )
+154 +     with pytest.raises(ProtocolError):
+155 +         value.document(
+156 +             unavailable_reason="PROV.CANCELLED",
+157 +             unavailable_code=cast("CompletionUnavailableCode", "FOREIGN"),
+158 +         )
+159 +     with pytest.raises(ProtocolError):
+160 +         replace(value, call_output_document=b"{}").document(
+161 +             unavailable_reason="PROV.CANCELLED", unavailable_code="native_output_unavailable"
+162 +         )
+    |
+
+4 files would be reformatted, 1 file already formatted

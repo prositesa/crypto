@@ -1,0 +1,8 @@
+{
+  "original_core_source": "2ae20d8cb9fdb52a7b666e7023b47d4a042e2b96",
+  "exit": 1,
+  "stdout": "Auto-merging src/trader/sys/service/execution_bootstrap.py\nCONFLICT (content): Merge conflict in src/trader/sys/service/execution_bootstrap.py\nCONFLICT (modify/delete): tests/unit/service/test_existing_core_startup.py deleted in HEAD and modified in 2ae20d8cb9 (fix(core): open existing state with retained native startup and read custody).  Version 2ae20d8cb9 (fix(core): open existing state with retained native startup and read custody) of tests/unit/service/test_existing_core_startup.py left in tree.\n",
+  "stderr": "error: could not apply 2ae20d8cb9... fix(core): open existing state with retained native startup and read custody\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nRecorded preimage for 'src/trader/sys/service/execution_bootstrap.py'\n",
+  "status": "M  src/trader/store/connection.py\nM  src/trader/store/reader_thread.py\nM  src/trader/store/runtime.py\nM  src/trader/store/store.py\nM  src/trader/store/writer_lock.py\nM  src/trader/store/writer_thread.py\nUU src/trader/sys/service/execution_bootstrap.py\nDU tests/unit/service/test_existing_core_startup.py\nA  tests/unit/store/test_existing_core_open.py\nA  tests/unit/store/test_existing_core_reader_retirement.py\nA  tests/unit/store/test_existing_core_terminal_io.py\n",
+  "head": "a74f2d6049d49208989f812c177e44e52136e120"
+}

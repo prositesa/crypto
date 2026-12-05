@@ -1,0 +1,38 @@
+--- a/src/trader/store/repos/paper_account.py
++++ b/src/trader/store/repos/paper_account.py
+@@ -6,6 +6,12 @@
+ 
+ from trader.store.audit_db import AuditHead
+ from trader_domain.canonical_json import canonical_bytes
++from trader_domain.paper_account_port import (
++    PaperAccountReadLimitError as PaperAccountReadLimitError,
++    PaperAccountCursorChangedError as PaperAccountCursorChangedError,
++    PaperAccountUnknownScopeError as PaperAccountUnknownScopeError,
++    PaperAccountUnavailableError as PaperAccountUnavailableError,
++)
+ from trader_domain.paper_account_read import (
+     PaperAccountFrame,
+     PaperAccountReadCut,
+@@ -28,20 +34,8 @@
+ from trader_domain.venues import InstrumentKey
+ 
+ 
+-class PaperAccountReadLimitError(ValueError):
+-    """The caller's original source or selected-frame budget cannot admit this read."""
+-
+-
+-class PaperAccountCursorChangedError(ValueError):
+-    """Valid caller continuation no longer describes the original source cut (409)."""
+-
+-
+-class PaperAccountUnknownScopeError(ValueError):
+-    """No original configured or retained PAPER scope matches this selection (400)."""
+-
+-
+-class PaperAccountUnavailableError(RuntimeError):
+-    """The original PAPER owner/service cannot currently serve this read (503)."""
++
++
+ 
+ 
+ @dataclass(frozen=True, slots=True)

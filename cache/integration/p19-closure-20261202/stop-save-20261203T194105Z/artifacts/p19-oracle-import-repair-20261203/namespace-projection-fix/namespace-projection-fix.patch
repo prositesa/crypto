@@ -1,0 +1,55 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -243,7 +243,8 @@
+         for entry in executed:
+             if isinstance(entry, (ast.Assign, ast.AnnAssign)) and entry.value is not None:
+                 if any(isinstance(value, ast.Attribute) and value.attr in reflection
+-                       and source_root(value) in builtin_namespaces for value in ast.walk(entry.value)):
++                       and builtin_namespaces and source_expression_escapes(module, builtin_namespaces, value.value)
++                       for value in ast.walk(entry.value)):
+                     reflective_names.update(bound_names(entry))
+         reflective_names |= source_local_escapes(module, reflective_names)
+         for entry in executed:
+@@ -258,7 +259,7 @@
+                 parts = [function, *entry.args, *(value.value for value in entry.keywords)]
+                 if any(isinstance(value, ast.Name) and value.id in reflective_names
+                        or isinstance(value, ast.Attribute) and value.attr in reflection
+-                       and source_root(value) in builtin_namespaces
++                       and builtin_namespaces and source_expression_escapes(module, builtin_namespaces, value.value)
+                        for part in parts for value in ast.walk(part)):
+                     return None
+         imports = {}
+@@ -409,7 +410,8 @@
+             node = node.value
+         return node.id if isinstance(node, ast.Name) else None
+ 
+-    def source_local_escapes(module, tracked, ignored_expressions=()):
++    def source_local_escapes(module, tracked, ignored_expressions=(), *,
++                             expression_query: tuple[ast.AST, list[bool]] | None = None):
+         # Finite lexical dependencies only: no function is imported or interpreted.
+         # Bodies matter only when a reachable local callable is executed/escaped;
+         # an uncalled future declaration does not itself invalidate the codes.
+@@ -541,12 +543,23 @@
+             unsafe.update(scope for scope, dependencies in links.items() if dependencies & unsafe)
+             if previous == unsafe:
+                 break
++        if expression_query is not None:
++            query_expression, query_results = expression_query
++            query_direct, query_dependencies = expression_refs(query_expression, frozenset())
++            query_results.append(query_direct or bool(query_dependencies & unsafe))
+         escaped = set()
+         for name in rows[module]:
+             direct, dependencies = lookup(module, name)
+             if direct or dependencies & unsafe:
+                 escaped.add(name)
+         return escaped
++
++    def source_expression_escapes(module: ast.AST, tracked: set[str], expression: ast.AST) -> bool:
++        # A typed query of the same lexical dependency grammar. The original
++        # helper always returns its escaped-name set, including on this path.
++        query_results: list[bool] = []
++        source_local_escapes(module, tracked, expression_query=(expression, query_results))
++        return query_results[0]
+ 
+     dataclass_cache = {}
+ 

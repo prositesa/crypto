@@ -1,0 +1,26 @@
+{
+  "status": "ISOLATED_SUCCESSOR_PENDING_SAME_REVIEW",
+  "parent_association_sha256": "3ae1992457a881f47a6babd2e4a000c9ee0e46dd7eaa96f5fc48999992739bb3",
+  "parent_delta_sha256": "b884378acb9286f9532079872a7fee33d85fa61fb1ba3cee1cd164fd3e12e458",
+  "files": [
+    {
+      "path": "src/trader_domain/calibration_reference.py",
+      "before_sha256": "e1c38a34f9d07deda25d962e6f8fbb8bfceaef791ad504ac35998ed1ab6732ae",
+      "after_sha256": "c95a29e0b450dc584f0e569223643b0b4fa3927077cd8961abb2b36e15d6922c"
+    },
+    {
+      "path": "tests/unit/domain/test_calibration_reference.py",
+      "before_sha256": "34f8301144b1d8a19cb9b1eaf8a35d8da863878094944661cfbd3fb613ea6897",
+      "after_sha256": "e557423ca5e1d083c5cdf5529dbaa9400396364bbfe9dcc36bbc49cc60d7c44b"
+    }
+  ],
+  "delta_sha256": "c54438e39bf3de26e85659b00cb6c3e0f898125a265db5c987e75857745f1a79",
+  "scope": "Only entry-direction predicate exempts actual protective SYSTEM; original dispatch side/CostRequest side, identity/context, original origin guards unchanged. Fixture retains actual opening intent/id and opposite protected close, LONG/SHORT mirrors; non-SYSTEM opposite rejected.",
+  "unchanged": "v3 TRY/interruption/FULL ACK service/test file and original P12 leaves not copied or edited; v3 packet immutable",
+  "static": {
+    "ast_compile2": "PASS",
+    "ruff_format_mypy": "ROOT_ONLY_PENDING",
+    "runtime_sql_tests": "UNRUN"
+  },
+  "original_reference": "src/trader/execution/protection.py TradeBinding308-314 + close_request417-449"
+}

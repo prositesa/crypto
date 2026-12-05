@@ -1,0 +1,927 @@
+--- a/src/trader/adapters/paper/transport_spy.py
++++ b/src/trader/adapters/paper/transport_spy.py
+@@ -60,6 +60,7 @@
+         "_complete",
+         "_lost_origins",
+         "_max_requests",
++        "_native_scope",
+         "_operation_scopes",
+         "_operations",
+         "_requests",
+@@ -69,6 +70,9 @@
+         if type(max_requests) is not int or not 1 <= max_requests <= MAX_COUNT:
+             raise ValueError("max_requests must be a positive native count")
+         self._max_requests = max_requests
++        self._native_scope: ContextVar[_NativeScope | None] = ContextVar(
++            "native_http_observation", default=None
++        )
+         self._requests: list[SpyRequest] = []
+         self._complete = True
+         self._lost_origins: set[RequestOrigin] = set()
+@@ -137,6 +141,23 @@
+             deadline_ns,
+             operation,
+         )
++
++    def native_operation[T](
++        self,
++        origin: RequestOrigin,
++        *,
++        clock: "Clock",
++        deadline_ns: int,
++        operation: Callable[[int], Awaitable[T]],
++    ) -> "NativeSpyOperation[T]":
++        """Begin before the original factory and retain its whole owned runtime lifetime."""
++        return NativeSpyOperation(None, origin, clock, deadline_ns, operation, spy=self)
++
++    def _lose_native(self, scope: "_NativeScope | None", event: str) -> HttpObservationError:
++        self._complete = False
++        origins = tuple(RequestOrigin) if scope is None else (scope.origin,)
++        self._lost_origins.update(origins)
++        return HttpObservationError("IncompleteTraceError", event)
+ 
+     def observe_native(self, transport: "ObservedHttpTransport") -> "NativeSpySession":
+         return NativeSpySession(self, transport)
+@@ -392,33 +413,37 @@
+ 
+ 
+ class NativeSpySession:
+-    """Observe the shared original resource; role scopes never close or replace it.
+-
+-    One observer is installed. Attribution is a ContextVar of the actual operation's context,
+-    inherited by the original NativePaperClockBundle loan task, not a mutable global role.
+-    Requests outside an active scope remain unattributed and invalidate the trace.
+-    """
++    """One actual resource binding in the recorder's task-local operation context."""
+ 
+     def __init__(self, spy: TransportSpy, transport: ObservedHttpTransport) -> None:
+         self._spy = spy
+-        self._scope: ContextVar[_NativeScope | None] = ContextVar(
+-            "native_http_observation", default=None
+-        )
++        self._scope = spy._native_scope  # noqa: SLF001 -- Same-module operation context.
+         self._error: HttpObservationError | None = None
+         self._active = 0
++        self._resource_retired = False
++        self._lifetime_scopes: list[_NativeScope] = []
+         self._observation = transport.observe_attempts(self)
++        parent = self._scope.get()
++        while parent is not None:
++            if parent.active and parent.whole_lifetime:
++                parent.bindings.append(self)
++                self._lifetime_scopes.append(parent)
++            parent = parent.parent
+         self._sync_error()
+ 
+     @property
+     def error(self) -> HttpObservationError | None:
+         return self._observation.error if self._observation.error is not None else self._error
+ 
++    @property
++    def resource_retired(self) -> bool:
++        """Original owner retirement and observation settlement, never a caller flag."""
++        return self._resource_retired and self._observation.closed
++
+     def _lose(self, scope: "_NativeScope | None", event: str) -> None:
+-        self._spy._complete = False  # noqa: SLF001 -- Same-module measured recording loss.
+-        origins = tuple(RequestOrigin) if scope is None else (scope.origin,)
+-        self._spy._lost_origins.update(origins)  # noqa: SLF001
++        error = self._spy._lose_native(scope, event)  # noqa: SLF001 -- Same-module metadata.
+         if self._error is None:
+-            self._error = HttpObservationError("IncompleteTraceError", event)
++            self._error = error
+ 
+     def _sync_error(self) -> None:
+         if self._observation.error is not None:
+@@ -436,7 +461,7 @@
+         if scope is None or not scope.active:
+             self._lose(None, "UNATTRIBUTED_ATTEMPT")
+             return
+-        retained = self._spy._record_metadata(  # noqa: SLF001 -- Actual original hook DATA only.
++        retained = self._spy._record_metadata(  # noqa: SLF001 -- Original hook metadata only.
+             scope.origin, method, path, allowed=policy_allowed
+         )
+         if not retained:
+@@ -457,66 +482,138 @@
+     ) -> "NativeSpyOperation[T]":
+         return NativeSpyOperation(self, origin, clock, deadline_ns, operation)
+ 
++    def retire_resource(self) -> None:
++        """Original resource owner calls only after its physical HTTP close succeeds."""
++        self._resource_retired = True
++        self.close()
++
+     def close(self) -> None:
+-        """Retire observation only, after the original source has settled its operations."""
++        """Detach metadata only; this never retires the physical resource."""
+         if self._active:
+             self._lose(None, "RETIRED_ACTIVE_SCOPE")
++        if not self._resource_retired:
++            for scope in self._lifetime_scopes:
++                if scope.active:
++                    self._lose(scope, "RESOURCE_RETIREMENT_UNPROVEN")
+         self._observation.close()
+         self._sync_error()
+ 
+ 
+ class _NativeScope:
+-    def __init__(self, origin: RequestOrigin) -> None:
++    def __init__(
++        self,
++        origin: RequestOrigin,
++        *,
++        parent: "_NativeScope | None" = None,
++        whole_lifetime: bool = False,
++    ) -> None:
+         self.origin, self.pending, self.active = origin, 0, True
++        self.parent = parent
++        self.whole_lifetime = whole_lifetime
++        self.bindings: list[NativeSpySession] = []
+ 
+ 
+ class NativeSpyOperation[T]:
+-    """Actual operation in the SAME caller context; no lease/task/resource substitution."""
++    """The same inline runner for an existing component or a whole original lifetime."""
+ 
+     def __init__(
+         self,
+-        session: NativeSpySession,
++        session: NativeSpySession | None,
+         origin: RequestOrigin,
+         clock: "Clock",
+         deadline_ns: int,
+         operation: Callable[[int], Awaitable[T]],
++        *,
++        spy: TransportSpy | None = None,
+     ) -> None:
++        if session is None and spy is None:
++            raise ValueError("native operation recorder is required")
++        self._spy = (
++            session._spy if session is not None else cast("TransportSpy", spy)  # noqa: SLF001 -- Same-module owner.
++        )
+         self._session, self._origin, self._clock = session, origin, clock
+         self._deadline, self._operation = deadline_ns, operation
+         self.result: T | None = None
+         self.error: BaseException | None = None
+         self._started = False
+ 
++    def _finish_component(
++        self, session: NativeSpySession, scope: _NativeScope, completed: bool
++    ) -> tuple[HttpObservationError | None, bool]:
++        session._active -= 1  # noqa: SLF001 -- Same original component lifetime.
++        session._sync_error()  # noqa: SLF001
++        if scope.pending or session._observation.closed:  # noqa: SLF001
++            session._lose(scope, "UNSETTLED_EGRESS")  # noqa: SLF001
++        diagnostic = (
++            session.error if self._origin in self._spy._lost_origins else None  # noqa: SLF001
++        )
++        return diagnostic, completed and not scope.pending
++
++    def _finish_lifetime(
++        self, scope: _NativeScope, completed: bool
++    ) -> tuple[HttpObservationError | None, bool]:
++        spy = self._spy
++        for binding in scope.bindings:
++            binding._sync_error()  # noqa: SLF001 -- Same-module actual binding metadata.
++        retired = bool(scope.bindings) and all(
++            binding.resource_retired for binding in scope.bindings
++        )
++        diagnostic = None
++        if not scope.bindings:
++            diagnostic = spy._lose_native(scope, "NATIVE_BINDING_MISSING")  # noqa: SLF001
++        elif scope.pending or not retired:
++            binding = scope.bindings[0]
++            binding._lose(scope, "NATIVE_LIFETIME_UNSETTLED")  # noqa: SLF001
++            diagnostic = binding.error
++        if self._origin in spy._lost_origins:  # noqa: SLF001
++            diagnostic = diagnostic or next(
++                (binding.error for binding in scope.bindings if binding.error is not None),
++                HttpObservationError("IncompleteTraceError", "INCOMPLETE_NATIVE_TRACE"),
++            )
++        return diagnostic, completed and not scope.pending and retired
++
++    @staticmethod
++    def _release_scope(scope: _NativeScope) -> None:
++        for binding in scope.bindings:
++            binding._lifetime_scopes.remove(scope)  # noqa: SLF001 -- End active references.
++        scope.bindings.clear()
++        scope.parent = None
++
+     async def run(self) -> T:
+         if self._started:
+             raise RuntimeError("native observed operation already started")
+         self._started = True
+-        session, origin = self._session, self._origin
+-        spy = session._spy  # noqa: SLF001 -- Same-module source lifecycle.
+-        spy._operation_scopes.add(origin)  # noqa: SLF001
++        spy, session, origin = self._spy, self._session, self._origin
++        spy._operation_scopes.add(origin)  # noqa: SLF001 -- Same-module source lifetime.
+         if self._clock.monotonic_ns() >= self._deadline:
+             raise TimeoutError("original native operation deadline expired before admission")
+         counts = spy._operations[origin]  # noqa: SLF001
+         counts[1] += 1
+-        scope = _NativeScope(origin)
+-        token = session._scope.set(scope)  # noqa: SLF001
+-        session._active += 1  # noqa: SLF001
++        context = spy._native_scope  # noqa: SLF001
++        scope = _NativeScope(origin, parent=context.get(), whole_lifetime=session is None)
++        token = context.set(scope)
++        if session is not None:
++            session._active += 1  # noqa: SLF001
+         completed = False
+         try:
+             self.result = await self._operation(self._deadline)
+             completed = True
+-        except BaseException as error:  # noqa: BLE001 -- Keep actual source failure visible.
++        except BaseException as error:  # noqa: BLE001 -- Retain original operation failure.
+             self.error = error
+         finally:
+             scope.active = False
+-            session._scope.reset(token)  # noqa: SLF001
+-            session._active -= 1  # noqa: SLF001
+-            session._sync_error()  # noqa: SLF001
+-            if scope.pending or session._observation.closed:  # noqa: SLF001
+-                session._lose(scope, "UNSETTLED_EGRESS")  # noqa: SLF001
+-            counts[1] -= 1
+-            counts[0 if completed and not scope.pending else 2] += 1
+-        diagnostic = session.error if origin in spy._lost_origins else None  # noqa: SLF001
++            context.reset(token)
++            diagnostic, settled = None, False
++            try:
++                diagnostic, settled = (
++                    self._finish_lifetime(scope, completed)
++                    if session is None
++                    else self._finish_component(session, scope, completed)
++                )
++            finally:
++                counts[1] -= 1
++                counts[0 if settled else 2] += 1
++                self._release_scope(scope)
+         recording_error = (
+             None
+             if diagnostic is None
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -873,7 +873,7 @@
+                     observation = self._http_observation
+                     if observation is not None:
+                         try:
+-                            observation.close()
++                            observation.retire_resource()
+                         except BaseException as error:  # noqa: BLE001 -- Retain metadata retirement failure beside original lifetime debt.
+                             market_failures.append(error)
+             if market_failures:
+--- /dev/null
++++ b/tests/unit/service/test_phase13_native_parent_full_path.py
+@@ -0,0 +1,156 @@
++"""One original default PAPER IOC/FULL/reopen path inside the pre-factory observer lifetime.
++
++The existing fixture supplies the actual settings, Store, public peers and native PAPER graph.
++Only the original Bootstrap runtime call is delegated with its optional metadata observer.
++This control creates no ACK, fill, risk reader, financial source or recovery snapshot.
++"""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_read.rig import loopback_rig
++from tests.unit.ctl import test_market_loopback_hub as peer
++from tests.unit.marketdata.support import run_async
++from tests.unit.risk.engine_support import entry_case, on_book
++from tests.unit.service import test_default_paper_full_path as full_path
++from tests.unit.service import test_native_paper_inputs as input_cases
++from tests.unit.service import test_native_paper_order_records as actor_cases
++from trader.adapters.binance.trade_endpoints import WRITE_TABLE
++from trader.adapters.paper.transport_spy import TransportSpy
++from trader.execution.settings_writes import SettingsVerdict
++from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import NS_PER_MS
++from trader_domain.phase13_exit import MAX_COUNT
++from trader_domain.phase13_exit_facts import RequestOrigin
++from trader_domain.risk_intent import RiskBook, TradeIntent
++from trader_domain.risk_records import plain_object
++from trader_domain.venue_write_binding import WriteOperation
++
++if TYPE_CHECKING:
++    from contextlib import AbstractAsyncContextManager
++    from pathlib import Path
++
++    from trader.admin.ctl.market_wiring import MarketRuntime
++    from trader_domain.clock import Clock
++    from trader_domain.market_models import StreamHost
++
++
++def test_original_default_paper_ioc_full_reopens_with_pre_factory_observation(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with loopback_rig() as rig, peer.LoopbackStreams() as streams:
++            peer.serve_rest(rig)
++            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
++                settings,
++                store,
++                _core,
++            ):
++                initial = (rig, streams, settings, store)
++                exchange = actor_cases._declared_native_exchange(rig.futures.server_time_ms())
++                # Reuse the recorder's original count bound; add no fixture history quota.
++                spy = TransportSpy(max_requests=MAX_COUNT)
++                original_runtime = ProductionExecutionBootstrap.runtime
++                deadline = rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++                def observed_runtime(
++                    owner: ProductionExecutionBootstrap,
++                    clock: Clock,
++                    *,
++                    coinm_host: StreamHost | None = None,
++                ) -> AbstractAsyncContextManager[MarketRuntime]:
++                    # The helper still constructs the original Bootstrap and enters the
++                    # original runtime. Its original physical factory receives this spy.
++                    assert clock is rig.clock is store.clock
++                    return original_runtime(
++                        owner, clock, coinm_host=coinm_host, transport_spy=spy
++                    )
++
++                async def actual_session(original_deadline: int) -> str:
++                    assert original_deadline == deadline
++                    with full_path._one_listed_contract(rig):
++                        async with full_path._default_runtime(initial, patch) as (owner, _public):
++                            selector = owner.paper_service_selector()
++                            assert selector(owner) is None
++                            with full_path._startup_primary_peer(owner, initial, exchange=exchange):
++                                runtime = await owner.start_paper()
++                                assert runtime is not None
++                                service = selector(owner)
++                                assert service is not None
++                                assert runtime is service.runtime
++                                preview = service.preview_inputs
++                                assert preview is not None
++                                assert service.execution == (True, 0)
++                                document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])
++                                document["created_utc_ns"] = rig.clock.now_utc_ns()
++                                document["sizing"] = {"basis": "RISK_FRACTION", "value": "0.0003"}
++                                document["time_in_force"] = "IOC"
++                                intent = TradeIntent.model_validate_json(
++                                    canonical_bytes(document), strict=True
++                                )
++                                settings_result = await owner.prepare_paper_settings(
++                                    intent, deadline_ns=original_deadline
++                                )
++                                assert settings_result.verdict is SettingsVerdict.READY
++                                assert settings_result.code is None
++                                assert settings_result.leverage is not None
++                                assert WriteOperation.LEVERAGE in settings_result.writes
++                                report = await owner.submit_paper(
++                                    intent, deadline_ns=original_deadline
++                                )
++                                assert report.intent_id == intent.intent_id
++                                assert report.code is None
++                                assert report.order_state is not None
++                                assert report.order_state.value == "ACKED"
++                                terminal = await full_path._actual_ioc_terminal(
++                                    rig.clock, service, intent, report, original_deadline
++                                )
++                                # Read the original, once-opened native paper repository.
++                                paper = runtime._paper
++                                assert paper is not None
++                                before_close = await paper.native_flat_history()
++                                assert before_close.financial is not None
++                                full_path._assert_actual_ioc_terminal_saved(before_close, terminal)
++                                machine = runtime.require_started_repository().machine_snapshot()
++                                assert machine.orders
++                                assert machine.dispatches
++                                same_preview = service.preview_inputs
++                                assert same_preview is not None
++                                assert preview.risk is same_preview.risk
++                                assert owner.inputs is None
++                    # The original helper closes Store and opens the same physical files;
++                    # it compares the restored financial history and machine identities.
++                    await full_path._restart_same_files(
++                        initial, patch, before_close, machine, exchange=exchange
++                    )
++                    return terminal.client_id
++
++                with monkeypatch.context() as patch:
++                    patch.setattr(ProductionExecutionBootstrap, "runtime", observed_runtime)
++                    operation = spy.native_operation(
++                        RequestOrigin.PAPER,
++                        clock=rig.clock,
++                        deadline_ns=deadline,
++                        operation=actual_session,
++                    )
++                    # H is passed unchanged. Original run_async/runtime/helper waits
++                    # remain responsible for their own cancellation and retirement.
++                    client_id = await operation.run()
++                assert client_id
++                assert operation.result == client_id
++                assert operation.error is None
++                audit = spy.audit_requests(WRITE_TABLE)
++                paper_audit = audit.for_origin(RequestOrigin.PAPER)
++                assert audit.observed(RequestOrigin.PAPER)
++                assert paper_audit.requests > 0
++                assert paper_audit.non_get == 0
++                assert paper_audit.non_allowlisted == 0
++                assert not audit.observed(RequestOrigin.SHADOW)
++                assert not audit.observed(RequestOrigin.CALIBRATION)
++
++    run_async(scenario())
+--- /dev/null
++++ b/tests/unit/service/test_phase13_native_parent_lifetimes.py
+@@ -0,0 +1,492 @@
++"""Original public-runtime lifetime controls; these confer no PAPER/SHADOW mode authority."""
++
++from __future__ import annotations
++
++import asyncio
++import sys
++from contextlib import asynccontextmanager
++from dataclasses import dataclass
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_read.rig import loopback_rig
++from tests.unit.ctl import test_market_loopback_hub as peer
++from tests.unit.marketdata.support import run_async
++from tests.unit.service import test_default_paper_bootstrap as bootstrap_cases
++from tests.unit.service import test_default_paper_full_path as full_path
++from tests.unit.service import test_native_paper_inputs as input_cases
++from tests.unit.shadow import RUN, Sink, study
++from tests.unit.shadow import clock as shadow_clock
++from tests.unit.shadow import engine as shadow_engine
++from trader.adapters.base.transport import create_transport
++from trader.adapters.binance.trade_endpoints import WRITE_TABLE
++from trader.adapters.paper.transport_spy import IncompleteTraceError, TransportSpy
++from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++from trader_domain.clock import NS_PER_MS
++from trader_domain.contract_family import ContractVenue
++from trader_domain.phase13_exit import MAX_COUNT
++from trader_domain.phase13_exit_facts import RequestOrigin
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator, Awaitable, Callable
++    from contextlib import AbstractAsyncContextManager
++    from pathlib import Path
++
++    from tests.unit.service.test_native_paper_initial_state import InitialInputs
++    from trader.adapters.base.transport import (
++        HttpTransport,
++        Scrubber,
++        TransportKind,
++        TransportSettings,
++    )
++    from trader.adapters.binance.market_client import BinanceMarketClient
++    from trader.adapters.paper.transport_spy import NativeSpySession
++    from trader.admin.ctl.market_wiring import MarketRuntime
++    from trader_domain.clock import Clock
++    from trader_domain.market_models import StreamHost
++    from trader_domain.risk_inputs import InstrumentRiskListing
++
++
++PAPER = RequestOrigin.PAPER
++SHADOW = RequestOrigin.SHADOW
++
++
++@dataclass(frozen=True)
++class _PublicCase:
++    initial: InitialInputs
++    spy: TransportSpy
++    patch: pytest.MonkeyPatch
++    deadline: int
++
++
++@asynccontextmanager
++async def _public_case(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> AsyncIterator[_PublicCase]:
++    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
++        peer.serve_rest(rig)
++        async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
++            settings,
++            store,
++            _core,
++        ):
++            spy = TransportSpy(max_requests=MAX_COUNT)
++            deadline = rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            original_runtime = ProductionExecutionBootstrap.runtime
++
++            def observed_runtime(
++                owner: ProductionExecutionBootstrap,
++                clock: Clock,
++                *,
++                coinm_host: StreamHost | None = None,
++            ) -> AbstractAsyncContextManager[MarketRuntime]:
++                assert clock is rig.clock is store.clock
++                return original_runtime(
++                    owner, clock, coinm_host=coinm_host, transport_spy=spy
++                )
++
++            with monkeypatch.context() as patch, full_path._one_listed_contract(rig):
++                patch.setattr(ProductionExecutionBootstrap, "runtime", observed_runtime)
++                yield _PublicCase((rig, streams, settings, store), spy, patch, deadline)
++
++
++async def _read_public(public: MarketRuntime) -> InstrumentRiskListing:
++    # R3 is public on the actual bundle.market implementation beside MarketRest.
++    # It accepts no H argument and keeps its original read/budget policy.
++    market = cast("BinanceMarketClient", public.rest)
++    return await market.fetch_instrument_risk(ContractVenue.USD_M)
++
++
++async def _settle_owned[T](
++    task: asyncio.Task[T], *, primary: BaseException | None = None
++) -> None:
++    cancelled_here = not task.done()
++    if cancelled_here:
++        task.cancel()
++    failures: list[BaseException] = []
++    await bootstrap_cases._join_startup_witness_task(
++        task,
++        failures,
++        cancelled_expected=cancelled_here or task.cancelled(),
++    )
++    retained = [error for error in failures if error is not primary]
++    if retained:
++        raise BaseExceptionGroup("original owned control task retirement", retained)
++
++
++def _paper_unknown(spy: TransportSpy) -> None:
++    audit = spy.audit_requests(WRITE_TABLE)
++    assert not audit.observed(PAPER)
++    assert audit.for_origin(PAPER).non_allowlisted is None
++
++
++@pytest.mark.parametrize("inherited", [True, False], ids=["created-inside", "preexisting"])
++def test_original_reader_task_uses_its_creating_context_not_the_last_role(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inherited: bool
++) -> None:
++    async def scenario() -> None:
++        async with _public_case(tmp_path, monkeypatch) as case:
++            rig = case.initial[0]
++            release = asyncio.Event()
++            public_slot: list[MarketRuntime] = []
++            reader: asyncio.Task[InstrumentRiskListing] | None = None
++            observed: list[InstrumentRiskListing] = []
++
++            async def original_reader() -> InstrumentRiskListing:
++                await release.wait()
++                return await _read_public(public_slot[0])
++
++            if not inherited:
++                # This Task captures no parent scope. Later binding cannot lend it one.
++                reader = asyncio.create_task(original_reader())
++
++            async def actual_lifetime(original_deadline: int) -> InstrumentRiskListing:
++                nonlocal reader
++                assert original_deadline == case.deadline
++                if inherited:
++                    # The Task exists before runtime entry and the physical binding.
++                    reader = asyncio.create_task(original_reader())
++                try:
++                    async with full_path._default_runtime(case.initial, case.patch) as (
++                        _owner,
++                        public,
++                    ):
++                        public_slot.append(public)
++                        before = len(case.spy.requests)
++                        release.set()
++                        assert reader is not None
++                        result = await reader
++                        observed.append(result)
++                        if inherited:
++                            newly_recorded = case.spy.requests[before:]
++                            assert newly_recorded
++                            assert all(row.origin is PAPER for row in newly_recorded)
++                        return result
++                finally:
++                    release.set()
++                    if reader is not None:
++                        await _settle_owned(reader, primary=sys.exception())
++
++            operation = case.spy.native_operation(
++                PAPER,
++                clock=rig.clock,
++                deadline_ns=case.deadline,
++                operation=actual_lifetime,
++            )
++            if inherited:
++                assert await operation.run() is observed[0]
++                assert case.spy.audit_requests(WRITE_TABLE).observed(PAPER)
++                assert operation.error is None
++            else:
++                with pytest.raises(IncompleteTraceError):
++                    await operation.run()
++                _paper_unknown(case.spy)
++            assert operation.result is observed[0]
++
++    run_async(scenario())
++
++
++def test_nested_actual_shadow_restores_the_original_parent_read_context(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _public_case(tmp_path, monkeypatch) as case:
++            rig = case.initial[0]
++
++            async def actual_lifetime(original_deadline: int) -> InstrumentRiskListing:
++                assert original_deadline == case.deadline
++                async with full_path._default_runtime(case.initial, case.patch) as (
++                    owner,
++                    public,
++                ):
++                    capture = owner.native_http_observation()
++                    assert capture is not None
++                    clock, sink = shadow_clock(), Sink()
++                    shadow = shadow_engine(sink, clock)
++                    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++                    async def actual_shadow(original_shadow_deadline: int) -> int:
++                        try:
++                            assert await shadow.start(
++                                study(), clock, RUN, deadline_ns=original_shadow_deadline
++                            )
++                            return len(shadow.snapshot("champion").orders)
++                        finally:
++                            await shadow.close(clock, deadline_ns=original_shadow_deadline)
++
++                    nested = capture.operation(
++                        SHADOW, clock=clock, deadline_ns=deadline, operation=actual_shadow
++                    )
++                    assert await nested.run() == 0
++                    assert len(sink.batches[0].registrations) == 2
++                    before = len(case.spy.requests)
++                    result = await _read_public(public)
++                    after_shadow = case.spy.requests[before:]
++                    assert after_shadow
++                    assert all(row.origin is PAPER for row in after_shadow)
++                    return result
++
++            operation = case.spy.native_operation(
++                PAPER,
++                clock=rig.clock,
++                deadline_ns=case.deadline,
++                operation=actual_lifetime,
++            )
++            result = await operation.run()
++            assert operation.result is result
++            audit = case.spy.audit_requests(WRITE_TABLE)
++            assert audit.observed(PAPER)
++            assert audit.observed(SHADOW)
++            assert audit.for_origin(SHADOW).requests == 0
++            assert audit.for_origin(SHADOW).non_allowlisted == 0
++
++    run_async(scenario())
++
++
++def test_actual_local_shadow_without_a_native_binding_keeps_its_result_unknown() -> None:
++    async def scenario() -> None:
++        clock, sink = shadow_clock(), Sink()
++        shadow = shadow_engine(sink, clock)
++        deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        spy = TransportSpy(max_requests=MAX_COUNT)
++
++        async def actual_shadow(original_deadline: int) -> int:
++            try:
++                assert await shadow.start(study(), clock, RUN, deadline_ns=original_deadline)
++                return len(shadow.snapshot("champion").orders)
++            finally:
++                await shadow.close(clock, deadline_ns=original_deadline)
++
++        operation = spy.native_operation(
++            SHADOW, clock=clock, deadline_ns=deadline, operation=actual_shadow
++        )
++        with pytest.raises(IncompleteTraceError):
++            await operation.run()
++        assert operation.result == 0
++        assert len(sink.batches[0].registrations) == 2
++        assert not spy.audit_requests(WRITE_TABLE).observed(SHADOW)
++
++    run_async(scenario())
++
++
++@pytest.mark.parametrize("cancelled", [False, True], ids=["failure", "original-cancellation"])
++def test_original_body_exception_identity_survives_actual_resource_retirement(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancelled: bool
++) -> None:
++    async def scenario() -> None:
++        async with _public_case(tmp_path, monkeypatch) as case:
++            rig = case.initial[0]
++            failure = (
++                asyncio.CancelledError("declared original body cancellation")
++                if cancelled
++                else RuntimeError("declared original body failure")
++            )
++            captures: list[NativeSpySession] = []
++
++            async def original_body(original_deadline: int) -> None:
++                assert original_deadline == case.deadline
++                async with full_path._default_runtime(case.initial, case.patch) as (
++                    owner,
++                    public,
++                ):
++                    capture = owner.native_http_observation()
++                    assert capture is not None
++                    captures.append(capture)
++                    await _read_public(public)
++                    raise failure
++
++            operation = case.spy.native_operation(
++                PAPER,
++                clock=rig.clock,
++                deadline_ns=case.deadline,
++                operation=original_body,
++            )
++            with pytest.raises(type(failure)) as caught:
++                await operation.run()
++            assert caught.value is failure
++            assert operation.error is failure
++            assert operation.result is None
++            assert captures[0].resource_retired
++            _paper_unknown(case.spy)
++
++    run_async(scenario())
++
++
++def test_return_before_original_runtime_exit_is_unknown_and_ends_inherited_attribution(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _public_case(tmp_path, monkeypatch) as case:
++            rig = case.initial[0]
++            context = full_path._default_runtime(case.initial, case.patch)
++            opened = False
++            release = asyncio.Event()
++            reader: asyncio.Task[InstrumentRiskListing] | None = None
++            public_slot: list[MarketRuntime] = []
++            captures: list[NativeSpySession] = []
++
++            async def late_original_read() -> InstrumentRiskListing:
++                await release.wait()
++                return await _read_public(public_slot[0])
++
++            async def leave_resource_open(original_deadline: int) -> MarketRuntime:
++                nonlocal opened, reader
++                assert original_deadline == case.deadline
++                owner, public = await context.__aenter__()
++                opened = True
++                public_slot.append(public)
++                capture = owner.native_http_observation()
++                assert capture is not None
++                captures.append(capture)
++                reader = asyncio.create_task(late_original_read())
++                return public
++
++            operation = case.spy.native_operation(
++                PAPER,
++                clock=rig.clock,
++                deadline_ns=case.deadline,
++                operation=leave_resource_open,
++            )
++            try:
++                with pytest.raises(IncompleteTraceError):
++                    await operation.run()
++                assert operation.result is public_slot[0]
++                assert not captures[0].resource_retired
++                before = len(case.spy.requests)
++                release.set()
++                assert reader is not None
++                assert await reader is not None
++                # The Task inherited the finished scope object. It cannot revive PAPER
++                # attribution after the actual parent operation has ended.
++                assert len(case.spy.requests) == before
++                _paper_unknown(case.spy)
++            finally:
++                release.set()
++                if reader is not None:
++                    await _settle_owned(reader, primary=sys.exception())
++                if opened:
++                    await context.__aexit__(None, None, None)
++            assert captures[0].resource_retired
++            _paper_unknown(case.spy)
++
++    run_async(scenario())
++
++
++def test_premature_observation_detach_stays_unknown_after_original_owner_retires_resource(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _public_case(tmp_path, monkeypatch) as case:
++            rig = case.initial[0]
++            captures: list[NativeSpySession] = []
++            observed: list[InstrumentRiskListing] = []
++
++            async def detach_before_owned_close(original_deadline: int) -> InstrumentRiskListing:
++                assert original_deadline == case.deadline
++                async with full_path._default_runtime(case.initial, case.patch) as (
++                    owner,
++                    public,
++                ):
++                    capture = owner.native_http_observation()
++                    assert capture is not None
++                    captures.append(capture)
++                    assert not capture.resource_retired
++                    capture.close()
++                    before = len(case.spy.requests)
++                    result = await _read_public(public)
++                    observed.append(result)
++                    assert len(case.spy.requests) == before
++                    return result
++
++            operation = case.spy.native_operation(
++                PAPER,
++                clock=rig.clock,
++                deadline_ns=case.deadline,
++                operation=detach_before_owned_close,
++            )
++            with pytest.raises(IncompleteTraceError):
++                await operation.run()
++            assert operation.result is observed[0]
++            # Only the actual Bootstrap else after successful HTTP close produces this.
++            assert captures[0].resource_retired
++            _paper_unknown(case.spy)
++
++    run_async(scenario())
++
++
++def test_actual_http_close_failure_retains_original_error_and_never_marks_retired(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _public_case(tmp_path, monkeypatch) as case:
++            rig = case.initial[0]
++            original_closes: list[Callable[[], Awaitable[None]]] = []
++            captures: list[NativeSpySession] = []
++            close_failure = OSError("declared original public HTTP close failure")
++
++            def failing_close_factory(
++                kind: TransportKind,
++                settings: TransportSettings,
++                clock: Clock,
++                scrubber: Scrubber | None = None,
++            ) -> HttpTransport:
++                assert clock is rig.clock is case.initial[3].clock
++                http = create_transport(kind, settings, clock, scrubber)
++                original_closes.append(http.aclose)
++
++                async def fail_close() -> None:
++                    raise close_failure
++
++                case.patch.setattr(http, "aclose", fail_close)
++                return http
++
++            # _declared_peer_inputs delegates this original test consumer after only
++            # applying its existing loopback origins/plaintext settings.
++            case.patch.setattr(bootstrap_cases, "create_transport", failing_close_factory)
++
++            async def actual_lifetime(original_deadline: int) -> InstrumentRiskListing:
++                assert original_deadline == case.deadline
++                async with full_path._default_runtime(case.initial, case.patch) as (
++                    owner,
++                    public,
++                ):
++                    capture = owner.native_http_observation()
++                    assert capture is not None
++                    captures.append(capture)
++                    return await _read_public(public)
++
++            operation = case.spy.native_operation(
++                PAPER,
++                clock=rig.clock,
++                deadline_ns=case.deadline,
++                operation=actual_lifetime,
++            )
++            try:
++                with pytest.raises(BaseExceptionGroup) as failure:
++                    await operation.run()
++                assert failure.value.subgroup(lambda error: error is close_failure) is not None
++                assert failure.value.subgroup(IncompleteTraceError) is not None
++                assert operation.error is failure.value
++                assert operation.result is None
++                assert captures
++                assert not captures[0].resource_retired
++                _paper_unknown(case.spy)
++            finally:
++                # The failed context has produced its receipt. Retire only the exact
++                # original resources kept by this fixture, without claiming owner success.
++                failures: list[BaseException] = []
++                for original_close in original_closes:
++                    try:
++                        await original_close()
++                    except BaseException as error:
++                        failures.append(error)
++                for capture in captures:
++                    capture.close()
++                if failures:
++                    raise BaseExceptionGroup("original owned HTTP cleanup", failures)
++            assert not captures[0].resource_retired
++            _paper_unknown(case.spy)
++
++    run_async(scenario())

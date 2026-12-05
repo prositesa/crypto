@@ -1,0 +1,428 @@
+Looking in links: /run/si5-e18-tool-fixture/inputs/wheels
+Processing /run/si5-e18-tool-fixture/inputs/wheels/alembic-1.20.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 12))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/annotated_types-0.8.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 15))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/anyio-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 18))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 22))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 27))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/h11-0.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 31))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpcore2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 34))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpx2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 37))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/idna-3.20-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 40))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/mako-1.4.3-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 43))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 47))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pycparser-3.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 51))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic-2.13.5-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 54))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 58))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/sqlalchemy-2.1.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 63))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/truststore-0.10.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 67))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_extensions-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 70))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_inspection-0.4.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 73))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 77))
+Installing collected packages: websockets, typing-inspection, typing-extensions, truststore, sqlalchemy, pydantic-core, pydantic, pycparser, markupsafe, mako, idna, httpx2, httpcore2, h11, cryptography, cffi, anyio, annotated-types, alembic
+
+Successfully installed alembic-1.20.0 annotated-types-0.8.0 anyio-4.16.0 cffi-2.1.1 cryptography-50.0.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 mako-1.4.3 markupsafe-3.0.4 pycparser-3.0 pydantic-2.13.5 pydantic-core-2.46.5 sqlalchemy-2.1.3 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 websockets-17.2
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/consent/test_key_entry_native.py tests/safebox/consent/test_key_entry_recovery.py tests/safebox/consent/test_binance_uid_identity.py
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_key_entry_native.py::test_original_cas_rejects_stale_prepared_holder_without_publication", "kind": "failed", "fingerprint": "173a3e2470265ecefb9f238662836604004e39deed93c2a28b3cabd1affea4c3", "lines": ["E   trader_safebox.vault.errors.InvalidNameError: invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, starting with a letter"]}
+..............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_key_entry_native.py::test_native_generate_selects_original_venue_signer_algorithm", "kind": "failed", "fingerprint": "669560d60434d880e4418cbe243283ade66824b4506d2ee3425906e4217cab0f", "lines": ["E   AssertionError: assert 'public_key' in {'refused': 'NATIVE_KEY_OPERATION_FAILED'}"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_key_entry_native.py::test_real_uid_sboxlink_check_then_sync_activation_and_same_uid_renewal", "kind": "failed", "fingerprint": "6172b13ac4024f7a97558ee41ee272d4dd7d7d5b98d81c241da5a4ceea60810f", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in test_real_uid_sboxlink_check_then_sync_activation_and_same_uid_renewal", "  |     with native_client(world, tmp_path / \"real-client\", certs) as n:", "  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __enter__", "  |     return next(self.gen)", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "  |     owners.retire(primary)", "  |     ~~~~~~~~~~~~~^^^^^^^^^", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in retire", "  |     raise group from None", "  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)", "  | actual native fixture owners retained on this exception", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "    |     pid = client.ready()", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in ready", "    |     _require(set(value) == {\"case\", \"pid\", \"ready\"} and value[\"case\"] == FN16_CASE)", "    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in _require", "    |     raise FixtureError(\"native UID fixture refused\")", "    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in attempt", "    |     close()", "    |     ~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/shell.py\", line N, in stop", "    |     self.market.stop()", "    |     ~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/market.py\", line N, in stop", "    |     self._thread.join(THREAD_JOIN_S)", "    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/threading.py\", line N, in join", "    |     raise RuntimeError(\"cannot join thread before it is started\")", "    | RuntimeError: cannot join thread before it is started", "    +------------------------------------"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_key_entry_native.py::test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[revoked]", "kind": "failed", "fingerprint": "6af0e2de4d144d62a32f8a9ddb0ad0d8447d3633a285cae2790ed76b1adc34cb", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish", "  |     with native_client(world, tmp_path / \"real-client\", certs) as n:", "  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __enter__", "  |     return next(self.gen)", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "  |     owners.retire(primary)", "  |     ~~~~~~~~~~~~~^^^^^^^^^", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in retire", "  |     raise group from None", "  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)", "  | actual native fixture owners retained on this exception", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "    |     pid = client.ready()", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in ready", "    |     _require(set(value) == {\"case\", \"pid\", \"ready\"} and value[\"case\"] == FN16_CASE)", "    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in _require", "    |     raise FixtureError(\"native UID fixture refused\")", "    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in attempt", "    |     close()", "    |     ~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/shell.py\", line N, in stop", "    |     self.market.stop()", "    |     ~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/market.py\", line N, in stop", "    |     self._thread.join(THREAD_JOIN_S)", "    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/threading.py\", line N, in join", "    |     raise RuntimeError(\"cannot join thread before it is started\")", "    | RuntimeError: cannot join thread before it is started", "    +------------------------------------"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_key_entry_native.py::test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[expired]", "kind": "failed", "fingerprint": "6af0e2de4d144d62a32f8a9ddb0ad0d8447d3633a285cae2790ed76b1adc34cb", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish", "  |     with native_client(world, tmp_path / \"real-client\", certs) as n:", "  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __enter__", "  |     return next(self.gen)", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "  |     owners.retire(primary)", "  |     ~~~~~~~~~~~~~^^^^^^^^^", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in retire", "  |     raise group from None", "  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)", "  | actual native fixture owners retained on this exception", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "    |     pid = client.ready()", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in ready", "    |     _require(set(value) == {\"case\", \"pid\", \"ready\"} and value[\"case\"] == FN16_CASE)", "    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in _require", "    |     raise FixtureError(\"native UID fixture refused\")", "    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in attempt", "    |     close()", "    |     ~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/shell.py\", line N, in stop", "    |     self.market.stop()", "    |     ~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/market.py\", line N, in stop", "    |     self._thread.join(THREAD_JOIN_S)", "    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/threading.py\", line N, in join", "    |     raise RuntimeError(\"cannot join thread before it is started\")", "    | RuntimeError: cannot join thread before it is started", "    +------------------------------------"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_key_entry_native.py::test_real_client_close_failure_keeps_independent_native_retirement_and_error_visible", "kind": "failed", "fingerprint": "2ff680f6e621bd16e103cfbcd8f30b4694b8a8922951b43a5d1c29db0e7429ab", "lines": ["E   AssertionError: assert [] == ['io', 'actor', 'ledger']", "E", "E     Right contains 3 more items, first extra item: 'io'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'io',", "E     -     'actor',", "E     -     'ledger',", "E     - ]"]}
+..............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_binance_uid_identity.py::test_actual_new_key_same_uid_preserves_declared_original_account_baseline", "kind": "failed", "fingerprint": "ad01e26d843078c23e48132a3e23338830c8a01c58e2e7a294924522f40e9932", "lines": ["E   trader_safebox.vault.errors.KeyExistsError: key pair already exists"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "consent/test_binance_uid_identity.py::test_actual_new_key_same_uid_preserves_declared_original_account_baseline", "kind": "error", "fingerprint": "ce789cad276e5ca61cca5b27d31ad6afe6d4d791f909d64f50699a52ca33ac58", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (12 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/vault/index_codec.py\", line N, in <genexpr>", "    |     and all(character in _B64_ALPHABET for character in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/vault/index_codec.py\", line N, in <genexpr>", "    |     and all(character in _B64_ALPHABET for character in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 3 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/vault/index_codec.py\", line N, in <genexpr>", "    |     and all(character in _B64_ALPHABET for character in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 4 ----------------"]}
+........................          [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_actual_new_key_same_uid_preserves_declared_original_account_baseline _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (12 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18bd2980>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18bd2980>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18da7a60>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18da7a60>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18da6c50>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18da6c50>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18f804f0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18f804f0>: None
+    | 
+    +---------------- 5 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18bd3970>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18bd3970>: None
+    | 
+    +---------------- 6 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18bd0e50>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18bd0e50>: None
+    | 
+    +---------------- 7 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18da7d30>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18da7d30>: None
+    | 
+    +---------------- 8 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18da6b60>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18da6b60>: None
+    | 
+    +---------------- 9 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18bd15d0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18bd15d0>: None
+    | 
+    +---------------- 10 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18bd2e30>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18bd2e30>: None
+    | 
+    +---------------- 11 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18bd1c60>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18bd1c60>: None
+    | 
+    +---------------- 12 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/vault/index_codec.py", line 355, in <genexpr>
+    |     and all(character in _B64_ALPHABET for character in value)
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ae18c58a90>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x70ae18c58a90>: None
+    | 
+    +------------------------------------
+=================================== FAILURES ===================================
+_____ test_original_cas_rejects_stale_prepared_holder_without_publication ______
+tests/safebox/consent/test_key_entry_native.py:265: in test_original_cas_rejects_stale_prepared_holder_without_publication
+    world.store("unrelated-public-test-entry", b"DECLARED_PUBLIC_NON_CREDENTIAL")
+tests/safebox/vault/test_writer_runtime.py:81: in store
+    self.vault.store(name, secret)
+src/trader_safebox/vault/filevault.py:2153: in store
+    _finish_owner(result)
+src/trader_safebox/vault/filevault.py:1887: in _finish_owner
+    _raise_owner(result.reason)
+src/trader_safebox/vault/filevault.py:826: in _raise_owner
+    raise InvalidNameError(
+E   trader_safebox.vault.errors.InvalidNameError: invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, starting with a letter
+_________ test_native_generate_selects_original_venue_signer_algorithm _________
+tests/safebox/consent/test_key_entry_native.py:595: in test_native_generate_selects_original_venue_signer_algorithm
+    assert "public_key" in generated
+E   AssertionError: assert 'public_key' in {'refused': 'NATIVE_KEY_OPERATION_FAILED'}
+____ test_real_uid_sboxlink_check_then_sync_activation_and_same_uid_renewal ____
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 928, in test_real_uid_sboxlink_check_then_sync_activation_and_same_uid_renewal
+  |     with native_client(world, tmp_path / "real-client", certs) as n:
+  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 141, in __enter__
+  |     return next(self.gen)
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 922, in native_client
+  |     owners.retire(primary)
+  |     ~~~~~~~~~~~~~^^^^^^^^^
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 740, in retire
+  |     raise group from None
+  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)
+  | actual native fixture owners retained on this exception
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 903, in native_client
+    |     pid = client.ready()
+    |   File "/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py", line 484, in ready
+    |     _require(set(value) == {"case", "pid", "ready"} and value["case"] == FN16_CASE)
+    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py", line 173, in _require
+    |     raise FixtureError("native UID fixture refused")
+    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 694, in attempt
+    |     close()
+    |     ~~~~~^^
+    |   File "/work/src/trader_safebox/guard/shell.py", line 4845, in stop
+    |     self.market.stop()
+    |     ~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader_safebox/guard/market.py", line 461, in stop
+    |     self._thread.join(THREAD_JOIN_S)
+    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/threading.py", line 1124, in join
+    |     raise RuntimeError("cannot join thread before it is started")
+    | RuntimeError: cannot join thread before it is started
+    +------------------------------------
+_ test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[revoked] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 955, in test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish
+  |     with native_client(world, tmp_path / "real-client", certs) as n:
+  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 141, in __enter__
+  |     return next(self.gen)
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 922, in native_client
+  |     owners.retire(primary)
+  |     ~~~~~~~~~~~~~^^^^^^^^^
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 740, in retire
+  |     raise group from None
+  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)
+  | actual native fixture owners retained on this exception
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 903, in native_client
+    |     pid = client.ready()
+    |   File "/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py", line 484, in ready
+    |     _require(set(value) == {"case", "pid", "ready"} and value["case"] == FN16_CASE)
+    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py", line 173, in _require
+    |     raise FixtureError("native UID fixture refused")
+    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 694, in attempt
+    |     close()
+    |     ~~~~~^^
+    |   File "/work/src/trader_safebox/guard/shell.py", line 4845, in stop
+    |     self.market.stop()
+    |     ~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader_safebox/guard/market.py", line 461, in stop
+    |     self._thread.join(THREAD_JOIN_S)
+    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/threading.py", line 1124, in join
+    |     raise RuntimeError("cannot join thread before it is started")
+    | RuntimeError: cannot join thread before it is started
+    +------------------------------------
+_ test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[expired] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 955, in test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish
+  |     with native_client(world, tmp_path / "real-client", certs) as n:
+  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 141, in __enter__
+  |     return next(self.gen)
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 922, in native_client
+  |     owners.retire(primary)
+  |     ~~~~~~~~~~~~~^^^^^^^^^
+  |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 740, in retire
+  |     raise group from None
+  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)
+  | actual native fixture owners retained on this exception
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 903, in native_client
+    |     pid = client.ready()
+    |   File "/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py", line 484, in ready
+    |     _require(set(value) == {"case", "pid", "ready"} and value["case"] == FN16_CASE)
+    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py", line 173, in _require
+    |     raise FixtureError("native UID fixture refused")
+    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/safebox/consent/test_key_entry_native.py", line 694, in attempt
+    |     close()
+    |     ~~~~~^^
+    |   File "/work/src/trader_safebox/guard/shell.py", line 4845, in stop
+    |     self.market.stop()
+    |     ~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader_safebox/guard/market.py", line 461, in stop
+    |     self._thread.join(THREAD_JOIN_S)
+    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/threading.py", line 1124, in join
+    |     raise RuntimeError("cannot join thread before it is started")
+    | RuntimeError: cannot join thread before it is started
+    +------------------------------------
+_ test_real_client_close_failure_keeps_independent_native_retirement_and_error_visible _
+tests/safebox/consent/test_key_entry_native.py:1051: in test_real_client_close_failure_keeps_independent_native_retirement_and_error_visible
+    assert retired == ["io", "actor", "ledger"]
+E   AssertionError: assert [] == ['io', 'actor', 'ledger']
+E     
+E     Right contains 3 more items, first extra item: 'io'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'io',
+E     -     'actor',
+E     -     'ledger',
+E     - ]
+__ test_actual_new_key_same_uid_preserves_declared_original_account_baseline ___
+tests/safebox/consent/test_binance_uid_identity.py:249: in test_actual_new_key_same_uid_preserves_declared_original_account_baseline
+    n.rotate()
+tests/safebox/consent/test_binance_uid_identity.py:107: in rotate
+    self.manager.generate("binance")
+src/trader_safebox/vault/keys.py:481: in generate
+    raise KeyExistsError("key pair already exists")
+E   trader_safebox.vault.errors.KeyExistsError: key pair already exists
+=========================== short test summary info ============================
+ERROR tests/safebox/consent/test_binance_uid_identity.py::test_actual_new_key_same_uid_preserves_declared_original_account_baseline
+FAILED tests/safebox/consent/test_key_entry_native.py::test_original_cas_rejects_stale_prepared_holder_without_publication
+FAILED tests/safebox/consent/test_key_entry_native.py::test_native_generate_selects_original_venue_signer_algorithm
+FAILED tests/safebox/consent/test_key_entry_native.py::test_real_uid_sboxlink_check_then_sync_activation_and_same_uid_renewal
+FAILED tests/safebox/consent/test_key_entry_native.py::test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[revoked]
+FAILED tests/safebox/consent/test_key_entry_native.py::test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[expired]
+FAILED tests/safebox/consent/test_key_entry_native.py::test_real_client_close_failure_keeps_independent_native_retirement_and_error_visible
+FAILED tests/safebox/consent/test_binance_uid_identity.py::test_actual_new_key_same_uid_preserves_declared_original_account_baseline
+7 failed, 55 passed, 1 error in 56.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T17:32:52.857523+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 131692, "steps": {"snapshot": {"exit": 0, "seconds": 112.6, "tail": "{\"files\": 3202, \"directories\": 220, \"skipped\": 0}", "files": 3202, "directories": 220, "skipped": 0}, "install": {"exit": 0, "seconds": 5.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 59.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 7, "passed": 55}, "deselected": 0, "failures": [{"id": "consent/test_key_entry_native.py::test_original_cas_rejects_stale_prepared_holder_without_publication", "kind": "failed", "fingerprint": "173a3e2470265ecefb9f238662836604004e39deed93c2a28b3cabd1affea4c3", "lines": ["E   trader_safebox.vault.errors.InvalidNameError: invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, starting with a letter"]}, {"id": "consent/test_key_entry_native.py::test_native_generate_selects_original_venue_signer_algorithm", "kind": "failed", "fingerprint": "669560d60434d880e4418cbe243283ade66824b4506d2ee3425906e4217cab0f", "lines": ["E   AssertionError: assert 'public_key' in {'refused': 'NATIVE_KEY_OPERATION_FAILED'}"]}, {"id": "consent/test_key_entry_native.py::test_real_uid_sboxlink_check_then_sync_activation_and_same_uid_renewal", "kind": "failed", "fingerprint": "6172b13ac4024f7a97558ee41ee272d4dd7d7d5b98d81c241da5a4ceea60810f", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in test_real_uid_sboxlink_check_then_sync_activation_and_same_uid_renewal", "  |     with native_client(world, tmp_path / \"real-client\", certs) as n:", "  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __enter__", "  |     return next(self.gen)", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "  |     owners.retire(primary)", "  |     ~~~~~~~~~~~~~^^^^^^^^^", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in retire", "  |     raise group from None", "  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)", "  | actual native fixture owners retained on this exception", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "    |     pid = client.ready()", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in ready", "    |     _require(set(value) == {\"case\", \"pid\", \"ready\"} and value[\"case\"] == FN16_CASE)", "    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in _require", "    |     raise FixtureError(\"native UID fixture refused\")", "    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in attempt", "    |     close()", "    |     ~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/shell.py\", line N, in stop", "    |     self.market.stop()", "    |     ~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/market.py\", line N, in stop", "    |     self._thread.join(THREAD_JOIN_S)", "    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/threading.py\", line N, in join", "    |     raise RuntimeError(\"cannot join thread before it is started\")", "    | RuntimeError: cannot join thread before it is started", "    +------------------------------------"]}, {"id": "consent/test_key_entry_native.py::test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[revoked]", "kind": "failed", "fingerprint": "6af0e2de4d144d62a32f8a9ddb0ad0d8447d3633a285cae2790ed76b1adc34cb", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish", "  |     with native_client(world, tmp_path / \"real-client\", certs) as n:", "  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __enter__", "  |     return next(self.gen)", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "  |     owners.retire(primary)", "  |     ~~~~~~~~~~~~~^^^^^^^^^", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in retire", "  |     raise group from None", "  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)", "  | actual native fixture owners retained on this exception", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "    |     pid = client.ready()", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in ready", "    |     _require(set(value) == {\"case\", \"pid\", \"ready\"} and value[\"case\"] == FN16_CASE)", "    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in _require", "    |     raise FixtureError(\"native UID fixture refused\")", "    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in attempt", "    |     close()", "    |     ~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/shell.py\", line N, in stop", "    |     self.market.stop()", "    |     ~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/market.py\", line N, in stop", "    |     self._thread.join(THREAD_JOIN_S)", "    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/threading.py\", line N, in join", "    |     raise RuntimeError(\"cannot join thread before it is started\")", "    | RuntimeError: cannot join thread before it is started", "    +------------------------------------"]}, {"id": "consent/test_key_entry_native.py::test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish[expired]", "kind": "failed", "fingerprint": "6af0e2de4d144d62a32f8a9ddb0ad0d8447d3633a285cae2790ed76b1adc34cb", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in test_real_client_timeout_retains_old_key_and_fresh_device_failure_cannot_publish", "  |     with native_client(world, tmp_path / \"real-client\", certs) as n:", "  |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __enter__", "  |     return next(self.gen)", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "  |     owners.retire(primary)", "  |     ~~~~~~~~~~~~~^^^^^^^^^", "  |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in retire", "  |     raise group from None", "  | ExceptionGroup: native client failure and actual retirement (2 sub-exceptions)", "  | actual native fixture owners retained on this exception", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in native_client", "    |     pid = client.ready()", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in ready", "    |     _require(set(value) == {\"case\", \"pid\", \"ready\"} and value[\"case\"] == FN16_CASE)", "    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/safebox/../../scripts/linux_uid_peer_fixture.py\", line N, in _require", "    |     raise FixtureError(\"native UID fixture refused\")", "    | scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/safebox/consent/test_key_entry_native.py\", line N, in attempt", "    |     close()", "    |     ~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/shell.py\", line N, in stop", "    |     self.market.stop()", "    |     ~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader_safebox/guard/market.py\", line N, in stop", "    |     self._thread.join(THREAD_JOIN_S)", "    |     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/threading.py\", line N, in join", "    |     raise RuntimeError(\"cannot join thread before it is started\")", "    | RuntimeError: cannot join thread before it is started", "    +------------------------------------"]}, {"id": "consent/test_key_entry_native.py::test_real_client_close_failure_keeps_independent_native_retirement_and_error_visible", "kind": "failed", "fingerprint": "2ff680f6e621bd16e103cfbcd8f30b4694b8a8922951b43a5d1c29db0e7429ab", "lines": ["E   AssertionError: assert [] == ['io', 'actor', 'ledger']", "E", "E     Right contains 3 more items, first extra item: 'io'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'io',", "E     -     'actor',", "E     -     'ledger',", "E     - ]"]}, {"id": "consent/test_binance_uid_identity.py::test_actual_new_key_same_uid_preserves_declared_original_account_baseline", "kind": "failed", "fingerprint": "ad01e26d843078c23e48132a3e23338830c8a01c58e2e7a294924522f40e9932", "lines": ["E   trader_safebox.vault.errors.KeyExistsError: key pair already exists"]}, {"id": "consent/test_binance_uid_identity.py::test_actual_new_key_same_uid_preserves_declared_original_account_baseline", "kind": "error", "fingerprint": "ce789cad276e5ca61cca5b27d31ad6afe6d4d791f909d64f50699a52ca33ac58", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (12 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/vault/index_codec.py\", line N, in <genexpr>", "    |     and all(character in _B64_ALPHABET for character in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/vault/index_codec.py\", line N, in <genexpr>", "    |     and all(character in _B64_ALPHABET for character in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 3 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/vault/index_codec.py\", line N, in <genexpr>", "    |     and all(character in _B64_ALPHABET for character in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 4 ----------------"]}], "skips": {}, "skip_ids": {}}}}}

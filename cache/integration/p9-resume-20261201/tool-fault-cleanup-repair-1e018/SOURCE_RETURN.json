@@ -1,0 +1,150 @@
+{
+  "status": "SOURCE_CANDIDATE_FROZEN_FOR_SAME_REVIEW",
+  "head": "3f0d9cf1aee2b3921194240aed3bc3b633abaec6",
+  "tree": "9da13b924bf1ba0a3b33165f7e1ce526e9d98a69",
+  "branch": "codex/p9-tool-fault-cleanup-repair-1e018",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-tool-fault-cleanup-repair-1e018",
+  "base": "1e01872ce7db37f0296f43f9b7dfc77710b2848b",
+  "claim": "b0466ac47",
+  "remote_match": "3f0d9cf1aee2b3921194240aed3bc3b633abaec6",
+  "source_clean": true,
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "src/trader_safebox/attestd/call_fault_execution.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/safebox/attestd/test_tool_fault_primary_cleanup.py"
+  ],
+  "source_pins": {
+    "src/trader_safebox/attestd/call_fault_execution.py": {
+      "bytes": 11078,
+      "sha256": "d976f25ade4906175923dd0eb421b11adf41b89011720e8c610179cae75770e5",
+      "git_blob": "1bf581a5ce6cdfb5cc2a2f08efbad2b95c897db1"
+    },
+    "tests/safebox/attestd/test_tool_fault_primary_cleanup.py": {
+      "bytes": 7662,
+      "sha256": "3a028bf4076ca97e3d29bdbae83c68a86e597cc5fd2ab1e102210090665a95ba",
+      "git_blob": "4680b09d2fe93e1409cef8965915af91fc35c2c2"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "bytes": 52664,
+      "sha256": "1b7c3af6de168dc671419b3a41cc3e713333b79eca98a2be0ea19e1eb59ab304",
+      "git_blob": "b7ec145a8498054aa2b09c6c40ae645e2c538dbf"
+    }
+  },
+  "patch": {
+    "bytes": 11537,
+    "sha256": "e1a35bd66d27dc343272e40adc29e0ea42432c11505ff4e73396642f6fb64034"
+  },
+  "function_patch": {
+    "bytes": 2382,
+    "sha256": "008c63af64b814407635db9e590ecfb6f79de1ad5563c7171f4205d2e3177541"
+  },
+  "measured_before": {
+    "label": "DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203",
+    "head": "1e01872ce7db37f0296f43f9b7dfc77710b2848b",
+    "counts": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "failure": "descriptor HeldError count0 at unchanged witness line156 after owner/token checks",
+    "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203.zip",
+    "archive_sha256": "5ce04b416a98cbcf98142b40f25816c1aeb6cdac912c2af78f5132000e882692",
+    "crc_raw_members": 6,
+    "owned_containers": 0,
+    "scope": "Actual owned close delegates physical close then receives actual EBADF on its closed -1 handle; bounded syscall-fault injection, not proof a native production close failed."
+  },
+  "implementation": {
+    "OwnedCallSession.finish": "Retain existing descriptor failure flag across _join_owner. Always finish original owner join first. If it raises actual cancellation or sanitized owner failure, group that same error with sanitized descriptor HeldError. Sole cancellation/owner error remains exact; sole descriptor error unchanged. Successful finished marker unchanged.",
+    "ToolFaultExecution.execute": "Retain actual observe/open primary under existing sanitization, preserving original CancelledError identity. If claimed session.finish also raises, combine both after finish actually returns/raises. Otherwise re-raise original primary or cleanup unchanged. No new task/owner/timer/queue or retry.",
+    "exception_handling": "BaseException catches only retain and immediately re-raise the original, or group it with actual cleanup failure. Nothing is suppressed. Existing _join_owner sanitization and server7607 accepted-token/count classifier remain byte-exact. No raw descriptor exception or port error text is newly exposed."
+  },
+  "controls": {
+    "unchanged_measured_witness": "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py whole8182B/SHA778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1",
+    "new_cases": [
+      {
+        "node": "tests/safebox/attestd/test_tool_fault_primary_cleanup.py::test_observe_cancel_keeps_original_primary_after_real_owner_cleanup[clean-owner]",
+        "facts": "Actual held stdout/control pipe, original watch and real owner. Cancel before observe can complete; original CE object/token is recorded by an observational delegating wrapper. Owner physically finishes before return; sole exact CE retained."
+      },
+      {
+        "node": "tests/safebox/attestd/test_tool_fault_primary_cleanup.py::test_observe_cancel_keeps_original_primary_after_real_owner_cleanup[failed-owner]",
+        "facts": "Same actual pipe/cancellation; original owner raises its real cleanup RuntimeError after release. Returned group must contain identical observed CE plus sanitized session cleanup HeldError; private canary absent."
+      },
+      {
+        "node": "tests/safebox/attestd/test_tool_fault_primary_cleanup.py::test_descriptor_failure_keeps_original_cancel_and_real_owner_failure",
+        "facts": "Reuses unchanged measured scenario and actual existing PipeFactory fail_cleanup path; must retain original accepted caller cancellation, descriptor HeldError and sanitized owner HeldError, with lease held until owner completion."
+      }
+    ],
+    "primary_constructor_boundary": "watch cancellation itself closes control. Do not invent a finish descriptor fault on that branch; the separate genuine primary+cleanup control uses actual owner cleanup failure. No finish/join mock, private session mutation or pre-made task/error. Original control and FD cleanup paths are actually delegated."
+  },
+  "preservation": {
+    "base": "1e01872ce7db37f0296f43f9b7dfc77710b2848b",
+    "changed_functions": {
+      "OwnedCallSession.finish": {
+        "before_ast_sha256": "1fff7d26e63c0496d9dd394c142f191123b6c42697c2f8eff58dee5137f1facb",
+        "after_ast_sha256": "1e7511c5149f373379d74f9d81ac4b7e28750b6f3e717d68dc5698c19cc87a2f",
+        "before_line": 180,
+        "after_line": 180
+      },
+      "ToolFaultExecution.execute": {
+        "before_ast_sha256": "1dd7636f5626ace78aeb5ebdf7bb7324953c3952c0d1f910ade2406e4bb6a30b",
+        "after_ast_sha256": "3de6eebe21fd2e64eaf82599c828669d261bad51f53e7ddc02688c6a30fb19f2",
+        "before_line": 247,
+        "after_line": 255
+      }
+    },
+    "unchanged_function_raw_count": 13,
+    "imports_exact": true,
+    "protected_public_paths": {
+      "src/trader_safebox/attestd/server.py": "8ae60cf10667a9ffd7b8dd34eed86704491ee678dfd5df202f8ec3b4c19b928e",
+      "src/trader_safebox/attestd/native_terminal_contract_proposal.py": "dc45dfa9fbc161aa58374acc763c254d964c1a1cdc60dc963a591cf1bca92ecf",
+      "src/trader_safebox/attestd/protocol.py": "2836622ddcca96558c8442bb6e4bec5ce615016e0a053b31e50ce615fecf2f7f",
+      "src/trader_safebox/attestd/execution.py": "448f6dea7acf299034d50e310990d5f636141c1ebf6161a02b57298b0e32cc42",
+      "src/trader_safebox/attestd/helper_client.py": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+      "src/trader_safebox/attestd/tool_watch.py": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+      "src/trader_safebox/attestd/runtime.py": "9d784ef6e4d893f1c2268c4698a56f6b580c28b35383ec95130fcfde6a35fdc5",
+      "src/trader_safebox/attestd/local_render_protocol.py": "d175f688fd1f2b0c5ac541664314ce9ba36cc74616420e1fd0fc9d568b549ab5",
+      "tests/safebox/attestd/test_call_fault.py": "146de8e7e0fcce6b45f2d31ca88969c8268668c25a7f0ba7cc7484af8d2545aa",
+      "tests/safebox/attestd/test_tool_fault_cancellation.py": "6c396aa1b5403b422282d19d77487f1c41117101a169e9fc24d971b102a0ffa0",
+      "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py": "778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1",
+      "tests/unit/brain/test_native_terminal_issuer.py": "09e9ed1eca772b1775c93fdc6707bc643fe135b00cd306de110aa29c15ced096",
+      "src/trader_domain/brain_wire.py": "63b399ae7c125ef4dc0f0e463cb63cbb3e9433c5ffb1b5fc26fb1ef2072f583b",
+      "src/trader_domain/brain_invocation.py": "0f521cf893f28bd88e3d58eb6cad3fea582e303f761b09f044dc1c01d11bee29"
+    },
+    "MF": {
+      "old_rows": 340,
+      "new_rows": 341,
+      "foreign_rows_exact": 339,
+      "lock_records_exact": true,
+      "reversible_single_old_hash_and_one_append_only": true
+    },
+    "source_sha256": "d976f25ade4906175923dd0eb421b11adf41b89011720e8c610179cae75770e5",
+    "new_test_sha256": "3a028bf4076ca97e3d29bdbae83c68a86e597cc5fd2ab1e102210090665a95ba"
+  },
+  "statics": {
+    "compile": 3,
+    "ruff": 0,
+    "format": 0,
+    "mypy": 0,
+    "mypy_args": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--follow-imports=normal",
+      "--no-incremental",
+      "--no-sqlite-cache",
+      "--cache-dir=NUL",
+      "src/trader_safebox/attestd/call_fault_execution.py",
+      "tests/safebox/attestd/test_tool_fault_primary_cleanup.py",
+      "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+    ]
+  },
+  "review": "SAME integrated independent review required; not performed or inherited by this author. No AFTER/Linux/A/native tests have run on this candidate.",
+  "functional_status": "OPEN_UNRUN_AFTER",
+  "financial_native_phase_credit": false,
+  "approval_review": {
+    "initial_combined_commit_push": "Rejected before process creation because remote destination not proved trusted.",
+    "resolution": "Local commit completed. Read actual origin push URL metadata and proved https/github.com/prositesa/crypto without credential URL, matching user AGENTS repository. Same origin/branch push then allowed and remote head matched. No alternative remote/upload or guard bypass."
+  },
+  "at": "2026-12-03T19:09:09.041491+00:00"
+}

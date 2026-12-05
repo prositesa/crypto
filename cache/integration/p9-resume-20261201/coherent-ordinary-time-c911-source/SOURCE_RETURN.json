@@ -1,0 +1,181 @@
+{
+  "format": "p9.coherent-ordinary-time.source/v1",
+  "root_base": "c911da11286571aaf905eae7ac5c5c53f6c247a1",
+  "receiving_prerequisite": {
+    "head": "3354acddf87528a6eec41a44a1a119b96975d6c5",
+    "exact_bridge": "259a9acdf38794e79dcab26df0ba3e899db1c421",
+    "source_files": 16,
+    "exclude": "docs/HANDOFF.md",
+    "patch_sha256": "2c8d515d0589419161377db19a7f5d5a3a58d9abb0eb964fbd307cae177f1ae3",
+    "bridge_cancel_retention": "OPEN1 original preserved; no server/client repair"
+  },
+  "head": "bd6ae8c14503a1fc9e5cac437d148732d5d8df8f",
+  "tree": "837d5279aedd037ab9964383a2c354fe9c402893",
+  "patch": {
+    "name": "source.patch",
+    "bytes": 72686,
+    "sha256": "0e85c89a1c4e27934aacae2d30a7915038725d73c8ca8a02f9b874e7fbcc7a5e",
+    "scope": "10 paths only; no HANDOFF/whole branch/MF copy"
+  },
+  "files": [
+    {
+      "path": "src/trader/agent/brain/budget.py",
+      "before_sha256": "06c6dec2f972c528f515fbb2980e32060c0bdffdf3965acfc98a2b0663d44c26",
+      "after_sha256": "a2ce6f54fb808893e2d74cf6ade21070a230f8e4157d0f98ff52c1bae5589898",
+      "after_git_blob": "4234f215d7ba6d9ef24a345e63661eea9afb44a7",
+      "changed_functions": [
+        "CallBudget.reserve"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/check.py",
+      "before_sha256": "45db507fbd52d1deeb133ce4fbe2e6619df468464972c99a582bcc587738beab",
+      "after_sha256": "54a4d5c97c7eb8bbf825d9bb4acbcdc0412af83eca209213ab304eff73b364c1",
+      "after_git_blob": "ee17c9d6f99554199cdd1e94fc89a1a3cb06993d",
+      "changed_functions": [
+        "OutputCheck.check_ordinary_completion"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "before_sha256": "cba15d15065307af06042093d8c2f65e1723c97e4d155a17246ded5b28d45be2",
+      "after_sha256": "2205ece4b0c6d679ce81e79770c892cca7a3b805399dc0771b068a74dc9a71a2",
+      "after_git_blob": "a6a3e55984996d76a0b3d57a90010875fa51773f",
+      "changed_functions": [
+        "BrainRuntime._check_queued",
+        "BrainRuntime._dispatch_timing",
+        "BrainRuntime._management_slot_lifetime",
+        "BrainRuntime._ordinary_admission",
+        "BrainRuntime._ordinary_cap",
+        "BrainRuntime._ordinary_checked_result",
+        "BrainRuntime._ordinary_remaining",
+        "BrainRuntime._original_cap",
+        "BrainRuntime._original_clock",
+        "BrainRuntime._plan_job",
+        "BrainRuntime._plan_window",
+        "BrainRuntime._prepare",
+        "BrainRuntime._pump",
+        "BrainRuntime._read_charter",
+        "BrainRuntime.submit",
+        "CoreInvocationProducer._cycle_scope",
+        "CoreInvocationProducer._ordinary_window",
+        "CoreInvocationProducer._scope",
+        "CoreInvocationProducer.produce",
+        "_original_role_cap",
+        "_saved_plan_window"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_sha256": "210066bca4c1169df626d9f4e0bc0f037c572de8caa22105c0b8d128e5b61d2c",
+      "after_sha256": "24aaea6e6ab778f7fd0813c158418a6a2ad4bb92cbf661d7f3b684a480e85e72",
+      "after_git_blob": "c110bde19f9c13cbfcc68bcdee1874d2da00274f",
+      "changed_functions": [
+        "AiDispatchRecord._consistent",
+        "AiDispatchRecordV3._consistent",
+        "_dispatch_scope_rules"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "before_sha256": "5ad47a534355571dc26bc625f58d2e1332747b458708d63e67955888903d91dd",
+      "after_sha256": "63b399ae7c125ef4dc0f0e463cb63cbb3e9433c5ffb1b5fc26fb1ef2072f583b",
+      "after_git_blob": "56ee1c9b6b04719671348ba5e14e7c60fc016940",
+      "changed_functions": [
+        "BrainCallResult._consistent",
+        "InvocationMetadataV2._consistent",
+        "InvocationReplayGuard.take",
+        "_invocation_consistent",
+        "_metadata_consistent"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "before_sha256": "10203127205cc5b27d6ddc9a294fcafdf23f595ed0a7cc40abb89da20ac103cf",
+      "after_sha256": "88c40f957679c58a26fa868b16e9d234964c7ccdaf50d601c61a2a9344ff25ed",
+      "after_git_blob": "e5d5f896bd53d860ebfb0a2d11b73d6f668e7265",
+      "changed_functions": [
+        "AttestCallClient._output_result",
+        "CallContext._check_invocation",
+        "CallContext._check_ordinary_window"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_result.py",
+      "before_sha256": "b7af5e9b9cf86cb58a7044b8dd9d598bcb4c8376790868370a67428668e4cdc0",
+      "after_sha256": "b1efd9945ebeb1e3c7de72799f03f12fc8081b9dca8b99921b94c4b9b5137115",
+      "after_git_blob": "f5a3e00737ea2504938425c9429863671f918e81",
+      "changed_functions": [
+        "result_from_output"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "before_sha256": "358cc79d05948358820090bd4c1fb6231420d4b0917d63080fd11205223860e9",
+      "after_sha256": "326d5d52be245ec5a0dee344f699c2d3cd49f933af018f8d2363db2392913731",
+      "after_git_blob": "79d57957dd5d8f897fe5dd0abb4fba2a21872eda",
+      "changed_functions": [
+        "InvocationSession._frame",
+        "InvocationSession._work",
+        "context_of"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "before_sha256": "6295d899646c26afa590fd7474b3a3d990859f2b9d20db26fd99adce315d6e01",
+      "after_sha256": "598e33565af90576bcca5a45136c14cea6267ca2fabc5e426376816385075e4d",
+      "after_git_blob": "e9fe817ae8565b076ada72f8b6a1287b249af57a",
+      "changed_functions": [
+        "BrainRunner.__init__",
+        "BrainRunner._admit",
+        "BrainRunner._environment_refusal",
+        "BrainRunner._ordinary_remaining",
+        "BrainRunner._response_time"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_ordinary_time_consumers.py",
+      "before_sha256": null,
+      "after_sha256": "7095df6b9deacef47efaddcd0372a72502100c12fa30e92c0ef1bb8ad4bb98cc",
+      "after_git_blob": "ae4363f1a7768af9209cc3e3458b9bbd3c97a8fb",
+      "changed_functions": [
+        "_close",
+        "_drive_final_at_original_cap",
+        "test_actual_caller_brackets_remain_raw_and_native_mono_interval_is_not_rebased",
+        "test_actual_core_receipt_keeps_original_mono_eligibility_when_labels_move",
+        "test_actual_current_owner_domain_change_closes_effects_without_losing_terminal",
+        "test_actual_final_is_decided_by_original_mono_cap_before_authority_reader",
+        "test_actual_timed_invocation_retains_role_window_and_original_native_payload",
+        "test_historical_unpaired_start_cannot_mint_a_new_native_window"
+      ]
+    }
+  ],
+  "contracts": {
+    "new_optional_field": "InvocationMetadataV2.original_call_window: original OriginalCallWindowV1 | None; legacy None omitted",
+    "producer": "Actual timed AiCallPlannedRecord plus saved START3/Opening physical prefix and same publisher current BOOT/namespace; immutable parent issued and exact role cap; original RawCallRun bytes unchanged",
+    "normalizer": "Same already authenticated/decoded NativeCallCompletionV1 passed before first result model; raw caller UTC and native t_end>=t_start retained; only window-bearing ordinary path uses measured MONO chronology",
+    "occupation": "CallBudget._occupied/_debits/_native_released and Runtime.receive/_expire/_ordinary_completion_holds/_close_runtime exact259a; no logical-cap physical retirement",
+    "quota": "Budget._now/_ledger real checks exact259a; no AAL stability waiver",
+    "preserved": "PUB/Actor Rootc911 exact; WORK/coordinator/MGT/PROBE/default None behavior preserved; client retention/server OPEN1 unchanged"
+  },
+  "validation": {
+    "syntax_ast_10": "PASS",
+    "ruff_10": "PASS",
+    "format_no_cache_10": "PASS; first format cache attempt refused temp-path; no-cache exact rerun passed",
+    "strict_normal_10": "PASS after 1 then 4 test-only type findings; no production type errors",
+    "final_runtime_strict": "PASS after ordinary-only coordinator predicate narrowing",
+    "before_functional": "UNRUN",
+    "after_functional": "UNRUN",
+    "native": "UNRUN",
+    "new_case_count_declared": 12,
+    "new_test_leaf": "tests/unit/brain/test_ordinary_time_consumers.py",
+    "declared_terminal_inputs": "UNIT DATA only; no authenticated physical/financial claim",
+    "integrated_review": "PENDING SAME p9_integrated_review_successor"
+  },
+  "remaining": {
+    "qualification": "Official x86 B/A and affected source/importer safety; native test4 only after actual allocation/source acceptance",
+    "separate_bridge_open": "Original259a attestation cancel retention remains in this source; later Root server/client repair composes separately",
+    "broader_clock_scope": "Existing legacy/MGT/PROBE/WORK policies unchanged; DiscussionEngine pre-issuance raw-UTC gates and local-model physical/Charter producer not closed by this source",
+    "physical_proof": "Root actor expiry is not physical retirement; only original correlated native completion releases ordinary native occupation"
+  }
+}

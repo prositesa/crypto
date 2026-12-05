@@ -1,0 +1,96 @@
+{
+  "status": "FROZEN_V2_P2_REPAIR_REVIEW_PENDING",
+  "claim_commit": "1061acc1cf98aef6708cc4f5d2c293867ac9e658",
+  "author_unchanged": true,
+  "qualification_sessions_untouched": true,
+  "paths": [
+    {
+      "path": "src/trader/adapters/paper/feed.py",
+      "kind": "MODIFY",
+      "before_sha256": "b3bee1078e440e4695590f1f0eb29071770a19e62c7dc3c599508551ffc41834",
+      "after_sha256": "a1f584263a477ec0e13e955bbda67ec2ea6cc4e947cd232d5426003db72d78c6",
+      "after_bytes": 10645,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "kind": "MODIFY",
+      "before_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "after_sha256": "37e8f7e643c49c7c38f0eb7b7ec5a213c91b9f2004f4b784ad178f11c0900c9d",
+      "after_bytes": 92877,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "kind": "MODIFY",
+      "before_sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0",
+      "after_sha256": "5d93736c76688dbf40e9e3de5c517cea93d897f1563762b7afcb82dbb3c3d35d",
+      "after_bytes": 322637,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_trade.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "dfe8840fe5ecc46a85533b82675bf2a682c9d8384870350faef2c0f6363d75d2",
+      "after_bytes": 5891,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "kind": "MODIFY",
+      "before_sha256": "dc0e157e0191f670574e291f01ac93c8292c5d8d729cac342fcdd38197527126",
+      "after_sha256": "d893abefabc1604570dd35559b069a1187eb0ae46e15f4ed6ce69ce351433dbf",
+      "after_bytes": 234043,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/paper/test_feed_capture.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "dcce8f6be344d6789caf6ab3584c8c3043bcc87656d1f232faee749f74e13706",
+      "after_bytes": 6377,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_trade_capture.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "20c00adce0776b00707d46a6ed3f3e4e0a6ea4941ded368a8fed09ee0fe46e6e",
+      "after_bytes": 30329,
+      "compile": "PASS"
+    }
+  ],
+  "patch_sha256": "c561bb2cd4e2561eded86e80e93771b0c438a3000b389b9c86a6188df1b9a3f9",
+  "direct_test_functions": 17,
+  "expanded_direct_cases": 18,
+  "compile": "7 PASS",
+  "cli_statics": "UNRUN_ROOT_ONLY",
+  "runtime": "UNRUN_LINUX_ONLY",
+  "integrated_review": "PENDING_SAME_REVIEWER",
+  "P2_repair": {
+    "site1": "Source public sync lookup removed. SAME actualMarketPending retains boundedread inside_run_market before financialadmission/new_market_operation/funding/capture. duplicate uses originalretire(pending,None) without install/newFull.",
+    "site2": "Native Venue.observe_trade passes exact pendingH to async_originalreceipt. None preserves legacy synchronouspath. Missing async capabilityrefuses; no unboundednativefallback.",
+    "repository": "Actual original API is WriterThread.run, not acall. New operation_with_deadline shields/settles sameownerjob, preserves old operation AST/callshape and calls it INLINE only on actualWriterthread. CallerH+owner/clock/physicalconnection guards beforeadmission/queuedcallback/SQL/rebuild/finalread, child narrowleasewhenactive. No readbudgetforwrite.",
+    "cancellation": "Same job awaited to actualsettlement before cancellation propagation; originalread failure retained alongside cancellation; no future.done proof/timeout renewal/newthread.",
+    "source_retirement": "Read is in realNativeSourcepending, so close/revocation retains physicaldebt until originalread/barrier cleanup. H+permission checked before/afterread; no new Source orphanread outsidepending."
+  },
+  "association": {
+    "old_methods_AST_exact": true,
+    "old_operation_call_shape_AST_exact": true,
+    "new_method_only": "PaperRepository.operation_with_deadline"
+  },
+  "prerequisites": {
+    "collector": "37f9851 original leaf; shared alias already author5250",
+    "hook_source": "4182f659 original named hooks bycontent, preservecurrentCOIN_M/session",
+    "cas": "23a8e5b7b0fc64befeb4fa76b8188e41cbf59615 original frozenC0/static3; actualcompare_paper_capture(expected,replacement)->bool ABI matches Protocol exactly; packagednamed3patch; not adopted by this isolated candidate",
+    "cas_patch_sha256": "d560635fe448c8d451d8677a79990183457f52e31e9f136ee16a9e13576b0406",
+    "native_profile2": "OPEN originalnative_usdm_paper_profile_v2/explicitimmutablequeuepolicy productionbootstrap pending ownerfactory packet. Current defaultNone/v1 unchanged and refuses capturefactory early."
+  },
+  "known_open": [
+    "CLI Ruff/format/strictmypy7 not run by helper; Root only.",
+    "All 18 control cases are Linux UNRUN. Native Source newtrade-path closed/cancelqueuedread positive needs the genuine originalnativeFM2 producer; no flat-wrapper substitute or profileguard mock was added.",
+    "OwnerCAS/RAW hooks/collector are packaged immutable prerequisite source only, not wholefileadoption.",
+    "Full H6/genuineSTRESS2/cost/exposure/model calibration remain separate ownerdependencies; no second ledger/math/source."
+  ]
+}

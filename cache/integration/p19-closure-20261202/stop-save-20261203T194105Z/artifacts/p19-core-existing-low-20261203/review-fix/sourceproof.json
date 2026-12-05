@@ -1,0 +1,71 @@
+{
+  "status": "FROZEN_UNAPPLIED_UNRUN",
+  "receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO",
+  "source_pins": [
+    {
+      "path": "src/trader/store/store.py",
+      "before_sha256": "a425998914d3e98ea5cfb009a955e39b5e2401d23c1232f5ea5497b0f3384a9c",
+      "after_sha256": "2a448f808b9552f3bb3b9085e34790d974b7b96f404e7e89bb1c08f3530e2c5c",
+      "changed": true
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "before_sha256": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4",
+      "after_sha256": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4",
+      "changed": false
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "before_sha256": "d9b1ea6836aa93d70c8ae9b4783c9f6bf2e2dbee627d4fb60b24c346ce42520b",
+      "after_sha256": "bdb250820d60ed3c61cd042883deeb0ff4020abf7454d249e740886f4f697718",
+      "changed": true
+    }
+  ],
+  "source_patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\review-fix\\core-existing-review-source.patch",
+    "sha256": "4d1fc0902d1bef0f2832c80933445f0ea491cdef35a19a740f36365b5f4aeaac"
+  },
+  "control_patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\review-fix\\core-existing-review-controls.patch",
+    "sha256": "4bf34b765244b129d61bba936052acd935dfd1180414d5e3c29cfd07e08f07ea"
+  },
+  "control": {
+    "path": "tests/unit/store/test_existing_core_terminal_io.py",
+    "staged_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\review-fix\\controls\\test_existing_core_terminal_io.py",
+    "sha256": "6f2806b52e7cf7e9642de4caf13c542053fa97d843888d86424d98b4401ef1a0",
+    "direct_functions": 3,
+    "parameter_cases": 12
+  },
+  "source_checks": {
+    "AST_compile": "PASS_3",
+    "Ruff": "PASS_3",
+    "strict_actual_shadow_mypy": "PASS_4_including_control"
+  },
+  "control_checks": {
+    "AST_compile": "PASS",
+    "embedded_child_compile": "PASS",
+    "Ruff": "PASS"
+  },
+  "git_apply_check": "NOT_RUN_PARENT_TO_APPLY",
+  "behavior": "UNRUN_NO_IMPORTS_NO_PYTEST_NO_LINUX_NO_SSH_NO_SYNC",
+  "unchanged_root_positive": "tests/unit/service/test_existing_core_startup.py::test_existing_core_startup_revocation_before_commit_rolls_back_original_audit",
+  "APIs": [
+    "WriterConnection.record_existing_core_failure(error: BaseException) -> None",
+    "Store.open_existing_core_reader(settings, *, writer, check, deadline_ns) -> ReaderConnection",
+    "Store.existing_core_debt: bool (reader Store reports only its own actual raw read custody)",
+    "ReaderConnection.existing_core_debt: bool",
+    "ReaderConnection.existing_core_retirement_failed: bool (actual uncertain cleanup only)"
+  ],
+  "repairs": [
+    "OPEN1 existing-Core terminal failure dispatch applies outside startup; native fatal error is recorded before transaction-state query/ROLLBACK/close",
+    "OPEN2 ordinary rolled-back cancellation is history, not terminal debt; healthy verification/next startup and clean retirement remain usable",
+    "OPEN3 bound original reader retains raw before config and reports actual driver/cleanup failure into same parent before native cleanup",
+    "Before BEGIN/COMMIT, recheck irreversible terminal state without reusing the expired startup deadline",
+    "Actual live/uncertain read raw prevents dependent original writer raw/pin/kernel retirement"
+  ],
+  "limitations": [
+    "Typed driver-fault injection is component coverage, not native disk-failure qualification",
+    "The independent integrated review and actual Linux controls remain pending with Root",
+    "No high-layer files or original receiver files modified; writer_lock child byte-identical"
+  ]
+}

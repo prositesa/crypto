@@ -1,0 +1,43 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -224,6 +224,40 @@
+         if (sum(isinstance(entry, ast.ClassDef) and entry.name == cls.name for entry in module.body) != 1
+                 or sole_binding(module, cls.name) is not cls):
+             return None
++        # A lexical class declaration is not a nominal binding certificate
++        # after executed namespace reflection. Reuse the original execution
++        # and lexical escape grammar without requiring member-owner safety.
++        executed = tuple(source_executed(module))
++        reflection = {"exec", "eval", "globals", "locals", "vars", "__import__"}
++        reflective_names = set(reflection)
++        builtin_namespaces = set()
++        for entry in executed:
++            if isinstance(entry, ast.ImportFrom) and entry.module == "builtins" and not entry.level:
++                reflective_names.update(item.asname or item.name for item in entry.names if item.name in reflection)
++            elif isinstance(entry, ast.Import):
++                builtin_namespaces.update(item.asname or item.name for item in entry.names if item.name == "builtins")
++        for entry in executed:
++            if isinstance(entry, (ast.Assign, ast.AnnAssign)) and isinstance(entry.value, ast.Attribute):
++                value = entry.value
++                if value.attr in reflection and source_root(value) in builtin_namespaces:
++                    reflective_names.update(bound_names(entry))
++        reflective_names |= source_local_escapes(module, reflective_names)
++        for entry in executed:
++            if isinstance(entry, ast.ImportFrom) and any(item.name == "*" for item in entry.names):
++                return None
++            if isinstance(entry, ast.Name) and entry.id == "__builtins__":
++                return None
++            if isinstance(entry, ast.Attribute) and entry.attr in {"__globals__", "__builtins__"}:
++                return None
++            if isinstance(entry, ast.Call):
++                function = entry.func
++                if (isinstance(function, ast.Attribute) and function.attr in reflection
++                        and source_root(function) in builtin_namespaces):
++                    return None
++                parts = [function, *entry.args, *(value.value for value in entry.keywords)]
++                if any(isinstance(value, ast.Name) and value.id in reflective_names
++                       for part in parts for value in ast.walk(part)):
++                    return None
+         imports = {}
+         assigned = set()
+         for entry in module.body:

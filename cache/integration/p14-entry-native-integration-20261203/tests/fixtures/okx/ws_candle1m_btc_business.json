@@ -1,0 +1,47 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/business",
+  "params": {
+   "id": "cdl1",
+   "op": "subscribe",
+   "args": [
+    {
+     "channel": "candle1m",
+     "instId": "BTC-USDT-SWAP"
+    }
+   ]
+  },
+  "captured_utc": "2026-10-15T23:09:05.975Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:09:04 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "Ok-Push-Connection-Id": "ef641a70",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27d44cfb7809b-JED"
+  },
+  "trimmed": true,
+  "note": "candle1m on /ws/v5/business: the first 3 frames, the closing frame (confirm '1') and the frame after. Rows [ts, o, h, l, c, vol, volCcy, volCcyQuote, confirm]. The same subscribe on /ws/v5/public fails with 60018 (ws_control_public.json).",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105745975,
+  "end_local_ms": 1792105804221,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "stats": {
+   "frames": 69,
+   "confirm_1_frames": 1
+  },
+  "frames_kept": 5
+ },
+ "frames": [
+  {"t":1792105747329,"msg":{"arg":{"channel":"candle1m","instId":"BTC-USDT-SWAP"},"data":[["1792105740000","82249.0","82249.0","82243.2","82243.3","151.25","1.5125","124400.59499000","0"]]}},
+  {"t":1792105747978,"msg":{"arg":{"channel":"candle1m","instId":"BTC-USDT-SWAP"},"data":[["1792105740000","82249.0","82249.0","82243.2","82243.3","152.37","1.5237","125321.71995000","0"]]}},
+  {"t":1792105748985,"msg":{"arg":{"channel":"candle1m","instId":"BTC-USDT-SWAP"},"data":[["1792105740000","82249.0","82249.0","82243.2","82243.3","158.37","1.5837","130256.31795000","0"]]}},
+  {"t":1792105802430,"msg":{"arg":{"channel":"candle1m","instId":"BTC-USDT-SWAP"},"data":[["1792105740000","82249.0","82249.0","82214.0","82221.6","1312.18","13.1218","1078930.70187000","1"]]}},
+  {"t":1792105802430,"msg":{"arg":{"channel":"candle1m","instId":"BTC-USDT-SWAP"},"data":[["1792105800000","82221.6","82221.6","82221.6","82221.6","1.43","0.0143","1175.76888000","0"]]}}
+ ]
+}

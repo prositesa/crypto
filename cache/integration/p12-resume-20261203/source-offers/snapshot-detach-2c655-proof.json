@@ -1,0 +1,33 @@
+{
+  "format": "P12_SNAPSHOT_DETACH_SOURCE_V1",
+  "before_head": "b92ec0e21cbf7676f39297fea5286c4bce2a67ee",
+  "source_change": "three native deep model copies in CoreSnapshot.detached only",
+  "other_venue_core_ast_equal": true,
+  "external_snapshot_request_guard_unchanged": true,
+  "independent_model_and_nested_state_copies": true,
+  "no_wire_schema_change": true,
+  "compile": 2,
+  "ruff_check": true,
+  "format_check": true,
+  "strict_mypy_files": 2,
+  "behavior": "UNRUN",
+  "phase_acceptance": false,
+  "start_sync": {
+    "session": 57194,
+    "terminal": true,
+    "exit": 1,
+    "disposition": "LOCK_HELD"
+  },
+  "files": [
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "bytes": 116685,
+      "sha256": "8d515110fcc92c66004949f9ffb2d78a3731c4e24bec9b14952c9569c64a2641"
+    },
+    {
+      "path": "tests/unit/domain/test_core_snapshot_detach.py",
+      "bytes": 5699,
+      "sha256": "a4984cbbbcc2ee0b8d4bbe433d7830e6950cf650346762298b63892ec93fb3ac"
+    }
+  ]
+}

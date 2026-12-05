@@ -1,0 +1,124 @@
+{
+  "status": "CANDIDATE_STATIC_GREEN_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_424997_327_sha256": "42499785d414dbdde4f674999da707e35027f9d7683033e4705dfb496236bf9b",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "364f39f6ffffdaa96edd099bfa94fbccc0674cfeacdb1205d426634129e5af53",
+      "bytes": 157240
+    },
+    "candidate.patch": {
+      "sha256": "af68073c40d5ddabcbdeee937aec7dec1fa15e035303833cd3a8e065e66410ed",
+      "bytes": 35668
+    },
+    "nominal-reflection-fix.patch": {
+      "sha256": "a9e2ef7f7ca69ff231129df24d2b50ee6f53be523c1d34861e2f5ae8a9ba1456",
+      "bytes": 2586
+    },
+    "reexport_controls.json": {
+      "sha256": "37cd2a0f8ccaa64c63e316e7d90f489ebad970c81629bd4cbf400ae30cfe5e1e",
+      "bytes": 2042807
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "e1a10708b022db1c5c71d5c426f5893891c762122c98b42825ce491b22385f45",
+      "bytes": 2966
+    },
+    "workflow-static.json": {
+      "sha256": "01b86deebef527e5565ad72bad7eb100219c66c2caa6de827553e5e6231aa8e1",
+      "bytes": 2339
+    }
+  },
+  "measured_review_cause": "A structural lexical Other class can be rebound by an executed exec in its type module. The subject defines Code first, imports Other through a valid cycle, and trusted dataclass Meta then receives Code.A as its other annotation. A Meta-rooted write changes the subject member although nominal type-only lookup had donated an incorrect type fact.",
+  "exact_causal_fixture": "nominal_type_executed_exec_rebinding_is_not_enum_type keeps Code-before-import cycle, plain Other(StrEnum), executed exec(Other = Code.A), own/other dataclass fields, actual other annotation _value_ store and frozenset Code A/B target.",
+  "repair": {
+    "bounded_gate": "Before any nominal shape publication, reuse original source_executed module grammar and original lexical escape analysis with reflection roots only. No Enum/member tracking or full owner validation is added to type-only lookup.",
+    "executed_binding_refusal": "Reject executed star/__builtins__/__globals__ and known exec/eval/globals/locals/vars/import namespace reflection. Known bare/builtin-import/builtin-namespace reflection identities and actual local reflective callable/alias/callback uses are retained as unknown binding changes.",
+    "dormant_and_member_independence": "Ordinary future bodies are excluded by the unchanged source_executed walk. No call/escape means an unused reflective callable stays inert. Ordinary member mutation without namespace rebinding does not become member-owner eligibility for nominal type use.",
+    "no_interpreter": "No exec text, annotation text or function return/body is evaluated or interpreted; existing finite lexical dependencies only.",
+    "unchanged_contract": "Type-only remains structural; general enum_cache members still require completed owner proof, pending general queries remain None, and failed general None is never revived from type shapes."
+  },
+  "ast_scope": {
+    "only_changed_findings_helper": [
+      "enum_values"
+    ],
+    "new_helpers": [],
+    "source_binding_source_reference_source_reexport_safe_source_executed_source_local_escapes_and_other_module_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "all_old327_case_objects_and_expectations_unchanged": true,
+    "old319_302_280_and_all_six_fixed_positives_strict905_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_full_owner_metadata_cycle_reintroduced": true,
+    "no_member_immutability_or_donor_defining_origin_fence_for_type_only": true,
+    "no_live_workflow_or_P12_carrier_edits": true
+  },
+  "controls": {
+    "total": 340,
+    "preserved_prior": 327,
+    "added": 13,
+    "added_names": [
+      "nominal_type_executed_exec_rebinding_is_not_enum_type",
+      "nominal_type_plain_enum_binding_keeps_metadata_independent",
+      "nominal_type_dormant_reflection_body_does_not_rebind_class",
+      "nominal_type_invoked_reflection_body_rebinding_is_refused",
+      "nominal_type_reflective_callable_alias_invocation_is_refused",
+      "nominal_type_reflective_callable_callback_escape_is_refused",
+      "nominal_type_builtin_reflection_alias_is_refused",
+      "nominal_type_imported_builtin_reflection_alias_is_refused",
+      "nominal_type_builtin_namespace_reflection_is_refused",
+      "nominal_type_executed_globals_rebinding_is_refused",
+      "nominal_type_executed_function_globals_rebinding_is_refused",
+      "nominal_type_ordinary_member_mutation_does_not_rebind_type",
+      "nominal_type_unused_reflection_callable_alias_stays_inert"
+    ],
+    "expected_positive_count": 134,
+    "expected_negative_count": 206,
+    "expectations": "Old327 literal objects remain unchanged. New causal source expectations are UNRUN; no Windows guard/control/product behavior."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 1285,
+    "old327_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "af68073c40d5ddabcbdeee937aec7dec1fa15e035303833cd3a8e065e66410ed",
+        "bytes": 35668,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "nominal-reflection-fix.patch",
+        "sha256": "a9e2ef7f7ca69ff231129df24d2b50ee6f53be523c1d34861e2f5ae8a9ba1456",
+        "bytes": 2586,
+        "apply_check": "PASS"
+      }
+    ],
+    "workflow_static": {
+      "status": "PASS",
+      "profiles": {
+        "helper_binding_F": "PASS",
+        "controller_full_ruff": "PASS",
+        "controller_actual_file_format": "PASS",
+        "controller_strict_mypy": "PASS"
+      },
+      "full_output": "workflow-static.json"
+    },
+    "guard_controls": "UNRUN on successor",
+    "Linux_B_A": "UNRUN on successor"
+  },
+  "history": {
+    "frozen_424997_sourceproof_sha256": "b27402967b018881bd94e364c00ceb74881a7a21bed28f692b976e5a0afa5fee",
+    "reported_review": "Same integrated reviewer identified the concrete executed namespace rebinding gap. Root authorized only this bounded nominal binding-safety successor. No historical pass is relabelled successor GREEN."
+  },
+  "remaining": {
+    "review": "Same integrated independent reviewer must review exact executed-reflection subset. No C0 claim.",
+    "static": "Complete on exact pins with helper-F and controller full Ruff/actual-file-format/strict-mypy; no profile changes.",
+    "qualification": "P12 sole one composer supplies combined B then A only after B GREEN; no P19 Linux job or adoption grant."
+  }
+}

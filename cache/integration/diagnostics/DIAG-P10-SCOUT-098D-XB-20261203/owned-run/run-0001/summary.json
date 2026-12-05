@@ -1,0 +1,65 @@
+{
+ "label": "DIAG-P10-SCOUT-098D-XB-20261203",
+ "head": "f1d27f72bfe5cc377573a8de0554b3db8df5f90f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/scout/test_main.py::test_one_finite_one_hz_lifetime_preserves_deadlines_and_real_frames",
+  "failed: tests/unit/scout/test_main.py::test_cancellation_retains_completed_send_and_owns_repeated_cancel_cleanup"
+ ],
+ "started_utc": "2026-12-03T19:17:58.309133+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89496,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 97.2,
+   "tail": "{\"files\": 3054, \"directories\": 226, \"skipped\": 0}",
+   "files": 3054,
+   "directories": 226,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 46
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scout/test_main.py::test_one_finite_one_hz_lifetime_preserves_deadlines_and_real_frames",
+      "kind": "failed",
+      "fingerprint": "87c2ce08a3f2f5fc6a221aef4016d856eccd8f5ee23ce004878014fb18e8e04b",
+      "lines": [
+       "E   AssertionError: assert 0 == 1",
+       "E    +  where 0 = len(())",
+       "E    +    where () = SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False),), venues=(VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000001000, health=<",
+       "E    +      where SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False),), venues=(VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000001000, health=<Sco"
+      ]
+     },
+     {
+      "id": "tests/unit/scout/test_main.py::test_cancellation_retains_completed_send_and_owns_repeated_cancel_cleanup",
+      "kind": "failed",
+      "fingerprint": "000c396334307ca951775ace744c69d3d7fdda68d22f2ffb0a100f4e0d224ccf",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

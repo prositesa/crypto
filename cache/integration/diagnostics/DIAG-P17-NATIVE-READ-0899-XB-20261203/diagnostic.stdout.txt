@@ -1,0 +1,175 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_portal_promotion_native_factory.py tests/unit/service/test_portal_promotion_binding.py tests/unit/admin_api/test_portal_promotion.py tests/unit/domain/test_admin_wire_portal_schemas.py tests/unit/dash/test_http_promotion.py tests/unit/dash/test_core_promotion.py tests/unit/service/test_admin_account_binding.py tests/unit/service/test_server.py
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_portal_promotion_binding.py::test_actual_factory_and_paired_get_keep_absent_native_source_unavailable", "kind": "failed", "fingerprint": "d9ddfbfca52e08b9a70884b76c993e298a8e7bb6b27e4efa2363df3570766112", "lines": ["E   assert ((AuditHead(database_name='core.db', sequence=1, row_hash='24da21d8b7b56e9a5f0979118362c6cbaf643eb608b227696ad1e96cc482816e'), (), ()), ({'devices.json': (b'{\"devices\":[{\"csrf_digest\":\"8384ab0caae4103d678a1d97b4f121358209e5af228963b5e7b6aebf3ee6f718\",\"last_seen_ms\":1800000000000,\"paired_ms\":1800000000000,\"revoked\":false,\"token_digest\":\"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf", "E", "E     At index 1 diff: ({'devices.json': (b'{\"devices\":[{\"csrf_digest\":\"8384ab0caae4103d678a1d97b4f121358209e5af228963b5e7b6aebf3ee6f718\",\"last_seen_ms\":1800000000000,\"paired_ms\":1800000000000,\"revoked\":false,\"token_digest\":\"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9\"}],\"pairing\":{\"code_digest\":\"2224aed020f1986014df6b1457418f6f6f01f8be53284563381014ecb867dde4\",\"consumed\":true", "E", "E     Full diff:", "E       (", "E           (", "E               AuditHead(", "E                   database_name='core.db',", "E                   sequence=1,", "E                   row_hash='24da21d8b7b56e9a5f0979118362c6cbaf643eb608b227696ad1e96cc482816e',", "E               ),", "E               (),", "E               (),", "E           ),", "E           (", "E               {", "E                   'devices.json': (", "E     -                 b'{\"devices\":[],\"pairing\":null,\"policy\":{\"device_idle_ms\":2592'", "E     -                 b'000000,\"device_max_ms\":15552000000,\"max_devices\":4,\"pair_cod'", "E     -                 b'e_ttl_ms\":600000,\"pair_lockout_ms\":900000,\"pair_max_failures'", "E     +                 b'{\"devices\":[{\"csrf_digest\":\"8384ab0caae4103d678a1d97b4f12135'", "E     +                 b'8209e5af228963b5e7b6aebf3ee6f718\",\"last_seen_ms\":18000000000'", "E     +                 b'00,\"paired_ms\":1800000000000,\"revoked\":false,\"token_digest\":'", "E     +                 b'\"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01'", "E     +                 b'533b9\"}],\"pairing\":{\"code_digest\":\"2224aed020f1986014df6b145'", "E     +                 b'7418f6f6f01f8be53284563381014ecb867dde4\",\"consumed\":true,\"fa'", "E     +                 b'ilures\":0,\"issued_ms\":1800000000000,\"lockout_until_ms\":0},\"p'", "E     +                 b'olicy\":{\"device_idle_ms\":2592000000,\"device_max_ms\":15552000'", "E     +                 b'000,\"max_devices\":4,\"pair_code_ttl_ms\":600000,\"pair_lockout_'", "E     -                 b'\":5},\"revision\":0,\"version\":1}\\n',", "E     ?                                   ^", "E     +                 b'ms\":900000,\"pair_max_failures\":5},\"revision\":2,\"version\":1}\\n',", "E     ?                   +++++++++++++++++++++++++++++                ^", "E                       (", "E                           2128,", "E     -                     308157,", "E     ?                         ^^", "E     +                     308184,", "E     ?                         ^^", "E                           33152,", "E                           1000,", "E                           1000,", "E                           1,", "E     -                     211,", "E     ?                     ^^^", "E     +                     600,", "E     ?                     ^^^", "E     -                     1796305026322162609,", "E     -                     1796305026334162610,", "E     ?                                ^^     ^", "E     +                     1796305026398162613,", "E     ?                                ^^     ^", "E     +                     1796305026418162614,", "E                       ),", "E                   ),", "E                   'devices.lock': (", "E                       b'',", "E                       (", "E                           2128,", "E                           308152,", "E                           33152,", "E                           1000,", "E                           1000,", "E                           1,", "E                           0,", "E                           1796305026302162608,", "E                           1796305026302162608,", "E                       ),", "E                   ),", "E               },", "E     -         0,", "E     ?         ^", "E     +         2,", "E     ?         ^", "E     -         (),", "E     ?          --", "E     +         (", "E     +             DeviceRecord(", "E     +                 token_digest='6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9',"]}
+...................................................................... [ 42%]
+......................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_promotion.py::test_original_core_without_native_source_has_bound_typed_unavailable", "kind": "failed", "fingerprint": "91c529b94150f7f8c56a15a9a6466ac6057f50ff3eb94bf041a78a4788ce3acb", "lines": ["E   assert 403 == 503", "E    +  where 403 = Result().status"]}
+............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_admin_account_binding.py::test_production_read_factories_reach_original_paired_http_and_store", "kind": "failed", "fingerprint": "3a5539ac963ca634ce0de1e8a5dd27d0ee510cc8d4a86707bd6876861e0bf1bb", "lines": ["E   AssertionError: assert {'config_version': 0, 'event_json': None, 'event_sequence': 0, 'manifest': None, 'rule_versions': []} is None"]}
+.... [ 84%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+___ test_actual_factory_and_paired_get_keep_absent_native_source_unavailable ___
+tests/unit/service/test_portal_promotion_binding.py:156: in test_actual_factory_and_paired_get_keep_absent_native_source_unavailable
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_portal_promotion_binding.py:136: in scenario
+    assert (_census(owner), value.observation()) == before
+E   assert ((AuditHead(database_name='core.db', sequence=1, row_hash='24da21d8b7b56e9a5f0979118362c6cbaf643eb608b227696ad1e96cc482816e'), (), ()), ({'devices.json': (b'{"devices":[{"csrf_digest":"8384ab0caae4103d678a1d97b4f121358209e5af228963b5e7b6aebf3ee6f718","last_seen_ms":1800000000000,"paired_ms":1800000000000,"revoked":false,"token_digest":"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9"}],"pairing":{"code_digest":"2224aed020f1986014df6b1457418f6f6f01f8be53284563381014ecb867dde4","consumed":true,"failures":0,"issued_ms":1800000000000,"lockout_until_ms":0},"policy":{"device_idle_ms":2592000000,"device_max_ms":15552000000,"max_devices":4,"pair_code_ttl_ms":600000,"pair_lockout_ms":900000,"pair_max_failures":5},"revision":2,"version":1}\n', (2128, 308184, 33152, 1000, 1000, 1, 600, 1796305026398162613, 1796305026418162614)), 'devices.lock': (b'', (2128, 308152, 33152, 1000, 1000, 1, 0, 1796305026302162608, 1796305026302162608))}, 2, (DeviceRecord(token_digest='6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9', paired_ms=1800000000000, last_seen_ms=1800000000000, revoked=False),), 3, 'd95f991ddcaba492315687d7fb7d519f5419596d44a54ef106ac7f1304e20462', 1, (), BudgetView(provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, hour=0, five_hours=0, day=0, week=0, in_flight=0, effective_cadence_s=3600), None, False)) == ((AuditHead(database_name='core.db', sequence=1, row_hash='24da21d8b7b56e9a5f0979118362c6cbaf643eb608b227696ad1e96cc482816e'), (), ()), ({'devices.json': (b'{"devices":[],"pairing":null,"policy":{"device_idle_ms":2592000000,"device_max_ms":15552000000,"max_devices":4,"pair_code_ttl_ms":600000,"pair_lockout_ms":900000,"pair_max_failures":5},"revision":0,"version":1}\n', (2128, 308157, 33152, 1000, 1000, 1, 211, 1796305026322162609, 1796305026334162610)), 'devices.lock': (b'', (2128, 308152, 33152, 1000, 1000, 1, 0, 1796305026302162608, 1796305026302162608))}, 0, (), 0, 'd95f991ddcaba492315687d7fb7d519f5419596d44a54ef106ac7f1304e20462', 1, (), BudgetView(provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, hour=0, five_hours=0, day=0, week=0, in_flight=0, effective_cadence_s=3600), None, False))
+E     
+E     At index 1 diff: ({'devices.json': (b'{"devices":[{"csrf_digest":"8384ab0caae4103d678a1d97b4f121358209e5af228963b5e7b6aebf3ee6f718","last_seen_ms":1800000000000,"paired_ms":1800000000000,"revoked":false,"token_digest":"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9"}],"pairing":{"code_digest":"2224aed020f1986014df6b1457418f6f6f01f8be53284563381014ecb867dde4","consumed":true,"failures":0,"issued_ms":1800000000000,"lockout_until_ms":0},"policy":{"device_idle_ms":2592000000,"device_max_ms":15552000000,"max_devices":4,"pair_code_ttl_ms":600000,"pair_lockout_ms":900000,"pair_max_failures":5},"revision":2,"version":1}\n', (2128, 308184, 33152, 1000, 1000, 1, 600, 1796305026398162613, 1796305026418162614)), 'devices.lock': (b'', (2128, 308152, 33152, 1000, 1000, 1, 0, 1796305026302162608, 1796305026302162608))}, 2, (DeviceRecord(token_digest='6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9', paired_ms=1800000000000, last_seen_ms=1800000000000, revoked=False),), 3, 'd95f991ddcaba492315687d7fb7d519f5419596d44a54ef106ac7f1304e20462', 1, (), BudgetView(provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, hour=0, five_hours=0, day=0, week=0, in_flight=0, effective_cadence_s=3600), None, False) != ({'devices.json': (b'{"devices":[],"pairing":null,"policy":{"device_idle_ms":2592000000,"device_max_ms":15552000000,"max_devices":4,"pair_code_ttl_ms":600000,"pair_lockout_ms":900000,"pair_max_failures":5},"revision":0,"version":1}\n', (2128, 308157, 33152, 1000, 1000, 1, 211, 1796305026322162609, 1796305026334162610)), 'devices.lock': (b'', (2128, 308152, 33152, 1000, 1000, 1, 0, 1796305026302162608, 1796305026302162608))}, 0, (), 0, 'd95f991ddcaba492315687d7fb7d519f5419596d44a54ef106ac7f1304e20462', 1, (), BudgetView(provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, hour=0, five_hours=0, day=0, week=0, in_flight=0, effective_cadence_s=3600), None, False)
+E     
+E     Full diff:
+E       (
+E           (
+E               AuditHead(
+E                   database_name='core.db',
+E                   sequence=1,
+E                   row_hash='24da21d8b7b56e9a5f0979118362c6cbaf643eb608b227696ad1e96cc482816e',
+E               ),
+E               (),
+E               (),
+E           ),
+E           (
+E               {
+E                   'devices.json': (
+E     -                 b'{"devices":[],"pairing":null,"policy":{"device_idle_ms":2592'
+E     -                 b'000000,"device_max_ms":15552000000,"max_devices":4,"pair_cod'
+E     -                 b'e_ttl_ms":600000,"pair_lockout_ms":900000,"pair_max_failures'
+E     +                 b'{"devices":[{"csrf_digest":"8384ab0caae4103d678a1d97b4f12135'
+E     +                 b'8209e5af228963b5e7b6aebf3ee6f718","last_seen_ms":18000000000'
+E     +                 b'00,"paired_ms":1800000000000,"revoked":false,"token_digest":'
+E     +                 b'"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01'
+E     +                 b'533b9"}],"pairing":{"code_digest":"2224aed020f1986014df6b145'
+E     +                 b'7418f6f6f01f8be53284563381014ecb867dde4","consumed":true,"fa'
+E     +                 b'ilures":0,"issued_ms":1800000000000,"lockout_until_ms":0},"p'
+E     +                 b'olicy":{"device_idle_ms":2592000000,"device_max_ms":15552000'
+E     +                 b'000,"max_devices":4,"pair_code_ttl_ms":600000,"pair_lockout_'
+E     -                 b'":5},"revision":0,"version":1}\n',
+E     ?                                   ^
+E     +                 b'ms":900000,"pair_max_failures":5},"revision":2,"version":1}\n',
+E     ?                   +++++++++++++++++++++++++++++                ^
+E                       (
+E                           2128,
+E     -                     308157,
+E     ?                         ^^
+E     +                     308184,
+E     ?                         ^^
+E                           33152,
+E                           1000,
+E                           1000,
+E                           1,
+E     -                     211,
+E     ?                     ^^^
+E     +                     600,
+E     ?                     ^^^
+E     -                     1796305026322162609,
+E     -                     1796305026334162610,
+E     ?                                ^^     ^
+E     +                     1796305026398162613,
+E     ?                                ^^     ^
+E     +                     1796305026418162614,
+E                       ),
+E                   ),
+E                   'devices.lock': (
+E                       b'',
+E                       (
+E                           2128,
+E                           308152,
+E                           33152,
+E                           1000,
+E                           1000,
+E                           1,
+E                           0,
+E                           1796305026302162608,
+E                           1796305026302162608,
+E                       ),
+E                   ),
+E               },
+E     -         0,
+E     ?         ^
+E     +         2,
+E     ?         ^
+E     -         (),
+E     ?          --
+E     +         (
+E     +             DeviceRecord(
+E     +                 token_digest='6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9',
+E     +                 paired_ms=1800000000000,
+E     +                 last_seen_ms=1800000000000,
+E     +                 revoked=False,
+E     -         0,
+E     ?         ^
+E     +             ),
+E     ?         ^^^^^
+E     +         ),
+E     +         3,
+E               'd95f991ddcaba492315687d7fb7d519f5419596d44a54ef106ac7f1304e20462',
+E               1,
+E               (),
+E               BudgetView(
+E                   provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                   hour=0,
+E                   five_hours=0,
+E                   day=0,
+E                   week=0,
+E                   in_flight=0,
+E                   effective_cadence_s=3600,
+E               ),
+E               None,
+E               False,
+E           ),
+E       )
+_____ test_original_core_without_native_source_has_bound_typed_unavailable _____
+tests/unit/dash/test_http_promotion.py:87: in test_original_core_without_native_source_has_bound_typed_unavailable
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_promotion.py:74: in run
+    assert reply.status == 503
+E   assert 403 == 503
+E    +  where 403 = Result().status
+_____ test_production_read_factories_reach_original_paired_http_and_store ______
+tests/unit/service/test_admin_account_binding.py:171: in test_production_read_factories_reach_original_paired_http_and_store
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_admin_account_binding.py:136: in run
+    assert learning_data["data"]["page"]["adaptation_current"] is None
+E   AssertionError: assert {'config_version': 0, 'event_json': None, 'event_sequence': 0, 'manifest': None, 'rule_versions': []} is None
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_portal_promotion_binding.py::test_actual_factory_and_paired_get_keep_absent_native_source_unavailable
+FAILED tests/unit/dash/test_http_promotion.py::test_original_core_without_native_source_has_bound_typed_unavailable
+FAILED tests/unit/service/test_admin_account_binding.py::test_production_read_factories_reach_original_paired_http_and_store
+3 failed, 168 passed in 68.28s (0:01:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T13:34:50.178167+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 344768, "steps": {"snapshot": {"exit": 0, "seconds": 111.0, "tail": "{\"files\": 3358, \"directories\": 239, \"skipped\": 0}", "files": 3358, "directories": 239, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 72.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 168}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_portal_promotion_binding.py::test_actual_factory_and_paired_get_keep_absent_native_source_unavailable", "kind": "failed", "fingerprint": "d9ddfbfca52e08b9a70884b76c993e298a8e7bb6b27e4efa2363df3570766112", "lines": ["E   assert ((AuditHead(database_name='core.db', sequence=1, row_hash='24da21d8b7b56e9a5f0979118362c6cbaf643eb608b227696ad1e96cc482816e'), (), ()), ({'devices.json': (b'{\"devices\":[{\"csrf_digest\":\"8384ab0caae4103d678a1d97b4f121358209e5af228963b5e7b6aebf3ee6f718\",\"last_seen_ms\":1800000000000,\"paired_ms\":1800000000000,\"revoked\":false,\"token_digest\":\"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf", "E", "E     At index 1 diff: ({'devices.json': (b'{\"devices\":[{\"csrf_digest\":\"8384ab0caae4103d678a1d97b4f121358209e5af228963b5e7b6aebf3ee6f718\",\"last_seen_ms\":1800000000000,\"paired_ms\":1800000000000,\"revoked\":false,\"token_digest\":\"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9\"}],\"pairing\":{\"code_digest\":\"2224aed020f1986014df6b1457418f6f6f01f8be53284563381014ecb867dde4\",\"consumed\":true", "E", "E     Full diff:", "E       (", "E           (", "E               AuditHead(", "E                   database_name='core.db',", "E                   sequence=1,", "E                   row_hash='24da21d8b7b56e9a5f0979118362c6cbaf643eb608b227696ad1e96cc482816e',", "E               ),", "E               (),", "E               (),", "E           ),", "E           (", "E               {", "E                   'devices.json': (", "E     -                 b'{\"devices\":[],\"pairing\":null,\"policy\":{\"device_idle_ms\":2592'", "E     -                 b'000000,\"device_max_ms\":15552000000,\"max_devices\":4,\"pair_cod'", "E     -                 b'e_ttl_ms\":600000,\"pair_lockout_ms\":900000,\"pair_max_failures'", "E     +                 b'{\"devices\":[{\"csrf_digest\":\"8384ab0caae4103d678a1d97b4f12135'", "E     +                 b'8209e5af228963b5e7b6aebf3ee6f718\",\"last_seen_ms\":18000000000'", "E     +                 b'00,\"paired_ms\":1800000000000,\"revoked\":false,\"token_digest\":'", "E     +                 b'\"6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01'", "E     +                 b'533b9\"}],\"pairing\":{\"code_digest\":\"2224aed020f1986014df6b145'", "E     +                 b'7418f6f6f01f8be53284563381014ecb867dde4\",\"consumed\":true,\"fa'", "E     +                 b'ilures\":0,\"issued_ms\":1800000000000,\"lockout_until_ms\":0},\"p'", "E     +                 b'olicy\":{\"device_idle_ms\":2592000000,\"device_max_ms\":15552000'", "E     +                 b'000,\"max_devices\":4,\"pair_code_ttl_ms\":600000,\"pair_lockout_'", "E     -                 b'\":5},\"revision\":0,\"version\":1}\\n',", "E     ?                                   ^", "E     +                 b'ms\":900000,\"pair_max_failures\":5},\"revision\":2,\"version\":1}\\n',", "E     ?                   +++++++++++++++++++++++++++++                ^", "E                       (", "E                           2128,", "E     -                     308157,", "E     ?                         ^^", "E     +                     308184,", "E     ?                         ^^", "E                           33152,", "E                           1000,", "E                           1000,", "E                           1,", "E     -                     211,", "E     ?                     ^^^", "E     +                     600,", "E     ?                     ^^^", "E     -                     1796305026322162609,", "E     -                     1796305026334162610,", "E     ?                                ^^     ^", "E     +                     1796305026398162613,", "E     ?                                ^^     ^", "E     +                     1796305026418162614,", "E                       ),", "E                   ),", "E                   'devices.lock': (", "E                       b'',", "E                       (", "E                           2128,", "E                           308152,", "E                           33152,", "E                           1000,", "E                           1000,", "E                           1,", "E                           0,", "E                           1796305026302162608,", "E                           1796305026302162608,", "E                       ),", "E                   ),", "E               },", "E     -         0,", "E     ?         ^", "E     +         2,", "E     ?         ^", "E     -         (),", "E     ?          --", "E     +         (", "E     +             DeviceRecord(", "E     +                 token_digest='6c1d63bbdab437c54368cbbd8886a886a79ad977297e265eebf1f5f5f01533b9',"]}, {"id": "tests/unit/dash/test_http_promotion.py::test_original_core_without_native_source_has_bound_typed_unavailable", "kind": "failed", "fingerprint": "91c529b94150f7f8c56a15a9a6466ac6057f50ff3eb94bf041a78a4788ce3acb", "lines": ["E   assert 403 == 503", "E    +  where 403 = Result().status"]}, {"id": "tests/unit/service/test_admin_account_binding.py::test_production_read_factories_reach_original_paired_http_and_store", "kind": "failed", "fingerprint": "3a5539ac963ca634ce0de1e8a5dd27d0ee510cc8d4a86707bd6876861e0bf1bb", "lines": ["E   AssertionError: assert {'config_version': 0, 'event_json': None, 'event_sequence': 0, 'manifest': None, 'rule_versions': []} is None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_portal_promotion_binding.py::test_actual_factory_and_paired_get_keep_absent_native_source_unavailable
+  - failed: tests/unit/dash/test_http_promotion.py::test_original_core_without_native_source_has_bound_typed_unavailable
+  - failed: tests/unit/service/test_admin_account_binding.py::test_production_read_factories_reach_original_paired_http_and_store
+RED DIAG-P17-NATIVE-READ-0899-XB-20261203: pytest-B: 4 finding(s)

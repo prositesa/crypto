@@ -1,0 +1,138 @@
+diff --git a/tests/unit/service/test_brain_account_context_v3.py b/tests/unit/service/test_brain_account_context_v3.py
+--- a/tests/unit/service/test_brain_account_context_v3.py
++++ b/tests/unit/service/test_brain_account_context_v3.py
+@@ -22,6 +22,7 @@
+ from tests.unit.brain.test_budget import P, policy
+ from tests.unit.brain.test_call_timing import origin_and_deadline, owned_point
+ from tests.unit.brain.test_invocation_runtime import dispatch, forecast_job, session
++from tests.unit.brain.test_original_window_p7_owner import BracketClock
+ from tests.unit.brain.test_runtime import Channel
+ from tests.unit.service.test_brain_account_context import (
+     IdentityData,
+@@ -39,8 +40,9 @@
+     AiCallPlannedRecord,
+     AiDispatchRecordV3,
+     AiInvocationRecordV3,
++    CyclePolicySnapshotV1,
++    CycleStartedRecordV3,
+     JournalEntry,
+-    RecordKind,
+ )
+ from trader_domain.brain_wire import BrainInvocationV2, InvocationMetadataV2, request_sha256
+ from trader_domain.clock import NS_PER_S, ManualClock
+@@ -52,10 +54,13 @@
+ 
+ 
+ def planned_debit(
+-    journal: BrainJournal, clock: ManualClock, *, deadline_s: int = 150
++    journal: BrainJournal,
++    clock: ManualClock,
++    publisher: context.AccountContextPublisher,
++    *,
++    deadline_s: int = 150,
+ ) -> tuple[BrainJob, JournalEntry, JournalEntry]:
+-    """Strict original plan/debit fixtures; neither claims upstream admission."""
+-    start = journal.append(old.sample_records()[RecordKind.CYCLE_STARTED])
++    """Use the native publisher's original window for a declared forecast scope."""
+     original = forecast_job()
+     old_debit = dispatch(original, clock)
+     route = ForecastRoute(
+@@ -66,7 +71,37 @@
+         old_debit.context_generation,
+         policy().configured_cadence_s,
+     )
+-    deadline = origin_and_deadline(clock, span_ms=deadline_s * NS_PER_S // 1_000_000)
++    deadline, window = publisher.capture_original_call_window(
++        lambda: origin_and_deadline(clock, span_ms=deadline_s * NS_PER_S // 1_000_000),
++        observe=lambda: owned_point(clock),
++    )
++    symbols = tuple(row.symbol for row in PACK.symbols)
++    cycle_policy = CyclePolicySnapshotV1(
++        enabled=True,
++        symbols=symbols,
++        cycle_offset_s=5,
++        forecast_deadline_s=deadline_s,
++        horizons_s=(900,),
++        max_repair=0,
++        cadence_s=policy().configured_cadence_s,
++    )
++    start = journal.append(
++        CycleStartedRecordV3(
++            at_utc_ns=clock.now_utc_ns(),
++            cycle_id=original.request.cycle_id,
++            boundary_exch_ms=PACK.as_of_exch_ms,
++            pack_sha256=PACK.content_sha256(),
++            pack_ref=PACK.pack_ref,
++            symbols=symbols,
++            providers=(P,),
++            horizons_s=cycle_policy.horizons_s,
++            pool_min_ok=1,
++            started=deadline.origin,
++            forecast_deadline=deadline,
++            original_cycle_policy=cycle_policy,
++            original_call_window=window,
++        )
++    )
+     compiled = compile_forecast_call(
+         route, original.request.cycle_id, PACK, deadline.deadline_utc_ns, 0, None
+     )
+@@ -99,14 +134,14 @@
+ def test_actual_v3_producer_publishes_original_native_export_after_plan_and_debit(
+     files: Path, tmp_path: Path, deadline_s: int, expected_s: int
+ ) -> None:
+-    clock = ManualClock(old.AT_NS, 123)
++    clock = BracketClock(old.AT_NS, 123)
+     journal_path = tmp_path / "journal"
+     journal_path.mkdir(mode=0o700)
+     with BrainJournal.open(journal_path, clock, state_digest=provider_state_digest) as journal:
+-        job, planned, debit = planned_debit(journal, clock, deadline_s=deadline_s)
++        publisher = context.AccountContextPublisher(journal, clock, IdentityData())
++        job, planned, debit = planned_debit(journal, clock, publisher, deadline_s=deadline_s)
+         assert type(planned.record) is AiCallPlannedRecord
+         assert type(debit.record) is AiDispatchRecordV3
+-        publisher = context.AccountContextPublisher(journal, clock, IdentityData())
+         frame = CoreInvocationProducer(journal, clock, publisher=publisher).produce(
+             job, session(Channel(journal), clock), debit.record
+         )
+@@ -170,11 +205,20 @@
+ def test_actual_v3_invocation_cannot_export_mismatched_or_unavailable_originals(
+     files: Path, tmp_path: Path, case: str
+ ) -> None:
+-    clock = ManualClock(old.AT_NS)
++    clock = BracketClock(old.AT_NS)
+     journal_path = tmp_path / "journal"
+     journal_path.mkdir(mode=0o700)
+     with BrainJournal.open(journal_path, clock, state_digest=provider_state_digest) as journal:
+-        job, _, debit = planned_debit(journal, clock)
++        identity_unavailable = False
++
++        class Identity(IdentityData):
++            def measure(self) -> context.ContextIdentity:
++                if identity_unavailable:
++                    raise OSError("declared unavailable unit identity measurement")
++                return super().measure()
++
++        publisher = context.AccountContextPublisher(journal, clock, Identity())
++        job, _, debit = planned_debit(journal, clock, publisher)
+         assert type(debit.record) is AiDispatchRecordV3
+         frame = CoreInvocationProducer(journal, clock).produce(
+             job, session(Channel(journal), clock), debit.record
+@@ -195,16 +239,9 @@
+         elif case == "debit":
+             debit = journal.append(debit.record)
+ 
+-        class Identity(IdentityData):
+-            def measure(self) -> context.ContextIdentity:
+-                if case == "identity":
+-                    raise OSError("declared unavailable unit identity measurement")
+-                return super().measure()
+-
++        identity_unavailable = case == "identity"
+         before = journal.replay()
+         with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
+-            context.AccountContextPublisher(journal, clock, Identity()).publish_invocation(
+-                frame, debit, invoked
+-            )
++            publisher.publish_invocation(frame, debit, invoked)
+         assert journal.replay() == before
+         assert tuple((files / "calls").iterdir()) == ()

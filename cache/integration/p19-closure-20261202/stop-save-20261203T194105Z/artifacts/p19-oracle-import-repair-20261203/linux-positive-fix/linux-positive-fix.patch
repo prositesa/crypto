@@ -1,0 +1,171 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -199,14 +199,23 @@
+         return next((node for node in parsed.body if isinstance(node, ast.ClassDef) and node.name == name), None)
+ 
+     enum_cache = {}
+-
+-    def enum_values(owner, seen=frozenset()):
++    enum_shape_cache = {}
++    enum_pending = set()
++    enum_owner_stack = []
++
++    def enum_values(owner, seen=frozenset(), *, type_only=False):
+         # Only a plain, immutable Enum declaration and literal/imported-enum values
+         # are evidence; no module or product code is imported or executed.
+         if owner in seen:
+             return None
+         if owner in enum_cache:
+             return enum_cache[owner]
++        if owner in enum_pending:
++            # A completed literal shape can justify this same owner's type
++            # annotation during its own proof, never general eligibility or a
++            # cross-owner validation cycle.
++            return (enum_shape_cache.get(owner) if type_only and enum_owner_stack
++                    and enum_owner_stack[-1] == owner else None)
+         cls = declaration(owner)
+         if cls is None or cls.decorator_list or len(cls.bases) != 1:
+             return None
+@@ -254,7 +263,10 @@
+ 
+         base = imported_ref(cls.bases[0])
+         first = ast.unparse(cls.bases[0]).partition(".")[0]
+-        for entry in ast.walk(module):
++        # Ordinary future bodies are not module execution. Keep all original
++        # Enum-body restrictions; the owner binding proof below checks real
++        # calls, aliases and callback escapes of reachable local mutators.
++        for entry in (*source_executed(module), *ast.walk(cls)):
+             if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+                 targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+                 if any(first in names(target) or cls.name in names(target) or ast.unparse(target).startswith(cls.name + ".") for target in targets):
+@@ -283,8 +295,26 @@
+             if isinstance(entry, ast.FunctionDef) and entry.name not in {"value", "name"} and not entry.name.startswith("_") and len(entry.decorator_list) == 1 and isinstance(entry.decorator_list[0], ast.Name) and entry.decorator_list[0].id == "property":
+                 continue
+             return None
+-        enum_cache[owner] = members
+-        return members
++        # Keep in-progress literal/type metadata separate from the accepted
++        # source cache. Only a successful original owner proof publishes codes.
++        enum_shape_cache[owner] = members
++        enum_pending.add(owner)
++        enum_owner_stack.append(owner)
++        accepted = False
++        try:
++            if source_binding(module, cls.name) is not cls:
++                return None
++            enum_cache[owner] = members
++            accepted = True
++            return members
++        finally:
++            enum_owner_stack.pop()
++            enum_pending.discard(owner)
++            enum_shape_cache.pop(owner, None)
++            if not accepted:
++                enum_cache[owner] = None
++                # No metadata success may survive a failed provisional owner.
++                dataclass_cache.clear()
+ 
+     def enum_ref(node):
+         ref = reference(node)
+@@ -596,7 +626,7 @@
+             if not reference or reference[0] in seen or "." not in reference[0]:
+                 return False
+             module_name, class_name = reference[0].rsplit(".", 1)
+-            values = enum_values(reference[0])
++            values = enum_values(reference[0], type_only=True)
+             if values is not None:
+                 return bool(values) and all(isinstance(value, str) and re.fullmatch(
+                     r"[A-Za-z][A-Za-z0-9_]*(?:[./:-][A-Za-z][A-Za-z0-9_]*)*", value
+@@ -992,15 +1022,30 @@
+                                                           getattr(parameter, "default_value", None)) if value is not None)
+             return values
+ 
++        def module_type_aliases(tree):
++            # A lexical module binding may sit in a conditional block; class
++            # and function namespace aliases are not bindings of this module.
++            pending, aliases = [tree], []
++            while pending:
++                value = pending.pop()
++                if isinstance(value, ast.TypeAlias):
++                    aliases.append(value)
++                if not isinstance(value, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
++                    pending.extend(ast.iter_child_nodes(value))
++            return aliases
++
+         def class_aliases(tree, name):
+             # Finite dependency aliases, not execution of a TypeAlias thunk.
+             # Reuse the original escape analysis and deferred signature grammar.
+             nodes = tuple(source_executed(tree))
++            type_aliases = set(module_type_aliases(tree))
+             aliases = {name}
+             for _ in range(len(nodes)):
+                 previous = set(aliases)
+                 for value in nodes:
+                     if isinstance(value, ast.TypeAlias):
++                        if value not in type_aliases:
++                            continue
+                         targets = [value.name]
+                         expressions = annotation_values(value, annotations=False, type_thunks=True)
+                     elif isinstance(value, (ast.Assign, ast.AnnAssign)) and value.value is not None:
+@@ -1028,9 +1073,9 @@
+             for alias in aliases:
+                 if class_used(tree, alias) and source_binding(tree, alias) is None:
+                     return None
+-            for value in source_executed(tree):
+-                if (isinstance(value, ast.TypeAlias) and isinstance(value.name, ast.Name)
+-                        and value.name.id in aliases and source_binding(tree, value.name.id) is not value):
++            for value in module_type_aliases(tree):
++                if (isinstance(value.name, ast.Name) and value.name.id in aliases
++                        and source_binding(tree, value.name.id) is not value):
+                     return None
+             return entry
+ 
+@@ -1140,8 +1185,14 @@
+                                           *(value.value for value in active.keywords)])
+                     for value in values:
+                         calls.extend(node for node in ast.walk(value) if isinstance(node, ast.Call))
++                    call_proofs = {call: source_binding(tree, entry.name, class_call=call) is entry
++                                   for call in calls if class_callable(call.func if isinstance(call, ast.Call) else call, tree)}
++                    proved_callees = {node for call, proved in call_proofs.items() if proved
++                                     for node in ast.walk(call.func if isinstance(call, ast.Call) else call)}
++                    for value in values:
+                         for reference in ast.walk(value):
+-                            if isinstance(reference, ast.Name) and isinstance(reference.ctx, ast.Load):
++                            if (isinstance(reference, ast.Name) and isinstance(reference.ctx, ast.Load)
++                                    and reference not in proved_callees):
+                                 hit, safe, unproved = forwarded(module_name + "." + reference.id, False, seen)
+                                 unavailable, captured_class = False, False
+                                 if unproved and not hit:
+@@ -1167,11 +1218,8 @@
+                                 found |= hit
+                                 unknown |= hit or bool(unavailable) or captured_class
+                                 stable &= safe
+-                    for call in calls:
+-                        function = call.func if isinstance(call, ast.Call) else call
+-                        if (class_callable(function, tree)
+-                                and source_binding(tree, entry.name, class_call=call) is not entry):
+-                            unknown = True
++                    if any(not proved for proved in call_proofs.values()):
++                        unknown = True
+                     if used:
+                         # A real consumer can invoke these future methods. Retain
+                         # dependency/unknown-call capability without interpreting
+@@ -1186,6 +1234,18 @@
+                                         unknown |= hit
+                                     elif isinstance(value, ast.Call) and class_callable(value.func, tree):
+                                         unknown = True
++                elif used and isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                    # A real imported-callable use can activate a latent Enum
++                    # dependency. Reuse lexical escape analysis, not body or
++                    # return-value execution, and leave dormant imports inert.
++                    tracked = {owner.rsplit(".", 1)[1] for owner in owners
++                               if owner.rsplit(".", 1)[0] == module_name}
++                    for statement in executed:
++                        for alias, target, is_namespace in imported(statement):
++                            hit, _, unproved = forwarded(target, is_namespace, seen)
++                            if hit or unproved:
++                                tracked.add(alias)
++                    unknown |= name in source_local_escapes(tree, tracked)
+                 elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef)):
+                     if isinstance(entry, ast.TypeAlias) and alias_binding(tree, name) is not entry:
+                         return False, False, True

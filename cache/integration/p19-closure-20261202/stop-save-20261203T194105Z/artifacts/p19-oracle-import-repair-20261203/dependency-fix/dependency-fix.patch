@@ -1,0 +1,188 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -750,17 +750,12 @@
+                        and trusted_dataclass(call, definition) for definition in executed)
+ 
+         def method_metadata(definition, expression):
+-            # Bare stdlib descriptors wrap this actual method without evaluating
+-            # its future body. Lexical builtin identity and closed creation data
+-            # are required; a spelling, arbitrary field call or stack is no proof.
++            # The innermost bare builtin receives this fresh function object,
++            # not a returned Enum field. Other decorators and class hooks are
++            # separate dependencies; their effects receive no descriptor proof.
+             if (not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef))
+-                    or len(definition.decorator_list) != 1
++                    or not definition.decorator_list or definition.decorator_list[-1] is not expression
+                     or not builtin_name(expression, {"classmethod", "staticmethod", "property"})):
+-                return False
+-            classes = [value for value in source_executed(entry) if isinstance(value, ast.ClassDef)]
+-            if (not isinstance(entry, ast.ClassDef)
+-                    or any(value.keywords or value.type_params
+-                           or any(not builtin_base(base) for base in value.bases) for value in classes)):
+                 return False
+             defaults = [*definition.args.defaults,
+                         *(value for value in definition.args.kw_defaults if value is not None)]
+@@ -771,7 +766,9 @@
+             parameters += [value for value in (definition.args.vararg, definition.args.kwarg) if value is not None]
+             annotations = [value.annotation for value in parameters if value.annotation is not None]
+             annotations += [definition.returns] if definition.returns is not None else []
+-            return not definition.type_params and all(closed_annotation(value) for value in annotations)
++            strings = any(isinstance(value, ast.ImportFrom) and value.module == "__future__" and not value.level
++                          and any(item.name == "annotations" for item in value.names) for value in module.body)
++            return not definition.type_params and (strings or all(closed_annotation(value) for value in annotations))
+ 
+         for child in executed:
+             if isinstance(child, ast.ImportFrom) and any(item.name == "*" for item in child.names):
+@@ -827,6 +824,10 @@
+                 proved = (identity_decorator(class_call)
+                           or isinstance(decorated, ast.ClassDef) and trusted_dataclass(class_call, decorated)
+                           or method_metadata(decorated, class_call))
++            elif any(isinstance(definition, ast.ClassDef)
++                     and (class_call in definition.bases or any(class_call is value.value for value in definition.keywords))
++                     for definition in created):
++                proved = builtin_base(class_call)
+             else:
+                 proved = (isinstance(class_call, ast.Call) and class_call in created
+                           and len(class_call.args) == 1 and not class_call.keywords
+@@ -969,12 +970,57 @@
+             # the original binding/query proof must classify the actual call.
+             return True
+ 
+-        def forwarded(ref, namespace=False, seen=frozenset()):
++        def class_used(tree, name):
++            # Reuse the original finite alias/escape flow, but distinguish an
++            # actual call/store/escape from an unused type or future body.
++            nodes = tuple(source_executed(tree))
++            aliases = {name}
++            for _ in range(len(nodes)):
++                previous = set(aliases)
++                for value in nodes:
++                    if isinstance(value, (ast.Assign, ast.AnnAssign)) and value.value is not None:
++                        targets = value.targets if isinstance(value, ast.Assign) else [value.target]
++                        if any(isinstance(item, ast.Name) and item.id in aliases for item in ast.walk(value.value)):
++                            aliases.update(target.id for target in targets if isinstance(target, ast.Name))
++                if aliases == previous:
++                    break
++            aliases |= source_local_escapes(tree, aliases)
++            annotations = set()
++            for value in nodes:
++                if isinstance(value, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                    parameters = [*value.args.posonlyargs, *value.args.args, *value.args.kwonlyargs]
++                    parameters += [item for item in (value.args.vararg, value.args.kwarg) if item is not None]
++                    expressions = [item.annotation for item in parameters if item.annotation is not None]
++                    expressions += [value.returns] if value.returns is not None else []
++                elif isinstance(value, ast.AnnAssign):
++                    expressions = [value.annotation]
++                else:
++                    continue
++                annotations.update(item for expression in expressions for item in ast.walk(expression))
++            for value in nodes:
++                if value in annotations:
++                    continue
++                if (isinstance(value, (ast.Attribute, ast.Subscript))
++                        and isinstance(value.ctx, (ast.Store, ast.Del)) and source_root(value) in aliases):
++                    return True
++                if isinstance(value, ast.Call):
++                    parts = [value.func, *value.args, *(item.value for item in value.keywords)]
++                elif isinstance(value, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
++                    parts = list(value.decorator_list)
++                    if isinstance(value, ast.ClassDef):
++                        parts.extend([*value.bases, *(item.value for item in value.keywords)])
++                else:
++                    continue
++                if any(isinstance(item, ast.Name) and item.id in aliases for part in parts for item in ast.walk(part)):
++                    return True
++            return False
++
++        def forwarded(ref, namespace=False, seen=frozenset(), used=False):
+             if ref is None:
+                 return False, True, True
+             if related(ref):
+                 return True, True, False
+-            key = ref, namespace
++            key = ref, namespace, used
+             if key in seen:
+                 return False, False, True
+             if namespace:
+@@ -995,7 +1041,7 @@
+                 for alias, target, is_namespace in imported(entry):
+                     if name is not None and alias != name:
+                         continue
+-                    hit, safe, unproved = forwarded(target, is_namespace, seen)
++                    hit, safe, unproved = forwarded(target, is_namespace, seen, used or class_used(tree, alias))
+                     if hit or unproved:
+                         found |= hit
+                         unknown |= unproved
+@@ -1010,14 +1056,16 @@
+                     target = source_reference(entry.value, module_name)
+                     if target is None:
+                         return False, False, True
+-                    hit, safe, unproved = forwarded(target, False, seen)
++                    hit, safe, unproved = forwarded(target, False, seen, used or class_used(tree, name))
+                     found |= hit
+                     stable &= safe
+                     unknown |= unproved
+                 elif isinstance(entry, ast.ClassDef):
+-                    # Only actual class-creation values can capture an Enum member.
+-                    # Annotation-only fields and ordinary future bodies are not
+-                    # treated as executed mutation or as captured member values.
++                    # Actual creation values and deferred method metadata retain
++                    # dependencies, not interpreted return values. A later real use
++                    # of this class still goes through the full original binding.
++                    strings = any(isinstance(value, ast.ImportFrom) and value.module == "__future__" and not value.level
++                                  and any(item.name == "annotations" for item in value.names) for value in tree.body)
+                     values, calls = [], []
+                     for active in source_executed(entry):
+                         if isinstance(active, (ast.Assign, ast.AnnAssign)) and active.value is not None:
+@@ -1028,10 +1076,20 @@
+                             values.extend([*active.decorator_list, *active.args.defaults,
+                                            *(value for value in active.args.kw_defaults if value is not None)])
+                             calls.extend(active.decorator_list)
++                            if not strings:
++                                parameters = [*active.args.posonlyargs, *active.args.args, *active.args.kwonlyargs]
++                                parameters += [value for value in (active.args.vararg, active.args.kwarg) if value is not None]
++                                values.extend(value.annotation for value in parameters if value.annotation is not None)
++                                values.extend([active.returns] if active.returns is not None else [])
++                            if active.name in {"__annotations__", "__annotate__", "__annotate_func__"}:
++                                # Explicit metadata hooks may run when annotations
++                                # are actually read; do not interpret their bodies.
++                                unknown = True
+                         elif isinstance(active, ast.ClassDef):
+                             values.extend([*active.decorator_list, *active.bases,
+                                            *(value.value for value in active.keywords)])
+-                            calls.extend(active.decorator_list)
++                            calls.extend([*active.decorator_list, *active.bases,
++                                          *(value.value for value in active.keywords)])
+                     for value in values:
+                         calls.extend(node for node in ast.walk(value) if isinstance(node, ast.Call))
+                         for reference in ast.walk(value):
+@@ -1066,6 +1124,20 @@
+                         if (class_callable(function, tree)
+                                 and source_binding(tree, entry.name, class_call=call) is not entry):
+                             unknown = True
++                    if used:
++                        # A real consumer can invoke these future methods. Retain
++                        # dependency/unknown-call capability without interpreting
++                        # a body, return value, branch or annotation result.
++                        for definition in source_executed(entry):
++                            if not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                                continue
++                            for statement in definition.body:
++                                for value in ast.walk(statement):
++                                    if isinstance(value, ast.Name) and isinstance(value.ctx, ast.Load):
++                                        hit, _, _ = forwarded(module_name + "." + value.id, False, seen)
++                                        unknown |= hit
++                                    elif isinstance(value, ast.Call) and class_callable(value.func, tree):
++                                        unknown = True
+                 elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef)):
+                     # An opaque source value/producer is not an independent class
+                     # declaration. Its importing alias still needs the full proof.
+@@ -1079,7 +1151,7 @@
+ 
+         for entry in source_executed(module):
+             for name, ref, namespace in imported(entry):
+-                hit, safe, unknown = forwarded(ref, namespace)
++                hit, safe, unknown = forwarded(ref, namespace, used=class_used(module, name))
+                 # Reuse the complete existing alias/escape proof. Do not enumerate
+                 # mutation or call spellings: stored aliases are real dependencies.
+                 if not safe or (hit or unknown) and source_binding(module, name) is not entry:

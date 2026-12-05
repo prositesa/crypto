@@ -1,0 +1,132 @@
+{
+  "status": "CANDIDATE_ONLY_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_26a_239_sha256": "26a67e7fbf6fb7959c2f21e4e08db71564a343ce33c61e92b0620f47037405ff",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "c37442163d3dbd3df14f2f3c5d83eeb55287a95eba5a2f31f1b0ca63240df4dd",
+      "bytes": 149871
+    },
+    "candidate.patch": {
+      "sha256": "1e86ec868f7ea11b04674b1e2bed6d425c90080953d209a815d93de11fa54964",
+      "bytes": 25478
+    },
+    "type-alias-flow-fix.patch": {
+      "sha256": "829c6c2f74129ac8c36b0b28295f1039ab1efdd382008760bbe55b621c11baa8",
+      "bytes": 5609
+    },
+    "reexport_controls.json": {
+      "sha256": "47aedc265724af68d2f187de8a871c9ac6336b36bb5cc5796d97ace73a6dfa51",
+      "bytes": 1982165
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "8f061a1b4769599605737d55dc48e310bb1bdd0413a45fa4143bc295c7c3b2fe",
+      "bytes": 2966
+    }
+  },
+  "measured_review_cause": "class_used propagated Assign/AnnAssign aliases but not TypeAlias.name/deferred value dependencies. A live store rooted at Proxy.__value__ could therefore hide the Holder use. The original source_binding also lacks that TypeAlias proxy flow, so routing only Holder through the unchanged original proof would still miss a store rooted at Proxy.",
+  "repair": {
+    "finite_alias_dependencies": "One local class_aliases fixed point retains original assignment and escape dependencies plus TypeAlias.name linked to the existing finite deferred value/type-parameter ASTs. The TypeAlias declaration is not evaluated; no body or return value is interpreted.",
+    "actual_use": "class_used reuses the finite alias set; a store/call/escape rooted at Proxy activates the same deferred dependency use mode as the imported Holder.",
+    "original_boundary_proof": "New alias_binding first uses the unchanged original source_binding for the imported/forwarded binding, then uses that same proof separately for every rooted TypeAlias name. This catches a real Proxy-rooted mutation while preserving the default source_binding implementation and unused Proxy declarations. Opaque forwarded TypeAlias entries receive the same boundary check.",
+    "preservation": "Unused and inert proxy value observation remain non-executing dependency observations, future annotations does not stringify PEP type aliases, and all previous annotation/use mode behavior remains in the unchanged primitives."
+  },
+  "ast_scope": {
+    "only_changed_findings_helper": [
+      "source_reexport_safe"
+    ],
+    "new_local_helpers": [
+      "class_aliases",
+      "alias_binding"
+    ],
+    "changed_existing_local_helpers": [
+      "class_used",
+      "forwarded"
+    ],
+    "annotation_values_and_class_callable_AST_unchanged": "PASS",
+    "all_other_module_AST_identical_to_frozen_26a": "PASS",
+    "entire_source_binding_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "old239_case_objects_and_expectations_unchanged": true,
+    "old204_190_and_actual905_full_map_values_strict_callback_test_source_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_TypeAlias_thunk_execution_at_declaration": true,
+    "no_function_or_annotation_interpreter": true,
+    "no_name_path_project_or_STOP_waiver": true,
+    "no_live_workflow_or_P12_frozen_tree_edits": true
+  },
+  "controls": {
+    "total": 261,
+    "preserved_prior": 239,
+    "added": 22,
+    "added_names": [
+      "type_alias_proxy_actual_enum_member_mutation",
+      "type_alias_proxy_unused_declaration_is_valid",
+      "future_annotations_does_not_make_type_alias_proxy_mutation_inert",
+      "future_type_alias_proxy_unused_declaration_is_valid",
+      "type_alias_proxy_chain_actual_enum_member_mutation",
+      "type_alias_proxy_chain_unused_declarations_are_valid",
+      "type_alias_proxy_assign_alias_actual_enum_member_mutation",
+      "type_alias_proxy_assign_alias_stored_without_mutation_is_valid",
+      "type_alias_proxy_annassign_alias_actual_enum_member_mutation",
+      "assigned_class_alias_then_type_alias_proxy_actual_mutation",
+      "assigned_class_alias_then_unused_type_alias_proxy_is_valid",
+      "future_type_alias_proxy_chain_actual_enum_member_mutation",
+      "type_alias_proxy_namespace_import_actual_enum_member_mutation",
+      "type_alias_proxy_namespace_import_unused_declaration_is_valid",
+      "type_alias_proxy_type_parameter_default_dependency_actual_mutation",
+      "type_alias_proxy_type_parameter_default_unused_declaration_is_valid",
+      "type_alias_proxy_type_parameter_bound_dependency_actual_mutation",
+      "type_alias_proxy_type_parameter_bound_unused_declaration_is_valid",
+      "type_alias_proxy_forwarding_boundary_actual_enum_member_mutation",
+      "type_alias_proxy_forwarding_boundary_unused_declaration_is_valid",
+      "type_alias_proxy_actual_callback_escape_reaches_original_binding",
+      "type_alias_proxy_value_observation_without_mutation_is_valid"
+    ],
+    "expected_positive_count": 103,
+    "expected_negative_count": 158,
+    "expectations": "Source expectations only; guard and controls remain UNRUN."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 1020,
+    "old239_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "1e86ec868f7ea11b04674b1e2bed6d425c90080953d209a815d93de11fa54964",
+        "bytes": 25478,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "type-alias-flow-fix.patch",
+        "sha256": "829c6c2f74129ac8c36b0b28295f1039ab1efdd382008760bbe55b621c11baa8",
+        "bytes": 5609,
+        "apply_check": "PASS"
+      }
+    ],
+    "ruff": "UNRUN on this exact child; Root original helper-binding/controller profiles required.",
+    "mypy": "UNRUN on this exact child; Root controller strict mypy required.",
+    "guard_controls": "UNRUN",
+    "actual35b_case277": "UNRUN",
+    "Linux_B_A": "UNRUN"
+  },
+  "history": {
+    "frozen_26a_sourceproof_sha256": "6e2775838c71086ed92705609a1301c83cac1c462500cf0e0a1a0915d577f6f9",
+    "reported_review": "Same reviewer identified the TypeAlias proxy alias-flow sibling on frozen239; source C0 remains pending.",
+    "root_scope_confirmation": "Root confirmed keeping default source_binding unchanged and checking rooted TypeAlias aliases through its original proof at the boundary.",
+    "historical_results": "Historical source/static/review/runtime results retain their exact pins and are not relabelled as successor results."
+  },
+  "remaining": {
+    "review": "Same independent reviewer must review this exact successor. C0 remains pending.",
+    "static": "Root correct workflow static profiles required on final bytes.",
+    "qualification": "P12 one composition owner preserves old359/current strict905 and qualifies this helper/controller in combined B then A only after B GREEN."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "scope": "candidate-only native PAPER wrapper snapshot delegate; no feed/runtime acceptance",
+  "base_head_observed": "7feb7ff48285a7cad956039c4740f4bb14fcc206",
+  "original_public_port": "_BinanceClockService.offset_snapshot -> same _owner.capture().snapshot",
+  "p6_local_ref_observed": "29658010d52d519845eff652621948b4fd510f28",
+  "p6_composition_requirement": "retain current public ClockOffsetSnapshotReader and original snapshot supplier alongside the newer observe() port; do not replace it with a current-time projection",
+  "validation": {
+    "ast_compile": "2/2 PASS",
+    "existing_methods_unchanged": 38,
+    "ruff": "UNRUN",
+    "mypy": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "patch_sha256": "d3f287eaf8b71a5c74db189be5f47d89cde3e230a55a31863845027aabe85318",
+  "paths": [
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "before_sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57",
+      "after_sha256": "59158f84a661cae5767410f0a761a1c224bce175a0a5295cae624f23b6af7c56",
+      "bytes": 19315
+    },
+    {
+      "path": "tests/unit/service/test_paper_clock_snapshot.py",
+      "before_sha256": null,
+      "after_sha256": "09b6f50d61ffa57032047055dcd0a17b269f440ff63a48e997acac747196b1b1",
+      "bytes": 4378
+    }
+  ]
+}

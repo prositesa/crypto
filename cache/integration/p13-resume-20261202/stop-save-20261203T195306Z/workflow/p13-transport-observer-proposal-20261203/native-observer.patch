@@ -1,0 +1,852 @@
+--- a/src/trader/adapters/base/transport/protocol.py
++++ b/src/trader/adapters/base/transport/protocol.py
+@@ -36,6 +36,9 @@
+ promise.
+ """
+ 
++from collections.abc import Callable, Iterator
++from contextlib import contextmanager
++from dataclasses import dataclass
+ from typing import Protocol, runtime_checkable
+ 
+ from trader.adapters.base.transport.model import Deadlines, HttpRequest, HttpResponse
+@@ -95,3 +98,77 @@
+             TransportClosedError: the transport was closed.
+         """
+         ...
++
++
++class HttpAttemptObserver(Protocol):
++    """Append-only metadata/lifetime observer; no request, response or permission is exposed.
++
++    Lifecycle callbacks delimit an actual send, including its existing retirement. They are
++    synchronous and bounded. None of their return values controls the original wire operation.
++    """
++
++    def attempt_started(self) -> None: ...
++    def observe_attempt(self, *, method: str, path: str, policy_allowed: bool | None) -> None: ...
++    def attempt_finished(self) -> None: ...
++
++
++@dataclass(frozen=True, slots=True)
++class HttpObservationError:
++    """Narrow diagnostic DATA: no exception object, args, context or traceback."""
++
++    exception_type: str
++    event: str
++
++
++class HttpAttemptObservation:
++    """One installed metadata observation, with a retained visible observer failure."""
++
++    def __init__(self, observer: HttpAttemptObserver) -> None:
++        self._observer = observer
++        self._error: HttpObservationError | None = None
++        self._closed = False
++
++    @property
++    def error(self) -> HttpObservationError | None:
++        return self._error
++
++    @property
++    def closed(self) -> bool:
++        return self._closed
++
++    def close(self) -> None:
++        """Retire only this observation; never close the physical transport."""
++        self._closed = True
++
++    def _call(self, event: str, call: Callable[[], None]) -> None:
++        try:
++            call()
++        except Exception as error:  # noqa: BLE001 -- DATA failure cannot replace a wire outcome.
++            if self._error is None:
++                self._error = HttpObservationError(type(error).__name__, event)
++
++    @contextmanager
++    def attempt(self, method: str, path: str) -> Iterator["_AttemptPolicy"]:
++        self._call("ATTEMPT_STARTED", self._observer.attempt_started)
++        policy = _AttemptPolicy(self, method, path)
++        try:
++            yield policy
++        finally:
++            if not policy.recorded:
++                policy.policy(allowed=None)
++            self._call("ATTEMPT_FINISHED", self._observer.attempt_finished)
++
++
++class _AttemptPolicy:
++    def __init__(self, owner: HttpAttemptObservation, method: str, path: str) -> None:
++        self._owner, self._method, self._path = owner, method, path
++        self.recorded = False
++
++    def policy(self, *, allowed: bool | None) -> None:
++        self.recorded = True
++        self._owner._call(  # noqa: SLF001 -- Same-module metadata delivery, no wire authority.
++            "POLICY_VERDICT",
++            lambda: self._owner._observer.observe_attempt(  # noqa: SLF001
++                method=self._method, path=self._path, policy_allowed=allowed
++            ),
++        )
+--- a/src/trader/adapters/base/transport/httpx2_transport.py
++++ b/src/trader/adapters/base/transport/httpx2_transport.py
+@@ -18,8 +18,8 @@
+ 
+ import asyncio
+ import logging
+-from collections.abc import Awaitable, Callable, Mapping
+-from contextlib import suppress
++from collections.abc import Awaitable, Callable, Iterator, Mapping
++from contextlib import contextmanager, suppress
+ from typing import Final
+ 
+ import httpx2
+@@ -42,7 +42,12 @@
+     HttpResponse,
+     TransportSettings,
+ )
+-from trader.adapters.base.transport.protocol import HttpSession
++from trader.adapters.base.transport.protocol import (
++    HttpAttemptObservation,
++    HttpAttemptObserver,
++    HttpSession,
++    _AttemptPolicy,
++)
+ from trader.adapters.base.transport.scrub import PatternScrubber, Scrubber, ScrubbingLogFilter
+ from trader.adapters.base.transport.tls import build_tls_context
+ from trader.adapters.base.transport.wire import (
+@@ -238,14 +243,43 @@
+ 
+     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+         """Send ``request`` once; see ``HttpTransport.send``."""
+-        if self._closed:
+-            raise TransportClosedError("the transport is closed")
+-        prepared = prepare_request(request, self._settings)
+-
+-        def exchange(tracker: PhaseTracker, start_ns: int) -> Awaitable[HttpResponse]:
+-            return self._exchange(prepared, deadlines, tracker, start_ns)
+-
+-        return await self._guarded(prepared, deadlines, exchange)
++        with self._observed_attempt(request.method.value, request.path) as attempt:
++            if self._closed:
++                raise TransportClosedError("the transport is closed")
++            try:
++                prepared = prepare_request(request, self._settings)
++            except RequestRefusedError:
++                if attempt is not None:
++                    attempt.policy(allowed=False)
++                raise
++            if attempt is not None:
++                attempt.policy(allowed=True)
++
++            def exchange(tracker: PhaseTracker, start_ns: int) -> Awaitable[HttpResponse]:
++                return self._exchange(prepared, deadlines, tracker, start_ns)
++
++            return await self._guarded(prepared, deadlines, exchange)
++
++    def observe_attempts(self, observer: HttpAttemptObserver) -> HttpAttemptObservation:
++        """Install metadata observation on this SAME resource, without changing its ownership.
++
++        The source supplies per-operation attribution; this transport holds no mutable role.
++        """
++        current = getattr(self, "_attempt_observation", None)
++        if current is not None and not current.closed:
++            raise RuntimeError("an HTTP attempt observation is already active")
++        observation = HttpAttemptObservation(observer)
++        self._attempt_observation = observation
++        return observation
++
++    @contextmanager
++    def _observed_attempt(self, method: str, path: str) -> Iterator[_AttemptPolicy | None]:
++        observation = getattr(self, "_attempt_observation", None)
++        if observation is None or observation.closed:
++            yield None
++        else:
++            with observation.attempt(method, path) as policy:
++                yield policy
+ 
+     def open_session(self, origin: str) -> HttpSession:
+         """A session to ``origin``: sequential GETs on one kept-alive connection."""
+@@ -259,31 +293,39 @@
+         self, holder: _Holder, request: HttpRequest, deadlines: Deadlines
+     ) -> HttpResponse:
+         """One request of a session. Called by ``_Httpx2Session``; the checks are made here."""
+-        if self._closed or holder.closed:
+-            raise TransportClosedError("the session is closed")
+-        check_session_origin(request, holder.origin)
+-        if holder.busy:
+-            raise RequestRefusedError("a session carries one request at a time")
+-        prepared = prepare_request(request, self._settings, keep_alive=True)
+-
+-        async def exchange(tracker: PhaseTracker, start_ns: int) -> HttpResponse:
+-            client = holder.client
+-            if client is None:
+-                client = holder.client = self._new_client(keep_alive=True)
++        with self._observed_attempt(request.method.value, request.path) as attempt:
++            if self._closed or holder.closed:
++                raise TransportClosedError("the session is closed")
++            check_session_origin(request, holder.origin)
++            if holder.busy:
++                raise RequestRefusedError("a session carries one request at a time")
+             try:
+-                return await self._send_on(client, prepared, deadlines, tracker, start_ns)
+-            except BaseException:
+-                # A fault, a deadline or a cancellation: this connection is never used again.
+-                await self._drop_client(holder)
++                prepared = prepare_request(request, self._settings, keep_alive=True)
++            except RequestRefusedError:
++                if attempt is not None:
++                    attempt.policy(allowed=False)
+                 raise
++            if attempt is not None:
++                attempt.policy(allowed=True)
++
++            async def exchange(tracker: PhaseTracker, start_ns: int) -> HttpResponse:
++                client = holder.client
++                if client is None:
++                    client = holder.client = self._new_client(keep_alive=True)
++                try:
++                    return await self._send_on(client, prepared, deadlines, tracker, start_ns)
++                except BaseException:
++                    # A fault, a deadline or a cancellation: this connection is never used again.
++                    await self._drop_client(holder)
++                    raise
++                finally:
++                    client.cookies.clear()
++
++            holder.busy = True
++            try:
++                return await self._guarded(prepared, deadlines, exchange)
+             finally:
+-                client.cookies.clear()
+-
+-        holder.busy = True
+-        try:
+-            return await self._guarded(prepared, deadlines, exchange)
+-        finally:
+-            holder.busy = False
++                holder.busy = False
+ 
+     async def close_session(self, holder: _Holder) -> None:
+         """End a session: close its client, which aborts a request in flight. Idempotent."""
+--- a/src/trader/adapters/paper/transport_spy.py
++++ b/src/trader/adapters/paper/transport_spy.py
+@@ -13,7 +13,8 @@
+ 
+ import asyncio
+ from collections.abc import Awaitable, Callable, Iterable
+-from typing import TYPE_CHECKING
++from contextvars import ContextVar
++from typing import TYPE_CHECKING, Protocol, cast
+ 
+ from trader.adapters.base.transport import (
+     Deadlines,
+@@ -22,6 +23,11 @@
+     HttpTransport,
+     RequestRefusedError,
+     TransportSettings,
++)
++from trader.adapters.base.transport.protocol import (
++    HttpAttemptObservation,
++    HttpAttemptObserver,
++    HttpObservationError,
+ )
+ from trader.adapters.base.transport.wire import session_origin
+ from trader_domain.clock import NS_PER_S
+@@ -132,21 +138,30 @@
+             operation,
+         )
+ 
++    def observe_native(self, transport: "ObservedHttpTransport") -> "NativeSpySession":
++        return NativeSpySession(self, transport)
++
+     def record(self, origin: RequestOrigin, request: HttpRequest, *, allowed: bool) -> None:
+         """Observe the three public routing fields without touching query/header values."""
++        self._record_metadata(origin, request.method.value, request.path, allowed=allowed)
++
++    def _record_metadata(
++        self, origin: RequestOrigin, method: str, path: str, *, allowed: bool | None
++    ) -> bool:
+         if len(self._requests) >= self._max_requests:
+             self._complete = False
+             self._lost_origins.add(origin)
+-            return
+-        try:
+-            row = SpyRequest(origin, request.method.value, request.path, policy_allowed=allowed)
++            return False
++        try:
++            row = SpyRequest(origin, method, path, policy_allowed=allowed)
+         except ValueError:
+             # SpyRequest is deliberately narrower than the original wire path grammar.
+             # Missing DATA is visible to the audit, never a new wire refusal.
+             self._complete = False
+             self._lost_origins.add(origin)
+-            return
++            return False
+         self._requests.append(row)
++        return True
+ 
+     def audit_requests(self, write_rows: Iterable[WriteRow]) -> RequestAudit:
+         """Judge the complete trace with the caller's actual venue write rows."""
+@@ -370,3 +385,155 @@
+     async def aclose(self) -> None:
+         """Delegate the owned original lifecycle, including cancellation and visible errors."""
+         await self._owned_transport.aclose()
++
++
++class ObservedHttpTransport(HttpTransport, Protocol):
++    def observe_attempts(self, observer: HttpAttemptObserver) -> HttpAttemptObservation: ...
++
++
++class NativeSpySession:
++    """Observe the shared original resource; role scopes never close or replace it.
++
++    One observer is installed. Attribution is a ContextVar of the actual operation's context,
++    inherited by the original NativePaperClockBundle loan task, not a mutable global role.
++    Requests outside an active scope remain unattributed and invalidate the trace.
++    """
++
++    def __init__(self, spy: TransportSpy, transport: ObservedHttpTransport) -> None:
++        self._spy = spy
++        self._scope: ContextVar[_NativeScope | None] = ContextVar(
++            "native_http_observation", default=None
++        )
++        self._error: HttpObservationError | None = None
++        self._active = 0
++        self._observation = transport.observe_attempts(self)
++
++    @property
++    def error(self) -> HttpObservationError | None:
++        return self._observation.error if self._observation.error is not None else self._error
++
++    def _lose(self, scope: "_NativeScope | None", event: str) -> None:
++        self._spy._complete = False  # noqa: SLF001 -- Same-module measured recording loss.
++        origins = tuple(RequestOrigin) if scope is None else (scope.origin,)
++        self._spy._lost_origins.update(origins)  # noqa: SLF001
++        if self._error is None:
++            self._error = HttpObservationError("IncompleteTraceError", event)
++
++    def _sync_error(self) -> None:
++        if self._observation.error is not None:
++            self._lose(None, "OBSERVER_FAILURE")
++
++    def attempt_started(self) -> None:
++        scope = self._scope.get()
++        if scope is None or not scope.active:
++            self._lose(None, "UNATTRIBUTED_ATTEMPT")
++        else:
++            scope.pending += 1
++
++    def observe_attempt(self, *, method: str, path: str, policy_allowed: bool | None) -> None:
++        scope = self._scope.get()
++        if scope is None or not scope.active:
++            self._lose(None, "UNATTRIBUTED_ATTEMPT")
++            return
++        retained = self._spy._record_metadata(  # noqa: SLF001 -- Actual original hook DATA only.
++            scope.origin, method, path, allowed=policy_allowed
++        )
++        if not retained:
++            self._lose(scope, "RECORD_LIMIT_OR_PATH")
++
++    def attempt_finished(self) -> None:
++        scope = self._scope.get()
++        if scope is not None and scope.pending > 0:
++            scope.pending -= 1
++
++    def operation[T](
++        self,
++        origin: RequestOrigin,
++        *,
++        clock: "Clock",
++        deadline_ns: int,
++        operation: Callable[[int], Awaitable[T]],
++    ) -> "NativeSpyOperation[T]":
++        return NativeSpyOperation(self, origin, clock, deadline_ns, operation)
++
++    def close(self) -> None:
++        """Retire observation only, after the original source has settled its operations."""
++        if self._active:
++            self._lose(None, "RETIRED_ACTIVE_SCOPE")
++        self._observation.close()
++        self._sync_error()
++
++
++class _NativeScope:
++    def __init__(self, origin: RequestOrigin) -> None:
++        self.origin, self.pending, self.active = origin, 0, True
++
++
++class NativeSpyOperation[T]:
++    """Actual operation in the SAME caller context; no lease/task/resource substitution."""
++
++    def __init__(
++        self,
++        session: NativeSpySession,
++        origin: RequestOrigin,
++        clock: "Clock",
++        deadline_ns: int,
++        operation: Callable[[int], Awaitable[T]],
++    ) -> None:
++        self._session, self._origin, self._clock = session, origin, clock
++        self._deadline, self._operation = deadline_ns, operation
++        self.result: T | None = None
++        self.error: BaseException | None = None
++        self._started = False
++
++    async def run(self) -> T:
++        if self._started:
++            raise RuntimeError("native observed operation already started")
++        self._started = True
++        session, origin = self._session, self._origin
++        spy = session._spy  # noqa: SLF001 -- Same-module source lifecycle.
++        spy._operation_scopes.add(origin)  # noqa: SLF001
++        if self._clock.monotonic_ns() >= self._deadline:
++            raise TimeoutError("original native operation deadline expired before admission")
++        counts = spy._operations[origin]  # noqa: SLF001
++        counts[1] += 1
++        scope = _NativeScope(origin)
++        token = session._scope.set(scope)  # noqa: SLF001
++        session._active += 1  # noqa: SLF001
++        completed = False
++        try:
++            self.result = await self._operation(self._deadline)
++            completed = True
++        except BaseException as error:  # noqa: BLE001 -- Keep actual source failure visible.
++            self.error = error
++        finally:
++            scope.active = False
++            session._scope.reset(token)  # noqa: SLF001
++            session._active -= 1  # noqa: SLF001
++            session._sync_error()  # noqa: SLF001
++            if scope.pending or session._observation.closed:  # noqa: SLF001
++                session._lose(scope, "UNSETTLED_EGRESS")  # noqa: SLF001
++            counts[1] -= 1
++            counts[0 if completed and not scope.pending else 2] += 1
++        diagnostic = session.error if origin in spy._lost_origins else None  # noqa: SLF001
++        recording_error = (
++            None
++            if diagnostic is None
++            else IncompleteTraceError(
++                "native observation incomplete: "
++                + diagnostic.exception_type
++                + "/"
++                + diagnostic.event
++            )
++        )
++        if self.error is not None and recording_error is not None:
++            self.error = BaseExceptionGroup(
++                "original operation and native observation", [self.error, recording_error]
++            )
++            raise self.error
++        if self.error is not None:
++            raise self.error
++        if recording_error is not None:
++            self.error = recording_error
++            raise self.error
++        return cast("T", self.result)
+--- /dev/null
++++ b/tests/contract/transport/test_attempt_observation.py
+@@ -0,0 +1,403 @@
++"""PROPOSAL_UNAPPLIED: causal native-seam observations; no mode or phase acceptance.
++
++The original loopback fixtures exercise actual Httpx2Transport and HttpSession. Roles describe
++test operation scopes only; these controls issue no PAPER execution, calibration or LIVE grant.
++"""
++
++import asyncio
++import threading
++from collections.abc import Awaitable, Callable
++
++import pytest
++
++from tests.contract.transport.conftest import Harness, deadlines, get, settings_for
++from tests.contract.transport.fake_server import (
++    Conn,
++    hold_until_peer_closes,
++    http_response,
++    keep_alive,
++    reset_after_read,
++    respond,
++)
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.shadow import RUN, Sink, study
++from tests.unit.shadow import clock as shadow_clock
++from tests.unit.shadow import engine as shadow_engine
++from trader.adapters.base.transport import (
++    RequestRefusedError,
++    TransportClosedError,
++    TransportFault,
++)
++from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
++from trader.adapters.binance.trade_endpoints import WRITE_TABLE
++from trader.adapters.paper.transport_spy import IncompleteTraceError, TransportSpy
++from trader_domain.clock import NS_PER_MS, SystemClock
++from trader_domain.phase13_exit_facts import RequestOrigin
++
++WAIT_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++PAPER = RequestOrigin.PAPER
++SHADOW = RequestOrigin.SHADOW
++
++
++def run[T](operation: Callable[[], Awaitable[T]]) -> T:
++    async def bounded() -> T:
++        async with asyncio.timeout(WAIT_SECONDS):
++            return await operation()
++
++    return asyncio.run(bounded())
++
++
++def test_original_resource_direct_and_session_keep_their_connections(
++    httpx2_harness: Harness,
++) -> None:
++    direct = httpx2_harness.server(respond(body=b"direct"))
++    kept = httpx2_harness.server(keep_alive(lambda _: b"session"))
++
++    async def scenario() -> None:
++        clock = SystemClock()
++        transport = Httpx2Transport(
++            settings_for(direct.origin, kept.origin), clock, httpx2_harness.scrubber
++        )
++        spy = TransportSpy(max_requests=3)
++        capture = spy.observe_native(transport)
++        limit = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++        async def actual_direct(_deadline: int) -> bytes:
++            return (await transport.send(get(direct.origin, "/direct"), deadlines())).body
++
++        async def actual_session(_deadline: int) -> tuple[bytes, bytes]:
++            session = transport.open_session(kept.origin)
++            try:
++                first = await session.send(get(kept.origin, "/first"), deadlines())
++                second = await session.send(get(kept.origin, "/second"), deadlines())
++                return first.body, second.body
++            finally:
++                await session.aclose()
++
++        try:
++            assert (
++                await capture.operation(
++                    PAPER, clock=clock, deadline_ns=limit, operation=actual_direct
++                ).run()
++                == b"direct"
++            )
++            # The role scope did not close or replace the resource needed by the next caller.
++            assert await capture.operation(
++                SHADOW, clock=clock, deadline_ns=limit, operation=actual_session
++            ).run() == (b"session", b"session")
++            assert [row.origin for row in spy.requests] == [PAPER, SHADOW, SHADOW]
++            assert all(row.policy_allowed is True for row in spy.requests)
++            assert kept.requests[0].connection == kept.requests[1].connection
++            assert kept.connections == 1
++            assert capture.error is None
++        finally:
++            capture.close()
++            await transport.aclose()
++
++    run(scenario)
++
++
++def test_task_local_roles_and_unattributed_peer_on_same_original_resource(
++    httpx2_harness: Harness,
++) -> None:
++    entered, release = threading.Event(), threading.Event()
++
++    def delayed(connection: Conn) -> None:
++        connection.read_head()
++        entered.set()
++        if not release.wait(WAIT_SECONDS):
++            raise TimeoutError("functional fixture release missing")
++        connection.send(http_response(200, "OK", b"first"))
++
++    first = httpx2_harness.server(delayed)
++    second = httpx2_harness.server(respond(body=b"second"))
++
++    async def scenario() -> None:
++        clock = SystemClock()
++        transport = Httpx2Transport(
++            settings_for(first.origin, second.origin), clock, httpx2_harness.scrubber
++        )
++        spy = TransportSpy(max_requests=4)
++        capture = spy.observe_native(transport)
++        limit = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++        async def actual_first(_deadline: int) -> bytes:
++            return (await transport.send(get(first.origin, "/paper"), deadlines())).body
++
++        async def actual_second(_deadline: int) -> bytes:
++            return (await transport.send(get(second.origin, "/shadow"), deadlines())).body
++
++        try:
++            async with asyncio.TaskGroup() as group:
++                pending = group.create_task(
++                    capture.operation(
++                        PAPER, clock=clock, deadline_ns=limit, operation=actual_first
++                    ).run()
++                )
++                assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
++                assert (
++                    await capture.operation(
++                        SHADOW, clock=clock, deadline_ns=limit, operation=actual_second
++                    ).run()
++                    == b"second"
++                )
++                release.set()
++                assert await pending == b"first"
++            assert [(row.origin, row.path) for row in spy.requests] == [
++                (PAPER, "/paper"),
++                (SHADOW, "/shadow"),
++            ]
++            # This peer is deliberately outside either actual operation scope. The wire still
++            # works, but the request is not relabelled as the most recently completed role.
++            assert (
++                await transport.send(get(second.origin, "/unattributed"), deadlines())
++            ).body == b"second"
++            assert len(spy.requests) == 2
++            assert not spy.complete
++            assert capture.error is not None
++            assert capture.error.exception_type == "IncompleteTraceError"
++            assert spy.audit_requests(WRITE_TABLE).for_origin(SHADOW).non_allowlisted is None
++        finally:
++            release.set()
++            capture.close()
++            await transport.aclose()
++
++    run(scenario)
++
++
++def test_policy_refusal_is_original_and_has_no_connection(httpx2_harness: Harness) -> None:
++    allowed = httpx2_harness.server(respond())
++    refused = httpx2_harness.server(respond())
++
++    async def scenario() -> None:
++        clock = SystemClock()
++        transport = Httpx2Transport(settings_for(allowed.origin), clock, httpx2_harness.scrubber)
++        spy = TransportSpy(max_requests=1)
++        capture = spy.observe_native(transport)
++
++        async def original(_deadline: int) -> None:
++            await transport.send(get(refused.origin), deadlines())
++
++        try:
++            with pytest.raises(RequestRefusedError, match="allowed origins"):
++                await capture.operation(
++                    PAPER,
++                    clock=clock,
++                    deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++                    operation=original,
++                ).run()
++            assert refused.connections == 0
++            assert spy.requests[0].policy_allowed is False
++        finally:
++            capture.close()
++            await transport.aclose()
++
++    run(scenario)
++
++
++@pytest.mark.parametrize("path", ["/ordinary", "/a%2Fb"])
++def test_native_recording_overflow_or_path_loss_keeps_wire_result(
++    httpx2_harness: Harness, path: str
++) -> None:
++    server = httpx2_harness.server(respond(body=b"unchanged"))
++
++    async def scenario() -> None:
++        clock = SystemClock()
++        transport = Httpx2Transport(settings_for(server.origin), clock, httpx2_harness.scrubber)
++        spy = TransportSpy(max_requests=1)
++        capture = spy.observe_native(transport)
++        limit = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++        async def actual(_deadline: int) -> bytes:
++            first = await transport.send(get(server.origin, path), deadlines())
++            second = await transport.send(get(server.origin, path), deadlines())
++            assert first.body == second.body == b"unchanged"
++            return second.body
++
++        owned = capture.operation(PAPER, clock=clock, deadline_ns=limit, operation=actual)
++        try:
++            with pytest.raises(IncompleteTraceError):
++                await owned.run()
++            assert owned.result == b"unchanged"
++            assert len(server.requests) == 2
++            assert not spy.complete
++            assert capture.error is not None
++            assert capture.error.exception_type == "IncompleteTraceError"
++            assert spy.audit_requests(WRITE_TABLE).for_origin(PAPER).non_allowlisted is None
++        finally:
++            capture.close()
++            await transport.aclose()
++
++    run(scenario)
++
++
++def test_observer_error_is_retained_and_never_replaces_original_response_or_fault(
++    httpx2_harness: Harness,
++) -> None:
++    success = httpx2_harness.server(respond(body=b"original"))
++    reset = httpx2_harness.server(reset_after_read())
++    original_error = RuntimeError("synthetic metadata observer failure")
++
++    class FailingObserver:
++        def attempt_started(self) -> None:
++            return None
++
++        def observe_attempt(self, *, method: str, path: str, policy_allowed: bool | None) -> None:
++            del method, path, policy_allowed
++            raise original_error
++
++        def attempt_finished(self) -> None:
++            return None
++
++    async def scenario() -> None:
++        transport = Httpx2Transport(
++            settings_for(success.origin, reset.origin), SystemClock(), httpx2_harness.scrubber
++        )
++        observation = transport.observe_attempts(FailingObserver())
++        try:
++            assert (await transport.send(get(success.origin), deadlines())).body == b"original"
++            with pytest.raises(TransportFault):
++                await transport.send(get(reset.origin), deadlines())
++            assert observation.error is not None
++            assert observation.error.exception_type == "RuntimeError"
++            assert observation.error.event == "POLICY_VERDICT"
++            assert len(success.requests) == len(reset.requests) == 1
++        finally:
++            observation.close()
++            await transport.aclose()
++
++    run(scenario)
++
++
++def test_busy_and_closed_session_refusals_are_not_fabricated_policy_denials(
++    httpx2_harness: Harness,
++) -> None:
++    entered, release = threading.Event(), threading.Event()
++
++    def delayed(connection: Conn) -> None:
++        connection.read_head()
++        entered.set()
++        if not release.wait(WAIT_SECONDS):
++            raise TimeoutError("functional fixture release missing")
++        connection.send(http_response(200, "OK", b"first", connection="keep-alive"))
++
++    server = httpx2_harness.server(delayed)
++
++    async def scenario() -> None:
++        transport = Httpx2Transport(
++            settings_for(server.origin), SystemClock(), httpx2_harness.scrubber
++        )
++        captured: list[bool | None] = []
++
++        class Observer:
++            def attempt_started(self) -> None:
++                return None
++
++            def observe_attempt(
++                self, *, method: str, path: str, policy_allowed: bool | None
++            ) -> None:
++                del method, path
++                captured.append(policy_allowed)
++
++            def attempt_finished(self) -> None:
++                return None
++
++        observation = transport.observe_attempts(Observer())
++        session = transport.open_session(server.origin)
++        try:
++            async with asyncio.TaskGroup() as group:
++                first = group.create_task(session.send(get(server.origin), deadlines()))
++                assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
++                with pytest.raises(RequestRefusedError, match="one request"):
++                    await session.send(get(server.origin), deadlines())
++                assert len(server.requests) == 1
++                release.set()
++                await first
++            await session.aclose()
++            with pytest.raises(TransportClosedError):
++                await session.send(get(server.origin), deadlines())
++            assert captured == [True, None, None]
++        finally:
++            release.set()
++            await session.aclose()
++            observation.close()
++            await transport.aclose()
++
++    run(scenario)
++
++
++def test_cancellation_keeps_original_request_retirement(httpx2_harness: Harness) -> None:
++    server = httpx2_harness.server(hold_until_peer_closes())
++
++    async def scenario() -> None:
++        clock = SystemClock()
++        transport = Httpx2Transport(settings_for(server.origin), clock, httpx2_harness.scrubber)
++        spy = TransportSpy(max_requests=1)
++        capture = spy.observe_native(transport)
++
++        async def original(_deadline: int) -> None:
++            await transport.send(get(server.origin), deadlines())
++
++        observed = capture.operation(
++            PAPER,
++            clock=clock,
++            deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++            operation=original,
++        )
++        try:
++            async with asyncio.TaskGroup() as group:
++                pending = group.create_task(observed.run())
++                assert await asyncio.to_thread(server.request_seen.wait, WAIT_SECONDS)
++                pending.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await pending
++            assert await asyncio.to_thread(server.peer_closed.wait, WAIT_SECONDS)
++            assert spy.audit_requests(WRITE_TABLE).for_origin(PAPER).non_allowlisted is None
++        finally:
++            capture.close()
++            await transport.aclose()
++
++    run(scenario)
++
++
++def test_actual_local_shadow_scope_can_complete_without_http_or_closing_shared_transport(
++    httpx2_harness: Harness,
++) -> None:
++    server = httpx2_harness.server(respond(body=b"still-open"))
++
++    async def scenario() -> None:
++        native_clock = SystemClock()
++        transport = Httpx2Transport(
++            settings_for(server.origin), native_clock, httpx2_harness.scrubber
++        )
++        spy = TransportSpy(max_requests=1)
++        capture = spy.observe_native(transport)
++        clock, sink = shadow_clock(), Sink()
++        shadow = shadow_engine(sink, clock)
++        deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++        async def local(original_deadline: int) -> int:
++            try:
++                assert await shadow.start(study(), clock, RUN, deadline_ns=original_deadline)
++                return len(shadow.snapshot("champion").orders)
++            finally:
++                await shadow.close(clock, deadline_ns=original_deadline)
++
++        try:
++            assert (
++                await capture.operation(
++                    SHADOW, clock=clock, deadline_ns=deadline, operation=local
++                ).run()
++                == 0
++            )
++            assert len(sink.batches[0].registrations) == 2
++            assert spy.audit_requests(WRITE_TABLE).for_origin(SHADOW).non_allowlisted == 0
++            assert spy.requests == ()
++        finally:
++            capture.close()  # Observation only, not the native shared-resource owner.
++        try:
++            assert (await transport.send(get(server.origin), deadlines())).body == b"still-open"
++        finally:
++            await transport.aclose()
++
++    run(scenario)

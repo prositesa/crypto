@@ -37,6 +37,7 @@ _MIGRATIONS: Final = {
         (10, "0010_manual_requests.sql"),
         (11, "0011_learn_memory.sql"),
         (12, "0012_learn_realism.sql"),
+        (13, "0013_learn_clock_domains.sql"),
     ),
     "paper.db": ((2, "0002_paper.sql"),),
     "market.db": ((5, "0005_market.sql"),),

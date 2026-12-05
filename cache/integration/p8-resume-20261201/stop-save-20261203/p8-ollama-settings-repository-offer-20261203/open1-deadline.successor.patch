@@ -1,0 +1,135 @@
+--- a/src/trader/store/repos/ollama_settings.py
++++ b/src/trader/store/repos/ollama_settings.py
+@@ -229,15 +229,19 @@
+             raise RuntimeError("OLLAMA_SETTINGS_RESULT_UNCONFIRMED")
+         return result
+ 
++    async def _run_owned(self) -> _PersistedOllamaSettings:
++        repository = self._repository
++        repository._deadline(self._deadline_ns)  # noqa: SLF001 -- Same immutable private job deadline.
++        # WriterThread.run executes _submit_work before its first await. There is
++        # no suspension between this fresh check and that original submission.
++        return await repository.owner.run(
++            lambda writer: repository._operation(writer, self._intent, self._deadline_ns)  # noqa: SLF001 -- Same private persistence owner.
++        )
++
+     async def _join(self) -> _PersistedOllamaSettings:
+         task = self._task
+         if task is None:
+-            repository = self._repository
+-            task = asyncio.create_task(
+-                repository.owner.run(
+-                    lambda writer: repository._operation(writer, self._intent, self._deadline_ns)  # noqa: SLF001 -- Same private persistence owner.
+-                )
+-            )
++            task = asyncio.create_task(self._run_owned())
+             self._task = task
+         cancelled: asyncio.CancelledError | None = None
+         while not task.done():
+--- a/tests/unit/store/test_ollama_settings.py
++++ b/tests/unit/store/test_ollama_settings.py
+@@ -4,6 +4,7 @@
+ 
+ import asyncio
+ import threading
++from contextlib import contextmanager
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+@@ -21,10 +22,13 @@
+ from trader_domain.ollama_settings_write import OllamaSettingsIntent
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable, Iterator
++    from concurrent.futures import Future
++
+     from trader.store.connection import WriterConnection
+     from trader.store.repos.models import Record
+     from trader.store.writer_thread import WriterThread
+-    from trader_domain.clock import Clock
++    from trader_domain.clock import Clock, ManualClock
+ 
+ 
+ def _intent(version: int = 0, *, thread: int = 4) -> OllamaSettingsIntent:
+@@ -324,3 +328,81 @@
+     assert receipt is not None
+     assert await job._join() is receipt
+     assert _counts(owner)[0] == [(5,)]
++
++
++@contextmanager
++def _submissions(owner: WriterThread, monkeypatch: pytest.MonkeyPatch) -> Iterator[list[None]]:
++    observed: list[None] = []
++    original = owner._submit_work
++
++    def submit[T](operation: Callable[[WriterConnection], T]) -> Future[T]:
++        observed.append(None)
++        return original(operation)
++
++    with monkeypatch.context() as capture:
++        capture.setattr(owner, "_submit_work", submit)
++        yield observed
++
++
++@pytest.mark.asyncio
++@pytest.mark.parametrize("after_ns", [0, 1])
++async def test_prepared_before_expiry_but_first_join_expired_never_submits(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, after_ns: int
++) -> None:
++    assert owner.clock is clock
++    repository = subject._OllamaSettingsPersistence(owner)
++    deadline = _deadline(owner)
++    job = repository._prepare(_intent(), deadline_ns=deadline)
++    before = _counts(owner)
++    with _submissions(owner, monkeypatch) as submissions:
++        clock.advance_ns(deadline - clock.monotonic_ns() + after_ns)
++        with pytest.raises(TimeoutError, match="OLLAMA_SETTINGS_DEADLINE_ENDED") as caught:
++            await job._join()
++        assert submissions == []
++        assert job._completed_error is caught.value
++        assert job._completed_result is None
++        with pytest.raises(TimeoutError, match="OLLAMA_SETTINGS_DEADLINE_ENDED") as repeated:
++            await job._join()
++        assert repeated.value is caught.value
++        assert submissions == []
++    assert _counts(owner) == before
++
++
++@pytest.mark.asyncio
++async def test_created_owned_task_starting_after_expiry_never_submits(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    assert owner.clock is clock
++    repository = subject._OllamaSettingsPersistence(owner)
++    deadline = _deadline(owner)
++    job = repository._prepare(_intent(), deadline_ns=deadline)
++    before = _counts(owner)
++    entered, release = asyncio.Event(), asyncio.Event()
++    original = subject._SettingsWrite._run_owned
++
++    async def scheduled_later(self: subject._SettingsWrite) -> subject._PersistedOllamaSettings:
++        entered.set()
++        await release.wait()
++        return await original(self)
++
++    monkeypatch.setattr(subject._SettingsWrite, "_run_owned", scheduled_later)
++    with _submissions(owner, monkeypatch) as submissions:
++        caller = asyncio.create_task(job._join())
++        try:
++            async with asyncio.timeout(FUNCTIONAL_S):
++                await entered.wait()
++            assert clock.monotonic_ns() < deadline
++            clock.advance_ns(deadline - clock.monotonic_ns())
++            release.set()
++            with pytest.raises(TimeoutError, match="OLLAMA_SETTINGS_DEADLINE_ENDED"):
++                await caller
++            assert submissions == []
++            assert job._completed_result is None
++        finally:
++            release.set()
++            outcomes = await asyncio.gather(caller, return_exceptions=True)
++            assert all(
++                isinstance(outcome, (TimeoutError, subject._PersistedOllamaSettings))
++                for outcome in outcomes
++            )
++    assert _counts(owner) == before

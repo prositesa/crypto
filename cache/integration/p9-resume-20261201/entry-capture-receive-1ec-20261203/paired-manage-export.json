@@ -1,0 +1,33 @@
+{
+  "status": "CACHE_ONLY_NOT_APPLIED",
+  "source": "0d530f5957a2fd8ffbfd2cb47d9827905a864895",
+  "path": "config/settings/defaults.export.toml",
+  "source_export_sha256": "e798a9fab9a45286bcc0b1febaa47efe6dc31e80f992791b39437d9a7e551808",
+  "before_sha256": "f2a00d5979d7cc56a860f5a17ed4f63904cab40acf723910001ec042c65804bb",
+  "after_sha256": "c763ffb96e7376cf8e4a04f42f8b9fa50f6e04494b0b871892043b621bc71bd6",
+  "patch_sha256": "845d174f3ff2ce2c32862732b878c31a9dc10505c37cb33a16fef6f7d0e58694",
+  "patch_bytes": 1493,
+  "names": [
+    "manage.be_r",
+    "manage.funding.tau_s",
+    "manage.trail.activate_r",
+    "manage.trail.m",
+    "manage.tradfi.weekend_hold",
+    "manage.btc_shock_be",
+    "manage.review.interval_s",
+    "manage.review.max_per_day"
+  ],
+  "original_formatter_exact": true,
+  "original_manage_params_exact": true,
+  "original_14_key_nodes_exact": true,
+  "windows_product_runtime_or_pytest": false,
+  "checks": [
+    "stdlib TOML parse",
+    "exact8names added",
+    "alloriginalcurrentbytes prefix preserved"
+  ],
+  "limits": [
+    "Only eight manage blocks; inherited other export drift intentionally untouched",
+    "Needs scoped path lease before tracked application"
+  ]
+}

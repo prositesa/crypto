@@ -1,0 +1,48 @@
+{
+  "compile": {
+    "exit": 0,
+    "files": 1
+  },
+  "ruff": {
+    "exit": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+    ],
+    "elapsed_seconds": 0.999,
+    "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "log_bytes": 19
+  },
+  "format": {
+    "exit": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+    ],
+    "elapsed_seconds": 0.046,
+    "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "log_bytes": 25
+  },
+  "mypy": {
+    "exit": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--follow-imports=normal",
+      "--no-incremental",
+      "--no-sqlite-cache",
+      "--cache-dir=NUL",
+      "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+    ],
+    "elapsed_seconds": 12.179,
+    "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+    "log_bytes": 42
+  },
+  "grade": "TEST_ONLY_HOST_STATIC_NO_RUNTIME",
+  "source_sha256": "778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1"
+}

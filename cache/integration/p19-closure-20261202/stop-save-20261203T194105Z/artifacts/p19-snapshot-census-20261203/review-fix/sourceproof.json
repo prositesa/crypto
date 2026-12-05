@@ -1,0 +1,32 @@
+{
+  "baseline": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+  "receiver_before": {
+    "src/trader/store/snapshot_census.py": "2896f15dd6e50f63a33897fe474a75fa3e32d8bc53c57a37ef4e5f8ff074dca2",
+    "tests/unit/store/test_snapshot_census.py": "b684a9538078b69f016d55bb3f031b12592dcd4e06abafd8baffa717fb13fe31"
+  },
+  "files": {
+    "src/trader/store/snapshot_census.py": {
+      "sha256": "c842592cf6039f86f0505cb6f1cfcdd583371586dda87ed4bcc721e0ec706224",
+      "bytes": 15127,
+      "compile": "PASS"
+    },
+    "tests/unit/store/test_snapshot_census.py": {
+      "sha256": "ec27348837b3ff6985954146316aea0c64d40e0f6525cd7f3044e96974dd1aa4",
+      "bytes": 19327,
+      "compile": "PASS"
+    }
+  },
+  "review_repairs": [
+    "OPEN1 shared group-aware public census/prune storage failure recorder; ordinary cancellation not poison",
+    "OPEN2 short metadata-only operation admission; competitors refuse before effects change or FD close"
+  ],
+  "static_repairs": [
+    "BLE001 suppression moved to actual grouped innercleanup handler",
+    "TC imports ordered",
+    "test original retention_plan imported from defining backup_model module; actual census module binding remains instrumented"
+  ],
+  "test_functions": 14,
+  "selected_cases": 15,
+  "ruff_format_mypy": "UNPROVEN in restricted environment; Root runs original tools via approved path",
+  "runtime": "UNRUN; no imports or behavior executed"
+}

@@ -1,0 +1,25 @@
+{
+  "source_sha256": "ffef8c89ac8e37fb183d17a8ed3440b05db488137d35d37b8e75c6277ead7341",
+  "module_compile": "PASS",
+  "embedded_children": "NONE_IN_NEW_FILE",
+  "test_count": 1,
+  "source_behavior": "UNRUN",
+  "product_changed": false,
+  "commands": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\integration\\service\\test_p19_system_recovery.py:139:47\n    |\n138 |     async with (\n    -         original._reopen_actual_economic_case(\n    -             inputs, monkeypatch, expected_saved=saved\n    -         ) as case,\n139 +         original._reopen_actual_economic_case(inputs, monkeypatch, expected_saved=saved) as case,\n140 |         original._original_recovery_graph(case) as (records, engine),\n    |\n\n1 file would be reformatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  }
+}

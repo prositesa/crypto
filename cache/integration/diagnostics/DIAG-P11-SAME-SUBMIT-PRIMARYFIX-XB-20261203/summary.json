@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P11-SAME-SUBMIT-PRIMARYFIX-XB-20261203",
+ "head": "6f4da17cf8d0347b3dd3d25f861c0cac800da84f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_management_submit_completion.py::test_same_submit_collects_original_tool_result_after_management_callback_fault"
+ ],
+ "started_utc": "2026-12-03T15:01:52.239360+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 352132,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.5,
+   "tail": "{\"files\": 2925, \"directories\": 212, \"skipped\": 0}",
+   "files": 2925,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 44.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_management_submit_completion.py::test_same_submit_collects_original_tool_result_after_management_callback_fault",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

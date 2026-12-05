@@ -1,0 +1,1457 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/promo
+..........F.....F.................................................F..... [  3%]
+........................................................................ [  7%]
+.......................................FFFF.F.......................FFFF [ 11%]
+FFFF.................................................................... [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+....................FF...F.............................................. [ 70%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+...................F.F...F........F..................................... [ 96%]
+...................................F..FF......FF........................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_valid_combined_audit_envelope_may_exceed_one_document_cap ________
+tests/unit/promo/test_approval_assessment.py:551: in test_valid_combined_audit_envelope_may_exceed_one_document_cap
+    run_case(_case_test_valid_combined_audit_envelope_may_exceed_one_document_cap(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_approval_assessment.py:528: in _case_test_valid_combined_audit_envelope_may_exceed_one_document_cap
+    request = PromotionInput.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for PromotionInput
+E   version_id
+E     Value error, not a valid strategy version id [type=value_error, input_value='strategy@v11111111111111...111111111111.0#01234567', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E   candidate_ids.0
+E     Value error, not a valid strategy version id [type=value_error, input_value='strategy@v11111111111111...111111111111.0#01234567', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E   candidate_ids
+E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=('strategy@v1111111111111...1111111111.0#01234567',), input_type=tuple]
+E       For further information visit https://errors.pydantic.dev/2.13/v/too_short
+_ test_controlled_applicability_matches_core_approval_with_other_owners_missing _
+tests/unit/promo/test_approval_owner.py:244: in test_controlled_applicability_matches_core_approval_with_other_owners_missing
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_approval_owner.py:237: in _case_test_controlled_applicability_matches_core_approval_with_other_owners_missing
+    runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_approval_owner.py:213: in read
+    repository = PromotionRepository(runtime.core_writer)
+                                     ^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+____ test_cold_observe_missing_owners_is_durable_without_an_invented_state _____
+tests/unit/promo/test_core_desk.py:228: in test_cold_observe_missing_owners_is_durable_without_an_invented_state
+    run_case(_case_test_cold_observe_missing_owners_is_durable_without_an_invented_state(tmp_path))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_core_desk.py:171: in _case_test_cold_observe_missing_owners_is_durable_without_an_invented_state
+    assert result.missing_owners == (
+E   AssertionError: assert ('EFFECTIVE_POLICY_OWNER', 'FORWARD_FAMILY_OWNER', 'STRATEGY_REGISTRY_OWNER') == ('EFFECTIVE_POLICY_OWNER', 'FORWARD_FAMILY_OWNER', 'OBSERVE_READINESS_OWNER', 'STRATEGY_REGISTRY_OWNER')
+E     
+E     At index 2 diff: 'STRATEGY_REGISTRY_OWNER' != 'OBSERVE_READINESS_OWNER'
+E     Right contains one more item: 'STRATEGY_REGISTRY_OWNER'
+E     
+E     Full diff:
+E       (
+E           'EFFECTIVE_POLICY_OWNER',
+E           'FORWARD_FAMILY_OWNER',
+E     -     'OBSERVE_READINESS_OWNER',
+E           'STRATEGY_REGISTRY_OWNER',
+E       )
+___ test_observation_uses_current_policy_and_retains_partial_native_unknown ____
+tests/unit/promo/test_monitor_pending.py:550: in test_observation_uses_current_policy_and_retains_partial_native_unknown
+    run_case(_case_test_observation_uses_current_policy_and_retains_partial_native_unknown(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_monitor_pending.py:514: in _case_test_observation_uses_current_policy_and_retains_partial_native_unknown
+    result = await observe(runtime, source, registered, monitor, "unit:partial")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_monitor_pending.py:318: in observe
+    result = await monitor.execute(
+src/trader/learn/promote/monitor.py:108: in execute
+    return await self.repository.monitor(
+src/trader/store/repos/promotion.py:1569: in monitor
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1662: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:248: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1651: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1710: in _evaluate_pending
+    decision = evaluator(writer, snapshot, request, sources)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1567: in dispatch
+    return evaluator(writer, snapshot, command)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:106: in evaluate
+    return self.decide(writer, snapshot, command, operation_id, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:200: in decide
+    return self._observe(writer, snapshot, request, operation_id, deadline_ns, policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:247: in _observe
+    original = self.observation_owner.read_pending(
+tests/unit/promo/test_monitor_pending.py:251: in read_pending
+    decision = evaluate_major(
+src/trader/learn/gate/major.py:193: in evaluate_major
+    major = read_major_facts(
+src/trader/learn/gate/major.py:159: in read_major_facts
+    source, payload = _decode(original)
+                      ^^^^^^^^^^^^^^^^^
+src/trader/learn/gate/major.py:119: in _decode
+    raise ValueError("MAJOR_ORIGINAL_SOURCE_REF_MISMATCH")
+E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH
+__________ test_duplicate_and_actual_clear_never_ack_original_pending __________
+tests/unit/promo/test_monitor_pending.py:593: in test_duplicate_and_actual_clear_never_ack_original_pending
+    run_case(_case_test_duplicate_and_actual_clear_never_ack_original_pending(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_monitor_pending.py:558: in _case_test_duplicate_and_actual_clear_never_ack_original_pending
+    first = await observe(runtime, source, registered, monitor, "unit:first")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_monitor_pending.py:318: in observe
+    result = await monitor.execute(
+src/trader/learn/promote/monitor.py:108: in execute
+    return await self.repository.monitor(
+src/trader/store/repos/promotion.py:1569: in monitor
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1662: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:248: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1651: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1710: in _evaluate_pending
+    decision = evaluator(writer, snapshot, request, sources)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1567: in dispatch
+    return evaluator(writer, snapshot, command)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:106: in evaluate
+    return self.decide(writer, snapshot, command, operation_id, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:200: in decide
+    return self._observe(writer, snapshot, request, operation_id, deadline_ns, policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:247: in _observe
+    original = self.observation_owner.read_pending(
+tests/unit/promo/test_monitor_pending.py:251: in read_pending
+    decision = evaluate_major(
+src/trader/learn/gate/major.py:193: in evaluate_major
+    major = read_major_facts(
+src/trader/learn/gate/major.py:159: in read_major_facts
+    source, payload = _decode(original)
+                      ^^^^^^^^^^^^^^^^^
+src/trader/learn/gate/major.py:119: in _decode
+    raise ValueError("MAJOR_ORIGINAL_SOURCE_REF_MISMATCH")
+E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH
+__ test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep ___
+tests/unit/promo/test_monitor_pending.py:632: in test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_monitor_pending.py:601: in _case_test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep
+    first = await observe(runtime, source, registered, monitor, "unit:before-backstep")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_monitor_pending.py:318: in observe
+    result = await monitor.execute(
+src/trader/learn/promote/monitor.py:108: in execute
+    return await self.repository.monitor(
+src/trader/store/repos/promotion.py:1569: in monitor
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1662: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:248: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1651: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1710: in _evaluate_pending
+    decision = evaluator(writer, snapshot, request, sources)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1567: in dispatch
+    return evaluator(writer, snapshot, command)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:106: in evaluate
+    return self.decide(writer, snapshot, command, operation_id, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:200: in decide
+    return self._observe(writer, snapshot, request, operation_id, deadline_ns, policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:247: in _observe
+    original = self.observation_owner.read_pending(
+tests/unit/promo/test_monitor_pending.py:251: in read_pending
+    decision = evaluate_major(
+src/trader/learn/gate/major.py:193: in evaluate_major
+    major = read_major_facts(
+src/trader/learn/gate/major.py:159: in read_major_facts
+    source, payload = _decode(original)
+                      ^^^^^^^^^^^^^^^^^
+src/trader/learn/gate/major.py:119: in _decode
+    raise ValueError("MAJOR_ORIGINAL_SOURCE_REF_MISMATCH")
+E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH
+_________ test_original_public_desk_hold_preserves_all_pending_sources _________
+tests/unit/promo/test_monitor_pending.py:678: in test_original_public_desk_hold_preserves_all_pending_sources
+    run_case(_case_test_original_public_desk_hold_preserves_all_pending_sources(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_monitor_pending.py:642: in _case_test_original_public_desk_hold_preserves_all_pending_sources
+    pending = await observe(runtime, source, registered, monitor, "unit:before-desk")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_monitor_pending.py:318: in observe
+    result = await monitor.execute(
+src/trader/learn/promote/monitor.py:108: in execute
+    return await self.repository.monitor(
+src/trader/store/repos/promotion.py:1569: in monitor
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1662: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:248: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1651: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1710: in _evaluate_pending
+    decision = evaluator(writer, snapshot, request, sources)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1567: in dispatch
+    return evaluator(writer, snapshot, command)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:106: in evaluate
+    return self.decide(writer, snapshot, command, operation_id, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:200: in decide
+    return self._observe(writer, snapshot, request, operation_id, deadline_ns, policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:247: in _observe
+    original = self.observation_owner.read_pending(
+tests/unit/promo/test_monitor_pending.py:251: in read_pending
+    decision = evaluate_major(
+src/trader/learn/gate/major.py:193: in evaluate_major
+    major = read_major_facts(
+src/trader/learn/gate/major.py:159: in read_major_facts
+    source, payload = _decode(original)
+                      ^^^^^^^^^^^^^^^^^
+src/trader/learn/gate/major.py:119: in _decode
+    raise ValueError("MAJOR_ORIGINAL_SOURCE_REF_MISMATCH")
+E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH
+____ test_real_cas_and_operation_source_conflicts_preserve_original_pending ____
+tests/unit/promo/test_monitor_pending.py:809: in test_real_cas_and_operation_source_conflicts_preserve_original_pending
+    run_case(_case_test_real_cas_and_operation_source_conflicts_preserve_original_pending(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_monitor_pending.py:772: in _case_test_real_cas_and_operation_source_conflicts_preserve_original_pending
+    result = await observe(runtime, source, registered, monitor, "unit:cas")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_monitor_pending.py:318: in observe
+    result = await monitor.execute(
+src/trader/learn/promote/monitor.py:108: in execute
+    return await self.repository.monitor(
+src/trader/store/repos/promotion.py:1569: in monitor
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1662: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:248: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1651: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1710: in _evaluate_pending
+    decision = evaluator(writer, snapshot, request, sources)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1567: in dispatch
+    return evaluator(writer, snapshot, command)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:106: in evaluate
+    return self.decide(writer, snapshot, command, operation_id, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:200: in decide
+    return self._observe(writer, snapshot, request, operation_id, deadline_ns, policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/learn/promote/monitor.py:247: in _observe
+    original = self.observation_owner.read_pending(
+tests/unit/promo/test_monitor_pending.py:251: in read_pending
+    decision = evaluate_major(
+src/trader/learn/gate/major.py:193: in evaluate_major
+    major = read_major_facts(
+src/trader/learn/gate/major.py:159: in read_major_facts
+    source, payload = _decode(original)
+                      ^^^^^^^^^^^^^^^^^
+src/trader/learn/gate/major.py:119: in _decode
+    raise ValueError("MAJOR_ORIGINAL_SOURCE_REF_MISMATCH")
+E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH
+_ test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate _
+tests/unit/promo/test_original_owners.py:329: in test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:284: in _case_test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate
+    facts = read(runtime, original, monkeypatch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_native_full81_survives_request_and_owner_projection_without_winner_filter _
+tests/unit/promo/test_original_owners.py:355: in test_native_full81_survives_request_and_owner_projection_without_winner_filter
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:342: in _case_test_native_full81_survives_request_and_owner_projection_without_winner_filter
+    facts = read(runtime, original)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_missing_original_member_source_is_whole_family_missing_not_smaller_family _
+tests/unit/promo/test_original_owners.py:385: in test_missing_original_member_source_is_whole_family_missing_not_smaller_family
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:377: in _case_test_missing_original_member_source_is_whole_family_missing_not_smaller_family
+    facts = read(runtime, changed)
+            ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+____________ test_native_subset_policy_cannot_relabel_whole_cohort _____________
+tests/unit/promo/test_original_owners.py:403: in test_native_subset_policy_cannot_relabel_whole_cohort
+    run_case(_case_test_native_subset_policy_cannot_relabel_whole_cohort(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:397: in _case_test_native_subset_policy_cannot_relabel_whole_cohort
+    read(runtime, original)
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_current_settings_change_preserves_actual_registration_but_policy_is_missing _
+tests/unit/promo/test_original_owners.py:421: in test_current_settings_change_preserves_actual_registration_but_policy_is_missing
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:411: in _case_test_current_settings_change_preserves_actual_registration_but_policy_is_missing
+    facts = read(runtime, original)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade _
+tests/unit/promo/test_original_owners.py:482: in test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:467: in _case_test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade
+    facts = read(runtime, replace(original, documents=documents), request=command)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[False] _
+tests/unit/promo/test_original_owners.py:606: in test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:589: in _case_test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin
+    facts = read(runtime, changed, monkeypatch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[True] _
+tests/unit/promo/test_original_owners.py:606: in test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_original_owners.py:587: in _case_test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin
+    read(runtime, changed, monkeypatch=monkeypatch)
+tests/unit/promo/test_original_owners.py:276: in read
+    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_original_owners.py:243: in admitted
+    snapshot = PromotionRepository(store.core_writer).capture_pending(
+                                   ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys _
+tests/unit/promo/test_promo_keys.py:227: in test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys
+    assert _remainder() == set(NOT_CONSUMED_YET)
+E   AssertionError: assert {'promo.demote.dq.max_hours', 'promo.paper.slip_ratio_max', 'promo.retire.window_days', 'promo.demote.dq.action', 'promo.paper.backtest_consistency_z', 'promo.paper.min_n_eff', 'promo.demote.exec_incidents.max', 'promo.demote.drawdown.hard_fraction', 'promo.paper.min_trades', 'promo.retire.max_demotions', 'promo.demote.slip_error', 'promo.paper.eprocess_alpha', 'promo.probation.min_days', 'promo.alloc.live.cap_fraction', 'promo.demote.flatten_after_s', 'promo.demote.drawdown.soft_fraction', 'promo.demote.protection_failures.max', 'promo.demote.exec_incidents.action', 'promo.probation.min_trades', 'promo.demote.expectancy.arl0_trades', 'promo.demote.exec_incidents.window_days', 'promo.demote.aal.action', 'promo.demote.protection_failures.action', 'promo.paper.min_regimes', 'promo.demote.drawdown.action', 'promo.demote.expectancy.action', 'promo.demote.open_positions_policy', 'promo.demote.slip_error.action', 'promo.demote.aal.max_hours', 'promo.paper.min_days', 'promo.paper.elond'} == {'promo.demote.flatten_after_s', 'promo.demote.dq.max_hours', 'promo.demote.drawdown.soft_fraction', 'promo.demote.protection_failures.max', 'promo.demote.exec_incidents.action', 'promo.demote.expectancy.arl0_trades', 'promo.retire.window_days', 'promo.demote.exec_incidents.window_days', 'promo.demote.aal.action', 'promo.demote.protection_failures.action', 'promo.demote.dq.action', 'promo.demote.drawdown.action', 'promo.demote.exec_incidents.max', 'promo.demote.expectancy.action', 'promo.demote.drawdown.hard_fraction', 'promo.demote.slip_error.action', 'promo.demote.open_positions_policy', 'promo.demote.aal.max_hours', 'promo.retire.max_demotions', 'promo.demote.slip_error'}
+E     
+E     Extra items in the left set:
+E     'promo.paper.slip_ratio_max'
+E     'promo.paper.min_n_eff'
+E     'promo.paper.min_trades'
+E     'promo.probation.min_days'
+E     'promo.probation.min_trades'
+E     'promo.alloc.live.cap_fraction'
+E     'promo.paper.min_days'
+E     'promo.paper.min_regimes'
+E     'promo.paper.backtest_consistency_z'
+E     'promo.paper.elond'
+E     'promo.paper.eprocess_alpha'
+E     
+E     Full diff:
+E       {
+E     +     'promo.alloc.live.cap_fraction',
+E           'promo.demote.aal.action',
+E           'promo.demote.aal.max_hours',
+E           'promo.demote.dq.action',
+E           'promo.demote.dq.max_hours',
+E           'promo.demote.drawdown.action',
+E           'promo.demote.drawdown.hard_fraction',
+E           'promo.demote.drawdown.soft_fraction',
+E           'promo.demote.exec_incidents.action',
+E           'promo.demote.exec_incidents.max',
+E           'promo.demote.exec_incidents.window_days',
+E           'promo.demote.expectancy.action',
+E           'promo.demote.expectancy.arl0_trades',
+E           'promo.demote.flatten_after_s',
+E           'promo.demote.open_positions_policy',
+E           'promo.demote.protection_failures.action',
+E           'promo.demote.protection_failures.max',
+E           'promo.demote.slip_error',
+E           'promo.demote.slip_error.action',
+E     +     'promo.paper.backtest_consistency_z',
+E     +     'promo.paper.elond',
+E     +     'promo.paper.eprocess_alpha',
+E     +     'promo.paper.min_days',
+E     +     'promo.paper.min_n_eff',
+E     +     'promo.paper.min_regimes',
+E     +     'promo.paper.min_trades',
+E     +     'promo.paper.slip_ratio_max',
+E     +     'promo.probation.min_days',
+E     +     'promo.probation.min_trades',
+E           'promo.retire.max_demotions',
+E           'promo.retire.window_days',
+E       }
+_______ test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key _______
+tests/unit/promo/test_promo_keys.py:240: in test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key
+    assert (_unregistered(), _remainder()) == (set(), set(NOT_CONSUMED_YET))
+E   AssertionError: assert (set(), {'promo.demote.dq.max_hours', 'promo.paper.slip_ratio_max', 'promo.retire.window_days', 'promo.demote.dq.action', 'promo.paper.backtest_consistency_z', 'promo.paper.min_n_eff', 'promo.demote.exec_incidents.max', 'promo.demote.drawdown.hard_fraction', 'promo.paper.min_trades', 'promo.retire.max_demotions', 'promo.demote.slip_error', 'promo.paper.eprocess_alpha', 'promo.probation.min_days', 'promo.alloc.live.cap_fraction', 'promo.demote.flatten_after_s', 'promo.demote.drawdown.soft_fraction', 'promo.demote.protection_failures.max', 'promo.demote.exec_incidents.action', 'promo.probation.min_trades', 'promo.demote.expectancy.arl0_trades', 'promo.demote.exec_incidents.window_days', 'promo.demote.aal.action', 'promo.demote.protection_failures.action', 'promo.paper.min_regimes', 'promo.demote.drawdown.action', 'promo.demote.expectancy.action', 'promo.demote.open_positions_policy', 'promo.demote.slip_error.action', 'promo.demote.aal.max_hours', 'promo.paper.min_days', 'promo.paper.elond'}) == (set(), {'promo.demote.flatten_after_s', 'promo.demote.dq.max_hours', 'promo.demote.drawdown.soft_fraction', 'promo.demote.protection_failures.max', 'promo.demote.exec_incidents.action', 'promo.demote.expectancy.arl0_trades', 'promo.retire.window_days', 'promo.demote.exec_incidents.window_days', 'promo.demote.aal.action', 'promo.demote.protection_failures.action', 'promo.demote.dq.action', 'promo.demote.drawdown.action', 'promo.demote.exec_incidents.max', 'promo.demote.expectancy.action', 'promo.demote.drawdown.hard_fraction', 'promo.demote.slip_error.action', 'promo.demote.open_positions_policy', 'promo.demote.aal.max_hours', 'promo.retire.max_demotions', 'promo.demote.slip_error'})
+E     
+E     At index 1 diff: {'promo.demote.dq.max_hours', 'promo.paper.slip_ratio_max', 'promo.retire.window_days', 'promo.demote.dq.action', 'promo.paper.backtest_consistency_z', 'promo.paper.min_n_eff', 'promo.demote.exec_incidents.max', 'promo.demote.drawdown.hard_fraction', 'promo.paper.min_trades', 'promo.retire.max_demotions', 'promo.demote.slip_error', 'promo.paper.eprocess_alpha', 'promo.probation.min_days', 'promo.alloc.live.cap_fraction', 'promo.demote.flatten_after_s', 'promo.demote.drawdown.soft_fraction', 'promo.demote.protection_failures.max', 'promo.demote.exec_incidents.action', 'promo.probation.min_trades', 'promo.demote.expectancy.arl0_trades', 'promo.demote.exec_incidents.window_days', 'promo.demote.aal.action', 'promo.demote.protection_failures.action', 'promo.paper.min_regimes', 'promo.demote.drawdown.action', 'promo.demote.expectancy.action', 'promo.demote.open_positions_policy', 'promo.demote.slip_error.action', 'promo.demote.aal.max_hours', 'promo.paper.min_days', 'promo.paper.elond'} != {'promo.demote.flatten_after_s', 'promo.demote.dq.max_hours', 'promo.demote.drawdown.soft_fraction', 'promo.demote.protection_failures.max', 'promo.demote.exec_incidents.action', 'promo.demote.expectancy.arl0_trades', 'promo.retire.window_days', 'promo.demote.exec_incidents.window_days', 'promo.demote.aal.action', 'promo.demote.protection_failures.action', 'promo.demote.dq.action', 'promo.demote.drawdown.action', 'promo.demote.exec_incidents.max', 'promo.demote.expectancy.action', 'promo.demote.drawdown.hard_fraction', 'promo.demote.slip_error.action', 'promo.demote.open_positions_policy', 'promo.demote.aal.max_hours', 'promo.retire.max_demotions', 'promo.demote.slip_error'}
+E     
+E     Full diff:
+E       (
+E           set(),
+E           {
+E     +         'promo.alloc.live.cap_fraction',
+E               'promo.demote.aal.action',
+E               'promo.demote.aal.max_hours',
+E               'promo.demote.dq.action',
+E               'promo.demote.dq.max_hours',
+E               'promo.demote.drawdown.action',
+E               'promo.demote.drawdown.hard_fraction',
+E               'promo.demote.drawdown.soft_fraction',
+E               'promo.demote.exec_incidents.action',
+E               'promo.demote.exec_incidents.max',
+E               'promo.demote.exec_incidents.window_days',
+E               'promo.demote.expectancy.action',
+E               'promo.demote.expectancy.arl0_trades',
+E               'promo.demote.flatten_after_s',
+E               'promo.demote.open_positions_policy',
+E               'promo.demote.protection_failures.action',
+E               'promo.demote.protection_failures.max',
+E               'promo.demote.slip_error',
+E               'promo.demote.slip_error.action',
+E     +         'promo.paper.backtest_consistency_z',
+E     +         'promo.paper.elond',
+E     +         'promo.paper.eprocess_alpha',
+E     +         'promo.paper.min_days',
+E     +         'promo.paper.min_n_eff',
+E     +         'promo.paper.min_regimes',
+E     +         'promo.paper.min_trades',
+E     +         'promo.paper.slip_ratio_max',
+E     +         'promo.probation.min_days',
+E     +         'promo.probation.min_trades',
+E               'promo.retire.max_demotions',
+E               'promo.retire.window_days',
+E           },
+E       )
+___ test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling ___
+tests/unit/promo/test_promo_keys.py:326: in test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling
+    assert allocation == from_tiers == expected_caps == {CAP_CONTROLLED_LIVE, CAP_FULL_LIVE}
+E   AssertionError: assert {'promo.alloc.FULL_LIVE.cap_fraction', 'promo.alloc.live.cap_fraction', 'promo.alloc.CONTROLLED_LIVE.cap_fraction'} == {'promo.alloc.FULL_LIVE.cap_fraction', 'promo.alloc.CONTROLLED_LIVE.cap_fraction'}
+E     
+E     Extra items in the left set:
+E     'promo.alloc.live.cap_fraction'
+E     
+E     Full diff:
+E       {
+E           'promo.alloc.CONTROLLED_LIVE.cap_fraction',
+E           'promo.alloc.FULL_LIVE.cap_fraction',
+E     +     'promo.alloc.live.cap_fraction',
+E       }
+___ test_empty_config_uses_original_defaults_without_cap_or_permission_rows ____
+tests/unit/promo/test_promotion_policy.py:260: in test_empty_config_uses_original_defaults_without_cap_or_permission_rows
+    run_case(_case_test_empty_config_uses_original_defaults_without_cap_or_permission_rows(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_promotion_policy.py:238: in _case_test_empty_config_uses_original_defaults_without_cap_or_permission_rows
+    assert _counts(runtime) == (before[0] + 1, 0, 0)
+E   assert (4, 1, 0) == (4, 0, 0)
+E     
+E     At index 1 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E           4,
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E           0,
+E       )
+_____ test_unrelated_original_s_update_does_not_invalidate_selected_policy _____
+tests/unit/promo/test_promotion_policy.py:315: in test_unrelated_original_s_update_does_not_invalidate_selected_policy
+    run_case(_case_test_unrelated_original_s_update_does_not_invalidate_selected_policy(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_promotion_policy.py:301: in _case_test_unrelated_original_s_update_does_not_invalidate_selected_policy
+    _config(
+tests/unit/promo/test_promotion_policy.py:156: in _config
+    store.core_writer.call(
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_promotion_policy.py:157: in <lambda>
+    lambda writer: _seed_data(writer, document, store.clock),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_native_configuration.py:55: in _seed_data
+    insert_pending(writer, native, head.sequence)
+src/trader/store/repos/base.py:341: in insert_pending
+    writer.execute(
+src/trader/store/connection.py:720: in execute
+    cursor = self._connection().execute(sql, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: UNIQUE constraint failed: config.key, config.version
+__ test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes __
+tests/unit/promo/test_promotion_policy.py:517: in test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_promotion_policy.py:470: in _case_test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes
+    await _hold(runtime, members[0], "storage:pin:one", pin=pin)
+tests/unit/promo/test_promotion_policy.py:220: in _hold
+    result = await repository.evaluate(
+src/trader/store/repos/promotion.py:1496: in evaluate
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1662: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:248: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1651: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1778: in _evaluate_pending
+    self._persist(writer, request, request_hash, result, snapshot)
+src/trader/store/repos/promotion.py:1990: in _persist
+    self._persist_pins(writer, decision.state, decision.record.verdict, audit.sequence)
+src/trader/store/repos/promotion.py:1871: in _persist_pins
+    raise PromotionStoreError("PROMOTION_NEW_PIN_REQUIRES_DEMOTION")
+E   trader.store.repos.promotion.PromotionStoreError: PROMOTION_NEW_PIN_REQUIRES_DEMOTION
+_____ test_cancellation_drains_single_admitted_full_publication_and_replay _____
+tests/unit/promo/test_promotion_policy.py:744: in test_cancellation_drains_single_admitted_full_publication_and_replay
+    run_case(_case_test_cancellation_drains_single_admitted_full_publication_and_replay(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_promotion_policy.py:718: in _case_test_cancellation_drains_single_admitted_full_publication_and_replay
+    _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
+    ^^^^^^^^^^^^^^
+tests/unit/promo/test_promotion_policy.py:97: in _repo
+    store.core_writer, max_definition_bytes=_BOUND, max_audit_rows=audit_rows
+    ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:456: in result
+    raise TimeoutError()
+E   TimeoutError
+_ test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction _
+tests/unit/promo/test_promotion_repository.py:2182: in test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_promotion_repository.py:2155: in _case_test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction
+    runtime.core_writer.call(pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_promotion_repository.py:2138: in pending
+    assert runtime.core_writer.audit_connection_is_owned(writer)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_ test_current_core_source_association_and_original_deadline_are_checked_before_effects[deadline] _
+tests/unit/promo/test_promotion_repository.py:2229: in test_current_core_source_association_and_original_deadline_are_checked_before_effects
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_promotion_repository.py:2210: in _case_current_core_source_association_and_original_deadline_are_checked_before_effects
+    await repository.evaluate(
+src/trader/store/repos/promotion.py:1496: in evaluate
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1662: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:248: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1651: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1710: in _evaluate_pending
+    decision = evaluator(writer, snapshot, request, sources)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1494: in dispatch
+    return evaluator(writer, snapshot, command, sources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_promotion_repository.py:2006: in hold
+    record = CorePromotionEvaluation.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for CorePromotionEvaluation
+E   context
+E     Value error, PROMOTION_CURRENT_OWNER_DEADLINE_MISMATCH [type=value_error, input_value=CoreEvaluationContext(kin...), champion_share=None)), input_type=CoreEvaluationContext]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_constructor_only_composes_same_original_objects_without_writer_job_or_effect _
+tests/unit/promo/test_promotion_runtime.py:125: in test_constructor_only_composes_same_original_objects_without_writer_job_or_effect
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_promotion_runtime.py:105: in _case_test_constructor_only_composes_same_original_objects_without_writer_job_or_effect
+    composed = composition(runtime)
+               ^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_promotion_runtime.py:37: in composition
+    store.core_writer,
+    ^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+tests/unit/promo/test_promotion_runtime.py:100: in forbidden
+    pytest.fail("PromotionRuntime construction opened a Store job")
+E   Failed: PromotionRuntime construction opened a Store job
+_ test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published _
+tests/unit/promo/test_strategy_lookup.py:91: in test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published
+    run_case(
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_strategy_lookup.py:83: in _case_test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published
+    assert runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == original
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_lookup.py:75: in read
+    found = _repository(runtime).find_definition_pending(
+            ^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_registration.py:107: in _repository
+    return StrategyRepository(runtime.core_writer, max_definition_bytes=bound)
+                              ^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_______ test_lookup_keeps_real_short_id_collision_refusal_without_writes _______
+tests/unit/promo/test_strategy_lookup.py:126: in test_lookup_keeps_real_short_id_collision_refusal_without_writes
+    run_case(_case_test_lookup_keeps_real_short_id_collision_refusal_without_writes(runtime))
+tests/unit/promo/async_support.py:25: in run_case
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/async_support.py:23: in bounded
+    await operation
+tests/unit/promo/test_strategy_lookup.py:119: in _case_test_lookup_keeps_real_short_id_collision_refusal_without_writes
+    runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_lookup.py:112: in read
+    _repository(runtime).find_definition_pending(
+    ^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_registration.py:107: in _repository
+    return StrategyRepository(runtime.core_writer, max_definition_bytes=bound)
+                              ^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+=========================== short test summary info ============================
+FAILED tests/unit/promo/test_approval_assessment.py::test_valid_combined_audit_envelope_may_exceed_one_document_cap
+FAILED tests/unit/promo/test_approval_owner.py::test_controlled_applicability_matches_core_approval_with_other_owners_missing
+FAILED tests/unit/promo/test_core_desk.py::test_cold_observe_missing_owners_is_durable_without_an_invented_state
+FAILED tests/unit/promo/test_monitor_pending.py::test_observation_uses_current_policy_and_retains_partial_native_unknown
+FAILED tests/unit/promo/test_monitor_pending.py::test_duplicate_and_actual_clear_never_ack_original_pending
+FAILED tests/unit/promo/test_monitor_pending.py::test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep
+FAILED tests/unit/promo/test_monitor_pending.py::test_original_public_desk_hold_preserves_all_pending_sources
+FAILED tests/unit/promo/test_monitor_pending.py::test_real_cas_and_operation_source_conflicts_preserve_original_pending
+FAILED tests/unit/promo/test_original_owners.py::test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate
+FAILED tests/unit/promo/test_original_owners.py::test_native_full81_survives_request_and_owner_projection_without_winner_filter
+FAILED tests/unit/promo/test_original_owners.py::test_missing_original_member_source_is_whole_family_missing_not_smaller_family
+FAILED tests/unit/promo/test_original_owners.py::test_native_subset_policy_cannot_relabel_whole_cohort
+FAILED tests/unit/promo/test_original_owners.py::test_current_settings_change_preserves_actual_registration_but_policy_is_missing
+FAILED tests/unit/promo/test_original_owners.py::test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade
+FAILED tests/unit/promo/test_original_owners.py::test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[False]
+FAILED tests/unit/promo/test_original_owners.py::test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[True]
+FAILED tests/unit/promo/test_promo_keys.py::test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys
+FAILED tests/unit/promo/test_promo_keys.py::test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key
+FAILED tests/unit/promo/test_promo_keys.py::test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling
+FAILED tests/unit/promo/test_promotion_policy.py::test_empty_config_uses_original_defaults_without_cap_or_permission_rows
+FAILED tests/unit/promo/test_promotion_policy.py::test_unrelated_original_s_update_does_not_invalidate_selected_policy
+FAILED tests/unit/promo/test_promotion_policy.py::test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes
+FAILED tests/unit/promo/test_promotion_policy.py::test_cancellation_drains_single_admitted_full_publication_and_replay
+FAILED tests/unit/promo/test_promotion_repository.py::test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction
+FAILED tests/unit/promo/test_promotion_repository.py::test_current_core_source_association_and_original_deadline_are_checked_before_effects[deadline]
+FAILED tests/unit/promo/test_promotion_runtime.py::test_constructor_only_composes_same_original_objects_without_writer_job_or_effect
+FAILED tests/unit/promo/test_strategy_lookup.py::test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published
+FAILED tests/unit/promo/test_strategy_lookup.py::test_lookup_keeps_real_short_id_collision_refusal_without_writes
+28 failed, 1917 passed in 385.64s (0:06:25)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T15:11:07.084154+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 238732, "steps": {"snapshot": {"exit": 0, "seconds": 90.3, "tail": "{\"files\": 3152, \"directories\": 227, \"skipped\": 0}", "files": 3152, "directories": 227, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 390.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 28, "passed": 1917}, "deselected": 0, "failures": [{"id": "tests/unit/promo/test_approval_assessment.py::test_valid_combined_audit_envelope_may_exceed_one_document_cap", "kind": "failed", "fingerprint": "cbf93598947924bcbd32881b25f99a351d389aecbb871dfb6a92c471e8c4823c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for PromotionInput", "E   version_id", "E     Value error, not a valid strategy version id [type=value_error, input_value='strategy@v11111111111111...111111111111.0#01234567', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E   candidate_ids.0", "E     Value error, not a valid strategy version id [type=value_error, input_value='strategy@v11111111111111...111111111111.0#01234567', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E   candidate_ids", "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=('strategy@v1111111111111...1111111111.0#01234567',), input_type=tuple]", "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"]}, {"id": "tests/unit/promo/test_approval_owner.py::test_controlled_applicability_matches_core_approval_with_other_owners_missing", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_core_desk.py::test_cold_observe_missing_owners_is_durable_without_an_invented_state", "kind": "failed", "fingerprint": "540de3a689384a5efab449e2086c5533b068563ddf29ffe1332d04a43d71d364", "lines": ["E   AssertionError: assert ('EFFECTIVE_POLICY_OWNER', 'FORWARD_FAMILY_OWNER', 'STRATEGY_REGISTRY_OWNER') == ('EFFECTIVE_POLICY_OWNER', 'FORWARD_FAMILY_OWNER', 'OBSERVE_READINESS_OWNER', 'STRATEGY_REGISTRY_OWNER')", "E", "E     At index 2 diff: 'STRATEGY_REGISTRY_OWNER' != 'OBSERVE_READINESS_OWNER'", "E     Right contains one more item: 'STRATEGY_REGISTRY_OWNER'", "E", "E     Full diff:", "E       (", "E           'EFFECTIVE_POLICY_OWNER',", "E           'FORWARD_FAMILY_OWNER',", "E     -     'OBSERVE_READINESS_OWNER',", "E           'STRATEGY_REGISTRY_OWNER',", "E       )"]}, {"id": "tests/unit/promo/test_monitor_pending.py::test_observation_uses_current_policy_and_retains_partial_native_unknown", "kind": "failed", "fingerprint": "378fe76a6d5e4f74171d82b5a1d34530739d55b5f73888a2572778a6ee79b260", "lines": ["E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH"]}, {"id": "tests/unit/promo/test_monitor_pending.py::test_duplicate_and_actual_clear_never_ack_original_pending", "kind": "failed", "fingerprint": "378fe76a6d5e4f74171d82b5a1d34530739d55b5f73888a2572778a6ee79b260", "lines": ["E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH"]}, {"id": "tests/unit/promo/test_monitor_pending.py::test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep", "kind": "failed", "fingerprint": "378fe76a6d5e4f74171d82b5a1d34530739d55b5f73888a2572778a6ee79b260", "lines": ["E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH"]}, {"id": "tests/unit/promo/test_monitor_pending.py::test_original_public_desk_hold_preserves_all_pending_sources", "kind": "failed", "fingerprint": "378fe76a6d5e4f74171d82b5a1d34530739d55b5f73888a2572778a6ee79b260", "lines": ["E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH"]}, {"id": "tests/unit/promo/test_monitor_pending.py::test_real_cas_and_operation_source_conflicts_preserve_original_pending", "kind": "failed", "fingerprint": "378fe76a6d5e4f74171d82b5a1d34530739d55b5f73888a2572778a6ee79b260", "lines": ["E   ValueError: MAJOR_ORIGINAL_SOURCE_REF_MISMATCH"]}, {"id": "tests/unit/promo/test_original_owners.py::test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_original_owners.py::test_native_full81_survives_request_and_owner_projection_without_winner_filter", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_original_owners.py::test_missing_original_member_source_is_whole_family_missing_not_smaller_family", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_original_owners.py::test_native_subset_policy_cannot_relabel_whole_cohort", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_original_owners.py::test_current_settings_change_preserves_actual_registration_but_policy_is_missing", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_original_owners.py::test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_original_owners.py::test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[False]", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_original_owners.py::test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[True]", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_promo_keys.py::test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys", "kind": "failed", "fingerprint": "ad0dd49c05a6c836765fa0d3cc00c5a98fb8a4538bf88134be6d4f1984fedde1", "lines": ["E   AssertionError: assert {'promo.demote.dq.max_hours', 'promo.paper.slip_ratio_max', 'promo.retire.window_days', 'promo.demote.dq.action', 'promo.paper.backtest_consistency_z', 'promo.paper.min_n_eff', 'promo.demote.exec_incidents.max', 'promo.demote.drawdown.hard_fraction', 'promo.paper.min_trades', 'promo.retire.max_demotions', 'promo.demote.slip_error', 'promo.paper.eprocess_alpha', 'promo.pr", "E", "E     Extra items in the left set:", "E     'promo.paper.slip_ratio_max'", "E     'promo.paper.min_n_eff'", "E     'promo.paper.min_trades'", "E     'promo.probation.min_days'", "E     'promo.probation.min_trades'", "E     'promo.alloc.live.cap_fraction'", "E     'promo.paper.min_days'", "E     'promo.paper.min_regimes'", "E     'promo.paper.backtest_consistency_z'", "E     'promo.paper.elond'", "E     'promo.paper.eprocess_alpha'", "E", "E     Full diff:", "E       {", "E     +     'promo.alloc.live.cap_fraction',", "E           'promo.demote.aal.action',", "E           'promo.demote.aal.max_hours',", "E           'promo.demote.dq.action',", "E           'promo.demote.dq.max_hours',", "E           'promo.demote.drawdown.action',", "E           'promo.demote.drawdown.hard_fraction',", "E           'promo.demote.drawdown.soft_fraction',", "E           'promo.demote.exec_incidents.action',", "E           'promo.demote.exec_incidents.max',", "E           'promo.demote.exec_incidents.window_days',", "E           'promo.demote.expectancy.action',", "E           'promo.demote.expectancy.arl0_trades',", "E           'promo.demote.flatten_after_s',", "E           'promo.demote.open_positions_policy',", "E           'promo.demote.protection_failures.action',", "E           'promo.demote.protection_failures.max',", "E           'promo.demote.slip_error',", "E           'promo.demote.slip_error.action',", "E     +     'promo.paper.backtest_consistency_z',", "E     +     'promo.paper.elond',", "E     +     'promo.paper.eprocess_alpha',", "E     +     'promo.paper.min_days',", "E     +     'promo.paper.min_n_eff',", "E     +     'promo.paper.min_regimes',", "E     +     'promo.paper.min_trades',", "E     +     'promo.paper.slip_ratio_max',", "E     +     'promo.probation.min_days',", "E     +     'promo.probation.min_trades',", "E           'promo.retire.max_demotions',", "E           'promo.retire.window_days',", "E       }"]}, {"id": "tests/unit/promo/test_promo_keys.py::test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key", "kind": "failed", "fingerprint": "692068c164b35c81a0d061d01d23056310edf9fb3137a8f0e14e112d769105c6", "lines": ["E   AssertionError: assert (set(), {'promo.demote.dq.max_hours', 'promo.paper.slip_ratio_max', 'promo.retire.window_days', 'promo.demote.dq.action', 'promo.paper.backtest_consistency_z', 'promo.paper.min_n_eff', 'promo.demote.exec_incidents.max', 'promo.demote.drawdown.hard_fraction', 'promo.paper.min_trades', 'promo.retire.max_demotions', 'promo.demote.slip_error', 'promo.paper.eprocess_alpha', '", "E", "E     At index 1 diff: {'promo.demote.dq.max_hours', 'promo.paper.slip_ratio_max', 'promo.retire.window_days', 'promo.demote.dq.action', 'promo.paper.backtest_consistency_z', 'promo.paper.min_n_eff', 'promo.demote.exec_incidents.max', 'promo.demote.drawdown.hard_fraction', 'promo.paper.min_trades', 'promo.retire.max_demotions', 'promo.demote.slip_error', 'promo.paper.eprocess_alpha', 'promo.probat", "E", "E     Full diff:", "E       (", "E           set(),", "E           {", "E     +         'promo.alloc.live.cap_fraction',", "E               'promo.demote.aal.action',", "E               'promo.demote.aal.max_hours',", "E               'promo.demote.dq.action',", "E               'promo.demote.dq.max_hours',", "E               'promo.demote.drawdown.action',", "E               'promo.demote.drawdown.hard_fraction',", "E               'promo.demote.drawdown.soft_fraction',", "E               'promo.demote.exec_incidents.action',", "E               'promo.demote.exec_incidents.max',", "E               'promo.demote.exec_incidents.window_days',", "E               'promo.demote.expectancy.action',", "E               'promo.demote.expectancy.arl0_trades',", "E               'promo.demote.flatten_after_s',", "E               'promo.demote.open_positions_policy',", "E               'promo.demote.protection_failures.action',", "E               'promo.demote.protection_failures.max',", "E               'promo.demote.slip_error',", "E               'promo.demote.slip_error.action',", "E     +         'promo.paper.backtest_consistency_z',", "E     +         'promo.paper.elond',", "E     +         'promo.paper.eprocess_alpha',", "E     +         'promo.paper.min_days',", "E     +         'promo.paper.min_n_eff',", "E     +         'promo.paper.min_regimes',", "E     +         'promo.paper.min_trades',", "E     +         'promo.paper.slip_ratio_max',", "E     +         'promo.probation.min_days',", "E     +         'promo.probation.min_trades',", "E               'promo.retire.max_demotions',", "E               'promo.retire.window_days',", "E           },", "E       )"]}, {"id": "tests/unit/promo/test_promo_keys.py::test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling", "kind": "failed", "fingerprint": "669e8e2ab670e12e5cbffe2884b24851d854ffa6264c8639d22898bf076c8c2f", "lines": ["E   AssertionError: assert {'promo.alloc.FULL_LIVE.cap_fraction', 'promo.alloc.live.cap_fraction', 'promo.alloc.CONTROLLED_LIVE.cap_fraction'} == {'promo.alloc.FULL_LIVE.cap_fraction', 'promo.alloc.CONTROLLED_LIVE.cap_fraction'}", "E", "E     Extra items in the left set:", "E     'promo.alloc.live.cap_fraction'", "E", "E     Full diff:", "E       {", "E           'promo.alloc.CONTROLLED_LIVE.cap_fraction',", "E           'promo.alloc.FULL_LIVE.cap_fraction',", "E     +     'promo.alloc.live.cap_fraction',", "E       }"]}, {"id": "tests/unit/promo/test_promotion_policy.py::test_empty_config_uses_original_defaults_without_cap_or_permission_rows", "kind": "failed", "fingerprint": "b8db6953a929b4abfbfcfdb0e20be0c67b1c4ef62eaeedfd10c11faff9ec044e", "lines": ["E   assert (4, 1, 0) == (4, 0, 0)", "E", "E     At index 1 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E           4,", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E           0,", "E       )"]}, {"id": "tests/unit/promo/test_promotion_policy.py::test_unrelated_original_s_update_does_not_invalidate_selected_policy", "kind": "failed", "fingerprint": "ea69e65d842e921a219686728692237ad6f6d1f971bb44f5a41583589f7f5791", "lines": ["E   sqlite3.IntegrityError: UNIQUE constraint failed: config.key, config.version"]}, {"id": "tests/unit/promo/test_promotion_policy.py::test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes", "kind": "failed", "fingerprint": "55f4ee3a4d84b2ea0e74583208b08d2906fe8205146cc69bc7915b16f9c377fa", "lines": ["E   trader.store.repos.promotion.PromotionStoreError: PROMOTION_NEW_PIN_REQUIRES_DEMOTION"]}, {"id": "tests/unit/promo/test_promotion_policy.py::test_cancellation_drains_single_admitted_full_publication_and_replay", "kind": "failed", "fingerprint": "a14c31a454805438514d9949c8bb95cdea6002e55e4b228786e06febe6c5efb4", "lines": ["E   TimeoutError"]}, {"id": "tests/unit/promo/test_promotion_repository.py::test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_promotion_repository.py::test_current_core_source_association_and_original_deadline_are_checked_before_effects[deadline]", "kind": "failed", "fingerprint": "e2ec46a45e2a9ef06d8d8c39e1834965039bdd53c050a6001de1a1ca5d57fae2", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for CorePromotionEvaluation", "E   context", "E     Value error, PROMOTION_CURRENT_OWNER_DEADLINE_MISMATCH [type=value_error, input_value=CoreEvaluationContext(kin...), champion_share=None)), input_type=CoreEvaluationContext]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/promo/test_promotion_runtime.py::test_constructor_only_composes_same_original_objects_without_writer_job_or_effect", "kind": "failed", "fingerprint": "a7d452cceb2f8e7cab1c822782253fe2003812f39aa6f3e34a8abef966b25089", "lines": ["E   Failed: PromotionRuntime construction opened a Store job"]}, {"id": "tests/unit/promo/test_strategy_lookup.py::test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_strategy_lookup.py::test_lookup_keeps_real_short_id_collision_refusal_without_writes", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/promo/test_approval_assessment.py::test_valid_combined_audit_envelope_may_exceed_one_document_cap
+  - failed: tests/unit/promo/test_approval_owner.py::test_controlled_applicability_matches_core_approval_with_other_owners_missing
+  - failed: tests/unit/promo/test_core_desk.py::test_cold_observe_missing_owners_is_durable_without_an_invented_state
+  - failed: tests/unit/promo/test_monitor_pending.py::test_observation_uses_current_policy_and_retains_partial_native_unknown
+  - failed: tests/unit/promo/test_monitor_pending.py::test_duplicate_and_actual_clear_never_ack_original_pending
+  - failed: tests/unit/promo/test_monitor_pending.py::test_queued_native_monitor_keeps_original_utc_through_wall_clock_backstep
+  - failed: tests/unit/promo/test_monitor_pending.py::test_original_public_desk_hold_preserves_all_pending_sources
+  - failed: tests/unit/promo/test_monitor_pending.py::test_real_cas_and_operation_source_conflicts_preserve_original_pending
+  - failed: tests/unit/promo/test_original_owners.py::test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate
+  - failed: tests/unit/promo/test_original_owners.py::test_native_full81_survives_request_and_owner_projection_without_winner_filter
+  - failed: tests/unit/promo/test_original_owners.py::test_missing_original_member_source_is_whole_family_missing_not_smaller_family
+  - failed: tests/unit/promo/test_original_owners.py::test_native_subset_policy_cannot_relabel_whole_cohort
+  - failed: tests/unit/promo/test_original_owners.py::test_current_settings_change_preserves_actual_registration_but_policy_is_missing
+  - failed: tests/unit/promo/test_original_owners.py::test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade
+  - failed: tests/unit/promo/test_original_owners.py::test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[False]
+  - failed: tests/unit/promo/test_original_owners.py::test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin[True]
+  - failed: tests/unit/promo/test_promo_keys.py::test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys
+  - failed: tests/unit/promo/test_promo_keys.py::test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key
+  - failed: tests/unit/promo/test_promo_keys.py::test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling
+  - failed: tests/unit/promo/test_promotion_policy.py::test_empty_config_uses_original_defaults_without_cap_or_permission_rows
+  - failed: tests/unit/promo/test_promotion_policy.py::test_unrelated_original_s_update_does_not_invalidate_selected_policy
+  - failed: tests/unit/promo/test_promotion_policy.py::test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes
+  - failed: tests/unit/promo/test_promotion_policy.py::test_cancellation_drains_single_admitted_full_publication_and_replay
+  - failed: tests/unit/promo/test_promotion_repository.py::test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction
+  - failed: tests/unit/promo/test_promotion_repository.py::test_current_core_source_association_and_original_deadline_are_checked_before_effects[deadline]
+  - failed: tests/unit/promo/test_promotion_runtime.py::test_constructor_only_composes_same_original_objects_without_writer_job_or_effect
+  - failed: tests/unit/promo/test_strategy_lookup.py::test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published
+  - failed: tests/unit/promo/test_strategy_lookup.py::test_lookup_keeps_real_short_id_collision_refusal_without_writes
+RED DIAG-P16-PROMO-ENTRIES-BE3-XB-20261203: pytest-B: 29 finding(s)

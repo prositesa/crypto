@@ -1,0 +1,60 @@
+{
+  "base": "f4787858d0c3fdbfa7c106be228650b11e2c39b4",
+  "changed_function_AST": [
+    "_seen",
+    "_seen.note",
+    "_chains",
+    "_chains.age",
+    "scored_join"
+  ],
+  "unchanged_old_scorer_function_AST_count": 35,
+  "unchanged_old_witness_function_AST_count": 8,
+  "new_direct_control": [
+    "test_retained_unobserved_cells_are_neutral_before_the_real_predecessor"
+  ],
+  "protected": {
+    "src/trader/agent/brain/daily_snapshots.py": {
+      "raw_sha256": "bc73c4846ba50ebf9a0a92abf46f5783e80284309c16d578325bc9db1890c3ce",
+      "byte_exact": true
+    },
+    "src/trader/agent/brain/journal.py": {
+      "raw_sha256": "2dcfb45e8e7dc15842073c0d5ed71b4704fa3303de40a2212bb14e01633b7558",
+      "byte_exact": true
+    },
+    "src/trader/agent/brain/readviews.py": {
+      "raw_sha256": "7c907cf6e0fad7786900aa61ee31a255217b175923b2707103b7b4462cfa6962",
+      "byte_exact": true
+    },
+    "src/trader/sys/service/brain_snapshots.py": {
+      "raw_sha256": "51907a2e37826b405a40a028efc4ce6ea04a13a451d61a5da7865cd63b5b04b2",
+      "byte_exact": true
+    },
+    "src/trader_domain/brain_records.py": {
+      "raw_sha256": "142dc49fbda939c82d9baabd1ed9ae078aa739d8bf6c01855811a5bfb2d20a93",
+      "byte_exact": true
+    },
+    "src/trader_domain/brain_scoring.py": {
+      "raw_sha256": "f844cede15a878ddffebc29ee9ca31c460e67d34e46e13fdc1d301c40e6e2f03",
+      "byte_exact": true
+    },
+    "src/trader_domain/brain_weights.py": {
+      "raw_sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+      "byte_exact": true
+    },
+    "src/trader_domain/brain_calibration.py": {
+      "raw_sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+      "byte_exact": true
+    },
+    "tests/unit/brain/test_cold_start_snapshots.py": {
+      "raw_sha256": "0db61fad87f5513e7e4a8bf90029bdc06486f3cbe49ad8c9017e7f9976fc70a7",
+      "byte_exact": true
+    },
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py": {
+      "raw_sha256": "a8931d3577ffecfbb65c6af249201d4a926bc1b769e6ca3d045f123ac43b48a7",
+      "byte_exact": true
+    }
+  },
+  "actual_observation_ages": "Only original ScoredRow.row.cycle_ms and received FORECAST Prediction.as_of_exch_ms; newest actual value wins.",
+  "unobserved_membership": "None; no numeric forecast timestamp. Neutral zero-own-row cells sort before genuine observations. Actual current route remains selected; equal-observed-time CLI/model tie convention unchanged.",
+  "public_view": "ScoredJoin.seen remains observed-only tuple[tuple[ScoreCell,int],...] via explicit non-None filter."
+}

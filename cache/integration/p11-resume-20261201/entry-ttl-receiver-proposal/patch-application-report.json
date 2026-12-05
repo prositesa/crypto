@@ -1,0 +1,60 @@
+{
+  "checks": [
+    {
+      "patch": "receiver-base.patch",
+      "sha256": "ad9b1a28f8bfa9a03c7324aef16c0d8fa8783461517aacbe33d910e96f32c982",
+      "bytes": 65344,
+      "preimage_area": "preimages",
+      "git_apply_check_exit": 0,
+      "output": "",
+      "stat": " src/trader/risk/native_paper.py                    |  115 +++++++++-\n src/trader/store/repos/paper.py                    |   18 ++\n src/trader/store/repos/paper_risk.py               |   70 +++++-\n src/trader/sys/service/management_entry_capture.py |   98 +++++++-\n src/trader/sys/service/paper_entry_cancel.py       |  182 ++++++++++++++--\n src/trader/sys/service/paper_financial_source.py   |   23 ++\n src/trader/sys/service/paper_plans.py              |   97 +++++++-\n src/trader/sys/service/paper_service.py            |   20 ++\n src/trader_domain/brain_entry_terms.py             |   38 +++\n src/trader_domain/exec_plan.py                     |   61 +++++\n tests/unit/execution/test_entry_lifetime.py        |   96 ++++++++\n tests/unit/service/test_entry_ttl_lifetime.py      |  234 ++++++++++++++++++++\n 12 files changed, 975 insertions(+), 77 deletions(-)\n"
+    },
+    {
+      "patch": "paper-execution-forward.patch",
+      "sha256": "846c1430975e4017af8c3d6694acb3c38f961bd5ae94dca7790f4c116d59ed57",
+      "bytes": 6179,
+      "preimage_area": "preimages",
+      "git_apply_check_exit": 0,
+      "output": "",
+      "stat": " src/trader/sys/service/paper_execution.py |   66 ++++++++++++++++++++++++-----\n 1 file changed, 55 insertions(+), 11 deletions(-)\n"
+    },
+    {
+      "patch": "cancel-lifetime.patch",
+      "sha256": "5019c0f6b21e0a7d92a052afc7e1f55841c4fb59c797e02ed3406c50a755dc6f",
+      "bytes": 17468,
+      "preimage_area": "composed",
+      "git_apply_check_exit": 0,
+      "output": "",
+      "stat": " src/trader/risk/native_paper.py                  |   15 +-\n src/trader/sys/service/paper_entry_cancel.py     |  219 +++++++++++++++++-----\n src/trader/sys/service/paper_financial_source.py |   14 +\n 3 files changed, 190 insertions(+), 58 deletions(-)\n"
+    },
+    {
+      "patch": "receiver-complete-reference.patch",
+      "sha256": "c83b96f67ecc20e51c2a36424ad2aeb1a48869370a872cf9959245db64e51bbd",
+      "bytes": 87486,
+      "preimage_area": "preimages",
+      "git_apply_check_exit": 0,
+      "output": "",
+      "stat": " src/trader/risk/native_paper.py                    |  130 ++++++\n src/trader/store/repos/paper.py                    |   18 +\n src/trader/store/repos/paper_risk.py               |   70 +++\n src/trader/sys/service/management_entry_capture.py |   98 ++++-\n src/trader/sys/service/paper_entry_cancel.py       |  401 +++++++++++++++++---\n src/trader/sys/service/paper_execution.py          |   66 +++\n src/trader/sys/service/paper_financial_source.py   |   37 ++\n src/trader/sys/service/paper_plans.py              |   97 ++++-\n src/trader/sys/service/paper_service.py            |   20 +\n src/trader_domain/brain_entry_terms.py             |   38 ++\n src/trader_domain/exec_plan.py                     |   61 +++\n tests/unit/execution/test_entry_lifetime.py        |   96 +++++\n tests/unit/service/test_entry_ttl_lifetime.py      |  234 ++++++++++++\n 13 files changed, 1220 insertions(+), 146 deletions(-)\n"
+    },
+    {
+      "patch": "paper-execution-transport-only.patch",
+      "sha256": "47a82148a41c5c5a40c20117bbb3466c8869c76b2a70645c4894f11a6e9b4225",
+      "bytes": 3448,
+      "preimage_area": "preimages",
+      "git_apply_check_exit": 0,
+      "output": "",
+      "stat": " src/trader/sys/service/paper_execution.py |   36 ++++++++++++++++++++++++++---\n 1 file changed, 32 insertions(+), 4 deletions(-)\n"
+    },
+    {
+      "patch": "paper-execution-expiry-wake.patch",
+      "sha256": "a7890b64895eaeea903f200d8ae82e7357fc53031127043dafefecbf5e41cb0d",
+      "bytes": 2892,
+      "preimage_area": "transport-only",
+      "git_apply_check_exit": 0,
+      "output": "",
+      "stat": " src/trader/sys/service/paper_execution.py |   30 ++++++++++++++++++++++-------\n 1 file changed, 23 insertions(+), 7 deletions(-)\n"
+    }
+  ],
+  "all_pass": true,
+  "no_target_file_writes": "git apply --check only; tracked source and all preimages unchanged"
+}

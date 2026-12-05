@@ -1,0 +1,35 @@
+{
+  "head": "8894bf55db58f62da6469536614e3e549eec6f13",
+  "base": "4a82ce4ecaca7bbc1585569844cc8a6731351c68",
+  "tree": "f5631b168de1747a83e76e0618b81af0acdcfd67",
+  "branch": "codex/p19-premigration-fixtures-20261203",
+  "path": "tests/unit/store/test_premigration_snapshot.py",
+  "bytes": 15198,
+  "sha256": "7f6e5ed214bbafda6eb9a3f1b9854172a8629ff3f2977f713620b65ca30b69b2",
+  "compile": "PASS1 entire child source; no literal child code",
+  "ruff": "PASS1",
+  "actual_format": "PASS1",
+  "strict_mypy": "PASS1 --strict --follow-imports=silent --no-incremental --cache-dir nul",
+  "all_non_test_diff": "0",
+  "product_source_C0_reused": "4a82ce4ecaca7bbc1585569844cc8a6731351c68",
+  "existing_run": {
+    "label": "DIAG-P19-PREMIGRATION-4A82CE4E-X86-B-20261203",
+    "stdout_sha256": "29ba32ad991ba5a2c7cb88f628458b485ea0a164259b169be15f2de96a145b92",
+    "result": "92PASS/3FAIL"
+  },
+  "known_pending_cause": "AuditLog.__init__ rejects published snapshot basename. Genuine separate canonical cold Core is WAL-configured by original Store only as fixture setup, then verified with original read-only Reader.snapshot/FULL Audit. No migrate or published artifact mutation; original hash checked unchanged.",
+  "io_disposition": "Actual underlying IO timeout cause remains UNPROVEN: raw log only TimeoutExpired90. Source callgraph proves prior global-first-regular-fsync seam includes original WriterLock sidecar fsync479 before Writer assignment. New seam uses original vacuum_into return + actual target FD inode, leaving lock sync untouched. Actual completion/barrier event and bounded retained TimeoutExpired.stderr expose any remaining failure.",
+  "affected_owned_inputs": [
+    "pending",
+    "io",
+    "cancel"
+  ],
+  "unmodified_inherited_test": "tests/unit/store/test_e4_migrate.py remains separate owner",
+  "waits": "unchanged original FUNCTIONAL_JOURNAL_WAIT_MS / WAIT_S; no increase",
+  "behavior_new_fixture": "UNRUN",
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "patch_sha256": "1b3bddf9d646a49e36b5900f073ce5ed78c154c3bffdd474213476420e7f6f27",
+  "patch_bytes": 7587,
+  "status": ""
+}

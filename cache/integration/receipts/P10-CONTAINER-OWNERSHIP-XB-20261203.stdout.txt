@@ -1,0 +1,9 @@
+all slots are busy (other gates are running); waiting
+container output retained at C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\P10-CONTAINER-OWNERSHIP-XB-20261203\.cache\linux-gate\P10-CONTAINER-OWNERSHIP-XB-20261203\run-0001\pytest-B.log
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+  - failed: tests/unit/scaffold/test_container_ownership.py::test_large_output_and_large_valid_result_are_captured_after_retirement_without_a_log_cap
+  - failed: tests/unit/scaffold/test_container_ownership.py::test_post_retirement_scan_failure_keeps_full_spool_and_cannot_be_a_normal_outcome[deadline]
+  - failed: tests/unit/scaffold/test_container_ownership.py::test_post_retirement_scan_failure_keeps_full_spool_and_cannot_be_a_normal_outcome[read-error]
+  - failed: tests/unit/scaffold/test_container_ownership.py::test_post_retirement_scan_failure_keeps_full_spool_and_cannot_be_a_normal_outcome[short-read]
+RED P10-CONTAINER-OWNERSHIP-XB-20261203: pytest-B: 6 finding(s)

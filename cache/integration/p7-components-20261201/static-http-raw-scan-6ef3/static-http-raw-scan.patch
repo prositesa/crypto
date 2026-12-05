@@ -1,0 +1,12 @@
+diff --git a/tests/architecture/test_tripwires.py b/tests/architecture/test_tripwires.py
+index 9afbd5d05cab..7207f4285b56 100644
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -5291,6 +5291,7 @@
+     assets_source = (SRC_ROOT / "trader_dash/assets.py").read_text(encoding="utf-8")
+     _assert_portal_static_app(source, assets_source)
+     tree = ast.parse(source)
++    tree = ast.parse(ast.unparse(tree))
+     original = scan_scope_law(tree, "src/trader_dash/app.py")
+     http = _portal_core_class(tree, "_HTTP")
+     if fault == "route-kind":

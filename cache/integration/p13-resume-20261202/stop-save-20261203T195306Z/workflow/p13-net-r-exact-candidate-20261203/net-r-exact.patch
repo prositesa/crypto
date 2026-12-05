@@ -1,0 +1,989 @@
+--- a/src/trader/adapters/paper/evidence.py
++++ b/src/trader/adapters/paper/evidence.py
+@@ -15,6 +15,7 @@
+ from typing import TYPE_CHECKING, Literal, Protocol
+ 
+ from trader_domain.clock import NS_PER_MS
++from trader_domain.lab_report_numeric import statistical_values
+ from trader_domain.lab_vocab import INT64_MAX
+ from trader_domain.learn_records import TrainingOrigin
+ from trader_domain.learn_stats import design_effect, hac_factor, n_eff, native_decimal, winsor
+@@ -167,7 +168,7 @@
+             EvidenceReason.FUTURE_CORE_RECORD,
+         ),
+         (row.lineage_id is None, EvidenceReason.MISSING_LINEAGE),
+-        (row.net_r is None, EvidenceReason.MISSING_NET_R),
++        (row.net_r_exact is None, EvidenceReason.MISSING_NET_R),
+     )
+     return next((reason for applies, reason in rules if applies), None)
+ 
+@@ -299,8 +300,9 @@
+             )
+ 
+     def _trade(self, row: PaperObservation) -> PaperTrade:
+-        if row.lineage_id is None or row.net_r is None:
++        if row.lineage_id is None or row.net_r_exact is None:
+             raise ValueError("episode requires the actual lineage and net R")
++        value = statistical_values((row.net_r_exact,), max_values=1)[0]
+         return PaperTrade(
+             lineage_ref=row.lineage_id,
+             source=row.origin.value,
+@@ -308,7 +310,7 @@
+             cluster_ref=row.cluster_id,
+             symbol=row.key.symbol,
+             trigger_exchange_ms=row.trigger_event_t // NS_PER_MS,
+-            net_r=winsor(row.net_r, lower=self._policy.lower_r, upper=self._policy.upper_r),
++            net_r=winsor(value, lower=self._policy.lower_r, upper=self._policy.upper_r),
+             kind=PaperOutcomeKind.PAPER_TRADE,
+         )
+ 
+--- /dev/null
++++ b/src/trader_domain/lab_report_numeric.py
+@@ -0,0 +1,35 @@
++"""Exact report observations and the original statistical precision boundary.
++
++Financial ratios retain their original numerator/denominator through totals,
++grouping and comparisons. Only original Decimal statistical consumers require a
++precision-34 conversion. Existing Decimal observations pass through unchanged.
++"""
++
++from collections.abc import Sequence
++from decimal import Decimal, localcontext
++from fractions import Fraction
++
++from trader_domain.learn_records import ExactRatio
++from trader_domain.learn_stats import LEARN_CTX, native_decimal
++
++type ReportNumber = Decimal | ExactRatio
++
++
++def as_fraction(value: ReportNumber) -> Fraction:
++    """Keep original ratios exact and retain the existing native Decimal check."""
++    return value.fraction() if isinstance(value, ExactRatio) else Fraction(native_decimal(value))
++
++
++def statistical_values(values: Sequence[ReportNumber], *, max_values: int) -> tuple[Decimal, ...]:
++    """Admit the caller's original count before conversion, without rounding Decimals."""
++    if type(max_values) is not int or max_values < 0:
++        raise ValueError("statistical conversion requires an admitted nonnegative count")
++    if not isinstance(values, tuple | list) or len(values) > max_values:
++        raise ValueError("observations are a bounded explicit sequence")
++    with localcontext(LEARN_CTX):
++        return tuple(
++            Decimal(value.numerator) / Decimal(value.denominator)
++            if isinstance(value, ExactRatio)
++            else native_decimal(value)
++            for value in values
++        )
+--- a/src/trader_domain/learn_observations.py
++++ b/src/trader_domain/learn_observations.py
+@@ -11,7 +11,7 @@
+ 
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
+-from trader_domain.learn_records import LearningRecordDecimal, TrainingExample, TrainingOrigin
++from trader_domain.learn_records import ExactRatio, LearningRecordDecimal, TrainingExample, TrainingOrigin
+ from trader_domain.paper_results import PaperResultQuality
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_records import Sha256Hex
+@@ -45,6 +45,8 @@
+     cost_model_version: Ref
+     trigger_event_t: Nanoseconds
+     net_r: LearningRecordDecimal | None
++    # Retain the original observed ledger ratio beside the legacy display field.
++    net_r_exact: ExactRatio | None = Field(default=None, exclude_if=lambda value: value is None)
+     source_event_id: Text
+     source_sha256: Sha256Hex
+     recorded_ns: Nanoseconds
+@@ -150,6 +152,7 @@
+         cost_model_version=identity.cost_model_version,
+         trigger_event_t=example.timing.trigger_event_t,
+         net_r=example.outcome.net_r,
++        net_r_exact=example.outcome.shortfall.observed_net_r,
+         source_event_id=source_event_id,
+         source_sha256=source_sha256,
+         recorded_ns=recorded_ns,
+--- /dev/null
++++ b/tests/unit/learn/runtime/test_paper_observations.py
+@@ -0,0 +1,466 @@
++"""Original-row projections and actual PAPER quality rechecks; no calibration/model authority."""
++
++from __future__ import annotations
++
++import asyncio
++from decimal import Decimal
++from fractions import Fraction
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.learn.runtime.test_calibration_custody import owner
++from tests.unit.learn.runtime.test_training_runtime import external_example, record
++from tests.unit.learn.test_records import training_example
++from tests.unit.paper import DEADLINE, order, rig
++from trader.learn.record.observations import PaperObservationReader, stored_paper_observation
++from trader.store.errors import StoreError
++from trader.store.repos.learn_training import LearnTrainingRepository
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
++from trader_domain.learn_observations import PaperObservation, project_paper_observation
++from trader_domain.learn_records import ShortfallInput, shortfall
++from trader_domain.paper_results import PaperResultBatch, PaperResultQuality
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venue_ports import DispatchToken
++
++if TYPE_CHECKING:
++    from collections.abc import Iterable
++    from pathlib import Path
++
++    from trader.store.connection import WriterConnection
++    from trader.store.writer_thread import WriterThread
++    from trader_domain.learn_records import TrainingExample
++    from trader_domain.venue_models import VenueScope
++
++__all__ = ["owner"]
++
++
++def _observed_example(observed_pnl: Decimal | None) -> TrainingExample:
++    original = training_example()
++    data = ShortfallInput(
++        **(
++            original.execution.shortfall_input.model_dump()
++            | {
++                "observed_net_pnl": observed_pnl,
++                "observed_ledger_ref": "original-recurring-ledger"
++                if observed_pnl is not None
++                else None,
++            }
++        )
++    )
++    result = shortfall(data)
++    observed = result.observed_net_r
++    return external_example(
++        execution=original.execution.model_dump(mode="json")
++        | {"shortfall_input": data.model_dump(mode="json")},
++        outcome=original.outcome.model_dump(mode="json")
++        | {
++            "observed_pnl": None if observed_pnl is None else str(observed_pnl),
++            "observed_pnl_asset": None if observed_pnl is None else data.settlement_asset,
++            "net_r": None if observed is None else str(observed.display()),
++            "shortfall": result.model_dump(mode="json"),
++            "excluded_from_learning": observed_pnl is None,
++        },
++    )
++
++
++def test_original_stored_recurring_observed_ratio_survives_projection_and_page(
++    owner: WriterThread,
++) -> None:
++    repo = LearnTrainingRepository(owner)
++    saved = record(repo, _observed_example(Decimal(20)))
++    assert repo.get_training(saved.example.example_id) == saved
++    original = saved.example.outcome.shortfall.observed_net_r
++    assert original is not None
++    assert saved.example.outcome.shortfall.risk_unit.fraction() == 60
++    assert original.fraction() == Fraction(1, 3)
++    legacy = saved.example.outcome.net_r
++    assert legacy is not None
++    assert Fraction(legacy) != Fraction(1, 3)
++    observation = stored_paper_observation(saved, as_of_ns=saved.recorded_ns)
++    assert observation is not None
++    assert observation.net_r == legacy
++    assert observation.net_r_exact == original
++    assert observation.net_r_exact.fraction() == Fraction(1, 3)
++    page = repo.paper_observations_page_as_of(
++        deadline_ns=owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++        book=RiskBook.PAPER,
++        as_of_ns=saved.recorded_ns,
++    )
++    assert page.observations == (observation,)
++    assert page.observations[0].net_r_exact == original
++    assert PaperObservation.from_bytes(observation.canonical_bytes()) == observation
++
++
++def test_missing_observed_ledger_does_not_substitute_economic_net_r(owner: WriterThread) -> None:
++    repo = LearnTrainingRepository(owner)
++    saved = record(repo, _observed_example(None))
++    assert saved.example.execution.shortfall_input.observed_net_pnl is None
++    assert saved.example.outcome.shortfall.observed_net_r is None
++    assert saved.example.outcome.shortfall.economic_net_r is not None
++    assert saved.example.outcome.net_r is None
++    assert repo.get_training(saved.example.example_id) == saved
++    assert stored_paper_observation(saved, as_of_ns=saved.recorded_ns) is None
++    page = repo.paper_observations_page_as_of(
++        deadline_ns=owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++        book=RiskBook.PAPER,
++        as_of_ns=saved.recorded_ns,
++    )
++    assert page.observations == ()
++
++
++def test_legacy_observation_wire_omits_the_absent_exact_ratio(owner: WriterThread) -> None:
++    saved = record(LearnTrainingRepository(owner))
++    observation = stored_paper_observation(saved, as_of_ns=saved.recorded_ns)
++    assert observation is not None
++    original = loads_strict(observation.canonical_bytes())
++    assert isinstance(original, dict)
++    original.pop("net_r_exact")
++    legacy_bytes = canonical_bytes(original)
++    legacy = PaperObservation.from_bytes(legacy_bytes)
++    assert legacy.net_r_exact is None
++    assert legacy.net_r == observation.net_r
++    assert legacy.canonical_bytes() == legacy_bytes
++    assert "net_r_exact" not in legacy.model_dump(mode="json")
++
++
++def test_projection_keeps_original_identity_net_r_and_unavailable_stress(
++    owner: WriterThread,
++) -> None:
++    saved = record(LearnTrainingRepository(owner))
++    observation = stored_paper_observation(saved, as_of_ns=saved.recorded_ns)
++    assert observation is not None
++    identity = saved.example.identity
++    assert observation.example_id == saved.example.example_id
++    assert observation.trade_id == identity.trade_id
++    assert observation.trade_intent_id == identity.trade_intent_id
++    assert observation.decision_id == identity.decision_id
++    assert observation.lineage_id == identity.lineage_id
++    assert observation.plan_id == identity.plan_id
++    assert observation.plan_family_id is None
++    assert observation.rule_version == identity.rule_version
++    assert observation.cluster_id == identity.cluster_id
++    assert observation.cost_model_version == identity.cost_model_version
++    assert observation.net_r == saved.example.outcome.net_r
++    assert observation.source_event_id == saved.source_event_id
++    assert observation.source_sha256 == saved.source_sha256
++    assert observation.stress_net_r_2x is None
++    assert observation.stress_source_ref is None
++
++
++def test_plan_family_projection_preserves_the_original_nullable_identity(
++    owner: WriterThread,
++) -> None:
++    raw = loads_strict(training_example().canonical_bytes())
++    assert isinstance(raw, dict)
++    assert isinstance(raw["identity"], dict)
++    example = external_example(
++        identity=raw["identity"] | {"plan_id": None, "plan_family_id": "family"}
++    )
++    saved = record(LearnTrainingRepository(owner), example)
++    observation = stored_paper_observation(saved, as_of_ns=saved.recorded_ns)
++    assert observation is not None
++    assert observation.plan_id is None
++    assert observation.plan_family_id == "family"
++
++
++def test_exchange_trigger_time_is_not_rounded_or_compared_with_core_utc(
++    owner: WriterThread,
++) -> None:
++    raw = loads_strict(training_example().canonical_bytes())
++    assert isinstance(raw, dict)
++    assert isinstance(raw["timing"], dict)
++    trigger = owner.clock.now_utc_ns() + 987_654_321
++    example = external_example(timing=raw["timing"] | {"trigger_event_t": trigger})
++    saved = record(LearnTrainingRepository(owner), example)
++    observation = stored_paper_observation(saved, as_of_ns=saved.recorded_ns)
++    assert observation is not None
++    assert observation.trigger_event_t == trigger
++    assert observation.trigger_event_t > observation.recorded_ns
++    assert observation.closed_utc_ns == saved.closed_utc_ns
++
++
++def test_projection_excludes_a_future_recording_and_a_future_original_utc_close(
++    owner: WriterThread,
++) -> None:
++    saved = record(LearnTrainingRepository(owner))
++    assert stored_paper_observation(saved, as_of_ns=saved.recorded_ns - 1) is None
++    assert (
++        project_paper_observation(
++            saved.example,
++            source_event_id=saved.source_event_id,
++            source_sha256=saved.source_sha256,
++            recorded_ns=saved.recorded_ns,
++            closed_utc_ns=saved.recorded_ns + 1,
++            quality_json=saved.quality_json,
++            exclusions=(),
++            as_of_ns=saved.recorded_ns,
++        )
++        is None
++    )
++
++
++@pytest.mark.parametrize(
++    "quality",
++    [
++        {},
++        {"quality": "UNKNOWN"},
++        {"quality": "INCOMPLETE"},
++        {"quality": "COMPLETE", "coverage_complete": True, "unreplayed_gaps": []},
++    ],
++)
++def test_missing_or_noncomplete_original_quality_never_becomes_an_observation(
++    owner: WriterThread,
++    quality: dict[str, object],
++) -> None:
++    saved = record(LearnTrainingRepository(owner))
++    assert (
++        project_paper_observation(
++            saved.example,
++            source_event_id=saved.source_event_id,
++            source_sha256=saved.source_sha256,
++            recorded_ns=saved.recorded_ns,
++            closed_utc_ns=saved.closed_utc_ns,
++            quality_json=canonical_bytes(quality),
++            exclusions=(),
++            as_of_ns=saved.recorded_ns,
++        )
++        is None
++    )
++
++
++def test_original_exclusions_are_retained_in_store_and_never_projected(owner: WriterThread) -> None:
++    repo = LearnTrainingRepository(owner)
++    saved = record(repo, exclusions=("PAPER_INCOMPLETE",))
++    assert repo.get_training(saved.example.example_id) == saved
++    assert stored_paper_observation(saved, as_of_ns=saved.recorded_ns) is None
++
++
++def test_live_source_is_not_relabelled_as_paper(owner: WriterThread) -> None:
++    raw = loads_strict(training_example().canonical_bytes())
++    assert isinstance(raw, dict)
++    assert isinstance(raw["identity"], dict)
++    example = external_example(identity=raw["identity"] | {"book": "LIVE"})
++    saved = record(LearnTrainingRepository(owner))
++    assert (
++        project_paper_observation(
++            example,
++            source_event_id=saved.source_event_id,
++            source_sha256=saved.source_sha256,
++            recorded_ns=saved.recorded_ns,
++            closed_utc_ns=saved.closed_utc_ns,
++            quality_json=saved.quality_json,
++            exclusions=(),
++            as_of_ns=saved.recorded_ns,
++        )
++        is None
++    )
++
++
++def quality_bytes(batch: PaperResultBatch) -> bytes:
++    return canonical_bytes(
++        {
++            "event_id": batch.saved.event_id,
++            "sequence": batch.saved.sequence,
++            "revision": batch.saved.revision,
++            "closed_utc_ns": batch.saved.transition.utc_ns,
++            "from_utc_ns": batch.from_utc_ns,
++            "through_utc_ns": batch.through_utc_ns,
++            "coverage_complete": batch.coverage_complete,
++            "quality": batch.quality.value,
++            "unreplayed_gaps": [gap.model_dump(mode="json") for gap in batch.unreplayed_gaps],
++        }
++    )
++
++
++def test_actual_gap_recheck_excludes_an_old_complete_snapshot(
++    owner: WriterThread,
++    tmp_path: Path,
++) -> None:
++    """Controlled training context; the quality cuts/gap are the actual PAPER repository's."""
++
++    async def scenario() -> None:
++        with rig(tmp_path / "observation-quality") as paper:
++            await paper.venue._genesis(paper.market.capture_clock())
++            paper.repo.result_baseline()
++            deadline = paper.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            await asyncio.to_thread(
++                paper.repo.record_restart_results,
++                paper.clock.now_utc_ns(),
++                deadline_ns=deadline,
++            )
++            request = order(paper.settings.profiles[0])
++            await paper.venue.submit_order(
++                DispatchToken(request.dispatch_key),
++                request,
++                deadline_ns=DEADLINE,
++            )
++            paper.inputs.publish()
++            await paper.venue.refresh()
++            original = paper.repo.result_batches(paper.settings.scope, after=0, limit=256)[-1]
++            assert original.quality is PaperResultQuality.COMPLETE
++            assert original.saved.transition.state.engines[0].quantity != 0
++            clock = owner.clock
++            assert isinstance(clock, ManualClock)
++            clock.advance_ns(paper.clock.now_utc_ns() - clock.now_utc_ns())
++            repo = LearnTrainingRepository(owner)
++            example = _observed_example(Decimal(20))
++            source = {
++                "training_example": loads_strict(example.canonical_bytes()),
++                "paper_result_event_id": original.saved.event_id,
++                "paper_result_sequence": original.saved.sequence,
++            }
++            saved = repo.record_training(
++                example,
++                source_event_id="controlled-original-close",
++                source_json=canonical_bytes(source),
++                quality_json=quality_bytes(original),
++                exclusions=(),
++                deadline_ns=owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++            )
++            reader = PaperObservationReader(repo, paper.repo)
++            observation_horizon = (
++                owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            )
++            selected = reader.paper_observations_as_of(
++                book=RiskBook.PAPER,
++                as_of_ns=saved.recorded_ns,
++            )
++            assert len(selected) == 1
++            assert selected[0].paper_cut.event_id == original.saved.event_id
++            assert selected[0].net_r_exact is not None
++            assert selected[0].net_r_exact.fraction() == Fraction(1, 3)
++            assert selected[0].net_r is not None
++            assert Fraction(selected[0].net_r) != Fraction(1, 3)
++            page = reader.paper_observations_page_as_of(
++                book=RiskBook.PAPER, as_of_ns=saved.recorded_ns, deadline_ns=observation_horizon
++            )
++            assert page.observations == selected
++            assert (
++                page.observations[0].net_r_exact == saved.example.outcome.shortfall.observed_net_r
++            )
++            paper.restart()
++            paper.repo.result_baseline()
++            paper.clock.advance_ns(NS_PER_S)
++            deadline = paper.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            await asyncio.to_thread(
++                paper.repo.record_restart_results,
++                paper.clock.now_utc_ns(),
++                deadline_ns=deadline,
++            )
++            # The stored snapshot has not changed. The real current gap census excludes it.
++            assert stored_paper_observation(saved, as_of_ns=saved.recorded_ns) is not None
++            reader = PaperObservationReader(repo, paper.repo)
++            assert (
++                reader.paper_observations_as_of(
++                    book=RiskBook.PAPER,
++                    as_of_ns=saved.recorded_ns,
++                )
++                == ()
++            )
++            rechecked = reader.paper_observations_page_as_of(
++                book=RiskBook.PAPER,
++                as_of_ns=page.as_of_ns,
++                training_audit_highwater=page.training_audit_highwater,
++                deadline_ns=observation_horizon,
++            )
++            assert rechecked.observations == ()
++            assert rechecked.scanned_count == 1
++            assert rechecked.next_cursor == saved.example.example_id
++
++    asyncio.run(scenario())
++
++
++def test_generic_paper_result_reader_accepts_original_deadline_without_financial_owner(
++    tmp_path: Path,
++) -> None:
++    async def scenario() -> None:
++        with rig(tmp_path / "generic-result-deadline") as paper:
++            await paper.venue._genesis(paper.market.capture_clock())
++            assert paper.repo.financial is None
++            scope = paper.settings.scope
++            legacy = paper.repo.result_batches(scope, after=0, limit=1)
++            horizon = paper.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            bounded = paper.repo.result_batches(scope, after=0, limit=1, deadline_ns=horizon)
++            assert bounded == legacy
++            assert bounded
++
++    asyncio.run(scenario())
++
++
++def test_actual_sqlite_result_read_stops_at_original_deadline_before_query_finishes(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with rig(tmp_path / "physical-result-deadline") as paper:
++            await paper.venue._genesis(paper.market.capture_clock())
++            clock = paper.clock
++            assert isinstance(clock, ManualClock)
++            original_sync, original_mono = paper.repo._sync, clock.monotonic_ns
++            horizon = original_mono() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            active = False
++            checks = 0
++            finished = False
++
++            def observed_clock() -> int:
++                nonlocal checks
++                if active:
++                    checks += 1
++                    # query() checks first; the next check belongs to SQLite VM progress.
++                    if checks == 2:
++                        clock.advance_ns(horizon - original_mono())
++                return original_mono()
++
++            def physical_read(writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
++                nonlocal active, finished
++                original_sync(writer, scopes)
++                active = True
++                try:
++                    writer.query(
++                        "WITH RECURSIVE original_read(n) AS "
++                        "(VALUES(1) UNION ALL SELECT n+1 FROM original_read WHERE n<1000000) "
++                        "SELECT sum(n) FROM original_read"
++                    )
++                    finished = True
++                finally:
++                    active = False
++
++            monkeypatch.setattr(clock, "monotonic_ns", observed_clock)
++            monkeypatch.setattr(paper.repo, "_sync", physical_read)
++            with pytest.raises(TimeoutError, match="PAPER_RESULT_ORIGINAL_READ_DEADLINE_EXPIRED"):
++                paper.repo.result_batches(
++                    paper.settings.scope, after=0, limit=1, deadline_ns=horizon
++                )
++            assert checks == 2
++            assert not finished
++            assert paper.owner.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
++
++    asyncio.run(scenario())
++
++
++def test_bounded_paper_result_read_does_not_replace_the_callers_budget(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with rig(tmp_path / "nested-result-deadline") as paper:
++            await paper.venue._genesis(paper.market.capture_clock())
++            owner = paper.repo.owner
++            observed = []
++
++            def read(writer: WriterConnection) -> None:
++                with writer.read_budget(lambda: observed.append("original-caller-budget")):
++                    with pytest.raises(StoreError, match="WRITER_READ_BUDGET_OWNERSHIP_REQUIRED"):
++                        paper.repo.result_batches(
++                            paper.settings.scope,
++                            after=0,
++                            limit=1,
++                            deadline_ns=owner.clock.monotonic_ns()
++                            + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++                        )
++                    before = len(observed)
++                    writer.query("SELECT 1")
++                    assert len(observed) > before
++
++            owner.call(read)
++
++    asyncio.run(scenario())
+--- /dev/null
++++ b/tests/unit/learn/runtime/test_training_runtime.py
+@@ -0,0 +1,60 @@
++"""Only named original P14 fixture declarations; no unrelated test campaign."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.learn.test_records import training_example
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import NS_PER_MS
++from trader_domain.learn_records import TrainingExample
++
++if TYPE_CHECKING:
++    from trader.store.repos.learn_training import LearnTrainingRepository
++    from trader.store.repos.learn_training import StoredTraining
++
++
++CLOSED_NS = 50
++
++
++def record(
++    repo: LearnTrainingRepository,
++    example: TrainingExample | None = None,
++    *,
++    event_id: str = "original-close",
++    closed_ns: int = CLOSED_NS,
++    exclusions: tuple[str, ...] = (),
++    deadline_ns: int | None = None,
++) -> StoredTraining:
++    data = training_example() if example is None else example
++    source = {
++        "training_example": loads_strict(data.canonical_bytes()),
++        "paper_result_event_id": "paper-cut",
++        "paper_result_sequence": 1,
++    }
++    quality = {
++        "event_id": "paper-cut",
++        "sequence": 1,
++        "revision": 1,
++        "closed_utc_ns": closed_ns,
++        "coverage_complete": not exclusions,
++        "quality": "COMPLETE" if not exclusions else "INCOMPLETE",
++        "unreplayed_gaps": [],
++    }
++    return repo.record_training(
++        data,
++        source_event_id=event_id,
++        source_json=canonical_bytes(source),
++        quality_json=canonical_bytes(quality),
++        exclusions=exclusions,
++        deadline_ns=(repo.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
++        if deadline_ns is None
++        else deadline_ns,
++    )
++
++
++def external_example(**fields: object) -> TrainingExample:
++    value = loads_strict(training_example().canonical_bytes())
++    assert isinstance(value, dict)
++    value.update(fields)
++    return TrainingExample.from_bytes(canonical_bytes(value))
+--- /dev/null
++++ b/tests/unit/learn/test_records.py
+@@ -0,0 +1,197 @@
++"""Only named original P14 fixture declarations; no unrelated test campaign."""
++
++from __future__ import annotations
++
++from decimal import Decimal
++from trader_domain.brain_catalog import ProviderId, Role
++from trader_domain.brain_outputs import ObjectionLevel, Stance
++from trader_domain.brain_pack import RegimeBucket
++from trader_domain.contract_family import ContractFamily, ContractVenue
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.learn_records import CashEvent, EntryLeg, ExactRatio, ExecutionRecord, ExitLeg, FrozenContext, FrozenPlan, MultiplierRecord, RoleBrainRecord, ShortfallInput, TradeIdentity, TradeOutcome, TradePath, TradeTiming, TrainingExample, TrainingOrigin, shortfall
++from trader_domain.manage_vocab import ExitCategory, Truth
++from trader_domain.market_quality import VerdictStatus
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_sizing import KellyPhase
++from trader_domain.venues import InstrumentKey, MarginModel, VenueId
++
++
++D = Decimal
++
++
++HASH = "a" * 64
++
++
++BODY = "0" * 26
++
++
++def cash(amount: str, *, funding: bool = False, asset: str = "USDT") -> CashEvent:
++    return CashEvent(
++        event_ref="funding" if funding else "fee",
++        asset=asset,
++        amount=D(amount),
++        at_ns=7,
++        liquidity="FUNDING" if funding else "TAKER",
++    )
++
++
++def execution(
++    *,
++    side: PositionDirection = PositionDirection.LONG,
++    legs: int = 1,
++) -> ShortfallInput:
++    # One entry/exit may be split without changing economics; three exits are multi-TP.
++    prices = (D(110),) if legs == 1 else (D(109), D(111)) if legs == 2 else (D(108), D(110), D(112))
++    quantity = D(6) / legs
++    asset = "USDT"
++    return ShortfallInput(
++        margin_model=MarginModel.BINANCE_USDM,
++        side=side,
++        settlement_asset=asset,
++        contract_multiplier=D(1),
++        planned_entry=D(100),
++        planned_stop=D(90) if side is PositionDirection.LONG else D(110),
++        decision_mark=D(100),
++        entries=tuple(
++            EntryLeg(
++                quantity=quantity, fill_price=D(101), arrival_mark=D("100.5"), exchange_ns=3 + i
++            )
++            for i in range(legs)
++        ),
++        exits=tuple(
++            ExitLeg(
++                quantity=quantity, fill_price=price, decision_mark=price + D(1), exchange_ns=10 + i
++            )
++            for i, price in enumerate(prices)
++        ),
++        fees=(cash("0.6", asset=asset),),
++        funding=(cash("-0.12", funding=True, asset=asset),),
++        observed_net_pnl=D("53.28"),
++        observed_ledger_ref="ledger-actual",
++    )
++
++
++def training_example() -> TrainingExample:
++    data = execution()
++    return TrainingExample(
++        example_id="tex_" + BODY,
++        release_id="release-observed",
++        identity=TradeIdentity(
++            trade_id="trade",
++            book=RiskBook.PAPER,
++            venue=VenueId.BINANCE,
++            key=InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
++            family=ContractFamily.CRYPTO_PERPETUAL,
++            side=PositionDirection.LONG,
++            origin=TrainingOrigin.RULE,
++            lineage_id="lineage",
++            strategy_version_id="strategy",
++            rule_version="rv_" + BODY,
++            plan_id="plan",
++            plan_family_id=None,
++            decision_id="decision",
++            trade_intent_id="intent",
++            limit_set_hash=HASH,
++            adapt_set_id="ads_" + BODY,
++            brain_weight_snapshot_hash=HASH,
++            fill_model_version="fill-v1",
++            cost_model_version="cost-v1",
++            cluster_id="cluster",
++        ),
++        timing=TradeTiming(
++            trigger_event_t=1,
++            decision_ns=2,
++            order_send_ns=3,
++            first_fill_t=4,
++            exit_trigger_t=5,
++            last_fill_t=6,
++            holding_s=D(2),
++            entry_to_stop_window_ms=None,
++        ),
++        context=FrozenContext(
++            regime_entry=RegimeBucket.RANGE_NORMAL,
++            regime_exit="UNKNOWN",
++            bocpd_alarm=Truth.UNKNOWN,
++            session="UTC",
++            sigma_1h=None,
++            atr14=None,
++            spread_bps=None,
++            depth_half_percent=None,
++            imbalance=None,
++            btc_shock_state="UNKNOWN",
++            funding=None,
++            oi_change=None,
++            event_window=Truth.UNKNOWN,
++            dq_verdict=VerdictStatus.PASS,
++            liquidity_tercile=1,
++            pack_hash=HASH,
++        ),
++        brains=(
++            RoleBrainRecord(
++                role=Role.FORECASTER,
++                provider=ProviderId.OLLAMA,
++                model="observed-model",
++                cli_version="1",
++                stance=Stance.LONG,
++                probability_up=D(50),
++                probability_flat=D(30),
++                probability_down=D(20),
++                p_tp_first_pct=D(60),
++                objection_level=ObjectionLevel.NONE,
++                stated_ev_r=None,
++                confidence_pct=D(99),
++                weight_in_force=D(1),
++                latency_ns=1,
++                dissent=False,
++                self_critique_answer_refs=(),
++                original_output_ref="stored-answer",
++            ),
++        ),
++        plan=FrozenPlan(
++            trigger_spec_hash=HASH,
++            planned_entry=D(100),
++            planned_stop=D(90),
++            planned_tps=(D(110),),
++            invalidation_spec_hash=HASH,
++            valid_until_ns=100,
++            planned_r=D(1),
++            requested_risk_fraction=D("0.01"),
++            approved_risk_fraction=D("0.01"),
++            multiplier_chain=(
++                MultiplierRecord(name="m_learn", value=D(1), source_ref="adapt-snapshot"),
++            ),
++            kelly_phase=KellyPhase.BOOTSTRAP,
++            kelly_state_ref="kelly-state",
++        ),
++        execution=ExecutionRecord(
++            shortfall_input=data,
++            entry_vwap=ExactRatio(numerator=101, denominator=1),
++            exit_vwap=ExactRatio(numerator=110, denominator=1),
++            rejects=(),
++            latency_segment_refs=(),
++            protection_incident_refs=(),
++        ),
++        path=TradePath(
++            mfe_r=None,
++            mfe_at_ns=None,
++            mae_r=None,
++            mae_at_ns=None,
++            barrier_label="UNKNOWN",
++            post_exit_1h_r=None,
++            post_exit_4h_r=None,
++            post_exit_24h_r=None,
++            path_complete=False,
++        ),
++        outcome=TradeOutcome(
++            observed_pnl=D("53.28"),
++            observed_pnl_asset="USDT",
++            gross_r=D("0.9"),
++            net_r=D("0.888"),
++            shortfall=shortfall(data),
++            exit_reason=ExitCategory.TARGET_REACHED,
++            loss_class=None,
++            causes=(),
++            quality_flags=(),
++            excluded_from_learning=False,
++        ),
++    )
+--- a/tests/unit/paper/test_evidence_runtime.py
++++ b/tests/unit/paper/test_evidence_runtime.py
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from decimal import Decimal
++from decimal import Decimal, localcontext
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+@@ -20,7 +20,7 @@
+     PaperObservationCut,
+     PaperObservationPage,
+ )
+-from trader_domain.learn_records import TrainingOrigin
++from trader_domain.learn_records import ExactRatio, TrainingOrigin
+ from trader_domain.paper_results import PaperResultQuality
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.venues import ContractVenue, InstrumentKey, VenueId
+@@ -47,6 +47,7 @@
+         cost_model_version="cost:001",
+         trigger_event_t=1_800_000_000_000_000_000,
+         net_r=Decimal(1),
++        net_r_exact=ExactRatio(numerator=1, denominator=1),
+         source_event_id=f"paper:{example_id}",
+         source_sha256="1" * 64,
+         recorded_ns=2_000,
+@@ -183,6 +184,7 @@
+         trigger_event_t=1_800_003_600_000_000_000,
+         cluster_id="cluster:b",
+         net_r=Decimal(-1),
++        net_r_exact=ExactRatio(numerator=-1, denominator=1),
+     )
+     reader = _Reader((first, second))
+     report = _view(reader).report(
+@@ -222,7 +224,10 @@
+ 
+ 
+ def test_native_clip_is_explicit_and_base_never_manufactures_stress_return() -> None:
+-    row = _changed(_row("large"), net_r=Decimal(100))
++    row = _changed(
++        _row("large"), net_r=Decimal(100),
++        net_r_exact=ExactRatio(numerator=100, denominator=1),
++    )
+     report = _view(_Reader((row,))).report(
+         book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
+     )
+@@ -237,7 +242,10 @@
+ 
+ def test_existing_episode_kernel_averages_same_hour_and_cluster_only_in_memory() -> None:
+     first = _row("one")
+-    second = _changed(_row("two"), net_r=Decimal(3))
++    second = _changed(
++        _row("two"), net_r=Decimal(3),
++        net_r_exact=ExactRatio(numerator=3, denominator=1),
++    )
+     report = _view(_Reader((first, second))).report(
+         book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
+     )
+@@ -279,7 +287,7 @@
+         _changed(_row("flags"), quality_flags=("fees:unknown",)),
+         _changed(_row("excluded"), exclusions=("source:excluded",)),
+         _changed(_row("lineage"), lineage_id=None),
+-        _changed(_row("return"), net_r=None),
++        _changed(_row("return"), net_r=None, net_r_exact=None),
+         _changed(_row("future-record"), recorded_ns=4_000),
+         _changed(_row("future-close"), closed_utc_ns=4_000),
+     )
+@@ -329,6 +337,7 @@
+         trigger_event_t=1_800_003_600_000_000_000,
+         cluster_id="cluster:b",
+         net_r=Decimal(-1),
++        net_r_exact=ExactRatio(numerator=-1, denominator=1),
+     )
+     unknown_hac = (
+         _view(_Reader((_row("first"), second)), hac_lags=None)
+@@ -743,3 +752,55 @@
+             book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=deadline_ns, after_id="", limit=2
+         )
+     assert reader.calls == []
++
++def test_statistics_use_original_exact_ratio_not_legacy_display(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    row = _changed(
++        _row("exact"),
++        net_r=Decimal(100),
++        net_r_exact=ExactRatio(numerator=1, denominator=7),
++    )
++
++    def no_display(_self: ExactRatio) -> Decimal:
++        pytest.fail("statistics cannot consume a display return")
++
++    monkeypatch.setattr(ExactRatio, "display", no_display)
++    with localcontext() as caller_context:
++        caller_context.prec = 3
++        report = _view(_Reader((row,))).report(
++            book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
++        )
++    group = report.groups[0]
++    assert group.observations == (row,)
++    assert group.observations[0].net_r == Decimal(100)
++    assert group.evidence.episode_values == (Decimal("0.142857142857"),)
++    assert group.e_value is None
++    assert report.complete_history is None
++
++
++def test_legacy_display_without_exact_r_never_enters_actual_statistics() -> None:
++    row = _changed(_row("missing-exact"), net_r=Decimal(1), net_r_exact=None)
++    report = _view(_Reader((row,))).report(
++        book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
++    )
++    assert report.groups == ()
++    assert len(report.exclusions) == 1
++    assert report.exclusions[0].reason is EvidenceReason.MISSING_NET_R
++    assert report.exclusions[0].observation.net_r == Decimal(1)
++    assert report.complete_history is None
++
++
++def test_original_exact_r_can_enter_without_a_legacy_display_value() -> None:
++    row = _changed(
++        _row("exact-no-display"),
++        net_r=None,
++        net_r_exact=ExactRatio(numerator=-2, denominator=1),
++    )
++    report = _view(_Reader((row,))).report(
++        book=RiskBook.PAPER, as_of_ns=3_000, deadline_ns=DEADLINE, after_id="", limit=100
++    )
++    assert not report.exclusions
++    assert report.groups[0].evidence.episode_values == (Decimal(-2),)
++    assert report.groups[0].e_value is None
++    assert report.complete_history is None
+--- a/tests/unit/paper/test_report_publication.py
++++ b/tests/unit/paper/test_report_publication.py
+@@ -32,7 +32,7 @@
+     PaperObservationCut,
+     PaperObservationPage,
+ )
+-from trader_domain.learn_records import TrainingOrigin
++from trader_domain.learn_records import ExactRatio, TrainingOrigin
+ from trader_domain.paper_gate import evaluate_paper_gate
+ from trader_domain.paper_readiness import ReadinessStatus
+ from trader_domain.paper_report import (
+@@ -79,6 +79,7 @@
+         cost_model_version="cost:one",
+         trigger_event_t=(1_800_086_400_000 if second else 1_800_000_000_000) * NS_PER_MS,
+         net_r=Decimal("-1.25") if second else Decimal("1.25"),
++        net_r_exact=ExactRatio(numerator=-5 if second else 5, denominator=4),
+         source_event_id=f"source:{identity}",
+         source_sha256="4" * 64,
+         recorded_ns=2_000,

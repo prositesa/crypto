@@ -1,0 +1,197 @@
+{
+  "status": "FROZEN_CANDIDATE_STATIC_ONLY_SAME_REVIEW_PENDING_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "immediate_parent_1192_sha256": "1192a6e2adc0cc08f2fee489282c62f3bcada5680c060db868d23fa3a2998f88",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\candidate.py",
+      "sha256": "00f75727375aeb533c65db8fc8586fc9c42a7579b99b82c9b619fbbad0b00eaf",
+      "bytes": 163524
+    },
+    "reexport_controls.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\reexport_controls.json",
+      "sha256": "4a35df9a54a6d48024dbabafe0812f14b02344a291bff722dfe0cc0ad4a9f39a",
+      "bytes": 2090118
+    },
+    "test_p19_oracle_reexports.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\test_p19_oracle_reexports.py",
+      "sha256": "385ed4701a29226ccc14b068625d9f23ec264ed94214eae1e799ac002cd5748c",
+      "bytes": 2966
+    },
+    "candidate.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\candidate.patch",
+      "sha256": "15d30b5eef2977742fa5e820eb4720bfd2a9e6fa1fd03758696886158267d980",
+      "bytes": 43779
+    },
+    "deferred-query-domain-fix.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\deferred-query-domain-fix.patch",
+      "sha256": "db8462d8f7e52e5bb2c7dbfb460b2334fcc7658777b498bf643fcaf075e0c3b7",
+      "bytes": 10093
+    },
+    "candidate.apply-check": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\candidate.apply-check",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "deferred-query-domain-fix.apply-check": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\deferred-query-domain-fix.apply-check",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "workflow-static.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\workflow-static.json",
+      "sha256": "ac903dffba2db9747f2023f91c5bc9bac278bd47de2442b28e52d1de89e479e6",
+      "bytes": 2471
+    }
+  },
+  "measured_review_cause": "Frozen1192 nominal source_executed descends ClassDef type-parameter bounds although Python3.14 defers them. The new expression query reaches a Name in that bound, but original index_source intentionally has no type_params metadata domain; locations[Name] raises KeyError. The exact unread builtins.exec bound is valid without evaluation; actual __bound__ access can rebind Other to subject Code.A and must refuse nominal type trust.",
+  "repair": [
+    "Extract the already-existing finite TypeAlias.value plus ClassDef/FunctionDef/AsyncFunctionDef/TypeAlias type_params bound/default collection into source_type_thunk_fields/source_type_thunks. Field order remains value first, then bound/default in parameter order; Tuple bound is labeled __constraints__, others __bound__; defaults __default__, alias values __value__. No thunk is executed.",
+    "Only the nominal enum_values immediate-node projection excludes those exact expression subtrees. Original source_executed and original source_binding are AST unchanged. Ordinary annotation behavior is not globally skipped.",
+    "Only expression_query mode extends the existing lexical index with existing AST annotation scopes (TypeAlias node or first type-param node), lexical type-parameter bindings, captured thunk dependencies and indexed locations. Default-None callers receive the exact old AST path and results. The query remains typed bool output alongside the original set return.",
+    "Nominal shape refuses already-known reflection-capable thunks only when its original lexical query ties an executed metadata-property read or evaluator use to that carrier. Assignments and callable aliases reuse existing finite expression_refs/lookup/unsafe grammar; no return/body/index interpreter is added.",
+    "Generic class/function calls alone do not activate type metadata. Passing a reflection-capable carrier through an actual callback argument/keyword is conservatively unproved, using the same original dependency grammar. Stored/unused metadata evaluator aliases do not execute; actual alias calls do."
+  ],
+  "finite_activation_forms": [
+    "Actual Attribute reads __bound__, __constraints__, __default__, __value__, including a Subscript prefix, assignment aliases and existing lexical dependency aliases; no Call is required.",
+    "Actual evaluate_bound/evaluate_constraints/evaluate_default/evaluate_value calls or actual calls through aliases seeded from those known evaluator attributes.",
+    "Actual callback args/kwargs containing a known carrier or known evaluator capability; ordinary bare class/function construction/call is excluded from this activation rule.",
+    "Known builtins namespace reflection inside the activated thunk reuses source_expression_escapes for the same expression dependency grammar, including namespace aliases, function-result projection and lexical shadowing. Unknown evaluation is never certified safe."
+  ],
+  "ast_scope": {
+    "changed_existing_helpers": [
+      "enum_values",
+      "source_local_escapes",
+      "source_reexport_safe"
+    ],
+    "added_helpers": [
+      "source_type_thunk_fields",
+      "source_type_thunks"
+    ],
+    "unchanged_other_findings_helpers": [
+      "alias_binding",
+      "ancestors",
+      "arithmetic_input",
+      "bind",
+      "binding",
+      "bound_names",
+      "builtin",
+      "class_identity",
+      "collected",
+      "collection_disabled",
+      "data_constructor",
+      "decimal_literal",
+      "declaration",
+      "entry_key",
+      "entry_pin",
+      "enum_ref",
+      "helper_calls",
+      "independent",
+      "index",
+      "input_controlflow_proved",
+      "is_pinned",
+      "key",
+      "literal_selector",
+      "literal_value",
+      "mapping_oracle",
+      "names",
+      "oracle_context",
+      "ordinary_input_call",
+      "original_record_range_input",
+      "paired",
+      "parsed_module",
+      "path_literal",
+      "plain_default",
+      "reachable_direct",
+      "reference",
+      "replay_range_input",
+      "sole_binding",
+      "source_binding",
+      "source_code",
+      "source_codes",
+      "source_collection",
+      "source_executed",
+      "source_expression_escapes",
+      "source_reference",
+      "source_root",
+      "spread",
+      "symbolic_code_collection",
+      "symbolic_enum",
+      "unchanged_reference",
+      "unwrap",
+      "validation_only"
+    ],
+    "default_none_ast_equal_after_removing_query_only_registry_index_and_scope_body_arm": true,
+    "default_none_ast_sha256": "63c170afb03d577a32a3a0ed9848f1a678e9e65522c7924457711a66576b4719",
+    "normalized_new_default_none_ast_sha256": "63c170afb03d577a32a3a0ed9848f1a678e9e65522c7924457711a66576b4719",
+    "query_index_new_ast_domains": [
+      "ClassDef.type_params bound/default",
+      "FunctionDef/AsyncFunctionDef.type_params bound/default",
+      "TypeAlias.value and TypeAlias.type_params bound/default"
+    ],
+    "source_binding_unchanged": true,
+    "source_executed_unchanged": true,
+    "controller_ast_changed_only_two_pins": true
+  },
+  "controls": {
+    "old366_literal_objects_unchanged": true,
+    "old280_319_327_340_356_preserved_transitively": true,
+    "total": 393,
+    "added_count": 27,
+    "added_names": [
+      "nominal_lazy_class_bound_unread_does_not_execute_reflection",
+      "nominal_lazy_class_bound_direct_read_executes_reflection",
+      "nominal_lazy_class_bound_parameter_alias_read_executes_reflection",
+      "nominal_lazy_class_bound_parameter_alias_unused_is_valid",
+      "nominal_lazy_class_bound_generic_instance_does_not_evaluate_metadata",
+      "nominal_lazy_function_bound_call_does_not_evaluate_metadata",
+      "nominal_lazy_class_bound_namespace_alias_read_executes_reflection",
+      "nominal_lazy_class_bound_safe_builtin_type_unread_is_valid",
+      "nominal_lazy_class_bound_safe_builtin_type_read_is_valid",
+      "nominal_lazy_class_bound_callback_reads_actual_carrier",
+      "nominal_lazy_class_bound_shadowed_callback_reads_safe_carrier",
+      "nominal_lazy_class_bound_inline_shadow_reads_safe_carrier",
+      "nominal_lazy_class_bound_inline_actual_carrier_read_is_refused",
+      "nominal_lazy_class_default_unread_does_not_execute_reflection",
+      "nominal_lazy_class_default_direct_read_executes_reflection",
+      "nominal_lazy_class_constraints_unread_does_not_execute_reflection",
+      "nominal_lazy_class_constraints_direct_read_executes_reflection",
+      "nominal_lazy_type_alias_value_unread_does_not_execute_reflection",
+      "nominal_lazy_type_alias_value_direct_read_executes_reflection",
+      "nominal_lazy_type_alias_value_binding_alias_read_executes_reflection",
+      "nominal_lazy_type_alias_value_binding_alias_unused_is_valid",
+      "nominal_lazy_class_bound_evaluator_call_executes_reflection",
+      "nominal_lazy_class_bound_evaluator_stored_unused_is_valid",
+      "nominal_lazy_class_bound_evaluator_alias_call_executes_reflection",
+      "nominal_lazy_type_alias_value_evaluator_alias_call_executes_reflection",
+      "nominal_lazy_class_bound_future_annotations_does_not_stringify_pep_bound",
+      "nominal_lazy_class_bound_future_annotations_unread_is_valid"
+    ],
+    "strict905_case_preserved": true,
+    "compiled_fixture_texts": 1444,
+    "behavior": "ALL_UNRUN_ON_WINDOWS_AND_LINUX_FOR_THIS_CHILD"
+  },
+  "source_only_checks": {
+    "helper_and_controller_ast_compile": "PASS",
+    "all_literal_fixture_compile": "PASS",
+    "patches_apply_check": "PASS",
+    "correct_workflow_static": "4/4 PASS",
+    "helper_profile": "ruff check --isolated --select F --no-cache only",
+    "controller_profiles": "full Ruff stdin project filename; actual file format; strict mypy with lowercase nul",
+    "no_guard_product_control_execution": true
+  },
+  "scope_limit": "Finite declared PEP695/696 metadata dependency/use projection only; no arbitrary object/member/index values, annotationlib evaluator, function-body/return interpreter, general carrier interpreter or blanket annotation skip. No full member-owner recursion, nominal donor/origin fence, unknown-to-safe fallback, cache resurrection, project/name/path waiver or canonical/live/carrier edit. This source packet makes no C0, Linux, native, acceptance or adoption claim.",
+  "history": {
+    "all_frozen_parent_packets_untouched": true,
+    "restricted_launcher_cell": "g1601:3 terminated without output; one exact system-shell approved retry succeeded",
+    "apply_patch_cell": "g1601:7 completed; subsequent source-only save asserted expected exact hunk",
+    "source_only_fixture_creation_error": "First control-generation compile correctly rejected misplaced future import; corrected by placing it first in new module text, then all1444 strings compile. No guard behavior was run and no old fixture changed."
+  },
+  "remaining": [
+    "SAME integrated independent source review",
+    "Root correct-profile confirmation if required",
+    "P12 one coupled exact-source affected Linux B then required A only after B GREEN",
+    "Formal adoption/phase qualifications remain Root/P12 owned and unclaimed"
+  ]
+}

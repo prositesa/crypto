@@ -1,0 +1,1030 @@
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_cold_snapshot_generation_order.py:1:83
+    |
+    - """One real-journal ordering control; source/roster inputs are declared unit DATA.
+    -
+    - Fresh closed START2/call/prediction/FINISH history feeds the ORIGINAL observed
+    - label publisher. No persisted V1 history is promoted. Only Daily/WeightBook
+    - publish snapshots. The independent oracle supplies no retention input.
+    - """
+    -
+    - from __future__ import annotations
+    -
+    - from dataclasses import dataclass
+    - from typing import TYPE_CHECKING
+    -
+    - from tests.unit.brain import test_scores as inputs
+    - from tests.unit.brain.pack_builders import AS_OF_MS
+    - from tests.unit.brain.test_labels import Cycle, bars
+    - from tests.unit.brain.test_original_timing_runtime import Observations
+    - from trader.agent.brain.daily_snapshots import DailySnapshotIndex, DailySnapshots
+    - from trader.agent.brain.journal import BrainJournal
+    - from trader.agent.brain.labels import LabelSubject, label_subjects
+    - from trader.agent.brain.providers_state import provider_state_digest
+    - from trader.agent.brain.scores import (
+    -     ForecastCells,
+    -     ScorePolicy,
+    -     WeightBook,
+    -     forecast_roster_cells,
+    -     score_books,
+    -     scored_join,
+    - )
+    - from trader.sys.service.brain_labels import published_label
+    - from trader_domain.brain_baseline_state import BaselineLabelEvidenceV1, BaselinePageV1
+    - from trader_domain.brain_calibration import CalibrationSource
+    - from trader_domain.brain_catalog import Role
+    - from trader_domain.brain_ids import cycle_id_of
+    - from trader_domain.brain_pack import PackSession
+    - from trader_domain.brain_records import (
+    -     DAILY_DUE_UTC_NS,
+    -     DAILY_UTC_DAY_NS,
+    -     AiCallRecord,
+    -     CalibrationSnapshotRecordV2,
+    -     CycleFinishedRecord,
+    -     CycleFinishState,
+    -     CycleRequestFinish,
+    -     CycleRequestState,
+    -     CycleStartedRecordV2,
+    -     ExchangeTimingV1,
+    -     OutcomeLabelRecord,
+    -     OutcomeLabelRecordV2,
+    -     PredictionRecord,
+    -     WeightSnapshotRecordV2,
+    - )
+    - from trader_domain.brain_targets import DEFAULT_LABEL_POLICY, reference_open_ms
+    - from trader_domain.brain_weights import WeightPolicy
+    - from trader_domain.clock import NS_PER_MS, ManualClock
+    - from trader_domain.contract_family import ContractFamily
+    - from trader_domain.market_models import KlineBar, KlinePage
+    -
+    - if TYPE_CHECKING:
+    -     from pathlib import Path
+    -
+    -     from trader_domain.brain_pack import EvidencePack
+    -     from trader_domain.brain_scoring import ScoreCell
+    -     from trader_domain.brain_weights import WeightSnapshot
+    -
+    -
+    - CLI = "2.1.292"
+    - OPUS, HAIKU, SONNET = "opus", "haiku", "sonnet"
+    - POLICY = ScorePolicy(cadence_s=inputs.CADENCE_MS // 1000, weights=WeightPolicy())
+    -
+    -
+    - def _next_due(after_ms: int) -> int:
+    -     return (after_ms * NS_PER_MS // DAILY_UTC_DAY_NS + 1) * DAILY_UTC_DAY_NS + DAILY_DUE_UTC_NS
+    -
+    -
+    - @dataclass
+    - class CurrentRosterData:
+    -     """The public WeightBook input boundary, not a runtime readiness producer."""
+    -
+    -     model: str
+    -
+    -     def read(self) -> tuple[ScoreCell, ...]:
+    -         return forecast_roster_cells(inputs.A, self.model, CLI)
+    -
+    -
+    - def _append_generation(
+    -     journal: BrainJournal,
+    -     clock: ManualClock,
+    -     packs: dict[str, EvidencePack],
+    -     index: int,
+    -     answer: inputs.Answer,
+    - ) -> tuple[PredictionRecord, ...]:
+    -     # Fresh original call/prediction constructors; no legacy label is ever appended.
+    -     assert answer.horizons == ()
+    -     pack, rows = inputs.cycle_records(index, [answer])
+    -     assert not any(isinstance(row, OutcomeLabelRecord) for row in rows)
+    -     packs[pack.content_sha256()] = pack
+    -     boundary = inputs.boundary(index)
+    -     clock.advance_ns(boundary * NS_PER_MS - clock.now_utc_ns())
+    -     start = journal.append(
+    -         CycleStartedRecordV2(
+    -             at_utc_ns=clock.now_utc_ns(),
+    -             cycle_id=cycle_id_of(boundary),
+    -             boundary_exch_ms=boundary,
+    -             pack_sha256=pack.content_sha256(),
+    -             pack_ref=pack.pack_ref,
+    -             symbols=pack.symbol_names(),
+    -             providers=(answer.provider,),
+    -             horizons_s=(inputs.HOUR_S,),
+    -             pool_min_ok=1,
+    -         )
+    -     )
+    -     predictions: list[PredictionRecord] = []
+    -     call_hash: str | None = None
+    -     call_id: str | None = None
+    -     for row in rows:
+    -         if isinstance(row, (AiCallRecord, PredictionRecord)):
+    -             clock.advance_ns(row.at_utc_ns - clock.now_utc_ns())
+    -             entry = journal.append(row)
+    -             if isinstance(row, AiCallRecord):
+    -                 call_hash, call_id = entry.record_hash, row.request_id
+    -             else:
+    -                 predictions.append(row)
+    -     assert call_hash is not None
+    -     assert call_id is not None
+    -     receipt_ms = max(row.receipt_exch_ms for row in predictions)
+    -     clock.advance_ns(receipt_ms * NS_PER_MS - clock.now_utc_ns())
+    -     journal.append(
+    -         CycleFinishedRecord(
+    -             at_utc_ns=clock.now_utc_ns(),
+    -             cycle_id=cycle_id_of(boundary),
+    -             started_record_hash=start.record_hash,
+    -             pack_sha256=pack.content_sha256(),
+    -             state=CycleFinishState.COMPLETE,
+    -             requests=(
+    -                 CycleRequestFinish(
+    -                     provider_id=answer.provider,
+    -                     request_id=call_id,
+    -                     attempt=0,
+    -                     state=CycleRequestState.RESULT_RECORDED,
+    -                     result_record_hash=call_hash,
+    -                     reason_code=None,
+    -                 ),
+    -             ),
+    -             prediction_ids=tuple(sorted(row.prediction_id for row in predictions)),
+    -         )
+    -     )
+    -     return tuple(predictions)
+    -
+    -
+    - def _observed_evidence(
+    -     subject: LabelSubject,
+    -     clock: ManualClock,
+    -     pack: EvidencePack,
+    - ) -> BaselineLabelEvidenceV1:
+    -     start = reference_open_ms(subject.target.receipt_ms)
+    -     end = start + subject.target.horizon_s * 1000
+    -     first, level = (
+    -         ("67000", "67335") if subject.prediction.symbol == "BTCUSDT" else ("2500", "2525")
+    -     )
+    -     candles = bars(
+    -         subject.prediction.symbol,
+    -         cycle=Cycle(boundary=subject.prediction.as_of_exch_ms, pack=pack),
+    -         count=subject.target.horizon_s // 60,
+    -         first_open=first,
+    -         level=level,
+    -     )
+    -     assert candles[0].open_time_ms == start
+    -     assert candles[-1].close_time_ms == end - 1
+    -     page = KlinePage(
+    -         venue=subject.facts.venue,
+    -         symbol=subject.prediction.symbol,
+    -         interval="1m",
+    -         bars=tuple(
+    -             KlineBar(**{name: getattr(c, name) for name in KlineBar.__dataclass_fields__})
+    -             for c in candles
+    -         ),
+    -         forming_dropped=False,
+    -         requested_limit=subject.target.horizon_s // 60,
+    -         end_ms=end - 1,
+    -         fetched_utc_ns=clock.now_utc_ns(),
+    -     )
+    -     continuous = (
+    -         subject.facts.family.is_known
+    -         and subject.facts.family is not ContractFamily.TRADIFI_PERPETUAL
+    -         and subject.facts.session is PackSession.CONTINUOUS
+    -     )
+    -     assert continuous
+    -     return BaselineLabelEvidenceV1(
+    -         page=BaselinePageV1.of(page),
+    -         completion_mono_ns=clock.monotonic_ns(),
+    -         continuous=continuous,
+    -         schedule=None,
+    -         schedule_observed_mono_ns=None,
+    -     )
+    -
+    -
+    - def _publish_observed_labels(
+    -     journal: BrainJournal,
+    -     clock: ManualClock,
+    -     packs: dict[str, EvidencePack],
+    -     observations: Observations,
+    -     models: tuple[str, ...],
+    -     *,
+    -     one_btc_only: bool = False,
+    - ) -> tuple[OutcomeLabelRecordV2, ...]:
+    -     selected = tuple(
+    -         subject
+    -         for subject in label_subjects(
+    -             journal.replay(),
+    -             load_pack=packs.get,
+    -             now_ms=clock.now_utc_ns() // NS_PER_MS,
+    -             policy=DEFAULT_LABEL_POLICY,
+    -         )
+    -         if subject.prediction.model_id in models
+    -         and (not one_btc_only or subject.prediction.symbol == "BTCUSDT")
+    -     )
+    -     if one_btc_only:
+    -         assert len(selected) == 1
+    -     published: list[OutcomeLabelRecordV2] = []
+    -     for subject in selected:
+    -         original = packs[
+    -             next(
+    -                 entry.record.pack_sha256
+    -                 for entry in journal.replay()
+    -                 if isinstance(entry.record, CycleStartedRecordV2)
+    -                 and entry.record.cycle_id == subject.prediction.cycle_id
+    -             )
+    -         ]
+    -         evidence = _observed_evidence(subject, clock, original)
+    -         # Actual supplied owner observation AFTER completion; never ready_ms-as-proof.
+    -         available = ExchangeTimingV1.from_owned(observations.observe())
+    -         record = published_label(
+    -             subject,
+    -             evidence,
+    -             available,
+    -             policy=DEFAULT_LABEL_POLICY,
+    -             at_utc_ns=clock.now_utc_ns(),
+    -         )
+    -         assert record is not None
+    -         assert record.available.exchange_ms is not None
+    -         assert record.available.exchange_ms <= clock.now_utc_ns() // NS_PER_MS
+    -         assert (
+    -             journal.replay()[
+    -                 next(
+    -                     i
+    -                     for i, entry in enumerate(journal.replay())
+    -                     if entry.record_hash == record.prediction_record_hash
+    -                 )
+    -             ].record
+    -             == subject.prediction
+    -         )
+    -         journal.append(record)
+    -         published.append(record)
+    -     return tuple(published)
+    -
+    -
+    - def _assert_original_parent(daily: DailySnapshots) -> None:
+    -     parent_run = daily.tick()
+    -     assert parent_run.state == "COMPLETE"
+    -     assert parent_run.plan_record_hash is not None
+    -     parent_prefix = daily.journal.replay()
+    -     parent = DailySnapshotIndex(parent_prefix).published_batch(parent_run.plan_record_hash)
+    -     assert parent.reason is None
+    -     assert parent.plan.bootstrap is None
+    -     assert all(
+    -         len(entry.record.snapshot.members) == 1
+    -         and entry.record.snapshot.members[0].model_id == HAIKU
+    -         for entry in parent.outputs
+    -         if isinstance(entry.record, WeightSnapshotRecordV2)
+    -     )
+    -     parent_calibration = next(
+    -         entry.record
+    -         for entry in parent.outputs
+    -         if isinstance(entry.record, CalibrationSnapshotRecordV2)
+    -     )
+    -     assert {item.cell.model_id for item in parent_calibration.snapshot.cells} == {OPUS, HAIKU}
+    -
+    -
+    - def _oracle(
+    -     journal: BrainJournal,
+    -     clock: ManualClock,
+    -     packs: dict[str, EvidencePack],
+    - ) -> tuple[dict[str, int], WeightSnapshot]:
+    -     original_prefix = journal.replay()
+    -     actual_ages = {
+    -         model: max(
+    -             entry.record.as_of_exch_ms
+    -             for entry in original_prefix
+    -             if isinstance(entry.record, PredictionRecord) and entry.record.model_id == model
+    -         )
+    -         for model in (OPUS, HAIKU, SONNET)
+    -     }
+    -     assert actual_ages[OPUS] < actual_ages[HAIKU] < actual_ages[SONNET]
+    -     assert sorted(actual_ages) != sorted(actual_ages, key=actual_ages.__getitem__)
+    -     expected = score_books(
+    -         original_prefix,
+    -         load_pack=packs.get,
+    -         as_of_ms=clock.now_utc_ns() // NS_PER_MS,
+    -         at_utc_ns=clock.now_utc_ns(),
+    -         policy=POLICY,
+    -         forecasts=None,
+    -     )
+    -     scored = {
+    -         row.score.cell.model_id: row.score
+    -         for row in expected.scores
+    -         if row.score.cell.role is Role.FORECASTER and row.score.cell.horizon_s == inputs.HOUR_S
+    -     }
+    -     assert set(scored) == {OPUS, HAIKU, SONNET}, (
+    -         "GENERATION_HISTORY_SCORED_KEYS",
+    -         sorted(scored),
+    -         {key: value.n_forecast for key, value in scored.items()},
+    -     )
+    -     assert (scored[OPUS].n_forecast, scored[HAIKU].n_forecast, scored[SONNET].n_forecast) == (
+    -         4,
+    -         2,
+    -         1,
+    -     )
+    -     assert scored[OPUS].skill_all.mean != scored[HAIKU].skill_all.mean
+    -     expected_weight = next(
+    -         row.snapshot for row in expected.weights if row.snapshot.horizon_s == inputs.HOUR_S
+    -     )
+    -     (immediate_predecessor_oracle,) = expected_weight.members
+    -     assert immediate_predecessor_oracle.model_id == SONNET
+    -     assert immediate_predecessor_oracle.cli_major == 2
+    -     (unlabelled_horizon,) = next(
+    -         row.snapshot for row in expected.weights if row.snapshot.horizon_s == inputs.FOUR_HOURS_S
+    -     ).members
+    -     assert unlabelled_horizon.n_eff == 0
+    -     return actual_ages, expected_weight
+    -
+    -
+    - def test_next_daily_successor_keeps_real_generation_order_not_model_name_order(
+    -     tmp_path: Path,
+    - ) -> None:
+    -     packs: dict[str, EvidencePack] = {}
+    -     clock = ManualClock(inputs.boundary(0) * NS_PER_MS)
+    -     observations = Observations(clock)
+    -     roster = CurrentRosterData(HAIKU)
+    -     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+    -         for index, model in enumerate((OPUS, OPUS, HAIKU)):
+    -             _append_generation(
+    -                 journal,
+    -                 clock,
+    -                 packs,
+    -                 index,
+    -                 inputs.Answer(
+    -                     inputs.A,
+    -                     model=model,
+    -                     cli_version=CLI,
+    -                     h1=(90, 5, 5) if model == OPUS else (60, 20, 20),
+    -                     horizons=(),
+    -                 ),
+    -             )
+    -         historical_ready = inputs.ready_ms(2, inputs.HOUR_S)
+    -         clock.advance_ns(historical_ready * NS_PER_MS - clock.now_utc_ns())
+    -         historical_labels = _publish_observed_labels(
+    -             journal,
+    -             clock,
+    -             packs,
+    -             observations,
+    -             (OPUS, HAIKU),
+    -         )
+    -         assert len(historical_labels) == 6
+    -         parent_due = _next_due(historical_ready)
+    -         clock.advance_ns(parent_due - clock.now_utc_ns())
+    -         books = WeightBook(
+    -             journal,
+    -             clock,
+    -             load_pack=packs.get,
+    -             policy=lambda: POLICY,
+    -             roster=roster.read,
+    -         )
+    -         daily = DailySnapshots(journal, clock, books=books, observe=observations.observe)
+    -         _assert_original_parent(daily)
+    -         successor_index = (parent_due // NS_PER_MS - AS_OF_MS) // inputs.CADENCE_MS + 1
+    -         successor = _append_generation(
+    -             journal,
+    -             clock,
+    -             packs,
+    -             successor_index,
+    -             inputs.Answer(inputs.A, model=SONNET, cli_version=CLI, horizons=()),
+    -         )
+    -         assert not any(isinstance(entry.record, OutcomeLabelRecord) for entry in journal.replay())
+    -         assert not any(
+    -             isinstance(entry.record, OutcomeLabelRecordV2)
+    -             and entry.record.subject_id in {row.prediction_id for row in successor}
+    -             for entry in journal.replay()
+    -         )
+    -         # Retain the originally declared next DAILY cut. Publish ONE genuine
+    -         # successor outcome only after its real horizon and observation mature.
+    -         next_due = _next_due(inputs.boundary(successor_index) + 4000)
+    -         successor_ready = inputs.ready_ms(successor_index, inputs.HOUR_S)
+    -         assert successor_ready * NS_PER_MS <= next_due
+    -         clock.advance_ns(successor_ready * NS_PER_MS - clock.now_utc_ns())
+    -         successor_label = _publish_observed_labels(
+    -             journal,
+    -             clock,
+    -             packs,
+    -             observations,
+    -             (SONNET,),
+    -             one_btc_only=True,
+    -         )
+    -         assert len(successor_label) == 1
+    -         assert successor_label[0].available.exchange_ms is not None
+    -         assert successor_label[0].available.exchange_ms * NS_PER_MS <= next_due
+    -         clock.advance_ns(next_due - clock.now_utc_ns())
+    -         roster.model = SONNET
+    -         original_prefix = journal.replay()
+    -         actual_ages, expected_weight = _oracle(journal, clock, packs)
+    -         (immediate_predecessor_oracle,) = expected_weight.members
+    -         result = daily.tick()
+    -         assert result.state == "COMPLETE"
+    -         assert result.plan_record_hash is not None
+    -         entries = journal.replay()
+    -         assert entries[: len(original_prefix)] == original_prefix
+    -         current = DailySnapshotIndex(entries).published_batch(result.plan_record_hash)
+    -         assert current.plan.bootstrap is None
+    -         assert current.plan.as_of_ms == next_due // NS_PER_MS
+    -         assert current.plan.source_tip_hash == original_prefix[-1].record_hash
+    -         assert current.plan.forecast_cells == roster.read()
+    -         actual_weight = next(
+    -             entry.record.snapshot
+    -             for entry in current.outputs
+    -             if isinstance(entry.record, WeightSnapshotRecordV2)
+    -             and entry.record.snapshot.horizon_s == inputs.HOUR_S
+    -         )
+    -         (actual_successor,) = actual_weight.members
+    -         assert actual_successor.model_id == SONNET
+    -         assert actual_successor.cli_major == 2
+    -         assert actual_successor.n_eff == immediate_predecessor_oracle.n_eff, (
+    -             "sonnet must inherit the immediately preceding chronological haiku, not lexical opus",
+    -             actual_successor.n_eff,
+    -             immediate_predecessor_oracle.n_eff,
+    -             actual_ages,
+    -         )
+    -         assert actual_successor.skill == immediate_predecessor_oracle.skill
+    -
+    -
+    - def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
+    -     tmp_path: Path,
+    - ) -> None:
+    -     """A never-forecast membership cannot become an invented generation or vote."""
+    -     packs: dict[str, EvidencePack] = {}
+    -     clock = ManualClock(inputs.boundary(0) * NS_PER_MS)
+    -     observations = Observations(clock)
+    -     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+    -         for index, model in enumerate((OPUS, HAIKU, SONNET)):
+    -             _append_generation(
+    -                 journal,
+    -                 clock,
+    -                 packs,
+    -                 index,
+    -                 inputs.Answer(
+    -                     inputs.A,
+    -                     model=model,
+    -                     cli_version=CLI,
+    -                     h1=(90, 5, 5) if model == OPUS else (60, 20, 20),
+    -                     horizons=(),
+    -                 ),
+    -             )
+    -         ready = inputs.ready_ms(2, inputs.HOUR_S)
+    -         clock.advance_ns(ready * NS_PER_MS - clock.now_utc_ns())
+    -         labels = _publish_observed_labels(journal, clock, packs, observations, (OPUS, HAIKU))
+    -         assert len(labels) == 4
+    -         prefix = journal.replay()
+    -         as_of_ms = clock.now_utc_ns() // NS_PER_MS
+    -         expected = score_books(
+    -             prefix,
+    -             load_pack=packs.get,
+    -             as_of_ms=as_of_ms,
+    -             at_utc_ns=clock.now_utc_ns(),
+    -             policy=POLICY,
+    -         )
+    -         never_forecast = forecast_roster_cells(inputs.A, "zz-never-forecast", CLI)
+    -         actual = score_books(
+    -             prefix,
+    -             load_pack=packs.get,
+    -             as_of_ms=as_of_ms,
+    -             at_utc_ns=clock.now_utc_ns(),
+    -             policy=POLICY,
+    -             forecasts=ForecastCells(
+    -                 current=forecast_roster_cells(inputs.A, SONNET, CLI),
+    -                 known=never_forecast,
+    -                 retained=never_forecast,
+    -             ),
+    -         )
+    -         # The current Sonnet has a real received FORECAST but no outcome. Its
+    -         # immediate predecessor's real evidence remains the only inherited prior.
+    -         for observed, original in zip(actual.weights, expected.weights, strict=True):
+    -             assert observed.snapshot == original.snapshot
+    -             assert len(observed.snapshot.members) == 1
+    -             assert observed.snapshot.members[0].model_id == SONNET
+    -         assert actual.calibration is not None
+    -         neutral = tuple(
+    -             cell
+    -             for cell in actual.calibration.snapshot.cells
+    -             if cell.cell.model_id == "zz-never-forecast"
+    -         )
+    -         assert {cell.cell for cell in neutral} == set(never_forecast)
+    -         assert all(
+    -             cell.source is CalibrationSource.IDENTITY
+    -             and cell.a == 1
+    -             and cell.n_eff == 0
+    -             and cell.rows == 0
+    -             and cell.eval_rows == 0
+    -             and cell.gain_nats is None
+    -             for cell in neutral
+    -         )
+    -         assert not any(row.score.cell.model_id == "zz-never-forecast" for row in actual.scores)
+    -         joined = scored_join(prefix, load_pack=packs.get, as_of_ms=as_of_ms)
+    -         assert all(isinstance(age, int) for _, age in joined.seen)
+    -         assert not any(cell.model_id == "zz-never-forecast" for cell, _ in joined.seen)
+    -         assert journal.replay() == prefix
+1   + """One real-journal ordering control; source/roster inputs are declared unit DATA.
+2   +
+3   + Fresh closed START2/call/prediction/FINISH history feeds the ORIGINAL observed
+4   + label publisher. No persisted V1 history is promoted. Only Daily/WeightBook
+5   + publish snapshots. The independent oracle supplies no retention input.
+6   + """
+7   +
+8   + from __future__ import annotations
+9   +
+10  + from dataclasses import dataclass
+11  + from typing import TYPE_CHECKING
+12  +
+13  + from tests.unit.brain import test_scores as inputs
+14  + from tests.unit.brain.pack_builders import AS_OF_MS
+15  + from tests.unit.brain.test_labels import Cycle, bars
+16  + from tests.unit.brain.test_original_timing_runtime import Observations
+17  + from trader.agent.brain.daily_snapshots import DailySnapshotIndex, DailySnapshots
+18  + from trader.agent.brain.journal import BrainJournal
+19  + from trader.agent.brain.labels import LabelSubject, label_subjects
+20  + from trader.agent.brain.providers_state import provider_state_digest
+21  + from trader.agent.brain.scores import (
+22  +     ForecastCells,
+23  +     ScorePolicy,
+24  +     WeightBook,
+25  +     forecast_roster_cells,
+26  +     score_books,
+27  +     scored_join,
+28  + )
+29  + from trader.sys.service.brain_labels import published_label
+30  + from trader_domain.brain_baseline_state import BaselineLabelEvidenceV1, BaselinePageV1
+31  + from trader_domain.brain_calibration import CalibrationSource
+32  + from trader_domain.brain_catalog import Role
+33  + from trader_domain.brain_ids import cycle_id_of
+34  + from trader_domain.brain_pack import PackSession
+35  + from trader_domain.brain_records import (
+36  +     DAILY_DUE_UTC_NS,
+37  +     DAILY_UTC_DAY_NS,
+38  +     AiCallRecord,
+39  +     CalibrationSnapshotRecordV2,
+40  +     CycleFinishedRecord,
+41  +     CycleFinishState,
+42  +     CycleRequestFinish,
+43  +     CycleRequestState,
+44  +     CycleStartedRecordV2,
+45  +     ExchangeTimingV1,
+46  +     OutcomeLabelRecord,
+47  +     OutcomeLabelRecordV2,
+48  +     PredictionRecord,
+49  +     WeightSnapshotRecordV2,
+50  + )
+51  + from trader_domain.brain_targets import DEFAULT_LABEL_POLICY, reference_open_ms
+52  + from trader_domain.brain_weights import WeightPolicy
+53  + from trader_domain.clock import NS_PER_MS, ManualClock
+54  + from trader_domain.contract_family import ContractFamily
+55  + from trader_domain.market_models import KlineBar, KlinePage
+56  +
+57  + if TYPE_CHECKING:
+58  +     from pathlib import Path
+59  +
+60  +     from trader_domain.brain_pack import EvidencePack
+61  +     from trader_domain.brain_scoring import ScoreCell
+62  +     from trader_domain.brain_weights import WeightSnapshot
+63  +
+64  +
+65  + CLI = "2.1.292"
+66  + OPUS, HAIKU, SONNET = "opus", "haiku", "sonnet"
+67  + POLICY = ScorePolicy(cadence_s=inputs.CADENCE_MS // 1000, weights=WeightPolicy())
+68  +
+69  +
+70  + def _next_due(after_ms: int) -> int:
+71  +     return (after_ms * NS_PER_MS // DAILY_UTC_DAY_NS + 1) * DAILY_UTC_DAY_NS + DAILY_DUE_UTC_NS
+72  +
+73  +
+74  + @dataclass
+75  + class CurrentRosterData:
+76  +     """The public WeightBook input boundary, not a runtime readiness producer."""
+77  +
+78  +     model: str
+79  +
+80  +     def read(self) -> tuple[ScoreCell, ...]:
+81  +         return forecast_roster_cells(inputs.A, self.model, CLI)
+82  +
+83  +
+84  + def _append_generation(
+85  +     journal: BrainJournal,
+86  +     clock: ManualClock,
+87  +     packs: dict[str, EvidencePack],
+88  +     index: int,
+89  +     answer: inputs.Answer,
+90  + ) -> tuple[PredictionRecord, ...]:
+91  +     # Fresh original call/prediction constructors; no legacy label is ever appended.
+92  +     assert answer.horizons == ()
+93  +     pack, rows = inputs.cycle_records(index, [answer])
+94  +     assert not any(isinstance(row, OutcomeLabelRecord) for row in rows)
+95  +     packs[pack.content_sha256()] = pack
+96  +     boundary = inputs.boundary(index)
+97  +     clock.advance_ns(boundary * NS_PER_MS - clock.now_utc_ns())
+98  +     start = journal.append(
+99  +         CycleStartedRecordV2(
+100 +             at_utc_ns=clock.now_utc_ns(),
+101 +             cycle_id=cycle_id_of(boundary),
+102 +             boundary_exch_ms=boundary,
+103 +             pack_sha256=pack.content_sha256(),
+104 +             pack_ref=pack.pack_ref,
+105 +             symbols=pack.symbol_names(),
+106 +             providers=(answer.provider,),
+107 +             horizons_s=(inputs.HOUR_S,),
+108 +             pool_min_ok=1,
+109 +         )
+110 +     )
+111 +     predictions: list[PredictionRecord] = []
+112 +     call_hash: str | None = None
+113 +     call_id: str | None = None
+114 +     for row in rows:
+115 +         if isinstance(row, (AiCallRecord, PredictionRecord)):
+116 +             clock.advance_ns(row.at_utc_ns - clock.now_utc_ns())
+117 +             entry = journal.append(row)
+118 +             if isinstance(row, AiCallRecord):
+119 +                 call_hash, call_id = entry.record_hash, row.request_id
+120 +             else:
+121 +                 predictions.append(row)
+122 +     assert call_hash is not None
+123 +     assert call_id is not None
+124 +     receipt_ms = max(row.receipt_exch_ms for row in predictions)
+125 +     clock.advance_ns(receipt_ms * NS_PER_MS - clock.now_utc_ns())
+126 +     journal.append(
+127 +         CycleFinishedRecord(
+128 +             at_utc_ns=clock.now_utc_ns(),
+129 +             cycle_id=cycle_id_of(boundary),
+130 +             started_record_hash=start.record_hash,
+131 +             pack_sha256=pack.content_sha256(),
+132 +             state=CycleFinishState.COMPLETE,
+133 +             requests=(
+134 +                 CycleRequestFinish(
+135 +                     provider_id=answer.provider,
+136 +                     request_id=call_id,
+137 +                     attempt=0,
+138 +                     state=CycleRequestState.RESULT_RECORDED,
+139 +                     result_record_hash=call_hash,
+140 +                     reason_code=None,
+141 +                 ),
+142 +             ),
+143 +             prediction_ids=tuple(sorted(row.prediction_id for row in predictions)),
+144 +         )
+145 +     )
+146 +     return tuple(predictions)
+147 +
+148 +
+149 + def _observed_evidence(
+150 +     subject: LabelSubject,
+151 +     clock: ManualClock,
+152 +     pack: EvidencePack,
+153 + ) -> BaselineLabelEvidenceV1:
+154 +     start = reference_open_ms(subject.target.receipt_ms)
+155 +     end = start + subject.target.horizon_s * 1000
+156 +     first, level = (
+157 +         ("67000", "67335") if subject.prediction.symbol == "BTCUSDT" else ("2500", "2525")
+158 +     )
+159 +     candles = bars(
+160 +         subject.prediction.symbol,
+161 +         cycle=Cycle(boundary=subject.prediction.as_of_exch_ms, pack=pack),
+162 +         count=subject.target.horizon_s // 60,
+163 +         first_open=first,
+164 +         level=level,
+165 +     )
+166 +     assert candles[0].open_time_ms == start
+167 +     assert candles[-1].close_time_ms == end - 1
+168 +     page = KlinePage(
+169 +         venue=subject.facts.venue,
+170 +         symbol=subject.prediction.symbol,
+171 +         interval="1m",
+172 +         bars=tuple(
+173 +             KlineBar(**{name: getattr(c, name) for name in KlineBar.__dataclass_fields__})
+174 +             for c in candles
+175 +         ),
+176 +         forming_dropped=False,
+177 +         requested_limit=subject.target.horizon_s // 60,
+178 +         end_ms=end - 1,
+179 +         fetched_utc_ns=clock.now_utc_ns(),
+180 +     )
+181 +     continuous = (
+182 +         subject.facts.family.is_known
+183 +         and subject.facts.family is not ContractFamily.TRADIFI_PERPETUAL
+184 +         and subject.facts.session is PackSession.CONTINUOUS
+185 +     )
+186 +     assert continuous
+187 +     return BaselineLabelEvidenceV1(
+188 +         page=BaselinePageV1.of(page),
+189 +         completion_mono_ns=clock.monotonic_ns(),
+190 +         continuous=continuous,
+191 +         schedule=None,
+192 +         schedule_observed_mono_ns=None,
+193 +     )
+194 +
+195 +
+196 + def _publish_observed_labels(
+197 +     journal: BrainJournal,
+198 +     clock: ManualClock,
+199 +     packs: dict[str, EvidencePack],
+200 +     observations: Observations,
+201 +     models: tuple[str, ...],
+202 +     *,
+203 +     one_btc_only: bool = False,
+204 + ) -> tuple[OutcomeLabelRecordV2, ...]:
+205 +     selected = tuple(
+206 +         subject
+207 +         for subject in label_subjects(
+208 +             journal.replay(),
+209 +             load_pack=packs.get,
+210 +             now_ms=clock.now_utc_ns() // NS_PER_MS,
+211 +             policy=DEFAULT_LABEL_POLICY,
+212 +         )
+213 +         if subject.prediction.model_id in models
+214 +         and (not one_btc_only or subject.prediction.symbol == "BTCUSDT")
+215 +     )
+216 +     if one_btc_only:
+217 +         assert len(selected) == 1
+218 +     published: list[OutcomeLabelRecordV2] = []
+219 +     for subject in selected:
+220 +         original = packs[
+221 +             next(
+222 +                 entry.record.pack_sha256
+223 +                 for entry in journal.replay()
+224 +                 if isinstance(entry.record, CycleStartedRecordV2)
+225 +                 and entry.record.cycle_id == subject.prediction.cycle_id
+226 +             )
+227 +         ]
+228 +         evidence = _observed_evidence(subject, clock, original)
+229 +         # Actual supplied owner observation AFTER completion; never ready_ms-as-proof.
+230 +         available = ExchangeTimingV1.from_owned(observations.observe())
+231 +         record = published_label(
+232 +             subject,
+233 +             evidence,
+234 +             available,
+235 +             policy=DEFAULT_LABEL_POLICY,
+236 +             at_utc_ns=clock.now_utc_ns(),
+237 +         )
+238 +         assert record is not None
+239 +         assert record.available.exchange_ms is not None
+240 +         assert record.available.exchange_ms <= clock.now_utc_ns() // NS_PER_MS
+241 +         assert (
+242 +             journal.replay()[
+243 +                 next(
+244 +                     i
+245 +                     for i, entry in enumerate(journal.replay())
+246 +                     if entry.record_hash == record.prediction_record_hash
+247 +                 )
+248 +             ].record
+249 +             == subject.prediction
+250 +         )
+251 +         journal.append(record)
+252 +         published.append(record)
+253 +     return tuple(published)
+254 +
+255 +
+256 + def _assert_original_parent(daily: DailySnapshots) -> None:
+257 +     parent_run = daily.tick()
+258 +     assert parent_run.state == "COMPLETE"
+259 +     assert parent_run.plan_record_hash is not None
+260 +     parent_prefix = daily.journal.replay()
+261 +     parent = DailySnapshotIndex(parent_prefix).published_batch(parent_run.plan_record_hash)
+262 +     assert parent.reason is None
+263 +     assert parent.plan.bootstrap is None
+264 +     assert all(
+265 +         len(entry.record.snapshot.members) == 1
+266 +         and entry.record.snapshot.members[0].model_id == HAIKU
+267 +         for entry in parent.outputs
+268 +         if isinstance(entry.record, WeightSnapshotRecordV2)
+269 +     )
+270 +     parent_calibration = next(
+271 +         entry.record
+272 +         for entry in parent.outputs
+273 +         if isinstance(entry.record, CalibrationSnapshotRecordV2)
+274 +     )
+275 +     assert {item.cell.model_id for item in parent_calibration.snapshot.cells} == {OPUS, HAIKU}
+276 +
+277 +
+278 + def _oracle(
+279 +     journal: BrainJournal,
+280 +     clock: ManualClock,
+281 +     packs: dict[str, EvidencePack],
+282 + ) -> tuple[dict[str, int], WeightSnapshot]:
+283 +     original_prefix = journal.replay()
+284 +     actual_ages = {
+285 +         model: max(
+286 +             entry.record.as_of_exch_ms
+287 +             for entry in original_prefix
+288 +             if isinstance(entry.record, PredictionRecord) and entry.record.model_id == model
+289 +         )
+290 +         for model in (OPUS, HAIKU, SONNET)
+291 +     }
+292 +     assert actual_ages[OPUS] < actual_ages[HAIKU] < actual_ages[SONNET]
+293 +     assert sorted(actual_ages) != sorted(actual_ages, key=actual_ages.__getitem__)
+294 +     expected = score_books(
+295 +         original_prefix,
+296 +         load_pack=packs.get,
+297 +         as_of_ms=clock.now_utc_ns() // NS_PER_MS,
+298 +         at_utc_ns=clock.now_utc_ns(),
+299 +         policy=POLICY,
+300 +         forecasts=None,
+301 +     )
+302 +     scored = {
+303 +         row.score.cell.model_id: row.score
+304 +         for row in expected.scores
+305 +         if row.score.cell.role is Role.FORECASTER and row.score.cell.horizon_s == inputs.HOUR_S
+306 +     }
+307 +     assert set(scored) == {OPUS, HAIKU, SONNET}, (
+308 +         "GENERATION_HISTORY_SCORED_KEYS",
+309 +         sorted(scored),
+310 +         {key: value.n_forecast for key, value in scored.items()},
+311 +     )
+312 +     assert (scored[OPUS].n_forecast, scored[HAIKU].n_forecast, scored[SONNET].n_forecast) == (
+313 +         4,
+314 +         2,
+315 +         1,
+316 +     )
+317 +     assert scored[OPUS].skill_all.mean != scored[HAIKU].skill_all.mean
+318 +     expected_weight = next(
+319 +         row.snapshot for row in expected.weights if row.snapshot.horizon_s == inputs.HOUR_S
+320 +     )
+321 +     (immediate_predecessor_oracle,) = expected_weight.members
+322 +     assert immediate_predecessor_oracle.model_id == SONNET
+323 +     assert immediate_predecessor_oracle.cli_major == 2
+324 +     (unlabelled_horizon,) = next(
+325 +         row.snapshot for row in expected.weights if row.snapshot.horizon_s == inputs.FOUR_HOURS_S
+326 +     ).members
+327 +     assert unlabelled_horizon.n_eff == 0
+328 +     return actual_ages, expected_weight
+329 +
+330 +
+331 + def test_next_daily_successor_keeps_real_generation_order_not_model_name_order(
+332 +     tmp_path: Path,
+333 + ) -> None:
+334 +     packs: dict[str, EvidencePack] = {}
+335 +     clock = ManualClock(inputs.boundary(0) * NS_PER_MS)
+336 +     observations = Observations(clock)
+337 +     roster = CurrentRosterData(HAIKU)
+338 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+339 +         for index, model in enumerate((OPUS, OPUS, HAIKU)):
+340 +             _append_generation(
+341 +                 journal,
+342 +                 clock,
+343 +                 packs,
+344 +                 index,
+345 +                 inputs.Answer(
+346 +                     inputs.A,
+347 +                     model=model,
+348 +                     cli_version=CLI,
+349 +                     h1=(90, 5, 5) if model == OPUS else (60, 20, 20),
+350 +                     horizons=(),
+351 +                 ),
+352 +             )
+353 +         historical_ready = inputs.ready_ms(2, inputs.HOUR_S)
+354 +         clock.advance_ns(historical_ready * NS_PER_MS - clock.now_utc_ns())
+355 +         historical_labels = _publish_observed_labels(
+356 +             journal,
+357 +             clock,
+358 +             packs,
+359 +             observations,
+360 +             (OPUS, HAIKU),
+361 +         )
+362 +         assert len(historical_labels) == 6
+363 +         parent_due = _next_due(historical_ready)
+364 +         clock.advance_ns(parent_due - clock.now_utc_ns())
+365 +         books = WeightBook(
+366 +             journal,
+367 +             clock,
+368 +             load_pack=packs.get,
+369 +             policy=lambda: POLICY,
+370 +             roster=roster.read,
+371 +         )
+372 +         daily = DailySnapshots(journal, clock, books=books, observe=observations.observe)
+373 +         _assert_original_parent(daily)
+374 +         successor_index = (parent_due // NS_PER_MS - AS_OF_MS) // inputs.CADENCE_MS + 1
+375 +         successor = _append_generation(
+376 +             journal,
+377 +             clock,
+378 +             packs,
+379 +             successor_index,
+380 +             inputs.Answer(inputs.A, model=SONNET, cli_version=CLI, horizons=()),
+381 +         )
+382 +         assert not any(isinstance(entry.record, OutcomeLabelRecord) for entry in journal.replay())
+383 +         assert not any(
+384 +             isinstance(entry.record, OutcomeLabelRecordV2)
+385 +             and entry.record.subject_id in {row.prediction_id for row in successor}
+386 +             for entry in journal.replay()
+387 +         )
+388 +         # Retain the originally declared next DAILY cut. Publish ONE genuine
+389 +         # successor outcome only after its real horizon and observation mature.
+390 +         next_due = _next_due(inputs.boundary(successor_index) + 4000)
+391 +         successor_ready = inputs.ready_ms(successor_index, inputs.HOUR_S)
+392 +         assert successor_ready * NS_PER_MS <= next_due
+393 +         clock.advance_ns(successor_ready * NS_PER_MS - clock.now_utc_ns())
+394 +         successor_label = _publish_observed_labels(
+395 +             journal,
+396 +             clock,
+397 +             packs,
+398 +             observations,
+399 +             (SONNET,),
+400 +             one_btc_only=True,
+401 +         )
+402 +         assert len(successor_label) == 1
+403 +         assert successor_label[0].available.exchange_ms is not None
+404 +         assert successor_label[0].available.exchange_ms * NS_PER_MS <= next_due
+405 +         clock.advance_ns(next_due - clock.now_utc_ns())
+406 +         roster.model = SONNET
+407 +         original_prefix = journal.replay()
+408 +         actual_ages, expected_weight = _oracle(journal, clock, packs)
+409 +         (immediate_predecessor_oracle,) = expected_weight.members
+410 +         result = daily.tick()
+411 +         assert result.state == "COMPLETE"
+412 +         assert result.plan_record_hash is not None
+413 +         entries = journal.replay()
+414 +         assert entries[: len(original_prefix)] == original_prefix
+415 +         current = DailySnapshotIndex(entries).published_batch(result.plan_record_hash)
+416 +         assert current.plan.bootstrap is None
+417 +         assert current.plan.as_of_ms == next_due // NS_PER_MS
+418 +         assert current.plan.source_tip_hash == original_prefix[-1].record_hash
+419 +         assert current.plan.forecast_cells == roster.read()
+420 +         actual_weight = next(
+421 +             entry.record.snapshot
+422 +             for entry in current.outputs
+423 +             if isinstance(entry.record, WeightSnapshotRecordV2)
+424 +             and entry.record.snapshot.horizon_s == inputs.HOUR_S
+425 +         )
+426 +         (actual_successor,) = actual_weight.members
+427 +         assert actual_successor.model_id == SONNET
+428 +         assert actual_successor.cli_major == 2
+429 +         assert actual_successor.n_eff == immediate_predecessor_oracle.n_eff, (
+430 +             "sonnet must inherit the immediately preceding chronological haiku, not lexical opus",
+431 +             actual_successor.n_eff,
+432 +             immediate_predecessor_oracle.n_eff,
+433 +             actual_ages,
+434 +         )
+435 +         assert actual_successor.skill == immediate_predecessor_oracle.skill
+436 +
+437 +
+438 + def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
+439 +     tmp_path: Path,
+440 + ) -> None:
+441 +     """A never-forecast membership cannot become an invented generation or vote."""
+442 +     packs: dict[str, EvidencePack] = {}
+443 +     clock = ManualClock(inputs.boundary(0) * NS_PER_MS)
+444 +     observations = Observations(clock)
+445 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+446 +         for index, model in enumerate((OPUS, HAIKU, SONNET)):
+447 +             _append_generation(
+448 +                 journal,
+449 +                 clock,
+450 +                 packs,
+451 +                 index,
+452 +                 inputs.Answer(
+453 +                     inputs.A,
+454 +                     model=model,
+455 +                     cli_version=CLI,
+456 +                     h1=(90, 5, 5) if model == OPUS else (60, 20, 20),
+457 +                     horizons=(),
+458 +                 ),
+459 +             )
+460 +         ready = inputs.ready_ms(2, inputs.HOUR_S)
+461 +         clock.advance_ns(ready * NS_PER_MS - clock.now_utc_ns())
+462 +         labels = _publish_observed_labels(journal, clock, packs, observations, (OPUS, HAIKU))
+463 +         assert len(labels) == 4
+464 +         prefix = journal.replay()
+465 +         as_of_ms = clock.now_utc_ns() // NS_PER_MS
+466 +         expected = score_books(
+467 +             prefix,
+468 +             load_pack=packs.get,
+469 +             as_of_ms=as_of_ms,
+470 +             at_utc_ns=clock.now_utc_ns(),
+471 +             policy=POLICY,
+472 +         )
+473 +         never_forecast = forecast_roster_cells(inputs.A, "zz-never-forecast", CLI)
+474 +         actual = score_books(
+475 +             prefix,
+476 +             load_pack=packs.get,
+477 +             as_of_ms=as_of_ms,
+478 +             at_utc_ns=clock.now_utc_ns(),
+479 +             policy=POLICY,
+480 +             forecasts=ForecastCells(
+481 +                 current=forecast_roster_cells(inputs.A, SONNET, CLI),
+482 +                 known=never_forecast,
+483 +                 retained=never_forecast,
+484 +             ),
+485 +         )
+486 +         # The current Sonnet has a real received FORECAST but no outcome. Its
+487 +         # immediate predecessor's real evidence remains the only inherited prior.
+488 +         for observed, original in zip(actual.weights, expected.weights, strict=True):
+489 +             assert observed.snapshot == original.snapshot
+490 +             assert len(observed.snapshot.members) == 1
+491 +             assert observed.snapshot.members[0].model_id == SONNET
+492 +         assert actual.calibration is not None
+493 +         neutral = tuple(
+494 +             cell
+495 +             for cell in actual.calibration.snapshot.cells
+496 +             if cell.cell.model_id == "zz-never-forecast"
+497 +         )
+498 +         assert {cell.cell for cell in neutral} == set(never_forecast)
+499 +         assert all(
+500 +             cell.source is CalibrationSource.IDENTITY
+501 +             and cell.a == 1
+502 +             and cell.n_eff == 0
+503 +             and cell.rows == 0
+504 +             and cell.eval_rows == 0
+505 +             and cell.gain_nats is None
+506 +             for cell in neutral
+507 +         )
+508 +         assert not any(row.score.cell.model_id == "zz-never-forecast" for row in actual.scores)
+509 +         joined = scored_join(prefix, load_pack=packs.get, as_of_ms=as_of_ms)
+510 +         assert all(isinstance(age, int) for _, age in joined.seen)
+511 +         assert not any(cell.model_id == "zz-never-forecast" for cell, _ in joined.seen)
+512 +         assert journal.replay() == prefix
+    |
+
+1 file would be reformatted

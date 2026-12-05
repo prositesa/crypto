@@ -1,0 +1,45 @@
+{
+  "scope": "candidate-only test-fixture accepted-socket lifecycle repair; no product/source permission or observer behavior change",
+  "measured_cause": "The four teardown ERRORs report accepted server-side sockets. Three custom delayed handlers return without Conn.close; LoopbackServer._serve finally decrements its counter but never closes its owned accepted socket. The fixture now closes that actual socket on normal return and every failure path, retaining counter cleanup if close raises. No error is suppressed.",
+  "archive_crc": "already PASS16 by Root; not repeated",
+  "archive_sha256": "094973e9524014404b3367039e3727f9ed58877aa95c05689c1536aad5a3b933",
+  "validation": {
+    "ast_compile": "1/1 PASS",
+    "unchanged_fixture_methods": 36,
+    "changed_fixture_methods": [
+      "LoopbackServer._serve"
+    ],
+    "attempt_test_file_unchanged_sha256": "b0ddae3b59439ad59702cd551f2da3212a4774db5f1b515c5486e614415d0b19",
+    "ruff": "UNRUN",
+    "mypy": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "affected_existing_error_cases": [
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_task_local_roles_and_unattributed_peer_on_same_original_resource",
+      "fingerprint": "1d85cceae322733ea885763fadc480f8a23c342c10674deab5342d026b94c9f4"
+    },
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_busy_and_closed_session_refusals_are_not_fabricated_policy_denials",
+      "fingerprint": "8ce1b7767dced15c424cae114271c2ddd63b6aea8e726c23bdc62a4019433c26"
+    },
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_late_native_capture_keeps_actual_local_shadow_unknown_after_existing_send_finishes[False]",
+      "fingerprint": "0f18c4767c411e48aa7a2e3ec7af9c4e216caad7fa10b5676528e1593cc15ef1"
+    },
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_late_native_capture_keeps_actual_local_shadow_unknown_after_existing_send_finishes[True]",
+      "fingerprint": "e13c26dfc3192db5a9add5a4c9b630ec4339ab5e9d906127f6a723814daf6bf1"
+    }
+  ],
+  "preserved": "All assertions, functional H, delayed release/response data, original client transport/session closes, task-local roles, late-attach UNKNOWN, TLS/reset behavior and bounded existing thread joins are unchanged. Closing the accepted socket adds no listener/task/transport ownership.",
+  "paths": [
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "before_sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a",
+      "after_sha256": "aeb536b38519bfbb2aafb860612f6e701936c38f3714ba9525e7a0ee750a9951",
+      "bytes": 17027
+    }
+  ],
+  "patch_sha256": "f45f3a7d2f95579e6296a62b9ec0df518eb322dc18e320d274b6f803e30e5de1"
+}

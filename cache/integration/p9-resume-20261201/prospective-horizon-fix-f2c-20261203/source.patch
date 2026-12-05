@@ -1,0 +1,149 @@
+diff --git a/src/trader/agent/brain/prospective_expectancy.py b/src/trader/agent/brain/prospective_expectancy.py
+index 95fe02a346..39413e7eb7 100644
+--- a/src/trader/agent/brain/prospective_expectancy.py
++++ b/src/trader/agent/brain/prospective_expectancy.py
+@@ -143,6 +143,21 @@ def _closure_matches(
+     )
+ 
+ 
++def _episode_within_target(case: ProspectiveCaseV1, episode: FinancialEpisodeRecord) -> bool:
++    """Bind original decision and every posted cash event to the declared cut.
++
++    The native lifecycle freezes ending cash at the final closing exit fill.
++    Its fill/funding rows carry event times; boundary ordinals are not times.
++    """
++    document = episode.document
++    event_times = (
++        document.original_risk.original.decision_ns,
++        *(fill.exchange_ns for fill in document.fills),
++        *(income.exchange_ns for income in document.funding),
++    )
++    return all(case.target_start_ns <= at <= case.target_end_ns for at in event_times)
++
++
+ def _filled_components(
+     case: ProspectiveCaseV1,
+     closure: ProspectiveCaseClosureV1,
+@@ -159,6 +174,7 @@ def _filled_components(
+         hashlib.sha256(episode.canonical_bytes()).hexdigest()
+         != closure.financial_episode_record_sha256
+         or document.job.digest() != case.job_sha256
++        or not _episode_within_target(case, episode)
+         or document.job.context.book is not RiskBook.BACKTEST
+         or not document.job.context.hypothetical
+         or document.profile.value != case.execution_profile
+@@ -190,6 +206,12 @@ def outcome_from_case_closure(
+     risk_unit/net_r. Missing FX/cost/horizon/partial-fill facts remain UNKNOWN.
+     """
+     components = closure.component_refs
++    if episode is not None:
++        components = _refs(
++            components,
++            (episode.digest(),),
++            () if episode.document.source_ref is None else (episode.document.source_ref,),
++        )
+ 
+     def unknown(
+         reason: str, *, status: OutcomeStatus = OutcomeStatus.UNKNOWN
+diff --git a/tests/unit/brain/test_prospective_expectancy.py b/tests/unit/brain/test_prospective_expectancy.py
+index b75a81aca3..eec619ca87 100644
+--- a/tests/unit/brain/test_prospective_expectancy.py
++++ b/tests/unit/brain/test_prospective_expectancy.py
+@@ -183,7 +183,10 @@ def closure(
+ 
+ def _native_fields(value: BaseModel) -> dict[str, object]:
+     """Preserve original strict dataclass values during validated fixture construction."""
+-    return {name: getattr(value, name) for name in type(value).model_fields}
++    return {
++        field.alias or name: getattr(value, name)
++        for name, field in type(value).model_fields.items()
++    }
+ 
+ 
+ def filled_record(original: OriginalCaseJob) -> FinancialEpisodeRecord:
+@@ -257,7 +260,7 @@ def test_original_registration_covers_all_jobs_without_replacing_the_grid_hash()
+         )
+     raw = declaration.canonical_bytes()
+     assert ProspectiveCaseSetV1.from_bytes(raw) == declaration
+-    changed = {**declaration.manifest.model_dump(), "cases": (cases[0].case, cases[0].case)}
++    changed = {**_native_fields(declaration.manifest), "cases": (cases[0].case, cases[0].case)}
+     with pytest.raises(ValidationError, match="once"):
+         type(declaration.manifest).model_validate(changed)
+ 
+@@ -278,10 +281,10 @@ def test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_ca
+     assert native.coverage.order_status is OrderStatus.CANCELED
+     with pytest.raises(ValidationError, match="cash"):
+         ProspectiveCaseClosureV1.model_validate(
+-            {**native.model_dump(), "native_net_cashflow": None}
++            {**_native_fields(native), "native_net_cashflow": None}
+         )
+     with pytest.raises(ValidationError):
+-        ProspectiveCaseClosureV1.model_validate({**native.model_dump(), "accepted": True})
++        ProspectiveCaseClosureV1.model_validate({**_native_fields(native), "accepted": True})
+ 
+ 
+ def test_filled_case_uses_frozen_declared_risk_and_never_the_postfill_trade_r() -> None:
+@@ -380,14 +383,16 @@ def test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal() ->
+     native = closure(declaration, original.case, OutcomeStatus.NOT_FILLED)
+     assert native.coverage is not None
+     short = CaseClosureEvidenceV1.model_validate(
+-        {**native.coverage.model_dump(), "covered_through_ns": original.case.target_end_ns - 1}
++        {**_native_fields(native.coverage), "covered_through_ns": original.case.target_end_ns - 1}
++    )
++    incomplete = ProspectiveCaseClosureV1.model_validate(
++        {**_native_fields(native), "coverage": short}
+     )
+-    incomplete = ProspectiveCaseClosureV1.model_validate({**native.model_dump(), "coverage": short})
+     outcome = outcome_from_case_closure(declaration, original.case, incomplete, episode=None)
+     assert outcome.status is OutcomeStatus.UNKNOWN
+     assert outcome.net_pnl is None
+     crossed = ProspectiveCaseClosureV1.model_validate(
+-        {**native.model_dump(), "case_manifest_sha256": "f" * 64}
++        {**_native_fields(native), "case_manifest_sha256": "f" * 64}
+     )
+     assert (
+         outcome_from_case_closure(declaration, original.case, crossed, episode=None).status
+diff --git a/tests/unit/brain/test_prospective_expectancy_horizon.py b/tests/unit/brain/test_prospective_expectancy_horizon.py
+index 90ddf82d31..031ebb3136 100644
+--- a/tests/unit/brain/test_prospective_expectancy_horizon.py
++++ b/tests/unit/brain/test_prospective_expectancy_horizon.py
+@@ -7,6 +7,7 @@ NOT_FILLED under its declared policy; failed jobs are not that classification.
+ """
+ 
+ from decimal import Decimal
++from fractions import Fraction
+ 
+ from tests.unit.brain.test_prospective_expectancy import closure, filled_record, registered_cases
+ from trader.agent.brain.expectancy import expectancy_of
+@@ -50,3 +51,31 @@ def test_same_original_episode_after_declared_horizon_stays_unresolved() -> None
+     assert outcome.status is OutcomeStatus.UNKNOWN
+     estimate = expectancy_of(declaration.manifest.target, declaration.cohort(), (outcome,))
+     assert estimate.expected_r is None
++
++
++def test_same_original_episode_within_declared_horizon_preserves_native_cash() -> None:
++    # Independently declare H before observing the same original native episode.
++    declaration, (original,) = registered_cases(1, horizon_ns=40)
++    record = filled_record(original)
++    document = record.document
++    assert (original.case.target_start_ns, original.case.target_end_ns) == (0, 40)
++    assert document.original_risk.original.decision_ns == 10
++    assert tuple(fill.exchange_ns for fill in document.fills) == (20, 30)
++    assert tuple(income.exchange_ns for income in document.funding) == (25,)
++    assert document.native_cash_change.fraction() == 1
++    native = closure(
++        declaration,
++        original.case,
++        OutcomeStatus.FILLED,
++        cash=Decimal(1),
++        quantity=Decimal(1),
++        episode_sha256=record.digest(),
++    )
++    outcome = outcome_from_case_closure(declaration, original.case, native, episode=record)
++    assert outcome.status is OutcomeStatus.FILLED
++    assert outcome.net_pnl == Decimal(1)
++    assert outcome.initial_risk == Decimal(20)
++    assert record.digest() in outcome.component_refs
++    assert document.source_ref in outcome.component_refs
++    estimate = expectancy_of(declaration.manifest.target, declaration.cohort(), (outcome,))
++    assert estimate.expected_r == Fraction(1, 20)

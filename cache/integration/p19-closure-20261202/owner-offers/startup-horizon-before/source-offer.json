@@ -1,0 +1,97 @@
+{
+  "head": "26b16363f338eddda0f79d1ea3ad6ffd285f45f4",
+  "branch": "codex/p19-startup-horizon-20261203",
+  "base": "95d232c71a2f2d6d2a1bfdb81e5561f610b03390",
+  "original_source": "70e01ecde796dbb0820104586448a4cc9ba8960f",
+  "claim_main": "1d17b264cca1c82546ec786cd1a5fb8f4815ad11",
+  "changed_paths": [
+    "tests/integration/service/test_p19_startup_horizon.py"
+  ],
+  "source_sha256": "524f7969d9e549e49cfb3d32eee5504e1fb6fb6ede08ece5959d6306350a43a9",
+  "source_blob": "190c3718ff40e3257bacc79b943b6d64a30f03b1",
+  "patch_sha256": "4e6d50b65b9ebbd87b15a6d93e9656959852155c4dbd4c67777309a21a9ec5e5",
+  "static_sha256": "d26d1fdfd8dd0fb78bafa40785921e2562ace0f8ac304de63c9224cf41547cf8",
+  "unchanged_originals": [
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "git_blob": "547a8aaf0d3b767e7265a68043295cddea91bfe9",
+      "raw_sha256": "982ae2a6363f87ba8275b208e20e43980c862a6eac6e456476077422990eefd6"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "git_blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+      "raw_sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "git_blob": "ed32e28d0eb3e1fdc56449429a7acd465047af03",
+      "raw_sha256": "2e28e8a51f38d18789c6fe3f799ad2be6cd9a7a4fee97b40496c76fd9750622a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "git_blob": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+      "raw_sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "git_blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+      "raw_sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "git_blob": "a1e583540dbdf5fdf69934d52670ea63d951db9a",
+      "raw_sha256": "2bb84885c99932fd119b9811485c0caa4ea995f476b20bfa2cc2e0e751641543"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "git_blob": "b177f11bed438f1128d6daafb97b852915676f25",
+      "raw_sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "git_blob": "78c1e458135894ff5822bb84b8f5ecc9351dd80d",
+      "raw_sha256": "1b83493578e908ff72f106d6b45dfe0abc7bd050299451e7944d89e45ef62918"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "git_blob": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1",
+      "raw_sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "git_blob": "a2c07ff7198372aca4b9fac480ae450e2ead7462",
+      "raw_sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "git_blob": "0f98db3130c4007bdfa3456dbf6efcae92740704",
+      "raw_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "git_blob": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+      "raw_sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+    },
+    {
+      "path": "tests/integration/service/test_p19_system_recovery.py",
+      "git_blob": "920e9c4db877b197029d3341707cff7c18b7e756",
+      "raw_sha256": "d54e16a14644ff279de3518354c06137d22e5d175e33107547cdd127bba71fe9"
+    }
+  ],
+  "selectors": [
+    "tests/integration/service/test_p19_startup_horizon.py::test_expired_startup_horizon_refuses_before_pristine_initial_selection",
+    "tests/integration/service/test_p19_startup_horizon.py::test_initial_publication_keeps_original_startup_horizon_after_selection",
+    "tests/integration/service/test_p19_startup_horizon.py::test_completed_initial_full_remains_durable_when_original_owner_is_revoked"
+  ],
+  "runtime": "UNRUN (parent owns official Linux BEFORE)",
+  "production_changes": false,
+  "original_created_and_sent_GREEN_reused": true,
+  "clean": true,
+  "remote": {
+    "head": "26b16363f338eddda0f79d1ea3ad6ffd285f45f4",
+    "ref": "refs/heads/codex/p19-startup-horizon-20261203",
+    "normal_push_exit_code": 0,
+    "independent_ls_remote_exit_code": 0,
+    "exact_match": true
+  }
+}

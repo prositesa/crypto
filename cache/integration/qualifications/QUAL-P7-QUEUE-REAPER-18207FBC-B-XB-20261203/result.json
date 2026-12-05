@@ -1,0 +1,79 @@
+{
+ "label": "QUAL-P7-QUEUE-REAPER-18207FBC-B-XB-20261203",
+ "head": "18207fbc90f1798a1c25b4d3c332a5a3dbc38a3d",
+ "base": "3d15d510ad1b487a506860218d5e5c042cbae174",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-normal-final-production",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-QUEUE-REAPER-18207FBC-B-XB-20261203",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 340844,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P7-QUEUE-REAPER-18207FBC-B-XB-20261203.json",
+ "before": {
+  "utc": "2026-12-03T16:56:41Z",
+  "head": "18207fbc90f1798a1c25b4d3c332a5a3dbc38a3d",
+  "tree": "bd9a12bb5fd98ac1a78091f3a19c521834dc6de6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3076,
+  "tracked_index_sha256": "ecf2cbc5d03d48dd402f75e06abfbe48243df48dec2782b62a798a971b13eb9a"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/integration/service/test_tool_intake.py",
+   "tests/unit/brain/test_canary_schedule_history.py",
+   "tests/unit/brain/test_canary_verdict_runtime.py",
+   "tests/unit/service/test_brain_canary_backoff.py",
+   "tests/unit/service/test_brain_canary_schedule.py",
+   "tests/unit/service/test_default_paper_bootstrap.py",
+   "tests/unit/service/test_default_paper_execution.py",
+   "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "required": [
+   "tests/integration/service/test_tool_intake.py",
+   "tests/unit/brain/test_canary_schedule_history.py",
+   "tests/unit/brain/test_canary_verdict_runtime.py",
+   "tests/unit/service/test_brain_canary_backoff.py",
+   "tests/unit/service/test_brain_canary_schedule.py",
+   "tests/unit/service/test_default_paper_bootstrap.py",
+   "tests/unit/service/test_default_paper_execution.py",
+   "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "pregate_stdout_sha256": "433194ddc920fed847b38841fb8d5e8d55530c44cb41edc6c3d0ea684bbe4e0b",
+  "source_head": "18207fbc90f1798a1c25b4d3c332a5a3dbc38a3d",
+  "source_tree": "bd9a12bb5fd98ac1a78091f3a19c521834dc6de6",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/integration/service/test_tool_intake.py",
+  "tests/unit/brain/test_canary_schedule_history.py",
+  "tests/unit/brain/test_canary_verdict_runtime.py",
+  "tests/unit/service/test_brain_canary_backoff.py",
+  "tests/unit/service/test_brain_canary_schedule.py",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_default_paper_full_path.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-03T17:16:48Z",
+  "head": "18207fbc90f1798a1c25b4d3c332a5a3dbc38a3d",
+  "tree": "bd9a12bb5fd98ac1a78091f3a19c521834dc6de6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3076,
+  "tracked_index_sha256": "ecf2cbc5d03d48dd402f75e06abfbe48243df48dec2782b62a798a971b13eb9a"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-QUEUE-REAPER-18207FBC-B-XB-20261203.zip",
+ "archive_sha256": "ec7c86631c024c387f2be6412df6ed7ce79392d8142288023f138fa3ef11f618",
+ "worktree_removed": true,
+ "exit": 1
+}

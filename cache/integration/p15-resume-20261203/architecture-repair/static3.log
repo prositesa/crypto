@@ -1,0 +1,72 @@
+RUFF IMPORT SORT tests/architecture/test_import_contracts.py exit=0
+All checks passed!
+
+RUFF FORMAT tests/architecture/test_import_contracts.py exit=0
+
+AST/COMPILE/WHITESPACE PASS tests/architecture/test_import_contracts.py
+RUFF CHECK tests/architecture/test_import_contracts.py exit=0
+
+All checks passed!
+
+RUFF FORMAT CHECK tests/architecture/test_import_contracts.py exit=0
+
+RUFF IMPORT SORT tests/architecture/rules/lab_static.py exit=0
+All checks passed!
+
+RUFF FORMAT tests/architecture/rules/lab_static.py exit=0
+
+AST/COMPILE/WHITESPACE PASS tests/architecture/rules/lab_static.py
+RUFF CHECK tests/architecture/rules/lab_static.py exit=1
+
+line-too-long: Line too long (101 > 100)
+ --> tests\architecture\rules\lab_static.py:6:101
+  |
+4 | assignment aliases, infer receiver types, census data members or validate their own tables.
+5 | LAB-1 keeps the named S6 hazards and dynamic-code refusal. LAB-3 compares module-level
+6 | public function definitions with L0. LAB-5 rejects literal bench.* keys. LAB-6 confines explicit file
+  |                                                                                                     ^
+7 | writes to bundle.py, while permitting bounded read-only opens elsewhere.
+  |
+
+Found 1 error.
+
+
+AFFECTED CONTINUATION: original Ruff RED retained; reused unchanged import-contract-test Ruff PASS.
+RUFF IMPORT SORT tests/architecture/rules/lab_static.py exit=0
+All checks passed!
+
+RUFF FORMAT tests/architecture/rules/lab_static.py exit=0
+
+AST/COMPILE/WHITESPACE PASS tests/architecture/rules/lab_static.py
+RUFF CHECK tests/architecture/rules/lab_static.py exit=0
+
+All checks passed!
+
+RUFF FORMAT CHECK tests/architecture/rules/lab_static.py exit=0
+
+RUFF IMPORT SORT tests/architecture/test_lab_static.py exit=0
+All checks passed!
+
+RUFF FORMAT tests/architecture/test_lab_static.py exit=0
+
+AST/COMPILE/WHITESPACE PASS tests/architecture/test_lab_static.py
+RUFF CHECK tests/architecture/test_lab_static.py exit=0
+
+All checks passed!
+
+RUFF FORMAT CHECK tests/architecture/test_lab_static.py exit=0
+
+TOML PARSE / EXACT GUIDANCE / UNCHANGED SOURCE-FORBIDDEN-INDIRECT FRONTIER PASS
+DIFF CHECK 4 exit=0
+
+
+STRICT MYPY 3 exit=0
+
+Success: no issues found in 3 source files
+
+FINAL pyproject.toml 134db8bef84a4c9f23e4becca807262a3ae07a075987c5055ce7f0f78d1b9b7e
+FINAL tests/architecture/test_import_contracts.py a8d79f796a45dcf63928ae7d5e253f0959ee4bc5b32295d4d1106e7f900aff88
+FINAL tests/architecture/rules/lab_static.py 48a8d603e628210860035c1fb4ccb522c7d6f8db95e7dc988aacea9ec12c6588
+FINAL tests/architecture/test_lab_static.py c1c88554d60cf002b444f04a9c69c2b31a7dbcb84fe216ba1cc235b3fed43e07
+NO PRODUCT IMPORTS / PYTEST / RUNTIME / CANONICAL TOOL MUTATIONS / COMMIT / SYNC
+LOG C:\Users\NSDAA\.codex\worktrees\2a0d\CRYPTO\.cache\p15-backtest-source\.cache\p15-diag-f0c985-architecture-static3.log

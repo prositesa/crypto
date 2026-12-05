@@ -1,0 +1,230 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/domain/test_lab_retune_schedule.py tests/unit/domain/test_lab_retune_grid.py tests/unit/domain/test_lab_retune_design.py tests/unit/domain/test_lab_retune_plan.py tests/unit/domain/test_lab_retune_gate.py tests/unit/domain/test_lab_retune_study.py tests/unit/domain/test_lab_retune_grid_codec.py tests/unit/domain/test_lab_retune_plan_codec.py tests/unit/learn/test_retune_runtime.py tests/unit/domain/test_venue_data.py tests/unit/service/test_paper_result_source.py tests/architecture/test_import_contracts.py tests/architecture/test_lab_static.py
+...........................................F............................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+.............................................FF......................... [ 72%]
+........................................................................ [ 79%]
+.............F.F........................................................ [ 87%]
+.........................................F.............................. [ 94%]
+.......................................................F                 [100%]
+=================================== FAILURES ===================================
+__________________________ test_latest_slot_refusals ___________________________
+tests/unit/domain/test_lab_retune_schedule.py:210: in test_latest_slot_refusals
+    latest_slot_ns(SLOT_NS, None)  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_schedule.py:167: in latest_slot_ns
+    slot = _slot_or_none(at_ns, policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_schedule.py:153: in _slot_or_none
+    first = policy.first_slot_ns
+            ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'first_slot_ns'
+_ test_original_approved_entry_and_stop_survive_core_snapshot_recovery[BACKTEST] _
+tests/unit/domain/test_venue_data.py:98: in test_original_approved_entry_and_stop_survive_core_snapshot_recovery
+    assert accepted.status is OrderStatus.FILLED
+E   AssertionError: assert <OrderStatus.EXPIRED: 'EXPIRED'> is <OrderStatus.FILLED: 'FILLED'>
+E    +  where <OrderStatus.EXPIRED: 'EXPIRED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='manB00E72ZHCNYMZ5Q2XJQX377RN94XY', side=<Side.BUY: 'BUY'>, stp=<StpMode.EXPIRE_TAKER: 'EXPIRE_TAKER'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('0.001'), price=Decimal('82760.00'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False), status=<OrderStatus.EXPIRED: 'EXPIRED'>, fills=(), ready_ns=1791619201000000000, updated_ns=1791619201000000000, resting=False, expiry_reason='IOC_REMAINDER', rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E    +  and   <OrderStatus.FILLED: 'FILLED'> = OrderStatus.FILLED
+_ test_original_approved_entry_and_stop_survive_core_snapshot_recovery[SIMULATION] _
+tests/unit/domain/test_venue_data.py:98: in test_original_approved_entry_and_stop_survive_core_snapshot_recovery
+    assert accepted.status is OrderStatus.FILLED
+E   AssertionError: assert <OrderStatus.EXPIRED: 'EXPIRED'> is <OrderStatus.FILLED: 'FILLED'>
+E    +  where <OrderStatus.EXPIRED: 'EXPIRED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='manS00AAZMHYN9Z741PVB3BFSV744M9Z', side=<Side.BUY: 'BUY'>, stp=<StpMode.EXPIRE_TAKER: 'EXPIRE_TAKER'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('0.001'), price=Decimal('82760.00'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False), status=<OrderStatus.EXPIRED: 'EXPIRED'>, fills=(), ready_ns=1791619201000000000, updated_ns=1791619201000000000, resting=False, expiry_reason='IOC_REMAINDER', rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E    +  and   <OrderStatus.FILLED: 'FILLED'> = OrderStatus.FILLED
+________ test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN] _________
+tests/architecture/test_import_contracts.py:175: in test_every_contract_names_its_rule_when_broken
+    assert guidance.strip(), "a broken contract must tell the developer which rule it protects"
+E   AssertionError: a broken contract must tell the developer which rule it protects
+E   assert ''
+E    +  where '' = <built-in method strip of str object at 0x77c5e09d7868>()
+E    +    where <built-in method strip of str object at 0x77c5e09d7868> = ''.strip
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:183: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 1002 files, 10862 dependencies.
+E     ----------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle BROKEN
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database KEPT
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans BROKEN
+E     AR-P-11: position management imports only its own package and L0 ports KEPT
+E     AR-P-12: tape ingestion imports only its own package and L0 ports KEPT
+E     AR-P-14: learning uses L0 ports and the existing Store, bus and configuration KEPT
+E     
+E     Contracts: 33 kept, 2 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-D-01: core sub-packages form no import cycle
+E     -----------------------------------------------
+E     
+E     No cycles are allowed in trader.
+E     It could be made acyclic by removing 3 dependencies:
+E     
+E     - .learn -> .sys (2 imports)
+E     - .recon -> .execution (3 imports)
+E     - .store -> .learn (3 imports)
+E     
+E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).
+E     
+E     AR-P-10: only the service composes intelligence and plans
+E     ---------------------------------------------------------
+E     
+E     trader.learn.lab.model_channel is not allowed to import trader.intel.model_client:
+E     
+E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.model_client (l.21)
+E     
+E     
+E     trader.learn.lab.runtime is not allowed to import trader.intel.model_client:
+E     
+E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.model_client (l.21)
+E     
+E     
+E     trader.learn.retune_execution is not allowed to import trader.intel.model_client:
+E     
+E     -   trader.learn.retune_execution -> trader.learn.lab.model_channel (l.25)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.model_client (l.21)
+E     
+E     
+E     trader.learn.lab.model_channel is not allowed to import trader.intel.news_sentiment:
+E     
+E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.news_sentiment (l.22)
+E     
+E     
+E     trader.learn.lab.runtime is not allowed to import trader.intel.news_sentiment:
+E     
+E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.news_sentiment (l.22)
+E     
+E     
+E     trader.learn.retune_execution is not allowed to import trader.intel.news_sentiment:
+E     
+E     -   trader.learn.retune_execution -> trader.learn.lab.model_channel (l.25)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.news_sentiment (l.22)
+E     
+E     
+E     OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'BROKEN', 'AR-P-11: position management imports only its own package and L0 ports': 'KEPT', 'AR-P-12: tape ingestion imports only its own package and L0 ports': 'KEPT', 'AR-P-14: learning uses L0 ports and the existing Store, bus and configuration': 'KEPT'}, files=1002, edges=10862, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 1002 files, 10862 dependencies.\n----------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans BROKEN\nAR-P-11: position management imports only its own package and L0 ports KEPT\nAR-P-12: tape ingestion imports only its own package and L0 ports KEPT\nAR-P-14: learning uses L0 ports and the existing Store, bus and configuration KEPT\n\nContracts: 33 kept, 2 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 3 dependencies:\n\n- .learn -> .sys (2 imports)\n- .recon -> .execution (3 imports)\n- .store -> .learn (3 imports)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\n\nAR-P-10: only the service composes intelligence and plans\n---------------------------------------------------------\n\ntrader.learn.lab.model_channel is not allowed to import trader.intel.model_client:\n\n-   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.model_client (l.21)\n\n\ntrader.learn.lab.runtime is not allowed to import trader.intel.model_client:\n\n-   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.model_client (l.21)\n\n\ntrader.learn.retune_execution is not allowed to import trader.intel.model_client:\n\n-   trader.learn.retune_execution -> trader.learn.lab.model_channel (l.25)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.model_client (l.21)\n\n\ntrader.learn.lab.model_channel is not allowed to import trader.intel.news_sentiment:\n\n-   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.news_sentiment (l.22)\n\n\ntrader.learn.lab.runtime is not allowed to import trader.intel.news_sentiment:\n\n-   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.news_sentiment (l.22)\n\n\ntrader.learn.retune_execution is not allowed to import trader.intel.news_sentiment:\n\n-   trader.learn.retune_execution -> trader.learn.lab.model_channel (l.25)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.news_sentiment (l.22)\n\n\nOP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+_ test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin _
+tests/architecture/test_import_contracts.py:702: in test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin
+    assert set(contract["source_modules"]) == {
+E   AssertionError: assert {'trader.plans', 'trader.tools', 'trader.adapters', 'trader.config', 'trader.agent', 'trader.sys', 'trader.store', 'trader.learn', 'trader.positions', 'trader.execution', 'trader.labdata', 'trader.obs', 'trader.risk', 'trader.recon', 'trader.intel', 'trader.bus', 'trader.marketdata'} == {'trader.tools', 'trader.positions', 'trader.sys', 'trader.intel', 'trader.learn', 'trader.recon', 'trader.bus', 'trader.marketdata', 'trader.plans', 'trader.adapters', 'trader.config', 'trader.agent', 'trader.store', 'trader.obs', 'trader.risk', 'trader.execution'}
+E     
+E     Extra items in the left set:
+E     'trader.labdata'
+E     
+E     Full diff:
+E       {
+E           'trader.adapters',
+E           'trader.agent',
+E           'trader.bus',
+E           'trader.config',
+E           'trader.execution',
+E           'trader.intel',
+E     +     'trader.labdata',
+E           'trader.learn',
+E           'trader.marketdata',
+E           'trader.obs',
+E           'trader.plans',
+E           'trader.positions',
+E           'trader.recon',
+E           'trader.risk',
+E           'trader.store',
+E           'trader.sys',
+E           'trader.tools',
+E       }
+_____ test_actual_lab_tree_obeys_the_lab_rules_after_the_breaking_fixtures _____
+tests/architecture/test_lab_static.py:170: in test_actual_lab_tree_obeys_the_lab_rules_after_the_breaking_fixtures
+    assert findings == [], "\n".join(row.render() for row in findings)
+E   AssertionError: src/trader_lab/runner.py:284 [LAB-3] L0 definition ReplayResult
+E   assert [Violation(path='src/trader_lab/runner.py', line=284, rule='LAB-3', detail='L0 definition ReplayResult')] == []
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/runner.py', line=284, rule='LAB-3', detail='L0 definition ReplayResult')
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     Violation(
+E     +         path='src/trader_lab/runner.py',
+E     +         line=284,
+E     +         rule='LAB-3',
+E     +         detail='L0 definition ReplayResult',
+E     +     ),
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_lab_retune_schedule.py::test_latest_slot_refusals
+FAILED tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[BACKTEST]
+FAILED tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[SIMULATION]
+FAILED tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin
+FAILED tests/architecture/test_lab_static.py::test_actual_lab_tree_obeys_the_lab_rules_after_the_breaking_fixtures
+7 failed, 985 passed in 179.24s (0:02:59)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T13:16:42.645980+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 298772, "steps": {"snapshot": {"exit": 0, "seconds": 87.5, "tail": "{\"files\": 3132, \"directories\": 225, \"skipped\": 0}", "files": 3132, "directories": 225, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 183.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 985}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_lab_retune_schedule.py::test_latest_slot_refusals", "kind": "failed", "fingerprint": "3cdd22275a0118f188f3c848445de2809e0b184ba2523ad3028812610a5f33cc", "lines": ["E   AttributeError: 'NoneType' object has no attribute 'first_slot_ns'"]}, {"id": "tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[BACKTEST]", "kind": "failed", "fingerprint": "cfa93d6255ee31e09f6e4d2ea7f664ddfa58505731a72531f73680db510948f8", "lines": ["E   AssertionError: assert <OrderStatus.EXPIRED: 'EXPIRED'> is <OrderStatus.FILLED: 'FILLED'>", "E    +  where <OrderStatus.EXPIRED: 'EXPIRED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=", "E    +  and   <OrderStatus.FILLED: 'FILLED'> = OrderStatus.FILLED"]}, {"id": "tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[SIMULATION]", "kind": "failed", "fingerprint": "06f886d8efa3ee14c2a8294b2a2ecca5aa78fbd090814923d9fc78cf461fd2f8", "lines": ["E   AssertionError: assert <OrderStatus.EXPIRED: 'EXPIRED'> is <OrderStatus.FILLED: 'FILLED'>", "E    +  where <OrderStatus.EXPIRED: 'EXPIRED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', purp", "E    +  and   <OrderStatus.FILLED: 'FILLED'> = OrderStatus.FILLED"]}, {"id": "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]", "kind": "failed", "fingerprint": "6f06cf9fa54bbdaa3c7cb2a4b9f6b9889bdf2699ea1da6501b8b71bc5243da32", "lines": ["E   AssertionError: a broken contract must tell the developer which rule it protects", "E   assert ''", "E    +  where '' = <built-in method strip of str object at 0x?>()", "E    +    where <built-in method strip of str object at 0x?> = ''.strip"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "b760000c2c791d554d1a6e4cee802167e20fd3dad0513f3460f11ed3700e3790", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 1002 files, 10862 dependencies.", "E     ----------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle BROKEN", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database KEPT", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans BROKEN", "E     AR-P-11: position management imports only its own package and L0 ports KEPT", "E     AR-P-12: tape ingestion imports only its own package and L0 ports KEPT", "E     AR-P-14: learning uses L0 ports and the existing Store, bus and configuration KEPT", "E", "E     Contracts: 33 kept, 2 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-D-01: core sub-packages form no import cycle", "E     -----------------------------------------------", "E", "E     No cycles are allowed in trader.", "E     It could be made acyclic by removing 3 dependencies:", "E", "E     - .learn -> .sys (2 imports)", "E     - .recon -> .execution (3 imports)", "E     - .store -> .learn (3 imports)", "E", "E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).", "E", "E     AR-P-10: only the service composes intelligence and plans", "E     ---------------------------------------------------------", "E", "E     trader.learn.lab.model_channel is not allowed to import trader.intel.model_client:", "E", "E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)", "E         trader.sys.service.model_channel -> trader.intel.model_client (l.21)", "E", "E", "E     trader.learn.lab.runtime is not allowed to import trader.intel.model_client:", "E", "E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)", "E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)", "E         trader.sys.service.model_channel -> trader.intel.model_client (l.21)", "E", "E"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin", "kind": "failed", "fingerprint": "5156ee6ee39990b5ed3a58877cc83dfc971138017c066d90197e154c6f956bc2", "lines": ["E   AssertionError: assert {'trader.plans', 'trader.tools', 'trader.adapters', 'trader.config', 'trader.agent', 'trader.sys', 'trader.store', 'trader.learn', 'trader.positions', 'trader.execution', 'trader.labdata', 'trader.obs', 'trader.risk', 'trader.recon', 'trader.intel', 'trader.bus', 'trader.marketdata'} == {'trader.tools', 'trader.positions', 'trader.sys', 'trader.intel', 'trader.learn', 't", "E", "E     Extra items in the left set:", "E     'trader.labdata'", "E", "E     Full diff:", "E       {", "E           'trader.adapters',", "E           'trader.agent',", "E           'trader.bus',", "E           'trader.config',", "E           'trader.execution',", "E           'trader.intel',", "E     +     'trader.labdata',", "E           'trader.learn',", "E           'trader.marketdata',", "E           'trader.obs',", "E           'trader.plans',", "E           'trader.positions',", "E           'trader.recon',", "E           'trader.risk',", "E           'trader.store',", "E           'trader.sys',", "E           'trader.tools',", "E       }"]}, {"id": "tests/architecture/test_lab_static.py::test_actual_lab_tree_obeys_the_lab_rules_after_the_breaking_fixtures", "kind": "failed", "fingerprint": "7ab97685f4f229e7640278d4c56cfcc4ff9d07b85fe4cc8770ee3a7ba2d8ab36", "lines": ["E   AssertionError: src/trader_lab/runner.py:N [LAB-3] L0 definition ReplayResult", "E   assert [Violation(path='src/trader_lab/runner.py', line=284, rule='LAB-3', detail='L0 definition ReplayResult')] == []", "E", "E     Left contains one more item: Violation(path='src/trader_lab/runner.py', line=284, rule='LAB-3', detail='L0 definition ReplayResult')", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     Violation(", "E     +         path='src/trader_lab/runner.py',", "E     +         line=284,", "E     +         rule='LAB-3',", "E     +         detail='L0 definition ReplayResult',", "E     +     ),", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/domain/test_lab_retune_schedule.py::test_latest_slot_refusals
+  - failed: tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[BACKTEST]
+  - failed: tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[SIMULATION]
+  - failed: tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin
+  - failed: tests/architecture/test_lab_static.py::test_actual_lab_tree_obeys_the_lab_rules_after_the_breaking_fixtures
+RED DIAG-P15-CONSTRUCTION-GETTER-XB-20261203: pytest-B: 8 finding(s)

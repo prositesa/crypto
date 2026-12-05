@@ -1,0 +1,22 @@
+--- a/_wf/claude-85437152/pregate.py
++++ b/_wf/claude-85437152/pregate.py
+@@ -857,6 +857,19 @@
+                 affected.add(target)
+                 if io_modules and imports_any(f, body, io_modules):
+                     leg_a.add(target)
++    # These source readers consume file DATA without importing the changed module.
++    if any(
++        p.startswith(CODE_ROOTS) and PRUNED_PARTS.isdisjoint(Path(p).parts)
++        for p in io_files
++    ):
++        leg_a.update(
++            reader
++            for reader in (
++                "tests/architecture/test_source_text.py",
++                "tests/architecture/test_tripwires.py",
++            )
++            if reader in tracked
++        )
+     if any(p.startswith(("src/", "scripts/", "deploy/")) and p.endswith(".py") for p in changed):
+         affected.add("tests/architecture")
+     product = [p for p in changed if p.startswith("src/") and p.endswith(".py")]

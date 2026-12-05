@@ -1,0 +1,79 @@
+{
+ "label": "QUAL-P10-DEPCTRL-CURRENT-XB-20261203",
+ "head": "f3b43b4d213b6252fe316718e7f21b63a594fe0f",
+ "base": "ad5bdbcfbf18fdc7dc62a50555588de2988d258a",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-dependency-current-e4de",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-DEPCTRL-CURRENT-XB-20261203",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 629504,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P10-DEPCTRL-CURRENT-XB-20261203.json",
+ "before": {
+  "utc": "2026-12-03T10:52:54Z",
+  "head": "f3b43b4d213b6252fe316718e7f21b63a594fe0f",
+  "tree": "2f0555c594c392f2160b6fa47be9cb7f35982a50",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2769,
+  "tracked_index_sha256": "c1f91fe1532c1ab400185c143e69367dcc3266e5653bda791435d6d4caf99add"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_dependency_resolve.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_dependency_resolve.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "pregate_stdout_sha256": "adadfd8042452b8d52b74cdc231be3e72f4eb0372e3900ad2478ebd96abd2774",
+  "source_head": "f3b43b4d213b6252fe316718e7f21b63a594fe0f",
+  "source_tree": "2f0555c594c392f2160b6fa47be9cb7f35982a50",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_dependency_resolve.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-03T11:11:19Z",
+  "head": "f3b43b4d213b6252fe316718e7f21b63a594fe0f",
+  "tree": "2f0555c594c392f2160b6fa47be9cb7f35982a50",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2769,
+  "tracked_index_sha256": "c1f91fe1532c1ab400185c143e69367dcc3266e5653bda791435d6d4caf99add"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P10-DEPCTRL-CURRENT-XB-20261203.zip",
+ "archive_sha256": "c09af58490ee0ef0098e4041af90e2306226dbfcab5b7b843e433f65ee53db4f",
+ "worktree_removed": true,
+ "exit": 0
+}

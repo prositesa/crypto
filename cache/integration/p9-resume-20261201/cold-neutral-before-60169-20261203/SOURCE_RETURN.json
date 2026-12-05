@@ -1,0 +1,70 @@
+{
+  "source_commit": "cf5f1c2ac006890608ce4aa83c52e83f89a164ad",
+  "tree": "93a70fb57bde30cace1626f02fc29dac593c55fa",
+  "base_product": "60169c82643a2c76b756bad2d19180eb89715b09",
+  "source_scope": [
+    "tests/unit/brain/test_cold_snapshot_generation_order.py"
+  ],
+  "changed_paths_in_source_commit": [
+    "docs/HANDOFF.md",
+    "tests/unit/brain/test_cold_snapshot_generation_order.py"
+  ],
+  "source_patch": {
+    "bytes": 3324,
+    "sha256": "b704f278cf80ccc12d6f5ca4afab02ebc8d12642e88946ab64a10c5cd59eb68f"
+  },
+  "test_raw_sha256": "96d67ee103d1df5fda17429ab42368ac8076e65831a97540db480be9346a3822",
+  "preservation_sha256": "a9b87ca75793f38dca76716b064a97c6bb091a8ea6f4349a67c15f1a02019ea0",
+  "static": {
+    "compile": {
+      "exit_code": 0,
+      "scope": [
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    },
+    "ruff": {
+      "exit_code": 0,
+      "scope": [
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ],
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    },
+    "format": {
+      "exit_code": 0,
+      "scope": [
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ],
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    },
+    "mypy": {
+      "exit_code": 0,
+      "scope": [
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ],
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--no-incremental",
+        "--no-sqlite-cache",
+        "--cache-dir=NUL",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    }
+  },
+  "constructor_review": "Root accepted exact proposal b704f278cf80ccc12d6f5ca4afab02ebc8d12642e88946ab64a10c5cd59eb68f",
+  "selector": "tests/unit/brain/test_cold_snapshot_generation_order.py::test_retained_unobserved_cells_are_neutral_before_the_real_predecessor",
+  "Linux_DIAG": "UNRUN; one specifically authorized after full default HOSTPG and current-main/tool/whole-gate checks",
+  "scope_limits": "Test-only; all source60169, measured witness/helper/oracle and old9 exact; no source fix/AFTER/native/phase claim"
+}

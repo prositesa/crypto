@@ -1,0 +1,55 @@
+{
+ "label": "DIAG-P14-ENTRY-RECOVERY-D41A84-XB-20261203",
+ "head": "d41a84b4bc189836c5bdf13ec2f5ff0db3091b61",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/learn/runtime/test_entry_used_recovery.py::test_new_page_horizon_stops_before_second_actual_completed_entry"
+ ],
+ "started_utc": "2026-12-03T16:05:58.922311+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 209324,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 111.3,
+   "tail": "{\"files\": 3032, \"directories\": 225, \"skipped\": 0}",
+   "files": 3032,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 27.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/runtime/test_entry_used_recovery.py::test_new_page_horizon_stops_before_second_actual_completed_entry",
+      "kind": "failed",
+      "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,391 @@
+{
+ "label": "DIAG-P15-FIRE-PERIODIC-XB-20261203",
+ "head": "84c8d676c90aba2866ac52ce39e5dde855b9c032",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/lab/test_recorded_job.py::test_recorded_job_reuses_original_intent_context_and_real_plan_risk_kernels",
+  "failed: tests/unit/lab/test_recorded_job.py::test_independent_spool_digest_job_and_allocation_are_real_decoder_inputs",
+  "failed: tests/unit/lab/test_recorded_job.py::test_original_limits_must_match_registered_s8_values",
+  "failed: tests/unit/lab/test_recorded_job.py::test_original_parameters_require_the_existing_spec_grid_even_with_matching_hashes",
+  "failed: tests/unit/lab/test_recorded_job.py::test_missing_actual_fire_cannot_bind_a_supplied_original_risk_context",
+  "failed: tests/unit/lab/test_recorded_job.py::test_fire_requires_its_original_raw_trade_clock_price_and_occurrence",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_absent_parameter_baseline_preserves_the_original_source_wire_and_batch_identity",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_actual_worker_failure_commit_restart_and_original_spool_recovery",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_cancelled_registered_grid_counts_every_aborted_candidate_in_the_original_ledger",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[kind]",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[ref]",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[plan]",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[jobs]",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[window]",
+  "failed: tests/unit/learn/test_retune_runtime.py::test_restore_without_retained_source_cannot_create_an_in_memory_only_run",
+  "failed: tests/unit/lab/test_retune.py::test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed",
+  "failed: tests/unit/lab/test_retune.py::test_cancellation_aborts_the_whole_registered_roster_without_reading_inputs",
+  "failed: tests/unit/lab/test_retune.py::test_the_original_expired_deadline_prevents_any_candidate_start[utc]",
+  "failed: tests/unit/lab/test_retune.py::test_the_original_expired_deadline_prevents_any_candidate_start[monotonic]",
+  "failed: tests/unit/lab/test_retune.py::test_mismatched_job_and_widened_request_budget_are_refused_before_io[hash]",
+  "failed: tests/unit/lab/test_retune.py::test_mismatched_job_and_widened_request_budget_are_refused_before_io[deadline]",
+  "failed: tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[cancel]",
+  "failed: tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[mono]",
+  "failed: tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[utc]",
+  "failed: tests/unit/lab/test_retune.py::test_raised_cancellation_remains_cancellation_and_carries_terminal_jobs",
+  "failed: tests/unit/lab/test_retune.py::test_a_real_recipe_error_remains_visible_and_failed",
+  "failed: tests/unit/learn/runtime/test_retune_intake.py::test_registration_replays_once_after_actual_store_restart[True]",
+  "failed: tests/unit/learn/runtime/test_retune_intake.py::test_full_original_parameters_are_retained_in_the_committed_proposal_vector",
+  "failed: tests/unit/learn/test_retune_periodic.py::test_actual_current_paper_gap_removes_the_old_eligible_component_observation"
+ ],
+ "started_utc": "2026-12-03T10:43:44.332298+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 187756,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 111.5,
+   "tail": "{\"files\": 3125, \"directories\": 225, \"skipped\": 0}",
+   "files": 3125,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 31.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 29,
+     "passed": 29
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/lab/test_recorded_job.py::test_recorded_job_reuses_original_intent_context_and_real_plan_risk_kernels",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_recorded_job.py::test_independent_spool_digest_job_and_allocation_are_real_decoder_inputs",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_recorded_job.py::test_original_limits_must_match_registered_s8_values",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_recorded_job.py::test_original_parameters_require_the_existing_spec_grid_even_with_matching_hashes",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_recorded_job.py::test_missing_actual_fire_cannot_bind_a_supplied_original_risk_context",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_recorded_job.py::test_fire_requires_its_original_raw_trade_clock_price_and_occurrence",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_absent_parameter_baseline_preserves_the_original_source_wire_and_batch_identity",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_actual_worker_failure_commit_restart_and_original_spool_recovery",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_cancelled_registered_grid_counts_every_aborted_candidate_in_the_original_ledger",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[kind]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[ref]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[plan]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[jobs]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_self_consistent_wrong_source_is_refused_by_the_p15_consumer_before_registration[window]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_runtime.py::test_restore_without_retained_source_cannot_create_an_in_memory_only_run",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_cancellation_aborts_the_whole_registered_roster_without_reading_inputs",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_the_original_expired_deadline_prevents_any_candidate_start[utc]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_the_original_expired_deadline_prevents_any_candidate_start[monotonic]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_mismatched_job_and_widened_request_budget_are_refused_before_io[hash]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_mismatched_job_and_widened_request_budget_are_refused_before_io[deadline]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[cancel]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[mono]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[utc]",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_raised_cancellation_remains_cancellation_and_carries_terminal_jobs",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune.py::test_a_real_recipe_error_remains_visible_and_failed",
+      "kind": "failed",
+      "fingerprint": "119440683af6ebda042ae071b3cd06c211fdd8e5be6c164a3132926671fede05",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent",
+       "E   adapt_set_id",
+       "E     Value error, not a valid adaptation set id [type=value_error, input_value='synthetic-adapt', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_retune_intake.py::test_registration_replays_once_after_actual_store_restart[True]",
+      "kind": "failed",
+      "fingerprint": "1217cce58edcc7f8a777f3dbf5d9c40a0ed7c391ba64660b77983feef7aabbef",
+      "lines": [
+       "E   ValueError: RETUNE_RESULT_SOURCE_MISMATCH"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_retune_intake.py::test_full_original_parameters_are_retained_in_the_committed_proposal_vector",
+      "kind": "failed",
+      "fingerprint": "1217cce58edcc7f8a777f3dbf5d9c40a0ed7c391ba64660b77983feef7aabbef",
+      "lines": [
+       "E   ValueError: RETUNE_RESULT_SOURCE_MISMATCH"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_periodic.py::test_actual_current_paper_gap_removes_the_old_eligible_component_observation",
+      "kind": "failed",
+      "fingerprint": "895b3d82cd53877c3714e627cdcfdd5a69c53a65e338b11b6438d4f300871a94",
+      "lines": [
+       "E   AssertionError: assert (AuditedPaperObservation(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000001', trade_id='controlled-original-periodic-trade-1', trade_intent_id='intent', decision_id='decision', book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), origin=<Trai",
+       "E",
+       "E     Left contains one more item: AuditedPaperObservation(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000001', tr...ions=(), stress_net_r_2x=None, stress_source_ref=None), core_training_audit_sequence=1, strategy_version_id='strategy')",
+       "E",
+       "E     Full diff:",
+       "E     - ()",
+       "E     + (",
+       "E     +     AuditedPaperObservation(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000001', trade_id='controlled-original-periodic-trade-1', trade_intent_id='intent', decision_id='decision', book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), origin=<TrainingOrigin.RULE:",
+       "E     + )"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

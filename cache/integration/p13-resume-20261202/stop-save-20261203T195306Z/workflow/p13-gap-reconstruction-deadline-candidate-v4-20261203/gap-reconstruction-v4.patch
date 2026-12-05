@@ -1,0 +1,1658 @@
+--- a/src/trader/store/connection.py
++++ b/src/trader/store/connection.py
+@@ -314,6 +314,9 @@
+         self._read_budget_token: object | None = None
+         self._read_budget_check: Callable[[], None] | None = None
+         self._read_budget_error: BaseException | None = None
++        self._transaction_check: Callable[[], None] | None = None
++        self._transaction_progress: Callable[[], int] | None = None
++        self._transaction_error: BaseException | None = None
+         self._health_lock = Lock()
+         self._health_integrity: bool | None = None
+         self._health_audit: bool | None = None
+@@ -564,10 +567,88 @@
+         """Problems of the database file itself: a second name (hard link), a replaced file."""
+         return self._lock.database_problems()
+ 
++    @staticmethod
++    def _check_transaction_start(check: Callable[[], None] | None) -> None:
++        if check is not None:
++            check()
++
++    def _admit_transaction_commit(self) -> None:
++        self.check_transaction_budget()
++        self._retire_transaction_budget()
++
++    def _take_transaction_error(self) -> BaseException | None:
++        error = self._transaction_error
++        self._retire_transaction_budget()
++        return error
++
++    @staticmethod
++    def _raise_transaction_error(
++        error: BaseException,
++        budget_error: BaseException | None,
++        *,
++        cleanup_error: BaseException | None = None,
++    ) -> None:
++        if budget_error is None:
++            return
++        interrupted = (
++            isinstance(error, sqlite3.Error)
++            and getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_INTERRUPT
++        )
++        errors = (
++            [budget_error]
++            if error is budget_error or interrupted
++            else [budget_error, error]
++        )
++        if cleanup_error is not None:
++            errors.append(cleanup_error)
++        if len(errors) == 1:
++            if errors[0] is error:
++                return
++            raise errors[0] from None
++        raise BaseExceptionGroup("transaction budget and original failure", errors) from None
++
++    def check_transaction_budget(self) -> None:
++        """Restrict only the actual transaction, never grant SQL or financial access."""
++        if self._transaction_error is not None:
++            raise self._transaction_error
++        check = self._transaction_check
++        if check is not None:
++            try:
++                check()
++            except BaseException as error:
++                self._transaction_error = error
++                raise
++
++    def _start_transaction_budget(self, check: Callable[[], None] | None) -> None:
++        if check is None:
++            return
++        self._transaction_check = check
++
++        def progress() -> int:
++            try:
++                self.check_transaction_budget()
++            except BaseException:  # noqa: BLE001 -- Original exception retained and re-raised outside SQLite.
++                return 1
++            return 0
++
++        self._transaction_progress = progress
++        self._connection().set_progress_handler(progress, 1000)
++        self.check_transaction_budget()
++
++    def _retire_transaction_budget(self) -> None:
++        try:
++            if self._transaction_progress is not None:
++                self._connection().set_progress_handler(None, 0)
++        finally:
++            self._transaction_check = None
++            self._transaction_progress = None
++            self._transaction_error = None
++
+     def check_read_budget(self) -> None:
+         """Check the current physical read/decoder lease, without granting any access."""
+         if self._read_budget_error is not None:
+             raise self._read_budget_error
++        self.check_transaction_budget()
+         check = self._read_budget_check
+         if check is not None:
+             try:
+@@ -586,7 +667,8 @@
+         # Restore these before an enclosing transaction may roll back. Installing
+         # the authorizer also invalidates cached statements from the prior policy.
+         try:
+-            conn.set_progress_handler(None, 0)
++            progress = self._transaction_progress
++            conn.set_progress_handler(progress, 0 if progress is None else 1000)
+             conn.set_authorizer(self._audit_observer)
+         finally:
+             self._read_budget_token = None
+@@ -707,6 +789,8 @@
+             self._health_error(error)
+             if self._read_budget_error is not None:
+                 raise self._read_budget_error from None
++            if self._transaction_error is not None:
++                raise self._transaction_error from None
+             raise
+ 
+     def execute(self, sql: str, params: Params = ()) -> WriteResult:
+@@ -715,32 +799,40 @@
+         Raises:
+             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+         """
++        self.check_transaction_budget()
+         try:
+             with self._config_execution(sql), _writer_refusals(sql):
+                 cursor = self._connection().execute(sql, params)
+             try:
++                self.check_transaction_budget()
+                 return WriteResult(rowcount=cursor.rowcount, lastrowid=cursor.lastrowid)
+             finally:
+                 cursor.close()
+         except sqlite3.Error as error:
+             self._health_error(error)
++            if self._transaction_error is not None:
++                raise self._transaction_error from None
+             raise
+ 
+     def executemany(self, sql: str, seq_of_params: Sequence[Params]) -> int:
+         """Run one write statement for every parameter set; returns the total rowcount."""
++        self.check_transaction_budget()
+         try:
+             with self._config_execution(sql), _writer_refusals(sql):
+                 cursor = self._connection().executemany(sql, seq_of_params)
+             try:
++                self.check_transaction_budget()
+                 return cursor.rowcount
+             finally:
+                 cursor.close()
+         except sqlite3.Error as error:
+             self._health_error(error)
++            if self._transaction_error is not None:
++                raise self._transaction_error from None
+             raise
+ 
+     @contextmanager
+-    def transaction(self) -> Iterator[None]:  # noqa: C901, PLR0912 -- Preserve original health/rollback structure with an explicit leaked read-lease refusal.
++    def transaction(self, *, check: Callable[[], None] | None = None) -> Iterator[None]:  # noqa: C901, PLR0912 -- Preserve original health/rollback structure with an explicit leaked read-lease refusal.
+         """``BEGIN IMMEDIATE`` ... ``COMMIT``; any exception rolls back and propagates.
+ 
+         Nesting is refused: one atomic unit per call (AR-DB-01 "one transaction").
+@@ -752,6 +844,7 @@
+             )
+         if self._in_transaction or _in_transaction(conn):
+             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
++        self._check_transaction_start(check)
+         try:
+             conn.execute("BEGIN IMMEDIATE").close()
+         except sqlite3.Error as error:
+@@ -760,17 +853,22 @@
+         self._in_transaction = True
+         self._health_audit_pending = False
+         try:
++            self._start_transaction_budget(check)
+             yield
+             current_budget = self._active_read_budget()
+             if current_budget is not None:
+                 self._restore_read_budget(current_budget, conn)
+                 raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
++            # A COMMIT admitted before H remains owned through actual FULL/cleanup.
++            # Its completion is not vetoed by a later clock/deadline observation.
++            self._admit_transaction_commit()
+             conn.execute("COMMIT").close()
+             if self._health_audit_pending:
+                 with self._health_lock:
+                     if self._health_integrity is not False and not self._health_chain_failed:
+                         self._health_audit = True
+         except BaseException as error:
++            budget_error = self._take_transaction_error()
+             retained_budget = self._active_read_budget()
+             if retained_budget is not None:
+                 self._restore_read_budget(retained_budget, conn)
+@@ -784,7 +882,9 @@
+                     conn.execute("ROLLBACK").close()
+             except sqlite3.Error as rollback_error:
+                 self._health_error(rollback_error)
++                self._raise_transaction_error(error, budget_error, cleanup_error=rollback_error)
+                 raise
++            self._raise_transaction_error(error, budget_error)
+             raise
+         finally:
+             self._in_transaction = False
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -4080,11 +4080,37 @@
+             full.backend,
+         )
+ 
+-    async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
++    @staticmethod
++    def _check_commit_deadline(check: Callable[[], None] | None) -> None:
++        if check is not None:
++            check()
++
++    async def commit(self, transition: PaperTransition) -> PaperSaved:
++        return await self._commit(transition)
++
++    async def commit_with_deadline(
++        self, transition: PaperTransition, *, deadline_ns: int
++    ) -> PaperSaved:
++        """Original commit restricted by H in this SAME owner's monotonic domain."""
++        if type(deadline_ns) is not int or deadline_ns < 0:
++            raise RepositoryError("PAPER_COMMIT_ORIGINAL_DEADLINE_REQUIRED")
++        clock = self.owner.clock
++
++        def check() -> None:
++            if clock.monotonic_ns() >= deadline_ns:
++                raise TimeoutError("PAPER_COMMIT_DEADLINE")
++
++        check()
++        return await self._commit(transition, check=check)
++
++    async def _commit(  # noqa: C901, PLR0915 -- Preserve original FULL/accounting body.
++        self, transition: PaperTransition, *, check: Callable[[], None] | None = None
++    ) -> PaperSaved:
+         # The venue already constructed this typed transition. Its canonical/semantic
+         # encoding belongs to _commit_pending's actual Writer job before authored SQL;
+         # do not serialize/decode an in-process copy in another job first. Measured
+         # native original protection: _persist consumed 2.058 s of the same deadline.
++        self._check_commit_deadline(check)
+         proposed = transition
+         financial_inputs = None
+         ports = self._native_flat_ports
+@@ -4135,7 +4161,8 @@
+                 None if economic is None else source.economic_predecessor(self, economic, writer)
+             )
+             try:
+-                with writer.transaction():
++                transaction = writer.transaction() if check is None else writer.transaction(check=check)
++                with transaction:
+                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
+             except BaseException:
+                 self._trust = None
+@@ -4183,6 +4210,7 @@
+             return saved
+ 
+         def apply_job(writer: WriterConnection) -> PaperSaved:
++            self._check_commit_deadline(check)
+             # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: inside this one Writer job each immutable
+             # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
+             # observation commit encoded the cut/policy 21 times and the transition 7 times).
+@@ -4191,6 +4219,7 @@
+ 
+         # WriterThread delivers only after the original FULL transaction exits.
+         try:
++            self._check_commit_deadline(check)
+             saved = await self.owner.run(apply_job)
+             if ports is not None:
+                 await source.after_full(proposed)
+--- a/src/trader/adapters/paper/gap_replay.py
++++ b/src/trader/adapters/paper/gap_replay.py
+@@ -1,8 +1,9 @@
+ """P5 E15 real closed-bar history input for outage replay over an L0 public-read port."""
+ 
+-from dataclasses import replace
+-from typing import cast
+-
++from dataclasses import dataclass, replace
++from typing import Protocol, cast, runtime_checkable
++
++from trader_domain.clock import NS_PER_S, Clock
+ from trader_domain.mark_price_klines import MarkPriceBar, MarkPriceKlinePage
+ from trader_domain.market_models import KlineBar, KlinePage
+ from trader_domain.paper_gap import (
+@@ -14,6 +15,119 @@
+     PaperGapRange,
+     PaperGapReads,
+ )
++from trader_domain.paper_ports import PaperSaved, PaperTransition
++from trader_domain.venue_gap import GapFundingPrint
++
++
++@dataclass(frozen=True, slots=True)
++class GapReplayBounds:
++    """Explicit finite input/CPU bounds, never a claim of complete outage coverage."""
++
++    max_bars: int
++    max_pages: int
++    max_rows: int
++    max_funding_prints: int
++
++    def __post_init__(self) -> None:
++        if any(
++            type(value) is not int or value <= 0
++            for value in (self.max_bars, self.max_pages, self.max_rows, self.max_funding_prints)
++        ):
++            raise ValueError("positive explicit gap replay bounds required")
++
++
++@dataclass(frozen=True, slots=True)
++class PaperGapReconstruction:
++    """One economic request anchored to an original saved cut and exchange window."""
++
++    saved: PaperSaved
++    window: PaperGapRange
++    bounds: GapReplayBounds
++
++    def __post_init__(self) -> None:
++        if (
++            type(self.saved) is not PaperSaved
++            or type(self.window) is not PaperGapRange
++            or type(self.bounds) is not GapReplayBounds
++        ):
++            raise TypeError("original typed gap request/cut/bounds required")
++
++
++@dataclass(frozen=True, slots=True)
++class PaperGapFundingHistory:
++    """Original producer's complete actual prints for exactly this requested window.
++
++    An empty tuple is an explicit source result, never an inferred absence of funding.
++    This does not certify partial-minute, FM2, or overall result quality coverage.
++    """
++
++    window: PaperGapRange
++    prints: tuple[GapFundingPrint, ...]
++
++
++@runtime_checkable
++class PaperGapDeadlineStore(Protocol):
++    async def commit_with_deadline(
++        self, transition: PaperTransition, *, deadline_ns: int
++    ) -> PaperSaved:
++        """Same original Store; H belongs to its original owner's clock domain."""
++        ...
++
++
++class PaperGapFundingSource(Protocol):
++    async def read(
++        self, window: PaperGapRange, *, deadline_ns: int, max_prints: int
++    ) -> PaperGapFundingHistory | None:
++        """Return actual complete window input, or None when coverage is unavailable."""
++        ...
++
++
++@dataclass(slots=True)
++class GapReadBudget:
++    """Same caller clock/H across every history dispatch, decode and funding read."""
++
++    clock: Clock
++    deadline_ns: int
++    bounds: GapReplayBounds
++    pages: int = 0
++    rows: int = 0
++
++    def check(self) -> None:
++        if type(self.deadline_ns) is not int or self.deadline_ns < 0:
++            raise ValueError("original absolute gap replay deadline required")
++        if self.clock.monotonic_ns() >= self.deadline_ns:
++            raise TimeoutError("PAPER_GAP_REPLAY_DEADLINE")
++
++    def remaining(self) -> float:
++        self.check()
++        return (self.deadline_ns - self.clock.monotonic_ns()) / NS_PER_S
++
++    def page(self) -> None:
++        self.check()
++        if self.pages >= self.bounds.max_pages:
++            raise PaperGapHistoryUnavailableError("gap history page bound reached")
++        self.pages += 1
++
++    def row(self) -> None:
++        self.check()
++        if self.rows >= self.bounds.max_rows:
++            raise PaperGapHistoryUnavailableError("gap history row bound reached")
++        self.rows += 1
++
++
++def _page_budget(budget: GapReadBudget | None) -> None:
++    if budget is not None:
++        budget.page()
++
++
++def _check_budget(budget: GapReadBudget | None) -> None:
++    if budget is not None:
++        budget.check()
++
++
++def _row_budget(budget: GapReadBudget | None) -> None:
++    if budget is not None:
++        budget.row()
+ 
+ 
+ class PaperGapHistoryLoader:
+@@ -27,14 +141,20 @@
+     def __init__(self, source: PaperGapReads) -> None:
+         self.source = source
+ 
+-    async def read(self, window: PaperGapRange) -> PaperGapHistory:
++    async def read(
++        self, window: PaperGapRange, *, budget: GapReadBudget | None = None
++    ) -> PaperGapHistory:
+         if type(window) is not PaperGapRange:
+             raise TypeError("native gap range required")
+         window = replace(window)
++        if budget is not None:
++            budget.check()
++            if window.count > budget.bounds.max_bars:
++                raise PaperGapHistoryUnavailableError("gap history bar bound reached")
+         if not window.count:
+             return PaperGapHistory(window, ())
+-        contracts = await self._series(window, mark=False)
+-        marks = await self._series(window, mark=True)
++        contracts = await self._series(window, mark=False, budget=budget)
++        marks = await self._series(window, mark=True, budget=budget)
+         return PaperGapHistory(
+             window,
+             tuple(
+@@ -44,16 +164,19 @@
+         )
+ 
+     async def _series(
+-        self, window: PaperGapRange, *, mark: bool
++        self, window: PaperGapRange, *, mark: bool, budget: GapReadBudget | None
+     ) -> tuple[KlineBar | MarkPriceBar, ...]:
+         cursor = window.stop_open_ms - 1
+         found: list[KlineBar | MarkPriceBar] = []
+         kind = "mark" if mark else "contract"
+         while True:
++            _page_budget(budget)
+             page = await self._page(window, cursor, mark=mark)
++            _check_budget(budget)
+             if not page.bars:
+                 raise PaperGapHistoryUnavailableError(f"complete {kind} gap history unavailable")
+             for bar in page.bars:
++                _row_budget(budget)
+                 if (mark and type(bar) is not MarkPriceBar) or (
+                     not mark and type(bar) is not KlineBar
+                 ):
+--- a/src/trader/adapters/paper/venue.py
++++ b/src/trader/adapters/paper/venue.py
+@@ -12,6 +12,14 @@
+ from hashlib import sha256
+ from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
+ 
++from trader.adapters.paper.gap_replay import (
++    GapReadBudget,
++    PaperGapDeadlineStore,
++    PaperGapFundingHistory,
++    PaperGapFundingSource,
++    PaperGapHistoryLoader,
++    PaperGapReconstruction,
++)
+ from trader.adapters.paper.market import PaperMarket, PaperMarketUnavailableError
+ from trader.adapters.paper.settings import PaperSettings
+ from trader.adapters.paper.state import (
+@@ -35,8 +43,10 @@
+     classify_read_outcome,
+     classify_write_outcome,
+ )
++from trader_domain.paper_gap import PaperGapHistory, PaperGapHistoryUnavailableError
+ from trader_domain.paper_native_flat import NativeFlatCapital
+ from trader_domain.paper_ports import (
++    PAPER_GAP_FORMAT,
+     PAPER_QUEUE_FORMAT,
+     PAPER_QUEUE_MODEL,
+     PaperDelivery,
+@@ -73,6 +83,7 @@
+     VenueCore,
+     VenueRefusal,
+ )
++from trader_domain.venue_gap import GapReplayCore
+ from trader_domain.venue_models import (
+     AlgoRequest,
+     AlgoStatus,
+@@ -210,6 +221,7 @@
+             raise ValueError("financial and native Paper ports must use the same original Store")
+         self.financial_store = financial_store
+         self._lock = asyncio.Lock()
++        self._gap_commits: dict[str, asyncio.Task[PaperSaved]] = {}
+         self._saved = store.latest(self.scope)
+         self._state: PaperState | None = None
+         if self._saved is not None:
+@@ -610,7 +622,7 @@
+                 )
+         return tuple(result)
+ 
+-    async def _persist(
++    def _transition(
+         self,
+         before: PaperState,
+         cores: dict[InstrumentKey, VenueCore],
+@@ -618,7 +630,9 @@
+         clock: PaperOperationClock,
+         plan: WirePlan,
+         commit: _Commit,
+-    ) -> PaperSaved:
++        *,
++        expected_revision: int,
++    ) -> PaperTransition:
+         state = PaperState(
+             format_version=before.format_version,
+             fill_model_version=before.fill_model_version,
+@@ -656,13 +670,13 @@
+             PaperDelivery(due_utc_ns=clock.now_utc_ns() + plan.event_delay_ns, event=event)
+             for event in events
+         )
+-        transition = PaperTransition(
++        return PaperTransition(
+             format_version=state.format_version,
+             scope=self.scope,
+             operation_id=commit.operation_id,
+             operation=commit.operation,
+             input_digest=commit.input_digest,
+-            expected_revision=0 if self._saved is None else self._saved.revision,
++            expected_revision=expected_revision,
+             utc_ns=clock.now_utc_ns(),
+             state=state,
+             orders=orders,
+@@ -672,15 +686,60 @@
+             reply_kind=commit.reply_kind,
+             reply_json=commit.reply_json,
+         )
++
++    async def _commit_transition(
++        self,
++        transition: PaperTransition,
++        *,
++        monotone: bool = False,
++        deadline_ns: int | None = None,
++    ) -> PaperSaved:
+         source, methods = _economic_access(self.store)
+         if source is not None:
+             methods["enroll_economic"](source, self, transition)
+-        saved = await self.store.commit(transition)
++        if deadline_ns is None:
++            saved = await self.store.commit(transition)
++        elif isinstance(self.store, PaperGapDeadlineStore):
++            saved = await self.store.commit_with_deadline(transition, deadline_ns=deadline_ns)
++        else:
++            raise PaperGapHistoryUnavailableError("deadline-bound original Store unavailable")
+         if source is None:
+-            self._install(saved)
++            if monotone:
++                self._install_gap_current()
++            else:
++                self._install(saved)
+         else:
+             methods["economic_installed"](source, self, saved)
+         return saved
++
++    async def _persist(
++        self,
++        before: PaperState,
++        cores: dict[InstrumentKey, VenueCore],
++        records: dict[InstrumentKey, PaperEngineRecord],
++        clock: PaperOperationClock,
++        plan: WirePlan,
++        commit: _Commit,
++    ) -> PaperSaved:
++        transition = self._transition(
++            before,
++            cores,
++            records,
++            clock,
++            plan,
++            commit,
++            expected_revision=0 if self._saved is None else self._saved.revision,
++        )
++        return await self._commit_transition(transition)
++
++    def _install_gap_current(self) -> None:
++        current = self.store.latest(self.scope)
++        if current is None:
++            raise PaperGapHistoryUnavailableError("acknowledged gap Store cut unavailable")
++        # No await between reading the current cache and monotone installation.
++        installed = self._saved
++        if installed is None or current.revision > installed.revision:
++            self._install(current)
+ 
+     def _prepare(
+         self,
+@@ -865,6 +924,213 @@
+                     contexts=before.contexts,
+                 ),
+             )
++
++    def _gap_duplicate(self, request: PaperGapReconstruction) -> tuple[str, str, PaperSaved | None]:
++        window, saved = request.window, request.saved
++        identity = (
++            f"GAP_REPLAY:{window.key.text}:{saved.sequence}:{saved.revision}:"
++            f"{window.start_open_ms}:{window.stop_open_ms}"
++        )
++        digest = sha256(
++            canonical_json(
++                (
++                    window.key.text,
++                    saved.event_id,
++                    saved.sequence,
++                    saved.revision,
++                    window.start_open_ms,
++                    window.stop_open_ms,
++                )
++            ).encode("ascii")
++        ).hexdigest()
++        duplicate = self.store.operation(self.scope, identity)
++        if duplicate is not None and (
++            duplicate.transition.operation != "GAP_REPLAY"
++            or duplicate.transition.input_digest != digest
++        ):
++            raise ValueError("gap replay identity changed its original request")
++        return identity, digest, duplicate
++
++    def _gap_cut(self, request: PaperGapReconstruction) -> PaperSaved:
++        actual = self.store.latest(self.scope)
++        expected = request.saved
++        if (
++            actual is None
++            or actual.event_id != expected.event_id
++            or actual.sequence != expected.sequence
++            or actual.revision != expected.revision
++            or expected.transition.scope != self.scope
++        ):
++            raise PaperGapHistoryUnavailableError("gap replay saved cut changed")
++        return actual
++
++    async def reconstruct_gap(
++        self,
++        request: PaperGapReconstruction,
++        history: PaperGapHistoryLoader,
++        funding: PaperGapFundingSource,
++        *,
++        deadline_ns: int,
++    ) -> PaperSaved:
++        """Reconstruct supported P5 whole bars on this same durable Venue.
++
++        This never clears result INCOMPLETE or feed continuity. Native financial
++        GAP_REPLAY needs its original Source lease; the existing Source has no
++        such operation, so that unavailable path is explicitly refused.
++        """
++        identity, digest, duplicate = self._gap_duplicate(request)
++        if duplicate is not None:
++            return duplicate
++        pending = self._gap_commits.get(identity)
++        if pending is not None:
++            return await self._settle_gap(pending)
++        source, _methods = _economic_access(self.store)
++        if source is not None:
++            raise PaperGapHistoryUnavailableError("native GAP_REPLAY Source lease unavailable")
++        if not isinstance(self.store, PaperGapDeadlineStore):
++            raise PaperGapHistoryUnavailableError("deadline-bound original Store unavailable")
++        # Composition supplies the same original clock as the Store owner; H is never renewed.
++        budget = GapReadBudget(self.market.clock, deadline_ns, request.bounds)
++        budget.check()
++        self._profile(request.window.key)
++        before = self._gap_cut(request)
++        record = next(
++            row for row in before.transition.state.engines if row.profile.key == request.window.key
++        )
++        if (
++            record.profile.maker_queue is not None
++            or record.profile.external_match is not None
++            or request.window.start_open_ms * 1_000_000 != record.last_time_ns
++            or not request.window.count
++        ):
++            raise PaperGapHistoryUnavailableError(
++                "P5 whole-minute original cut required; partial/FM2 replay unavailable"
++            )
++        async with asyncio.timeout(budget.remaining()):
++            actual = await history.read(request.window, budget=budget)
++            budget.check()
++            prints = await funding.read(
++                request.window,
++                deadline_ns=deadline_ns,
++                max_prints=request.bounds.max_funding_prints,
++            )
++            budget.check()
++        if (
++            prints is None
++            or prints.window != request.window
++            or type(prints.prints) is not tuple
++            or len(prints.prints) > request.bounds.max_funding_prints
++        ):
++            raise PaperGapHistoryUnavailableError("complete actual funding window unavailable")
++        task = self._gap_commits.get(identity)
++        if task is None:
++            task = asyncio.create_task(
++                self._apply_gap(request, actual, prints, budget, identity, digest)
++            )
++            self._gap_commits[identity] = task
++        try:
++            return await self._settle_gap(task)
++        finally:
++            if self._gap_commits.get(identity) is task:
++                del self._gap_commits[identity]
++
++    @staticmethod
++    async def _settle_gap(task: asyncio.Task[PaperSaved]) -> PaperSaved:
++        """A dispatched original FULL/installation is owned through cancellation."""
++        cancelled: asyncio.CancelledError | None = None
++        while True:
++            try:
++                result = await asyncio.shield(task)
++            except asyncio.CancelledError as error:
++                if task.cancelled():
++                    raise
++                if cancelled is None:
++                    cancelled = error
++            except BaseException as error:
++                if cancelled is not None:
++                    raise BaseExceptionGroup(
++                        "gap replay cancellation and original FULL failure", [cancelled, error]
++                    ) from None
++                raise
++            else:
++                if cancelled is not None:
++                    raise cancelled
++                return result
++
++    async def _apply_gap(
++        self,
++        request: PaperGapReconstruction,
++        actual: PaperGapHistory,
++        prints: PaperGapFundingHistory,
++        budget: GapReadBudget,
++        identity: str,
++        digest: str,
++    ) -> PaperSaved:
++        # Loader/funding I/O finished outside the original serialization section.
++        record = next(
++            row
++            for row in request.saved.transition.state.engines
++            if row.profile.key == request.window.key
++        )
++        _identity, _digest, duplicate = self._gap_duplicate(request)
++        if duplicate is not None:
++            return duplicate
++        budget.check()
++        saved = self._gap_cut(request)
++        before_state = saved.transition.state
++        clock = self._clock()
++        capital = next(row for row in self.settings.capital if row.key == request.window.key)
++        original = self._restore(record, clock).export_state()
++        core = GapReplayCore.restore_snapshot(
++            original,
++            clock,
++            initial_wallet=capital.wallet,
++            initial_collateral=capital.isolated_collateral,
++            initial_leverage=capital.leverage,
++        )
++        result = core.replay_gap(actual, prints.prints)
++        budget.check()
++        cores = self._cores(saved.transition.state, clock)
++        cores[request.window.key] = VenueCore.restore_snapshot(
++            result.snapshot,
++            clock,
++            initial_wallet=capital.wallet,
++            initial_collateral=capital.isolated_collateral,
++            initial_leverage=capital.leverage,
++        )
++        upgraded = PaperState(
++            format_version=PAPER_GAP_FORMAT,
++            fill_model_version=before_state.fill_model_version,
++            calibration=before_state.calibration,
++            scope=before_state.scope,
++            engines=before_state.engines,
++            contexts=before_state.contexts,
++            wire_counter=before_state.wire_counter,
++        )
++        plan = self._plan(upgraded, clock)
++        budget.check()
++        transition = self._transition(
++            upgraded,
++            cores,
++            {row.profile.key: row for row in before_state.engines},
++            clock,
++            plan,
++            commit=_Commit(
++                operation="GAP_REPLAY",
++                operation_id=identity,
++                input_digest=digest,
++                reply_kind="NONE",
++                reply_json="null",
++                contexts=before_state.contexts,
++            ),
++            expected_revision=request.saved.revision,
++        )
++        acknowledged = await self._commit_transition(
++            transition, monotone=True, deadline_ns=budget.deadline_ns
++        )
++        # ACK/install is retained before a late expiry is propagated.
++        budget.check()
++        return acknowledged
+ 
+     def _classified[T](
+         self, outcome: ClassifiedWriteOutcome, cause: str, snapshot: T | None = None
+--- /dev/null
++++ b/tests/unit/paper/test_gap_reconstruction.py
+@@ -0,0 +1,848 @@
++"""P5 synthetic PAPER reconstruction on SAME Venue/actual FULL, never a quality clear.
++
++Native GAP_REPLAY Source remains a separate owner port. The same original
++Writer enforces caller H before money COMMIT; no native permission or FM2 replay.
++"""
++
++import asyncio
++import threading
++from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
++from contextlib import asynccontextmanager, contextmanager, suppress
++from decimal import Decimal
++from pathlib import Path
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.paper import Intents, Rig, order, rig
++from trader.adapters.paper.gap_replay import (
++    GapReplayBounds,
++    PaperGapFundingHistory,
++    PaperGapHistoryLoader,
++    PaperGapReconstruction,
++)
++from trader.adapters.paper.settings import PaperSettings
++from trader.adapters.paper.venue import PaperVenue
++from trader.store.audit_db import AuditLog
++from trader.store.connection import WriterConnection
++from trader.store.errors import StatementRefusedError
++from trader.store.migrate import paper_database_settings
++from trader.store.repos.paper import PaperRepository
++from trader.store.writer_thread import WriterThread
++from trader_domain.clock import NS_PER_MS
++from trader_domain.contract_family import ContractVenue
++from trader_domain.exchange_models import Side
++from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
++from trader_domain.mark_price_klines import MarkPriceBar, MarkPriceKlinePage
++from trader_domain.market_models import KlineBar, KlinePage
++from trader_domain.paper_gap import PaperGapHistoryUnavailableError, PaperGapRange
++from trader_domain.paper_ports import PaperSaved, PaperTransition, encode_transition
++from trader_domain.paper_queue import QueuePolicy
++from trader_domain.paper_results import PaperResultQuality
++from trader_domain.venue_gap import GapFundingPrint
++from trader_domain.venue_models import (
++    AlgoRequest,
++    AlgoType,
++    RespType,
++    StpMode,
++    WorkingType,
++)
++from trader_domain.venue_ports import DispatchToken
++from trader_domain.venue_profile import VenueProfile
++
++D = Decimal
++MINUTE_NS = 60_000_000_000
++
++
++def horizon(r: Rig) -> int:
++    return r.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++
++@contextmanager
++def original_rig(directory: Path, *, rtt_ms: float = 0.0) -> Iterator[Rig]:
++    with rig(directory, rtt_ms=rtt_ms) as r:
++        # Original Writer/Repository/fixture, with the approved functional wait.
++        r.owner.close()
++        r.owner = WriterThread(
++            paper_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), r.clock
++        )
++        r.repo = PaperRepository(r.owner)
++        r.venue = PaperVenue(r.settings, r.market, r.wire, r.repo, Intents(), r.waiter)
++        yield r
++
++
++class History:
++    """Explicit original page DATA; no financial/Store acknowledgement."""
++
++    def __init__(self, window: PaperGapRange) -> None:
++        self.window = window
++        self.calls: list[str] = []
++        self.before_contract: Callable[[], Awaitable[None]] | None = None
++        self.after_contract: Callable[[], None] | None = None
++        self.empty = False
++        self.inflight = False
++
++    async def fetch_klines(
++        self, venue: ContractVenue, symbol: str, timeframe: str, limit: int, end_ms: int | None
++    ) -> KlinePage:
++        self.calls.append("contract")
++        self.inflight = True
++        try:
++            if self.before_contract is not None:
++                await self.before_contract()
++            if self.after_contract is not None:
++                self.after_contract()
++            return KlinePage(
++                venue=venue,
++                symbol=symbol,
++                interval=timeframe,
++                bars=()
++                if self.empty
++                else (
++                    KlineBar(
++                        open_time_ms=self.window.start_open_ms,
++                        close_time_ms=self.window.stop_open_ms - 1,
++                        open=D(100),
++                        high=D(105),
++                        low=D(90),
++                        close=D(100),
++                        volume=D(3),
++                        quote_volume=D(300),
++                        trades=3,
++                        taker_buy_volume=D(1),
++                        taker_buy_quote_volume=D(100),
++                    ),
++                ),
++                forming_dropped=False,
++                requested_limit=limit,
++                end_ms=end_ms,
++                fetched_utc_ns=self.window.stop_open_ms * NS_PER_MS,
++            )
++        finally:
++            self.inflight = False
++
++    async def fetch_mark_price_klines(
++        self, venue: ContractVenue, symbol: str, timeframe: str, limit: int, end_ms: int | None
++    ) -> MarkPriceKlinePage:
++        self.calls.append("mark")
++        return MarkPriceKlinePage(
++            venue=venue,
++            symbol=symbol,
++            interval=timeframe,
++            bars=(
++                MarkPriceBar(
++                    open_time_ms=self.window.start_open_ms,
++                    close_time_ms=self.window.stop_open_ms - 1,
++                    open=D(100),
++                    high=D(105),
++                    low=D(90),
++                    close=D(100),
++                ),
++            ),
++            forming_dropped=False,
++            requested_limit=limit,
++            end_ms=end_ms,
++            fetched_utc_ns=self.window.stop_open_ms * NS_PER_MS,
++            exchange_now_ms=self.window.stop_open_ms,
++            uncertainty_ms=0,
++        )
++
++
++class Funding:
++    def __init__(self, value: PaperGapFundingHistory | None) -> None:
++        self.value = value
++        self.calls: list[tuple[PaperGapRange, int, int]] = []
++
++    async def read(
++        self, window: PaperGapRange, *, deadline_ns: int, max_prints: int
++    ) -> PaperGapFundingHistory | None:
++        self.calls.append((window, deadline_ns, max_prints))
++        return self.value
++
++
++def request(r: Rig) -> PaperGapReconstruction:
++    saved = r.repo.latest(r.settings.scope)
++    assert saved is not None
++    start = saved.transition.state.engines[0].last_time_ns // NS_PER_MS
++    return PaperGapReconstruction(
++        saved,
++        PaperGapRange(r.settings.profiles[0].key, start, start + 60_000),
++        GapReplayBounds(max_bars=1, max_pages=2, max_rows=2, max_funding_prints=1),
++    )
++
++
++async def resting(r: Rig) -> PaperGapReconstruction:
++    value = order(r.settings.profiles[0], price="97")
++    await r.venue.submit_order(DispatchToken(value.dispatch_key), value, deadline_ns=horizon(r))
++    cut = request(r)
++    r.clock.advance_ns(MINUTE_NS)
++    return cut
++
++
++def stop(r: Rig) -> AlgoRequest:
++    p = r.settings.profiles[0]
++    dispatch = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
++    return AlgoRequest(
++        scope=p.capabilities.scope,
++        key=p.key,
++        dispatch_key=dispatch,
++        envelope=None,
++        client_id=client_id(dispatch, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),
++        side=Side.SELL,
++        stp=StpMode.NONE,
++        resp_type=RespType.RESULT,
++        algo_type=AlgoType.STOP_MARKET,
++        quantity=None,
++        trigger_price=D(91),
++        limit_price=None,
++        tif=None,
++        good_till_date_ms=None,
++        working_type=WorkingType.MARK_PRICE,
++        reduce_only=False,
++        close_position=True,
++        price_protect=False,
++        callback_rate=None,
++        activation_price=None,
++    )
++
++
++async def rebuild(r: Rig, cut: PaperGapReconstruction, source: History) -> PaperSaved:
++    return await r.venue.reconstruct_gap(
++        cut,
++        PaperGapHistoryLoader(source),
++        Funding(PaperGapFundingHistory(cut.window, ())),
++        deadline_ns=horizon(r),
++    )
++
++
++def test_same_venue_adverse_fill_is_full_before_reply_and_survives_reopen(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            source = History(cut.window)
++            saved = await rebuild(r, cut, source)
++            assert saved.revision == cut.saved.revision + 1
++            assert saved.transition.operation == "GAP_REPLAY"
++            assert saved.transition.format_version == 2
++            engine = saved.transition.state.engines[0]
++            assert (engine.quantity, engine.entry_price, engine.wallet) == (
++                D(1),
++                D(97),
++                D("99999.9806"),
++            )
++            assert len(engine.fills) == 1
++            assert (
++                engine.fills[0].price,
++                engine.fills[0].commission,
++                engine.fills[0].gap_replay,
++            ) == (D(97), D("0.0194"), True)
++            assert engine.frame is not None
++            assert engine.frame.bids == engine.frame.asks == ()
++            assert source.calls == ["contract", "mark"]
++            r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++            r.restart()
++            assert r.repo.latest(r.settings.scope) == saved
++            recovered = r.repo.latest(r.settings.scope)
++            assert recovered is not None
++            assert encode_transition(recovered.transition) == encode_transition(saved.transition)
++
++    asyncio.run(scenario())
++
++
++def test_actual_funding_then_stop_and_gap_quality_remain_durable_incomplete(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            value = order(r.settings.profiles[0])
++            await r.venue.submit_order(
++                DispatchToken(value.dispatch_key), value, deadline_ns=horizon(r)
++            )
++            protective = stop(r)
++            await r.venue.submit_algo(
++                DispatchToken(protective.dispatch_key), protective, deadline_ns=horizon(r)
++            )
++            cut = request(r)
++            r.repo.result_baseline()
++            r.clock.advance_ns(MINUTE_NS)
++            deadline = horizon(r)
++            r.repo.record_restart_results(r.clock.now_utc_ns(), deadline_ns=deadline)
++            source = History(cut.window)
++            funding = Funding(
++                PaperGapFundingHistory(
++                    cut.window,
++                    (
++                        GapFundingPrint(
++                            "recorded-funding-1",
++                            D("0.01"),
++                            cut.window.start_open_ms * NS_PER_MS,
++                            D(100),
++                        ),
++                    ),
++                )
++            )
++            saved = await r.venue.reconstruct_gap(
++                cut, PaperGapHistoryLoader(source), funding, deadline_ns=deadline
++            )
++            engine = saved.transition.state.engines[0]
++            assert engine.quantity == 0
++            assert engine.wallet == D("99988.904")
++            assert engine.income[0].amount == D(-1)
++            assert (engine.fills[-1].price, engine.fills[-1].gap_replay) == (D(91), True)
++            assert funding.calls == [(cut.window, deadline, 1)]
++            affected = tuple(
++                row
++                for row in r.repo.result_batches(r.settings.scope, after=0, limit=64)
++                if row.saved.revision >= cut.saved.revision
++            )
++            assert affected
++            assert all(row.quality is PaperResultQuality.INCOMPLETE for row in affected)
++            assert not r.repo.learning_batches(r.settings.scope, after=cut.saved.sequence, limit=64)
++            r.restart()
++            assert r.repo.latest(r.settings.scope) == saved
++            results = r.repo.result_batches(r.settings.scope, after=cut.saved.sequence, limit=64)
++            assert len(results) == 1
++            assert results[0].quality is PaperResultQuality.INCOMPLETE
++
++    asyncio.run(scenario())
++
++
++def test_completed_duplicate_replays_before_expired_clock_or_history(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            source = History(cut.window)
++            saved = await rebuild(r, cut, source)
++            r.restart()
++            # An unavailable new read cannot supersede the first acknowledged input.
++            unavailable = History(cut.window)
++            unavailable.empty = True
++            repeated = await r.venue.reconstruct_gap(
++                cut, PaperGapHistoryLoader(unavailable), Funding(None), deadline_ns=0
++            )
++            assert repeated == saved
++            assert unavailable.calls == []
++            assert r.repo.latest(r.settings.scope) == saved
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("kind", ["funding", "history", "deadline", "page", "rows"])
++def test_missing_or_bounded_inputs_never_commit_money(tmp_path: Path, kind: str) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            source = History(cut.window)
++            funding = Funding(PaperGapFundingHistory(cut.window, ()))
++            deadline = horizon(r)
++            if kind == "funding":
++                funding = Funding(None)
++            elif kind == "history":
++                source.empty = True
++            elif kind == "deadline":
++                source.after_contract = lambda: r.clock.advance_ns(
++                    deadline - r.clock.monotonic_ns()
++                )
++            elif kind == "page":
++                cut = PaperGapReconstruction(cut.saved, cut.window, GapReplayBounds(1, 1, 2, 1))
++            else:
++                cut = PaperGapReconstruction(cut.saved, cut.window, GapReplayBounds(1, 2, 1, 1))
++            with pytest.raises((PaperGapHistoryUnavailableError, TimeoutError)):
++                await r.venue.reconstruct_gap(
++                    cut, PaperGapHistoryLoader(source), funding, deadline_ns=deadline
++                )
++            assert r.repo.latest(r.settings.scope) == cut.saved
++            if kind == "deadline":
++                assert source.calls == ["contract"]
++                assert not funding.calls
++
++    asyncio.run(scenario())
++
++
++def test_fresh_cut_conflict_after_history_does_not_overwrite_new_live_state(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            source = History(cut.window)
++
++            async def publish() -> None:
++                r.inputs.publish(new_book=True)
++                await r.venue.refresh()
++
++            source.before_contract = publish
++            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                with pytest.raises(PaperGapHistoryUnavailableError, match="saved cut changed"):
++                    await rebuild(r, cut, source)
++            current = r.repo.latest(r.settings.scope)
++            assert current is not None
++            assert current.revision == cut.saved.revision + 1
++            assert current.transition.operation == "MARKET"
++            assert current.transition.state.engines[0].quantity == 0
++
++    asyncio.run(scenario())
++
++
++@asynccontextmanager
++async def blocked_history(
++    r: Rig, cut: PaperGapReconstruction, source: History
++) -> AsyncIterator[asyncio.Task[PaperSaved]]:
++    entered, release = asyncio.Event(), asyncio.Event()
++
++    async def block() -> None:
++        entered.set()
++        await release.wait()
++
++    source.before_contract = block
++    task = asyncio.create_task(rebuild(r, cut, source))
++    try:
++        await entered.wait()
++        yield task
++    finally:
++        release.set()
++        if not task.done():
++            task.cancel()
++        with suppress(asyncio.CancelledError):
++            await task
++
++
++def test_history_cancellation_closes_owned_read_without_state_change(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            source = History(cut.window)
++            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                async with blocked_history(r, cut, source) as task:
++                    task.cancel()
++                    with pytest.raises(asyncio.CancelledError):
++                        await task
++                    assert not source.inflight
++            assert r.repo.latest(r.settings.scope) == cut.saved
++
++    asyncio.run(scenario())
++
++
++def test_partial_original_processed_minute_refuses_before_history(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            value = order(r.settings.profiles[0], price="97")
++            await r.venue.submit_order(
++                DispatchToken(value.dispatch_key), value, deadline_ns=horizon(r)
++            )
++            r.clock.advance_ns(1_000_000)
++            r.inputs.publish(new_book=True)
++            await r.venue.refresh()
++            saved = r.repo.latest(r.settings.scope)
++            assert saved is not None
++            assert saved.transition.state.engines[0].last_time_ns % MINUTE_NS == 1_000_000
++            minute = saved.transition.state.engines[0].last_time_ns // MINUTE_NS * 60_000
++            cut = PaperGapReconstruction(
++                saved,
++                PaperGapRange(value.key, minute, minute + 60_000),
++                GapReplayBounds(1, 2, 2, 1),
++            )
++            r.clock.advance_ns(MINUTE_NS)
++            source = History(cut.window)
++            with pytest.raises(PaperGapHistoryUnavailableError, match="partial/FM2"):
++                await rebuild(r, cut, source)
++            assert not source.calls
++            assert r.repo.latest(r.settings.scope) == saved
++
++    asyncio.run(scenario())
++
++
++def test_fm2_original_profile_is_not_downgraded_to_ohlc(tmp_path: Path) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            base = r.settings.profiles[0]
++            configured = VenueProfile.model_validate(
++                {**dict(base), "maker_queue": QueuePolicy("BASE", D(1), D("0.001"))},
++                strict=True,
++            )
++            r.settings = PaperSettings.model_validate(
++                {**dict(r.settings), "profiles": (configured,), "fill_model_version": 2},
++                strict=True,
++            )
++            r.venue = PaperVenue(r.settings, r.market, r.wire, r.repo, Intents(), r.waiter)
++            await r.venue.balances(deadline_ns=horizon(r))
++            cut = request(r)
++            r.clock.advance_ns(MINUTE_NS)
++            source = History(cut.window)
++            with pytest.raises(PaperGapHistoryUnavailableError, match="partial/FM2"):
++                await rebuild(r, cut, source)
++            assert not source.calls
++            assert r.repo.latest(r.settings.scope) == cut.saved
++
++    asyncio.run(scenario())
++
++
++@asynccontextmanager
++async def physical_full_before_ack(
++    r: Rig,
++    cut: PaperGapReconstruction,
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    expected_error: type[BaseException] | None = None,
++) -> AsyncIterator[tuple[asyncio.Task[PaperSaved], PaperSaved, asyncio.Event]]:
++    """Delay only delivery of the actual original repository FULL result."""
++    full, release = asyncio.Event(), asyncio.Event()
++    original = r.repo.commit_with_deadline
++
++    async def delayed(transition: PaperTransition, *, deadline_ns: int) -> PaperSaved:
++        acknowledged = await original(transition, deadline_ns=deadline_ns)
++        if transition.operation == "GAP_REPLAY":
++            full.set()
++            await release.wait()
++        return acknowledged
++
++    monkeypatch.setattr(r.repo, "commit_with_deadline", delayed)
++    task = asyncio.create_task(rebuild(r, cut, History(cut.window)))
++    try:
++        await full.wait()
++        physical = r.repo.latest(r.settings.scope)
++        assert physical is not None
++        assert physical.transition.operation == "GAP_REPLAY"
++        yield task, physical, release
++    finally:
++        release.set()
++        try:
++            await task
++        except BaseException as error:
++            if expected_error is None or not isinstance(error, expected_error):
++                raise
++
++
++def test_full_reply_order_never_reinstalls_older_gap_over_newer_current_cache(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                async with physical_full_before_ack(r, cut, monkeypatch) as (
++                    task,
++                    physical,
++                    release,
++                ):
++                    r.inputs.publish(new_book=True)
++                    await r.venue.refresh()
++                    newer = r.repo.latest(r.settings.scope)
++                    assert newer is not None
++                    assert newer.revision == physical.revision + 1
++                    assert newer.transition.operation == "MARKET"
++                    release.set()
++                    assert await task == physical
++                    assert r.repo.latest(r.settings.scope) == newer
++                    assert r.venue._saved == newer
++                    repeated = await r.venue.reconstruct_gap(
++                        cut,
++                        PaperGapHistoryLoader(History(cut.window)),
++                        Funding(None),
++                        deadline_ns=0,
++                    )
++                    assert repeated == physical
++                    assert r.venue._saved == newer
++
++    asyncio.run(scenario())
++
++
++def test_cancel_after_actual_full_finishes_owned_install_then_propagates(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                async with physical_full_before_ack(
++                    r, cut, monkeypatch, expected_error=asyncio.CancelledError
++                ) as (task, physical, release):
++                    task.cancel()
++                    # The acknowledgement below is the actual FULL, not task.done().
++                    assert r.repo.latest(r.settings.scope) == physical
++                    release.set()
++                    with pytest.raises(asyncio.CancelledError):
++                        await task
++                    assert r.venue._saved == physical
++                    assert (
++                        await r.venue.reconstruct_gap(
++                            cut,
++                            PaperGapHistoryLoader(History(cut.window)),
++                            Funding(None),
++                            deadline_ns=0,
++                        )
++                        == physical
++                    )
++
++    asyncio.run(scenario())
++
++
++def test_expiry_after_actual_full_retains_install_and_original_replay(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                async with physical_full_before_ack(
++                    r, cut, monkeypatch, expected_error=TimeoutError
++                ) as (task, physical, release):
++                    r.clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
++                    release.set()
++                    with pytest.raises(TimeoutError, match="PAPER_GAP_REPLAY_DEADLINE"):
++                        await task
++                    assert r.venue._saved == physical
++                    assert r.repo.latest(r.settings.scope) == physical
++                    assert (
++                        await r.venue.reconstruct_gap(
++                            cut,
++                            PaperGapHistoryLoader(History(cut.window)),
++                            Funding(None),
++                            deadline_ns=0,
++                        )
++                        == physical
++                    )
++
++    asyncio.run(scenario())
++
++
++def test_expired_queued_gap_cannot_begin_money_full(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            cut = await resting(r)
++            entered, release = threading.Event(), threading.Event()
++            queued = asyncio.Event()
++            original = r.repo.commit_with_deadline
++            blocker: asyncio.Task[None] | None = None
++
++            def hold_original_writer(_writer: WriterConnection) -> None:
++                entered.set()
++                if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                    raise TimeoutError("test Writer barrier did not retire")
++
++            async def enqueue(transition: PaperTransition, *, deadline_ns: int) -> PaperSaved:
++                nonlocal blocker
++                blocker = asyncio.create_task(r.owner.run(hold_original_writer))
++                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                queued.set()
++                return await original(transition, deadline_ns=deadline_ns)
++
++            monkeypatch.setattr(r.repo, "commit_with_deadline", enqueue)
++            caller = asyncio.create_task(rebuild(r, cut, History(cut.window)))
++            try:
++                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                    await queued.wait()
++                    # The same H expires while the actual Writer is still occupied.
++                    r.clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
++                    release.set()
++                    with pytest.raises(TimeoutError, match="PAPER_COMMIT_DEADLINE"):
++                        await caller
++                    assert r.repo.latest(r.settings.scope) == cut.saved
++                    r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++            finally:
++                release.set()
++                if blocker is not None:
++                    await blocker
++                if not caller.done():
++                    with pytest.raises(TimeoutError):
++                        await caller
++
++    asyncio.run(scenario())
++
++
++def test_original_sql_then_expiry_before_commit_rolls_back(tmp_path: Path) -> None:
++    with original_rig(tmp_path / "paper") as r:
++        deadline = horizon(r)
++
++        def check() -> None:
++            if r.clock.monotonic_ns() >= deadline:
++                raise TimeoutError("original transaction H")
++
++        def operation(writer: WriterConnection) -> None:
++            writer.execute("CREATE TABLE deadline_probe(value INTEGER NOT NULL)")
++
++            def staged() -> None:
++                with writer.transaction(check=check):
++                    writer.execute("INSERT INTO deadline_probe(value) VALUES(?)", (7,))
++                    r.clock.advance_ns(deadline - r.clock.monotonic_ns())
++
++            with pytest.raises(TimeoutError, match="original transaction H"):
++                staged()
++            assert writer.query("SELECT value FROM deadline_probe") == []
++            with writer.transaction():
++                writer.execute("INSERT INTO deadline_probe(value) VALUES(?)", (8,))
++            assert writer.query("SELECT value FROM deadline_probe") == [(8,)]
++
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++
++@pytest.mark.parametrize("nested", [False, True])
++def test_original_sql_progress_remains_bound_after_nested_read(
++    tmp_path: Path, nested: bool, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with original_rig(tmp_path / "paper") as r:
++        deadline = horizon(r)
++        querying = False
++        in_original_sql = False
++        query_checks = 0
++        failure = TimeoutError("original SQL progress H")
++
++        def check() -> None:
++            nonlocal query_checks
++            if querying and in_original_sql:
++                query_checks += 1
++                r.clock.advance_ns(deadline - r.clock.monotonic_ns())
++            if r.clock.monotonic_ns() >= deadline:
++                raise failure
++
++        def operation(writer: WriterConnection) -> None:
++            nonlocal querying
++            writer.execute("CREATE TABLE deadline_progress(value INTEGER NOT NULL)")
++            original_execution = writer._config_execution
++
++            @contextmanager
++            def execution(sql: str) -> Iterator[None]:
++                nonlocal in_original_sql
++                with original_execution(sql):
++                    in_original_sql = True
++                    try:
++                        yield
++                    finally:
++                        in_original_sql = False
++
++            # Observe the original SQLite execute span; keep its authorizer/SQL untouched.
++            monkeypatch.setattr(writer, "_config_execution", execution)
++
++            def staged() -> None:
++                nonlocal querying
++                with writer.transaction(check=check):
++                    writer.execute("INSERT INTO deadline_progress(value) VALUES(?)", (7,))
++                    if nested:
++                        with writer.read_budget(check):
++                            assert writer.query("SELECT value FROM deadline_progress") == [(7,)]
++                    querying = True
++                    writer.query(
++                        "WITH RECURSIVE n(x) AS "
++                        "(VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<1000000) "
++                        "SELECT SUM(x) FROM n"
++                    )
++
++            with pytest.raises(TimeoutError) as caught:
++                staged()
++            querying = False
++            assert caught.value is failure
++            assert query_checks == 1
++            assert writer.query("SELECT value FROM deadline_progress") == []
++            with writer.transaction():
++                writer.execute("INSERT INTO deadline_progress(value) VALUES(?)", (8,))
++            assert writer.query("SELECT value FROM deadline_progress") == [(8,)]
++
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++
++def test_transaction_h_preserves_original_read_authorizer_and_retirement(tmp_path: Path) -> None:
++    with original_rig(tmp_path / "paper") as r:
++        deadline = horizon(r)
++
++        def check() -> None:
++            if r.clock.monotonic_ns() >= deadline:
++                raise TimeoutError("original transaction H")
++
++        def operation(writer: WriterConnection) -> None:
++            writer.execute("CREATE TABLE deadline_authorizer(value INTEGER NOT NULL)")
++            with writer.transaction(check=check):
++                writer.execute("INSERT INTO deadline_authorizer(value) VALUES(?)", (7,))
++                with writer.read_budget(check):
++                    assert writer.query("SELECT value FROM deadline_authorizer") == [(7,)]
++                    with pytest.raises(StatementRefusedError):
++                        writer.execute("INSERT INTO deadline_authorizer(value) VALUES(?)", (99,))
++                writer.execute("INSERT INTO deadline_authorizer(value) VALUES(?)", (8,))
++            assert writer.query("SELECT value FROM deadline_authorizer") == [(7,), (8,)]
++
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++def test_original_commit_keeps_writer_only_transaction_instrumentation(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            calls: list[str] = []
++            original = WriterConnection.transaction
++
++            @contextmanager
++            def pause(writer: WriterConnection) -> Iterator[None]:
++                with original(writer):
++                    yield
++                calls.append("actual FULL returned")
++
++            monkeypatch.setattr(WriterConnection, "transaction", pause)
++            value = order(r.settings.profiles[0])
++            await r.venue.submit_order(
++                DispatchToken(value.dispatch_key), value, deadline_ns=horizon(r)
++            )
++            saved = r.repo.latest(r.settings.scope)
++            assert saved is not None
++            assert calls
++            engine = saved.transition.state.engines[0]
++            assert (engine.quantity, engine.entry_price, engine.wallet) == (
++                D(1), D(101), D("99999.9495")
++            )
++            r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("kind", ["body", "cleanup", "cancel"])
++def test_observed_h_does_not_hide_distinct_body_cleanup_or_cancel(
++    tmp_path: Path, kind: str
++) -> None:
++    with original_rig(tmp_path / "paper") as r:
++        deadline = horizon(r)
++        budget_error = TimeoutError("actual observed transaction H")
++        distinct: BaseException
++        if kind == "cancel":
++            distinct = asyncio.CancelledError("actual caller cancellation after H")
++        elif kind == "cleanup":
++            distinct = OSError("actual owned cleanup failed after H")
++        else:
++            distinct = RuntimeError("actual body failed after H")
++
++        def check() -> None:
++            if r.clock.monotonic_ns() >= deadline:
++                raise budget_error
++
++        @contextmanager
++        def owned_cleanup() -> Iterator[None]:
++            try:
++                yield
++            finally:
++                if kind == "cleanup":
++                    raise distinct
++
++        def operation(writer: WriterConnection) -> None:
++            before = writer.query("SELECT COUNT(*) FROM audit_log")
++            count = before[0][0]
++            assert type(count) is int
++
++            def append(action: str) -> None:
++                AuditLog(writer, r.clock).append_pending(action, {"case": kind}, r.repo.context)
++
++            def staged() -> None:
++                with writer.transaction(check=check):
++                    append("P13_DEADLINE_ERROR_STAGED")
++                    with owned_cleanup():
++                        r.clock.advance_ns(deadline - r.clock.monotonic_ns())
++                        with pytest.raises(TimeoutError) as observed:
++                            writer.check_transaction_budget()
++                        assert observed.value is budget_error
++                        if kind != "cleanup":
++                            raise distinct
++
++            with pytest.raises(BaseExceptionGroup) as caught:
++                staged()
++            assert caught.value.exceptions == (budget_error, distinct)
++            assert writer.query("SELECT COUNT(*) FROM audit_log") == before
++            with writer.transaction():
++                append("P13_AFTER_DEADLINE_ERROR")
++            assert writer.query("SELECT COUNT(*) FROM audit_log") == [(count + 1,)]
++            AuditLog(writer, r.clock).verify()
++
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)

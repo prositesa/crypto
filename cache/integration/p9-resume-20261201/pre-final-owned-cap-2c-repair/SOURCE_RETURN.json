@@ -1,0 +1,59 @@
+{
+  "format": "p9.pre-final-owned-cap.repair/v1",
+  "base": "2c7889379ded090de53aee9ca0bdbca7a41decd6",
+  "head": "c922aaeec9349a1a5c9fadafa9613ee60c9cea18",
+  "tree": "23ed9338ea43ae05703088f9869a5c6bf34f8be1",
+  "files": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "before_sha256": "2205ece4b0c6d679ce81e79770c892cca7a3b805399dc0771b068a74dc9a71a2",
+      "after_sha256": "f459bf6729d76e3397bcbd3078f84bf8c12ec3c9090f9031e7a34b91e120a1fa",
+      "after_git_blob": "67e205cf076e5677f06f8ec1d39f952012afc101"
+    },
+    {
+      "path": "src/trader/agent/brain/discussion_engine.py",
+      "before_sha256": "af7dcbc329205eda22f0da0a90e0666e43d081ca1b09b3c19f72cac1f6bbe9a6",
+      "after_sha256": "cb1e02c5c70ba24dd0403e8b8f44b24e76c0f544c8d57715b3a0aa2a18bd1e1f",
+      "after_git_blob": "1953527e1868c5095678aa20ad9a78ea40da667f"
+    },
+    {
+      "path": "tests/unit/brain/test_pre_final_clock.py",
+      "before_sha256": "e0d6730a5e2f59f591609f28777eb19ea65933799abba8c9a93d478804d9ba03",
+      "after_sha256": "87cdb534598c3ed227121c970e1b0ead291d4ec07749459b1ba145e27dae212f",
+      "after_git_blob": "936d8f3e6e3d5d2f3950eab31505d953ce3d7185"
+    }
+  ],
+  "patch": {
+    "name": "source.patch",
+    "bytes": 13539,
+    "sha256": "107f83263ba4e2f1c3e578c9216d3f38073734098b533640f85ec399fb536a38"
+  },
+  "actual_before": {
+    "label": "DIAG-P9-PRE-FINAL-2C788-BEFORE-XB",
+    "session": 60494,
+    "pytest": "2PASS baseline/expired;2FAIL forward/rollback;99.65s",
+    "source": "clean unchanged2c788",
+    "forward": "noFINAL;handoff DISCUSSION_CALL_DEADLINE_ELAPSED",
+    "forward_fingerprint": "9445932d93b58980467387a7ea3fa9da7dd60b66bbb11dde006d9958377b5cd7",
+    "rollback": "finals empty;durableDecision hash a5e26abf4bc1359b0987038019d300d02e85bfb0a8fe75ad070965689ab17e4b;outcome/physicalFINAL unknown, original journal not exported",
+    "stdout": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-PRE-FINAL-2C788-BEFORE-XB/diagnostic.stdout.txt"
+  },
+  "constructor": {
+    "new_reader": "BrainRuntime.original_opening_remaining(opening_record_hash: str, original: OriginalDeadlineV1) -> int",
+    "proof": "Same actual physical START/Candidate/Opening/prefix+parent savedWindow/BOOTns and same original origin/narrowed per-role deadline; existing current publisher identity/bracket+fresh owned point/commonkernel",
+    "effect": "Read-only remaining exact original role cap, no admission/physical retirement authority; no new clock/window/DTO/owner/rolecall/timer",
+    "engine": "_call_deadline uses same original UTC binding label with MONO check ONLY on saved-window path; _attempt wait uses same per-role remaining after submit; original cancel/debt cleanup if current-domain recheck refuses unfinished future",
+    "legacy": "Existing None-window branch remains original raw-UTC path; WORK/MGT/PROBE untouched"
+  },
+  "preservation": "Runtime existing methods AST exact2c; only one new public method. Budget/completion/domain/harness/safebox/PUB/Actor/deploy/deps/scripts/old12 tests diff0. No MF rows apply.",
+  "diagnostics": "Only original finite case physical positions, roles, request/call/frame ids, check/reason and Decision outcome kind/finalref; no raw output/private context/protected reads. Original FINAL/PARSED/durableDecision oracle unchanged.",
+  "static": {
+    "ast3": "PASS",
+    "ruff3": "PASS after factoring measured attempt complexity using same cancel owner",
+    "format3": "PASS",
+    "strict_normal3": "PASS"
+  },
+  "after_functional": "ALL UNRUN; no new runtime/job/native/sync",
+  "review": "PENDING SAME p9_integrated_review_successor",
+  "remaining": "No Budget._now/_ledger/account route fix or all-clock claim; actual rollback cause needs new safe diagnostics. Frozen bd6 unconditional V3 constructor UTC-shape waiver remains disclosed and unchanged. Actual next first gate must be measured."
+}

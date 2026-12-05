@@ -1,0 +1,88 @@
+{
+  "base": "7dc3058448269cf30ffd01a97eecc544fb1533ee",
+  "p19_leaf": "b2b03e91d225d04de235e18385576928b4ebc891",
+  "source_helpers": "14f419c4411d5f4aa0e4a3b9c93dcc2404c109f8",
+  "p17_reference": "499c5d40dcde39255a58f19953dc10c91ded534b",
+  "claude_reference": "958f6847f3c6cb059a8d7c045bdb1d857b21419c",
+  "files": [
+    {
+      "path": "src/trader_domain/backup_model.py",
+      "before_sha256": "84851616f124efe70c101bbe95dd56ec7f9bec0bd8308b78d04fdb1d354dc050",
+      "after_sha256": "64c3c60f63c70c86cffcd2fcd3ee0d230fff33cf71d2f11411713e32e6d13d6b",
+      "claude_blob": null
+    },
+    {
+      "path": "src/trader/store/snapshots.py",
+      "before_sha256": null,
+      "after_sha256": "3b50d5048836f2640a238ec13ab6a61e3a1a263531dc982323cd32bbde4a4a38",
+      "claude_blob": null
+    },
+    {
+      "path": "src/trader/store/snapshot_owner.py",
+      "before_sha256": null,
+      "after_sha256": "5364964330ec4aece8dfc0234b2507924ce6e4e1c77a9bea3632f56feb2411c3",
+      "claude_blob": null
+    },
+    {
+      "path": "src/trader/store/snapshot_census.py",
+      "before_sha256": null,
+      "after_sha256": "c842592cf6039f86f0505cb6f1cfcdd583371586dda87ed4bcc721e0ec706224",
+      "claude_blob": null
+    },
+    {
+      "path": "src/trader/store/snapshot_cycle.py",
+      "before_sha256": null,
+      "after_sha256": "b1b09bb10e12893421148ab1e9206300efbe4f3ece5c98bfd28a7edb548e0fdb",
+      "claude_blob": null
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_cycle.py",
+      "before_sha256": null,
+      "after_sha256": "549d3b7ad2654fa46ae871abb5c2241d88704fb22512a030b8131d688389fe6c",
+      "claude_blob": null
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_census.py",
+      "before_sha256": null,
+      "after_sha256": "aebd856f7916472fd46d522bf82fcc884f794c66d059cd1f0ca7fc1df0c3d8f4",
+      "claude_blob": null
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "before_sha256": "bdb250820d60ed3c61cd042883deeb0ff4020abf7454d249e740886f4f697718",
+      "after_sha256": "e2f0f7a959f92d518736482594c7dae2d4ce1279c465d3b4f34550e338fa2dbd",
+      "claude_blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01"
+    },
+    {
+      "path": "src/trader/store/authorizer.py",
+      "before_sha256": "d2908b8bda136b04638558c0540a843ea977b11f8ee41986f880ff5d5a8acd1b",
+      "after_sha256": "d18c369976cfa4af0450b7b5af04804864cd827038a0e38d41e156dda64eb94b",
+      "claude_blob": "fc5401f9fc5bef5ae2b0d75f8b0491c236df039e"
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "before_sha256": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4",
+      "after_sha256": "af389589f1d846d6ddb78d8e24ecc62619aca32ecb2584a948f276bdeba27f0a",
+      "claude_blob": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b"
+    },
+    {
+      "path": "src/trader/store/reader_thread.py",
+      "before_sha256": "e489d8586998021bb792b39e8b248f06a88eea925fb4481d7b5033e98d4f95e8",
+      "after_sha256": "557b6c7902d7f1f0947317f32e227ed394caa60333f61334785d714e1e476be0",
+      "claude_blob": "ae86056241ddb4ef172ef7190b1d8612ae63792e"
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "before_sha256": "bc003bcfe79c98f75f19f81ac91f4e165b2a4116173b570f6245f5037ff654d1",
+      "after_sha256": "6f3bbbea75630ef2c3db2c5a68653d50e467de49406b209ac97e815c373bd720",
+      "claude_blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74"
+    }
+  ],
+  "behavior": "UNRUN_WINDOWS",
+  "market_pair": "UNAPPLIED_against_originalP19_module;actualcandidatehasnoMarketModule",
+  "notes": [
+    "copyfailureannotationusesconcreteoriginalDurabilityFailure;noextraSignalprotocol",
+    "ordinaryReader/WritersourceCorebodiespreserved;P17Hadditiveonly",
+    "exactnonmutatingWriterLockreleaseoriginalmethodadded;release_existing_coreunchanged"
+  ]
+}

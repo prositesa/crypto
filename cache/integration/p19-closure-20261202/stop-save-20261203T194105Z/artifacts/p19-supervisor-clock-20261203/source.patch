@@ -1,0 +1,1460 @@
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index b43bba9aef86f7c1b434705bc40cb6a4534ef105..45a9ea1c3c42a3034876c3259c904b847acd1e4a 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -68,6 +68,11 @@ KEY_LIMIT: Final = 1024
+ LINE_LIMIT: Final = 8192
+ CONTROL_LIMIT: Final = 1024
+ READ_BYTES: Final = 65536
++CLOCK_ROOT_UID: Final = 0
++CLOCK_RUN: Final = Path("/run/trader-vps-clock")
++CLOCK_SOCKET: Final = "clock.sock"
++CLOCK_DIRECTORY_MODE: Final = 0o750
++CLOCK_SOCKET_MODE: Final = 0o660
+ CORE_UID: Final = 1001
+ PORTAL_UID: Final = 1002
+ DEPLOY_UID: Final = 1003
+@@ -642,16 +647,23 @@ def _mark_value(mark: bytes | None) -> int:
+         raise SupervisorError("clock mark refused") from None
+ 
+ 
+-def _persisted_mark(state: SafeDirectory) -> int | None:
+-    """Actual L9 floor; None holds product starts when Core-writable state refuses it."""
++@dataclass(frozen=True, slots=True)
++class _PersistedClockMark:
++    value: int | None
++    refused: bool = False
++
++
++def _persisted_mark(state: SafeDirectory) -> _PersistedClockMark:
++    """One original read distinguishes absent bytes, a confirmed integer and refusal."""
+     try:
+-        return _mark_value(state.read("clock.mark", LINE_LIMIT))
++        raw = state.read("clock.mark", LINE_LIMIT)
++        return _PersistedClockMark(None if raw is None else _mark_value(raw))
+     except (OSError, SupervisorError):
+         # Core can write /data/state: its damage never stops SSH supervision and is
+         # never repaired. Root- or self-owned state still refuses the bad mark.
+         if state.uid != CORE_UID:
+             raise
+-        return None
++        return _PersistedClockMark(None, refused=True)
+ 
+ 
+ def _failure(error: Exception) -> str:
+@@ -2210,6 +2222,16 @@ class _InstallationRun:
+     descendants: dict[int, int] = field(default_factory=dict)
+ 
+ 
++@dataclass(eq=False)
++class _ClockRead:
++    connection: socket.socket
++    child: Child
++    pidfd: int
++    request: bytearray = field(default_factory=bytearray)
++    response: bytes | None = None
++    sent: int = 0
++
++
+ class Supervisor:
+     """Single-threaded real process owner; IMAGE supplies verified release declarations."""
+ 
+@@ -2282,14 +2304,15 @@ class Supervisor:
+         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
+         self.poll_ns = None if watchdog_poll_s is None else watchdog_poll_s * NS
+         self.jitter = random.SystemRandom().random if jitter is None else jitter
+-        persisted = 0 if _maintenance else _persisted_mark(state)
++        persisted = _PersistedClockMark(None) if _maintenance else _persisted_mark(state)
+         # A refused Core-writable mark holds product starts for this supervisor's
+         # lifetime and is never rewritten; a failed mark write holds them until a
+         # later write succeeds. Neither stops sshd nor touches a running child.
+-        self._mark_refused, self._mark_unwritten = persisted is None, False
++        self._mark_refused, self._mark_unwritten = persisted.refused, False
++        self._confirmed_clock_floor = persisted.value
+         now = clock.mono_ns()
+-        self.gate = ClockGate(max(build_utc_ns, persisted or 0), now)
+-        self.mark = persisted or 0
++        self.gate = ClockGate(max(build_utc_ns, persisted.value or 0), now)
++        self.mark = persisted.value or 0
+         if self._mark_refused:
+             self._log_mark_held(now)
+         self.next_mark, self.next_status, self.next_watchdog = now, now, now
+@@ -2298,6 +2321,11 @@ class Supervisor:
+         self.selector = selectors.DefaultSelector()
+         self.control: socket.socket | None = None
+         self.control_identity: tuple[int, int] | None = None
++        self._clock_listener: socket.socket | None = None
++        self._clock_directory: SafeDirectory | None = None
++        self._clock_identity: tuple[int, int] | None = None
++        self._clock_token = object()
++        self._clock_reads: dict[socket.socket, _ClockRead] = {}
+         self._requested_restarts: set[str] = set()
+         self.helper_timeout_ns = (
+             None if helper_cleanup_timeout_ms is None else helper_cleanup_timeout_ms * 1_000_000
+@@ -3213,6 +3241,264 @@ class Supervisor:
+             server.close()
+             raise
+ 
++    def clock_floor_utc_ns(self) -> int | None:
++        """Last actually loaded or fully synced floor; no gate/readiness assertion."""
++        if self._maintenance or self._mark_refused or self._mark_unwritten:
++            return None
++        return self._confirmed_clock_floor
++
++    def _clock_report(self) -> bytes:
++        status = self.status(self.clock.mono_ns())
++        value = {
++            "schema": status["schema"],
++            "ts_mono_ns": status["ts_mono_ns"],
++            "clock_mark": status["clock_mark"],
++            "clock_floor_utc_ns": self.clock_floor_utc_ns(),
++        }
++        return json.dumps(value, separators=(",", ":")).encode("ascii") + b"\n"
++
++    def listen_clock(self, directory: SafeDirectory) -> None:
++        """IMAGE supplies one fixed Root:Core parent, separate from privileged supctl."""
++        if (
++            os.geteuid() != CLOCK_ROOT_UID
++            or self._clock_listener is not None
++            or directory.path != CLOCK_RUN
++        ):
++            raise SupervisorError("clock read binding refused")
++        directory.check()
++        info = os.fstat(directory.fd)
++        if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (
++            CLOCK_ROOT_UID,
++            CORE_UID,
++            CLOCK_DIRECTORY_MODE,
++        ):
++            raise SupervisorError("clock read parent refused")
++        path = directory.path / CLOCK_SOCKET
++        if path.exists() or path.is_symlink():
++            raise SupervisorError("existing clock endpoint refused")
++        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        identity: tuple[int, int] | None = None
++        try:
++            listener.bind(str(path))
++            bound = path.lstat()
++            identity = bound.st_dev, bound.st_ino
++            os.chown(path, CLOCK_ROOT_UID, CORE_UID, follow_symlinks=False)
++            path.chmod(CLOCK_SOCKET_MODE, follow_symlinks=False)
++            directory.check()
++            current = path.lstat()
++            if (
++                (current.st_dev, current.st_ino) != identity
++                or not stat.S_ISSOCK(current.st_mode)
++                or (current.st_uid, current.st_gid, stat.S_IMODE(current.st_mode), current.st_nlink)
++                != (CLOCK_ROOT_UID, CORE_UID, CLOCK_SOCKET_MODE, 1)
++            ):
++                raise SupervisorError("clock bound endpoint changed")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++            listener.listen(8)  # Existing L9 control backlog; not a time budget.
++            listener.setblocking(False)  # noqa: FBT003 -- Native socket API.
++            self.selector.register(listener, selectors.EVENT_READ, self._clock_token)
++        except BaseException as original:
++            failures: list[BaseException] = [original]
++            try:
++                listener.close()
++            except OSError as failure:
++                failures.append(failure)
++            if identity is not None:
++                try:
++                    current = path.lstat()
++                    if (current.st_dev, current.st_ino) != identity:
++                        raise SupervisorError("clock endpoint cleanup identity refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++                    path.unlink()
++                except (OSError, SupervisorError) as failure:
++                    failures.append(failure)
++            if len(failures) > 1:
++                raise BaseExceptionGroup(
++                    "clock listener setup and cleanup failed", failures
++                ) from None
++            raise
++        self._clock_listener, self._clock_directory, self._clock_identity = (
++            listener,
++            directory,
++            identity,
++        )
++
++    def _clock_endpoint_check(self) -> None:
++        directory = self._clock_directory
++        if directory is None:
++            raise SupervisorError("clock read owner unavailable")
++        directory.check()
++        info = (directory.path / CLOCK_SOCKET).lstat()
++        if (
++            (info.st_dev, info.st_ino) != self._clock_identity
++            or not stat.S_ISSOCK(info.st_mode)
++            or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode), info.st_nlink)
++            != (CLOCK_ROOT_UID, CORE_UID, CLOCK_SOCKET_MODE, 1)
++        ):
++            raise SupervisorError("clock endpoint identity refused")
++
++    def _clock_child(self, child: Child) -> None:
++        row = self.services.get("core")
++        if (
++            self.stopping_at is not None
++            or row is None
++            or row.child is not child
++            or row.kill_at is not None
++        ):
++            raise SupervisorError("clock Core owner retired")
++        # Actual parent custody, not a PID from a request or a claimed Child record.
++        if os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None:
++            raise SupervisorError("clock Core child ended")
++
++    def _clock_current(self, read: _ClockRead) -> None:
++        self._clock_endpoint_check()
++        self._clock_child(read.child)
++        pid, uid, gid = struct.unpack(
++            "3i", read.connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
++        )
++        if (pid, uid, gid) != (read.child.pid, CORE_UID, CORE_UID) or select.select(
++            [read.pidfd], [], [], 0
++        )[0]:
++            raise SupervisorError("clock Core peer changed")
++
++    def _clock_accept(self) -> None:
++        listener = self._clock_listener
++        if listener is None:
++            return
++        try:
++            connection, _address = listener.accept()
++        except BlockingIOError:
++            return
++        pidfd = -1
++        try:
++            self._clock_endpoint_check()
++            row = self.services.get("core")
++            if row is None or row.child is None or self._clock_reads:
++                raise SupervisorError("clock read admission refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++            child = row.child
++            self._clock_child(child)
++            pid, uid, gid = struct.unpack(
++                "3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
++            )
++            if (pid, uid, gid) != (child.pid, CORE_UID, CORE_UID):
++                raise SupervisorError("clock read peer refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++            pidfd = _owned_pidfd(pid)
++            connection.setblocking(False)  # noqa: FBT003 -- Selector owns this finite exchange.
++            read = _ClockRead(connection, child, pidfd)
++            self._clock_current(read)
++            self.selector.register(connection, selectors.EVENT_READ, read)
++            self._clock_reads[connection] = read
++        except BaseException as original:
++            self._clock_reads.pop(connection, None)
++            failures: list[BaseException] = []
++            try:
++                with suppress(KeyError):
++                    self.selector.unregister(connection)
++            except (OSError, ValueError) as failure:
++                failures.append(failure)
++            try:
++                connection.close()
++            except OSError as failure:
++                failures.append(failure)
++            if pidfd >= 0:
++                try:
++                    os.close(pidfd)
++                except OSError as failure:
++                    failures.append(failure)
++            if failures:
++                raise BaseExceptionGroup(
++                    "clock admission and cleanup failed", [original, *failures]
++                ) from None
++            if not isinstance(original, (OSError, SupervisorError)):
++                raise
++
++    def _clock_retire(self, read: _ClockRead, original: BaseException | None = None) -> None:
++        if self._clock_reads.pop(read.connection, None) is None:
++            return
++        failures: list[BaseException] = []
++        for operation in (
++            lambda: self.selector.unregister(read.connection),
++            read.connection.close,
++            lambda: os.close(read.pidfd),
++        ):
++            try:
++                operation()
++            except (OSError, ValueError, KeyError) as failure:
++                failures.append(failure)
++        read.pidfd = -1
++        if failures:
++            if original is not None:
++                failures.insert(0, original)
++            raise BaseExceptionGroup("clock exchange cleanup failed", failures)
++
++    def _clock_io(self, read: _ClockRead) -> None:
++        try:
++            self._clock_current(read)
++            if read.response is None:
++                piece = _source_control_piece(read.connection)
++                read.request.extend(piece)
++                if len(read.request) > CONTROL_LIMIT:
++                    raise SupervisorError("clock frame refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++                if piece:
++                    return  # EOF is required before the closed opcode can be answered.
++                if not read.request.endswith(b"\n") or _object(bytes(read.request)) != {
++                    "verb": "clock.floor"
++                }:
++                    raise SupervisorError("clock purpose refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++                read.response = b""  # Snapshot at the first actual write, not at parse time.
++                self.selector.modify(read.connection, selectors.EVENT_WRITE, read)
++            else:
++                if not read.response:
++                    read.response = self._clock_report()
++                    if len(read.response) > READ_BYTES:
++                        raise SupervisorError("clock reply bound refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++                elif self._maintenance or self._mark_refused or self._mark_unwritten:
++                    raise SupervisorError("clock source became unavailable")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++                sent = read.connection.send(read.response[read.sent :])
++                if sent <= 0:
++                    raise SupervisorError("clock response made no progress")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++                read.sent += sent
++                if read.sent == len(read.response):
++                    self._clock_retire(read)
++        except BlockingIOError:
++            return
++        except (OSError, SupervisorError) as original:
++            self._clock_retire(read, original)
++
++    def _clock_prune(self) -> None:
++        for read in tuple(self._clock_reads.values()):
++            try:
++                self._clock_current(read)
++            except (OSError, SupervisorError) as original:
++                self._clock_retire(read, original)
++
++    def _close_clock_channel(self) -> None:
++        failures: list[BaseException] = []
++        for read in tuple(self._clock_reads.values()):
++            try:
++                self._clock_retire(read)
++            except BaseException as failure:  # noqa: BLE001 -- Close all independent owned FDs.
++                failures.append(failure)
++        listener, self._clock_listener = self._clock_listener, None
++        if listener is not None:
++            try:
++                self.selector.unregister(listener)
++            except (OSError, ValueError, KeyError) as failure:
++                failures.append(failure)
++            try:
++                listener.close()
++            except OSError as failure:
++                failures.append(failure)
++            try:
++                self._clock_endpoint_check()
++                directory = self._clock_directory
++                if directory is None:
++                    raise SupervisorError("clock cleanup directory unavailable")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
++                (directory.path / CLOCK_SOCKET).unlink()
++            except (OSError, SupervisorError) as failure:
++                failures.append(failure)
++            self._clock_directory, self._clock_identity = None, None
++        if failures:
++            raise BaseExceptionGroup("clock channel cleanup failed", failures)
++
+     def status(self, now: int) -> dict[str, object]:
+         return {
+             "schema": 1,
+@@ -3598,6 +3884,7 @@ class Supervisor:
+         now, wall = self.clock.mono_ns(), self.clock.wall_ns()
+         ready = self.gate.ready(wall, now)
+         self._reap(now)
++        self._clock_prune()
+         self._helper_tick(now)
+         self._installation_tick(now)
+         if self._portal_tls is not None:
+@@ -3649,6 +3936,7 @@ class Supervisor:
+                     self._mark_unwritten = True
+                     self._log_mark_held(now)
+             else:
++                self._confirmed_clock_floor = self.mark
+                 self._mark_unwritten = False
+         if now >= self.next_status:
+             self.next_status = now + STATUS_INTERVAL * NS
+@@ -3810,6 +4098,10 @@ class Supervisor:
+     def _dispatch_event(self, data: object) -> None:
+         if data is None:
+             self._control_request(self.clock.mono_ns())
++        elif data is self._clock_token:
++            self._clock_accept()
++        elif isinstance(data, _ClockRead):
++            self._clock_io(data)
+         elif self._portal_tls is not None and data is self._portal_tls:
+             try:
+                 self._portal_tls.drain()
+@@ -3868,6 +4160,10 @@ class Supervisor:
+         except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+             primary = failure
+         finally:
++            try:
++                self._close_clock_channel()
++            except BaseException as failure:  # noqa: BLE001 -- Retire read-only channels independently of child cleanup.
++                failed("clock channel", failure)
+             try:
+                 if (
+                     any(row.child is not None for row in self.services.values())
+@@ -3924,7 +4220,7 @@ class Supervisor:
+         del number, frame
+         self.stop(self.clock.mono_ns())
+ 
+-    def close(self) -> None:
++    def close(self) -> None:  # noqa: C901 -- Original retirement checks plus independent clock FD cleanup.
+         """Close descriptors only after orderly stop or abort has reaped children."""
+         if self._portal_tls is not None:
+             self._portal_tls.close()
+@@ -3946,17 +4242,31 @@ class Supervisor:
+         if self._helper_barrier is not None:
+             self._helper_barrier.close()
+             self._helper_barrier = None
+-        if self.control is not None:
+-            self.selector.unregister(self.control)
+-            self.control.close()
+-            path = self.run_dir.path / "control.sock"
+-            info = path.lstat()
+-            if (info.st_dev, info.st_ino) != self.control_identity:
+-                raise SupervisorError("control endpoint identity refused")
+-            path.unlink()
+-        self.selector.close()
+-        self.logs.close()
+-        self.keys.close()
++        clock_failure: BaseException | None = None
++        try:
++            self._close_clock_channel()
++        except BaseException as failure:  # noqa: BLE001 -- Still attempt every original resource cleanup.
++            clock_failure = failure
++        try:
++            if self.control is not None:
++                self.selector.unregister(self.control)
++                self.control.close()
++                path = self.run_dir.path / "control.sock"
++                info = path.lstat()
++                if (info.st_dev, info.st_ino) != self.control_identity:
++                    raise SupervisorError("control endpoint identity refused")  # noqa: TRY301 -- Preserve original refusal through clock cleanup.
++                path.unlink()
++            self.selector.close()
++            self.logs.close()
++            self.keys.close()
++        except BaseException as failure:
++            if clock_failure is not None:
++                raise BaseExceptionGroup(
++                    "clock and supervisor cleanup failed", [clock_failure, failure]
++                ) from None
++            raise
++        if clock_failure is not None:
++            raise clock_failure
+ 
+ 
+ class ImageRoleNotLiveError(SupervisorError):
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index 585182fbe963901fe423bfbb6d8e5e8b227a82c5..70f3b7e2dd0590df93a3833c6c24e1deb6d7df52 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -2181,6 +2181,102 @@ def _prepare_tool_parent() -> None:
+         os.close(parent)
+ 
+ 
++_CLOCK_RUN: Final = Path("/run/trader-vps-clock")
++_CLOCK_OWNER_UID: Final = 0
++
++
++def _retire_clock_socket(directory: int) -> None:
++    """Only the fixed managed dead socket; live or unexpected objects stay untouched."""
++    try:
++        before = os.stat("clock.sock", dir_fd=directory, follow_symlinks=False)
++    except FileNotFoundError:
++        return
++    if not stat.S_ISSOCK(before.st_mode) or (
++        before.st_uid,
++        before.st_gid,
++        stat.S_IMODE(before.st_mode),
++        before.st_nlink,
++    ) != (_CLOCK_OWNER_UID, CORE_UID, 0o660, 1):
++        raise ImageError("existing clock object refused")
++    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++    try:
++        probe.setblocking(False)  # noqa: FBT003 -- No startup wait or new H budget.
++        if probe.connect_ex(str(_CLOCK_RUN / "clock.sock")) != errno.ECONNREFUSED:
++            raise ImageError("clock endpoint still live or unavailable")
++    finally:
++        primary = sys.exception()
++        try:
++            probe.close()
++        except OSError as failure:
++            if primary is not None:
++                raise BaseExceptionGroup(
++                    "clock stale check and close failed", [primary, failure]
++                ) from None
++            raise
++    after = os.stat("clock.sock", dir_fd=directory, follow_symlinks=False)
++    if (after.st_dev, after.st_ino, after.st_mode, after.st_uid, after.st_gid, after.st_nlink) != (
++        before.st_dev,
++        before.st_ino,
++        before.st_mode,
++        before.st_uid,
++        before.st_gid,
++        before.st_nlink,
++    ):
++        raise ImageError("clock stale endpoint changed")
++    os.unlink("clock.sock", dir_fd=directory)
++    os.fsync(directory)
++
++
++def _prepare_clock_parent(k: Kernel) -> kernel_types.SafeDirectory:
++    """Provision only the fixed read endpoint parent; never alter Core/supctl groups."""
++    require_root()
++    parent = os.open(_CLOCK_RUN.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    child = -1
++    try:
++        info = os.fstat(parent)
++        if info.st_uid != _CLOCK_OWNER_UID or info.st_mode & 0o022:
++            raise ImageError("clock runtime parent refused")
++        created = False
++        try:
++            os.mkdir(_CLOCK_RUN.name, 0o750, dir_fd=parent)
++            created = True
++        except FileExistsError:
++            pass
++        child = os.open(
++            _CLOCK_RUN.name,
++            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++            dir_fd=parent,
++        )
++        if created:
++            os.fchown(child, _CLOCK_OWNER_UID, CORE_UID)
++            os.fchmod(child, 0o750)
++            os.fsync(child)
++            os.fsync(parent)
++        info = os.fstat(child)
++        named = os.stat(_CLOCK_RUN.name, dir_fd=parent, follow_symlinks=False)
++        if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (
++            _CLOCK_OWNER_UID,
++            CORE_UID,
++            0o750,
++        ) or (info.st_dev, info.st_ino) != (named.st_dev, named.st_ino):
++            raise ImageError("clock runtime directory refused")
++        _retire_clock_socket(child)
++    finally:
++        primary = sys.exception()
++        failures: list[BaseException] = []
++        for descriptor in (child, parent):
++            if descriptor >= 0:
++                try:
++                    os.close(descriptor)
++                except OSError as failure:
++                    failures.append(failure)
++        if failures:
++            if primary is not None:
++                failures.insert(0, primary)
++            raise BaseExceptionGroup("clock parent setup and cleanup failed", failures)
++    return k.SafeDirectory(_CLOCK_RUN, _CLOCK_OWNER_UID)
++
++
+ def _vps_directory_inputs(
+     k: Kernel,
+     handles: list[kernel_types.SafeDirectory],
+@@ -3154,6 +3250,14 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+                     + "\n"
+                 )
+                 sys.stdout.flush()
++        clock_parent = None
++        if not maintenance and any(spec.name == "core" for spec in specs):
++            try:
++                clock_parent = _prepare_clock_parent(k)
++                handles.append(clock_parent)
++            except (OSError, ValueError):
++                maintenance = True
++                sys.stdout.write('{"event":"image","state":"CLOCK_READ_HELD"}\n')
+         instance = _vps_supervisor(
+             k,
+             specs,
+@@ -3178,6 +3282,8 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+         if release_channel:
+             instance.bind_release_channel()
+         instance.listen(SUPCTL_GID)
++        if clock_parent is not None and not maintenance:
++            instance.listen_clock(clock_parent)
+         instance.serve()
+     finally:
+         try:
+@@ -3185,9 +3291,17 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+                 if instance is not None:
+                     instance.close()
+             finally:
+-                keys.close()
+-                for handle in reversed(handles):
+-                    handle.close()
++                original = sys.exception()
++                failures: list[BaseException] = []
++                for operation in (keys.close, *(handle.close for handle in reversed(handles))):
++                    try:
++                        operation()
++                    except BaseException as failure:  # noqa: BLE001 -- The new clock parent must not hide other owned cleanup.
++                        failures.append(failure)
++                if failures:
++                    if original is not None:
++                        failures.insert(0, original)
++                    raise BaseExceptionGroup("IMAGE owned directory cleanup failed", failures)
+         finally:
+             if channel is not None:
+                 original = sys.exception()
+diff --git a/src/trader/sys/service/supervisor_clock.py b/src/trader/sys/service/supervisor_clock.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e51360a2dd7823a9d324512f0c229c7cc9c9113
+--- /dev/null
++++ b/src/trader/sys/service/supervisor_clock.py
+@@ -0,0 +1,305 @@
++"""One fixed read of the original launch parent's confirmed UTC-nanosecond floor.
++
++The caller owns the Clock and absolute deadline. This leaf chooses no H value,
++does not read clock.mark/configuration, and returns telemetry, never readiness.
++"""
++
++from __future__ import annotations
++
++import array
++import asyncio
++import json
++import os
++import select
++import socket
++import stat
++import struct
++from dataclasses import dataclass
++from pathlib import Path
++from typing import TYPE_CHECKING, Literal, cast
++
++if TYPE_CHECKING:
++    from trader_domain.clock import Clock
++
++_RUN = Path("/run/trader-vps-clock")
++_SOCKET = "clock.sock"
++_SUPERVISOR_UID = 0  # Current IMAGE run_services requires native Root.
++_CORE_GID = 1001
++_DIRECTORY_MODE = 0o750
++_SOCKET_MODE = 0o660
++_REPLY_MAX = 65536  # Existing L9 bounded read transport.
++_PEER = struct.Struct("3i")
++_REQUEST = b'{"verb":"clock.floor"}\n'
++type MarkState = Literal["OK", "REFUSED", "UNWRITTEN", "UNAVAILABLE"]
++
++
++class SupervisorClockUnavailableError(RuntimeError):
++    """No complete current-parent observation; never a numeric fallback."""
++
++
++@dataclass(frozen=True, slots=True)
++class SupervisorClockFloor:
++    clock_mark: MarkState
++    floor_utc_ns: int | None
++    sampled_mono_ns: int
++
++
++def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
++    value: dict[str, object] = {}
++    for key, item in pairs:
++        if key in value:
++            raise ValueError("duplicate clock field")
++        value[key] = item
++    return value
++
++
++def _decode(raw: bytes, now: int) -> SupervisorClockFloor:
++    if not raw.endswith(b"\n"):
++        raise ValueError("incomplete clock frame")
++    value: object = json.loads(raw, object_pairs_hook=_pairs)
++    if type(value) is not dict or set(value) != {
++        "schema",
++        "ts_mono_ns",
++        "clock_mark",
++        "clock_floor_utc_ns",
++    }:
++        raise ValueError("closed clock frame required")
++    schema, stamp, status, floor = (
++        value[key] for key in ("schema", "ts_mono_ns", "clock_mark", "clock_floor_utc_ns")
++    )
++    if type(schema) is not int or schema != 1 or type(stamp) is not int or not 0 <= stamp <= now:
++        raise ValueError("clock observation refused")
++    if type(status) is not str or status not in {"OK", "REFUSED", "UNWRITTEN", "UNAVAILABLE"}:
++        raise ValueError("clock status refused")
++    if floor is not None and (type(floor) is not int or floor < 0 or status != "OK"):
++        raise ValueError("confirmed clock floor refused")
++    return SupervisorClockFloor(cast("MarkState", status), floor, stamp)
++
++
++def _identity(info: os.stat_result) -> tuple[int, ...]:
++    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink
++
++
++class _Endpoint:
++    def __init__(self) -> None:
++        self.held: list[tuple[int, Path, tuple[int, ...]]] = []
++        self.opened: list[int] = []
++        self.socket_identity: tuple[int, ...] | None = None
++
++    def open(self) -> None:
++        parent = -1
++        for path in (_RUN.parent, _RUN):
++            descriptor = os.open(
++                str(path) if parent < 0 else path.name,
++                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                dir_fd=None if parent < 0 else parent,
++            )
++            self.opened.append(descriptor)
++            info = os.fstat(descriptor)
++            self.held.append((descriptor, path, _identity(info)))
++            if info.st_uid != _SUPERVISOR_UID or info.st_mode & 0o022:
++                raise ValueError("clock parent ownership refused")
++            parent = descriptor
++        info = os.fstat(parent)
++        if (info.st_gid, stat.S_IMODE(info.st_mode)) != (_CORE_GID, _DIRECTORY_MODE):
++            raise ValueError("clock parent role refused")
++        info = os.stat(_SOCKET, dir_fd=parent, follow_symlinks=False)
++        if not stat.S_ISSOCK(info.st_mode) or (
++            info.st_uid,
++            info.st_gid,
++            stat.S_IMODE(info.st_mode),
++            info.st_nlink,
++        ) != (_SUPERVISOR_UID, _CORE_GID, _SOCKET_MODE, 1):
++            raise ValueError("clock endpoint ownership refused")
++        self.socket_identity = _identity(info)
++        self.check()
++
++    def check(self) -> None:
++        for descriptor, path, expected in self.held:
++            if _identity(os.fstat(descriptor)) != expected or _identity(path.lstat()) != expected:
++                raise ValueError("clock parent changed")
++        if (
++            not self.held
++            or _identity(os.stat(_SOCKET, dir_fd=self.held[-1][0], follow_symlinks=False))
++            != self.socket_identity
++        ):
++            raise ValueError("clock endpoint changed")
++
++    def close(self) -> None:
++        failures: list[Exception] = []
++        opened, self.opened = self.opened, []
++        self.held = []
++        for descriptor in reversed(opened):
++            try:
++                os.close(descriptor)
++            except OSError as error:
++                failures.append(error)
++        if failures:
++            raise ExceptionGroup("clock directory cleanup failed", failures)
++
++
++def _retire_ancillary(ancillary: list[tuple[int, int, bytes]], flags: int) -> None:
++    received: list[int] = []
++    for level, kind, raw in ancillary:
++        if (level, kind) == (socket.SOL_SOCKET, socket.SCM_RIGHTS):
++            descriptors = array.array("i")
++            descriptors.frombytes(raw[: len(raw) - len(raw) % descriptors.itemsize])
++            received.extend(descriptors)
++    failures: list[Exception] = []
++    for descriptor in received:
++        try:
++            os.close(descriptor)
++        except OSError as error:
++            failures.append(error)
++    if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
++        failure = ValueError("clock ancillary refused")
++        if failures:
++            raise ExceptionGroup(
++                "unexpected clock descriptors cleanup failed", [failure, *failures]
++            )
++        raise failure
++
++
++class NativeSupervisorClock:
++    """Read once at a time from this Core's actual live launch parent, not PID1."""
++
++    def __init__(self, clock: Clock) -> None:
++        self._clock = clock
++        self._reading = False
++
++    def _remaining(self, deadline_ns: int) -> float:
++        now = self._clock.monotonic_ns()
++        if type(deadline_ns) is not int or type(now) is not int or now < 0 or deadline_ns <= now:
++            raise TimeoutError("original clock read deadline expired")
++        return (deadline_ns - now) / 1_000_000_000
++
++    @staticmethod
++    def _parent(pid: int, descriptor: int) -> None:
++        if os.getppid() != pid or select.select([descriptor], [], [], 0)[0]:
++            raise ValueError("original clock parent retired")
++
++    @staticmethod
++    def _peer(connection: socket.socket, pid: int) -> None:
++        peer_pid, uid, _gid = _PEER.unpack(
++            connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size)
++        )
++        if (
++            peer_pid != pid
++            or uid != _SUPERVISOR_UID
++            or connection.getpeername() != str(_RUN / _SOCKET)
++        ):
++            raise ValueError("clock parent peer refused")
++
++    async def _readable(self, connection: socket.socket, parent: int, deadline_ns: int) -> None:
++        loop = asyncio.get_running_loop()
++        ready: asyncio.Future[None] = loop.create_future()
++
++        def wake() -> None:
++            if not ready.done():
++                ready.set_result(None)
++
++        registered: list[int] = []
++        try:
++            for descriptor in (connection.fileno(), parent):
++                loop.add_reader(descriptor, wake)
++                registered.append(descriptor)
++            async with asyncio.timeout(self._remaining(deadline_ns)):
++                await ready
++        finally:
++            for descriptor in registered:
++                loop.remove_reader(descriptor)
++
++    async def _reply(
++        self,
++        connection: socket.socket,
++        endpoint: _Endpoint,
++        pid: int,
++        parent: int,
++        deadline_ns: int,
++    ) -> bytes:
++        reply = bytearray()
++        while True:
++            self._remaining(deadline_ns)
++            self._parent(pid, parent)
++            endpoint.check()
++            self._peer(connection, pid)
++            try:
++                data, ancillary, flags, _address = connection.recvmsg(
++                    _REPLY_MAX + 1 - len(reply), socket.CMSG_SPACE(1024), socket.MSG_CMSG_CLOEXEC
++                )
++            except BlockingIOError:
++                await self._readable(connection, parent, deadline_ns)
++                continue
++            _retire_ancillary(ancillary, flags)
++            reply.extend(data)
++            if len(reply) > _REPLY_MAX:
++                raise ValueError("clock reply too large")
++            if not data:
++                self._remaining(deadline_ns)
++                self._parent(pid, parent)
++                endpoint.check()
++                self._peer(connection, pid)
++                return bytes(reply)
++
++    async def read(self, *, deadline_ns: int) -> SupervisorClockFloor:  # noqa: PLR0915 -- One parent/endpoint/socket custody with independent cleanup.
++        """Consume only the caller's existing absolute deadline and original Clock."""
++        self._remaining(deadline_ns)
++        if self._reading:
++            raise SupervisorClockUnavailableError("SUPERVISOR_CLOCK_READ_ALREADY_OWNED")
++        self._reading = True
++        parent = -1
++        endpoint = _Endpoint()
++        connection: socket.socket | None = None
++        primary: BaseException | None = None
++        try:
++            started = self._clock.monotonic_ns()
++            pid = os.getppid()
++            parent = os.pidfd_open(pid, 0)
++            self._parent(pid, parent)
++            endpoint.open()
++            connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM | socket.SOCK_CLOEXEC)
++            connection.setblocking(False)  # noqa: FBT003 -- One event-loop-owned socket.
++            loop = asyncio.get_running_loop()
++            async with asyncio.timeout(self._remaining(deadline_ns)):
++                await loop.sock_connect(connection, str(_RUN / _SOCKET))
++                self._parent(pid, parent)
++                endpoint.check()
++                self._peer(connection, pid)
++                await loop.sock_sendall(connection, _REQUEST)
++                connection.shutdown(socket.SHUT_WR)
++                raw = await self._reply(connection, endpoint, pid, parent, deadline_ns)
++                self._remaining(deadline_ns)
++                result = _decode(raw, self._clock.monotonic_ns())
++                if result.sampled_mono_ns < started:
++                    raise ValueError("clock report predates this original read")  # noqa: TRY301 -- Preserve the original custody cleanup.
++                self._parent(pid, parent)
++                endpoint.check()
++                self._peer(connection, pid)
++                self._remaining(deadline_ns)
++                return result
++        except BaseException as error:
++            primary = error
++            if isinstance(error, (OSError, ValueError, TimeoutError)):
++                raise SupervisorClockUnavailableError("SUPERVISOR_CLOCK_UNAVAILABLE") from error
++            raise
++        finally:
++            failures: list[BaseException] = []
++            if connection is not None:
++                try:
++                    connection.close()
++                except OSError as error:
++                    failures.append(error)
++            try:
++                endpoint.close()
++            except (OSError, ExceptionGroup) as error:
++                failures.append(error)
++            if parent >= 0:
++                try:
++                    os.close(parent)
++                except OSError as error:
++                    failures.append(error)
++            self._reading = False
++            if failures:
++                if primary is not None:
++                    failures.insert(0, primary)
++                raise BaseExceptionGroup("clock read and cleanup failures", failures)
+diff --git a/tests/unit/deploy/test_image_supervisor.py b/tests/unit/deploy/test_image_supervisor.py
+index 1c4f09584064ce08950f4a931aad5ac7ec953a71..0ee75c27cb25ecb0c83371204af87a940787bf3c 100644
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -8,6 +8,7 @@ import errno
+ import json
+ import os
+ import select
++import socket
+ import subprocess
+ import sys
+ from pathlib import Path
+@@ -1041,3 +1042,102 @@ def _release_assert_actual_test_close(close: Callable[[int], None], descriptor:
+ 
+ def test_image_supervisor_pins_its_subject_constants_2() -> None:
+     assert image.DEPLOY_UID == 1003
++
++
++def test_clock_parent_is_fixed_private_read_path_without_group_adoption(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(image, "require_root", lambda: None)  # Ordinary role DATA, no IMAGE proof.
++    monkeypatch.setattr(image, "_CLOCK_RUN", tmp_path / "clock-read")
++    monkeypatch.setattr(image, "_CLOCK_OWNER_UID", os.geteuid())
++    monkeypatch.setattr(image, "CORE_UID", os.getegid())
++    owner = image._prepare_clock_parent(cast("image.Kernel", kernel))
++    try:
++        info = os.fstat(owner.fd)
++        assert (info.st_uid, info.st_gid, info.st_mode & 0o777) == (
++            os.geteuid(),
++            os.getegid(),
++            0o750,
++        )
++    finally:
++        owner.close()
++    (tmp_path / "clock-read").chmod(0o700)
++    with pytest.raises(image.ImageError, match="directory refused"):
++        image._prepare_clock_parent(cast("image.Kernel", kernel))
++    assert (tmp_path / "clock-read").stat().st_mode & 0o777 == 0o700
++
++
++def test_clock_parent_sync_and_actual_close_failures_are_both_visible(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(image, "require_root", lambda: None)
++    monkeypatch.setattr(image, "_CLOCK_RUN", tmp_path / "clock-read")
++    monkeypatch.setattr(image, "_CLOCK_OWNER_UID", os.geteuid())
++    monkeypatch.setattr(image, "CORE_UID", os.getegid())
++    real_open, real_close, real_sync = os.open, os.close, os.fsync
++    opened: list[int] = []
++    closed: list[int] = []
++
++    def observed_open(
++        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
++        flags: int,
++        mode: int = 0o777,
++        *,
++        dir_fd: int | None = None,
++    ) -> int:
++        fd = real_open(path, flags, mode, dir_fd=dir_fd)
++        opened.append(fd)
++        return fd
++
++    def sync_then_fail(fd: int) -> None:
++        real_sync(fd)
++        raise OSError(errno.EIO, "clock parent fsync")
++
++    def close_then_fail(fd: int) -> None:
++        real_close(fd)
++        closed.append(fd)
++        raise OSError(errno.EIO, "clock parent actual close")
++
++    monkeypatch.setattr(os, "open", observed_open)
++    monkeypatch.setattr(os, "fsync", sync_then_fail)
++    monkeypatch.setattr(os, "close", close_then_fail)
++    with pytest.raises(BaseExceptionGroup) as failure:
++        image._prepare_clock_parent(cast("image.Kernel", kernel))
++    assert "clock parent fsync" in str(failure.value.exceptions[0])
++    assert len(failure.value.exceptions) == 3
++    assert sorted(opened) == sorted(closed)
++    assert len(closed) == len(set(closed))
++    for fd in opened:
++        with pytest.raises(OSError, match="Bad file descriptor"):
++            os.fstat(fd)
++
++
++def test_clock_provision_retires_only_managed_dead_socket_and_preserves_live_or_foreign(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(image, "require_root", lambda: None)
++    monkeypatch.setattr(image, "_CLOCK_RUN", tmp_path / "clock-read")
++    monkeypatch.setattr(image, "_CLOCK_OWNER_UID", os.geteuid())
++    monkeypatch.setattr(image, "CORE_UID", os.getegid())
++    k = cast("image.Kernel", kernel)
++    parent = image._prepare_clock_parent(k)
++    parent.close()
++    path = tmp_path / "clock-read" / "clock.sock"
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as dead:
++        dead.bind(str(path))
++        path.chmod(0o660)
++    parent = image._prepare_clock_parent(k)
++    parent.close()
++    assert not path.exists()
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as live:
++        live.bind(str(path))
++        path.chmod(0o660)
++        live.listen(1)
++        identity = path.stat().st_ino
++        with pytest.raises(image.ImageError, match="still live"):
++            image._prepare_clock_parent(k)
++        assert path.stat().st_ino == identity
++    path.chmod(0o600)
++    with pytest.raises(image.ImageError, match="existing clock object"):
++        image._prepare_clock_parent(k)
++    assert path.stat().st_ino == identity
+diff --git a/tests/unit/deploy/test_supervisor.py b/tests/unit/deploy/test_supervisor.py
+index f301c5c96ccabe2d0784f1f587310dd90355e81a..eaa34d40129b5a390f6ef7dc18820da4f01e2519 100644
+--- a/tests/unit/deploy/test_supervisor.py
++++ b/tests/unit/deploy/test_supervisor.py
+@@ -1655,3 +1655,65 @@ def test_release_finish_ordinary_role_refusal_does_not_measure_declared_lifecycl
+     answer = sup._release_finish(run, (os.geteuid(),) * 4, exit_code)
+     assert answer["state"] == "REFUSED"
+     assert answer["observation"] is None
++
++
++def test_confirmed_clock_floor_distinguishes_absence_from_loaded_zero(
++    runtime: sup.Supervisor,
++) -> None:
++    assert runtime.clock_floor_utc_ns() is None
++    runtime.state_dir.write("clock.mark", b"0")
++    loaded = sup._persisted_mark(runtime.state_dir)
++    assert loaded.value == 0
++    assert loaded.refused is False
++    owner = sup.Supervisor(
++        [row.spec for row in runtime.services.values()],
++        clock=runtime.clock,
++        keys=runtime.keys,
++        run=runtime.run_dir,
++        logs=runtime.logs,
++        state=runtime.state_dir,
++        heartbeat=runtime.heartbeat,
++        build_utc_ns=999_000_000_000,
++        watchdog_poll_s=2,
++    )
++    try:
++        assert owner.clock_floor_utc_ns() == 0
++        assert json.loads(owner._clock_report())["clock_floor_utc_ns"] == 0
++        assert owner.gate.floor_ns == 999_000_000_000  # Build floor is not the loaded mark.
++    finally:
++        owner.close()
++
++
++def test_failed_clock_directory_fsync_does_not_publish_volatile_mark(
++    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    runtime._persist(0, 17)
++    assert runtime.clock_floor_utc_ns() == 17
++    real_sync = os.fsync
++
++    def sync_then_report(fd: int) -> None:
++        real_sync(fd)
++        if fd == runtime.state_dir.fd:
++            raise OSError(errno.EIO, "actual clock directory sync report")
++
++    monkeypatch.setattr(os, "fsync", sync_then_report)
++    runtime._persist(60_000_000_000, 37)
++    assert runtime.mark == 37
++    assert runtime._confirmed_clock_floor == 17
++    assert runtime.clock_floor_utc_ns() is None
++    assert runtime.status(60_000_000_000)["clock_mark"] == "UNWRITTEN"
++    assert runtime.state_dir.read("clock.mark", 8192) == b"37"
++    monkeypatch.setattr(os, "fsync", real_sync)
++    runtime._persist(120_000_000_000, 29)
++    assert runtime.clock_floor_utc_ns() == 37
++    assert runtime.status(120_000_000_000)["clock_mark"] == "OK"
++
++
++def test_refused_clock_bytes_cannot_become_numeric_zero(
++    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(sup, "CORE_UID", runtime.state_dir.uid)
++    runtime.state_dir.write("clock.mark", b"+0")
++    loaded = sup._persisted_mark(runtime.state_dir)
++    assert loaded.value is None
++    assert loaded.refused is True
+diff --git a/tests/unit/service/test_supervisor_clock.py b/tests/unit/service/test_supervisor_clock.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c07530042f3d900487367182f4fb6a60d7ac4d01
+--- /dev/null
++++ b/tests/unit/service/test_supervisor_clock.py
+@@ -0,0 +1,358 @@
++"""UNRUN actual parent/child Unix/pidfd controls; ordinary role UID values are DATA.
++
++The positive channel uses the original Supervisor and its real _fork_exec child.
++No installed IMAGE/UID1001/PID1, BootClockGate completion or S11 is qualified.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import select
++import selectors
++import signal
++import socket
++import sys
++from contextlib import closing, suppress
++from pathlib import Path
++from typing import TYPE_CHECKING, cast
++
++import pytest
++from deploy.router import supervisor as sup
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.support.owned_subprocess import DescendantOwner, run_owned
++from tests.unit.deploy.test_supervisor import runtime as runtime  # noqa: PLC0414 -- Existing fixture.
++from trader.sys.service import supervisor_clock as subject
++from trader_domain.clock import SystemClock
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="original Linux Unix and pidfd")
++_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++_ROOT = Path(__file__).resolve().parents[3]
++_CLIENT = r"""import asyncio,errno,json,os,sys
++from pathlib import Path
++sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
++from trader.sys.service import supervisor_clock as subject
++from trader_domain.clock import SystemClock
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++subject._RUN=Path(sys.argv[2])
++subject._SUPERVISOR_UID=os.geteuid()
++subject._CORE_GID=os.getegid()
++mode=sys.argv[3]
++class Clock:
++    def __init__(self): self.original=SystemClock();self.extra=0
++    def now_utc(self): return self.original.now_utc()
++    def now_utc_ns(self): return self.original.now_utc_ns()
++    def monotonic_ns(self): return self.original.monotonic_ns()+self.extra
++clock=Clock()
++if mode=='late':
++    decode=subject._decode
++    def after_actual_decode(raw,now):
++        result=decode(raw,now)
++        clock.extra=FUNCTIONAL_JOURNAL_WAIT_MS*1_000_000+1
++        return result
++    subject._decode=after_actual_decode
++if mode=='cancel-close':
++    reply=subject.NativeSupervisorClock._reply
++    async def cancel_after_connection(self,*args):
++        task=asyncio.current_task()
++        asyncio.get_running_loop().call_soon(task.cancel)
++        await asyncio.sleep(0)
++        return await reply(self,*args)
++    subject.NativeSupervisorClock._reply=cancel_after_connection
++    close=subject._Endpoint.close
++    def actual_close_then_report(self):
++        close(self)
++        raise OSError(errno.EIO,'actual directory close report')
++    subject._Endpoint.close=actual_close_then_report
++def leaves(error):
++    if isinstance(error,BaseExceptionGroup):
++        return [item for child in error.exceptions for item in leaves(child)]
++    return [type(error).__name__]
++async def main():
++    before=set(os.listdir('/proc/self/fd'))
++    source=subject.NativeSupervisorClock(clock)
++    deadline=clock.monotonic_ns()+FUNCTIONAL_JOURNAL_WAIT_MS*1_000_000
++    try:
++        if mode=='foreign-purpose':
++            reader,writer=await asyncio.open_unix_connection(str(subject._RUN/'clock.sock'))
++            try:
++                writer.write(b'{"verb":"restart","service":"core"}\n')
++                await writer.drain();writer.write_eof()
++                assert await asyncio.wait_for(reader.read(),FUNCTIONAL_JOURNAL_WAIT_MS/1000)==b''
++                result={'foreign':'refused'}
++            finally:
++                writer.close();await writer.wait_closed()
++        else:
++            value=await source.read(deadline_ns=deadline)
++            result={'floor':value.floor_utc_ns,'status':value.clock_mark}
++    except BaseException as error:
++        result={'errors':leaves(error)}
++    assert set(os.listdir('/proc/self/fd'))==before
++    print(json.dumps(result,separators=(',',':')),flush=True)
++asyncio.run(main())
++"""
++
++
++@pytest.fixture
++def clock_owner(
++    runtime: sup.Supervisor, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> Iterator[sup.Supervisor]:
++    # Expected roles/path DATA only. Kernel credentials, waitid/pidfd and I/O stay real.
++    assert os.geteuid() == os.getegid()
++    directory = tmp_path / "clock-read"
++    directory.mkdir(mode=0o750)
++    directory.chmod(0o750)
++    monkeypatch.setattr(sup, "CLOCK_RUN", directory)
++    monkeypatch.setattr(sup, "CLOCK_ROOT_UID", os.geteuid())
++    monkeypatch.setattr(sup, "CORE_UID", os.geteuid())
++    owner = sup.SafeDirectory(directory, os.geteuid())
++    runtime.clock = sup.NativeClock()
++    runtime.listen_clock(owner)
++    try:
++        yield runtime
++    finally:
++        try:
++            runtime._close_clock_channel()
++        finally:
++            owner.close()
++
++
++def _child_result(owner: sup.Supervisor, mode: str) -> dict[str, object]:  # noqa: PLR0912, PLR0915 -- One real child, selector, capture and unconditional bounded reap.
++    compile(_CLIENT, "<original-clock-client>", "exec")
++    child = sup._fork_exec(
++        (sys.executable, "-I", "-X", "utf8", "-c", _CLIENT, str(_ROOT), str(sup.CLOCK_RUN), mode),
++        _ROOT,
++        {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
++        None,
++        track_pidfd=True,
++    )
++    assert child.pid_fd is not None
++    row = owner.services["core"]
++    row.child, row.state = child, sup.State.RUNNING
++    clock = SystemClock()
++    deadline = clock.monotonic_ns() + _WAIT_NS
++    ended, reaped, output = False, False, bytearray()
++    log, terminal = object(), object()
++    try:
++        owner.selector.register(child.log_fd, selectors.EVENT_READ, log)
++        owner.selector.register(child.pid_fd, selectors.EVENT_READ, terminal)
++        while not ended:
++            remaining = deadline - clock.monotonic_ns()
++            assert remaining > 0, "original clock child exceeded the functional wait"
++            for key, _events in owner.selector.select(remaining / 1_000_000_000):
++                if key.data is log:
++                    piece = os.read(child.log_fd, 65536)
++                    output.extend(piece)
++                    if not piece:
++                        owner.selector.unregister(child.log_fd)
++                elif key.data is terminal:
++                    ended = True
++                else:
++                    owner._dispatch_event(key.data)
++            assert len(output) <= 65536
++        while True:
++            try:
++                piece = os.read(child.log_fd, 65536)
++            except BlockingIOError:
++                break
++            if not piece:
++                break
++            output.extend(piece)
++        assert os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
++        _pid, status = os.waitpid(child.pid, 0)
++        reaped = True
++        assert os.waitstatus_to_exitcode(status) == 0, output.decode("utf-8", errors="replace")
++        owner._clock_prune()
++        assert not owner._clock_reads
++        assert row.kill_at is None
++        assert owner.stopping_at is None
++        value: object = json.loads(output)
++        assert type(value) is dict
++        return cast("dict[str, object]", value)
++    finally:
++        if not reaped:
++            if not ended:
++                signal.pidfd_send_signal(child.pid_fd, signal.SIGKILL)
++                assert select.select([child.pid_fd], [], [], FUNCTIONAL_JOURNAL_WAIT_MS / 1000)[0]
++            os.waitpid(child.pid, 0)
++        row.child = None
++        for descriptor in (child.log_fd, child.pid_fd):
++            with suppress(KeyError):
++                owner.selector.unregister(descriptor)
++            os.close(descriptor)
++
++
++@pytest.mark.parametrize("floor", [None, 0, 1234567890123456789])
++def test_original_supervisor_and_real_owned_client_distinguish_confirmed_floor(
++    clock_owner: sup.Supervisor, floor: int | None
++) -> None:
++    if floor is not None:
++        clock_owner._persist(clock_owner.clock.mono_ns(), floor)
++    assert _child_result(clock_owner, "read") == {"floor": floor, "status": "OK"}
++
++
++def test_original_read_channel_cannot_restart_owned_core(clock_owner: sup.Supervisor) -> None:
++    assert _child_result(clock_owner, "foreign-purpose") == {"foreign": "refused"}
++
++
++def test_actual_reply_decode_cannot_outlive_original_caller_deadline(
++    clock_owner: sup.Supervisor,
++) -> None:
++    assert _child_result(clock_owner, "late") == {"errors": ["SupervisorClockUnavailableError"]}
++
++
++def test_actual_connection_cancel_and_actual_close_error_are_both_retained(
++    clock_owner: sup.Supervisor,
++) -> None:
++    result = _child_result(clock_owner, "cancel-close")
++    assert result == {"errors": ["CancelledError", "OSError"]}
++
++
++def test_native_peer_with_wrong_parent_pid_is_refused(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    path = tmp_path / "clock.sock"
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
++        listener.bind(str(path))
++        listener.listen(1)
++        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
++            connection.connect(str(path))
++            peer, _address = listener.accept()
++            try:
++                monkeypatch.setattr(subject, "_RUN", tmp_path)
++                monkeypatch.setattr(subject, "_SUPERVISOR_UID", os.geteuid())
++                with pytest.raises(ValueError, match="parent peer"):
++                    subject.NativeSupervisorClock._peer(connection, os.getpid() + 1)
++            finally:
++                peer.close()
++
++
++@pytest.mark.parametrize("floor", [True, "OK", -1])
++def test_closed_reply_never_casts_status_or_boolean_into_floor(floor: object) -> None:
++    raw = (
++        json.dumps(
++            {"schema": 1, "ts_mono_ns": 0, "clock_mark": "OK", "clock_floor_utc_ns": floor}
++        ).encode()
++        + b"\n"
++    )
++    with pytest.raises(ValueError, match="confirmed clock floor"):
++        subject._decode(raw, 0)
++
++
++_PARENT_EXIT = r'''import os,sys,io,json,selectors
++from pathlib import Path
++sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
++from deploy.router import supervisor as sup
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader_domain.clock import SystemClock
++root=Path(sys.argv[2])
++sup.CLOCK_RUN=root/'clock-read'
++sup.CLOCK_ROOT_UID=sup.CORE_UID=os.geteuid()
++dirs=[]
++for name in ('run','logs','state','heartbeat','clock-read'):
++    path=root/name;path.mkdir(mode=0o750 if name=='clock-read' else 0o700)
++    path.chmod(0o750 if name=='clock-read' else 0o700)
++    dirs.append(sup.SafeDirectory(path,os.geteuid()))
++run,logs,state,heartbeat,channel=dirs
++keys=sup.KeyPayload(bytearray())
++owner=sup.Supervisor((sup.ServiceSpec('sshd',('/usr/bin/true',),root),
++    sup.core_service(root,root/'unused-DATA',())),clock=sup.NativeClock(),keys=keys,
++    run=run,logs=sup.LogSink(logs,keys,io.StringIO()),state=state,heartbeat=heartbeat,
++    build_utc_ns=0,watchdog_poll_s=None)
++owner.listen_clock(channel)
++_WITNESS = r"""import asyncio,json,os,socket,sys
++from pathlib import Path
++sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
++from trader.sys.service import supervisor_clock as subject
++from trader_domain.clock import SystemClock
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++subject._RUN=Path(sys.argv[2]);subject._SUPERVISOR_UID=os.geteuid();subject._CORE_GID=os.getegid()
++control=socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET)
++control.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS/1000);control.connect(sys.argv[3])
++reply=subject.NativeSupervisorClock._reply
++async def connected(self,*args):
++    print('CONNECTED',flush=True)
++    return await reply(self,*args)
++subject.NativeSupervisorClock._reply=connected
++async def main():
++    before=set(os.listdir('/proc/self/fd'));clock=SystemClock()
++    try:
++        deadline=clock.monotonic_ns()+FUNCTIONAL_JOURNAL_WAIT_MS*1_000_000
++        await subject.NativeSupervisorClock(clock).read(deadline_ns=deadline)
++    except subject.SupervisorClockUnavailableError as error:
++        cause=error.__cause__
++        assert isinstance(cause,ValueError) and 'parent retired' in str(cause)
++    else:raise AssertionError('dead original parent returned a clock fact')
++    assert set(os.listdir('/proc/self/fd'))==before
++asyncio.run(main())
++control.sendall(b'PARENT_RETIRED_NO_FD_LEAK');control.close()
++"""
++compile(_WITNESS,'<clock-parent-retirement-witness>','exec')
++command=(sys.executable,'-I','-X','utf8','-c',_WITNESS,sys.argv[1],
++         str(sup.CLOCK_RUN),sys.argv[3])
++child=sup._fork_exec(command,root,{'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'},
++                     None,track_pidfd=True)
++owner.services['core'].child=child
++owner.services['core'].state=sup.State.RUNNING
++log=object();owner.selector.register(child.log_fd,selectors.EVENT_READ,log)
++clock=SystemClock();deadline=clock.monotonic_ns()+FUNCTIONAL_JOURNAL_WAIT_MS*1_000_000
++capture=bytearray()
++while b'CONNECTED\n' not in capture:
++    left=deadline-clock.monotonic_ns();assert left>0
++    for key,_ in owner.selector.select(left/1_000_000_000):
++        if key.data is log:
++            piece=os.read(child.log_fd,8192);assert piece
++            capture.extend(piece);assert len(capture)<=8192
++        elif isinstance(key.data,sup._ClockRead) and key.data.response is not None:
++            owner.selector.unregister(key.fileobj) # Hold without a writable-FD busy spin.
++        else:owner._dispatch_event(key.data)
++os._exit(0) # Deliberate real parent exit; original DescendantOwner retains the orphan.
++'''
++
++
++def test_actual_launch_parent_exit_wakes_held_pidfd_and_refuses_fact(tmp_path: Path) -> None:
++    import ast  # noqa: PLC0415 -- Compile both selected child programs before their Linux execution.
++
++    compile(_PARENT_EXIT, "<clock-original-parent-exit>", "exec")
++    tree = ast.parse(_PARENT_EXIT)
++    witness = next(
++        node.value.value
++        for node in tree.body
++        if isinstance(node, ast.Assign)
++        and any(isinstance(target, ast.Name) and target.id == "_WITNESS" for target in node.targets)
++        and isinstance(node.value, ast.Constant)
++        and isinstance(node.value.value, str)
++    )
++    compile(witness, "<clock-parent-retirement-witness>", "exec")
++    root = tmp_path / "parent-case"
++    root.mkdir(mode=0o700)
++    control = tmp_path / "parent-result.sock"
++    with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as listener:
++        listener.bind(str(control))
++        listener.listen(1)
++        listener.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++        with closing(DescendantOwner()) as owner:
++            result = run_owned(
++                [
++                    sys.executable,
++                    "-I",
++                    "-X",
++                    "utf8",
++                    "-c",
++                    _PARENT_EXIT,
++                    str(_ROOT),
++                    str(root),
++                    str(control),
++                ],
++                owner=owner,
++                timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++            )
++            assert result.returncode == 0, result.stderr
++            connection, _address = listener.accept()
++            with connection:
++                connection.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                assert connection.recv(1024) == b"PARENT_RETIRED_NO_FD_LEAK"

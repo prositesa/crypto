@@ -1,0 +1,36 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_tool_intake.py tests/unit/brain/test_canary_schedule_history.py tests/unit/brain/test_canary_verdict_runtime.py tests/unit/service/test_brain_canary_backoff.py tests/unit/service/test_brain_canary_schedule.py tests/unit/service/test_default_paper_bootstrap.py tests/unit/service/test_default_paper_execution.py tests/unit/service/test_default_paper_full_path.py
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent", "kind": "failed", "fingerprint": "f735ef11e9b8a00118ed02b08a99ea310ef6def58d2b73c62c1909ba209152b3", "lines": ["E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {'APPROVED_CLIPPED', 'APPROVED'}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), verdict_hash='fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c').decision", "E    +    where ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), verdict_hash='fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c') = ToolReply(v=1, request_id='tool-1', error=None, risk=ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<Ris"]}
+...................................................................... [ 72%]
+............................                                             [100%]
+=================================== FAILURES ===================================
+_ test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent __
+tests/integration/service/test_tool_intake.py:240: in test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/service/test_tool_intake.py:217: in scenario
+    assert reply.risk.decision in {
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {'APPROVED_CLIPPED', 'APPROVED'}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), verdict_hash='fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c').decision
+E    +    where ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), verdict_hash='fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c') = ToolReply(v=1, request_id='tool-1', error=None, risk=ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), verdict_hash='fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c'), execution=ToolExecution(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ToolExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>)).risk
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent
+1 failed, 99 passed in 937.11s (0:15:37)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T16:59:30.533418+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 524728, "steps": {"snapshot": {"exit": 0, "seconds": 53.7, "tail": "{\"files\": 3077, \"directories\": 214, \"skipped\": 0}", "files": 3077, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 6.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 946.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 99}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent", "kind": "failed", "fingerprint": "f735ef11e9b8a00118ed02b08a99ea310ef6def58d2b73c62c1909ba209152b3", "lines": ["E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {'APPROVED_CLIPPED', 'APPROVED'}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), verdict_hash='fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c').decision", "E    +    where ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), verdict_hash='fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c') = ToolReply(v=1, request_id='tool-1', error=None, risk=ToolRisk(decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<Ris"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent
+RED QUAL-P7-QUEUE-REAPER-18207FBC-B-XB-20261203: pytest-B: 2 finding(s)

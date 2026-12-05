@@ -1,0 +1,84 @@
+{
+  "status": "CACHE_ONLY_DESIGN",
+  "source": "fda4e76f23ff6e3b3b4f9d97f31aea43fe30f568",
+  "historical_guard_failure": {
+    "source": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "archive_sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
+    "member_lines": [
+      1823,
+      1834
+    ],
+    "fingerprint": "3c754957e3393251298890a2149c97c178f7398b6c88b90fe083190b5fb7dc15"
+  },
+  "scope": "The paired authority assertion uses the original fresh family data, with its existing per-parameter authority map",
+  "raw_match": {
+    "book": "PAPER",
+    "venue": "BINANCE",
+    "as_of": "NOW_UTC_NS",
+    "facts_seq": 1,
+    "pool_identity": "USD_M:USDT",
+    "wallet_and_margin": "10000",
+    "usd_price": "1",
+    "coin_collateral": false,
+    "positions_and_pending": "Original explicit empty default",
+    "day_start_nav_units_reference_capital": "10000 each",
+    "drawdown_hwm_nav": "1",
+    "fast_realized_pnl": "0",
+    "daily_fast_total_latches_and_drawdown_rest": "Same declared defaults",
+    "account_total_and_fast_latches": "Same declared False defaults",
+    "authority_map": "Empty on none-injected, same existing supplied registration on injected",
+    "ordinary_realized_and_total_hwm_source": "Explicit pre-projection fields in the existing original family PaperAccount constructor, not values copied from a GateAnswer or inferred from a flat reservation ledger"
+  },
+  "association": {
+    "default_family_pool": "make_pool sets ContractVenue.USD_M, asset USDT and the original 10,000 opening balances",
+    "case_input": "family_case passes those same raw pools to make_account and returns one account in RiskInputs",
+    "shared_inputs": "Both consumers receive the same tuple from original non-inverse default make_pool(), the same spec/base price and explicit modeled empty positions.",
+    "other_callers": "Unchanged original family_case API/constructor AST and exact legacy _paper_guard fallback"
+  },
+  "artifacts": {
+    "tests/unit/risk/family_support.py": {
+      "before_sha256": "1dc97accdb9090a578ffc57c92aaed0c225de08811b927007ea92b307d277a59",
+      "after_sha256": "56a4ada19eb0ccc96a299cdcc33607745de99a1f0a0204a2e399fbf0fe39a804"
+    },
+    "tests/unit/risk/test_engine_app.py": {
+      "before_sha256": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c",
+      "after_sha256": "ca0122b8a76a6ef0cc74d229726c3170baeb2c8e09544d2018c763fd0aaa40d2"
+    }
+  },
+  "patch_sha256": "c8c168abda144d079e132bd33da2fc32d6b9fb297dd4f37df937a3573728fed3",
+  "checks": {
+    "original_family_constructor_ast": "IDENTICAL",
+    "legacy_guard_constructor_ast": "IDENTICAL",
+    "selected_asserts_awaits_and_parameterization": "IDENTICAL",
+    "other_top_level_definitions": "IDENTICAL",
+    "runtime": "UNRUN",
+    "compile": "PASS",
+    "format_only_amendment_ast": "IDENTICAL",
+    "whole_family_module_after_replacing_extracted_call_with_original_constructor": "IDENTICAL",
+    "whole_engine_app_module_after_reversing_only_the_targeted_reuse": "IDENTICAL",
+    "ruff_lint": "PASS",
+    "ruff_format": "PASS",
+    "recipient_dry_apply": "PASS",
+    "strict_mypy": {
+      "status": "PASS",
+      "scope": "Two explicit fixture files with normal imports from the actual matching recipient",
+      "output": "Success: no issues found in 2 source files",
+      "recipient_context_sha256": {
+        "tests/unit/risk/family_support.py": "1dc97accdb9090a578ffc57c92aaed0c225de08811b927007ea92b307d277a59",
+        "tests/unit/risk/test_engine_app.py": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c",
+        "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+        "pyproject.toml": "cd11de7926fa0ce5f7b250374d3f1312cc58ef5c8809d5f0f0735787bcb43215"
+      },
+      "recipient_context_unchanged": true
+    },
+    "typed_source_normalization": "PASS; reversing the explicit original pool source reproduces the entire formatted predecessor AST"
+  },
+  "previous_design_patch_sha256": "15761c3f1fb1573cacaac74aedbfe1318b9caee6b8710644c49a07610dcd139d",
+  "typed_pool_source": {
+    "predecessor_patch_sha256": "ff09df8191ba208eff3fa7c4941535bebda82e403ed87ae421e90a7dfc211971",
+    "predecessor_manifest_sha256": "af14f7d2efdd56b0e5ac5f11fa7ab4046cdb3ae1e33ee4182e92128dac2f3955",
+    "predecessor_static_error": "tests\\unit\\risk\\test_engine_app.py:878: error: Argument 1 to \"family_paper_account\" has incompatible type \"tuple[PoolBalance, ...] | tuple[PaperPoolBalance, ...]\"; expected \"tuple[PoolBalance, ...]\"  [arg-type]\nFound 1 error in 1 file (checked 2 source files)",
+    "fix": "Pass the same original non-inverse default tuple from make_pool (PoolBalance) to both raw-account constructor uses without reading the post-schema legacy/native union.",
+    "data": "Exact original seed, same USD_M:USDT identity, balances and fixture time; no cast, new exposure limit, financial fact, policy change or assertion."
+  }
+}

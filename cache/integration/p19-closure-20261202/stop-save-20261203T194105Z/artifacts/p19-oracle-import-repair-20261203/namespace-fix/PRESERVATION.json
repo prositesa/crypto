@@ -1,0 +1,36 @@
+{
+  "status": "USER_STOPPED_PRESERVED_ONLY",
+  "scope": "No further analysis, implementation, source changes, controls, runtime or sync job by this helper.",
+  "files": {
+    "candidate.py": {
+      "bytes": 136676,
+      "sha256": "d66adf1bb85517a30d83160eaa212d340b2cc932d0543d6533c670bcef279ad7"
+    },
+    "candidate.patch": {
+      "bytes": 11088,
+      "sha256": "05b1f039cbb7708b8b120d42200c8de833b3993711caef65b267070539bef738"
+    },
+    "namespace-fix.patch": {
+      "bytes": 4137,
+      "sha256": "71bf6404de00c5f43c2445f22b4dce8135e456e512c8d6f5c6f387ede5f93f44"
+    },
+    "reexport_controls.json": {
+      "bytes": 74848,
+      "sha256": "7b29ddbb16e93f42648db1f26eb155aa692b298fdc2617f034d36270e496ceb7"
+    },
+    "test_p19_oracle_reexports.py": {
+      "bytes": 2717,
+      "sha256": "9f080c9cf2c3db3c9424189e8620d430e675b07ada8dc760419fa77e8c96ba5f"
+    },
+    "sourceproof.json": {
+      "bytes": 4442,
+      "sha256": "9e28707491a06d843b299705b6076525db7004243cfb480defed1a27a495b864"
+    }
+  },
+  "source_review": "C0_NOT_ACHIEVED",
+  "runtime": "UNRUN",
+  "qualification": "UNRUN_NO_JOB",
+  "source_checks": "Historical compile/apply-check facts remain in sourceproof.json under their exact identities; no additional checks run during preservation.",
+  "active_tool_sessions": [],
+  "prior_packets": "Preserved unchanged; parent6923/actual905da and all prior candidate/control packets retained."
+}

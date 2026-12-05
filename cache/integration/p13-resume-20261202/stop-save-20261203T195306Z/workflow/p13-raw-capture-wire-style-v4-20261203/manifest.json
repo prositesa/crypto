@@ -1,0 +1,103 @@
+{
+  "status": "FROZEN_STYLE_TYPE_SUCCESSOR_REVIEW_PENDING",
+  "base": "p13-raw-capture-wire-candidate-v3-20261203 exact source/test afterimages; Root actual Ruff15 diagnostics",
+  "author_untouched": true,
+  "cli_or_runtime_invocations": "NONE",
+  "paths": [
+    {
+      "path": "src/trader/adapters/paper/feed.py",
+      "before_sha256": "a1f584263a477ec0e13e955bbda67ec2ea6cc4e947cd232d5426003db72d78c6",
+      "after_sha256": "430c7d562a0eb18cc1c1322c4f523cdfb86cf8ccbb4c98696acbafbb0c98bad3",
+      "after_bytes": 10644,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "37e8f7e643c49c7c38f0eb7b7ec5a213c91b9f2004f4b784ad178f11c0900c9d",
+      "after_sha256": "13ed408405963dcd706d274ee9062a609e83f256f19327d632a6e68f8f72f612",
+      "after_bytes": 92839,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "before_sha256": "d893abefabc1604570dd35559b069a1187eb0ae46e15f4ed6ce69ce351433dbf",
+      "after_sha256": "b5ca2ab74c33609595eae5f4965470144995bbf285f4b7300562835b616f876a",
+      "after_bytes": 234310,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "2d98c21eb491a411a115c9e28393ce2dbab120486086bbc6c0f5eba19b251c92",
+      "after_sha256": "1954681ca97c25898629b849de767825877effa9d000128cb2feefce65cc5ab3",
+      "after_bytes": 326867,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_trade.py",
+      "before_sha256": "dfe8840fe5ecc46a85533b82675bf2a682c9d8384870350faef2c0f6363d75d2",
+      "after_sha256": "fb76b33f5317e221a66a01e2468b3e7dbaa9ad078246a83be9bb37b649ec4a5b",
+      "after_bytes": 6459,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/paper/test_feed_capture.py",
+      "before_sha256": "dcce8f6be344d6789caf6ab3584c8c3043bcc87656d1f232faee749f74e13706",
+      "after_sha256": "518b0a0d1997c0db5c44ee9cf67ce71e48043e1225d5825d3fde939b4ef1426f",
+      "after_bytes": 6437,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_trade_capture.py",
+      "before_sha256": "91031fe60abfeec25a3a22c105fd4939c45eb57d2d930b8301bbb8524244c906",
+      "after_sha256": "1e89ee98240394c502cc9d0cdc07489af2b6f4a06cd5a32af329517c45d40892",
+      "after_bytes": 50783,
+      "compile": "PASS"
+    }
+  ],
+  "patch_sha256": "057214973d200b62d0c8cfa077e7593bda4909711d0ef2dece05c902733f4a87",
+  "association_sha256": "f2709c6b706ed48fe284f8fe8b2533224c140ba132a4eda0293a3f2dbe036b2c",
+  "compile": "7 PASS",
+  "test_functions": 21,
+  "expanded_cases": 23,
+  "test_assertions_preserved": 161,
+  "type_repairs": [
+    "Runtime queue-policy validator accepts untrusted object then validates tuple rows/InstrumentKey/QueuePolicy; no validation dropped.",
+    "Two mutable closed properties use four bool snapshots, preserving assertions across actual cancellation/close.",
+    "Original public load_native_flat_financial_source imported from defining production module; monkeypatch targets the same original actual test global, no export fence."
+  ],
+  "extractions": [
+    "Original synchronous operation and deadline callbacks unchanged; same-task read settlement loop moved to helper.",
+    "Profile DATA and original venue/segment check extracted; parent still retains original funding and input-loan resources.",
+    "Parent creates/registers physical MarketOperation before calling observation helper; duplicate helper acquires no operation; original finally retires retained parent handle.",
+    "Original Source retirement statement body extracted byte-equivalent at AST level; close still marks closed before cleanup and groups capture/original errors.",
+    "CAS false-result raise extracted without changing callback objects or compare semantics; BaseException cleanup catches retained with precise local noqa explanations.",
+    "Test setup DATA and ownership/retirement assertions extracted without moving resource or task acquisition; 161 assertions preserved."
+  ],
+  "association": {
+    "original_retirement_body_AST_exact": true,
+    "bootstrap_AST_exact": true,
+    "V1_profile_branch_AST_exact": true,
+    "original_venue_predicate_AST_exact": true,
+    "default_loader_AST_exact": true,
+    "parent_owns_operation_before_helper": true,
+    "helper_allocates_no_market_operation": true,
+    "receipt_deadline_callbacks_AST_exact": true,
+    "old_sync_operation_AST_exact": true,
+    "assertion_count_unchanged": 161,
+    "only_changed_assertions_are_four_mutable_closed_snapshots": {
+      "old": [
+        "Attribute(value=Name(id='resource', ctx=Load()), attr='closed', ctx=Load())",
+        "UnaryOp(op=Not(), operand=Attribute(value=Name(id='resource', ctx=Load()), attr='closed', ctx=Load()))",
+        "Attribute(value=Name(id='capture', ctx=Load()), attr='closed', ctx=Load())",
+        "UnaryOp(op=Not(), operand=Attribute(value=Name(id='capture', ctx=Load()), attr='closed', ctx=Load()))"
+      ],
+      "new": [
+        "Name(id='closed_after', ctx=Load())",
+        "Name(id='closed_after', ctx=Load())",
+        "UnaryOp(op=Not(), operand=Name(id='closed_before', ctx=Load()))",
+        "UnaryOp(op=Not(), operand=Name(id='closed_before', ctx=Load()))"
+      ]
+    }
+  },
+  "verification": "CLI Ruff/format/mypy7 PENDING_ROOT; same integrated delta review PENDING; all 23 runtime cases remain Linux UNRUN"
+}

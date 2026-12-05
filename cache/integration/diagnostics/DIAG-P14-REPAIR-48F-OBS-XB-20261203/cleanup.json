@@ -1,0 +1,21 @@
+{
+ "label": "DIAG-P14-REPAIR-48F-OBS-XB-20261203",
+ "terminal": true,
+ "exit": 1,
+ "source_before_after_clean": true,
+ "source_head": "53e96d1f056b0bcd9d581b909339ff0e81bd0b4c",
+ "owned_docker_query": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P14-REPAIR-48F-OBS-XB-20261203",
+  "--format",
+  "{{.ID}} {{.Names}} {{.Status}}"
+ ],
+ "query_exit": 0,
+ "query_stdout": "",
+ "owned_docker_containers": 0,
+ "native_or_ssh_dispatch": false,
+ "frozen_worktree": "not created by original diagnostic mode"
+}

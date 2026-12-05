@@ -1,0 +1,56 @@
+{
+ "label": "DIAG-P11-FINANCIAL-SEQUENCE-AFTER-XB-20261203",
+ "head": "7ceae07fd0c93736986ab9cab8167c17312b7153",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer"
+ ],
+ "started_utc": "2026-12-03T17:23:48.343125+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 371732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 106.5,
+   "tail": "{\"files\": 2922, \"directories\": 212, \"skipped\": 0}",
+   "files": 2922,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 52.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer",
+      "kind": "failed",
+      "fingerprint": "3dbc4778932264dda209578dae6a97566256631b9a23656b1a40b40b5b41a2bc",
+      "lines": [
+       "E   AssertionError: assert 'MARKET' == 'SUBMIT_ORDER'",
+       "E",
+       "E     - SUBMIT_ORDER",
+       "E     + MARKET"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

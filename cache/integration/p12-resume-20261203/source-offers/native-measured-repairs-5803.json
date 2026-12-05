@@ -1,0 +1,123 @@
+{
+  "format": "P12_NATIVE_MEASURED_REPAIRS_V1",
+  "base": "44eecb98b8ac4813a78b5c87e6afcf7c3756740e",
+  "scopes": [
+    {
+      "scope": "guard",
+      "source_head": "8118c468de5caa8198b7e1fb257e34220ce6704f",
+      "files": [
+        {
+          "path": "src/trader_domain/guard_wire.py",
+          "bytes": 32441,
+          "sha256": "dcfe3f5a84e6d2fae7b3d9ce4a845ab9fc1a391a5b9bbd94e23fc9e1cfa2c502"
+        },
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "bytes": 64934,
+          "sha256": "aca6e39d72add43822b09737cadd05d9ce72a37d8ac7af233ede10fcec58f96b"
+        },
+        {
+          "path": "tests/unit/domain/test_guard_facts_wire.py",
+          "bytes": 5721,
+          "sha256": "aa87e943dab05db575dd1fa84094e83da749b696ae6ac10fb608fc0025a25590"
+        }
+      ],
+      "exact_original_offer": true
+    },
+    {
+      "scope": "snapshot",
+      "source_head": "2c6551a27db2dfa003c573dcaa51653919f07ed3",
+      "files": [
+        {
+          "path": "src/trader_domain/venue_core.py",
+          "bytes": 116685,
+          "sha256": "8d515110fcc92c66004949f9ffb2d78a3731c4e24bec9b14952c9569c64a2641"
+        },
+        {
+          "path": "tests/unit/domain/test_core_snapshot_detach.py",
+          "bytes": 5699,
+          "sha256": "a4984cbbbcc2ee0b8d4bbe433d7830e6950cf650346762298b63892ec93fb3ac"
+        }
+      ],
+      "exact_original_offer": true
+    },
+    {
+      "scope": "pool",
+      "source_head": "12a0d7e217078162c2e6ffe8ccc062909dc020e9",
+      "files": [
+        {
+          "path": "src/trader_domain/paper_financial.py",
+          "bytes": 97667,
+          "sha256": "95d24c47ea6d466b73bfe67de4c0cad090303dc04ac401359ef9b3a07af9a773"
+        },
+        {
+          "path": "tests/unit/domain/test_core_pool_projection.py",
+          "bytes": 15897,
+          "sha256": "07f8b3384780d078a784bbacc9d4b0277492710e5b71f3615a9708f53b18ac4c"
+        }
+      ],
+      "exact_original_offer": true
+    },
+    {
+      "scope": "schema",
+      "source_head": "75143ab5490ece1a6642f90bc4f005bd816d400a",
+      "files": [
+        {
+          "path": "src/trader/store/migrate.py",
+          "bytes": 7517,
+          "sha256": "0e45f62d7a3e37adb547911b8e86546e910840d0fd0655114d86b098b76324de"
+        },
+        {
+          "path": "src/trader/store/migrations/0009_promotion.sql",
+          "bytes": 4149,
+          "sha256": "1a756ebeb2db8249536d607387546363f4a13a983aea68beeca3c8411d0aaa38"
+        },
+        {
+          "path": "tests/unit/store/test_e4_migrate.py",
+          "bytes": 6196,
+          "sha256": "6787bfdecb540ed04957d8a0ec5c20ba9407007e7ee6e90a44f6f533a96226a7"
+        },
+        {
+          "path": "tests/unit/store/test_promotion_migration.py",
+          "bytes": 5845,
+          "sha256": "51308ee8b6425e45b81a6e03d52082f4735cdc794992e15ef85a0c11d0d536bb"
+        }
+      ],
+      "exact_original_offer": true
+    },
+    {
+      "scope": "constant_stats",
+      "source_head": "465bc46576272b2ec5bed8ef916eb0e6e1ca91c3",
+      "files": [
+        {
+          "path": "src/trader_domain/lab_stats.py",
+          "bytes": 22996,
+          "sha256": "7419c2422dd3f39d14bb2e796f19e886194f302ea5493e43d8b10807c2db24fb"
+        },
+        {
+          "path": "tests/unit/domain/test_lab_stats_constant_series.py",
+          "bytes": 4280,
+          "sha256": "50158acebed0ce3ace6e62b8acf2107b5c186bd094b7d0759ab8c0fa653be0a1"
+        }
+      ],
+      "exact_original_offer": true
+    }
+  ],
+  "runtime": "UNRUN",
+  "phase_acceptance": false,
+  "compile_files": 12,
+  "ruff_check_files": 12,
+  "format_check_files": 12,
+  "strict_mypy_files": 12,
+  "changed_source_test_set_exact": true,
+  "all_other_tracked_code_unchanged_from": "44eecb98b8",
+  "same_review": "bd51b4c543a8d925f8807f1b703313f04438c29a53aa10c8741015ba8a62b9f7",
+  "source_findings": "addressed pending runtime; scopes individually SourceC0",
+  "excludes": [
+    "study worker/transport",
+    "funding-window producer/consumers",
+    "full ModeB/R8 state",
+    "eligible per-job Report producer",
+    "native/full phase acceptance"
+  ]
+}

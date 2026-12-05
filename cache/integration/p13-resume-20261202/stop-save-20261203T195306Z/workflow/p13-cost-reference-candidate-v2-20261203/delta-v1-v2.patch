@@ -1,0 +1,395 @@
+--- a/src/trader/sys/service/paper_calibration_reference.py
++++ b/src/trader/sys/service/paper_calibration_reference.py
+@@ -22,7 +22,7 @@
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Callable
++    from collections.abc import Awaitable, Callable, Generator
+ 
+     from trader.store.connection import WriterConnection
+     from trader.store.writer_thread import WriterThread
+@@ -36,6 +36,68 @@
+     reference: ProspectiveCostReference
+     audit_sequence: int
+     payload_sha256: str
++
++
++class CostReferenceRead:
++    """One read value/error, owned by its caller; no history map or FULL receipt slot."""
++
++    def __init__(
++        self,
++        work: Callable[[], Awaitable[tuple[StoredCostReference | None, asyncio.CancelledError | None]]],
++        check: Callable[[], None],
++    ) -> None:
++        self._work, self._check = work, check
++        self._started = False
++        self._pending = False
++        self._completed = False
++        self._result: StoredCostReference | None = None
++        self._error: BaseException | None = None
++
++    @property
++    def pending(self) -> bool:
++        return self._pending
++
++    @property
++    def completed(self) -> bool:
++        return self._completed
++
++    @property
++    def result(self) -> StoredCostReference | None:
++        return self._result
++
++    @property
++    def error(self) -> BaseException | None:
++        return self._error
++
++    def __await__(self) -> Generator[object, None, StoredCostReference | None]:
++        return self.run().__await__()
++
++    async def run(self) -> StoredCostReference | None:
++        if self._started:
++            raise RuntimeError("one original cost-reference read may run only once")
++        self._started, self._pending = True, True
++        try:
++            result, interrupted = await self._work()
++            # The SAME actual read completed. Retain its value before any
++            # caller-H refusal or propagation of the original interruption.
++            self._result, self._completed = result, True
++            try:
++                self._check()
++            except BaseException as error:
++                if interrupted is not None:
++                    raise BaseExceptionGroup(
++                        "cost-reference read interruption and final caller deadline",
++                        [interrupted, error],
++                    ) from None
++                raise
++            if interrupted is not None:
++                raise interrupted
++            return result
++        except BaseException as error:
++            self._error = error
++            raise
++        finally:
++            self._pending = False
+ 
+ 
+ class PaperCalibrationReferences:
+@@ -110,7 +172,9 @@
+             raise ValueError("multiple original cost-reference receipts share an identity")
+         return None if not rows else rows[0]
+ 
+-    async def _owned[T](self, operation: Callable[[WriterConnection], T]) -> tuple[T, bool]:
++    async def _owned[T](
++        self, operation: Callable[[WriterConnection], T]
++    ) -> tuple[T, asyncio.CancelledError | None]:
+         if self._busy:
+             raise RuntimeError("one original cost-reference operation is in flight")
+         self._busy = True
+@@ -120,7 +184,7 @@
+             while True:
+                 try:
+                     result = await asyncio.shield(task)
+-                    return result, interrupted is not None
++                    return result, interrupted
+                 except asyncio.CancelledError as error:
+                     if task.cancelled():
+                         raise
+@@ -172,16 +236,17 @@
+                     raise ValueError("original cost-reference audit receipt is missing")
+                 return self._decode(row)
+ 
+-        result, cancelled = await self._owned(operation)
++        result, interrupted = await self._owned(operation)
+         # No late clock check between actual FULL ACK and receipt installation.
+         self._receipt = result
+-        if cancelled:
+-            raise asyncio.CancelledError
++        if interrupted is not None:
++            raise interrupted
+         return result
+ 
+-    async def read(
++    def read(
+         self, reference_id: str, *, deadline_ns: int
+-    ) -> StoredCostReference | None:
++    ) -> CostReferenceRead:
++        """One caller-owned bounded read, retaining its actual result on interruption."""
+         if type(reference_id) is not str or not reference_id:
+             raise ValueError("original reference identity required")
+         self._check(deadline_ns)
+@@ -197,7 +262,8 @@
+                 check()
+                 return result
+ 
+-        result, cancelled = await self._owned(operation)
+-        if cancelled:
+-            raise asyncio.CancelledError
+-        return result
++        async def work() -> tuple[StoredCostReference | None, asyncio.CancelledError | None]:
++            self._check(deadline_ns)
++            return await self._owned(operation)
++
++        return CostReferenceRead(work, lambda: self._check(deadline_ns))
+--- a/src/trader_domain/calibration_reference.py
++++ b/src/trader_domain/calibration_reference.py
+@@ -46,6 +46,7 @@
+     FILL_MISSING = "FILL_MISSING"
+     FILL_AUDIT_MISSING = "FILL_AUDIT_MISSING"
+     FILL_CONTEXT_MISMATCH = "FILL_CONTEXT_MISMATCH"
++    FILL_OUTSIDE_QUALITY_WINDOW = "FILL_OUTSIDE_QUALITY_WINDOW"
+     FILL_BEFORE_DECISION = "FILL_BEFORE_DECISION"
+     BUCKET_FILL_MISMATCH = "BUCKET_FILL_MISMATCH"
+     PROFILE_MISMATCH = "PROFILE_MISMATCH"
+@@ -152,7 +153,7 @@
+         reasons.append(CostReferenceReason.SOURCE_CUT_MISSING)
+     elif source_cut.key != dispatch.instrument or source_cut.book is not intent.book:
+         raise ValueError("original source cut belongs to the same PAPER instrument")
+-    elif source_cut.available_utc_ns > decision or source_cut.exchange_ns > decision:
++    elif source_cut.available_utc_ns > decision:
+         reasons.append(CostReferenceReason.SOURCE_NOT_AVAILABLE_AT_DECISION)
+     if bucket is None:
+         reasons.append(CostReferenceReason.BUCKET_MISSING)
+@@ -205,6 +206,8 @@
+         return None, None, (CostReferenceReason.FILL_CONTEXT_MISMATCH,)
+     engine = engines[0]
+     fill = engine.fills[index]
++    if not result.from_utc_ns <= fill.utc_ns <= result.through_utc_ns:
++        return None, None, (CostReferenceReason.FILL_OUTSIDE_QUALITY_WINDOW,)
+     orders = tuple(row for row in engine.orders if row.order_id == fill.order_id)
+     if (
+         len(orders) != 1
+--- a/tests/unit/domain/test_calibration_reference.py
++++ b/tests/unit/domain/test_calibration_reference.py
+@@ -280,3 +280,33 @@
+     assert other.intent.intent_id == ref.intent.intent_id
+     joined = join_cost_reference(other, result_data(ref), fill_index=0)
+     assert joined.fill is None and CostReferenceReason.FILL_CONTEXT_MISMATCH in joined.reasons
++
++
++def test_exchange_label_may_be_after_core_decision_when_original_availability_is_known() -> None:
++    original = reference()
++    assert original.source_cut is not None
++    cut = CalibrationSourceCut.model_validate({**dict(original.source_cut),
++        "exchange_ns": DECISION_NS+1_000_000_000})
++    ref = prepare_cost_reference(original.reference_id, original.intent, original.dispatch,
++        original.inputs, source_cut=cut, bucket=original.bucket)
++    assert ref.reasons == () and ref.estimate is not None
++    assert ref.source_cut == cut
++    assert ref.inputs.row.available_ns == DECISION_NS-10
++
++
++def test_later_complete_quality_window_cannot_qualify_an_older_cumulative_fill() -> None:
++    ref = reference()
++    original = result_data(ref)
++    assert join_cost_reference(ref, original, fill_index=0).fill is not None
++    later_transition = PaperTransition.model_validate({**dict(original.saved.transition),
++        "utc_ns": DECISION_NS+3}, strict=True)
++    later_saved = PaperSaved.model_validate({**dict(original.saved),
++        "transition": later_transition}, strict=True)
++    later = PaperResultBatch(saved=later_saved, from_utc_ns=DECISION_NS+2,
++        through_utc_ns=DECISION_NS+3, coverage_complete=True, quality=PaperResultQuality.COMPLETE)
++    joined = join_cost_reference(ref, later, fill_index=0)
++    assert joined.fill is None and joined.fill_audit is None
++    assert CostReferenceReason.FILL_OUTSIDE_QUALITY_WINDOW in joined.reasons
++    boundary = PaperResultBatch(saved=original.saved, from_utc_ns=DECISION_NS+1,
++        through_utc_ns=DECISION_NS+1, coverage_complete=True, quality=PaperResultQuality.COMPLETE)
++    assert join_cost_reference(ref, boundary, fill_index=0).fill is not None
+--- a/tests/unit/service/test_paper_calibration_reference.py
++++ b/tests/unit/service/test_paper_calibration_reference.py
+@@ -10,7 +10,9 @@
+ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+-from tests.unit.domain.test_calibration_reference import PAYLOAD_BYTES, reference
++from tests.unit.domain.test_calibration_reference import (
++    DECISION_NS, PAYLOAD_BYTES, reference, result_data,
++)
+ from tests.unit.learn.runtime.test_calibration_custody import owner
+ from trader.store.connection import WriterConnection
+ from trader.store.writer_thread import WriterThread
+@@ -18,11 +20,18 @@
+     PAPER_COST_REFERENCE_V1,
+     PaperCalibrationReferences,
+ )
+-from trader_domain.calibration_reference import ProspectiveCostReference
++from trader_domain.calibration_reference import (
++    CalibrationSourceCut, CostReferenceReason, ProspectiveCostReference,
++    join_cost_reference, prepare_cost_reference,
++)
+ from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.paper_ports import PaperSaved, PaperTransition
++from trader_domain.paper_results import PaperResultBatch, PaperResultQuality
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Awaitable, Callable, Iterator
++
++    from trader.store.connection import Params, Row
+ 
+ 
+ # Imported original fixture binds actual Core WriterThread, no fake ACK.
+@@ -138,11 +147,12 @@
+         task = asyncio.create_task(publisher.register_before_dispatch(reference(), deadline_ns=deadline))
+         try:
+             assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
+-            task.cancel()
++            task.cancel("register-original-cancellation")
+         finally:
+             release.set()
+-        with pytest.raises(asyncio.CancelledError):
++        with pytest.raises(asyncio.CancelledError) as caught:
+             await task
++        assert caught.value.args == ("register-original-cancellation",)
+     asyncio.run(bounded(scenario()))
+     assert publisher.receipt is not None and not publisher.pending
+     assert counts(owner) == (1, 0)
+@@ -154,3 +164,146 @@
+     with pytest.raises(RuntimeError):
+         asyncio.run(bounded(publisher.read("unit-reference", deadline_ns=horizon(owner))))
+     assert publisher.receipt is None
++
++
++def expire_after_original_worker_result(monkeypatch: pytest.MonkeyPatch) -> None:
++    native_run = WriterThread.run
++
++    async def late[T](current: WriterThread, operation: Callable[[WriterConnection], T]) -> T:
++        result = await native_run(current, operation)
++        assert isinstance(current.clock, ManualClock)
++        current.clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
++        return result
++
++    monkeypatch.setattr(WriterThread, "run", late)
++
++
++def test_read_rechecks_same_h_after_original_worker_completion_and_retains_value(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    original = reference()
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=horizon(owner))))
++    expire_after_original_worker_result(monkeypatch)
++    operation = publisher.read(original.reference_id, deadline_ns=horizon(owner))
++    with pytest.raises(TimeoutError) as caught:
++        asyncio.run(bounded(operation.run()))
++    assert operation.completed and operation.result == saved
++    assert operation.error is caught.value and not operation.pending
++    assert publisher.receipt is saved  # A read never replaces the actual FULL ACK slot.
++
++
++def test_late_full_ack_is_installed_without_read_style_deadline_veto(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    expire_after_original_worker_result(monkeypatch)
++    deadline = horizon(owner)
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(reference(), deadline_ns=deadline)))
++    assert owner.clock.monotonic_ns() >= deadline
++    assert publisher.receipt is saved and counts(owner) == (1, 0)
++
++
++def hold_original_read(monkeypatch: pytest.MonkeyPatch) -> tuple[Event, Event]:
++    entered, release = Event(), Event()
++    native_query = WriterConnection.query
++
++    def held(writer: WriterConnection, sql: str, params: Params = ()) -> list[Row]:
++        result = native_query(writer, sql, params)
++        if sql.startswith("SELECT seq,payload_json,payload_hash,actor FROM audit_log"):
++            entered.set()
++            assert release.wait(WAIT_SECONDS)
++        return result
++
++    monkeypatch.setattr(WriterConnection, "query", held)
++    return entered, release
++
++
++@pytest.mark.parametrize("expire_after_read", [False, True])
++def test_read_cancellation_preserves_original_object_args_and_completed_value(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, expire_after_read: bool,
++) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    original = reference()
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=horizon(owner))))
++    entered, release = hold_original_read(monkeypatch)
++    if expire_after_read:
++        expire_after_original_worker_result(monkeypatch)
++    native_shield = asyncio.shield
++    interruptions: list[asyncio.CancelledError] = []
++
++    async def observe_interruption[T](task: asyncio.Task[T]) -> T:
++        try:
++            return await native_shield(task)
++        except asyncio.CancelledError as error:
++            interruptions.append(error)
++            raise
++
++    monkeypatch.setattr(asyncio, "shield", observe_interruption)
++    operation = publisher.read(original.reference_id, deadline_ns=horizon(owner))
++
++    async def scenario() -> None:
++        task = asyncio.create_task(operation.run())
++        try:
++            assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
++            task.cancel("read-original-cancellation")
++        finally:
++            release.set()
++        error: BaseException
++        if expire_after_read:
++            with pytest.raises(BaseExceptionGroup) as caught_group:
++                await task
++            error = caught_group.value
++            assert len(error.exceptions) == 2
++            assert error.exceptions[0] is interruptions[0]
++            assert isinstance(error.exceptions[1], TimeoutError)
++        else:
++            with pytest.raises(asyncio.CancelledError) as caught_cancel:
++                await task
++            error = caught_cancel.value
++            assert error is interruptions[0]
++        assert interruptions[0].args == ("read-original-cancellation",)
++        assert operation.error is error
++        assert operation.completed and operation.result == saved and not operation.pending
++        assert publisher.receipt is saved
++
++    asyncio.run(bounded(scenario()))
++
++
++def test_actual_core_preserves_exchange_label_without_cross_domain_pit_comparison(
++    owner: WriterThread,
++) -> None:
++    original = reference()
++    assert original.source_cut is not None
++    cut = CalibrationSourceCut.model_validate({**dict(original.source_cut),
++        "exchange_ns": DECISION_NS+1_000_000_000})
++    model = prepare_cost_reference(original.reference_id, original.intent, original.dispatch,
++        original.inputs, source_cut=cut, bucket=original.bucket)
++    assert model.reasons == () and model.estimate is not None
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(model, deadline_ns=horizon(owner))))
++    operation = publisher.read(model.reference_id, deadline_ns=horizon(owner))
++    loaded = asyncio.run(bounded(operation.run()))
++    assert operation.completed and operation.error is None and loaded == saved
++    assert loaded is not None
++    assert loaded.reference.source_cut == cut
++    assert counts(owner) == (1, 0)
++
++
++def test_stored_reference_does_not_borrow_complete_quality_from_a_later_window(
++    owner: WriterThread,
++) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(reference(), deadline_ns=horizon(owner))))
++    result = result_data(saved.reference)
++    assert join_cost_reference(saved.reference, result, fill_index=0).fill is not None
++    later_transition = PaperTransition.model_validate({**dict(result.saved.transition),
++        "utc_ns": DECISION_NS+3}, strict=True)
++    later_saved = PaperSaved.model_validate({**dict(result.saved),
++        "transition": later_transition}, strict=True)
++    later = PaperResultBatch(saved=later_saved, from_utc_ns=DECISION_NS+2,
++        through_utc_ns=DECISION_NS+3, coverage_complete=True, quality=PaperResultQuality.COMPLETE)
++    joined = join_cost_reference(saved.reference, later, fill_index=0)
++    assert joined.fill is None and joined.fill_audit is None
++    assert CostReferenceReason.FILL_OUTSIDE_QUALITY_WINDOW in joined.reasons
++    assert counts(owner) == (1, 0)

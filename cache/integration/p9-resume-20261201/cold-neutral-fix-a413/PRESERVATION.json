@@ -1,0 +1,59 @@
+{
+  "base": "a41365fca311ec1f0293fe0f5b39bacc0cbc7810",
+  "source_AST_changed": [
+    "_calibrations"
+  ],
+  "all_other_scorer_function_AST_exact": 39,
+  "all_prior_test_function_AST_exact": 9,
+  "measured_warm_neutral_helpers_oracles_exact": true,
+  "new_control": [
+    "test_current_unobserved_cell_keeps_the_real_predecessors_calibration_prior"
+  ],
+  "protected": {
+    "src/trader/agent/brain/daily_snapshots.py": {
+      "raw_exact": true,
+      "sha256": "bc73c4846ba50ebf9a0a92abf46f5783e80284309c16d578325bc9db1890c3ce"
+    },
+    "src/trader/agent/brain/readviews.py": {
+      "raw_exact": true,
+      "sha256": "7c907cf6e0fad7786900aa61ee31a255217b175923b2707103b7b4462cfa6962"
+    },
+    "src/trader/agent/brain/journal.py": {
+      "raw_exact": true,
+      "sha256": "2dcfb45e8e7dc15842073c0d5ed71b4704fa3303de40a2212bb14e01633b7558"
+    },
+    "src/trader/sys/service/brain_snapshots.py": {
+      "raw_exact": true,
+      "sha256": "51907a2e37826b405a40a028efc4ce6ea04a13a451d61a5da7865cd63b5b04b2"
+    },
+    "src/trader_domain/brain_records.py": {
+      "raw_exact": true,
+      "sha256": "142dc49fbda939c82d9baabd1ed9ae078aa739d8bf6c01855811a5bfb2d20a93"
+    },
+    "src/trader_domain/brain_calibration.py": {
+      "raw_exact": true,
+      "sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7"
+    },
+    "src/trader_domain/brain_scoring.py": {
+      "raw_exact": true,
+      "sha256": "f844cede15a878ddffebc29ee9ca31c460e67d34e46e13fdc1d301c40e6e2f03"
+    },
+    "src/trader_domain/brain_weights.py": {
+      "raw_exact": true,
+      "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663"
+    },
+    "tests/unit/brain/test_cold_start_snapshots.py": {
+      "raw_exact": true,
+      "sha256": "0db61fad87f5513e7e4a8bf90029bdc06486f3cbe49ad8c9017e7f9976fc70a7"
+    },
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py": {
+      "raw_exact": true,
+      "sha256": "a8931d3577ffecfbb65c6af249201d4a926bc1b769e6ca3d045f123ac43b48a7"
+    }
+  },
+  "all_other_product_config_dependencies_exact": true,
+  "selected_current_contract": "Unknown unselected maps: prior=None and no predecessor advancement. Actual explicit forecasts.current may borrow from last real observed map, but advances only after a genuine observation. Genuine unlabelled-but-received FORECAST remains observed.",
+  "math_and_order": "Original _chains/current selection/equal-time ties, scoring, weight and C32 domain functions untouched.",
+  "before_archive_sha256": "a93ce9c5615e1f2df62545b397a4cbcf9228344dd7c5336678ad452b0bc4d7ff",
+  "runtime_after": "UNRUN; SAME source review pending; no new campaign."
+}

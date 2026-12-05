@@ -1,0 +1,44 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -210,17 +210,19 @@
+             return None
+         if owner in enum_cache:
+             return enum_cache[owner]
++        if type_only and owner in enum_shape_cache:
++            # This is a completed nominal/literal type shape, not an owner
++            # safety or member-eligibility certificate.
++            return enum_shape_cache[owner]
+         if owner in enum_pending:
+-            # A completed literal shape can justify this same owner's type
+-            # annotation during its own proof, never general eligibility or a
+-            # cross-owner validation cycle.
+-            return (enum_shape_cache.get(owner) if type_only and enum_owner_stack
+-                    and enum_owner_stack[-1] == owner else None)
++            return None
+         cls = declaration(owner)
+-        if cls is None or cls.decorator_list or len(cls.bases) != 1:
++        if (cls is None or cls.decorator_list or cls.keywords or cls.type_params
++                or len(cls.bases) != 1):
+             return None
+         module = parsed_module(owner.rsplit(".", 1)[0])
+-        if sum(isinstance(entry, ast.ClassDef) and entry.name == cls.name for entry in module.body) != 1:
++        if (sum(isinstance(entry, ast.ClassDef) and entry.name == cls.name for entry in module.body) != 1
++                or sole_binding(module, cls.name) is not cls):
+             return None
+         imports = {}
+         assigned = set()
+@@ -295,9 +297,12 @@
+             if isinstance(entry, ast.FunctionDef) and entry.name not in {"value", "name"} and not entry.name.startswith("_") and len(entry.decorator_list) == 1 and isinstance(entry.decorator_list[0], ast.Name) and entry.decorator_list[0].id == "property":
+                 continue
+             return None
+-        # Keep in-progress literal/type metadata separate from the accepted
+-        # source cache. Only a successful original owner proof publishes codes.
++        # A standard metadata annotation needs the structural type only.
++        # Starting owner validation here would re-enter the pending dataclass
++        # proof. General/member queries still require the complete owner proof.
+         enum_shape_cache[owner] = members
++        if type_only:
++            return members
+         enum_pending.add(owner)
+         enum_owner_stack.append(owner)
+         accepted = False

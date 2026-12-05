@@ -1,0 +1,132 @@
+{
+  "source": "2a257add6ecd31cd94175acc85a5ab43d1404012",
+  "tree": "db8f6983e9e637adceab7c66a171c0ed364a45e6",
+  "base": "64b00c62044eb8457c4588f2c08f52cb589ab92a",
+  "branch": "codex/p9-used-weights-entry-64b-20261203",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-used-weights-entry-64b-20261203",
+  "exact_new3_prerequisite_commit": "a63a200982",
+  "original_producer": "9b70688a46094df347322a4cbf6285a9fb528da5",
+  "validation": {
+    "compile9": "PASS",
+    "ruff9": "PASS",
+    "format9": "PASS",
+    "strict_follow_imports_normal10": "PASS",
+    "linux_6_focused_cases": "UNRUN",
+    "same_integrated_review": "PENDING"
+  },
+  "scope": {
+    "new_files": [
+      "src/trader_domain/brain_used_weights.py",
+      "src/trader/agent/brain/used_weights.py",
+      "tests/unit/brain/test_used_weights.py",
+      "tests/unit/service/test_brain_entry_used_weights.py"
+    ],
+    "existing_product_hunks": [
+      "BrainService.bind_native_orders + imports",
+      "NativeBrainEntryPreparer ctor/__call__/_mapped + imports",
+      "original PreparedBrainEntry.used_weights optional field + type import",
+      "BrainOrderConsumer original-reader injection + full carrier retention + SAFEHOLD",
+      "BrainIntentPreparationHeld/BrainOrderAttempt optional data field"
+    ],
+    "no_writes": [
+      "paper_plans",
+      "bootstrap",
+      "financial service/strict readers",
+      "Runtime/Budget",
+      "records/map/journal",
+      "app activation",
+      "financial/model execution"
+    ]
+  },
+  "runtime_facts": {
+    "reader_capture": "ONE actual original reader/producer per preparer call; SAME reader explicitly shared with consumer",
+    "generation_owner_rechecks": "_capture/_terms/_current/_expected AST EXACT 64b; actual full ConfigurationGeneration before/after expectancy recheck is unchanged",
+    "hold": "Before submit_tool if original terms OR bundle exists until BOTH financial transports are implemented/qualified",
+    "legacy": "old sync tuple path and optional None carriers retained; old no-bundle horizon test remains a parameter case",
+    "native_test_adapter": "Original native True now uses _drive_original_final/BrainInvocationV2; legacy False uses original drive/BrainCallRequest",
+    "persistence": "NOT_IMPLEMENTED_BY_THIS_OFFER_NO_FULL_OR_P14_ADMISSION",
+    "serialized_byte_count": "NOT_MEASURED_LINUX_UNRUN",
+    "aggregate_byte_cap": "No new cap guessed; actual financial receiver remains absent and SAFEHOLD prevents admission. WeightSnapshot/PoolView native field/value semantics retained."
+  },
+  "selectors": [
+    "tests/unit/brain/test_used_weights.py::test_original_roles_and_both_horizons_are_captured_or_explicitly_unknown",
+    "tests/unit/service/test_brain_entry_used_weights.py::test_actual_preparer_keeps_original_bundle_at_real_financial_owner_hold",
+    "tests/unit/service/test_brain_entry.py::test_original_native_entry_horizon_is_retained_before_missing_financial_handoff"
+  ],
+  "paths": [
+    {
+      "path": "src/trader_domain/brain_used_weights.py",
+      "blob": "cd864c0ea3d21d140c4f44f5865e10fa3dcf403c",
+      "bytes": 4030,
+      "sha256": "a4b8ed51b444e2b979ea655ac7ffcaab9ef6884d87a3ed588c6ac2ef60d14c60"
+    },
+    {
+      "path": "src/trader/agent/brain/used_weights.py",
+      "blob": "cd84e01acd7f7d1ce88a9eba61342e5bf3c4f0ad",
+      "bytes": 11600,
+      "sha256": "eb5b57063eaafa2d10c19555e7f754629b93ce8246b1361d0b13f5eb1d6322da"
+    },
+    {
+      "path": "src/trader_domain/brain_entry_terms.py",
+      "blob": "64c41501cae1d2d47310dcfcc0a0742da3f33af5",
+      "bytes": 1271,
+      "sha256": "ed769e87f8ece341d87258eaf402bc03ed3a538c5093cc7419af3b4e8117f8ca"
+    },
+    {
+      "path": "src/trader/sys/service/brain_entry.py",
+      "blob": "8a6069d3536c7da0db92233f57652348e63f9097",
+      "bytes": 20502,
+      "sha256": "3db9a0290ea00bf0f60b388fb8be50e3973bc59e86d899425d45df2f4cc09cc6"
+    },
+    {
+      "path": "src/trader/sys/service/brain_orders.py",
+      "blob": "58bc7b084b2c0e4fb7e71c8c811e7a4c8bc5061d",
+      "bytes": 19938,
+      "sha256": "9fd8a385c98f2bd976a9360d52a8279b8ba83e130186ecc9271b24c7b8cfc516"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "blob": "51947a86d3e79c21f7fd7ff149d941dd117b4530",
+      "bytes": 52195,
+      "sha256": "18cc81e24222f288ba9527ca7fa0cc7580ad2bba2ef0c87af29dd08f01ba92e9"
+    },
+    {
+      "path": "tests/unit/brain/test_used_weights.py",
+      "blob": "91e9e67e894802ac345618f16d9c7291336cebab",
+      "bytes": 8612,
+      "sha256": "375463ed472ae9c2e95d1d18561ff92624077d13c65d9c337ce29214e66a319c"
+    },
+    {
+      "path": "tests/unit/service/test_brain_entry_used_weights.py",
+      "blob": "1f0a5020b4e98cfb48101b4c073fe9dadd127319",
+      "bytes": 5043,
+      "sha256": "34973a76aff6cad4740dbf5f382f64fb20b678dd17c684891ff02860b86490e2"
+    },
+    {
+      "path": "tests/unit/service/test_brain_entry.py",
+      "blob": "daf7712236e2914d4d7ef58e2f2dda287060ef0b",
+      "bytes": 11919,
+      "sha256": "dbdc82c27e4860478d61a8405f1fe4deb5395a2867953f62f8986449336787f9"
+    }
+  ],
+  "patches": {
+    "source.patch": {
+      "bytes": 52174,
+      "sha256": "de404f128708f7b8e8ac1ac88743f223f9d33de0ae1c1cb668bc1282d3a05047"
+    },
+    "consumer-only.patch": {
+      "bytes": 28306,
+      "sha256": "0c05b677811f944652bf517c80984860e875f57a7784bea40f9a6f387d704ebc"
+    }
+  },
+  "unchanged_ast": {
+    "_capture": true,
+    "_terms": true,
+    "_current": true,
+    "_expected": true
+  },
+  "exact_prerequisite_prod2": {
+    "src/trader_domain/brain_used_weights.py": true,
+    "src/trader/agent/brain/used_weights.py": true
+  }
+}

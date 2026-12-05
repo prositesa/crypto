@@ -1,0 +1,143 @@
+{
+ "label": "DIAG-P15-ORIGINAL-JOINS-REPAIR-XB-20261203",
+ "head": "4e5a250de132180b59be2dc1fda8e5bdecbc1ba3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/promo/test_strategy_lookup.py::test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published",
+  "failed: tests/unit/promo/test_strategy_lookup.py::test_lookup_keeps_real_short_id_collision_refusal_without_writes",
+  "failed: tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_missing_original_cost_source_keeps_numeric_evidence_unavailable",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_original_retune_role_ids_and_chronological_pairs_are_required",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_sources_from_another_original_bundle_are_not_candidate_observations",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_actual_observation_allocation_refuses_before_numeric_kernels",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_cancellation_retains_current_completed_numeric_components"
+ ],
+ "started_utc": "2026-12-03T15:23:39.610640+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 224760,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 98.4,
+   "tail": "{\"files\": 3155, \"directories\": 225, \"skipped\": 0}",
+   "files": 3155,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 43.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 64
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/promo/test_strategy_lookup.py::test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published",
+      "kind": "failed",
+      "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f",
+      "lines": [
+       "E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"
+      ]
+     },
+     {
+      "id": "tests/unit/promo/test_strategy_lookup.py::test_lookup_keeps_real_short_id_collision_refusal_without_writes",
+      "kind": "failed",
+      "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f",
+      "lines": [
+       "E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk",
+      "kind": "failed",
+      "fingerprint": "9038555404c63354e425f21b5b108a5b61e86fe3ad4ca9cb4b65dbdc1a466836",
+      "lines": [
+       "E   AssertionError: (<VerdictDecision.REJECTED: 'REJECTED'>, (<RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>,), None, False, GateReport(codes=(<RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>,), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')))"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_missing_original_cost_source_keeps_numeric_evidence_unavailable",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_original_retune_role_ids_and_chronological_pairs_are_required",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_sources_from_another_original_bundle_are_not_candidate_observations",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_actual_observation_allocation_refuses_before_numeric_kernels",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_cancellation_retains_current_completed_numeric_components",
+      "kind": "failed",
+      "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc",
+      "lines": [
+       "E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

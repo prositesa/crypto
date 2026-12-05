@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P11-ORIGINAL-MARKET-FILL-XB-20261203",
+ "head": "96e70a568e2a75f7a9d881d89ff789e2b159b047",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer"
+ ],
+ "started_utc": "2026-12-03T18:17:42.099750+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 409660,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 103.9,
+   "tail": "{\"files\": 2922, \"directories\": 212, \"skipped\": 0}",
+   "files": 2922,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 82.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer",
+      "kind": "failed",
+      "fingerprint": "0592759ff412eb429bb6161da8b8ef0afeb8b69163f98026800df317ac2087a1",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING",
+       "E   P11-CHECKPOINT-IMAGEFACTS {\"checkpoint_event_id\":\"f966ce6b4f4caa5f7002345af3dce0c0af7b44178d38a8bd2f2d81f619714768\",\"flags\":{\"cancels_owed\":{},\"close_owed\":null,\"closing\":null,\"depth\":0,\"extras\":[],\"retry_pending\":false},\"open_quantity\":\"0.002\",\"origin_event_ordinal\":0,\"origin_publication_id\":\"0feefd41eabcfbed0ab55a5dc5f89b9440e039c11266a028d4413461975f44e2\",\"original_deadline_ns\":306028970309"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

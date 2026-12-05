@@ -1,0 +1,20 @@
+diff --git a/tests/unit/service/test_default_paper_execution.py b/tests/unit/service/test_default_paper_execution.py
+index d2d93eff34..72525679fe 100644
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -28,6 +28,7 @@ from tests.unit.service.test_default_paper_bootstrap import _join_startup_witnes
+ from trader.config.settings import Settings
+ from trader.execution import dispatch as original_dispatch
+ from trader.execution.engine import ExecEngine, ExecStatus
++from trader.execution.intake import IntakeResult
+ from trader.execution.settings_writes import SettingsVerdict
+ from trader.marketdata.session import MarketHub
+ from trader.risk.native_paper import NativePaperRiskRepository
+@@ -1660,6 +1661,7 @@ def test_actual_requests_keep_fifo_after_waiting_observer_is_cancelled(  # noqa:
+                         if third is not None:
+                             third_result = await third
+                     second_result = await asyncio.shield(second_owned)
++                    assert isinstance(second_result, IntakeResult)
+                     assert seen == [first_owned, second_owned, third_owned]
+                     assert not first_result.replayed
+                     assert second_result.replayed

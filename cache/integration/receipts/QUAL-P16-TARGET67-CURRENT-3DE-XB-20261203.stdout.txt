@@ -1,0 +1,266 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/safebox/gate/test_si5c_system.py tests/unit/scaffold/test_linux_cli_install_control.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_linux_trade_portal_control.py tests/unit/scaffold/test_p6_activation_calibration_gate.py tests/unit/scaffold/test_p6_activation_calibration_workflow.py tests/unit/scaffold/test_p6_engine_cgroup_parent.py tests/unit/scaffold/test_p6_engine_gate.py tests/unit/scaffold/test_p6_engine_probe_lifecycle.py tests/unit/scaffold/test_p6_image_courier.py tests/unit/scaffold/test_p6_image_gate_wiring.py tests/unit/scaffold/test_p6_image_owner_observer.py tests/unit/scaffold/test_p6_image_prefix_observer.py tests/unit/scaffold/test_p6_image_retired_observer.py tests/unit/scaffold/test_p6_native_capabilities.py tests/unit/scaffold/test_p6_public_git_batch.py tests/unit/scaffold/test_p6_role_lock_preflight.py tests/unit/scaffold/test_root_namespace_view.py
+..................................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1905, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1796316365065704567, "spec": {"present": true, "as_of_utc_ns": 1796316364746202294, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1796316364793504727, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 10000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1796316365036384534}, "top": {"present": true, "as_of_utc_ns": 1796316364795663043}, "depth": {"present": true, "as_of_utc_ns": 1796316364988250895, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................... [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+....................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page", "kind": "failed", "fingerprint": "cc813b7b515e198d6cb50bad0c1545dc82f50b419141f6a128cf40f2ebf5a3b5", "lines": ["E   assert [\"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256\"] == []", "E", "E     Left contains one more item: \"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     \"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is \"", "E     +     'U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256',", "E     + ]"]}
+................... [ 27%]
+........................................................................ [ 29%]
+....................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_e7_unix_grant_is_exact_live_and_context_bounded", "kind": "failed", "fingerprint": "59dadeb306f89b69fd3ff8294679ee042c5459743cb0c27e3c426d6b7937c8d3", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_e7_keyless_unix_context.<locals>.<genexpr> at 0x?>)"]}
+..........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[import socket\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[from trader.adapters.base.sbox_client import SbxClient\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[def send() -> None:\\n    pass\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[class Sender:\\n    pass\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[open('foreign', 'w')\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}
+................... [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+...........................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "3f896e5c96a026ea9f70ab30022ddffb2f8c7d45f25ddfef1fa03b957afe4c8a", "lines": ["E   AssertionError: assert ['src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in GateRead.__call__'] == []", "E", "E     Left contains one more item: 'src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in GateRead.__call__'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in '", "E     +     'GateRead.__call__',", "E     + ]"]}
+............ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+.s...................................................................... [ 52%]
+............................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers", "kind": "failed", "fingerprint": "e38da3cdbf9ecb8dd6734affed00c5f6ce0c2e7a202b588a24dcf28fc7d48902", "lines": ["E   AssertionError: assert 54 == 57", "E    +  where 54 = len({'tests/safebox/vault/test_atomic_batch.py', 'tests/safebox/vault/test_subkeys.py', 'tests/unit/adapters/binance/test_trade_face.py', 'tests/safebox/sign/test_wsauth.py', 'tests/safebox/vault/test_vault_contract.py', 'tests/safebox/vault/test_names.py', 'tests/safebox/vault/test_file_vault_read.py', 'tests/unit/transport/test_sbox_client.py', 'tests/unit/store/test_risk_publ", "E    +    where {'tests/safebox/vault/test_atomic_batch.py', 'tests/safebox/vault/test_subkeys.py', 'tests/unit/adapters/binance/test_trade_face.py', 'tests/safebox/sign/test_wsauth.py', 'tests/safebox/vault/test_vault_contract.py', 'tests/safebox/vault/test_names.py', 'tests/safebox/vault/test_file_vault_read.py', 'tests/unit/transport/test_sbox_client.py', 'tests/unit/store/test_risk_publication"]}
+........... [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+............................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes", "kind": "failed", "fingerprint": "01c434002cc1613397fdde4a6a8357bba3b67fc5b17b5802814946d97a16d220", "lines": ["E   AssertionError: assert {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'p6-native-activation-calibration', 'cli-installed', 'sbox-installed-gate-read', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'brain-cli-installed', 'sbox-installed-role', 'sbox-installed-metadata', 'core-trade-porta", "E", "E     Extra items in the left set:", "E     'p6-native-activation-calibration'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E     +     'p6-native-activation-calibration',", "E           'p6-native-capabilities',", "E           'p6-native-engine-prerequisite',", "E           'p6-native-image-build',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "8c769e0cab83a6f5b8c19efce8136c218208edaab9825baf76efd4f06b6bf988", "lines": ["E   AssertionError: assert {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'p6-native-activation-calibration', 'cli-installed', 'release-native-observe-hold', 'sbox-installed-gate-read', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-ins", "E", "E     Extra items in the left set:", "E     'p6-native-activation-calibration'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E     +     'p6-native-activation-calibration',", "E           'p6-native-capabilities',", "E           'p6-native-engine-prerequisite',", "E           'p6-native-image-build',", "E           'release-native-observe-hold',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}
+.........F [ 63%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only", "kind": "failed", "fingerprint": "bc32752c83728db92cb33827ea63230707d3716df817d4fc4bb6393f0ae0106a", "lines": ["E   assert 'TYPE_CHECKING' == \"__name__ == '__main__'\"", "E", "E     - __name__ == '__main__'", "E     + TYPE_CHECKING"]}
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+............................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec", "kind": "failed", "fingerprint": "efebc73aa236db8d8ff7355b3af01cf137d357d04ef892eecb50e1098c9c1d7e", "lines": ["E   assert \"IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))\" == \"IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))\"", "E", "E     - IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))", "E     + IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))"]}
+........................... [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+..........................................                               [100%]
+=================================== FAILURES ===================================
+_________ test_no_code_file_holds_text_damaged_by_a_windows_code_page __________
+tests/architecture/test_source_text.py:27: in test_no_code_file_holds_text_damaged_by_a_windows_code_page
+    assert [finding.render() for finding in findings] == []
+E   assert ["tests/unit/domain/test_custody_inventory.py:71 [MOJ-1] '\\u0623\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256"] == []
+E     
+E     Left contains one more item: "tests/unit/domain/test_custody_inventory.py:71 [MOJ-1] '\\u0623\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256"
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     "tests/unit/domain/test_custody_inventory.py:71 [MOJ-1] '\\u0623\\xa9' is "
+E     +     'U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256',
+E     + ]
+_____________ test_e7_unix_grant_is_exact_live_and_context_bounded _____________
+tests/architecture/test_tripwires.py:2545: in test_e7_unix_grant_is_exact_live_and_context_bounded
+    _assert_e7_keyless_unix_context(source)
+tests/architecture/test_tripwires.py:2402: in _assert_e7_keyless_unix_context
+    assert all(
+E   assert False
+E    +  where False = all(<generator object _assert_e7_keyless_unix_context.<locals>.<genexpr> at 0x7649d3bf2980>)
+_____________ test_e8_exact_builder_data_and_gate_bridge_contexts ______________
+tests/architecture/test_tripwires.py:2934: in test_e8_exact_builder_data_and_gate_bridge_contexts
+    _assert_shared_face_records(
+tests/architecture/test_tripwires.py:2892: in _assert_shared_face_records
+    assert all(
+E   assert False
+E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x7649d3bf34c0>)
+__ test_the_shared_face_records_cannot_grow_io_or_behaviour[import socket\n] ___
+tests/architecture/test_tripwires.py:2962: in test_the_shared_face_records_cannot_grow_io_or_behaviour
+    _assert_shared_face_records(source)
+tests/architecture/test_tripwires.py:2892: in _assert_shared_face_records
+    assert all(
+E   assert False
+E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x7649d3bf33d0>)
+_ test_the_shared_face_records_cannot_grow_io_or_behaviour[from trader.adapters.base.sbox_client import SbxClient\n] _
+tests/architecture/test_tripwires.py:2962: in test_the_shared_face_records_cannot_grow_io_or_behaviour
+    _assert_shared_face_records(source)
+tests/architecture/test_tripwires.py:2892: in _assert_shared_face_records
+    assert all(
+E   assert False
+E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x7649d42eca90>)
+_ test_the_shared_face_records_cannot_grow_io_or_behaviour[def send() -> None:\n    pass\n] _
+tests/architecture/test_tripwires.py:2962: in test_the_shared_face_records_cannot_grow_io_or_behaviour
+    _assert_shared_face_records(source)
+tests/architecture/test_tripwires.py:2892: in _assert_shared_face_records
+    assert all(
+E   assert False
+E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x7649d3bf3e20>)
+_ test_the_shared_face_records_cannot_grow_io_or_behaviour[class Sender:\n    pass\n] _
+tests/architecture/test_tripwires.py:2962: in test_the_shared_face_records_cannot_grow_io_or_behaviour
+    _assert_shared_face_records(source)
+tests/architecture/test_tripwires.py:2892: in _assert_shared_face_records
+    assert all(
+E   assert False
+E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x7649d3bf2110>)
+_ test_the_shared_face_records_cannot_grow_io_or_behaviour[open('foreign', 'w')\n] _
+tests/architecture/test_tripwires.py:2962: in test_the_shared_face_records_cannot_grow_io_or_behaviour
+    _assert_shared_face_records(source)
+tests/architecture/test_tripwires.py:2892: in _assert_shared_face_records
+    assert all(
+E   assert False
+E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x7649d42ede40>)
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1126: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader_safebox/gate/verbs.py:301 [VEN-1] unlisted branch in GateRead.__call__'] == []
+E     
+E     Left contains one more item: 'src/trader_safebox/gate/verbs.py:301 [VEN-1] unlisted branch in GateRead.__call__'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_safebox/gate/verbs.py:301 [VEN-1] unlisted branch in '
+E     +     'GateRead.__call__',
+E     + ]
+___________ test_arm64_spot_list_pins_atomic_batch_keys_and_signers ____________
+tests/unit/scaffold/test_linux_gate.py:1505: in test_arm64_spot_list_pins_atomic_batch_keys_and_signers
+    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 57
+E   AssertionError: assert 54 == 57
+E    +  where 54 = len({'tests/safebox/vault/test_atomic_batch.py', 'tests/safebox/vault/test_subkeys.py', 'tests/unit/adapters/binance/test_trade_face.py', 'tests/safebox/sign/test_wsauth.py', 'tests/safebox/vault/test_vault_contract.py', 'tests/safebox/vault/test_names.py', 'tests/safebox/vault/test_file_vault_read.py', 'tests/unit/transport/test_sbox_client.py', 'tests/unit/store/test_risk_publication.py', 'tests/unit/execution/test_native_tx1.py', 'tests/unit/transport/test_signing_rsa.py', 'tests/safebox/sign/test_binance.py', 'tests/safebox/vault/test_vault_key.py', 'tests/unit/risk/test_determinism.py', 'tests/unit/execution/test_ej_replay.py', 'tests/unit/store/test_fault_kill.py', 'tests/unit/store/test_database_names.py', 'tests/unit/risk/test_risk_math_properties.py', 'tests/safebox/test_guard_rules.py', 'tests/unit/scaffold/test_lock.py', 'tests/unit/store/test_e4_journal.py', 'tests/safebox/vault/test_intake.py', 'tests/safebox/vault/test_atomic_file_replace.py', 'tests/safebox/vault/test_authenticated_payload.py', 'tests/safebox/frozen/test_guard_properties.py', 'tests/unit/risk/test_risk_math_golden.py', 'tests/safebox/vault/test_secret.py', 'tests/unit/transport/test_wire_and_tls.py', 'tests/safebox/vault/test_key_intake.py', 'tests/safebox/sign/test_custody.py', 'tests/safebox/vault/test_file_header.py', 'tests/safebox/vault/test_index_codec.py', 'tests/safebox/sign/test_bybit.py', 'tests/safebox/vault/test_portable_contract.py', 'tests/unit/execution/test_ejournal.py', 'tests/unit/store/test_writer_lock.py', 'tests/safebox/vault/test_composition.py', 'tests/safebox/vault/test_masker_floor.py', 'tests/safebox/vault/test_shared_kat.py', 'tests/unit/execution/test_native_oms_outcome.py', 'tests/safebox/vault/test_secret_scan.py', 'tests/unit/store/test_volume.py', 'tests/safebox/vault/test_held_index_auth.py', 'tests/unit/execution/test_dispatch_runtime.py', 'tests/safebox/vault/test_entry_payload.py', 'tests/contract/stream/test_ws_transport_live.py', 'tests/safebox/sign/test_kraken.py', 'tests/unit/execution/test_journal_sink_contract.py', 'tests/safebox/vault/test_writer_runtime.py', 'tests/safebox/vault/test_scrub.py', 'tests/safebox/sign/test_okx.py', 'tests/unit/service/test_process_guard.py', 'tests/safebox/vault/test_keys.py', 'tests/unit/store/test_database_aliases.py'})
+E    +    where {'tests/safebox/vault/test_atomic_batch.py', 'tests/safebox/vault/test_subkeys.py', 'tests/unit/adapters/binance/test_trade_face.py', 'tests/safebox/sign/test_wsauth.py', 'tests/safebox/vault/test_vault_contract.py', 'tests/safebox/vault/test_names.py', 'tests/safebox/vault/test_file_vault_read.py', 'tests/unit/transport/test_sbox_client.py', 'tests/unit/store/test_risk_publication.py', 'tests/unit/execution/test_native_tx1.py', 'tests/unit/transport/test_signing_rsa.py', 'tests/safebox/sign/test_binance.py', 'tests/safebox/vault/test_vault_key.py', 'tests/unit/risk/test_determinism.py', 'tests/unit/execution/test_ej_replay.py', 'tests/unit/store/test_fault_kill.py', 'tests/unit/store/test_database_names.py', 'tests/unit/risk/test_risk_math_properties.py', 'tests/safebox/test_guard_rules.py', 'tests/unit/scaffold/test_lock.py', 'tests/unit/store/test_e4_journal.py', 'tests/safebox/vault/test_intake.py', 'tests/safebox/vault/test_atomic_file_replace.py', 'tests/safebox/vault/test_authenticated_payload.py', 'tests/safebox/frozen/test_guard_properties.py', 'tests/unit/risk/test_risk_math_golden.py', 'tests/safebox/vault/test_secret.py', 'tests/unit/transport/test_wire_and_tls.py', 'tests/safebox/vault/test_key_intake.py', 'tests/safebox/sign/test_custody.py', 'tests/safebox/vault/test_file_header.py', 'tests/safebox/vault/test_index_codec.py', 'tests/safebox/sign/test_bybit.py', 'tests/safebox/vault/test_portable_contract.py', 'tests/unit/execution/test_ejournal.py', 'tests/unit/store/test_writer_lock.py', 'tests/safebox/vault/test_composition.py', 'tests/safebox/vault/test_masker_floor.py', 'tests/safebox/vault/test_shared_kat.py', 'tests/unit/execution/test_native_oms_outcome.py', 'tests/safebox/vault/test_secret_scan.py', 'tests/unit/store/test_volume.py', 'tests/safebox/vault/test_held_index_auth.py', 'tests/unit/execution/test_dispatch_runtime.py', 'tests/safebox/vault/test_entry_payload.py', 'tests/contract/stream/test_ws_transport_live.py', 'tests/safebox/sign/test_kraken.py', 'tests/unit/execution/test_journal_sink_contract.py', 'tests/safebox/vault/test_writer_runtime.py', 'tests/safebox/vault/test_scrub.py', 'tests/safebox/sign/test_okx.py', 'tests/unit/service/test_process_guard.py', 'tests/safebox/vault/test_keys.py', 'tests/unit/store/test_database_aliases.py'} = set(('tests/unit/scaffold/test_lock.py', 'tests/unit/store/test_volume.py', 'tests/unit/store/test_database_names.py', 'tests/unit/store/test_database_aliases.py', 'tests/unit/store/test_writer_lock.py', 'tests/unit/store/test_fault_kill.py', 'tests/unit/transport/test_wire_and_tls.py', 'tests/contract/stream/test_ws_transport_live.py', 'tests/unit/risk/test_risk_math_golden.py', 'tests/unit/risk/test_risk_math_properties.py', 'tests/unit/risk/test_determinism.py', 'tests/safebox/test_guard_rules.py', 'tests/safebox/frozen/test_guard_properties.py', 'tests/unit/transport/test_signing_rsa.py', 'tests/unit/service/test_process_guard.py', 'tests/safebox/vault/test_atomic_file_replace.py', 'tests/safebox/vault/test_authenticated_payload.py', 'tests/safebox/vault/test_composition.py', 'tests/safebox/vault/test_entry_payload.py', 'tests/safebox/vault/test_file_header.py', 'tests/safebox/vault/test_file_vault_read.py', 'tests/safebox/vault/test_held_index_auth.py', 'tests/safebox/vault/test_index_codec.py', 'tests/safebox/vault/test_key_intake.py', 'tests/safebox/vault/test_masker_floor.py', 'tests/safebox/vault/test_names.py', 'tests/safebox/vault/test_portable_contract.py', 'tests/safebox/vault/test_scrub.py', 'tests/safebox/vault/test_secret.py', 'tests/safebox/vault/test_secret_scan.py', 'tests/safebox/vault/test_shared_kat.py', 'tests/safebox/vault/test_subkeys.py', 'tests/safebox/vault/test_vault_contract.py', 'tests/safebox/vault/test_vault_key.py', 'tests/safebox/vault/test_writer_runtime.py', 'tests/safebox/vault/test_keys.py', 'tests/safebox/sign/test_binance.py', 'tests/safebox/sign/test_bybit.py', 'tests/safebox/sign/test_custody.py', 'tests/safebox/sign/test_kraken.py', 'tests/safebox/sign/test_okx.py', 'tests/safebox/sign/test_wsauth.py', 'tests/safebox/vault/test_atomic_batch.py', 'tests/safebox/vault/test_intake.py', 'tests/unit/execution/test_journal_sink_contract.py', 'tests/unit/execution/test_ejournal.py', 'tests/unit/execution/test_ej_replay.py', 'tests/unit/store/test_e4_journal.py', 'tests/unit/store/test_risk_publication.py', 'tests/unit/execution/test_native_tx1.py', 'tests/unit/execution/test_native_oms_outcome.py', 'tests/unit/execution/test_dispatch_runtime.py', 'tests/unit/transport/test_sbox_client.py', 'tests/unit/adapters/binance/test_trade_face.py'))
+_______ test_declarations_are_closed_literals_read_from_the_packed_bytes _______
+tests/unit/scaffold/test_linux_gate_precondition.py:749: in test_declarations_are_closed_literals_read_from_the_packed_bytes
+    assert (
+E   AssertionError: assert {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'p6-native-activation-calibration', 'cli-installed', 'sbox-installed-gate-read', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'brain-cli-installed', 'sbox-installed-role', 'sbox-installed-metadata', 'core-trade-portal', 'p6-native-capabilities'} == {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'sbox-installed-gate-read', 'cli-installed', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'sbox-installed-role', 'sbox-installed-metadata', 'brain-cli-installed', 'core-trade-portal', 'p6-native-capabilities'}
+E     
+E     Extra items in the left set:
+E     'p6-native-activation-calibration'
+E     
+E     Full diff:
+E       {
+E           'brain-b6-composed',
+E           'brain-b6-signin-ttl',
+E           'brain-cli-approved-installed',
+E           'brain-cli-installed',
+E           'cli-installed',
+E           'core-trade',
+E           'core-trade-portal',
+E     +     'p6-native-activation-calibration',
+E           'p6-native-capabilities',
+E           'p6-native-engine-prerequisite',
+E           'p6-native-image-build',
+E           'sbox-installed-adv12',
+E           'sbox-installed-gate-read',
+E           'sbox-installed-gate-write',
+E           'sbox-installed-metadata',
+E           'sbox-installed-role',
+E       }
+__ test_every_dispatched_root_case_is_declared_or_refused_before_its_effects ___
+tests/unit/scaffold/test_linux_gate_precondition.py:831: in test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+    assert dispatched == {
+E   AssertionError: assert {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'p6-native-activation-calibration', 'cli-installed', 'release-native-observe-hold', 'sbox-installed-gate-read', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-installed-role', 'core-trade-portal', 'p6-native-capabilities'} == {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'sbox-installed-gate-read', 'cli-installed', 'release-native-observe-hold', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'sbox-installed-role', 'sbox-installed-metadata', 'brain-cli-installed', 'core-trade-portal', 'p6-native-capabilities'}
+E     
+E     Extra items in the left set:
+E     'p6-native-activation-calibration'
+E     
+E     Full diff:
+E       {
+E           'brain-b6-composed',
+E           'brain-b6-signin-ttl',
+E           'brain-cli-approved-installed',
+E           'brain-cli-installed',
+E           'cli-installed',
+E           'core-trade',
+E           'core-trade-portal',
+E     +     'p6-native-activation-calibration',
+E           'p6-native-capabilities',
+E           'p6-native-engine-prerequisite',
+E           'p6-native-image-build',
+E           'release-native-observe-hold',
+E           'sbox-installed-adv12',
+E           'sbox-installed-gate-read',
+E           'sbox-installed-gate-write',
+E           'sbox-installed-metadata',
+E           'sbox-installed-role',
+E       }
+______________ test_control_module_top_level_is_definitions_only _______________
+tests/unit/scaffold/test_linux_gate_precondition.py:890: in test_control_module_top_level_is_definitions_only
+    assert ast.unparse(node.test) == "__name__ == '__main__'"
+E   assert 'TYPE_CHECKING' == "__name__ == '__main__'"
+E     
+E     - __name__ == '__main__'
+E     + TYPE_CHECKING
+______ test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec ______
+tests/unit/scaffold/test_linux_gate_router.py:2342: in test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec
+    assert ast.dump(selected) == ast.dump(ast.parse("1200 if ttl_case else 180", mode="eval").body)
+E   assert "IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))" == "IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))"
+E     
+E     - IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))
+E     + IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:686: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+FAILED tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page
+FAILED tests/architecture/test_tripwires.py::test_e7_unix_grant_is_exact_live_and_context_bounded
+FAILED tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts
+FAILED tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[import socket\n]
+FAILED tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[from trader.adapters.base.sbox_client import SbxClient\n]
+FAILED tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[def send() -> None:\n    pass\n]
+FAILED tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[class Sender:\n    pass\n]
+FAILED tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[open('foreign', 'w')\n]
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+FAILED tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec
+14 failed, 3411 passed, 1 skipped in 1151.69s (0:19:11)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T16:43:59.729453+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 436096, "steps": {"snapshot": {"exit": 0, "seconds": 89.4, "tail": "{\"files\": 3085, \"directories\": 211, \"skipped\": 0}", "files": 3085, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1162.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 3411, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page", "kind": "failed", "fingerprint": "cc813b7b515e198d6cb50bad0c1545dc82f50b419141f6a128cf40f2ebf5a3b5", "lines": ["E   assert [\"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256\"] == []", "E", "E     Left contains one more item: \"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     \"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is \"", "E     +     'U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_e7_unix_grant_is_exact_live_and_context_bounded", "kind": "failed", "fingerprint": "59dadeb306f89b69fd3ff8294679ee042c5459743cb0c27e3c426d6b7937c8d3", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_e7_keyless_unix_context.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[import socket\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[from trader.adapters.base.sbox_client import SbxClient\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[def send() -> None:\\n    pass\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[class Sender:\\n    pass\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[open('foreign', 'w')\\n]", "kind": "failed", "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5", "lines": ["E   assert False", "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "3f896e5c96a026ea9f70ab30022ddffb2f8c7d45f25ddfef1fa03b957afe4c8a", "lines": ["E   AssertionError: assert ['src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in GateRead.__call__'] == []", "E", "E     Left contains one more item: 'src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in GateRead.__call__'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in '", "E     +     'GateRead.__call__',", "E     + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers", "kind": "failed", "fingerprint": "e38da3cdbf9ecb8dd6734affed00c5f6ce0c2e7a202b588a24dcf28fc7d48902", "lines": ["E   AssertionError: assert 54 == 57", "E    +  where 54 = len({'tests/safebox/vault/test_atomic_batch.py', 'tests/safebox/vault/test_subkeys.py', 'tests/unit/adapters/binance/test_trade_face.py', 'tests/safebox/sign/test_wsauth.py', 'tests/safebox/vault/test_vault_contract.py', 'tests/safebox/vault/test_names.py', 'tests/safebox/vault/test_file_vault_read.py', 'tests/unit/transport/test_sbox_client.py', 'tests/unit/store/test_risk_publ", "E    +    where {'tests/safebox/vault/test_atomic_batch.py', 'tests/safebox/vault/test_subkeys.py', 'tests/unit/adapters/binance/test_trade_face.py', 'tests/safebox/sign/test_wsauth.py', 'tests/safebox/vault/test_vault_contract.py', 'tests/safebox/vault/test_names.py', 'tests/safebox/vault/test_file_vault_read.py', 'tests/unit/transport/test_sbox_client.py', 'tests/unit/store/test_risk_publication"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes", "kind": "failed", "fingerprint": "01c434002cc1613397fdde4a6a8357bba3b67fc5b17b5802814946d97a16d220", "lines": ["E   AssertionError: assert {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'p6-native-activation-calibration', 'cli-installed', 'sbox-installed-gate-read', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'brain-cli-installed', 'sbox-installed-role', 'sbox-installed-metadata', 'core-trade-porta", "E", "E     Extra items in the left set:", "E     'p6-native-activation-calibration'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E     +     'p6-native-activation-calibration',", "E           'p6-native-capabilities',", "E           'p6-native-engine-prerequisite',", "E           'p6-native-image-build',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "8c769e0cab83a6f5b8c19efce8136c218208edaab9825baf76efd4f06b6bf988", "lines": ["E   AssertionError: assert {'sbox-installed-gate-write', 'sbox-installed-adv12', 'brain-b6-signin-ttl', 'p6-native-image-build', 'core-trade', 'p6-native-activation-calibration', 'cli-installed', 'release-native-observe-hold', 'sbox-installed-gate-read', 'p6-native-engine-prerequisite', 'brain-cli-approved-installed', 'brain-b6-composed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-ins", "E", "E     Extra items in the left set:", "E     'p6-native-activation-calibration'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E     +     'p6-native-activation-calibration',", "E           'p6-native-capabilities',", "E           'p6-native-engine-prerequisite',", "E           'p6-native-image-build',", "E           'release-native-observe-hold',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only", "kind": "failed", "fingerprint": "bc32752c83728db92cb33827ea63230707d3716df817d4fc4bb6393f0ae0106a", "lines": ["E   assert 'TYPE_CHECKING' == \"__name__ == '__main__'\"", "E", "E     - __name__ == '__main__'", "E     + TYPE_CHECKING"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec", "kind": "failed", "fingerprint": "efebc73aa236db8d8ff7355b3af01cf137d357d04ef892eecb50e1098c9c1d7e", "lines": ["E   assert \"IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))\" == \"IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))\"", "E", "E     - IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))", "E     + IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page
+  - failed: tests/architecture/test_tripwires.py::test_e7_unix_grant_is_exact_live_and_context_bounded
+  - failed: tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts
+  - failed: tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[import socket\n]
+  - failed: tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[from trader.adapters.base.sbox_client import SbxClient\n]
+  - failed: tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[def send() -> None:\n    pass\n]
+  - failed: tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[class Sender:\n    pass\n]
+  - failed: tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[open('foreign', 'w')\n]
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+  - failed: tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec
+RED QUAL-P16-TARGET67-CURRENT-3DE-XB-20261203: pytest-B: 15 finding(s)

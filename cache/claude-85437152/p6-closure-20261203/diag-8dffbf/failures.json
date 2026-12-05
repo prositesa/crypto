@@ -1,0 +1,2239 @@
+[
+ {
+  "id": "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+  "kind": "failed",
+  "fingerprint": "cc813b7b515e198d6cb50bad0c1545dc82f50b419141f6a128cf40f2ebf5a3b5",
+  "lines": [
+   "E   assert [\"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256\"] == []",
+   "E",
+   "E     Left contains one more item: \"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256\"",
+   "E",
+   "E     Full diff:",
+   "E     - []",
+   "E     + [",
+   "E     +     \"tests/unit/domain/test_custody_inventory.py:N [MOJ-1] '\\\\u0623\\\\xa9' is \"",
+   "E     +     'U+00E9 LATIN SMALL LETTER E WITH ACUTE read as cp1256',",
+   "E     + ]"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_tripwires.py::test_e7_unix_grant_is_exact_live_and_context_bounded",
+  "kind": "failed",
+  "fingerprint": "59dadeb306f89b69fd3ff8294679ee042c5459743cb0c27e3c426d6b7937c8d3",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = all(<generator object _assert_e7_keyless_unix_context.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts",
+  "kind": "failed",
+  "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[import socket\\n]",
+  "kind": "failed",
+  "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[from trader.adapters.base.sbox_client import SbxClient\\n]",
+  "kind": "failed",
+  "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[def send() -> None:\\n    pass\\n]",
+  "kind": "failed",
+  "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[class Sender:\\n    pass\\n]",
+  "kind": "failed",
+  "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_tripwires.py::test_the_shared_face_records_cannot_grow_io_or_behaviour[open('foreign', 'w')\\n]",
+  "kind": "failed",
+  "fingerprint": "a188d98fbb7b0123fe0d903955bfaec0580a680ba42f0759ee68ab76df63dfd5",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = all(<generator object _assert_shared_face_records.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "kind": "failed",
+  "fingerprint": "3f896e5c96a026ea9f70ab30022ddffb2f8c7d45f25ddfef1fa03b957afe4c8a",
+  "lines": [
+   "E   AssertionError: assert ['src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in GateRead.__call__'] == []",
+   "E",
+   "E     Left contains one more item: 'src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in GateRead.__call__'",
+   "E",
+   "E     Full diff:",
+   "E     - []",
+   "E     + [",
+   "E     +     'src/trader_safebox/gate/verbs.py:N [VEN-1] unlisted branch in '",
+   "E     +     'GateRead.__call__',",
+   "E     + ]"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]",
+  "kind": "failed",
+  "fingerprint": "862d9bb58e1319485c3601e7a34b93e69c748fd95b162f4acb9a73359f540a3b",
+  "lines": [
+   "E   AssertionError: no actual parent venue request arrived",
+   "E   assert False",
+   "E    +  where False = wait(90.0)",
+   "E    +    where wait = <threading.Event at 0x?: unset>.wait",
+   "E    +      where <threading.Event at 0x?: unset> = <tests.integration.execution.parent_loopback.ParentVenue object at 0x?>.arrived"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-3]",
+  "kind": "failed",
+  "fingerprint": "15a7a227b77c65e3e85fc2c6bb0eae3835551b8564a70a52c5639f8a1b6fef1f",
+  "lines": [
+   "E   assert 0 == 1",
+   "E    +  where 0 = len(())"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]",
+  "kind": "failed",
+  "fingerprint": "2317ca035988165acc1fdbc77fac931c1104738b464f5745751143080c8f8a79",
+  "lines": [
+   "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+   "E     File \"/work/tests/integration/execution/child_core.py\", line N, in <module>",
+   "E       main()",
+   "E       ~~~~^^",
+   "E     File \"/work/tests/integration/execution/child_core.py\", line N, in main",
+   "E       raise AssertionError(\"crash point was not reached\")",
+   "E   AssertionError: crash point was not reached"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection",
+  "kind": "failed",
+  "fingerprint": "8c63d6c7d00c6624b530c4b888420164804deef4008aa61b70d3f73e370cba7b",
+  "lines": [
+   "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+   "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in <module>",
+   "E       main()",
+   "E       ~~~~^^",
+   "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in main",
+   "E       asyncio.run(run_entry(risk, engine))",
+   "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+   "E       return runner.run(main)",
+   "E              ~~~~~~~~~~^^^^^^",
+   "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+   "E       return self._loop.run_until_complete(task)",
+   "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+   "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+   "E       return future.result()",
+   "E              ~~~~~~~~~~~~~^^",
+   "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in run_entry",
+   "E       raise AssertionError(\"the held original write result escaped the filled kill boundary\")",
+   "E   AssertionError: the held original write result escaped the filled kill boundary"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full",
+  "kind": "failed",
+  "fingerprint": "d07ada99605e5ec81c34f6a6638a1f284d69fda3322b2b9cfe541cdbe723f42a",
+  "lines": [
+   "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+   "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in <module>",
+   "E       main()",
+   "E       ~~~~^^",
+   "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in main",
+   "E       asyncio.run(send(risk, gate, settings))",
+   "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+   "E       return runner.run(main)",
+   "E              ~~~~~~~~~~^^^^^^",
+   "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+   "E       return self._loop.run_until_complete(task)",
+   "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+   "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+   "E       return future.result()",
+   "E              ~~~~~~~~~~~~~^^",
+   "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in send",
+   "E       raise AssertionError(\"the held original write escaped the CP-PWR kill boundary\")",
+   "E   AssertionError: the held original write escaped the CP-PWR kill boundary"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+  "kind": "failed",
+  "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+  "lines": [
+   "E   AssertionError"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name",
+  "kind": "failed",
+  "fingerprint": "acc9bfea936b7013a9531cb85fd20a1fbc2598fe4826b74c289ec0d8ba3f22ec",
+  "lines": [
+   "E   AssertionError: RateSource",
+   "E   assert not ('send_permit',)",
+   "E    +  where ('send_permit',) = write_names(('acquire', 'release', 'send_permit', 'settle'))"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[trade_face.py]",
+  "kind": "failed",
+  "fingerprint": "f671c321ace26b770a2a24810c4153dba72512114e520b9027f84b1ffd2b41e7",
+  "lines": [
+   "E   AssertionError: assert {'trader_domain', 'asyncio', 're', 'typing', 'trader', 'pydantic'} <= frozenset({'trader_domain', 'json', 'dataclasses', 'pathlib', 'enum', 'decimal', 're', 'typing', 'collections', 'trader', 'types', 'pydantic'})",
+   "E",
+   "E     Extra items in the left set:",
+   "E     'asyncio'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/binance_read/test_scope_law.py::test_the_actual_face_takes_exactly_its_named_names_and_gets_the_grant",
+  "kind": "failed",
+  "fingerprint": "d707712f83081ddde3c79b38b433029b1a11f7015e00442e7da4f9f5e65b3f60",
+  "lines": [
+   "E   AssertionError: assert {('asyncio', 'timeout'), ('asyncio', 'CancelledError')} == frozenset({('asyncio', 'timeout')})",
+   "E",
+   "E     Extra items in the left set:",
+   "E     ('asyncio', 'CancelledError')",
+   "E",
+   "E     Full diff:",
+   "E     - frozenset({",
+   "E     + {",
+   "E     +     (",
+   "E     +         'asyncio',",
+   "E     +         'CancelledError',",
+   "E     +     ),",
+   "E           (",
+   "E               'asyncio',",
+   "E               'timeout',",
+   "E           ),",
+   "E     - })",
+   "E     + }"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+  "kind": "failed",
+  "fingerprint": "4d3a3b4e012f0e41cfbd52144d28b2dd1a27962441d09c2ddab538633b5d0019",
+  "lines": [
+   "E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_MISSING'",
+   "E",
+   "E     - FROZEN_KEY_MISSING",
+   "E     + HELD_CUSTODY_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+  "kind": "failed",
+  "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541",
+  "lines": [
+   "E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'",
+   "E",
+   "E     - FROZEN_KEY_CHANGED",
+   "E     + HELD_CUSTODY_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+  "kind": "failed",
+  "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+  "lines": [
+   "E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+  "kind": "failed",
+  "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+  "lines": [
+   "E   deploy.router.supervisor.SupervisorError: service declaration refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+  "kind": "failed",
+  "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+  "lines": [
+   "E   deploy.router.supervisor.SupervisorError: service declaration refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+  "kind": "failed",
+  "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+  "lines": [
+   "E   deploy.router.supervisor.SupervisorError: service declaration refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+  "kind": "failed",
+  "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+  "lines": [
+   "E   deploy.router.supervisor.SupervisorError: service declaration refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+  "kind": "failed",
+  "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2",
+  "lines": [
+   "E   KeyError: 'bench'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+  "kind": "failed",
+  "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2",
+  "lines": [
+   "E   KeyError: 'bench'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+  "kind": "failed",
+  "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+  "lines": [
+   "E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]",
+  "kind": "failed",
+  "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8",
+  "lines": [
+   "E   KeyError: 'sbgk'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+  "kind": "failed",
+  "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2",
+  "lines": [
+   "E   KeyError: 'bench'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+  "kind": "failed",
+  "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+  "lines": [
+   "E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+  "kind": "failed",
+  "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+  "lines": [
+   "E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+  "kind": "failed",
+  "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+  "lines": [
+   "E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+  "kind": "failed",
+  "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541",
+  "lines": [
+   "E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'",
+   "E",
+   "E     - FROZEN_KEY_CHANGED",
+   "E     + HELD_CUSTODY_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+  "kind": "failed",
+  "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+  "lines": [
+   "E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+  "kind": "failed",
+  "fingerprint": "f4b675f601d54a087303351acbffcd57e214017ea88bbee524440ebe06564c71",
+  "lines": [
+   "E   AssertionError: assert 'HELD_PINS_REFUSED' == 'FROZEN_KEY_CHANGED'",
+   "E",
+   "E     - FROZEN_KEY_CHANGED",
+   "E     + HELD_PINS_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+  "kind": "failed",
+  "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+  "lines": [
+   "E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads",
+  "kind": "failed",
+  "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+  "lines": [
+   "E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+  "kind": "failed",
+  "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+  "lines": [
+   "E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+  "kind": "failed",
+  "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+  "lines": [
+   "E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+  "kind": "failed",
+  "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+  "lines": [
+   "E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+  "kind": "failed",
+  "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+  "lines": [
+   "E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_first_empty_state_holds_real_directory_without_a_vault_placeholder",
+  "kind": "failed",
+  "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them",
+  "kind": "failed",
+  "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]",
+  "kind": "failed",
+  "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]",
+  "kind": "failed",
+  "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written",
+  "kind": "failed",
+  "fingerprint": "e950554ecf07997ef15a296c6d515c8b61df212f02a49305afd1a011dd44a2c7",
+  "lines": [
+   "E   AssertionError:",
+   "E   - init pins refused",
+   "E   ?      -  ^",
+   "E   + init identity refused",
+   "E   ?       ++ ^^^^"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_bound_answer_without_created_vault_never_gets_root_finalization",
+  "kind": "failed",
+  "fingerprint": "251d1427254ef1b41c04f5e9cfb5efd85269af6d4166286e7e4843de3ff8bab9",
+  "lines": [
+   "E   AssertionError: assert 'init pins refused' == 'init vault completion refused'",
+   "E",
+   "E     - init vault completion refused",
+   "E     + init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_init_completion_keeps_the_original_state_directory_custody",
+  "kind": "failed",
+  "fingerprint": "fdd9f4bdd405091fc665f39b86d2120d14f5ab06756b157f968db8f893264ce2",
+  "lines": [
+   "E   AssertionError: assert 'init pins refused' == 'init state directory changed'",
+   "E",
+   "E     - init state directory changed",
+   "E     + init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound",
+  "kind": "failed",
+  "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused",
+  "kind": "failed",
+  "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused",
+  "kind": "failed",
+  "fingerprint": "33319b301531340d270c185104a9ee5ac9d9c88f3d183440acf3487448340805",
+  "lines": [
+   "E   AssertionError: assert 'init pins refused' == 'init namespace differs'",
+   "E",
+   "E     - init namespace differs",
+   "E     + init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused",
+  "kind": "failed",
+  "fingerprint": "881d94e3e652895f3132865cdf5b417836801a22db6d7323adfee4b347d353fa",
+  "lines": [
+   "E   AssertionError: assert 'init pins refused' == 'init daemon generation changed'",
+   "E",
+   "E     - init daemon generation changed",
+   "E     + init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused",
+  "kind": "failed",
+  "fingerprint": "3a63d03090b334cdfa238854f543791bd944d6f35cbe877f37744ce0afcbc49b",
+  "lines": [
+   "E   AssertionError: assert 'init pins refused' == 'init held record changed'",
+   "E",
+   "E     - init held record changed",
+   "E     + init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]",
+  "kind": "failed",
+  "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937",
+  "lines": [
+   "E   AssertionError: assert 'init pins refused' == 'init custody changed'",
+   "E",
+   "E     - init custody changed",
+   "E     + init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]",
+  "kind": "failed",
+  "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937",
+  "lines": [
+   "E   AssertionError: assert 'init pins refused' == 'init custody changed'",
+   "E",
+   "E     - init custody changed",
+   "E     + init pins refused"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records",
+  "kind": "failed",
+  "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent",
+  "kind": "failed",
+  "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+  "lines": [
+   "E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound",
+  "kind": "failed",
+  "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8",
+  "lines": [
+   "E   KeyError: 'sbgk'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names",
+  "kind": "failed",
+  "fingerprint": "5119b8d26a9ef50eb54c89f2cb1b3ea5cce1c8ad845b7c2f214ddce781300060",
+  "lines": [
+   "E   AssertionError: WORKSHOP_VAULT_KEY_REFUSED",
+   "E",
+   "E   assert 'WORKSHOP_VAULT_KEY_REFUSED\\n' in {'', 'COIN_M', 'UNARMED', 'core-key-borrow', 'IMAGE liveness metadata absent', 'USD_M', 'core.db', '/usr/local/lib/python3.14/site-packages/deploy/router', 'IMAGE installation helper release differs', 'IMAGE CLI arguments refused', 'market', 'One deadline and one actual Core lifetime for both metadata reads and cleanup.', 'IMAGE VERSION result refused',"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/execution/test_ids.py::test_the_original_catalogues_and_amended_role_append_order_are_exact",
+  "kind": "failed",
+  "fingerprint": "94b7b7a798fec3ac317bdd177fbfabad9bd48b236f573a428fdc5fed23a0aa10",
+  "lines": [
+   "E   AssertionError: assert ('PRIMARY', 'PROTECT_STOP', 'PROTECT_TP', 'PROTECT_TRAIL', 'AMEND', 'CANCEL_ENTRY', 'CLEANUP', 'SETTING_MARGIN', 'SETTING_LEVERAGE', 'EMERGENCY', 'OUTAGE_CLOSE', 'KILL_FLATTEN', 'LIQ_REDUCE', 'EXCESS_CLOSE', 'MANAGEMENT_CLOSE', 'MANAGEMENT_REDUCE') == ('PRIMARY', 'PROTECT_STOP', 'PROTECT_TP', 'PROTECT_TRAIL', 'AMEND', 'CANCEL_ENTRY', 'CLEANUP', 'SETTING_MARGIN', 'SETTING",
+   "E",
+   "E     Left contains 2 more items, first extra item: 'MANAGEMENT_CLOSE'",
+   "E",
+   "E     Full diff:",
+   "E       (",
+   "E           'PRIMARY',",
+   "E           'PROTECT_STOP',",
+   "E           'PROTECT_TP',",
+   "E           'PROTECT_TRAIL',",
+   "E           'AMEND',",
+   "E           'CANCEL_ENTRY',",
+   "E           'CLEANUP',",
+   "E           'SETTING_MARGIN',",
+   "E           'SETTING_LEVERAGE',",
+   "E           'EMERGENCY',",
+   "E           'OUTAGE_CLOSE',",
+   "E           'KILL_FLATTEN',",
+   "E           'LIQ_REDUCE',",
+   "E           'EXCESS_CLOSE',",
+   "E     +     'MANAGEMENT_CLOSE',",
+   "E     +     'MANAGEMENT_REDUCE',",
+   "E       )"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/execution/test_oms_property_inputs.py::test_op2_fresh_native_fixture_equals_original_and_is_independent[0]",
+  "kind": "failed",
+  "fingerprint": "7a22570557efdcdb2838f81adf36fd52b8def0be2cbf1e9ec9cae316849ca899",
+  "lines": [
+   "E   AssertionError: assert IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc",
+   "E",
+   "E     Matching attributes:",
+   "E     ['intent_id',",
+   "E      'scope',",
+   "E      'key',",
+   "E      'family',",
+   "E      'origin',",
+   "E      'created_utc_ns',",
+   "E      'ttl_ns',",
+   "E      'state',",
+   "E      'dispatch_keys',",
+   "E      'request',",
+   "E      'protected_quantity']",
+   "E     Differing attributes:",
+   "E     ['verdict', 'approval']",
+   "E",
+   "E     Drill down into differing attribute verdict:",
+   "E       verdict: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decim",
+   "E",
+   "E       Full diff:",
+   "E       - RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.2",
+   "E       ?                                                                                                                                                                                                                                                                                                                                                                                                       ",
+   "E       + RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.2",
+   "E       ?                                                                                                                                                                                                                                                                                                                                                                                                       ",
+   "E",
+   "E     Drill down into differing attribute approval:",
+   "E       approval: ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order",
+   "E",
+   "E       Full diff:",
+   "E       - ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8cd06cc9a22019dbddf8813c6556a7b3eed08d6916e63966edb8bdc3147d974e', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<O",
+   "E       ?                                                                              ^^^^^^^ ^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^ ^^^^^ ^^^^^^^^^^^ ^^^^^^^^                                                                                                                                                                                                                                                       ",
+   "E       + ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<O",
+   "E       ?                                                                              ^^^^^^^^^^^ ^  ^^^^^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^ ^ ^^^^^^^^^^^^^^                                                                                                                                                                                                                                                       "
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/execution/test_oms_property_inputs.py::test_op2_fresh_native_fixture_equals_original_and_is_independent[1]",
+  "kind": "failed",
+  "fingerprint": "7a22570557efdcdb2838f81adf36fd52b8def0be2cbf1e9ec9cae316849ca899",
+  "lines": [
+   "E   AssertionError: assert IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc",
+   "E",
+   "E     Matching attributes:",
+   "E     ['intent_id',",
+   "E      'scope',",
+   "E      'key',",
+   "E      'family',",
+   "E      'origin',",
+   "E      'created_utc_ns',",
+   "E      'ttl_ns',",
+   "E      'state',",
+   "E      'dispatch_keys',",
+   "E      'request',",
+   "E      'protected_quantity']",
+   "E     Differing attributes:",
+   "E     ['verdict', 'approval']",
+   "E",
+   "E     Drill down into differing attribute verdict:",
+   "E       verdict: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decim",
+   "E",
+   "E       Full diff:",
+   "E       - RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.2",
+   "E       ?                                                                                                                                                                                                                                                                                                                                                                                                       ",
+   "E       + RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.2",
+   "E       ?                                                                                                                                                                                                                                                                                                                                                                                                       ",
+   "E",
+   "E     Drill down into differing attribute approval:",
+   "E       approval: ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order",
+   "E",
+   "E       Full diff:",
+   "E       - ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8cd06cc9a22019dbddf8813c6556a7b3eed08d6916e63966edb8bdc3147d974e', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<O",
+   "E       ?                                                                              ^^^^^^^ ^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^ ^^^^^ ^^^^^^^^^^^ ^^^^^^^^                                                                                                                                                                                                                                                       ",
+   "E       + ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<O",
+   "E       ?                                                                              ^^^^^^^^^^^ ^  ^^^^^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^ ^ ^^^^^^^^^^^^^^                                                                                                                                                                                                                                                       "
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/execution/test_oms_property_inputs.py::test_op2_fresh_native_fixture_equals_original_and_is_independent[4000000000]",
+  "kind": "failed",
+  "fingerprint": "7a22570557efdcdb2838f81adf36fd52b8def0be2cbf1e9ec9cae316849ca899",
+  "lines": [
+   "E   AssertionError: assert IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc",
+   "E",
+   "E     Matching attributes:",
+   "E     ['intent_id',",
+   "E      'scope',",
+   "E      'key',",
+   "E      'family',",
+   "E      'origin',",
+   "E      'created_utc_ns',",
+   "E      'ttl_ns',",
+   "E      'state',",
+   "E      'dispatch_keys',",
+   "E      'request',",
+   "E      'protected_quantity']",
+   "E     Differing attributes:",
+   "E     ['verdict', 'approval']",
+   "E",
+   "E     Drill down into differing attribute verdict:",
+   "E       verdict: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decim",
+   "E",
+   "E       Full diff:",
+   "E       - RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.2",
+   "E       ?                                                                                                                                                                                                                                                                                                                                                                                                       ",
+   "E       + RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.2",
+   "E       ?                                                                                                                                                                                                                                                                                                                                                                                                       ",
+   "E",
+   "E     Drill down into differing attribute approval:",
+   "E       approval: ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order",
+   "E",
+   "E       Full diff:",
+   "E       - ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8cd06cc9a22019dbddf8813c6556a7b3eed08d6916e63966edb8bdc3147d974e', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<O",
+   "E       ?                                                                              ^^^^^^^ ^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^ ^^^^^ ^^^^^^^^^^^ ^^^^^^^^                                                                                                                                                                                                                                                       ",
+   "E       + ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<O",
+   "E       ?                                                                              ^^^^^^^^^^^ ^  ^^^^^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^ ^ ^^^^^^^^^^^^^^                                                                                                                                                                                                                                                       "
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+  "kind": "failed",
+  "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+  "lines": [
+   "E   OSError: synthetic uncertain delivery"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+  "kind": "failed",
+  "fingerprint": "a118e76b8215db44b015baf8afda8972061a9e4376a10444ac08ee3644792f7d",
+  "lines": [
+   "E   assert not True",
+   "E    +  where True = any(<generator object _published_hidden_queue_snapshot.<locals>.<genexpr> at 0x?>)"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+  "kind": "failed",
+  "fingerprint": "9ddf3dc9bd3537c14c67d8a3f9a018f555719a7de609690e5f6efa8b10d6a9da",
+  "lines": [
+   "E   trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CONTEXT_RETIREMENT_UNCONFIRMED",
+   "E   LookupError: synthetic unexpected status fsync failure"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report[forward_unknown]",
+  "kind": "failed",
+  "fingerprint": "142043b959ec12b877c0d5fad1beb6dca65d25860ce57d10e8a4f17125193756",
+  "lines": [
+   "E   LookupError: synthetic Core send failed after genuine forward"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+  "kind": "failed",
+  "fingerprint": "142043b959ec12b877c0d5fad1beb6dca65d25860ce57d10e8a4f17125193756",
+  "lines": [
+   "E   LookupError: synthetic Core send failed after genuine forward"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_brain_human_canary.py::test_failed_future_does_not_retire_original_uncertain_delivery_debt",
+  "kind": "failed",
+  "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+  "lines": [
+   "E   OSError: synthetic uncertain delivery"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_default_app_paper_lifecycle.py::test_actual_app_paper_ioc_and_same_store_reopen_with_original_brain_health",
+  "kind": "failed",
+  "fingerprint": "9c30f919d934305fb6569e0ff36f66b682b3d1dcc42e4da313ebad5e52eb0594",
+  "lines": [
+   "E   assert None is True",
+   "E    +  where None = AiHealthFacts(ai_available=None, malformed_ai_response=None).ai_available",
+   "E    +    where AiHealthFacts(ai_available=None, malformed_ai_response=None) = facts()",
+   "E    +      where facts = <trader_domain.ai_health.BoundAiHealth object at 0x?>.facts",
+   "E    +        where <trader_domain.ai_health.BoundAiHealth object at 0x?> = <trader.sys.service.execution_bootstrap.ProductionExecutionBootstrap object at 0x?>._ai_health"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+  "kind": "failed",
+  "fingerprint": "abeb20a619a43d5091b64b8fdcd09f8da8efd7eec242f43b7578262ab5d0eb45",
+  "lines": [
+   "E   AssertionError: assert <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'> is None",
+   "E    +  where <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>).code"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation",
+  "kind": "failed",
+  "fingerprint": "0431d508c64ab9fe828c4b6ed52806f6ebfd6e76f3d283d3701bfde718532a70",
+  "lines": [
+   "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_operation_turn'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck",
+  "kind": "failed",
+  "fingerprint": "0431d508c64ab9fe828c4b6ed52806f6ebfd6e76f3d283d3701bfde718532a70",
+  "lines": [
+   "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_operation_turn'"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+  "kind": "failed",
+  "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+  "lines": [
+   "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+  "kind": "failed",
+  "fingerprint": "7bc15ae50b142d2536bc931314043c8bc0842bdb98d5c8543566a7aeacc500d4",
+  "lines": [
+   "E   AssertionError: {'approved_notional_fraction': None, 'approved_notional_usd': None, 'approved_quantity': None, 'binding_constraint': None, ...}",
+   "E   assert None is not None"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_native_session_duplicate_generation.py::test_same_generation_for_late_subscriber_preserves_existing_buffer",
+  "kind": "failed",
+  "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+  "lines": [
+   "E   asyncio.exceptions.CancelledError",
+   "E   TimeoutError"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+  "kind": "failed",
+  "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+  "lines": [
+   "E   asyncio.exceptions.CancelledError",
+   "E   TimeoutError",
+   "E   Failed: DID NOT RAISE InvalidCommit"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+  "kind": "error",
+  "fingerprint": "6ca704227f4be324b967fd802a569ff9561e8f55640220d93b4ddf8a1de6765d",
+  "lines": [
+   "E   TimeoutError",
+   "E   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-16312 (<lambda>)",
+   "E   Enable tracemalloc to get traceback where the object was allocated.",
+   "E   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info."
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+  "kind": "failed",
+  "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+  "lines": [
+   "E   assert False"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+  "kind": "failed",
+  "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+  "lines": [
+   "E   assert False"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/store/test_e4_migrate.py::test_unknown_database_schema_is_not_assumed_zero",
+  "kind": "failed",
+  "fingerprint": "2f176eaf9e5a80e367a47876fd0314dd333273215c01884d9f600e4a2f27be4c",
+  "lines": [
+   "E   trader.store.migrate.MigrationError: NO_MIGRATION_FOR_DATABASE"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "kind": "failed",
+  "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+  "lines": [
+   "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases",
+  "kind": "failed",
+  "fingerprint": "1179370ec8616720c5f57e9cf6c5f531fd1639e66c3598daa5875fb37656bc7a",
+  "lines": [
+   "E   AssertionError: assert ['src/trader_safebox/gate/attest.py:N sqlite3.connect', 'src/trader_safebox/ledger.py:N sqlite3.connect', 'src/trader_safebox/ledger.py:N sqlite3.connect', 'src/trader_safebox/ledger.py:N sqlite3.connect'] == []",
+   "E",
+   "E     Left contains 4 more items, first extra item: 'src/trader_safebox/gate/attest.py:N sqlite3.connect'",
+   "E",
+   "E     Full diff:",
+   "E     - []",
+   "E     + [",
+   "E     +     'src/trader_safebox/gate/attest.py:N sqlite3.connect',",
+   "E     +     'src/trader_safebox/ledger.py:N sqlite3.connect',",
+   "E     +     'src/trader_safebox/ledger.py:N sqlite3.connect',",
+   "E     +     'src/trader_safebox/ledger.py:N sqlite3.connect',",
+   "E     + ]"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/store/test_single_writer.py::test_the_safe_box_opens_exactly_its_pinned_own_databases",
+  "kind": "failed",
+  "fingerprint": "24de15b6432efc405b50bc90041f748113d47f3cf351c878356b4a3ea187713c",
+  "lines": [
+   "E   AssertionError: PosixPath('/work/src/trader_safebox/ledger.py')",
+   "E   assert 3 == 2",
+   "E    +  where 3 = len([Finding(line=353, what='sqlite3.connect'), Finding(line=324, what='sqlite3.connect'), Finding(line=382, what='sqlite3.connect')])",
+   "E    +    where [Finding(line=353, what='sqlite3.connect'), Finding(line=324, what='sqlite3.connect'), Finding(line=382, what='sqlite3.connect')] = find_openers('\"\"\"The sbox.db hash-chained ledger of events (task SI5, ledger.py).\\n\\nOwner document: .cache/si-design/PLAN.md 4.3 (\"ledger.py: the sbox.db hash chain\"), 4.18\\n    (sbox.db: WAL mode; state that must survive a power loss uses synchronous"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/store/test_single_writer.py::test_the_attest_store_pin_requires_actual_existing_owned_native_open",
+  "kind": "failed",
+  "fingerprint": "77854352fd0aecb71807069a11535901085c1db7249dad27252e4d22ce5ebbfe",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = attest_store_has_owned_open('\"\"\"SI6A paired DATA ABI on SI5\\'s existing ``attest``/``charter.get`` verbs.\\n\\nThe SI5 table dispatcher supplies an actual admitted lease AFTER reading a complete\\ncanonical v1 frame. ``Receiver.handlers`` fits its TableHandler extension; it does\\nnot register a permission, start a listener, grant authority or initialise sbox.db.\\nThe table below"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec",
+  "kind": "failed",
+  "fingerprint": "efebc73aa236db8d8ff7355b3af01cf137d357d04ef892eecb50e1098c9c1d7e",
+  "lines": [
+   "E   assert \"IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))\" == \"IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))\"",
+   "E",
+   "E     - IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180))",
+   "E     + IfExp(test=Name(id='image_case', ctx=Load()), body=Constant(value=5400), orelse=IfExp(test=Name(id='ttl_case', ctx=Load()), body=Constant(value=1200), orelse=Constant(value=180)))"
+  ],
+  "shard": "S1"
+ },
+ {
+  "id": "tests/hardening/h1/test_gate_path.py::test_a_guard_rate_answer_of_a_racing_retry_never_settles_the_original",
+  "kind": "failed",
+  "fingerprint": "efd399c3139a912e341033a59596ece8926deb334bf4fd13ba6dc609676002cb",
+  "lines": [
+   "E   AssertionError: assert 0 == 1",
+   "E    +  where 0 = _posts(FaceRig(clock=<trader_domain.clock.ManualClock object at 0x?>, venue=FakeBinance(symbols=3,orders=0,algos=0), sink=<tests.unit.execution.e11_support.MemoryJournal object at 0x?>, events=Events(rows=[('TX1', DispatchKey(intent_id='ti_YCFWEGKFKB4M1ZF419XZZ87DT9', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), 'boot-face-1#1', 11000000000), ('TX2', Dispatc",
+   "E    +    where 'manL00A6W1DQ25J0Z3S326A565PJ9MKM' = FaceEntry(intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id=None, opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trad"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/hardening/h1/test_mutations.py::test_m09_a_gate_answer_of_another_request_taken_as_its_own",
+  "kind": "failed",
+  "fingerprint": "efd399c3139a912e341033a59596ece8926deb334bf4fd13ba6dc609676002cb",
+  "lines": [
+   "E   AssertionError: assert 0 == 1",
+   "E    +  where 0 = _posts(FaceRig(clock=<trader_domain.clock.ManualClock object at 0x?>, venue=FakeBinance(symbols=3,orders=0,algos=0), sink=<tests.unit.execution.e11_support.MemoryJournal object at 0x?>, events=Events(rows=[('TX1', DispatchKey(intent_id='ti_YCFWEGKFKB4M1ZF419XZZ87DT9', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), 'boot-face-1#1', 11000000000), ('TX2', Dispatc",
+   "E    +    where 'manL00A6W1DQ25J0Z3S326A565PJ9MKM' = FaceEntry(intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id=None, opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trad"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/hardening/h2/test_power_cut.py::test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock",
+  "kind": "failed",
+  "fingerprint": "6f99fd16a32c1e7973c72dce741714e11830f5d811082242170a1a0aeef5c9e0",
+  "lines": [
+   "E   AssertionError: assert Fraction(33, 1003) == Fraction(46, 1003)",
+   "E    +  where Fraction(33, 1003) = loss(Rational(numerator=957, denominator=1000))",
+   "E    +    where loss = DayLedger(day_key=20834, start_nav=Rational(numerator=1003, denominator=1000), start_equity=Decimal('1003'), realized_net=Rational(numerator=-33, denominator=1), latched=False).loss",
+   "E    +      where DayLedger(day_key=20834, start_nav=Rational(numerator=1003, denominator=1000), start_equity=Decimal('1003'), realized_net=Rational(numerator=-33, denominator=1), latched=False) = RiskState(book=<RiskBook.SIMULATION: 'SIMULATION'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=N",
+   "E    +    and   Rational(numerator=957, denominator=1000) = NavLedger(equity=Decimal('957'), reference_capital=Decimal('1000'), units=Rational(numerator=1000, denominator=1), nav=Rational(numerator=957, denominator=1000), hwm_nav=Rational(numerator=1003, denominator=1000), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1003, denominator=1000), estimated=False",
+   "E    +      where NavLedger(equity=Decimal('957'), reference_capital=Decimal('1000'), units=Rational(numerator=1000, denominator=1), nav=Rational(numerator=957, denominator=1000), hwm_nav=Rational(numerator=1003, denominator=1000), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1003, denominator=1000), estimated=False) = RiskState(book=<RiskBook.SIMULATION: '",
+   "E    +  and   Fraction(46, 1003) = Fraction(46, 1003)"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/hardening/h3/test_secret_canary.py::test_core_write_path_holds_no_canary_from_its_environment_or_the_venue[venue-echo]",
+  "kind": "failed",
+  "fingerprint": "6b1205cecebc8d5b81568f1c40275b05fc03c276cab91d7f6c26caa31c930fd9",
+  "lines": [
+   "E   assert 0 == 1",
+   "E    +  where 0 = len([])",
+   "E    +    where [] = <tests.hardening.h3.test_secret_canary._EchoGate object at 0x?>.calls"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/hardening/h4/test_drift_mutations.py::test_m02_a_skipped_per_instrument_failure_is_caught",
+  "kind": "failed",
+  "fingerprint": "4251abef0ced886e6c4bfc25a992c232c5950b3003a043c4c40e6696b2b5fab7",
+  "lines": [
+   "E   tests.hardening.h4.test_drift_mutations.MutantNotAppliedError:                 return VenueResult(result.outcome, None)",
+   "E               rows.extend(result.snapshot)"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+  "kind": "failed",
+  "fingerprint": "142043b959ec12b877c0d5fad1beb6dca65d25860ce57d10e8a4f17125193756",
+  "lines": [
+   "E   LookupError: synthetic Core send failed after genuine forward"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/consent/test_ceiling_view_wire.py::test_getter_preserves_original_view_and_hash_inputs",
+  "kind": "failed",
+  "fingerprint": "79e307823ca8b4c3809b757981eb577fdb5e32ef6cb10ed00df8428782080cd8",
+  "lines": [
+   "E   AssertionError: assert {'sha256', 'numbers', 'effective', 'version'} == {'sha256', 'numbers', 'version'}",
+   "E",
+   "E     Extra items in the left set:",
+   "E     'effective'",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E     +     'effective',",
+   "E           'numbers',",
+   "E           'sha256',",
+   "E           'version',",
+   "E       }"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_attest_admission.py::test_stop_refuses_live_worker_after_its_original_join_budget",
+  "kind": "failed",
+  "fingerprint": "eb366b0caade9486b84850baa692561a8f1dda95c7c3f855a8e939714b660627",
+  "lines": [
+   "+ Exception Group Traceback (most recent call last):",
+   "  |   File \"/work/tests/safebox/gate/test_attest_admission.py\", line N, in test_stop_refuses_live_worker_after_its_original_join_budget",
+   "  |     listener.stop()",
+   "  |     ~~~~~~~~~~~~~^^",
+   "  |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "  |     raise retirement from None",
+   "  | trader_safebox.gate.server.ListenerRetirementError: listener retirement unconfirmed (1 sub-exception)",
+   "  +-+---------------- 1 ----------------",
+   "    | Traceback (most recent call last):",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_threads(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_threads",
+   "    |     raise failures[0]",
+   "    | trader_safebox.gate.server.ServerError: listener retirement unconfirmed",
+   "    +------------------------------------"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_listener_retained_close_debt.py::test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt",
+  "kind": "failed",
+  "fingerprint": "4e463616dad77cdba6f0fc9e60df5ef0ad9dbe8f20feb31f006a4b7d250b5854",
+  "lines": [
+   "+ Exception Group Traceback (most recent call last):",
+   "  |   File \"/work/tests/safebox/gate/test_listener_retained_close_debt.py\", line N, in test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt",
+   "  |     listener.stop()",
+   "  |     ~~~~~~~~~~~~~^^",
+   "  |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "  |     raise retirement from None",
+   "  | trader_safebox.gate.server.ListenerRetirementError: listener retirement unconfirmed (1 sub-exception)",
+   "  +-+---------------- 1 ----------------",
+   "    | Traceback (most recent call last):",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     self._stop_threads(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_threads",
+   "    |     raise failures[0]",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_threads",
+   "    |     self._socket.close()",
+   "    |     ~~~~~~~~~~~~~~~~~~^^",
+   "    |   File \"/work/tests/safebox/gate/test_listener_retained_close_debt.py\", line N, in close",
+   "    |     raise primary  # The caller must retain the uncertainty as visible debt.",
+   "    |     ^^^^^^^^^^^^^",
+   "    | OSError: public retained socket close debt",
+   "    +------------------------------------"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_listener_retirement_races.py::test_stop_cannot_report_clean_while_a_handshake_can_still_spawn",
+  "kind": "failed",
+  "fingerprint": "7e5d6de0d307db636c44080c0f615c8b3658271c900506b1eee9d7dd5009e1e1",
+  "lines": [
+   "E   AssertionError: assert False",
+   "E    +  where False = isinstance(ListenerRetirementError('listener retirement unconfirmed', [ServerError('listener retirement unconfirmed')]), ServerError)"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_listener_retirement_races.py::test_stop_handles_worker_registered_before_its_real_start",
+  "kind": "failed",
+  "fingerprint": "7e5d6de0d307db636c44080c0f615c8b3658271c900506b1eee9d7dd5009e1e1",
+  "lines": [
+   "E   AssertionError: assert False",
+   "E    +  where False = isinstance(ListenerRetirementError('listener retirement unconfirmed', [ServerError('listener retirement unconfirmed')]), ServerError)"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_listener_retirement_races.py::test_root_maintenance_retains_owner_while_worker_is_unretired",
+  "kind": "failed",
+  "fingerprint": "1a287ac8fe0c4d54b246f364fa7a41cc81ae1613b5aec0bde69269323f93ba13",
+  "lines": [
+   "+ Exception Group Traceback (most recent call last):",
+   "  |   File \"/work/tests/safebox/gate/test_listener_retirement_races.py\", line N, in test_root_maintenance_retains_owner_while_worker_is_unretired",
+   "  |     listener.stop()",
+   "  |     ~~~~~~~~~~~~~^^",
+   "  |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "  |     raise retirement from None",
+   "  | trader_safebox.gate.server.ListenerRetirementError: listener retirement unconfirmed (1 sub-exception)",
+   "  +-+---------------- 1 ----------------",
+   "    | Traceback (most recent call last):",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     self._stop_threads(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_threads",
+   "    |     raise failures[0]",
+   "    | trader_safebox.gate.server.ServerError: listener retirement unconfirmed",
+   "    +------------------------------------"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_listener_retirement_races.py::test_maintenance_socket_close_failure_still_retires_its_worker",
+  "kind": "failed",
+  "fingerprint": "385f964f599708abc94f832ce8e4ade4e6aea966ec03408d2dd826b564f7b3b7",
+  "lines": [
+   "+ Exception Group Traceback (most recent call last):",
+   "  |   File \"/work/tests/safebox/gate/test_listener_retirement_races.py\", line N, in test_maintenance_socket_close_failure_still_retires_its_worker",
+   "  |     listener.stop()",
+   "  |     ~~~~~~~~~~~~~^^",
+   "  |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "  |     raise retirement from None",
+   "  | trader_safebox.gate.server.ListenerRetirementError: listener retirement unconfirmed (1 sub-exception)",
+   "  +-+---------------- 1 ----------------",
+   "    | Traceback (most recent call last):",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     self._stop_threads(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_threads",
+   "    |     raise failures[0]",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     self._stop_threads(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_threads",
+   "    |     raise failures[0]",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_threads",
+   "    |     self._socket.close()",
+   "    |     ~~~~~~~~~~~~~~~~~~^^",
+   "    |   File \"/work/tests/safebox/gate/test_listener_retirement_races.py\", line N, in close",
+   "    |     raise primary",
+   "    | OSError: public close uncertainty",
+   "    +------------------------------------"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_listener_retirement_races.py::test_concurrent_stops_keep_one_actual_maintenance_owner",
+  "kind": "failed",
+  "fingerprint": "7e5d6de0d307db636c44080c0f615c8b3658271c900506b1eee9d7dd5009e1e1",
+  "lines": [
+   "E   AssertionError: assert False",
+   "E    +  where False = isinstance(ListenerRetirementError('listener retirement unconfirmed', [ServerError('listener retirement unconfirmed')]), ServerError)"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_listener_stop_deadline.py::test_second_actual_worker_does_not_renew_original_stop_deadline",
+  "kind": "failed",
+  "fingerprint": "7e5d6de0d307db636c44080c0f615c8b3658271c900506b1eee9d7dd5009e1e1",
+  "lines": [
+   "E   AssertionError: assert False",
+   "E    +  where False = isinstance(ListenerRetirementError('listener retirement unconfirmed', [ServerError('listener retirement unconfirmed')]), ServerError)"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_maintenance_owner_debt.py::test_owner_retains_actual_close_failure_across_repeated_stop",
+  "kind": "failed",
+  "fingerprint": "c0b4ce271078f55a58ca9ce2293abd82ed4cbcbda71b17734c016081f608ff61",
+  "lines": [
+   "+ Exception Group Traceback (most recent call last):",
+   "  |   File \"/work/tests/safebox/gate/test_maintenance_owner_debt.py\", line N, in test_owner_retains_actual_close_failure_across_repeated_stop",
+   "  |     listener.stop()",
+   "  |     ~~~~~~~~~~~~~^^",
+   "  |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "  |     raise retirement from None",
+   "  | trader_safebox.gate.server.ListenerRetirementError: listener retirement unconfirmed (1 sub-exception)",
+   "  +-+---------------- 1 ----------------",
+   "    | Traceback (most recent call last):",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     owner.close()",
+   "    |     ~~~~~~~~~~~^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in close",
+   "    |     raise self._close_failure",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     owner.close()",
+   "    |     ~~~~~~~~~~~^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in close",
+   "    |     raise self._close_failure",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in close",
+   "    |     os.close(descriptor)",
+   "    |     ~~~~~~~~^^^^^^^^^^^^",
+   "    |   File \"/work/tests/safebox/gate/test_maintenance_owner_debt.py\", line N, in close",
+   "    |     raise failure",
+   "    | OSError: [Errno 5] owner node close debt",
+   "    +------------------------------------"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/gate/test_maintenance_owner_debt.py::test_start_primary_and_actual_owner_close_error_are_both_retained",
+  "kind": "failed",
+  "fingerprint": "95639e22a43df485e1af4e0a54052085f5cd7a8afce21836e895918b6896e32d",
+  "lines": [
+   "+ Exception Group Traceback (most recent call last):",
+   "  |   File \"/work/tests/safebox/gate/test_maintenance_owner_debt.py\", line N, in test_start_primary_and_actual_owner_close_error_are_both_retained",
+   "  |     listener.stop()",
+   "  |     ~~~~~~~~~~~~~^^",
+   "  |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "  |     raise retirement from None",
+   "  | trader_safebox.gate.server.ListenerRetirementError: listener retirement unconfirmed (1 sub-exception)",
+   "  +-+---------------- 1 ----------------",
+   "    | Traceback (most recent call last):",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     owner.close()",
+   "    |     ~~~~~~~~~~~^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in close",
+   "    |     raise self._close_failure",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     owner.close()",
+   "    |     ~~~~~~~~~~~^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in close",
+   "    |     raise self._close_failure",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in stop",
+   "    |     self._stop_owned(deadline)",
+   "    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_owned",
+   "    |     self._stop_root_maintenance(owner, deadline)",
+   "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in _stop_root_maintenance",
+   "    |     owner.close()",
+   "    |     ~~~~~~~~~~~^^",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in close",
+   "    |     raise self._close_failure",
+   "    |   File \"/work/src/trader_safebox/gate/server.py\", line N, in close",
+   "    |     os.close(descriptor)",
+   "    |     ~~~~~~~~^^^^^^^^^^^^",
+   "    |   File \"/work/tests/safebox/gate/test_maintenance_owner_debt.py\", line N, in close",
+   "    |     raise cleanup",
+   "    | OSError: [Errno 5] maintenance node close failed",
+   "    +------------------------------------"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/safebox/test_request_builders.py::test_the_binance_read_rows_are_the_p5_signed_reads_with_their_weights",
+  "kind": "failed",
+  "fingerprint": "0694089c8d05dfec1974809b4e61694e5de31a1880c835a4b6a75b553776d8a5",
+  "lines": [
+   "E   AssertionError: assert {'/fapi/v1/order': (1, None), '/fapi/v1/algoOrder': (1, None), '/fapi/v1/openOrders': (1, 40), '/fapi/v1/openAlgoOrders': (1, 40), '/fapi/v1/allOrders': (5, None), '/fapi/v1/allAlgoOrders': (5, None), '/fapi/v1/userTrades': (5, None), '/fapi/v1/forceOrders': (20, 50), '/fapi/v1/income': (30, None), '/fapi/v1/symbolConfig': (5, None), '/fapi/v1/accountConfig': (5, None), ",
+   "E",
+   "E     Common items:",
+   "E     {'/fapi/v1/accountConfig': (5, None),",
+   "E      '/fapi/v1/algoOrder': (1, None),",
+   "E      '/fapi/v1/allAlgoOrders': (5, None),",
+   "E      '/fapi/v1/allOrders': (5, None),",
+   "E      '/fapi/v1/apiTradingStatus': (1, 10),",
+   "E      '/fapi/v1/commissionRate': (20, None),",
+   "E      '/fapi/v1/forceOrders': (20, 50),",
+   "E      '/fapi/v1/income': (30, None),",
+   "E      '/fapi/v1/leverageBracket': (1, None),",
+   "E      '/fapi/v1/multiAssetsMargin': (30, None),",
+   "E      '/fapi/v1/openAlgoOrders': (1, 40),",
+   "E      '/fapi/v1/openOrders': (1, 40),",
+   "E      '/fapi/v1/order': (1, None),",
+   "E      '/fapi/v1/orderAmendment': (1, None),",
+   "E      '/fapi/v1/positionSide/dual': (30, None),",
+   "E      '/fapi/v1/symbolConfig': (5, None),",
+   "E      '/fapi/v1/userTrades': (5, None),",
+   "E      '/fapi/v3/account': (5, None),",
+   "E      '/fapi/v3/balance': (5, None),",
+   "E      '/fapi/v3/positionRisk': (5, None)}",
+   "E     Left contains 1 more item:",
+   "E     {'/fapi/v1/exchangeInfo': (1, None)}",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E           '/fapi/v1/order': (",
+   "E               1,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/algoOrder': (",
+   "E               1,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/openOrders': (",
+   "E               1,",
+   "E               40,",
+   "E           ),",
+   "E           '/fapi/v1/openAlgoOrders': (",
+   "E               1,",
+   "E               40,",
+   "E           ),",
+   "E           '/fapi/v1/allOrders': (",
+   "E               5,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/allAlgoOrders': (",
+   "E               5,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/userTrades': (",
+   "E               5,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/forceOrders': (",
+   "E               20,",
+   "E               50,",
+   "E           ),",
+   "E           '/fapi/v1/income': (",
+   "E               30,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/symbolConfig': (",
+   "E               5,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/accountConfig': (",
+   "E               5,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/positionSide/dual': (",
+   "E               30,",
+   "E               None,",
+   "E           ),",
+   "E           '/fapi/v1/multiAssetsMargin': (",
+   "E               30,",
+   "E               None,",
+   "E           ),"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+  "kind": "failed",
+  "fingerprint": "eaca2382e8dde06c4366189a1f807dc9a71e563df626847ae30eb777a3dca3df",
+  "lines": [
+   "E   AssertionError: assert {'fetch_listing', 'fetch_trade_tickers_24h', 'fetch_trading_schedule', 'diagnostics', 'fetch_mark_price_klines', 'fetch_book_tickers', 'fetch_depth', 'fetch_usdm_funding_history_observed', 'rate_limit_observation', 'fetch_server_time', 'fetch_klines', 'fetch_mark_prices', 'fetch_trade_open_interest', 'fetch_instrument_risk', 'fetch_usdm_quote_statistics_24h_observed', 'f",
+   "E",
+   "E     Extra items in the left set:",
+   "E     'rate_limit_observation'",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E           'diagnostics',",
+   "E           'fetch_book_tickers',",
+   "E           'fetch_depth',",
+   "E           'fetch_instrument_risk',",
+   "E           'fetch_klines',",
+   "E           'fetch_listing',",
+   "E           'fetch_mark_price_klines',",
+   "E           'fetch_mark_prices',",
+   "E           'fetch_server_time',",
+   "E           'fetch_trade_open_interest',",
+   "E           'fetch_trade_tickers_24h',",
+   "E           'fetch_trading_schedule',",
+   "E           'fetch_usdm_funding_history',",
+   "E           'fetch_usdm_funding_history_observed',",
+   "E           'fetch_usdm_quote_statistics_24h_observed',",
+   "E     +     'rate_limit_observation',",
+   "E       }"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/brain/test_current_account_status_wire.py::test_current_account_status_wire_pins_its_subject_constants",
+  "kind": "failed",
+  "fingerprint": "8317f698c4be4dba3015dca8034bc8fe079918aab8f68e4462b59e4b7b16cc31",
+  "lines": [
+   "E   AssertionError: assert {<LinkVerb.PROBE_CANARY: 'probe.canary'>, <LinkVerb.SIGNIN_CODE: 'signin.code'>, <LinkVerb.CALL_REQUEST: 'call.request'>, <LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>, <LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, <LinkVerb.SIGNOUT: 'signout'>, <LinkVerb.SIGNIN_START: 'signin.start'>, <LinkVerb.CALL_CANCEL: 'call.cancel'>, <LinkVerb.",
+   "E",
+   "E     Extra items in the left set:",
+   "E     <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E     -     'account.check',",
+   "E     -     'call.cancel',",
+   "E     -     'call.invoke.v1',",
+   "E     -     'call.request',",
+   "E     -     'probe.canary',",
+   "E     -     'signin.cancel',",
+   "E     -     'signin.code',",
+   "E     -     'signin.start',",
+   "E     -     'signout',",
+   "E     +     <LinkVerb.ACCOUNT_CHECK: 'account.check'>,",
+   "E     +     <LinkVerb.CALL_CANCEL: 'call.cancel'>,",
+   "E     +     <LinkVerb.CALL_INVOKE: 'call.invoke.v1'>,",
+   "E     +     <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>,",
+   "E     +     <LinkVerb.CALL_REQUEST: 'call.request'>,",
+   "E     +     <LinkVerb.PROBE_CANARY: 'probe.canary'>,",
+   "E     +     <LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>,",
+   "E     +     <LinkVerb.SIGNIN_CODE: 'signin.code'>,",
+   "E     +     <LinkVerb.SIGNIN_START: 'signin.start'>,",
+   "E     +     <LinkVerb.SIGNOUT: 'signout'>,",
+   "E       }"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+  "kind": "failed",
+  "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+  "lines": [
+   "E   OSError: synthetic uncertain delivery"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+  "kind": "failed",
+  "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+  "lines": [
+   "E   OSError: synthetic uncertain delivery"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/brain/test_wire.py::test_the_verb_tables_are_pinned",
+  "kind": "failed",
+  "fingerprint": "2feb2faa3abf645b4fb1c2834494282b6294df36aeef5f56a1473add7491794d",
+  "lines": [
+   "E   AssertionError: assert {'probe.canary', 'call.request', 'signin.code', 'call.invoke.v1', 'call.invoke.v2', 'signin.cancel', 'signout', 'signin.start', 'call.cancel', 'account.check'} == {'probe.canary', 'call.request', 'signin.code', 'call.invoke.v1', 'signin.cancel', 'signout', 'signin.start', 'call.cancel', 'account.check'}",
+   "E",
+   "E     Extra items in the left set:",
+   "E     'call.invoke.v2'",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E           'account.check',",
+   "E           'call.cancel',",
+   "E           'call.invoke.v1',",
+   "E     +     'call.invoke.v2',",
+   "E           'call.request',",
+   "E           'probe.canary',",
+   "E           'signin.cancel',",
+   "E           'signin.code',",
+   "E           'signin.start',",
+   "E           'signout',",
+   "E       }"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+  "kind": "failed",
+  "fingerprint": "2bc5459cf5b6da8f5029c1c7c0418e6412963cab2d5a8bf5d695360d2028f1e7",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = <built-in method startswith of str object at 0x?>('[FAIL]')",
+   "E    +    where <built-in method startswith of str object at 0x?> = '[PASS]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap'.startswith",
+   "E    +      where '[PASS]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap' = _leverage_line(CtlResult(code=1, stdout=\"Binance USD-M read-key status (BX-DC-13, BX-DC-14)\\n  at 2026-10-09 00:00:00 UTC\\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\\n  stored and is never shown\\n\\nKEY MODEL (sec.exchange_key.model)\\n  SEPA"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+  "kind": "failed",
+  "fingerprint": "140495da6f01f04248ddc1d32597b33f42b9aaa7f24b978ff4e25c7018d6d96f",
+  "lines": [
+   "E   assert False",
+   "E    +  where False = <built-in method startswith of str object at 0x?>('[FAIL]')",
+   "E    +    where <built-in method startswith of str object at 0x?> = '[PASS]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap'.startswith",
+   "E    +      where '[PASS]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap' = _leverage_line(CtlResult(code=1, stdout=\"Binance USD-M read-key status (BX-DC-13, BX-DC-14)\\n  at 2026-10-09 00:00:00 UTC\\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\\n  stored and is never shown\\n\\nKEY MODEL (sec.exchange_key.model)\\n  SEPA"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys",
+  "kind": "failed",
+  "fingerprint": "2e1feb1543c02f5f1a04aa800e0c2a3dd43a3713baa285a4ea7b1d290a59fe21",
+  "lines": [
+   "E   AssertionError: assert 50 == 5",
+   "E    +  where 50 = LeverageCaps(global_cap=50, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 50, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 50, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 50, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 50, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 50}), source='the limit set, off"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps",
+  "kind": "failed",
+  "fingerprint": "aa0d64df67db675a1c88779476aa7f10a8558de0908517d32a6cb540daf9dd4e",
+  "lines": [
+   "E   assert (50, 50) == (5, 5)",
+   "E",
+   "E     At index 0 diff: 50 != 5",
+   "E",
+   "E     Full diff:",
+   "E       (",
+   "E     -     5,",
+   "E     +     50,",
+   "E     ?      +",
+   "E     -     5,",
+   "E     +     50,",
+   "E     ?      +",
+   "E       )"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+  "kind": "failed",
+  "fingerprint": "11c2aacdf4123fccfdbda43cd6e6886e2a801943e14f1d20f2459d04fcd15bb7",
+  "lines": [
+   "E   assert (50, 50) == (3, 3)",
+   "E",
+   "E     At index 0 diff: 50 != 3",
+   "E",
+   "E     Full diff:",
+   "E       (",
+   "E     -     3,",
+   "E     ?     ^",
+   "E     +     50,",
+   "E     ?     ^^",
+   "E     -     3,",
+   "E     ?     ^",
+   "E     +     50,",
+   "E     ?     ^^",
+   "E       )"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing",
+  "kind": "failed",
+  "fingerprint": "8f92c5f3fddfa3615b5f139761c35b5371fc9ca85d96e9ac76d37bc2cbb2eca0",
+  "lines": [
+   "E   AssertionError: assert <CheckStatus.PASS: 'PASS'> is <CheckStatus.FAIL: 'FAIL'>",
+   "E    +  where <CheckStatus.PASS: 'PASS'> = <function test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing.<locals>.judged at 0x?>(ConfiguredStatusOptions(symbols=('BTCUSDT',), max_leverage=None, leverage_caps=LeverageCaps(global_cap=50, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 50, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 50,",
+   "E    +    where ConfiguredStatusOptions(symbols=('BTCUSDT',), max_leverage=None, leverage_caps=LeverageCaps(global_cap=50, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 50, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 50, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 50, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 50, <Contract",
+   "E    +  and   <CheckStatus.FAIL: 'FAIL'> = CheckStatus.FAIL"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]",
+  "kind": "failed",
+  "fingerprint": "9154ada0b59b69c35e72e45e242a83c4543cc9586a765fcd0e97166c5743f242",
+  "lines": [
+   "E   AssertionError: {'diagnostic_scope': 'original verdict and fixture values; no post-failure clock probe', 'book': 'SIMULATION', 'decision': 'REJECTED', 'reason_codes': ('RISK.LIMIT_LEVERAGE',), ...}",
+   "E   assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)",
+   "E",
+   "E     At index 0 diff: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>",
+   "E",
+   "E     Full diff:",
+   "E       (",
+   "E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,",
+   "E     +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,",
+   "E       )"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER]",
+  "kind": "failed",
+  "fingerprint": "5497150cddd1ac6653f18355466f06cea3e2acd5f919044a1fc2c70088374d4d",
+  "lines": [
+   "E   AssertionError: {'diagnostic_scope': 'original verdict and fixture values; no post-failure clock probe', 'book': 'PAPER', 'decision': 'REJECTED', 'reason_codes': ('RISK.LIMIT_LEVERAGE',), ...}",
+   "E   assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)",
+   "E",
+   "E     At index 0 diff: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>",
+   "E",
+   "E     Full diff:",
+   "E       (",
+   "E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,",
+   "E     +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,",
+   "E       )"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol",
+  "kind": "failed",
+  "fingerprint": "14ddc08b635b33fb64ae068f111d021bc17c63f462b4b833bb9355da007cb496",
+  "lines": [
+   "E   AssertionError: assert 6 == 10",
+   "E    +  where 6 = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='AVAXUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='AVAX', cluster='AVAX', family=<ContractFam",
+   "E    +  and   10 = RiskLimitSet(status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, max_risk_per_trade_fraction=Decimal('0.10'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multiplier_floor=Decimal('0.25'), max_position_notional_fraction=Decimal('0.25'), max_underlying_notional_fraction=Decimal('0.25'), max_gross_expo"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[6-False]",
+  "kind": "failed",
+  "fingerprint": "8cad4d630e2e6fecf2dd082470f5de6b140afc9015cd9ddc01ac2b852144117c",
+  "lines": [
+   "E   AssertionError: assert () == (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)",
+   "E",
+   "E     Right contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>",
+   "E",
+   "E     Full diff:",
+   "E     + ()",
+   "E     - (",
+   "E     -     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,",
+   "E     - )"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage",
+  "kind": "failed",
+  "fingerprint": "e18717b10f8872f0f3cc83364beabc8db06b4fd962517234e1a151041234db96",
+  "lines": [
+   "E   AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>",
+   "E    +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('11.000'), approved_notional_usd=Decimal('110",
+   "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('11.000'), approved_notional_usd=Decimal('1100.00000000'), approved_notional_fractio",
+   "E    +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_engine_budget_caps.py::test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack",
+  "kind": "failed",
+  "fingerprint": "edcc2818bb96dca4935364e639f8cb291d0580c30ccb553838323b92cd9a4715",
+  "lines": [
+   "E   AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>",
+   "E    +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('11.000'), approved_notional_usd=Decimal('110",
+   "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('11.000'), approved_notional_usd=Decimal('1100.00000000'), approved_notional_fractio",
+   "E    +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[-1-day-hard]",
+  "kind": "failed",
+  "fingerprint": "59313cac7636291038f11fe111b1583475a585394ee68c0099fec71f3971dc85",
+  "lines": [
+   "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+   "E   assert None is not None",
+   "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+  "kind": "failed",
+  "fingerprint": "0290a53757039b40da6098050b3a499ec6ae2a36762dd3b7558cb9516cc5dc3c",
+  "lines": [
+   "E   AssertionError: assert 1 == 2",
+   "E    +  where 1 = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='54ee1cc38209095e5f636e234f3439826bbf9dbc7c96da078ce81771d948e6de', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), quantity_step=Decimal('0.001'), order",
+   "E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='54ee1cc38209095e5f636e234f3439826bbf9dbc7c96da078ce81771d948e6de', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), quantity_step=Decimal('0.001'), order_k"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]",
+  "kind": "failed",
+  "fingerprint": "c94df50739ce11ce2bb8ad267103142eb163c93d6b850bc553bfaa0b9b856f51",
+  "lines": [
+   "E   AssertionError: assert 1 == 3",
+   "E    +  where 1 = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8224fe3567bc6a811caac306874e2e6d3360f8964271f5383f4cc5f766ec5970', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), quantity_step=Decimal('0.001'), order",
+   "E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8224fe3567bc6a811caac306874e2e6d3360f8964271f5383f4cc5f766ec5970', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), quantity_step=Decimal('0.001'), order_k"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance",
+  "kind": "failed",
+  "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+  "lines": [
+   "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskLimitSet",
+   "E     Value error, rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.tradifi_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.coin_m_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limit",
+   "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier",
+  "kind": "failed",
+  "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+  "lines": [
+   "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskLimitSet",
+   "E     Value error, rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.tradifi_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.coin_m_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limit",
+   "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]",
+  "kind": "failed",
+  "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+  "lines": [
+   "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskLimitSet",
+   "E     Value error, rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.tradifi_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.coin_m_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limit",
+   "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True]",
+  "kind": "failed",
+  "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+  "lines": [
+   "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskLimitSet",
+   "E     Value error, rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.tradifi_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.coin_m_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limit",
+   "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+  "kind": "failed",
+  "fingerprint": "bb3f6a59ca9f856ccf3ff1c0c4468b43e02b83eb18b038ef9ac7a0545e80104d",
+  "lines": [
+   "E   trader_domain.risk_state.StateError: a restored baseline needs clean current reconciliation and its UTC day"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock",
+  "kind": "failed",
+  "fingerprint": "49cc28db249e61694c4dfb4ff8ff51124784d7e3a4c54263d4acc55858dd62fc",
+  "lines": [
+   "E   AssertionError: assert False",
+   "E    +  where False = DayLedger(day_key=0, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('200'), realized_net=Rational(numerator=0, denominator=1), latched=False).latched",
+   "E    +    where DayLedger(day_key=0, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('200'), realized_net=Rational(numerator=0, denominator=1), latched=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('170')"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "kind": "failed",
+  "fingerprint": "f00cb9a1a6e6a604917f68b98268a568f620e03ee3b2e8cacab1d41c9ad5592c",
+  "lines": [
+   "E   AssertionError: RiskInputs.realized_results",
+   "E   assert False",
+   "E    +  where False = is_required()",
+   "E    +    where is_required = FieldInfo(annotation=tuple[RealizedResult, ...], required=False, default=(), exclude_if=<function RiskInputs.<lambda> at 0x?>).is_required"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+  "kind": "failed",
+  "fingerprint": "65cf01eedf9adc349267976bd63a8a2c1cbe66cc487252aa2e2afd3050cf01c8",
+  "lines": [
+   "E   AssertionError: assert {'venue_operating', 'brackets', 'markets', 'book', 'venue_authorizations', 'accounts', 'reservations', 'instruments', 'global_quality', 'venue_activations', 'coin_mappings', 'outcomes', 'live_authorization', 'operating', 'fees', 'now_utc_ns'} == {'realized_results', 'venue_operating', 'brackets', 'markets', 'book', 'venue_authorizations', 'accounts', 'reservations', 'ins",
+   "E",
+   "E     Extra items in the right set:",
+   "E     'realized_results'",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E           'accounts',",
+   "E           'book',",
+   "E           'brackets',",
+   "E           'coin_mappings',",
+   "E           'fees',",
+   "E           'global_quality',",
+   "E           'instruments',",
+   "E           'live_authorization',",
+   "E           'markets',",
+   "E           'now_utc_ns',",
+   "E           'operating',",
+   "E           'outcomes',",
+   "E     -     'realized_results',",
+   "E           'reservations',",
+   "E           'venue_activations',",
+   "E           'venue_authorizations',",
+   "E           'venue_operating',",
+   "E       }"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+  "kind": "failed",
+  "fingerprint": "0e2240934839ee4b2e1040ef51846f042954a2216fb5ed665b4be667a9d705fa",
+  "lines": [
+   "E   AssertionError: assert None is not None",
+   "E    +  where None = trip(<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>)",
+   "E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('599'), reference_capital=Decimal('1000'), units=Rational(numerator=1000, denominator=1), nav=Rational(numerator=599, denominator=1000), hwm_nav=Rational(numerator=1, denominator=1)",
+   "E    +    and   <TripKind.TOTAL_LOSS: 'TOTAL_LOSS'> = TripKind.TOTAL_LOSS"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]",
+  "kind": "failed",
+  "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa",
+  "lines": [
+   "E   Failed: DID NOT RAISE ValidationError"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+  "kind": "failed",
+  "fingerprint": "273c6bf7ea7af34e75b7ba0b799158cec95c4e85270e77172136001cf56da0f3",
+  "lines": [
+   "E   AssertionError: assert '7682c6bf4a0ccabf08f97e3338b61291267f04f59c5be575a07940cb46875cb8' == '15883bda37bb5f8c9497be1a3b148546461c79c0ddd8e6cf2d8145206c46ebdd'",
+   "E",
+   "E     - 15883bda37bb5f8c9497be1a3b148546461c79c0ddd8e6cf2d8145206c46ebdd",
+   "E     + 7682c6bf4a0ccabf08f97e3338b61291267f04f59c5be575a07940cb46875cb8"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[entry-cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5-3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7-caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65-22769]",
+  "kind": "failed",
+  "fingerprint": "48041bf94662e89d3fe46b8d7ff1c0d7012cc1bc47485ae5db8d45fc105e39ea",
+  "lines": [
+   "E   AssertionError: assert 'c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c' == 'cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5'",
+   "E",
+   "E     - cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5",
+   "E     + c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[protection-f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad-0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678-e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6-21823]",
+  "kind": "failed",
+  "fingerprint": "caf1b870cc3cd71c0e45e13c7a97c2ef1793821732231339670061c2f939a06a",
+  "lines": [
+   "E   AssertionError: assert 'dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8' == 'f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad'",
+   "E",
+   "E     - f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad",
+   "E     + dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_paper_guard_source.py::test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic",
+  "kind": "failed",
+  "fingerprint": "33112996ac3701ce47168f90cc361cc712e4641bd9d49eb13375fe0ce569dc05",
+  "lines": [
+   "E   AssertionError: assert (Decimal('2000.00000000'), Decimal('2500.00000000')) == (Decimal('1000'), Decimal('1500'))",
+   "E",
+   "E     At index 0 diff: Decimal('2000.00000000') != Decimal('1000')",
+   "E",
+   "E     Full diff:",
+   "E       (",
+   "E     -     Decimal('1000'),",
+   "E     ?              ^",
+   "E     +     Decimal('2000.00000000'),",
+   "E     ?              ^^^^^^^^^^",
+   "E     -     Decimal('1500'),",
+   "E     ?              ^",
+   "E     +     Decimal('2500.00000000'),",
+   "E     ?              ^ +++++++++",
+   "E       )"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+  "kind": "failed",
+  "fingerprint": "6d41158126186ca890815078e8fad900a346a091c054e4c1a09ad0c7d65d9167",
+  "lines": [
+   "E   AssertionError: assert Decimal('10') == Decimal('6')",
+   "E    +  where Decimal('10') = LimitUse(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, used=Decimal('1.00000000'), limit=Decimal('10'), headroom_after=Decimal('9.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>).limit",
+   "E    +  and   Decimal('6') = Decimal(6)"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+  "kind": "failed",
+  "fingerprint": "18e03940d0143142d3dd4b449938ae72b312a31649241930e09022db98181f63",
+  "lines": [
+   "E   AssertionError: assert 'fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f' == '1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c'",
+   "E",
+   "E     - 1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c",
+   "E     + fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_records.py::test_a_limit_set_record_is_named_by_its_content",
+  "kind": "failed",
+  "fingerprint": "114b5a73e83b303a70ff63e1c8ca2bf21a02e7584a0804cd448b2639a18a30f4",
+  "lines": [
+   "E   AssertionError: assert 'b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877' != 'b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877'",
+   "E    +  where 'b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877' = RiskLimitSet(status=<LimitSetStatus.USER_SET: 'USER_SET'>, max_risk_per_trade_fraction=Decimal('0.10'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multiplier_floor=Decimal('0.25'), max_position_notional_fraction=Decimal('0.25'), max_underlying_n",
+   "E    +  and   'b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877' = RiskLimitSet(status=<LimitSetStatus.USER_SET: 'USER_SET'>, max_risk_per_trade_fraction=Decimal('0.10'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multiplier_floor=Decimal('0.25'), max_position_notional_fraction=Decimal('0.25'), max_underlying_n"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused",
+  "kind": "failed",
+  "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa",
+  "lines": [
+   "E   Failed: DID NOT RAISE ValidationError"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_retry_observes_fresh.py::test_the_retry_after_a_stale_commit_judges_a_fresh_observation",
+  "kind": "failed",
+  "fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+  "lines": [
+   "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_native_state'"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_retry_observes_fresh.py::test_without_an_observation_the_attempts_are_unchanged",
+  "kind": "failed",
+  "fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+  "lines": [
+   "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_native_state'"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_retry_observes_fresh.py::test_the_attempt_bound_still_holds_and_the_last_race_is_recorded",
+  "kind": "failed",
+  "fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+  "lines": [
+   "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_native_state'"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_sizing.py::test_kl05_active_clamps_the_kelly_value_between_probe_and_the_per_trade_cap",
+  "kind": "failed",
+  "fingerprint": "27ea30fb48975ebe3fc4d790857ddc35d072affb96293ba8b35dce43b054596a",
+  "lines": [
+   "E   AssertionError: assert (<KellyPhase.ACTIVE: 'ACTIVE'>, Decimal('0.024321247871')) == (<KellyPhase.ACTIVE: 'ACTIVE'>, Decimal('0.10'))",
+   "E",
+   "E     At index 1 diff: Decimal('0.024321247871') != Decimal('0.10')",
+   "E",
+   "E     Full diff:",
+   "E       (",
+   "E           <KellyPhase.ACTIVE: 'ACTIVE'>,",
+   "E     -     Decimal('0.10'),",
+   "E     ?                 ^",
+   "E     +     Decimal('0.024321247871'),",
+   "E     ?                +++++ ^^^^^^",
+   "E       )"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_sizing.py::test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor",
+  "kind": "failed",
+  "fingerprint": "7d01f1efb604dd3446b59479c0b369cdb751569b2e54b260eeee1e9cf7d027fd",
+  "lines": [
+   "E   AssertionError: assert Decimal('0.880681818181') == Decimal('0.625')",
+   "E    +  where Decimal('0.880681818181') = drawdown_multiplier(drawdown=Decimal('0.065'), limit=Decimal('0.25'), method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180,",
+   "E    +    where Decimal('0.065') = Decimal('0.065')"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/risk/test_sizing.py::test_the_day_streak_and_resume_brakes_switch_at_their_thresholds",
+  "kind": "failed",
+  "fingerprint": "b21610eccdca136eb09f09ba0e91472038dbf9fa0ad7420131455465fa8c1f66",
+  "lines": [
+   "E   AssertionError: assert Decimal('1') == Decimal('0.5')",
+   "E    +  where Decimal('1') = day_multiplier(day_loss=Decimal('0.01'), daily_limit=Decimal('0.20'), method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_",
+   "E    +    where Decimal('0.01') = Decimal('0.01')",
+   "E    +  and   Decimal('0.5') = Decimal('0.5')"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+  "kind": "failed",
+  "fingerprint": "b74bdd07cbd24be677d20d58de2555b105f0760a8a70e096e1b7ee47bcbb4f86",
+  "lines": [
+   "E   assert 12 == 7",
+   "E    +  where 12 = len((('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/v5/order/realtime'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/v5/account/transaction-log'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/account/bills'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/derivatives/api/v3/leveragepreferences"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes",
+  "kind": "failed",
+  "fingerprint": "8eafb70c5bd0bd9b23fade0a5136497a1e84bdf909782779fa7cb4c26e2b334c",
+  "lines": [
+   "E   AssertionError: assert {'sbox-installed-role', 'core-trade-portal', 'sbox-installed-gate-write', 'p6-native-engine-prerequisite', 'p6-native-image-build', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-gate-read', 'core-trade', 'p6-native-capabilities', 'p6-native-activation-calibration', 'sbox-installed-metadata', 'sbox-installed-adv12', 'brain-b6-composed', 'cli-insta",
+   "E",
+   "E     Extra items in the left set:",
+   "E     'p6-native-activation-calibration'",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E           'brain-b6-composed',",
+   "E           'brain-b6-signin-ttl',",
+   "E           'brain-cli-approved-installed',",
+   "E           'brain-cli-installed',",
+   "E           'cli-installed',",
+   "E           'core-trade',",
+   "E           'core-trade-portal',",
+   "E     +     'p6-native-activation-calibration',",
+   "E           'p6-native-capabilities',",
+   "E           'p6-native-engine-prerequisite',",
+   "E           'p6-native-image-build',",
+   "E           'sbox-installed-adv12',",
+   "E           'sbox-installed-gate-read',",
+   "E           'sbox-installed-gate-write',",
+   "E           'sbox-installed-metadata',",
+   "E           'sbox-installed-role',",
+   "E       }"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects",
+  "kind": "failed",
+  "fingerprint": "548725ea69511fa0607dae60a56a3903ff85d0e29d8080c081689a8b5491b5d0",
+  "lines": [
+   "E   AssertionError: assert {'sbox-installed-role', 'core-trade-portal', 'release-native-observe-hold', 'sbox-installed-gate-write', 'p6-native-engine-prerequisite', 'p6-native-image-build', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-gate-read', 'core-trade', 'p6-native-capabilities', 'p6-native-activation-calibration', 'sbox-installed-metadata', 'sbox-installed-adv12', ",
+   "E",
+   "E     Extra items in the left set:",
+   "E     'p6-native-activation-calibration'",
+   "E",
+   "E     Full diff:",
+   "E       {",
+   "E           'brain-b6-composed',",
+   "E           'brain-b6-signin-ttl',",
+   "E           'brain-cli-approved-installed',",
+   "E           'brain-cli-installed',",
+   "E           'cli-installed',",
+   "E           'core-trade',",
+   "E           'core-trade-portal',",
+   "E     +     'p6-native-activation-calibration',",
+   "E           'p6-native-capabilities',",
+   "E           'p6-native-engine-prerequisite',",
+   "E           'p6-native-image-build',",
+   "E           'release-native-observe-hold',",
+   "E           'sbox-installed-adv12',",
+   "E           'sbox-installed-gate-read',",
+   "E           'sbox-installed-gate-write',",
+   "E           'sbox-installed-metadata',",
+   "E           'sbox-installed-role',",
+   "E       }"
+  ],
+  "shard": "S2"
+ },
+ {
+  "id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only",
+  "kind": "failed",
+  "fingerprint": "bc32752c83728db92cb33827ea63230707d3716df817d4fc4bb6393f0ae0106a",
+  "lines": [
+   "E   assert 'TYPE_CHECKING' == \"__name__ == '__main__'\"",
+   "E",
+   "E     - __name__ == '__main__'",
+   "E     + TYPE_CHECKING"
+  ],
+  "shard": "S2"
+ }
+]

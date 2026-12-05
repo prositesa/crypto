@@ -1,0 +1,96 @@
+{
+  "dto_source_commit": "4cc48d1500cbc720648be65954a280600aa9039a",
+  "original_p12_types": "3357b45fe66c92f0e6617aee80ef3390b2fee7e6",
+  "module": "trader_domain.brain_expectancy_declaration",
+  "case_document_class": "ProspectiveCaseClosureV1",
+  "source_bytes": 12272,
+  "source_sha256": "df5508a674c20b38b93cd490ee215a36c8b0e7eecf9cc889d173af825cdda9a7",
+  "field_types": {
+    "DeclaredRiskV1": {
+      "amount": "Annotated[ExactDecimal, Field(gt=0)]",
+      "currency": "Annotated[StrictStr, Field(min_length=1, max_length=32)]",
+      "source_ref": "EvidenceRef",
+      "source_sha256": "Sha256Hex"
+    },
+    "ProspectiveCaseV1": {
+      "case_ref": "EvidenceRef",
+      "job_sha256": "Sha256Hex",
+      "run_manifest_sha256": "Sha256Hex",
+      "source_pit_ref": "EvidenceRef",
+      "data_manifest_sha256": "Sha256Hex",
+      "book": "RiskBook",
+      "hypothetical": "StrictBool",
+      "execution_profile": "EvidenceRef",
+      "target_start_ns": "Annotated[StrictInt, Field(ge=0)]",
+      "target_end_ns": "Annotated[StrictInt, Field(gt=0)]",
+      "declared_risk": "DeclaredRiskV1"
+    },
+    "ProspectiveCaseManifestV1": {
+      "schema_id": "Literal['brain.expectancy_case_manifest.v1']",
+      "target": "NetProfitTargetV1",
+      "experiment_sha256": "Sha256Hex",
+      "original_grid_sha256": "Sha256Hex",
+      "original_grid_source_ref": "EvidenceRef",
+      "source_scope_ref": "EvidenceRef",
+      "cases": "Annotated[tuple[ProspectiveCaseV1, ...], Field(min_length=1)]"
+    },
+    "ProspectiveCaseSetV1": {
+      "manifest": "ProspectiveCaseManifestV1",
+      "registration_source_ref": "EvidenceRef",
+      "registration_source_sha256": "Sha256Hex"
+    },
+    "OriginalCaseJob": {
+      "job": "JobSpec",
+      "manifest": "RunManifest",
+      "case": "ProspectiveCaseV1"
+    },
+    "CaseClosureEvidenceV1": {
+      "order_ref": "EvidenceRef",
+      "order_sha256": "Sha256Hex",
+      "order_status": "OrderStatus",
+      "filled_quantity": "Annotated[ExactDecimal, Field(ge=0)]",
+      "audit_ref": "EvidenceRef",
+      "audit_sha256": "Sha256Hex",
+      "horizon_source_ref": "EvidenceRef",
+      "horizon_source_sha256": "Sha256Hex",
+      "covered_from_ns": "Annotated[StrictInt, Field(ge=0)]",
+      "covered_through_ns": "Annotated[StrictInt, Field(ge=0)]",
+      "unreplayed_gap_refs": "tuple[EvidenceRef, ...]"
+    },
+    "ProspectiveCaseClosureV1": {
+      "schema_id": "Literal['brain.expectancy_case_closure.v1']",
+      "case_manifest_sha256": "Sha256Hex",
+      "case_registration_source_ref": "EvidenceRef",
+      "case_ref": "EvidenceRef",
+      "experiment_sha256": "Sha256Hex",
+      "job_sha256": "Sha256Hex",
+      "run_manifest_sha256": "Sha256Hex",
+      "target_sha256": "Sha256Hex",
+      "source_scope_ref": "EvidenceRef",
+      "data_manifest_sha256": "Sha256Hex",
+      "book": "RiskBook",
+      "hypothetical": "StrictBool",
+      "execution_profile": "EvidenceRef",
+      "declared_risk": "DeclaredRiskV1",
+      "status": "OutcomeStatus",
+      "coverage": "CaseClosureEvidenceV1 | None",
+      "cash_currency": "Annotated[StrictStr, Field(min_length=1, max_length=32)]",
+      "native_net_cashflow": "ExactDecimal | None",
+      "financial_episode_record_sha256": "Sha256Hex | None",
+      "source_ref": "EvidenceRef",
+      "component_refs": "tuple[EvidenceRef, ...]",
+      "void_reason_ref": "EvidenceRef | None",
+      "missing_facts": "tuple[EvidenceRef, ...]"
+    }
+  },
+  "proposed_original_record": {
+    "kind": "PROSPECTIVE_CASE_OUTCOME",
+    "base": "original lab_records._ResultRecord (existing experiment_ref/trial_ref/sequence/ResultContext)",
+    "document_type": "ProspectiveCaseClosureV1",
+    "owner": "P12 only; no LabRecord union/decoder/RunSeal/producer edit by P9",
+    "seal_rule": "One actual admitted case row per declared case, inside the SAME original RunSeal; old closed-episode-only seals remain UNKNOWN"
+  },
+  "registration_rule": "Original RegisteredBatch/registrationAudit and sealed TrialOrigins only. The separate full case manifest keeps the actual ExperimentSpec/grid source hashes, and target SHA is the original ExperimentSpec.hypothesis reference. Source refs/hashes/DATA do not establish preregistration custody.",
+  "financial_rule": "Prospectively frozen DECLARED risk amount/source stays separate from FilledOriginalRiskUnitCandidate.risk_unit/net_r. FILLED retains matching actual one episode and partial/full terminal-order/audit/horizon facts; NOT_FILLED needs actual zero fills and posted native cash/cost closure. Absent/aborted/insufficient is UNKNOWN, never VOID or zero cash by inference. BACKTEST/hypothetical/profile/native cash currency/PIT are explicit.",
+  "runtime_type_note": "All Pydantic fields refer only to runtime-imported existing Root types or primitives. Original Lab types are TYPE_CHECKING annotations on a borrowing dataclass/functions, never unresolved Pydantic field types. ExactRatio remains original learn_records class, used only by consumer type annotation."
+}

@@ -1,0 +1,49 @@
+{
+  "head_base": "cbfd74b77158c60692247f99c97e17f7e02e8a1a",
+  "test_sha256": "3e04345c99bb228d681bec57db2a58301ab31c3a1b6cdf37ada4601a1fc61755",
+  "assertions_exact": 43,
+  "fault_function_exact": true,
+  "compile": true,
+  "functional": "UNRUN",
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_pre_final_clock.py"
+      ],
+      "exit": 0,
+      "seconds": 1.007052999921143,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/brain/test_pre_final_clock.py"
+      ],
+      "exit": 0,
+      "seconds": 1.0070933001115918,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir=nul",
+        "--no-incremental",
+        "tests/unit/brain/test_pre_final_clock.py"
+      ],
+      "exit": 0,
+      "seconds": 32.75598369981162,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ]
+}

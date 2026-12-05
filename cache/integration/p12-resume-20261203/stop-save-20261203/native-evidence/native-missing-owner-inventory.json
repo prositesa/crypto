@@ -1,0 +1,286 @@
+{
+  "source_head": "185a2f61784ec38c1e2625e44177ba9c8f5bd1d5",
+  "read_only": true,
+  "modules": [
+    {
+      "module": "trader.learn.retune",
+      "source_path": "src/trader/learn/retune.py",
+      "source_sha256": "60727012259058b764bb45ab83afe9bb99715ef24f2cfad1d0a71e287d0a5ccb",
+      "bytes": 8549,
+      "missing_direct_imports": [
+        {
+          "module": "trader_domain.lab_retune_grid",
+          "names": [
+            "RetuneGrid",
+            "RetuneGridPolicy"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_grid_codec",
+          "names": [
+            "decode_grid",
+            "grid_payload"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_ingest",
+          "names": [
+            "ingest_study_result"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_jobs",
+          "names": [
+            "jobs_for_grid"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_plan_codec",
+          "names": [
+            "decode_study_plan"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_gate",
+          "names": [
+            "RetuneGatePolicy"
+          ],
+          "type_only": true,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_plan",
+          "names": [
+            "RetuneStudyPlan"
+          ],
+          "type_only": true,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_study",
+          "names": [
+            "RetuneStudyResult"
+          ],
+          "type_only": true,
+          "current_present": false
+        }
+      ],
+      "public_definitions": [
+        "RetuneRuntimeError",
+        "RetuneRun",
+        "prepare_retune_batch",
+        "restore_retune_run",
+        "RetuneStudyRuntime"
+      ]
+    },
+    {
+      "module": "trader_domain.promotion_family",
+      "source_path": "src/trader_domain/promotion_family.py",
+      "source_sha256": "9a95bb376fed9ce7f348015bc708f430466fcdb75f7b22952c7226c85a46b4b9",
+      "bytes": 3434,
+      "missing_direct_imports": [
+        {
+          "module": "trader_domain.lab_retune_grid",
+          "names": [
+            "RETUNE_GRID_POLICY"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_plan_codec",
+          "names": [
+            "decode_study_plan"
+          ],
+          "type_only": false,
+          "current_present": false
+        }
+      ],
+      "public_definitions": [
+        "ForwardCohortMember",
+        "ForwardCohortRequest",
+        "ForwardRegisteredMember",
+        "ForwardCohortArtifact"
+      ]
+    },
+    {
+      "module": "trader.store.repos.promotion_family",
+      "source_path": "src/trader/store/repos/promotion_family.py",
+      "source_sha256": "6894df9f9daacf18592292bc93201c4ea271cb79833d1b90ebeea30ddf951c56",
+      "bytes": 15554,
+      "missing_direct_imports": [
+        {
+          "module": "trader.store.repos.promotion",
+          "names": [
+            "PromotionRepository"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader.store.repos.strategy",
+          "names": [
+            "StrategyRepository"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_grid",
+          "names": [
+            "RetuneGridPolicy"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_grid_codec",
+          "names": [
+            "decode_grid"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_jobs",
+          "names": [
+            "parameters_for_candidate"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.lab_retune_plan_codec",
+          "names": [
+            "decode_study_plan"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.promotion_family",
+          "names": [
+            "ForwardCohortArtifact",
+            "ForwardCohortMember",
+            "ForwardCohortRequest",
+            "ForwardRegisteredMember"
+          ],
+          "type_only": false,
+          "current_present": false
+        }
+      ],
+      "public_definitions": [
+        "ForwardCohortError",
+        "StoredForwardCohort",
+        "ForwardCohortRepository"
+      ]
+    },
+    {
+      "module": "trader.store.repos.learn_adapt",
+      "source_path": "src/trader/store/repos/learn_adapt.py",
+      "source_sha256": "c9e6aa154770e6a6cbdae3e75bf36a38be00dc9665f8d1dc43a8a530c3d8647b",
+      "bytes": 49710,
+      "missing_direct_imports": [
+        {
+          "module": "trader.store.repos.learn_training",
+          "names": [
+            "LearnTrainingRepository"
+          ],
+          "type_only": false,
+          "current_present": false
+        }
+      ],
+      "public_definitions": [
+        "AdaptStoreError",
+        "AdaptConflictError",
+        "GateRunRef",
+        "AdaptSnapshot",
+        "RuleVersionProvenance",
+        "RuleDefinitionReceipt",
+        "require_native_core",
+        "LearnAdaptRepository"
+      ]
+    },
+    {
+      "module": "trader.learn.promote.strategy_registration",
+      "source_path": "src/trader/learn/promote/strategy_registration.py",
+      "source_sha256": "e6af348311cdd7fc4cba63aca973282ba3c4abef3174eee9e4df2944a1ea4ca3",
+      "bytes": 864,
+      "missing_direct_imports": [
+        {
+          "module": "trader_domain.promotion_models",
+          "names": [
+            "Count",
+            "PromotionModel",
+            "Ref",
+            "Sequence",
+            "Sha256"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.strategy_registration",
+          "names": [
+            "RegisteredRuleSource",
+            "StrategyRegistration",
+            "StrategyRegistrationReceipt"
+          ],
+          "type_only": false,
+          "current_present": false
+        }
+      ],
+      "public_definitions": []
+    },
+    {
+      "module": "trader.store.repos.strategy",
+      "source_path": "src/trader/store/repos/strategy.py",
+      "source_sha256": "21a06a3e5391dbdae9a6045f558947531b652170960858f09974872609e2316b",
+      "bytes": 19466,
+      "missing_direct_imports": [
+        {
+          "module": "trader.store.repos.learn_adapt",
+          "names": [
+            "LearnAdaptRepository"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.promotion_models",
+          "names": [
+            "INT64_MAX",
+            "MAX_DOCUMENT_BYTES"
+          ],
+          "type_only": false,
+          "current_present": false
+        },
+        {
+          "module": "trader_domain.strategy_registration",
+          "names": [
+            "RegisteredRuleSource",
+            "StrategyRegistration",
+            "StrategyRegistrationReceipt"
+          ],
+          "type_only": false,
+          "current_present": false
+        }
+      ],
+      "public_definitions": [
+        "StrategyStoreError",
+        "StrategyCollisionError",
+        "StrategyRepository"
+      ]
+    }
+  ]
+}

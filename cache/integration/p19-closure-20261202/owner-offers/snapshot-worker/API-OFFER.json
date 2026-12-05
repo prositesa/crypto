@@ -1,0 +1,54 @@
+{
+  "status": "SOURCE_CANDIDATE_REVIEW_PENDING_ALL_BEHAVIOR_UNRUN",
+  "head": "ffc2446add9e669e04f05b7fbc98b1959d369ef0",
+  "branch": "codex/p19-snapshot-worker-20261203",
+  "base": "7dc3058448269cf30ffd01a97eecc544fb1533ee",
+  "published_remote": "ffc2446add9e669e04f05b7fbc98b1959d369ef0\trefs/heads/codex/p19-snapshot-worker-20261203",
+  "original_refs": {
+    "closed_copy": "14f419c4411d5f4aa0e4a3b9c93dcc2404c109f8",
+    "private0600_cycle_census": "b2b03e91d225d04de235e18385576928b4ebc891",
+    "P17_minH": "cba3cb1e77d007056833efc3b2e1486890f416a1",
+    "P17_actual_reader_DIAG93P_one_collection_error": "499c5d40dcde39255a58f19953dc10c91ded534b",
+    "Claude_comparison_only": "958f6847f3c6cb059a8d7c045bdb1d857b21419c"
+  },
+  "API": [
+    "WriterThread.bind_snapshots(directory: Path, *, owner_uid: int) -> None: metadata-only; builds SQLiteSnapshotOwner+SnapshotCycle from captured actual existing Core Store/writer/source/schema, binds once to original Reader; no filesystem or permission changes.",
+    "await WriterThread.run_snapshot_due(*, now_utc_ms: int, interval_h: int, budget: SnapshotBudget) -> tuple[SnapshotResult,...]: same original Reader executor/admission, fixed opcode outside BEGIN/NativeAuditPrefix; original fresh census/due/copy/prune.",
+    "await WriterThread.snapshot_before_change(*, request: PreActivationRequest, created_utc_ms: int, budget: SnapshotBudget) -> SnapshotResult: explicit actual request; failure still raises even when original durable COMPLETE result is retained.",
+    "WriterThread.close(): original Reader executor physically joins existing jobs and ONE retained same-worker Cycle-close tail before original writer Store retirement; errors and unknown/debt remain visible.",
+    "WriterThread.read_snapshot(...,timeout_ms=...,not_after_ns=None) + ReaderThread.run(...same optionalH): old default forwarding preserved; physical read deadline=min(original local bound, callerH)."
+  ],
+  "named_shared_hunks": [
+    "authorizer.py: reviewed SnapshotVacuumAuthorizer only; one exact-target ATTACH on private fixed VACUUM SQL, source main/temp writes remain denied.",
+    "connection.py: reviewed source/detached-copy helpers and named ReaderConnection vacuum_snapshot/open_snapshot_copy; original reader expected WAL default/query_only preserved. Optional captured original failure sink records actual SQL/storage errors before private cleanup. No Store/schema/writer SQL edits.",
+    "writer_lock.py: exact reviewed release_after_durability_failure nonmutating original FD close; release/release_existing_core unchanged; causal actual fsync-error control + ordinary reacquire positive.",
+    "reader_thread.py: actual job fields/retention, fixed due/before_change opcodes on same executor, queued Cycle-close tail, physical join/debt; optional P17 H preserved.",
+    "writer_thread.py: metadata-only closed composition and direct Reader delegates; optional P17 H forwarding only."
+  ],
+  "early_failure_bridge": "Optional OriginalSnapshotFailureOwner.record_existing_core_failure(error) is bound to actual original WriterConnection. Native fsync/copy/read/FD errors reach it BEFORE subsequent cleanup. Original Core storage filter owns financial HOLD; no generic callback, caller success bool, new writer, permission or application healthy grant. Default old library calls remain optional/compatible; original DurabilityFailure interface unchanged.",
+  "tests": {
+    "new_test_file": "tests/unit/store/test_snapshot_worker.py",
+    "cases": [
+      "healthy due/copy/repeat/request/read and expiry-positive-reuse",
+      "same worker queued cancellation-before-start with physical Future join, no filesystem effect, fresh request positive",
+      "reported real-fsync EIO: cleanup blocked; actual financial SQL refused before release; raw custody retained",
+      "durable COMPLETE then actual Directory-close error: original completed result+request retained while call fails",
+      "same worker close-tail error retains original error and reader/writer debt; no repeated close",
+      "actual legacy owner lacks original failure sink: bind refuses before filesystem, ordinary SQL positive",
+      "actual failed native fsync to original nonmutating snapshot lock-release; diagnostic bytes unchanged, no write/truncate/fsync retry, ordinary reacquire positive"
+    ],
+    "all_behavior": "UNRUN",
+    "Linux": "UNRUN",
+    "native": "UNRUN",
+    "child_compile": "whole child file compile PASS; no embedded dynamic source"
+  },
+  "still_OPEN": [
+    "Integrated independent source review and official x86 affected/importer B/A scope; actual shared adoption only per Claude owner release.",
+    "Original app/service scheduled producer hookup using actual configured settings.bootstrap.paths.backups_dir parent and real Core UID1001; no default path/chmod/provisioned parent.",
+    "Actual production immutable SnapshotBudget horizon measured/approved for this operation, original current clock and policy interval. No journal500/FUNCTIONAL production budget default.",
+    "Actual app/service fatal-storage shutdown/exit mapping and all downstream owner consumers; this candidate grants no financial healthy/READY state.",
+    "Premigration original owner hook BEFORE migrate: Reader is constructed afterward, so this port cannot prove premigration by calling its later request method.",
+    "Paired MissingMarketRecoveryHookError move/reexport in existing market_recovery.py is UNAPPLIED attachment only; no Market wholefile/stub transplanted.",
+    "No PAPER start/order/durable/restart/full Phase19/native acceptance or new slot/target claim."
+  ]
+}

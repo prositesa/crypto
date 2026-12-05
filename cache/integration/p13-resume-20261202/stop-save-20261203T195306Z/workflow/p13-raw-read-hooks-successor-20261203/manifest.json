@@ -1,0 +1,43 @@
+{
+  "status": "ACTUAL_COMPOSITION_REVIEW_PENDING",
+  "paths": [
+    {
+      "path": "src/trader/store/audit_db.py",
+      "sha256": "18ac09d657f62b60feb655f49f0b0a5564e49232a7943ca741397e857fbd6199",
+      "bytes": 25906
+    },
+    {
+      "path": "src/trader/store/repos/events.py",
+      "sha256": "72756016b814af0d08fbb91cca7cb9d778edc18a76b66eaa6100304c5df5233d",
+      "bytes": 8657
+    },
+    {
+      "path": "src/trader/store/repos/base.py",
+      "sha256": "7015daf950ee31efccdb87df5ac6f2474f3ee6c72748a6c296e0f18f60eae3d3",
+      "bytes": 21993
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "sha256": "627c685bb74cbc228b1fd213928bd698463f588a900a367cc5c39a8079706b7f",
+      "bytes": 89766
+    }
+  ],
+  "prior_proposal_sha256": "491b279c7e6a31f5e2f9276a595ce6a0a1b01850bcc966e3e538d596df7888f4",
+  "measured_P2_fix": "original WriterConnection runtime imports in events/base; Reader remains annotation-only",
+  "style_association": [
+    "import ordering only",
+    "_audit_batch_lengths is exact original metadata generator extracted; functools.partial binds actual expected",
+    "events local typed generator binds actual audit_seq",
+    "Iterator[object] deliberately preserves native-length validation in admit_raw_read",
+    "all original selected columns/predicates/order/limit/parameters and raw queries retained"
+  ],
+  "audit_kind_latch": "isinstance resource-kind correction and canceled constructor exacttype retirement retained",
+  "validation": {
+    "compile4": "PASS",
+    "ruff5_including_ladder": "PASS",
+    "mypy_prior5": "PASS",
+    "mypy_current_changed2": "PASS",
+    "functional": "UNRUN",
+    "account_source_closure": "OPEN"
+  }
+}

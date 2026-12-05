@@ -1,0 +1,172 @@
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -732,14 +732,13 @@
+             finally:
+                 if task is not None:
+                     task.cancel()
+-                    await BrainRuntime._join_cleanup(  # noqa: SLF001 -- Same original owned task.
+-                        task, allow_cancelled=True
+-                    )
+-                    retired = None if task.cancelled() else task.exception()
+-                    if isinstance(retired, BaseException) and not isinstance(
+-                        retired, asyncio.CancelledError
+-                    ):
+-                        market_error = retired
++                    try:
++                        await BrainRuntime._join_cleanup(  # noqa: SLF001 -- Same original owned task.
++                            task, allow_cancelled=True
++                        )
++                    except BaseException as error:  # noqa: BLE001 -- Defer the owned join outcome.
++                        # The original outer paths combine/rethrow this exact object after cleanup.
++                        market_error = error
+         except BaseException as primary:
+             if market_error is not None and market_error is not primary:
+                 primary = BaseExceptionGroup("BRAIN_CLOSE_FAILURES", [primary, market_error])
+--- a/tests/unit/service/test_p7_daily_tail_controls.py
++++ b/tests/unit/service/test_p7_daily_tail_controls.py
+@@ -26,13 +26,16 @@
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.pack import PackPolicy
+ from trader.agent.brain.providers_state import provider_state_digest
+-from trader.agent.brain.runtime import BrainRuntime
++from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
+ from trader.config.secret_scan import looks_like_prompt_secret
+ from trader.config.settings import build_settings
+ from trader.marketdata.events import MarketEvent, MarketEventKind
+ from trader.marketdata.feeds import FeedClosedError
+ from trader.sys.service.brain import BrainService
++from trader.sys.service.brain_account_context import AccountContextPublisher
+ from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError, snapshot
++from trader.sys.service.brain_canary import HumanCanaryOwner
++from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+ from trader.sys.service.brain_packs import PackStore, PackStoreError
+ from trader.sys.service.brain_snapshots import production_daily_snapshots
+ from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
+@@ -44,6 +47,7 @@
+ 
+     from trader.agent.brain.daily_snapshots import DailySnapshots
+     from trader.marketdata.events import EventSubscription
++    from trader.sys.service.brain_account_context import ContextIdentity
+     from trader_domain.brain_records import JournalEntry
+ 
+ 
+@@ -385,3 +389,119 @@
+                         require_original_failure_and_cancellation(duplicate, gate.failure)
+ 
+     asyncio.run(run())
++
++
++class UnavailableContextIdentity:
++    """The real context read port is unavailable; it supplies no boot/native approval."""
++
++    def measure(self) -> ContextIdentity:
++        raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++
++
++@asynccontextmanager
++async def original_canary_service_world(
++    tmp_path: Path,
++) -> AsyncIterator[tuple[BrainService, AutomaticCanaryOwner]]:
++    hub = make_hub()
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    endpoint = tmp_path / "endpoint"
++    endpoint.mkdir(mode=BRAIN_PARENT_MODE)
++    endpoint.chmod(BRAIN_PARENT_MODE)
++    with BrainJournal.open(journal_dir, hub.clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            hub.clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        contexts = AccountContextPublisher(journal, hub.clock, UnavailableContextIdentity())
++        runtime.bind_login_contexts(contexts)
++        runtime.bind_status_contexts(contexts)
++        producer = CoreInvocationProducer(journal, hub.clock, publisher=contexts)
++        runtime.bind_invocations(producer)
++        human = HumanCanaryOwner(runtime, files, contexts, producer)
++        automatic = AutomaticCanaryOwner(human)
++        service = BrainService(
++            runtime,
++            BrainServer(runtime, path=endpoint / "brain.sock", socket_gid=os.getegid()),
++            journal,
++            ServiceLog(),
++            packs=packs,
++            settings_file=files,
++            canary_owner=human,
++            canary_schedule=automatic,
++        )
++        service.bind_market(hub.hub, PackPolicy(COUNTS), hub.parts.clock_service.exchange_time)
++        try:
++            yield service, automatic
++        finally:
++            try:
++                await service.close()
++            finally:
++                files.close()
++                packs.close()
++
++
++def test_actual_canary_market_and_component_failures_all_survive_original_cleanup(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with original_canary_service_world(tmp_path) as (service, automatic):
++            events = service._events
++            assert events is not None
++            gate = OriginalMarketRead(events)
++            canary = OSError("declared completed original canary close failure")
++            component = OSError("declared completed original Runtime close failure")
++            canary_finished = asyncio.Event()
++            monkeypatch.setattr(events, "get", gate.get)
++            try:
++                await service.start()
++                task = service._event_task
++                assert task is not None
++                await asyncio.wait_for(gate.reading.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                events.close()
++                await asyncio.wait_for(
++                    gate.cleanup_started.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                )
++                gate.release.set()
++                with pytest.raises(
++                    OSError, match="declared original market read cleanup failure"
++                ) as market:
++                    await asyncio.wait_for(asyncio.shield(task), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                assert market.value is gate.failure
++                canary_close = AutomaticCanaryOwner.close
++                component_close = service.runtime.close
++
++                async def closed_canary_then_failed(owner: AutomaticCanaryOwner) -> None:
++                    await canary_close(owner)
++                    canary_finished.set()
++                    raise canary
++
++                async def closed_component_then_failed() -> None:
++                    await component_close()
++                    raise component
++
++                monkeypatch.setattr(AutomaticCanaryOwner, "close", closed_canary_then_failed)
++                monkeypatch.setattr(service.runtime, "close", closed_component_then_failed)
++                with pytest.raises(BaseExceptionGroup, match="BRAIN_CLOSE_FAILURES") as observed:
++                    await service.close()
++                assert observed.value.exceptions == (canary, gate.failure)
++                assert observed.value.__cause__ is component
++                assert canary_finished.is_set()
++                assert automatic._task is None
++                assert gate.finished.is_set()
++                assert service.runtime._closed
++                assert service.server.closing
++                assert service._packs is not None
++                with pytest.raises(PackStoreError):
++                    service._packs.get("f" * 64)
++            finally:
++                gate.release.set()
++
++    asyncio.run(run())

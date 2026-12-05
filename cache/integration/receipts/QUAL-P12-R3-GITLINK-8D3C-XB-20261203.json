@@ -1,0 +1,81 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P12-R3-GITLINK-8D3C-XB-20261203",
+ "label": "QUAL-P12-R3-GITLINK-8D3C-XB-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P12-R3-GITLINK-8D3C-XB-20261203",
+  "--",
+  "tests/unit/scaffold/test_p12_fence_controller.py",
+  "tests/unit/scaffold/test_p12_oracle_controller.py",
+  "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+  "tests/unit/scaffold/test_p19_oracle_controller.py",
+  "tests/unit/scaffold/test_p19_oracle_reexports.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T13:46:40Z",
+  "head": "8d3cca48278a36a859929a5240632e39aa335201",
+  "tree": "6d0d097d1881edf5a08cdef52d2a47db4da66205",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2817,
+  "tracked_index_sha256": "aef70b648551bb5b5f62b752d3d67062b03ed8ddf8c46c1682042659926f3b2f"
+ },
+ "after": {
+  "utc": "2026-12-03T13:50:34Z",
+  "head": "8d3cca48278a36a859929a5240632e39aa335201",
+  "tree": "6d0d097d1881edf5a08cdef52d2a47db4da66205",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2817,
+  "tracked_index_sha256": "aef70b648551bb5b5f62b752d3d67062b03ed8ddf8c46c1682042659926f3b2f"
+ },
+ "scope": {
+  "base": "1acbc42c3fc59ac04d7d6c683daf127be42160a5",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/scaffold/test_p12_fence_controller.py",
+   "tests/unit/scaffold/test_p12_oracle_controller.py",
+   "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+   "tests/unit/scaffold/test_p19_oracle_controller.py",
+   "tests/unit/scaffold/test_p19_oracle_reexports.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_p12_fence_controller.py",
+    "tests/unit/scaffold/test_p12_oracle_controller.py",
+    "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+    "tests/unit/scaffold/test_p19_oracle_controller.py",
+    "tests/unit/scaffold/test_p19_oracle_reexports.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_p12_fence_controller.py",
+    "tests/unit/scaffold/test_p12_oracle_controller.py",
+    "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+    "tests/unit/scaffold/test_p19_oracle_controller.py",
+    "tests/unit/scaffold/test_p19_oracle_reexports.py"
+   ],
+   "pregate_stdout_sha256": "5c6c3500c13c8e55bf3cb6f0c78fb00b4ba67676b0435f71b633e276acf30c8f",
+   "source_head": "8d3cca48278a36a859929a5240632e39aa335201",
+   "source_tree": "6d0d097d1881edf5a08cdef52d2a47db4da66205",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P12-R3-GITLINK-8D3C-XB-20261203: pytest-B: 8 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 492360
+}

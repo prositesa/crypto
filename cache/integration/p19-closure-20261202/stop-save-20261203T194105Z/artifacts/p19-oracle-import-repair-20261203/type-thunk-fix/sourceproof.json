@@ -1,0 +1,154 @@
+{
+  "status": "CANDIDATE_ONLY_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_aa238_204_sha256": "aa23855dfeb906bdad48462f9ea8f1d6bfeafd95a5cabc4b4c7521f26d325253",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "26a67e7fbf6fb7959c2f21e4e08db71564a343ce33c61e92b0620f47037405ff",
+      "bytes": 148378
+    },
+    "candidate.patch": {
+      "sha256": "221a377b7be39fb07ec7f228fa906f9a3e0a96653ab8fc3021cbc26518d01dd8",
+      "bytes": 23956
+    },
+    "type-thunk-fix.patch": {
+      "sha256": "03c37f392a9de8172c6fd29a1e9d3e42d621c8e784381b65f5c83bd324994a74",
+      "bytes": 7039
+    },
+    "reexport_controls.json": {
+      "sha256": "deee32ff24fe4bc1dba562f58b25077c7428b84761efa72b2cfc8f95e85376af",
+      "bytes": 1964282
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "cfd2de3598233edf094edef27e212c3b04c4e6b627a577ec11f2f2adf3fcfeed",
+      "bytes": 2966
+    }
+  },
+  "measured_review_causes": [
+    "The finite deferred signature collector omitted TypeAlias.value and type-parameter bound/default thunks. An actual later __value__, __bound__ or __default__ access can expose a proved Enum member while the original import binding proof is skipped.",
+    "Explicit future annotations were treated as inert even for an actual annotation-evaluating or unknown callback consumer. typing.get_type_hints(Holder) can evaluate a factory that mutates the proved Enum; original binding would refuse the callback escape once the dependency is retained."
+  ],
+  "repair": {
+    "finite_collector": "The same annotation_values primitive now accepts independent annotations/type_thunks switches. It collects TypeAlias.value and bound/default_value ASTs for ClassDef, FunctionDef, AsyncFunctionDef and TypeAlias type parameters; no values or function bodies are interpreted.",
+    "PEP695_696_activation": "Type thunks activate under the existing actual used mode, independently of future-string semantics. Both modes are excluded from immediate execution in class_used.",
+    "use_mode": "The finite alias use analysis returns bits:1 for actual stores/uses and2 for calls or implicit/unknown callback consumers. Forwarding combines bits with OR. Mode2 retains ordinary annotation dependencies even with explicit future strings. Inert raw __annotations__ string observation remains distinct.",
+    "quoted_forward_refs": "Quoted annotation AST strings stay UNKNOWN for an actual mode2 consumer. No annotation string is parsed, evaluated or assumed harmless by spelling.",
+    "original_binding": "The entire original source_binding AST and all other findings helper ASTs remain unchanged from frozen aa238; actual alias mutation/callback escape still uses that existing proof."
+  },
+  "ast_scope": {
+    "only_changed_findings_helper": [
+      "source_reexport_safe"
+    ],
+    "changed_existing_local_helpers": [
+      "annotation_values",
+      "class_used",
+      "forwarded"
+    ],
+    "new_local_helpers": [],
+    "all_other_module_AST_identical_to_frozen_aa238": "PASS",
+    "entire_source_binding_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "old204_case_objects_and_expectations_unchanged": true,
+    "old190_and_actual905_full_map_values_strict_callback_and_test_source_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_function_or_annotationlib_interpreter": true,
+    "no_name_path_project_STOP_or_get_type_hints_waiver": true,
+    "no_live_workflow_or_P12_frozen_tree_edits": true
+  },
+  "controls": {
+    "total": 239,
+    "preserved_prior": 204,
+    "added": 35,
+    "added_names": [
+      "deferred_class_type_alias_value_actual_member_mutation",
+      "deferred_class_type_alias_value_unused_declaration_is_valid",
+      "future_annotations_does_not_stringify_type_alias_value",
+      "deferred_class_type_parameter_bound_actual_member_mutation",
+      "deferred_class_type_parameter_bound_unused_declaration_is_valid",
+      "future_annotations_does_not_stringify_class_type_parameter_bound",
+      "deferred_class_type_parameter_default_actual_member_mutation",
+      "deferred_class_type_parameter_default_unused_declaration_is_valid",
+      "future_annotations_does_not_stringify_class_type_parameter_default",
+      "deferred_method_type_parameter_bound_actual_member_mutation",
+      "deferred_method_type_parameter_bound_unused_declaration_is_valid",
+      "future_annotations_does_not_stringify_method_type_parameter_bound",
+      "deferred_method_type_parameter_default_actual_member_mutation",
+      "deferred_method_type_parameter_default_unused_declaration_is_valid",
+      "future_annotations_does_not_stringify_method_type_parameter_default",
+      "deferred_alias_type_parameter_bound_actual_member_mutation",
+      "deferred_alias_type_parameter_bound_unused_declaration_is_valid",
+      "future_annotations_does_not_stringify_alias_type_parameter_bound",
+      "deferred_alias_type_parameter_default_actual_member_mutation",
+      "deferred_alias_type_parameter_default_unused_declaration_is_valid",
+      "future_annotations_does_not_stringify_alias_type_parameter_default",
+      "deferred_type_alias_factory_actual_member_mutation",
+      "deferred_type_alias_factory_unused_declaration_is_valid",
+      "deferred_paramspec_default_actual_member_mutation",
+      "deferred_typevartuple_default_actual_member_mutation",
+      "future_annotation_unknown_eval_callback_retains_actual_factory_dependency",
+      "future_annotation_raw_string_observation_does_not_evaluate_factory",
+      "future_annotation_mutating_factory_unused_declaration_is_valid",
+      "future_annotation_namespace_eval_callback_has_no_name_exception",
+      "quoted_forward_reference_unknown_eval_callback_remains_unknown",
+      "future_quoted_forward_reference_unknown_eval_callback_remains_unknown",
+      "quoted_forward_reference_raw_string_observation_is_valid",
+      "generic_callback_use_mode_does_not_depend_on_typing_function_name",
+      "future_method_annotation_eval_callback_retains_actual_factory_dependency",
+      "future_closed_builtin_annotation_eval_callback_remains_valid"
+    ],
+    "expected_positive_count": 93,
+    "expected_negative_count": 146,
+    "expectations": "Source expectations only; guard and controls remain UNRUN."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 930,
+    "old204_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "221a377b7be39fb07ec7f228fa906f9a3e0a96653ab8fc3021cbc26518d01dd8",
+        "bytes": 23956,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "type-thunk-fix.patch",
+        "sha256": "03c37f392a9de8172c6fd29a1e9d3e42d621c8e784381b65f5c83bd324994a74",
+        "bytes": 7039,
+        "apply_check": "PASS"
+      }
+    ],
+    "ruff": "UNRUN on this exact child; Root original helper-binding/controller profiles required.",
+    "mypy": "UNRUN on this exact child; Root controller strict mypy required.",
+    "guard_controls": "UNRUN",
+    "actual35b_case277": "UNRUN",
+    "Linux_B_A": "UNRUN"
+  },
+  "language_syntax_evidence": {
+    "local_primary_sources": [
+      "C:/Python314/Lib/test/test_type_aliases.py:90",
+      "C:/Python314/Lib/test/test_type_params.py:415",
+      "C:/Python314/Lib/test/test_type_params.py:1324",
+      "C:/Python314/Lib/test/test_type_params.py:1374"
+    ],
+    "read_only_implementation_assistance": "Local CPython tests distinguish valid class/function/alias bound/default examples and confirm defaults may return non-type objects. Syntax helper only read source; it performed no Python imports, guard execution, tests or writes. It is not the independent reviewer.",
+    "future_annotations_authority": "Root verified Python3.14 annotationlib/PEP649 semantics; future annotations does not stringify PEP695/696 thunks."
+  },
+  "history": {
+    "frozen_aa238_sourceproof_sha256": "f5a382da1fdfdf5dc7576e184d24b62ea044b199d950a5d85a927150a1bd4c22",
+    "reported_aa238_review": "Same reviewer closed ClassDef AnnAssign omission but left PEP695/696 and future-eval callback sibling findings OPEN; no C0.",
+    "historical_results": "Historical source/static/review/runtime results retain their exact pins and are not relabelled as successor results."
+  },
+  "remaining": {
+    "review": "Same independent reviewer must review this exact successor. C0 remains pending.",
+    "static": "Root correct workflow static profiles required on final bytes.",
+    "qualification": "P12 one composition owner preserves old359/current strict905 and qualifies this helper/controller in combined B then A only after B GREEN."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "scope": "pure public PAPER account cut codec and injected read port only",
+  "source_review": "SAME_C0 codec V2 and publicport55f exact",
+  "ruff": "PASS3",
+  "format": "PASS3",
+  "mypy": "PASS3",
+  "tests": "UNRUN",
+  "reader": "NOT_ADOPTED; budget closure OPEN",
+  "paths": [
+    {
+      "path": "src/trader_domain/paper_account_read.py",
+      "sha256": "06402a1c681bf02128d698ea66eaaf46ec526be652233dc5bf4139ab446a5911",
+      "bytes": 11530
+    },
+    {
+      "path": "src/trader_domain/paper_account_port.py",
+      "sha256": "55f28f80606497f6ca49ac36d74ca8ef24be512202a97004f497e1f5e55c0700",
+      "bytes": 2523
+    },
+    {
+      "path": "tests/unit/domain/test_paper_account_cut_codec.py",
+      "sha256": "e3cbae05ef42c1cb37e4e030f65aeeddaf12f101796a6059e0c0f239327a75e0",
+      "bytes": 12058
+    }
+  ]
+}

@@ -1,0 +1,1088 @@
+--- a/_wf/claude-85437152/qualify.py
++++ b/_wf/claude-85437152/qualify.py
+@@ -29,6 +29,7 @@
+ import json
+ import os
+ import re
++import shlex
+ import stat
+ import subprocess
+ import sys
+@@ -72,6 +73,7 @@
+             args.join_native_batch,
+             args.focused_proof,
+             args.recover_native,
++            getattr(args, "recover_grok_original_data", False),
+             args.admit_native_recovery,
+             args.final_delta,
+             args.join_final_delta,
+@@ -107,6 +109,7 @@
+         "--base", help="pinned commit (default: resolved merge-base with origin/main)"
+     )
+     parser.add_argument("--diagnostic", action="store_true")
++    parser.add_argument("--recover-grok-original-data", action="store_true", help="one fixed original Grok pre-exec role DATA_ONLY recovery; never launch tests")
+     parser.add_argument("--recover-native", metavar="ORIGINAL_LABEL", help="collect one later-terminal ordinary native job into a fresh DATA_ONLY identity; never launch tests")
+     parser.add_argument("--admit-native-recovery", metavar="RECOVERY_LABEL", help="locally validate closed recovery evidence into a NEW original-execution-only focused receipt; no SSH/tests")
+     parser.add_argument("--final-delta", type=Path, help="pinned complete original-train/actual-impact proof; one exact current Linux delta leg")
+@@ -129,6 +132,9 @@
+     args = parser.parse_args(values[:split])
+     args.selectors = values[split + 1 :]
+     validate_dependency_options(parser, args)
++    if args.recover_grok_original_data:
++        grok_data_options(parser, args, has_separator=split != len(values))
++        return args
+     if args.browser_case is not None and (
+         args.leg != "B" or args.target != "x86" or split != len(values)
+         or args.diagnostic or args.show_passing_output or args.router_reason
+@@ -976,6 +982,1042 @@
+     return result.returncode
+ 
+ 
++GROK_ORIGINAL_PROGRAM = (
++    'from __future__ import annotations\n'
++    'import hashlib, json, os, re, select, socket, stat, sys, time\n'
++    'from collections.abc import Mapping\n'
++    'from dataclasses import dataclass\n'
++    'from pathlib import Path\n'
++    'from typing import Any, Self, cast\n'
++    "run='DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE--role-9b93e278f943cc04c952091c2add2abd'\n"
++    'expected_root=(27,27674307)\n'
++    'owned=[]\n'
++    'timer=-1\n'
++    'flags=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC\n'
++    "_ROOT_ROLE_RUN_RE=re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}')\n"
++    "ORIGINAL_DISPOSITION_SHA='5e111eca8309e091b9278d8d34b9aeae3297e3a629f206b2a29382fe8eaf3430'\n"
++    "ORIGINAL_BINDING_SHA='6ba4d66b95bc9432f4378bd6ebec961ab2182cdda9c07530a762ece91eb5f9b7'\n"
++    "ORIGINAL_BOOT='bce3ce40-2c07-43b7-8cee-07c8474e0adf'\n"
++    "ORIGINAL_NAMESPACES={'format': 'linux-gate.native-namespace-view.v1', 'mandatory': {'mnt': {'dev': 4, 'ino': 4026533715}, 'pid': {'dev': 4, 'ino': 4026533717}, 'user': {'dev': 4, 'ino': 4026533628}}, 'time_interface': {'paths': ['ns/time', 'ns/time_for_children', 'timens_offsets'], 'state': 'LSTAT_ABSENT'}}\n"
++    'STAT_PGRP=2\n'
++    'STAT_STARTTIME=19\n'
++    'ROOT_ROLE_MODE=448\n'
++    "ROOT_ROLE_RUNS='/scratch/linux-gate-installed-role'\n"
++    "ROUTER_RUNS='/data/test-runs'\n"
++    "ROUTER_LOCK_NAME='.runner.lock'\n"
++    'class InfraError(Exception):\n'
++    '    """Docker, the image or a container failed; the gate cannot judge the tree."""\n'
++    '\n'
++    'class UsageError(Exception):\n'
++    '    """The command line asks for something the gate cannot do."""\n'
++    '\n'
++    'class RouterBusyError(Exception):\n'
++    '    """Another router run holds the lock under ROUTER_RUNS (one run at a time)."""\n'
++    '\n'
++    '    def __init__(self, holder: Mapping[str, Any]) -> None:\n'
++    '        """Remember the record of the holder (its run name and process id)."""\n'
++    '        super().__init__(f"another router test run holds the lock: {holder.get(\'run\', \'?\')}")\n'
++    '        self.holder = dict(holder)\n'
++    '\n'
++    'def validate_root_role_run(run: str) -> str:\n'
++    '    """Only the closed installed-role courier uses a nonce-named protected directory."""\n'
++    '    if _ROOT_ROLE_RUN_RE.fullmatch(run) is None:\n'
++    '        raise UsageError("invalid installed-role run name")\n'
++    '    return run\n'
++    '\n'
++    'def _lock_record(fd: int) -> dict[str, Any]:\n'
++    '    try:\n'
++    '        loaded = json.loads(os.pread(fd, 4096, 0) or b"{}")\n'
++    '    except ValueError:\n'
++    '        return {}\n'
++    '    return loaded if isinstance(loaded, dict) else {}\n'
++    '\n'
++    'def _stat_fields(pid: int) -> list[str] | None:\n'
++    '    """The fields of /proc/<pid>/stat after the command name; None when there is no such process\n'
++    '    or it has ended (a zombie)."""\n'
++    '    try:\n'
++    '        text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")\n'
++    '    except OSError:\n'
++    '        return None\n'
++    '    fields = text[text.rfind(")") + 2 :].split()\n'
++    '    return fields if len(fields) > STAT_STARTTIME and fields[0] not in {"Z", "X"} else None\n'
++    '\n'
++    'def process_start(pid: int) -> int | None:\n'
++    '    """The start time of a live process (clock ticks since boot; no clock is read), or None."""\n'
++    '    fields = _stat_fields(pid)\n'
++    '    return int(fields[STAT_STARTTIME]) if fields else None\n'
++    '\n'
++    'def owner_record() -> dict[str, int]:\n'
++    '    """The process group of this run: its id and its leader\'s start time (on the router the\n'
++    '    coreutils ``timeout`` of the start command leads the group of the whole run)."""\n'
++    '    pgid = os.getpgrp()\n'
++    '    return {"pgid": pgid, "leader_start": process_start(pgid) or 0}\n'
++    '\n'
++    'def group_members(pgid: int) -> list[int]:\n'
++    '    """The live processes of the process group ``pgid``."""\n'
++    '    members: list[int] = []\n'
++    '    for entry in Path("/proc").iterdir():\n'
++    '        if entry.name.isdigit():\n'
++    '            fields = _stat_fields(int(entry.name))\n'
++    '            if fields and fields[STAT_PGRP] == str(pgid):\n'
++    '                members.append(int(entry.name))\n'
++    '    return members\n'
++    '\n'
++    'def group_alive(record: Mapping[str, Any]) -> bool:\n'
++    '    """Whether the process group a record names still has a live process. A leader with another\n'
++    '    start time means the id went to a new process after the whole group had ended (an id stays\n'
++    '    taken while any process of its group lives)."""\n'
++    '    pgid, start = record.get("pgid"), record.get("leader_start")\n'
++    '    if type(pgid) is not int or pgid <= 1 or type(start) is not int:\n'
++    '        return False\n'
++    '    leader = process_start(pgid)\n'
++    '    if leader is not None and leader != start:\n'
++    '        return False\n'
++    '    return bool(group_members(pgid))\n'
++    '\n'
++    'class _RootRoleScope:\n'
++    '    """Read-only native custody of the fixed protected nonce namespace."""\n'
++    '\n'
++    '    def __init__(self, run: str) -> None:\n'
++    '        validate_root_role_run(run)\n'
++    '        self.run = run\n'
++    '        self.fds: list[int] = []\n'
++    '        self.edges: list[tuple[int, str, int]] = []\n'
++    '        self.directory: int | None = None\n'
++    '        try:\n'
++    '            current = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)\n'
++    '            self.fds.append(current)\n'
++    '            for name in (None, "scratch", "linux-gate-installed-role", run):\n'
++    '                if name is not None:\n'
++    '                    try:\n'
++    '                        child = os.open(\n'
++    '                            name,\n'
++    '                            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,\n'
++    '                            dir_fd=current,\n'
++    '                        )\n'
++    '                    except FileNotFoundError:\n'
++    '                        if name == "scratch":\n'
++    '                            raise InfraError("installed-role native ancestor is absent") from None\n'
++    '                        self.verify()\n'
++    '                        return  # Genuine absence under already verified, held Root ancestors.\n'
++    '                    self.fds.append(child)\n'
++    '                    self.edges.append((current, name, child))\n'
++    '                    current = child\n'
++    '                self.check_directory(current, private=name in ("linux-gate-installed-role", run))\n'
++    '            self.directory = current\n'
++    '            self.verify()\n'
++    '        except BaseException:\n'
++    '            self.close()\n'
++    '            raise\n'
++    '\n'
++    '    @staticmethod\n'
++    '    def check_directory(fd: int, *, private: bool) -> None:\n'
++    '        meta = os.fstat(fd)\n'
++    '        if (\n'
++    '            not stat.S_ISDIR(meta.st_mode)\n'
++    '            or (meta.st_uid, meta.st_gid) != (0, 0)\n'
++    '            or meta.st_mode & 0o022\n'
++    '        ):\n'
++    '            raise InfraError("installed-role native ancestor is unsafe")\n'
++    '        if private and stat.S_IMODE(meta.st_mode) != ROOT_ROLE_MODE:\n'
++    '            raise InfraError("installed-role private ancestor mode is unsafe")\n'
++    '\n'
++    '    def verify(self) -> None:\n'
++    '        if not self.fds:\n'
++    '            raise InfraError("installed-role ancestor scope is retired")\n'
++    '        self.check_directory(self.fds[0], private=False)\n'
++    '        for parent, name, child in self.edges:\n'
++    '            self.check_directory(child, private=name in ("linux-gate-installed-role", self.run))\n'
++    '            before = os.fstat(child)\n'
++    '            after = os.stat(name, dir_fd=parent, follow_symlinks=False)\n'
++    '            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid")\n'
++    '            if any(getattr(before, key) != getattr(after, key) for key in fields):\n'
++    '                raise InfraError("installed-role native ancestor changed")\n'
++    '\n'
++    '    def close(self) -> None:\n'
++    '        closing, self.fds = self.fds, []\n'
++    '        self.directory = None\n'
++    '        failure: OSError | None = None\n'
++    '        for fd in reversed(closing):\n'
++    '            try:\n'
++    '                os.close(fd)\n'
++    '            except OSError as error:\n'
++    '                failure = failure or error\n'
++    '        if failure is not None:\n'
++    '            raise InfraError("installed-role ancestor retirement is unconfirmed") from failure\n'
++    '\n'
++    'def _native_namespace_view():\n'
++    '    """Fixed native self view. Metadata only; outer Root/birth/boot checks remain mandatory."""\n'
++    '    import ctypes\n'
++    '    import errno\n'
++    '    import os\n'
++    '    import re\n'
++    '    import stat\n'
++    '\n'
++    '    held = []\n'
++    '    directories = []\n'
++    '    proc_magic, ns_magic = 0x9FA0, 0x6E736673\n'
++    '\n'
++    '    def refuse():\n'
++    '        raise ValueError("NATIVE_NAMESPACE_VIEW_REFUSED")\n'
++    '\n'
++    '    def identity(meta):\n'
++    '        return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)\n'
++    '\n'
++    '    def filesystem(fd, expected):\n'
++    '        library = ctypes.CDLL(None, use_errno=True)\n'
++    '        storage = ctypes.create_string_buffer(256)\n'
++    '        if (ctypes.sizeof(ctypes.c_long) != 8\n'
++    '                or library.fstatfs(fd, ctypes.byref(storage)) != 0\n'
++    '                or ctypes.c_long.from_buffer(storage).value != expected):\n'
++    '            refuse()\n'
++    '\n'
++    '    def directory(name, parent=None):\n'
++    '        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC\n'
++    '        fd = os.open(name, flags) if parent is None else os.open(name, flags, dir_fd=parent)\n'
++    '        held.append(fd)\n'
++    '        filesystem(fd, proc_magic)\n'
++    '        before = os.fstat(fd)\n'
++    '        named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(\n'
++    '            name, dir_fd=parent, follow_symlinks=False)\n'
++    '        if not stat.S_ISDIR(before.st_mode) or identity(before) != identity(named):\n'
++    '            refuse()\n'
++    '        directories.append((fd, name, parent, identity(before)))\n'
++    '        return fd\n'
++    '\n'
++    '    def check_directories():\n'
++    '        for fd, name, parent, expected in directories:\n'
++    '            named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(\n'
++    '                name, dir_fd=parent, follow_symlinks=False)\n'
++    '            if identity(os.fstat(fd)) != expected or identity(named) != expected:\n'
++    '                refuse()\n'
++    '\n'
++    '    def link_identity(parent, name):\n'
++    '        before = os.stat(name, dir_fd=parent, follow_symlinks=False)\n'
++    '        if not stat.S_ISLNK(before.st_mode):\n'
++    '            refuse()\n'
++    '        fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)\n'
++    '        held.append(fd)\n'
++    '        filesystem(fd, ns_magic)\n'
++    '        native = os.fstat(fd)\n'
++    '        if not stat.S_ISREG(native.st_mode) or native.st_dev < 0 or native.st_ino <= 0:\n'
++    '            refuse()\n'
++    '        named = os.stat(name, dir_fd=parent)\n'
++    '        if ((native.st_dev, native.st_ino) != (named.st_dev, named.st_ino)\n'
++    '                or identity(before) != identity(os.stat(name, dir_fd=parent, follow_symlinks=False))\n'
++    '                or identity(native) != identity(os.fstat(fd))):\n'
++    '            refuse()\n'
++    '        return {"dev": native.st_dev, "ino": native.st_ino}\n'
++    '\n'
++    '    def missing(parent, name):\n'
++    '        try:\n'
++    '            os.stat(name, dir_fd=parent, follow_symlinks=False)\n'
++    '        except FileNotFoundError as error:\n'
++    '            if error.errno != errno.ENOENT:\n'
++    '                raise\n'
++    '            return True\n'
++    '        return False\n'
++    '\n'
++    '    def offsets(parent):\n'
++    '        fd = os.open("timens_offsets", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC |\n'
++    '                     os.O_NONBLOCK, dir_fd=parent)\n'
++    '        held.append(fd)\n'
++    '        filesystem(fd, proc_magic)\n'
++    '        before = os.fstat(fd)\n'
++    '        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:\n'
++    '            refuse()\n'
++    '        raw = bytearray()\n'
++    '        while len(raw) <= 4096:\n'
++    '            piece = os.read(fd, min(4097 - len(raw), 4096))\n'
++    '            if not piece:\n'
++    '                break\n'
++    '            raw.extend(piece)\n'
++    '        if (len(raw) > 4096 or identity(before) != identity(os.fstat(fd))\n'
++    '                or identity(before) != identity(os.stat("timens_offsets", dir_fd=parent,\n'
++    '                                                        follow_symlinks=False))):\n'
++    '            refuse()\n'
++    '        result = {}\n'
++    '        for line in raw.decode("ascii").splitlines():\n'
++    '            parts = line.split()\n'
++    '            if (len(parts) != 3 or parts[0] not in {"monotonic", "boottime"}\n'
++    '                    or parts[0] in result or re.fullmatch(r"-?(?:0|[1-9][0-9]*)", parts[1]) is None\n'
++    '                    or re.fullmatch(r"(?:0|[1-9][0-9]*)", parts[2]) is None):\n'
++    '                refuse()\n'
++    '            seconds, nanoseconds = int(parts[1]), int(parts[2])\n'
++    '            if not 0 <= nanoseconds < 1000000000:\n'
++    '                refuse()\n'
++    '            result[parts[0]] = {"seconds": seconds, "nanoseconds": nanoseconds}\n'
++    '        if set(result) != {"monotonic", "boottime"}:\n'
++    '            refuse()\n'
++    '        return result\n'
++    '\n'
++    '    try:\n'
++    '        proc = directory("/proc")\n'
++    '        process = directory(str(os.getpid()), proc)\n'
++    '        ns = directory("ns", process)\n'
++    '        mandatory = {name: link_identity(ns, name) for name in ("pid", "user", "mnt")}\n'
++    '        absent = (missing(ns, "time"), missing(ns, "time_for_children"),\n'
++    '                  missing(process, "timens_offsets"))\n'
++    '        if all(absent):\n'
++    '            time_view = {"state": "LSTAT_ABSENT", "paths": ["ns/time", "ns/time_for_children",\n'
++    '                                                            "timens_offsets"]}\n'
++    '        elif any(absent):\n'
++    '            refuse()\n'
++    '        else:\n'
++    '            current, children = link_identity(ns, "time"), link_identity(ns, "time_for_children")\n'
++    '            if current != children:\n'
++    '                refuse()\n'
++    '            time_view = {"state": "OBSERVED", "time": current, "time_for_children": children,\n'
++    '                         "offsets": offsets(process)}\n'
++    '        check_directories()\n'
++    '        if mandatory != {name: link_identity(ns, name) for name in ("pid", "user", "mnt")}:\n'
++    '            refuse()\n'
++    '        final_absent = (missing(ns, "time"), missing(ns, "time_for_children"),\n'
++    '                        missing(process, "timens_offsets"))\n'
++    '        if final_absent != absent:\n'
++    '            refuse()\n'
++    '        if not any(absent):\n'
++    '            if (time_view["time"] != link_identity(ns, "time")\n'
++    '                    or time_view["time_for_children"] != link_identity(ns, "time_for_children")\n'
++    '                    or time_view["offsets"] != offsets(process)):\n'
++    '                refuse()\n'
++    '        check_directories()\n'
++    '        result = {"format": "linux-gate.native-namespace-view.v1", "mandatory": mandatory,\n'
++    '                  "time_interface": time_view}\n'
++    '    finally:\n'
++    '        failure = None\n'
++    '        for fd in reversed(held):\n'
++    '            try:\n'
++    '                os.close(fd)\n'
++    '            except OSError as error:\n'
++    '                failure = failure or error\n'
++    '        if failure is not None:\n'
++    '            raise ValueError("NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED") from failure\n'
++    '    return result\n'
++    '\n'
++    'def refuse():\n'
++    '    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")\n'
++    '\n'
++    'def identity(meta):\n'
++    '    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,\n'
++    '            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)\n'
++    '\n'
++    'def pairs(items):\n'
++    '    result = {}\n'
++    '    for name, value in items:\n'
++    '        if name in result:\n'
++    '            refuse()\n'
++    '        result[name] = value\n'
++    '    return result\n'
++    '\n'
++    'def canonical(body):\n'
++    '    return json.dumps(body, sort_keys=True, separators=(",", ":")).encode("ascii")\n'
++    '\n'
++    'def close_owned(fd):\n'
++    '    owned.remove(fd)\n'
++    '    os.close(fd)\n'
++    '\n'
++    'def active():\n'
++    '    if select.select([timer], [], [], 0)[0]:\n'
++    '        refuse()\n'
++    '\n'
++    'def read_file(parent, name, limit):\n'
++    '    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,\n'
++    '                 dir_fd=parent)\n'
++    '    owned.append(fd)\n'
++    '    before = os.fstat(fd)\n'
++    '    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)\n'
++    '            or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444\n'
++    '            or not 0 < before.st_size <= limit):\n'
++    '        refuse()\n'
++    '    data = bytearray()\n'
++    '    while chunk := os.read(fd, min(65536, limit + 1 - len(data))):\n'
++    '        active()\n'
++    '        data.extend(chunk)\n'
++    '        if len(data) > before.st_size:\n'
++    '            refuse()\n'
++    '    if len(data) != before.st_size or identity(os.fstat(fd)) != identity(before):\n'
++    '        refuse()\n'
++    '    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):\n'
++    '        refuse()\n'
++    '    close_owned(fd)\n'
++    '    return bytes(data)\n'
++    '\n'
++    'def require_retired_owner(parent):\n'
++    '    # Candidate owner.json absence says NOTHING about the trusted initial process.\n'
++    '    raw = read_file(parent, "bootstrap-owner.json", 4096)\n'
++    '    body = json.loads(raw, object_pairs_hook=pairs)\n'
++    '    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",\n'
++    '            "boot_id", "namespaces"}\n'
++    '    if type(body) is not dict or set(body) != keys or raw != canonical(body):\n'
++    '        refuse()\n'
++    '    if body["format"] != "linux-gate.role-bootstrap-owner.v1" or body["run"] != run:\n'
++    '        refuse()\n'
++    '    for key in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):\n'
++    '        if type(body[key]) is not int or body[key] < (0 if key == "dev" else 1):\n'
++    '            refuse()\n'
++    '    if (body["dev"], body["ino"]) != expected_root:\n'
++    '        refuse()\n'
++    '    if not body["pid"] == body["pgid"] == body["session"] or body["pid"] == os.getpid():\n'
++    '        refuse()\n'
++    '    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:\n'
++    '        boot = stream.read(128).strip()\n'
++    '    if body["boot_id"] != boot:\n'
++    '        refuse()\n'
++    '    namespaces = _native_namespace_view()\n'
++    '    if (type(body["namespaces"]) is not dict\n'
++    '            or canonical(body["namespaces"]) != canonical(namespaces)):\n'
++    '        refuse()\n'
++    '    try:\n'
++    '        pidfd = os.pidfd_open(body["pid"])\n'
++    '    except ProcessLookupError:\n'
++    '        return  # No old process can be signalled. Success census is still mandatory.\n'
++    '    owned.append(pidfd)\n'
++    '    if not select.select([pidfd], [], [], 0)[0]:\n'
++    '        refuse()  # Metadata-only retirement must NEVER stop a live/unknown owner.\n'
++    '    close_owned(pidfd)\n'
++    '\n'
++    'def capture(directory, prefix=""):\n'
++    '    result = {}\n'
++    '    for name in sorted(os.listdir(directory)):\n'
++    '        active()\n'
++    '        if not prefix and name == "namespace-census.json":\n'
++    '            continue\n'
++    '        relative = prefix + name\n'
++    '        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)\n'
++    '        if (meta.st_uid, meta.st_gid) != (0, 0):\n'
++    '            refuse()\n'
++    '        link = None\n'
++    '        if stat.S_ISDIR(meta.st_mode):\n'
++    '            fd = os.open(name, flags, dir_fd=directory)\n'
++    '            owned.append(fd)\n'
++    '            if identity(os.fstat(fd)) != identity(meta):\n'
++    '                refuse()\n'
++    '            result.update(capture(fd, relative + "/"))\n'
++    '            close_owned(fd)\n'
++    '        elif stat.S_ISLNK(meta.st_mode):\n'
++    '            if meta.st_nlink != 1:\n'
++    '                refuse()\n'
++    '            link = os.readlink(name, dir_fd=directory)\n'
++    '        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:\n'
++    '            refuse()\n'
++    '        if identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != identity(meta):\n'
++    '            refuse()\n'
++    '        result[relative] = {"stat": list(identity(meta)), "link": link}\n'
++    '    return result\n'
++    '\n'
++    'def grok_read_binding(parent):\n'
++    "    fd = os.open('binding.json', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent)\n"
++    '    owned.append(fd)\n'
++    '    before = os.fstat(fd)\n'
++    '    if not stat.S_ISREG(before.st_mode) or before.st_uid != 0 or before.st_gid != 0:\n'
++    '        refuse()\n'
++    '    if before.st_nlink != 1 or before.st_mode & 18 or (not 0 < before.st_size <= 4194304):\n'
++    '        refuse()\n'
++    '    chunks = []\n'
++    '    size = 0\n'
++    '    while (chunk := os.read(fd, 65536)):\n'
++    '        active()\n'
++    '        size += len(chunk)\n'
++    '        if size > before.st_size:\n'
++    '            refuse()\n'
++    '        chunks.append(chunk)\n'
++    '    if size != before.st_size or identity(os.fstat(fd)) != identity(before):\n'
++    '        refuse()\n'
++    "    if identity(os.stat('binding.json', dir_fd=parent, follow_symlinks=False)) != identity(before):\n"
++    '        refuse()\n'
++    '    close_owned(fd)\n'
++    "    return b''.join(chunks)\n"
++    '\n'
++    'def grok_recovery_error(error):\n'
++    "    result = {'type': type(error).__name__, 'message': str(error)[:256]}\n"
++    '    if isinstance(error, OSError):\n'
++    "        result['errno'] = error.errno\n"
++    '    if isinstance(error, BaseExceptionGroup):\n'
++    "        result['errors'] = [grok_recovery_error(child) for child in error.exceptions]\n"
++    '    if error.__cause__ is not None:\n'
++    "        result['cause'] = grok_recovery_error(error.__cause__)\n"
++    '    return result\n'
++    '\n'
++    'def grok_need(value, reason):\n'
++    '    if not value:\n'
++    '        raise InfraError("GROK_ORIGINAL_DATA_" + reason)\n'
++    '\n'
++    '\n'
++    'def grok_validate_mountinfo(raw):\n'
++    '    grok_need(type(raw) is bytes and len(raw) <= 1048576, "MOUNTINFO_OVERSIZED")\n'
++    '    target = (ROOT_ROLE_RUNS + "/" + run).encode("ascii")\n'
++    '    for line in raw.splitlines():\n'
++    '        words = line.split(maxsplit=5)\n'
++    '        grok_need(len(words) >= 6, "MOUNTINFO_MALFORMED")\n'
++    '        grok_need(words[4] != target and not words[4].startswith(target + b"/"), "MOUNT_RETAINED")\n'
++    '\n'
++    '\n'
++    'def grok_no_mounts():\n'
++    '    active()\n'
++    '    with Path("/proc/self/mountinfo").open("rb") as stream:\n'
++    '        raw = stream.read(1048577)\n'
++    '    grok_validate_mountinfo(raw)\n'
++    '    active()\n'
++    '\n'
++    '\n'
++    'def grok_owner_fields(body):\n'
++    '    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",\n'
++    '            "boot_id", "namespaces"}\n'
++    '    grok_need(type(body) is dict and set(body) == keys, "OWNER_SCHEMA")\n'
++    '    grok_need(body["format"] == "linux-gate.role-bootstrap-owner.v1" and body["run"] == run,\n'
++    '              "OWNER_RUN")\n'
++    '    for name in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):\n'
++    '        grok_need(type(body[name]) is int and body[name] >= (0 if name == "dev" else 1),\n'
++    '                  "OWNER_INTEGER")\n'
++    '    grok_need((body["dev"], body["ino"]) == expected_root, "OWNER_CREATION")\n'
++    '    grok_need(body["pid"] == body["pgid"] == body["session"], "OWNER_GROUP")\n'
++    '    grok_need(body["boot_id"] == ORIGINAL_BOOT and canonical(body["namespaces"]) == canonical(ORIGINAL_NAMESPACES),\n'
++    '              "OWNER_NATIVE_DOMAIN_CHANGED")\n'
++    '\n'
++    '\n'
++    'def grok_scope_evidence(scope):\n'
++    '    active()\n'
++    '    grok_need(scope.run == run and scope.directory is not None, "SCOPE_UNAVAILABLE")\n'
++    '    scope.verify()\n'
++    '    meta = os.fstat(scope.directory)\n'
++    '    grok_need((meta.st_dev, meta.st_ino) == expected_root, "CREATION_CHANGED")\n'
++    '    before = identity(os.stat("bootstrap-owner.json", dir_fd=scope.directory,\n'
++    '                              follow_symlinks=False))\n'
++    '    raw = read_file(scope.directory, "bootstrap-owner.json", 4096)\n'
++    '    body = json.loads(raw, object_pairs_hook=pairs)\n'
++    '    grok_owner_fields(body)\n'
++    '    grok_need(raw == canonical(body), "OWNER_CANONICAL")\n'
++    '    require_retired_owner(scope.directory)  # Original actual boot/ns/pidfd refusal; never signals.\n'
++    '    grok_need(identity(os.stat("bootstrap-owner.json", dir_fd=scope.directory,\n'
++    '                               follow_symlinks=False)) == before, "OWNER_CHANGED")\n'
++    '    for name in ("uncertainty.json", "namespace-census.json"):\n'
++    '        try:\n'
++    '            os.stat(name, dir_fd=scope.directory, follow_symlinks=False)\n'
++    '        except FileNotFoundError:\n'
++    '            pass\n'
++    '        else:\n'
++    '            raise InfraError("GROK_ORIGINAL_DATA_MARKER_RETAINED")\n'
++    '    scope.verify()\n'
++    '    active()\n'
++    '    return raw, before, body\n'
++    '\n'
++    '\n'
++    'def grok_require_same_owner(before_raw, before_identity, after_raw, after_identity):\n'
++    '    grok_need(before_raw == after_raw and before_identity == after_identity, "OWNER_CHANGED")\n'
++    '\n'
++    '\n'
++    'def grok_lock_check(lock, runs, before, raw):\n'
++    '    active()\n'
++    '    current = os.fstat(lock.fd)\n'
++    '    named = (runs / ROUTER_LOCK_NAME).stat(follow_symlinks=False)\n'
++    '    grok_need(identity(current) == before and identity(named) == before, "LOCK_CHANGED")\n'
++    '    grok_need(os.pread(lock.fd, 4097, 0) == raw, "LOCK_RECORD_CHANGED")\n'
++    '\n'
++    '\n'
++    '@dataclass(frozen=True, slots=True)\n'
++    'class RouterLock:\n'
++    '    fd: int\n'
++    '    stale: str = ""\n'
++    '\n'
++    '    @classmethod\n'
++    '    def acquire_grok_original_recovery(cls, runs, containment_timer):\n'
++    '        import fcntl\n'
++    '\n'
++    '        fd = os.open(runs / ROUTER_LOCK_NAME, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)\n'
++    '        scope = None\n'
++    '        admitted = False\n'
++    '        try:\n'
++    '            try:\n'
++    '                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)\n'
++    '            except BlockingIOError:\n'
++    '                raise RouterBusyError({}) from None\n'
++    '            active()\n'
++    '            before = os.fstat(fd)\n'
++    '            grok_need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1\n'
++    '                      and (before.st_uid, before.st_gid) == (0, 0)\n'
++    '                      and not before.st_mode & 0o022 and 0 < before.st_size <= 4096,\n'
++    '                      "LOCK_CUSTODY")\n'
++    '            raw = os.pread(fd, 4097, 0)\n'
++    '            previous = json.loads(raw, object_pairs_hook=pairs)\n'
++    '            grok_need(type(previous) is dict and set(previous) == {"run", "pid", "pgid", "leader_start"},\n'
++    '                      "LOCK_RECORD_SCHEMA")\n'
++    '            grok_need(previous["run"] == run, "LOCK_FOREIGN_RECORD")\n'
++    '            grok_need(all(type(previous[key]) is int and previous[key] > 0\n'
++    '                          for key in ("pid", "pgid", "leader_start")), "LOCK_RECORD_INTEGER")\n'
++    '            if group_alive(previous):\n'
++    '                raise RouterBusyError(previous)\n'
++    '            active()\n'
++    '            scope = _RootRoleScope(run)\n'
++    '            admitted_owner_raw, admitted_owner_identity, _admitted_owner = grok_scope_evidence(scope)\n'
++    '            grok_no_mounts()\n'
++    '            active()\n'
++    '            grok_need(containment_timer == timer, "ORIGINAL_TIMER_REQUIRED")\n'
++    '            temporary = cls(fd)\n'
++    '            grok_lock_check(temporary, runs, identity(before), raw)\n'
++    '            scope.close()\n'
++    '            scope = None\n'
++    '            admitted = True\n'
++    '            return temporary, identity(before), raw, admitted_owner_raw, admitted_owner_identity\n'
++    '        finally:\n'
++    '            primary = sys.exception()\n'
++    '            failures = []\n'
++    '            if scope is not None:\n'
++    '                try:\n'
++    '                    scope.close()\n'
++    '                except BaseException as failure:\n'
++    '                    failures.append(failure)\n'
++    '            if not admitted:\n'
++    '                try:\n'
++    '                    os.close(fd)\n'
++    '                except BaseException as failure:\n'
++    '                    failures.append(failure)\n'
++    '            if failures:\n'
++    '                raise BaseExceptionGroup("Grok original lease admission",\n'
++    '                                         ([primary] if primary is not None else []) + failures) from None\n'
++    '\n'
++    '    def preserve(self) -> None:\n'
++    '        """Drop the lease once without changing the original durable lock record."""\n'
++    '        import fcntl  # noqa: PLC0415 -- The original native RouterLock primitive.\n'
++    '\n'
++    '        failures: list[BaseException] = []\n'
++    '        try:\n'
++    '            fcntl.flock(self.fd, fcntl.LOCK_UN)\n'
++    '        except BaseException as error:  # noqa: BLE001 -- Still close the owned descriptor once.\n'
++    '            failures.append(error)\n'
++    '        try:\n'
++    '            os.close(self.fd)\n'
++    '        except BaseException as error:  # noqa: BLE001 -- Retain actual lease retirement debt.\n'
++    '            failures.append(error)\n'
++    '        if failures:\n'
++    '            raise BaseExceptionGroup("P6 recovery lease retirement", failures) from None\n'
++    '\n'
++    '\n'
++    'def grok_allowed_paths(binding):\n'
++    '    grok_need(type(binding) is dict\n'
++    '              and set(binding) == {"format", "pack_sha256", "payload", "payload_sha256", "role_manifest_sha256", "source"}\n'
++    '              and binding.get("format") == "linux-gate.role-bootstrap-binding.v1", "BINDING_SCHEMA")\n'
++    '    allowed = {"bootstrap-owner.json", "binding.json", "role-payload.json",\n'
++    '               "snapshot.tar.gz", "payload.tar.gz", "source", "payload"}\n'
++    '    for field in ("source", "payload"):\n'
++    '        rows = binding.get(field)\n'
++    '        grok_need(type(rows) is dict and 0 < len(rows) <= 20000, "BINDING_ROWS")\n'
++    '        for relative in rows:\n'
++    '            grok_need(type(relative) is str and relative.isascii() and "\\\\" not in relative\n'
++    '                      and all(part not in ("", ".", "..") for part in relative.split("/")),\n'
++    '                      "BINDING_PATH")\n'
++    '            parts = (field + "/" + relative).split("/")\n'
++    '            for end in range(1, len(parts) + 1):\n'
++    '                allowed.add("/".join(parts[:end]))\n'
++    '    return allowed\n'
++    '\n'
++    '\n'
++    'def grok_validate_snapshot(entries, allowed):\n'
++    '    grok_need(type(entries) is dict and 0 < len(entries) <= 20000, "SNAPSHOT_BOUND")\n'
++    '    grok_need(set(entries) <= allowed, "FOREIGN_ENTRY")\n'
++    '    for relative, row in entries.items():\n'
++    '        grok_need(type(relative) is str and "\\\\" not in relative\n'
++    '                  and all(part not in ("", ".", "..") for part in relative.split("/")), "SNAPSHOT_PATH")\n'
++    '        grok_need(type(row) is dict and set(row) == {"stat", "link"}, "SNAPSHOT_ROW")\n'
++    '        fields = row["stat"]\n'
++    '        grok_need(type(fields) is list and len(fields) == 9\n'
++    '                  and all(type(value) is int for value in fields), "SNAPSHOT_STAT")\n'
++    '        grok_need(fields[0] == expected_root[0] and fields[3:5] == [0, 0], "FOREIGN_DEVICE_OR_OWNER")\n'
++    '        grok_need(row["link"] is None and not fields[2] & 0o022, "UNSAFE_ENTRY")\n'
++    '        grok_need((stat.S_ISDIR(fields[2]) and stat.S_IMODE(fields[2]) == 0o700)\n'
++    '                  or (stat.S_ISREG(fields[2]) and fields[5] == 1), "NATIVE_ENTRY_KIND")\n'
++    '\n'
++    '\n'
++    'def grok_remove_original_entries(base, entries):\n'
++    '    # The original CLEAN identity/openat/unlink loop; bootstrap proof is retired last.\n'
++    '    for relative in sorted(entries, key=lambda value: (value == "bootstrap-owner.json",\n'
++    '                                                       -value.count("/"), value)):\n'
++    '        active()\n'
++    '        parts = relative.split("/")\n'
++    '        directory = base\n'
++    '        intermediate = []\n'
++    '        try:\n'
++    '            for part in parts[:-1]:\n'
++    '                directory = os.open(part, flags, dir_fd=directory)\n'
++    '                owned.append(directory)\n'
++    '                intermediate.append(directory)\n'
++    '            before = entries[relative]["stat"]\n'
++    '            after = identity(os.stat(parts[-1], dir_fd=directory, follow_symlinks=False))\n'
++    '            if stat.S_ISDIR(before[2]):\n'
++    '                if tuple(before[:5]) != after[:5]:\n'
++    '                    refuse()\n'
++    '                os.rmdir(parts[-1], dir_fd=directory)\n'
++    '            else:\n'
++    '                if tuple(before) != after:\n'
++    '                    refuse()\n'
++    '                os.unlink(parts[-1], dir_fd=directory)\n'
++    '            report["completed"]["removed_entries"] += 1\n'
++    '        finally:\n'
++    '            for fd in reversed(intermediate):\n'
++    '                close_owned(fd)\n'
++    '\n'
++    '\n'
++    'def grok_original_data_main():\n'
++    '    global timer\n'
++    '    grok_need(os.getresuid() == os.getresgid() == (0, 0, 0)\n'
++    '              and sys.version_info[:3] == (3, 14, 8) and socket.gethostname() == "trader-test3",\n'
++    '              "TARGET_OWNER")\n'
++    '    if os.getpgrp() != os.getpid():\n'
++    '        os.setsid()\n'
++    '    grok_need(os.getpgrp() == os.getpid() and os.getsid(0) == os.getpid(), "RECOVERY_SESSION")\n'
++    '    started = process_start(os.getpid())\n'
++    '    group = owner_record()\n'
++    '    grok_need(started is not None and group == {"pgid": os.getpid(), "leader_start": started},\n'
++    '              "RECOVERY_BIRTH")\n'
++    '    report["recovery_owner"] = {"pid": os.getpid(), "start_ticks": started, **group}\n'
++    '    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)\n'
++    '    owned.append(timer)\n'
++    '    os.timerfd_settime_ns(timer, initial=2000000000, interval=0)\n'
++    '    lease = scope = None\n'
++    '    primary = None\n'
++    '    try:\n'
++    '        lease, lock_identity, lock_raw, admitted_owner_raw, admitted_owner_identity = RouterLock.acquire_grok_original_recovery(Path(ROUTER_RUNS), timer)\n'
++    '        report["completed"]["target_flock_owned"] = True\n'
++    '        scope = _RootRoleScope(run)\n'
++    '        owner_raw, owner_identity, owner = grok_scope_evidence(scope)\n'
++    '        grok_require_same_owner(admitted_owner_raw, admitted_owner_identity, owner_raw, owner_identity)\n'
++    '        base = scope.directory\n'
++    '        binding_raw = grok_read_binding(base)\n'
++    '        grok_need(hashlib.sha256(binding_raw).hexdigest() == ORIGINAL_BINDING_SHA, "BINDING_CHANGED")\n'
++    '        binding = json.loads(binding_raw, object_pairs_hook=pairs)\n'
++    '        allowed = grok_allowed_paths(binding)\n'
++    '        grok_no_mounts()\n'
++    '        snapshot = capture(base)\n'
++    '        grok_validate_snapshot(snapshot, allowed)\n'
++    '        report["collection"] = {"owner": owner, "owner_identity": list(owner_identity),\n'
++    '            "owner_sha256": hashlib.sha256(owner_raw).hexdigest(), "entries": len(snapshot),\n'
++    '            "metadata_sha256": hashlib.sha256(canonical(snapshot)).hexdigest(),\n'
++    '            "namespace_census": "NOT_READ_CREATED_OR_CLAIMED", "nested_mounts": "ABSENT"}\n'
++    '        print("GROK-ORIGINAL-DATA-COLLECTED " + canonical(report["collection"]).decode("ascii"), flush=True)\n'
++    '        grok_lock_check(lease, Path(ROUTER_RUNS), lock_identity, lock_raw)\n'
++    '        grok_no_mounts()\n'
++    '        fresh_raw, fresh_identity, _owner = grok_scope_evidence(scope)\n'
++    '        grok_require_same_owner(owner_raw, owner_identity, fresh_raw, fresh_identity)\n'
++    '        grok_need(capture(base) == snapshot, "NAMESPACE_CHANGED")\n'
++    '        scope.verify()\n'
++    '        active()\n'
++    '        report["completed"]["preflight_before_unlink"] = True\n'
++    '        grok_remove_original_entries(base, snapshot)\n'
++    '        os.fsync(base)\n'
++    '        parent, name, held = scope.edges[-1]\n'
++    '        grok_need(name == run and held == base, "ORIGINAL_PARENT_EDGE")\n'
++    '        named = os.stat(run, dir_fd=parent, follow_symlinks=False)\n'
++    '        grok_need((named.st_dev, named.st_ino) == expected_root, "CREATION_CHANGED")\n'
++    '        active()\n'
++    '        os.rmdir(run, dir_fd=parent)\n'
++    '        os.fsync(parent)\n'
++    '        closing, scope = scope, None\n'
++    '        closing.close()\n'
++    '        scope = _RootRoleScope(run)\n'
++    '        grok_need(scope.directory is None, "DIRECTORY_REMAINS")\n'
++    '        scope.verify()\n'
++    '        report["completed"]["role_directory_removed"] = True\n'
++    '        grok_lock_check(lease, Path(ROUTER_RUNS), lock_identity, lock_raw)\n'
++    '        report["completed"]["lock_record_preserved"] = True\n'
++    '    except BaseException as failure:\n'
++    '        primary = failure\n'
++    '    finally:\n'
++    '        failures = []\n'
++    '        if scope is not None:\n'
++    '            closing, scope = scope, None\n'
++    '            try:\n'
++    '                closing.close()\n'
++    '            except BaseException as failure:\n'
++    '                failures.append(failure)\n'
++    '        if lease is not None:\n'
++    '            closing, lease = lease, None\n'
++    '            try:\n'
++    '                closing.preserve()\n'
++    '            except BaseException as failure:\n'
++    '                failures.append(failure)\n'
++    '        for fd in reversed(tuple(owned)):\n'
++    '            try:\n'
++    '                close_owned(fd)\n'
++    '            except BaseException as failure:\n'
++    '                failures.append(failure)\n'
++    '        if failures:\n'
++    '            raise BaseExceptionGroup("Grok original DATA retirement",\n'
++    '                                     ([primary] if primary is not None else []) + failures) from None\n'
++    '        if primary is not None:\n'
++    '            raise primary\n'
++    '    report["completed"]["owned_fds_retired"] = True\n'
++    '    report["status"] = "RECOVERED_ORIGINAL_NATIVE_CASE_DATA_ONLY"\n'
++    '    return report\n'
++    '\n'
++    '\n'
++    'if __name__ == "__main__":\n'
++    '    report = {"format": "linux-gate.grok-original-data-recovery.v1", "qualification": "DATA_ONLY",\n'
++    '              "run": run, "creation": list(expected_root), "status": "UNPROVEN",\n'
++    '              "source_preexec_disposition_sha256": ORIGINAL_DISPOSITION_SHA,\n'
++    '              "pytest_leg_accepted": False, "native_execution_accepted": False,\n'
++    '              "phase_accepted": False, "new_runtime_period": False,\n'
++    '              "completed": {"target_flock_owned": False, "removed_entries": 0,\n'
++    '                            "preflight_before_unlink": False, "role_directory_removed": None,\n'
++    '                            "lock_record_preserved": None, "owned_fds_retired": None}}\n'
++    '    try:\n'
++    '        grok_original_data_main()\n'
++    '    except BaseException as failure:\n'
++    '        report["error"] = grok_recovery_error(failure)\n'
++    '        print("GROK-ORIGINAL-DATA-RESULT " + canonical(report).decode("ascii"), flush=True)\n'
++    '        raise\n'
++    '    print("GROK-ORIGINAL-DATA-RESULT " + canonical(report).decode("ascii"), flush=True)\n'
++)
++GROK_ORIGINAL_HELPER_PINS = {'InfraError': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 111, 'sha256': '1d4314ecaada217d0f7c76d3044a9e94443200cd04a858109fb1b62c89fb8f0e', 'ast_sha256': 'faf471a0ce4ad896c5e0e734f9413ba8427d42708f1140b3df06e01f7e3d3644'}, 'UsageError': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 94, 'sha256': '39011e3d9bf5da3199c446ad4e9c17e59144982c5e4bfc0a7687961e6bc8bcfa', 'ast_sha256': 'fc00ec898e86b0f049c121890803f2790d515bc4c66b3546083acfb3bbd6abea'}, 'RouterBusyError': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 384, 'sha256': '9f401a4714eaf041bc4024182b3b3cff4424fa717926afba7f8ed0c21c895eee', 'ast_sha256': 'bdf88ac409de8807c855ca443492a1331dc5326a99defe62fe5a2f323eed069a'}, 'validate_root_role_run': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 257, 'sha256': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', 'ast_sha256': '7a6c08dedda05347f2bd9fe4023028ed6ae6e772d5acd443a00f73aa2bec480a'}, '_lock_record': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 208, 'sha256': '6be40afbc8e31642ae59f915ce776dac3d78c2f4c65e1b11a857c22da8e3a0b6', 'ast_sha256': '8f15d080983bdf0961539925e42a2158d279f680c81748e8ac3afe8c91ca1621'}, '_stat_fields': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 456, 'sha256': 'a3a6d1f741a5e3f5a97d58b3ba7d69aa32fc24a003ac991f1c29a9dd2cd43c24', 'ast_sha256': '04cc42b04ec2cef2a8681de8c809ffa90522d4ef91c42bb28c2323406c5655d4'}, 'process_start': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 228, 'sha256': '9b8d20a3c4015d49b2b443f18623d8f472a081294fea85e0295fae9d534157a5', 'ast_sha256': '1d789d13d624d8c0714b21c6ca9b0bc59559ddecb7daad7d40d6a84779de81ab'}, 'owner_record': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 306, 'sha256': 'be95b3a8f4d618b32569ca4d62e1fd82b0d61e9cdba18750875082710dd0aa7e', 'ast_sha256': '35427f7471d58d9abe1bc29f3796d6d225167b93dced2e35e18bc4bffa3ef016'}, 'group_members': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 381, 'sha256': 'e24b764cfdedbd6037bc2ccde0556581e78b1f35bf3adfdcc1a1987c1d54ebb6', 'ast_sha256': '4d8db78e6a43fd71c20ced3f7604d310f165312ea8ee35e385274534dd85fb72'}, 'group_alive': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 587, 'sha256': '87583276d5611bb863e4f5155e44e65bbb93e149f1beb65d2958f98dc2acb897', 'ast_sha256': '612a2ef8f64bd2e913147e6b8a45324637f5bc3cbc7926410e2f16c744611ea6'}, '_RootRoleScope': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 3126, 'sha256': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', 'ast_sha256': 'a8dd94bf68d9bc4566e8cfec9e53c31f828d61aece82d29c2e3c22cc9ec90e4e'}, '_native_namespace_view': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 6383, 'sha256': '6fa337223e41099f4054c8120c348c4108b6cbf15f2806ccb50fcafddc54f92b', 'ast_sha256': 'f501b6ab76ae90f0b7662a9f6acbf983f55f7727da9834461fc9af4978a95577'}, 'refuse': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 67, 'sha256': 'b8945ad7b9897a5add3a3cced5dbd0f01b32ee9754967a6f282e8f4b2a972d12', 'ast_sha256': 'dc8b0c81c894b26c627e1deea3f4acdcb973e6dbf7320609617dbe2a64e89f05'}, 'identity': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 174, 'sha256': '2e887b044f4f479da12f07461882c5f6ce8f0848b99af3647ac6f47ae7750220', 'ast_sha256': '08ccaa23f03bbc47ddf33510e12ef78b83a63f93ca2ec057f786bf132f3cf9a3'}, 'pairs': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 158, 'sha256': '440bc38d5d9c6f5eb885106c5820dc4a4bc93975e7618bd84d1d27915d8868bb', 'ast_sha256': '030dda6f5718dc7c2927eb8a554c5cdcbc8103733f9a76b88373cb3602ca0f27'}, 'canonical': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 103, 'sha256': '7144e4dadace99cdccb63dfec514dd83f206f0d0bbbc046cd948b4f59efc3a99', 'ast_sha256': '2d6e12b5391f3a47f822d698e2ea8c2039c41cac5942d8878bbd49701e6821f7'}, 'close_owned': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 58, 'sha256': 'a6889b31aa006e05f390208bdca9b8e782d0cef03e28805704e4100d9e812d14', 'ast_sha256': '5846d65bdef148f20732d42c12c37b0565ffed198075a35ddaa1680da0d8b1c6'}, 'active': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 75, 'sha256': '52ed9af61bbd87a89e3d444c8b54ce271ba02b249d728e5d1be3c418aefb4f4a', 'ast_sha256': '0ce3e21682b8729dc08c7a08efd8a56c39e05c5ac1346139843c1094b6189c42'}, 'read_file': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 868, 'sha256': '09e8925f4af89570fa75f14442b094d3dce82f3fc3cc51b5f2ee6e1e92ff9c79', 'ast_sha256': '278721593967749fca36107a148615876381162cce14e48c0435f84f2a3b8708'}, 'require_retired_owner': {'source': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-original-primitive-recovery-read-offer-20261203\\read-owner-fixed.py.txt', 'bytes': 1585, 'sha256': '110e87a77f5b33114080a4bc7d15714e44294533a88426bb21e381d6512fa7a1', 'ast_sha256': '7632e7dc0124009d75e39d95cb4db67f6469c68333e845cab47e8bea3011b711'}, 'capture': {'source': 'ff3cc1a922aef6fb22d29c5b545f403ae9a59b25:_ROOT_ROLE_CLEAN', 'bytes': 1126, 'sha256': '37be21f1852a4e0c94065340925987e67668d10b9b5976c28a9b08319dd619fb', 'ast_sha256': '8f8dbba14f95424aa3ce353e8117a4d32b1fd3afba8714522af7bf59958a507a'}, 'RouterLock.preserve': {'source': 'cbadb22c87493e03b0611c776bd5589817eb0bba', 'bytes': 715, 'sha256': '6b56e183585f83b1d2397db5224533f73f4e5870ad18fb203ef8329622633edb', 'ast_sha256': 'adff03668835ff6d72c10054f796a7ca7aaf27b36342d31e7e229f7c4acf439c'}}
++
++
++GROK_ORIGINAL_LABEL = "DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE"
++GROK_ORIGINAL_HEAD = "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25"
++GROK_ORIGINAL_TREE = "4ff49fb6ee6e71eb6d3a23104a3807ee5b687f12"
++GROK_ORIGINAL_RUN = GROK_ORIGINAL_LABEL + "--role-9b93e278f943cc04c952091c2add2abd"
++GROK_ORIGINAL_ARCHIVE_SHA = "2831826abca0f95d4c44aa536060d02904d2e33549cdaa78b8631221f1117913"
++GROK_ORIGINAL_GATE_SHA = "b2e8b5d7f02b5b03a9c8253d2a4ca8e18e02ce2b4fe29429c479a04f3fae3c61"
++GROK_ORIGINAL_DISPOSITION_SHA = "5e111eca8309e091b9278d8d34b9aeae3297e3a629f206b2a29382fe8eaf3430"
++GROK_ORIGINAL_BINDING_SHA = "6ba4d66b95bc9432f4378bd6ebec961ab2182cdda9c07530a762ece91eb5f9b7"
++
++
++def grok_data_options(parser: argparse.ArgumentParser, args: argparse.Namespace, *, has_separator: bool) -> None:
++    forbidden = (
++        args.base, args.selectors, has_separator, args.diagnostic, args.router_reason,
++        args.show_passing_output, args.native_case, args.browser_case, args.native_batch,
++        args.join_native_batch, args.focused_proof, args.recover_native,
++        args.admit_native_recovery, args.final_delta, args.join_final_delta,
++        args.dependency_resolve, args.resolver_image, args.resolver_cutoff,
++    )
++    if args.leg != "B" or args.target != "test3" or args.label == GROK_ORIGINAL_LABEL or any(forbidden):
++        parser.error("Grok original DATA_ONLY recovery needs a NEW B/test3 label and no selectors/launch/other operation")
++
++
++def grok_need(value: object, reason: str) -> None:
++    if not value:
++        raise receipt.ReceiptRefusedError("GROK_ORIGINAL_DATA: " + reason)
++
++
++def grok_original_documents(old: dict[str, Any], run_record: dict[str, Any], creation: dict[str, Any],
++                            guard: dict[str, Any], precondition: dict[str, Any],
++                            disposition: dict[str, Any]) -> None:
++    grok_need(all(type(document) is dict for document in (old, run_record, creation, guard, precondition, disposition)), "original documents malformed")
++    grok_need(old.get("label") == GROK_ORIGINAL_LABEL and old.get("head") == GROK_ORIGINAL_HEAD
++              and old.get("status") == "NATIVE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
++              and type(old.get("exit")) is int and old.get("exit") == 3 and old.get("leg") == "B" and old.get("target") == "test3"
++              and old.get("native_case") == "grok-private-tree-1.0.52"
++              and old.get("pregate_exit") == 0 and old.get("leg_launched") is True
++              and old.get("worktree_removed") is False
++              and old.get("identity") == "PROVEN_CLEAN_AND_UNCHANGED"
++              and old.get("archive_sha256") == GROK_ORIGINAL_ARCHIVE_SHA, "original case result differs")
++    expected_command = ["scripts/linux_gate.py", "router-pytest", "--leg", "B", "--label",
++                        GROK_ORIGINAL_LABEL, "--target", "test3", "--root-control", "grok-private-tree-1.0.52"]
++    scope = run_record.get("scope", {})
++    grok_need(run_record.get("label") == GROK_ORIGINAL_LABEL and run_record.get("state") == "TERMINAL"
++              and type(run_record.get("exit")) is int and run_record.get("exit") == 1 and run_record.get("identity") == "PROVEN_CLEAN_AND_UNCHANGED"
++              and run_record.get("command") == expected_command and type(scope) is dict
++              and scope.get("native_case") == "grok-private-tree-1.0.52"
++              and scope.get("target") == "test3" and scope.get("leg") == "B"
++              and scope.get("pytest_leg_accepted") is False and scope.get("phase_accepted") is False,
++              "original terminal receipt differs")
++    grok_need(type(creation.get("dev")) is int and type(creation.get("ino")) is int and creation == {"format": "linux-gate.role-staging.v1", "run": GROK_ORIGINAL_RUN,
++                           "dev": 27, "ino": 27674307}, "original creation differs")
++    inputs = guard.get("inputs", {})
++    grok_need(guard.get("held") is True and guard.get("head") == GROK_ORIGINAL_HEAD
++              and type(inputs) is dict and inputs.get("binding_sha256") == GROK_ORIGINAL_BINDING_SHA
++              and inputs.get("head") == GROK_ORIGINAL_HEAD and type(inputs.get("source_files")) is int and inputs.get("source_files") == 3070
++              and type(inputs.get("sidecar_files")) is int and inputs.get("sidecar_files") == 1, "original source refusal binding differs")
++    binding = precondition.get("binding", {})
++    grok_need(precondition.get("format") == "linux-gate.precondition-record.v1"
++              and precondition.get("site") == "before-mkrun" and precondition.get("purpose") == "role"
++              and precondition.get("target") == {"host": "root@172.31.0.5", "port": 22}
++              and precondition.get("verdict") == "ADMITTED"
++              and type(binding) is dict and binding.get("run") == GROK_ORIGINAL_RUN
++              and binding.get("head") == GROK_ORIGINAL_HEAD and binding.get("tree") == GROK_ORIGINAL_TREE
++              and binding.get("binding_sha256") == GROK_ORIGINAL_BINDING_SHA
++              and binding.get("linux_gate_sha256") == GROK_ORIGINAL_GATE_SHA, "original precondition differs")
++    proof = disposition.get("proof", {})
++    grok_need(disposition.get("format") == "owned-native-global-runtime-disposition.v1"
++              and disposition.get("label") == GROK_ORIGINAL_LABEL
++              and disposition.get("source_head") == GROK_ORIGINAL_HEAD
++              and disposition.get("archive_sha256") == GROK_ORIGINAL_ARCHIVE_SHA
++              and disposition.get("disposition") == "GLOBAL_RUNTIME_RETIRED_BEFORE_ROLE_EXEC"
++              and disposition.get("global_runtime_period_closed") is True
++              and disposition.get("cleanup_accepted") is False and disposition.get("phase_accepted") is False
++              and disposition.get("namespace_removed") is None
++              and type(proof) is dict and proof.get("owned_run") == GROK_ORIGINAL_RUN
++              and proof.get("dev") == 27 and proof.get("ino") == 27674307
++              and proof.get("standalone_start_has_process_spawn") is False
++              and proof.get("source_refused_emitters_all_before_execve") is True
++              and proof.get("only_execve_line") == 450, "original pre-exec retirement proof differs")
++
++
++def grok_recovery_context(frozen: Path) -> tuple[dict[str, Any], Any]:
++    expected = (CANON / ".cache/integration/frozen" / GROK_ORIGINAL_LABEL).resolve(strict=True)
++    grok_need(frozen == expected and not frozen.is_symlink() and not frozen.is_junction(), "exact original frozen source required")
++    pins: dict[str, str] = {}
++
++    def read(path: Path) -> bytes:
++        grok_need(path.resolve(strict=True).is_relative_to(CANON.resolve())
++                  and not path.is_symlink() and not path.is_junction()
++                  and stat.S_ISREG(path.stat(follow_symlinks=False).st_mode), "canonical regular original input required")
++        raw = path.read_bytes()
++        pins[str(path)] = hashlib.sha256(raw).hexdigest()
++        return raw
++
++    output = CANON / ".cache/integration/qualifications" / GROK_ORIGINAL_LABEL
++    logs = CANON / ".cache/linux-gate" / GROK_ORIGINAL_LABEL / "run-0001"
++    old = json.loads(read(output / "result.json"))
++    receipt_raw = read(CANON / ".cache/integration/receipts" / (GROK_ORIGINAL_LABEL + ".json"))
++    record = json.loads(receipt_raw)
++    creation = json.loads(read(logs / "creation.json"))
++    guard = json.loads(read(logs / "source-guard.json"))
++    precondition = json.loads(read(logs / "precondition-census.json"))
++    disposition_path = CANON / ".cache/integration/p6-resume-20261130/p8-preexec-global-runtime-disposition-20261203/association.json"
++    disposition_raw = read(disposition_path)
++    grok_need(hashlib.sha256(disposition_raw).hexdigest() == GROK_ORIGINAL_DISPOSITION_SHA, "accepted global disposition changed")
++    disposition = json.loads(disposition_raw)
++    grok_original_documents(old, record, creation, guard, precondition, disposition)
++    grok_need(Path(old.get("frozen", "")).resolve() == frozen
++              and Path(record.get("worktree", "")).resolve() == frozen
++              and Path(old.get("receipt", "")).resolve() == (CANON / ".cache/integration/receipts" / (GROK_ORIGINAL_LABEL + ".json")).resolve()
++              and Path(old.get("archive", "")).resolve() == (CANON / ".cache/integration/run-logs" / (GROK_ORIGINAL_LABEL + ".zip")).resolve(), "original evidence paths differ")
++    grok_need(read(logs / "root-role.log") == b"ROOT_ROLE_SOURCE_REFUSED\n", "original bootstrap result differs")
++    cleanup_log = read(logs / "root-role-cleanup.log")
++    grok_need(b"namespace-census.json" in cleanup_log and b"FileNotFoundError" in cleanup_log,
++              "original cleanup failure differs")
++    archive_path = CANON / ".cache/integration/run-logs" / (GROK_ORIGINAL_LABEL + ".zip")
++    archive_raw = read(archive_path)
++    grok_need(hashlib.sha256(archive_raw).hexdigest() == GROK_ORIGINAL_ARCHIVE_SHA, "original archive changed")
++    with zipfile.ZipFile(io.BytesIO(archive_raw)) as saved:
++        grok_need(saved.testzip() is None and len(saved.namelist()) == len(set(saved.namelist())), "original archive CRC/members differ")
++        grok_need(saved.read("receipts/" + GROK_ORIGINAL_LABEL + ".json") == receipt_raw, "original archived receipt changed")
++        prefix = "native-case/run-0001/"
++        for name in ("creation.json", "source-guard.json", "precondition-census.json", "root-role.log", "root-role-cleanup.log"):
++            grok_need(saved.read(prefix + name) == read(logs / name), "original archived evidence changed")
++        binding_raw = saved.read(prefix + "courier/binding.json")
++        grok_need(hashlib.sha256(binding_raw).hexdigest() == GROK_ORIGINAL_BINDING_SHA, "original archived binding changed")
++    current = receipt.ident(frozen)
++    grok_need(current["head"] == GROK_ORIGINAL_HEAD and current["tree"] == GROK_ORIGINAL_TREE
++              and current["detached"] and not current["status_porcelain"], "original source identity changed")
++    for identity in (old.get("before", {}), old.get("after", {}), record.get("before", {}), record.get("after", {})):
++        grok_need(receipt.unchanged(current, identity), "original source association differs")
++    gate_path = frozen / "scripts/linux_gate.py"
++    gate_raw = read(gate_path)
++    grok_need(hashlib.sha256(gate_raw).hexdigest() == GROK_ORIGINAL_GATE_SHA, "original runner changed")
++    spec = importlib.util.spec_from_file_location("grok_original_data_gate", gate_path)
++    if spec is None:
++        raise receipt.ReceiptRefusedError("GROK_ORIGINAL_DATA: original runner unavailable")
++    gate = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = gate
++    exec(compile(gate_raw, str(gate_path), "exec", dont_inherit=True), gate.__dict__)
++    return {"original_label": GROK_ORIGINAL_LABEL, "frozen": str(frozen), "before": current,
++            "original_inputs": pins, "original_archive_sha256": GROK_ORIGINAL_ARCHIVE_SHA,
++            "original_disposition_sha256": GROK_ORIGINAL_DISPOSITION_SHA,
++            "target": "test3", "run": GROK_ORIGINAL_RUN, "creation": [27, 27674307]}, gate
++
++
++def grok_recover_original_data(args: argparse.Namespace, frozen: Path, output: Path) -> int:
++    """One fixed original-case DATA_ONLY cleanup; never launch/qualify/replace an old receipt."""
++    for path in (
++        output, CANON / ".cache/integration/diagnostics" / args.label,
++        CANON / ".cache/integration/run-logs" / (args.label + ".zip"),
++        CANON / ".cache/integration/receipts" / (args.label + ".json"),
++        CANON / ".cache/integration/frozen" / args.label, CANON / ".cache/linux-gate" / args.label,
++    ):
++        grok_need(not receipt.present(path), "fresh DATA_ONLY label required")
++    context, gate = grok_recovery_context(frozen)
++    output.mkdir(parents=True, exist_ok=False)
++    data: dict[str, Any] = {"schema": "grok-original-native-case-data-only-v1", "label": args.label,
++        "qualification": "DATA_ONLY", "status": "ORIGINAL_NATIVE_CASE_DATA_UNPROVEN",
++        "leg_launched": False, "pytest_leg_accepted": False, "native_execution_accepted": False,
++        "phase_accepted": False, "new_runtime_period": False, "original_receipt_changed": None, "original_inputs_unchanged": None,
++        "original_frozen_removed_by_operation": False, "role_directory_removed": None}
++    code = 3
++    primary: BaseException | None = None
++    try:
++        receipt.write_json(output / "association.json", context)
++        receipt.write_json(output / "program.json", {"sha256": hashlib.sha256(GROK_ORIGINAL_PROGRAM.encode()).hexdigest(),
++            "target": "test3/root@172.31.0.5:22", "run": GROK_ORIGINAL_RUN,
++            "source_helper_pins": GROK_ORIGINAL_HELPER_PINS})
++        compile(GROK_ORIGINAL_PROGRAM, "<grok-original-data-only>", "exec", dont_inherit=True)
++        link = gate.RouterLink.default("test3")
++        grok_need(link.target == gate.router_target(name="test3"), "fixed original target required")
++        gate.check_target(link, output)
++        command = shlex.join(("exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c", GROK_ORIGINAL_PROGRAM))
++        remote_exit, text = link.remote(command, cwd=output, log=output / "recovery.remote.log")
++        (output / "remote.stdout.txt").write_text(text, encoding="utf-8")
++        marker = "GROK-ORIGINAL-DATA-RESULT "
++        lines = [line.removeprefix(marker) for line in text.splitlines() if line.startswith(marker)]
++        grok_need(len(lines) == 1 and len(lines[0].encode()) <= 16384, "one bounded remote DATA_ONLY result required")
++        result = json.loads(lines[0])
++        receipt.write_json(output / "router-data-only.json", result)
++        grok_need(type(result) is dict, "remote result malformed")
++        completed = result.get("completed", {})
++        grok_need(type(completed) is dict, "remote completed facts malformed")
++        removed = completed.get("role_directory_removed")
++        if type(removed) is bool:
++            data["role_directory_removed"] = removed
++        grok_need(remote_exit == 0 and result.get("format") == "linux-gate.grok-original-data-recovery.v1"
++                  and result.get("run") == GROK_ORIGINAL_RUN
++                  and type(result.get("creation")) is list and len(result["creation"]) == 2
++                  and all(type(value) is int for value in result["creation"]) and result["creation"] == [27, 27674307]
++                  and result.get("qualification") == "DATA_ONLY"
++                  and result.get("status") == "RECOVERED_ORIGINAL_NATIVE_CASE_DATA_ONLY"
++                  and result.get("source_preexec_disposition_sha256") == GROK_ORIGINAL_DISPOSITION_SHA
++                  and all(result.get(key) is False for key in ("pytest_leg_accepted", "native_execution_accepted", "phase_accepted", "new_runtime_period"))
++                  and all(completed.get(key) is True for key in ("target_flock_owned", "preflight_before_unlink", "role_directory_removed", "lock_record_preserved", "owned_fds_retired")),
++                  "original fixed owner/retirement outcome unproven")
++        recovery_unchanged(context)
++        data["original_inputs_unchanged"] = True
++        data["original_receipt_changed"] = False
++        data["status"] = "RECOVERED_ORIGINAL_NATIVE_CASE_DATA_ONLY"
++        code = 0
++    except Exception as error:
++        primary = error
++        data["error"] = {"type": type(error).__name__, "message": str(error)[:256]}
++        (output / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
++    finally:
++        pending = sys.exception()
++        if pending is None:
++            pending = primary
++        if isinstance(pending, (KeyboardInterrupt, SystemExit)):
++            code = 3
++            data["status"] = "ORIGINAL_NATIVE_CASE_DATA_CANCELLED"
++            data["cancellation"] = type(pending).__name__
++        source_error: BaseException | None = None
++        try:
++            recovery_unchanged(context)
++            data["original_inputs_unchanged"] = True
++            data["original_receipt_changed"] = False
++        except BaseException as recheck_error:
++            source_error = recheck_error
++            code = 3
++            data["status"] = "ORIGINAL_NATIVE_CASE_DATA_UNPROVEN"
++            data["source_recheck_error"] = {"type": type(recheck_error).__name__, "message": str(recheck_error)[:256]}
++        data["exit"] = code
++        try:
++            receipt.write_json(output / "collection.json", data)
++            archive, digest = archive_logs(output, frozen, args.label, include_receipts=False)
++            data.update(archive=str(archive), archive_sha256=digest)
++            receipt.write_json(output / "result.json", data)
++        except BaseException as persistence_error:
++            errors = [pending] if pending is not None else []
++            if source_error is not None and source_error is not pending:
++                errors.append(source_error)
++            if errors:
++                raise BaseExceptionGroup("Grok DATA evidence persistence", [*errors, persistence_error]) from pending
++            raise
++        if source_error is not None:
++            if pending is not None and pending is not source_error:
++                raise BaseExceptionGroup("Grok DATA original source recheck", [pending, source_error]) from pending
++            raise source_error
++    print(json.dumps({"label": args.label, "status": data["status"], "exit": code,
++                      "role_directory_removed": data["role_directory_removed"],
++                      "qualification": "DATA_ONLY", "phase_accepted": False,
++                      "archive": data["archive"], "archive_sha256": data["archive_sha256"]}))
++    return code
++
++
+ def recovery_context(args: argparse.Namespace, frozen: Path) -> tuple[dict[str, Any], Any, Any]:
+     """Read-only proof of the original ordinary SSH255 job; no remote operation or new run."""
+     original = args.recover_native
+@@ -1558,6 +2600,8 @@
+         raise RuntimeError("output path outside canonical workspace")
+     if args.admit_native_recovery:
+         return admit_native_recovery(args, source, output)
++    if getattr(args, "recover_grok_original_data", False):
++        return grok_recover_original_data(args, source, output)
+     if args.recover_native:
+         return recover_native(args, source, output)
+     if args.join_final_delta:

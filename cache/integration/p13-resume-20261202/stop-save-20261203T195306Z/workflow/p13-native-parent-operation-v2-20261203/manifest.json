@@ -1,0 +1,71 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "owner": "/root/p13_resume_runtime",
+  "base": "16b4dd70c32e3c838b33ce68160d75a7a95639c0",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/transport_spy.py",
+      "before_git_blob": "d1c083086a465a6db9e0cd6cf2306644184bb292",
+      "before_sha256": "613f3ef54d413fcfc433f142a438123f58f3dbece5e947a30e1f257179cfe953",
+      "after_git_blob": "1e45eb01d8a38874afb95cc93450fec33f7cc7a9",
+      "after_sha256": "3921bf95ace1ca5af4461973e76b080b99e886968d4f408f2f86ed2de4e8f3bc"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "before_git_blob": "b7c06d03b8c5623cff2fbdd32bdcfafabf878c14",
+      "before_sha256": "d5f03b818063b8d40470bcc0707d58ec95b53666a38a72d07d169ccdd93e0d44",
+      "after_git_blob": "875a96352e25301d45a40990c2c925092051fc97",
+      "after_sha256": "f516dda70d4a6cb515e6c84b5b0370604b1277a45c72f1502f9781760dd20e3d"
+    },
+    {
+      "path": "tests/unit/service/test_phase13_native_parent_full_path.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_git_blob": "57eeedf07952b7c9b3908a52556881453cf880b7",
+      "after_sha256": "5c148eb76599313e028691931582baf3693d7913206eafad8d7fc29cc3ffcf68"
+    },
+    {
+      "path": "tests/unit/service/test_phase13_native_parent_lifetimes.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_git_blob": "5dcd5f1de4cbbfaf5b6ed1bc6e5016bff621dac0",
+      "after_sha256": "d09f81cad9093aacfff719f50719f4e3bc41d84fb572a5eebaaac4c9e1e536fc"
+    }
+  ],
+  "patch_sha256": "83c321c738dd7bd6ff8cde5998f7e8d89a0f58d75a44dd6f084e50fb68004543",
+  "compile": "PASS4",
+  "statics": "UNRUN",
+  "runtime_tests": "UNRUN",
+  "source_import_execution": false,
+  "child_processes_created": false,
+  "legacy_class_ast_unchanged": [
+    "SpyOperation",
+    "SpyTransport",
+    "ObservedHttpTransport"
+  ],
+  "scope": "SAME NativeSpyOperation; shared task context; active binding ancestry only; actual original Bootstrap HTTP-close producer retires metadata; no Httpx/protocol/source-authority/clock/math changes",
+  "active_reference_cleanup": "NativeSpyOperation settlement removes scope from each binding, clears its binding list and drops its parent reference. Recorder retains no resource history, callbacks, operation results or raw exceptions.",
+  "controls": "One original default bootstrap/IOC/FULL/same-file reopen plus nine lifetime/context cases. Existing exact component cancellation and two late-attach controls remain required unaffected reuse; no extra campaign here.",
+  "source_manifest_sha256": "4955726e45b5b973b5ba4dc1951b0afc148d9c0140b39912ce0acdc46b76ee81",
+  "source_patch_sha256": "aad225aab8fa33b7bd1e9c02e5694fa544eb7640387c7d9f7c9e41d72874676c",
+  "clock_contract": "Positive control uses the actual rig.clock is store.clock; the delegated original runtime receives that same clock. One original absolute caller H is passed to parent/prepare/submit/terminal. Original runtime and helper wait policies remain unchanged.",
+  "static_failure_receipt": "source-static-error.json; initial bounded child timeout is tool INFRA and format was not proven at cancellation; Root later exact-shape read found zero matching children, not formatting success",
+  "first_blockers": [
+    "All runtime controls are UNRUN; no positive/phase acceptance is inferred from source",
+    "Root must run the established direct CLI checks on these four frozen paths",
+    "Same integrated independent review is pending actual source/control composition"
+  ],
+  "frozen": true,
+  "predecessor_patch_sha256": "d2eb534b5eaca9bb97b66d70e90913726a2460fadb6b442a0e9f732aaac6fd67",
+  "predecessor_manifest_sha256": "be92b2595e64aed708aa007b566bd563a0bac951d1bbfd5419095c8de9bb1336",
+  "repairs": [
+    "Private completed flags keyword-only; call values unchanged",
+    "Original rig-created SystemClock narrowed exactly like original positive case and passed as the same object; no clock constructor, cast or fixture change",
+    "Full-path fixture/class refactor retains original actions/assertions/cleanup/H",
+    "Unretired witness uses distinct pre/post actual retirement snapshots around original context close; no assertion or cleanup removed",
+    "Owned close/cancellation collection retains its original rationale and complete cleanup"
+  ],
+  "source_finish_bodies_ast_unchanged": true,
+  "bootstrap_byte_unchanged_from_predecessor": true,
+  "author_read_or_written_by_builder": false
+}

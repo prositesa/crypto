@@ -1,0 +1,9 @@
+{
+  "cause": "Root mistakenly hashed LF string before Windows write_text CRLF translation; no semantic/foreign source change",
+  "path": "src/trader/store/audit_db.py",
+  "actual_before_sha256": "e510de4cb76b11cc3f46a2c37c97d99990bf8a07098eaf796bcbded452d178bb",
+  "actual_after_sha256": "dc43707d1f2fcd3d0e7f9d84f26981b971b8b9091a64873435f5f66fca1fc80f",
+  "AST": "EXACT",
+  "scope": "CRLF-to-LF only",
+  "old_delta_proof": "native-prefix-origin-retirement.json nowmatchesactualphysicalafterbytes"
+}

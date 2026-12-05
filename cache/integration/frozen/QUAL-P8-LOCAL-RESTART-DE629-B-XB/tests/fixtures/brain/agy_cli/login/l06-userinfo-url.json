@@ -1,0 +1,26 @@
+{
+ "scenario": "L06",
+ "provider": "agy_cli",
+ "title": "an allowed name used as the user part of another host",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "the URL is a slot: stored literally it would match the corpus e-mail shape",
+ "input": {
+  "pty_lines": [
+   "Authentication required. Please visit the URL to log in:",
+   "  {userinfo_url}"
+  ],
+  "slots": [
+   "userinfo_url"
+  ]
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": "USERINFO",
+  "refused_host": "evil.example",
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

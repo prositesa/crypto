@@ -1,0 +1,73 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-EV-HORIZON-FIX-B-XB-20261203",
+ "label": "QUAL-P9-EV-HORIZON-FIX-B-XB-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P9-EV-HORIZON-FIX-B-XB-20261203",
+  "--",
+  "tests/architecture",
+  "tests/unit/brain/test_prospective_expectancy.py",
+  "tests/unit/brain/test_prospective_expectancy_horizon.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T13:47:08Z",
+  "head": "ec2e635336dde511a638e0f4884d042e163ffac0",
+  "tree": "0651fbc125e06e6980ed3d45bf7b385a54575191",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3024,
+  "tracked_index_sha256": "2a36cda72056026d1dd2cf7a7f831e2c342da208228bbecf186a2468c9062840"
+ },
+ "after": {
+  "utc": "2026-12-03T14:05:26Z",
+  "head": "ec2e635336dde511a638e0f4884d042e163ffac0",
+  "tree": "0651fbc125e06e6980ed3d45bf7b385a54575191",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3024,
+  "tracked_index_sha256": "2a36cda72056026d1dd2cf7a7f831e2c342da208228bbecf186a2468c9062840"
+ },
+ "scope": {
+  "base": "f2c46144dd7e808873a314384eacda5e37200d7b",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/brain/test_prospective_expectancy.py",
+   "tests/unit/brain/test_prospective_expectancy_horizon.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/brain/test_prospective_expectancy.py",
+    "tests/unit/brain/test_prospective_expectancy_horizon.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/brain/test_prospective_expectancy.py",
+    "tests/unit/brain/test_prospective_expectancy_horizon.py"
+   ],
+   "pregate_stdout_sha256": "46df26be568e067f0da4e42b519c7a97f925198735e77df17205e9cc72c40110",
+   "source_head": "ec2e635336dde511a638e0f4884d042e163ffac0",
+   "source_tree": "0651fbc125e06e6980ed3d45bf7b385a54575191",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P9-EV-HORIZON-FIX-B-XB-20261203: pytest-B: 24 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 342660
+}

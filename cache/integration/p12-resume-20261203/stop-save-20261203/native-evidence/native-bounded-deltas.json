@@ -1,0 +1,60 @@
+{
+  "PaperSteps": {
+    "scope": "PaperSteps only",
+    "source_head": "7cc4361d2df3b07a4aa7d9bdecc657fc6778941f",
+    "patch_sha256": "9d5b5d54a9f096ce6b6e2b90661dfbbf53bf3b31958b3d66124df551c18f3329",
+    "before_sha256": "3aa6c033b540f3912a3d3e78dd0123c5b2695c8831b7b38417654cb7b8ce9f89",
+    "after_sha256": "309e8b885ec985aeed509c9e70eb0d6269c1385c99948e17d61d6f195ae8fd25",
+    "test_byte_exact": true
+  },
+  "initial_risk": {
+    "source_head": "69bcd4fc76670513b79a6a45dc7f69c6885f5e97",
+    "four_before_files_byte_exact": true,
+    "minimal_patch_sha256": "92db93bd781bfb418ef9fcf3d527c90e8da5b7657bcf068ca7bf49c27045f1b6",
+    "both_test_appends_preserved": true,
+    "new_helper_and_test_byte_exact": true
+  },
+  "ENC2": {
+    "source_head": "13c41a9bdd2c8d4ecd35f1eac869fdb28f38be89",
+    "literal_base_parent": "a56c415e75653152fbcdb899c6f7188e3f5a9001",
+    "named_function_delta": [
+      "_annotation_modes",
+      "_check_open",
+      "_enclosing_function",
+      "_literal_parameter_modes",
+      "_mode_is_text",
+      "_parameter_rebound",
+      "scan_encodings"
+    ],
+    "all_other_namespace_ast_exact": true,
+    "no_earlier_ASCII_policy_inherited": true,
+    "paired_test_exact13c": true
+  },
+  "risk_owner": {
+    "source_head": "dee1c5a7caeffb5cec451d9c938fcf8a9a9841ed",
+    "four_before_files_byte_exact": true,
+    "minimal_patch_sha256": "84d43e8f7907167809ee8494234b3555532fea9153d314477632b127bb8fd8b6",
+    "original_factory_removal_not_whole_finance_copy": true
+  },
+  "Root497_oracles": {
+    "source_head": "4979923a0896849529022ee7b3b12f8ff3ef06c0",
+    "overlap_inventory": [
+      "tests/unit/lab/management_case.py",
+      "tests/unit/lab/test_generated_driver.py",
+      "tests/unit/lab/test_crp3_plan.py"
+    ],
+    "restored_only_missing_three_line_crp3_comment_and_assertion": true,
+    "management_and_generated_driver_literal_horizon_assertions_already_preserved": true,
+    "nonmanifest_generated_intent_original_oracle_untouched": true,
+    "no_fixture_or_money_expected_replacement": true
+  },
+  "InvocationPublication_API": {
+    "source_head": "185a2f61784ec38c1e2625e44177ba9c8f5bd1d5",
+    "path": "src/trader_domain/brain_invocation.py",
+    "actual_typing_cause": "brain_autopsy missing InvocationPublication attr",
+    "original_entire_prefix_byte_exact": true,
+    "only_exact_frozen_dataclass_append": true,
+    "patch_sha256": "ed25cc019191e2be0b5a555ace8c9a3cb3412dd6f78beb94973f2acd8f6d7f25",
+    "after_sha256": "ec4e79c2c89ad901fadc9886e45332447cffd9c9e2cac1d779f2197afa163cac"
+  }
+}

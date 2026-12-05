@@ -1,0 +1,46 @@
+{
+  "source_path": "tests/integration/service/test_p19_startup_horizon.py",
+  "source_sha256": "524f7969d9e549e49cfb3d32eee5504e1fb6fb6ede08ece5959d6306350a43a9",
+  "formatter_ast_identical": true,
+  "compile": "PASS (compile only; no imports/execution)",
+  "build_mode": "authorized escalated Windows static only",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/integration/service/test_p19_startup_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format_check": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/integration/service/test_p19_startup_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "tests/integration/service/test_p19_startup_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  }
+}

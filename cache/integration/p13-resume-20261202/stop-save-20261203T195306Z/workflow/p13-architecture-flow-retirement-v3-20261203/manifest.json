@@ -1,0 +1,155 @@
+{
+  "scope": "candidate-only general EXC1 try-flow repair and VEN1 closed-site retirement; existing production code unchanged",
+  "base_head_observed": "2dd4229204736405aff0041849489ba45c21ca8f",
+  "foreign_readonly_refs": {
+    "p6": "d56a15037082e17228744c44ae85d48036a64692",
+    "p19": "2fd06780b4f32a049636073c53e5087d3aa0e994"
+  },
+  "foreign_preservation": "No older branch overwrite; current Root original/group exception protections, vault/signing controls and P6/P19 additions outside these named hunks remain. Finance constructor/venue enum/schema untouched.",
+  "removed_clauses": [
+    "VEN1 GUARDED_BRANCHES/NATIVE_PAPER_GUARDED_BRANCHES/TRADE_DISPLAY_GUARDED_BRANCHES source-site permission",
+    "VEN1 exact site-census/count tests and copied-source refusal expectations only"
+  ],
+  "real_protections": [
+    "EXC1 broad swallow/pass/return/other-raise paths stay unproven; no function/path allowlist",
+    "EXC1 original exception or group including original must survive try/except/else/finally and a reachable tail",
+    "VEN1 routing still requires the earlier same-operand guard",
+    "VEN1 direct negative whitelist test can bypass that call only when unsupported alone reaches an unconditional non-routing raise",
+    "VEN2/VEN3/VEN4 and actual production unsupported/numeric guards preserved",
+    "VEN1 refusal caught by an enclosing handler or replaced by a finally-return stays rejected"
+  ],
+  "remaining_retained_error_channel": "UNCHANGED: TransportSpy task-result/error-return channels are not blessed",
+  "wlw_disjoint_packet": "p13-wlw3-retirement-candidate-20261203/manifest.json",
+  "validation": {
+    "ast_compile": "3/3 PASS",
+    "checker_execution": "UNRUN",
+    "ruff": "UNRUN",
+    "mypy": "UNRUN",
+    "runtime": "UNRUN",
+    "embedded_fixture_ast_compile": "24/24 PASS",
+    "source_application": "UNAPPLIED",
+    "new_exact_causal_fixture_compile": "8/8 PASS",
+    "new_causal_fixture_execution": "UNRUN; authored for Linux only"
+  },
+  "preservation": {
+    "tests/architecture/rules/exec_static.py": {
+      "unchanged_top_functions": 25,
+      "changed_top_functions": [
+        "_all_paths_reraise",
+        "_finally_overrides",
+        "_exception_findings"
+      ],
+      "removed_top_functions": [],
+      "new_top_functions": [
+        "_block_exits",
+        "_catches_every_crash",
+        "_final_exits",
+        "_handler_exits",
+        "_statement_exits",
+        "_try_exits"
+      ]
+    },
+    "tests/architecture/test_exec_static.py": {
+      "unchanged_top_functions": 44,
+      "changed_top_functions": [],
+      "removed_top_functions": [],
+      "new_top_functions": [
+        "test_cleanup_flow_cannot_hide_a_crash_behind_try_or_an_unreachable_tail",
+        "test_original_crash_survives_cleanup_try_else_and_finally"
+      ]
+    },
+    "tests/architecture/test_venue_static.py": {
+      "unchanged_top_functions": 67,
+      "changed_top_functions": [
+        "scan_branches",
+        "test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch",
+        "test_e1_write_registration_preserves_all_fifteen_original_guarded_sites",
+        "test_e1_write_branch_registration_still_requires_the_native_guard",
+        "test_e2_query_registration_preserves_all_remaining_prior_guarded_sites",
+        "test_e2_query_row_still_requires_its_native_guard",
+        "test_native_paper_guard_model_is_clean_only_at_its_actual_site",
+        "test_native_paper_guard_model_refuses_missing_foreign_or_non_dominating_calls"
+      ],
+      "removed_top_functions": [
+        "test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+        "test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty"
+      ],
+      "new_top_functions": [
+        "_refusal_branches",
+        "_refusal_members",
+        "_refusal_operands",
+        "test_explicit_profile_refusal_preserves_the_actual_backtest_usdm_usdt_shape",
+        "test_refusal_exemption_cannot_admit_unsupported_fallback_or_execution",
+        "test_valid_early_venue_guard_does_not_require_a_registered_source_site"
+      ]
+    }
+  },
+  "patch_sha256": "a3d46aafd944e8fe9a00294808b1c82aec5e3cc3cea4cfdb1421d27db1d3d911",
+  "paths": [
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "before_sha256": "1c2eefbd95f3026029d257feff362c605015edec5562a080449718c091742ff1",
+      "v2_sha256": "1275a9f3e24f831700a20dc47c325b3e63b5eb553d683d77b8523043d901b5a9",
+      "after_sha256": "e61263465566cb962fb7625870520104a8eac701ca15680c62f5865ea2a26a7c",
+      "bytes": 32542
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "before_sha256": "0df598d1826037b4da22d4c81a735a5a63356155667d50a668aa9fd28f66b28c",
+      "v2_sha256": "951ad9d64bc2445f8c606532671ba701ec60776aa3870d61a37207d489a497c5",
+      "after_sha256": "55f989851058a7d92ece62fb1ba1f1b33fc6a85cb6c64274f186a94b4f3f0341",
+      "bytes": 46225
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "before_sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+      "v2_sha256": "22d5ea2e023b3397dc1d95d034849f3466a48150993e0bfad6792c885fad66ee",
+      "after_sha256": "7529314b650dfc39b0dc15759e28a0103024f3977b7bf45bb2692d4ec6dc9f59",
+      "bytes": 72141
+    }
+  ],
+  "supersedes_candidate_only": "p13-architecture-flow-retirement-v2-20261203",
+  "review_findings_fixed": [
+    "ExceptHandler.name shadowing cannot stand for the outer original exception",
+    "except* filtering that can swallow an original subgroup stays unproven",
+    "raise argument/function/cause nested execution is not a passive refusal"
+  ],
+  "v3_preservation": {
+    "tests/architecture/rules/exec_static.py": {
+      "unchanged_existing_nodes": 32,
+      "changed_existing_nodes": [
+        "_statement_exits",
+        "_handler_exits",
+        "_exception_findings"
+      ],
+      "removed_existing_nodes": [],
+      "new_nodes": []
+    },
+    "tests/architecture/test_exec_static.py": {
+      "unchanged_existing_nodes": 46,
+      "changed_existing_nodes": [],
+      "removed_existing_nodes": [],
+      "new_nodes": [
+        "_crash_from_fixture",
+        "test_a_shadowed_cleanup_name_cannot_stand_for_the_original_work_error",
+        "test_except_star_cannot_hide_a_removed_original_leaf_behind_a_remaining_error",
+        "test_except_star_that_reraises_every_selected_subgroup_keeps_both_errors",
+        "test_outer_bare_raise_keeps_its_actual_error_after_a_shadowed_cleanup_binding"
+      ]
+    },
+    "tests/architecture/test_venue_static.py": {
+      "unchanged_existing_nodes": 83,
+      "changed_existing_nodes": [
+        "_refusal_branches"
+      ],
+      "removed_existing_nodes": [],
+      "new_nodes": [
+        "_passive_refusal_raise",
+        "test_a_plain_custom_exception_constructor_remains_a_real_refusal",
+        "test_a_raise_expression_that_executes_a_write_is_not_a_preflight_refusal",
+        "test_awaited_or_chained_execution_cannot_be_hidden_inside_a_refusal"
+      ]
+    }
+  },
+  "delta_v2_sha256": "c9ead2bccae9f14e146c58951f7e89567479c5fe4872ad086e9336845ae4428b"
+}

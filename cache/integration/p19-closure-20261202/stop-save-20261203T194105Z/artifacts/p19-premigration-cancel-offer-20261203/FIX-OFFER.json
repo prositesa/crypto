@@ -1,0 +1,17 @@
+{
+  "head": "4a82ce4ecaca7bbc1585569844cc8a6731351c68",
+  "base": "adf1ac7968281f02889df6a3a7fb44b5051aa7f2",
+  "remote": "4a82ce4ecaca7bbc1585569844cc8a6731351c68\trefs/heads/codex/p19-premigration-cancel-20261203",
+  "issue": "SAME adf OPEN1 late cancellation at return-to-DDL boundary",
+  "fix": "Recheck the SAME SnapshotBudget after physical Cycle retirement, then preserve original caller check; no H/Event/API changes.",
+  "test": "late_cancel paired with late_deadline; completed result retained, source v4, no Reader, no storage poison, actual joined owner after retirement",
+  "review": "PENDING_SAME_REVIEWER",
+  "compile": "PASS2",
+  "ruff": "PASS2",
+  "format_actual": "PASS2",
+  "strict_mypy": "PASS2",
+  "behavior": "UNRUN",
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "remaining": "Original API-OFFER at adf still applies. Scheduled-operation H calibration, P6 content adaptation and whole-phase exits remain open."
+}

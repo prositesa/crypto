@@ -1,0 +1,95 @@
+{
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "label": "DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203",
+  "head": "1e01872ce7db37f0296f43f9b7dfc77710b2848b",
+  "tree": "04b08785fb53c5cbfdc05cfcaa254e755abaf64d",
+  "base": "aaf39b6887ac603bf1d3586ca37cd8e8488b6d02",
+  "host_pregate_exit": 0,
+  "exit": 1,
+  "counts": {
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0
+  },
+  "failure": {
+    "id": "attestd/test_tool_fault_descriptor_cancellation.py::test_owned_descriptor_close_failure_and_original_cancel_both_survive_owner_join",
+    "kind": "failed",
+    "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+    "lines": [
+      "E   assert 0 == 1",
+      "E    +  where 0 = len([])"
+    ]
+  },
+  "first_cause": "Both-errors oracle reached after actual owner completion and original accepted caller cancellation checks; sanitized ExecutionHeldError(session descriptor cleanup failed) count was 0 instead of1.",
+  "scope_limit": "One genuine owned-control close wrapper physically delegates close then raises actual EBADF on its closed -1 handle. This is bounded syscall-fault injection, not evidence a native production close failed. Prior observe cancellation entering finally remains separately OPEN.",
+  "pytest_seconds": 1.69,
+  "gate_pytest_seconds": 3.2,
+  "owned_cleanup": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203",
+      "--format",
+      "{{json .}}"
+    ],
+    "exit": 0,
+    "containers": [],
+    "at": "2026-12-03T18:52:13.519100+00:00"
+  },
+  "source_clean_unchanged": true,
+  "archive": {
+    "label": "DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203.zip",
+    "sha256": "5ce04b416a98cbcf98142b40f25816c1aeb6cdac912c2af78f5132000e882692",
+    "size_bytes": 3997,
+    "members": {
+      "workflow/diagnostic.json": "7345718b5289f278bcd699c8ac5a4537b441ddc8fb61d5f9969abe3b1ebd7d3d",
+      "workflow/diagnostic.process.json": "aeab5e7f40c17c17822d7d8480b31d8f600ffa20c2c174ab28c1a2be7fa4f133",
+      "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "workflow/diagnostic.stdout.txt": "2d8b77721b968bf437c33844a4ca8064a3857e4a0267dc16cb7066f0057a9caa",
+      "linux-gate/run-0001/pytest-B.log": "291ce08f9ef93609d6e01bd2f2a256c71f9ce4c42df2f7bda6510053a7d89e2d",
+      "linux-gate/run-0001/summary.json": "49e9c3db738987293bfe4ef145e0dca1ee79acdee098ffb00a5408a87f40f920"
+    },
+    "crc": "PASS",
+    "original_tool_raw_verification": "PASS inside qualify.archive_logs",
+    "head_after_archive": "1e01872ce7db37f0296f43f9b7dfc77710b2848b",
+    "status_after_archive": [],
+    "at": "2026-12-03T18:49:02.752162+00:00"
+  },
+  "raw_members": {
+    "workflow/diagnostic.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203\\diagnostic.json",
+      "bytes": 428,
+      "sha256": "7345718b5289f278bcd699c8ac5a4537b441ddc8fb61d5f9969abe3b1ebd7d3d"
+    },
+    "workflow/diagnostic.process.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203\\diagnostic.process.json",
+      "bytes": 48,
+      "sha256": "aeab5e7f40c17c17822d7d8480b31d8f600ffa20c2c174ab28c1a2be7fa4f133"
+    },
+    "workflow/diagnostic.stderr.txt": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203\\diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workflow/diagnostic.stdout.txt": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203\\diagnostic.stdout.txt",
+      "bytes": 3249,
+      "sha256": "2d8b77721b968bf437c33844a4ca8064a3857e4a0267dc16cb7066f0057a9caa"
+    },
+    "linux-gate/run-0001/pytest-B.log": {
+      "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-tool-fault-descriptor-before-aaf\\.cache\\linux-gate\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203\\run-0001\\pytest-B.log",
+      "bytes": 2909,
+      "sha256": "291ce08f9ef93609d6e01bd2f2a256c71f9ce4c42df2f7bda6510053a7d89e2d"
+    },
+    "linux-gate/run-0001/summary.json": {
+      "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-tool-fault-descriptor-before-aaf\\.cache\\linux-gate\\DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203\\run-0001\\summary.json",
+      "bytes": 1450,
+      "sha256": "49e9c3db738987293bfe4ef145e0dca1ee79acdee098ffb00a5408a87f40f920"
+    }
+  },
+  "additional_launches": 0,
+  "product_changes": 0
+}

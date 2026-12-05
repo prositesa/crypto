@@ -1,0 +1,565 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/brain/test_core_runner_loopback.py tests/sim/test_campaign_ex.py tests/unit/brain/test_account_context_cleanup.py tests/unit/brain/test_account_control.py tests/unit/brain/test_account_controls_lifecycle_causal.py tests/unit/brain/test_account_operation_control.py tests/unit/brain/test_account_operation_current_rpc.py tests/unit/brain/test_account_properties.py tests/unit/brain/test_admin.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_async_charter_admission.py tests/unit/brain/test_attest_client.py tests/unit/brain/test_attest_result.py tests/unit/brain/test_attest_transport.py tests/unit/brain/test_canary_context_current.py tests/unit/brain/test_canary_schedule_history.py tests/unit/brain/test_canary_verdict_runtime.py tests/unit/brain/test_control_worker.py tests/unit/brain/test_current_status_control_worker.py tests/unit/brain/test_cycle.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_invocation_runtime.py tests/unit/brain/test_invocation_session.py tests/unit/brain/test_invocation_wire.py tests/unit/brain/test_link_client.py tests/unit/brain/test_link_server.py tests/unit/brain/test_management_contracts.py tests/unit/brain/test_management_horizon.py tests/unit/brain/test_management_horizon_pacing.py tests/unit/brain/test_management_native.py tests/unit/brain/test_management_results.py tests/unit/brain/test_management_submission.py tests/unit/brain/test_native_charter_binding_contracts.py tests/unit/brain/test_native_charter_binding_pipeline.py tests/unit/brain/test_pack_builder.py tests/unit/brain/test_pack_store.py tests/unit/brain/test_pool_runtime.py tests/unit/brain/test_runner.py tests/unit/brain/test_runner_startup.py tests/unit/brain/test_runner_startup_controls.py tests/unit/brain/test_status_cancel_cleanup_lifetime.py tests/unit/deploy/test_brain_b6_worker_cwd.py tests/unit/deploy/test_brain_b6_worker_failure_report.py tests/unit/deploy/test_brain_spawn_helper.py tests/unit/service
+............Timeout (0:02:00)!
+Thread 0x000075c6bcff96c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bd7fa6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bdffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6be7fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6beffd6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bf7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c4f136c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6d29d8380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/sim/test_campaign_ex.py", line 57 in test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+............................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+.........ACCOUNT-SIGNOUT-PHASE-OBSERVATION {"diagnostic_only":true,"events":[{"event":"call","line":583,"phase":"settings.check"},{"event":"return","line":621,"phase":"settings.check"},{"event":"call","line":583,"phase":"settings.check"},{"event":"return","line":621,"phase":"settings.check"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"call","line":583,"phase":"settings.check"},{"event":"return","line":621,"phase":"settings.check"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":1337,"phase":"admin.handle"},{"event":"call","line":1137,"phase":"admin.action"},{"event":"call","line":583,"phase":"settings.check"},{"event":"return","line":621,"phase":"settings.check"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"call","line":3549,"phase":"runtime.set_state"},{"event":"return","line":3578,"phase":"runtime.set_state"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"return","line":1209,"phase":"admin.action"},{"event":"return","line":1341,"phase":"admin.handle"},{"event":"call","line":1337,"phase":"admin.handle"},{"event":"call","line":1137,"phase":"admin.action"},{"event":"call","line":583,"phase":"settings.check"},{"event":"return","line":621,"phase":"settings.check"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":3549,"phase":"runtime.set_state"},{"event":"return","line":3578,"phase":"runtime.set_state"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"return","line":1209,"phase":"admin.action"},{"event":"return","line":1341,"phase":"admin.handle"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":1337,"phase":"admin.handle"},{"event":"call","line":1137,"phase":"admin.action"},{"event":"call","line":583,"phase":"settings.check"},{"event":"return","line":621,"phase":"settings.check"},{"event":"call","line":583,"phase":"settings.check"},{"event":"return","line":621,"phase":"settings.check"},{"event":"call","line":680,"phase":"operation.preflight"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":1136,"phase":"context.current"},{"event":"return","line":1147,"phase":"context.current"},{"event":"return","line":699,"phase":"operation.preflight"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"call","line":1195,"phase":"operation.prepare"},{"event":"call","line":2269,"phase":"runtime.revoke"},{"event":"call","line":2463,"phase":"runtime.finish_signin"},{"event":"call","line":3549,"phase":"runtime.set_state"},{"event":"return","line":3578,"phase":"runtime.set_state"},{"event":"return","line":2474,"phase":"runtime.finish_signin"},{"event":"return","line":2282,"phase":"runtime.revoke"},{"event":"call","line":1136,"phase":"context.current"},{"event":"return","line":1147,"phase":"context.current"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"return","line":1384,"phase":"operation.prepare"},{"event":"call","line":1477,"phase":"operation.publish"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":259,"phase":"installation.check"},{"event":"return","line":261,"phase":"installation.check"},{"event":"call","line":1136,"phase":"context.current"},{"event":"return","line":1147,"phase":"context.current"},{"event":"return","line":1532,"phase":"operation.publish"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"},{"event":"return","line":1209,"phase":"admin.action"},{"event":"return","line":1341,"phase":"admin.handle"},{"event":"call","line":1136,"phase":"context.current"},{"event":"return","line":1147,"phase":"context.current"},{"event":"call","line":1044,"phase":"runtime.context_retirement"},{"event":"return","line":1048,"phase":"runtime.context_retirement"}],"fixed_code_map":{"admin.action":{"bytecode_sha256":"e19a21e917b4b23c981084d69772e17f5eb9dc833dfcdfefbbda511e807a77d2","first_line":1137},"admin.handle":{"bytecode_sha256":"f8726b150e0b402a805ae5d444f844cab224859bd14b1fea795d55485f4a2727","first_line":1337},"context.current":{"bytecode_sha256":"77d6337d5d0f0232769cd2c5deaf45da4644cbc253abdc9e3e3c74b6a87c7574","first_line":1136},"installation.check":{"bytecode_sha256":"ee2aba89334edc0edc0c668763bcc13911bced5da86ac88a0ecba9e1f9891682","first_line":259},"operation.need":{"bytecode_sha256":"986d6acebdfdb136cac5e2b53e733cb20b82391c4330dc27964bd8217c7c3d4e","first_line":70},"operation.preflight":{"bytecode_sha256":"b5621e6e4e62b7916f1a2ec599845dfb905c47221c182bb8cea6ebd0a751b561","first_line":680},"operation.prepare":{"bytecode_sha256":"38fc3c7892477b0df424d3914c872c7488ed262a89ca185fabde7fb75bd79d27","first_line":1195},"operation.publish":{"bytecode_sha256":"e05d4d64e48039d7bb1c40fe338916b19c713c74108784c7065a749e5352a654","first_line":1477},"runtime.context_retirement":{"bytecode_sha256":"f574edad9784a33720c743e84af52ae230691464de1d84db8d2f2b203d857890","first_line":1044},"runtime.finish_signin":{"bytecode_sha256":"7a05d09707bd265e246a124215b213794df9ff87e76c4b0dfb4ec160c6ecc752","first_line":2463},"runtime.revoke":{"bytecode_sha256":"04d1e39ba79acd99a8b02eec8c31af6779124d1dab38527202c7821ffa90dd58","first_line":2269},"runtime.set_state":{"bytecode_sha256":"7e90b48fcc5f3a6945a1d12c6a763da890882daee50e1f11e6e4ef75ede84afa","first_line":3549},"settings.check":{"bytecode_sha256":"f64260eb15f20c6f2b48a583d697f9e5734eacca7f74ab472d2fd442009a5c08","first_line":583}},"format":"brain.account-signout.phase-observer.v1","overflow_unknown":false,"phase_accepted":false}
+............................................................... [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+....................................................PREFIX16M-OBSERVATION {"EJ_construction_ns":555773593,"after_prefix":{"capacity":16777216,"device":2128,"end":563348,"format":"control.fallback.prefix.v1","head":"d147798384ef77da36e1974318878301f4b3b48737d3699ac58a5936780e2590","inode":327981,"seq":2049},"before_prefix":{"capacity":16777216,"device":2128,"end":563031,"format":"control.fallback.prefix.v1","head":"d50f80fcffa03e0c4e901e81b112ea04b1a1d11bc364af6a23554bc213370b40","inode":327981,"seq":2048},"capacity_bytes":16777216,"captured_product_timeout_ms":500,"clock":"SystemClock","contended_snapshot_ns":306390179,"declared_historical_rows":2048,"fallback_construction_ns":217414799,"fixture_prefix_bytes":563031,"fixture_prefix_sha256":"6c8987a0c38422290fd151b87ae6f0d041b4e9ad2037f86253802a8a9295fa3a","format":"p5.control-prefix.read-observation.v1","guard_entry_ns":302463490,"history_loading":"PUBLIC DATA original codec batch, not per-note producer proof","machine":"x86_64","owner_uid":1000,"phase_accepted":false,"prefix_read_deadline_ns":null,"python":"3.14.8","setup_wait_ms":90000,"snapshot_ns":449395334,"software_approval":false,"spare_files":1,"stop_durable_note_returned":true,"stop_mutex_wait_ns":306142258,"stop_original_note_io_ns":205699403,"stop_total_ns":511841661,"structural_observation_complete":true,"suffix_ns":363126489,"timeout_purpose":"original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"}
+........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_default_app_paper_lifecycle.py::test_actual_app_paper_ioc_and_same_store_reopen_with_original_brain_health", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_default_app_paper_live.py::test_actual_app_keeps_paper_when_live_safety_is_pending", "kind": "failed", "fingerprint": "12995f8b7b6def26fbefc743e4f617249f74c77ba6443c5357aea3f74c616363", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (3 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_domain/candles.py\", line N, in <genexpr>", "    |     or any(not char.isprintable() or char.isspace() for char in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_domain/candles.py\", line N, in <genexpr>", "    |     or any(not char.isprintable() or char.isspace() for char in value)", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}
+.......... [ 65%]
+.........................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent", "kind": "failed", "fingerprint": "b4b190a99e69726465ffd2f40547e15d2aff717aff802d5493c53b4f643c4c1b", "lines": ["E   AssertionError: assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), binding_cons", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), binding_constrain"]}
+.................Timeout (0:02:00)!
+Thread 0x000075c67fbfd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bdffb6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6be7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c4f136c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c57146c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6beffd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bf7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6d29d8380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/marketdata/support.py", line 150 in run_async
+  File "/work/tests/unit/service/test_default_paper_full_path.py", line 432 in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000075c69aefd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bd7fa6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bdffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6be7fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c57146c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bf7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6beffd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c4f136c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6d29d8380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/marketdata/support.py", line 150 in run_async
+  File "/work/tests/unit/service/test_default_paper_full_path.py", line 432 in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  File "/work/tests/unit/service/test_default_paper_full_path.py", line 439 in test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+............ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+.............................NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 1794, "foreign_ignored": 240, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 17, "filename": "/work/src/trader/marketdata/session.py", "function": "_guard", "inclusive_s": 0.022846818, "recursive": 0, "self_s": 3.5423e-05}, {"calls": 11, "filename": "/work/src/trader/marketdata/session.py", "function": "job", "inclusive_s": 0.022474590000000003, "recursive": 0, "self_s": 7.6419e-05}, {"calls": 1, "filename": "/work/src/trader/marketdata/session.py", "function": "_run_publisher", "inclusive_s": 0.020881974, "recursive": 0, "self_s": 2.9012000000000003e-05}, {"calls": 1, "filename": "/work/src/trader/marketdata/publisher.py", "function": "run_pass", "inclusive_s": 0.020792574, "recursive": 0, "self_s": 0.000464717}, {"calls": 15, "filename": "/work/src/trader/sys/service/paper_clock.py", "function": "run", "inclusive_s": 0.016476706, "recursive": 0, "self_s": 3.7419e-05}, {"calls": 15, "filename": "/work/src/trader/admin/ctl/clock_service.py", "function": "refresh_round", "inclusive_s": 0.01642379, "recursive": 0, "self_s": 2.6865e-05}, {"calls": 15, "filename": "/work/src/trader/admin/ctl/clock_service.py", "function": "_round", "inclusive_s": 0.016340989, "recursive": 0, "self_s": 0.00010246900000000001}, {"calls": 21, "filename": "/work/src/trader/risk/memory_store.py", "function": "probe_once", "inclusive_s": 0.016089272, "recursive": 0, "self_s": 0.00023277400000000002}, {"calls": 21, "filename": "/work/src/trader_domain/clock.py", "function": "probe_once_async", "inclusive_s": 0.010458543, "recursive": 0, "self_s": 4.6036000000000004e-05}, {"calls": 65, "filename": "/work/src/trader/marketdata/publisher.py", "function": "_work_for", "inclusive_s": 0.010221306000000001, "recursive": 0, "self_s": 0.000457563}, {"calls": 21, "filename": "/work/src/trader/admin/ctl/clock_service.py", "function": "server_time_ms", "inclusive_s": 0.010167764000000001, "recursive": 0, "self_s": 7.593400000000001e-05}, {"calls": 21, "filename": "/work/src/trader/marketdata/clock_sync.py", "function": "server_time_ms", "inclusive_s": 0.010091830000000001, "recursive": 0, "self_s": 2.6671000000000003e-05}, {"calls": 21, "filename": "/work/src/trader/marketdata/restmeter.py", "function": "fetch_server_time", "inclusive_s": 0.010065159, "recursive": 0, "self_s": 4.4895e-05}, {"calls": 21, "filename": "/work/src/trader/adapters/binance/market_client.py", "function": "fetch_server_time", "inclusive_s": 0.009939697, "recursive": 0, "self_s": 8.0912e-05}, {"calls": 8, "filename": "/work/src/trader/marketdata/supervisor.py", "function": "_read", "inclusive_s": 0.009855796, "recursive": 0, "self_s": 0.00026783600000000003}, {"calls": 21, "filename": "/work/src/trader/adapters/binance/market_client.py", "function": "_get", "inclusive_s": 0.009808180000000001, "recursive": 0, "self_s": 0.000159514}, {"calls": 21, "filename": "/work/src/trader/adapters/binance/client.py", "function": "get", "inclusive_s": 0.009633595, "recursive": 0, "self_s": 9.7328e-05}, {"calls": 130, "filename": "/work/src/trader_domain/market_quality.py", "function": "aggregate_symbol", "inclusive_s": 0.008286173, "recursive": 0, "self_s": 0.0012026670000000001}, {"calls": 21, "filename": "/work/src/trader/adapters/binance/client.py", "function": "_send", "inclusive_s": 0.007744672, "recursive": 0, "self_s": 6.1612e-05}, {"calls": 21, "filename": "/work/src/trader/adapters/base/transport/httpx2_transport.py", "function": "send", "inclusive_s": 0.00768306, "recursive": 0, "self_s": 6.9149e-05}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 116, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2939}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 128, "deallocator_events": 116, "grade": "UNKNOWN", "incomplete": false, "overflow": true, "tools_restored": true, "unclosed_rows": []}
+.........PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283250, "first_depth": {"E": 1796323953039, "T": 1796323953039, "U": 11781065283249, "pu": 11781065283248, "u": 11781065283250}, "limit": "82760", "previous_update_id": 11781065283248}
+..GENESIS-LEAF-DIAGNOSTIC {"aggregate_cap": 256, "aggregates": [{"inclusive_ns": 41514390, "leaf": "DERIVE_FINANCIAL", "maximum_ns": 26206630, "phase": "after-cut", "returned": 2, "role": "worker", "started": 2, "thread_id": 129496451626688}, {"inclusive_ns": 45769142, "leaf": "FINANCIAL_CODEC", "maximum_ns": 7986006, "phase": "after-cut", "returned": 32, "role": "worker", "started": 32, "thread_id": 129496451626688}, {"inclusive_ns": 3195583, "leaf": "POLICY_HASH", "maximum_ns": 1645231, "phase": "after-cut", "returned": 13, "role": "worker", "started": 13, "thread_id": 129496451626688}, {"inclusive_ns": 26291499, "leaf": "PROPOSE", "maximum_ns": 26291499, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 129496451626688}, {"inclusive_ns": 394945, "leaf": "PUBLISH_ECONOMIC", "maximum_ns": 394945, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 129496451626688}, {"inclusive_ns": 8500512, "leaf": "PUBLISH_FINANCIAL", "maximum_ns": 8500512, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 129496451626688}, {"inclusive_ns": 1675380, "leaf": "TRANSITION_DECODE", "maximum_ns": 1675380, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 129496451626688}, {"inclusive_ns": 1754913, "leaf": "TRANSITION_ENCODE", "maximum_ns": 972571, "phase": "after-cut", "returned": 8, "role": "worker", "started": 8, "thread_id": 129496451626688}, {"inclusive_ns": 136251, "leaf": "STORE_GENERATION", "maximum_ns": 51647, "phase": "after-cut", "returned": 3, "role": "worker", "started": 3, "thread_id": 129496485197504}, {"inclusive_ns": 79507, "leaf": "STORE_GENERATION", "maximum_ns": 79507, "phase": "before-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 129496485197504}, {"inclusive_ns": 2541840, "leaf": "FINANCIAL_CODEC", "maximum_ns": 2541840, "phase": "pre-bootstrap", "returned": 1, "role": "worker", "started": 1, "thread_id": 129496451626688}, {"inclusive_ns": 374647, "leaf": "STORE_GENERATION", "maximum_ns": 307605, "phase": "pre-bootstrap", "returned": 3, "role": "worker", "started": 3, "thread_id": 129496485197504}], "grade": "BOUNDED_LEAF_DIAGNOSTIC_ONLY", "observer_overhead": "fixed-code callbacks and clock reads; inclusive nested times must not be summed", "open_calls": 0, "original_code_sha256": {"DERIVE_FINANCIAL": "9ae289d2d197ef92fa7bd877c60ed9463a6e0dab004d1046cc4f720f6ff0411b", "FINANCIAL_CODEC": "9d28c6792304faa8008645d92b7ee0126a571b82eaf17cdc1e9adffc234cf0f8", "POLICY_HASH": "cb6bd9bd4e86ae65040a6cabfdfcc1fb76b54f3cc82b1cb2c5dc1ce20b76e067", "PROPOSE": "590ff057d9747e908e9f431e1039fbb006111243d8bdfdaff17d593c4ad8abca", "PUBLISH_ECONOMIC": "453d05cdcc09e2835f7ea490ec5eae0c96087fae73e8153e64d8a84d023ab261", "PUBLISH_FINANCIAL": "794d0a33e331536569e7b68d98d304afd2e59be0d3620e6ff07099d3a31f6e79", "STORE_GENERATION": "d5998801a4a6213a6d3b5418582e10ac11eacdb49240d87b2c9c459bfa45a431", "TRANSITION_DECODE": "0c1e67d6b0e027bf79e083254b7bb729d2b61e4867a0304cf63575c657d2530e", "TRANSITION_ENCODE": "3f0c917edfa84951d1f237984e31bec8111511628f5e3b7d528adae87f3467fb"}, "stack_cap": 16}
+GENESIS-STAGE-DIAGNOSTIC {"cap": 256, "clock_origin_mono_ns": 32436862701473, "events": [{"elapsed_ns": 5530585, "event": "start", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 434044365, "event": "start", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 434087397, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 435364547, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 435401901, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 436738019, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 440028830, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 440800956, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 440853492, "event": "start", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 445997176, "event": "start", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 843457873, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 843486628, "event": "return", "received_mono_ns": 32437211582303, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1045701241, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1045725362, "event": "return", "received_mono_ns": 32437211582303, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1045775089, "event": "return", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 1045863644, "event": "return", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 1048458722, "event": "return", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 1048514355, "event": "start", "role": "bootstrap-task", "stage": "CAPTURE"}, {"cut_mono_ns": 32437911363017, "cut_utc_ns": 1796323972422720959, "elapsed_ns": 1049294088, "event": "return", "role": "bootstrap-task", "stage": "CAPTURE"}, {"elapsed_ns": 1050688753, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1051423122, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1051820027, "event": "start", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 1051837386, "event": "start", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 1052406217, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1053005879, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1053290972, "event": "return", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 1054651358, "event": "start", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 1055103833, "event": "return", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 1055113938, "event": "start", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 1055970803, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1057146513, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1057635399, "event": "start", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 1057696432, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1058397401, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1058407708, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1058797764, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1059865740, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1060371810, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1061110821, "event": "return", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 1061125945, "event": "start", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 1062370607, "event": "return", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 1063506761, "event": "start", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 1063943216, "event": "return", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 1063974249, "event": "start", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 1063981777, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1064629228, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1104222076, "event": "return", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 1133584974, "event": "start", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 1133639418, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1134412060, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1134812767, "event": "return", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 1134834061, "event": "return", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 1134851303, "event": "start", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 1135328243, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1142935164, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1143384123, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1144356140, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1146022987, "event": "return", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 1146040729, "event": "return", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 1146057065, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1146786695, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1147458062, "event": "return", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 1148061716, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1148708443, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1436801388, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1622093420, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1627609087, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1628290144, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1630909263, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1632563183, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1775611808, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1776178011, "event": "return", "role": "worker", "stage": "SYNC"}], "grade": "BOUNDED_TIMING_DIAGNOSTIC_ONLY", "observer_end_elapsed_ns": 1811549819, "observer_overhead": "fixed-code callbacks and clock reads; inclusive diagnostic, not unprofiled performance", "original_code_sha256": {"AFTER_FULL": "49e9afb960ff1a137c68e9ea6958860432f1af912804bc41b192ed9a4e142e26", "BEFORE_FULL": "4410b527f783b9efbc44f1297d53676bb176578af7792c33c89b9a6cebabdc4c", "BOOTSTRAP": "e84b2c32f6eebd52cc79139b80215b1ddf2b39f02e7eb44dafaebcd1488b724b", "CAPTURE": "aa662beeba42c84718063dbc85c6de47e03c983f516e8b1bdde75a3eadf489fd", "COMMIT": "7d7e54ff56e80c07bf6645a4b0236eb52477d86cff153b57b95d3263f9b611b1", "COMMIT_PENDING": "c9a95332f3ea4199d38a8d45c6066b0c96a18e7d1352d0660519e652f8bb2369", "CORE_GENERATION": "0b8daaa11b1ff7dc1afd425d412d24fd8255c091e661d8966059e916e7e5a8c2", "DATA_HTTP_GATE": "76e7732448e581a457b3f2b88dded891c61767e04dad607a34271bdd88bd2a94", "DRAIN": "f3a8d8ea6d89ff5094e05e16698cc9c98a6af699c464352cb550d06c26d5ccad", "ENROLL": "6ff9423235bc65a88321a964c45516d8f7cfb1bc14a2686756e56a6bd08eb74b", "FINANCIAL_CAPTURE": "4b490be4fe3eec8588f34f49f14bb4e50378a7b44ed6fa8ce64f3df3557a8535", "GENESIS": "60edd3be24c79763a7c86f152b7ada53e47c3468118eab56b12e230f000cc42f", "HISTORY": "17e62076e5dd4e28e5647f4ffc8be7723d9bfb2d395177cd6eaf36fd4b1f8eae", "INSTALL": "803be2573f0b986b98fe5837db478786b7ee71922dff27985fdbe151a2c210f0", "LATEST": "fe6d6ca57e65e909726cd4ba55926e5bd37a098ac4e850247264d69e45c26f3d", "MARK_READ": "16b68d882fd953b0054f64ffe4fe82a8c2e0ea9740b5f02f097017376e0180d1", "PREPARE_COMMIT": "031c1d12db697739f462706f48240bb556d30e6b50ff44b09991ef4607ca1181", "REFRESH": "80da4bad5083b56bfae92ffdf0629565fe9464e0580a16458cd1668f790f7495", "SYNC": "1d01bda02bc400aa4dd89ad97f5f27126cf422a947d97335243a1a9aa6fd0ce3", "VALIDATE": "e6f1c7e2d0ab4f957aa6949777340ae0b2641b1bd4963e1c0e211124b66600cd"}, "probe_changes_schedule": false}
+.....................PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283208, "first_depth": {"E": 1796324079723, "T": 1796324079723, "U": 11781065283207, "pu": 11781065283206, "u": 11781065283208}, "limit": "82760", "previous_update_id": 11781065283206}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283223, "first_depth": {"E": 1796324125410, "T": 1796324125410, "U": 11781065283222, "pu": 11781065283221, "u": 11781065283223}, "limit": "82760", "previous_update_id": 11781065283221}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283247, "first_depth": {"E": 1796324177291, "T": 1796324177291, "U": 11781065283246, "pu": 11781065283245, "u": 11781065283247}, "limit": "82760", "previous_update_id": 11781065283243}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283226, "first_depth": {"E": 1796324220403, "T": 1796324220403, "U": 11781065283225, "pu": 11781065283224, "u": 11781065283226}, "limit": "82760", "previous_update_id": 11781065283224}
+........ [ 73%]
+..................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job", "kind": "failed", "fingerprint": "61a135eee3f366ace9644379cd850c06074b29fdceb06c1de8b97066bbf40ec8", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_CURRENT_RESTRICTION"]}
+..... [ 75%]
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}
+............Timeout (0:02:00)!
+Thread 0x000075c69b5fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bcff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bdffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6be7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6beffd6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c4f136c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bf7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6d29d8380 [python] (most recent call first):
+  File "/work/src/trader_domain/canonical_json.py", line 123 in _text
+  File "/work/src/trader_domain/canonical_json.py", line 128 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 135 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 128 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 128 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 132 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 128 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 148 in canonical_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 675 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 713 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 704 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 704 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2145 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1103 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1290 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1272 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1269 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1307 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 159 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "/usr/local/lib/python3.14/dataclasses.py", line 1813 in _replace
+  File "/usr/local/lib/python3.14/dataclasses.py", line 1779 in replace
+  File "/work/src/trader/risk/durable_state.py", line 264 in _check_cash
+  File "/work/src/trader/risk/native_paper.py", line 225 in _validate_paper
+  File "/work/src/trader/risk/native_paper.py", line 241 in decode_paper_root
+  File "/work/src/trader/risk/native_paper.py", line 249 in encode_paper_root
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 752 in _receiver_scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 769 in test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]", "kind": "failed", "fingerprint": "7bc15ae50b142d2536bc931314043c8bc0842bdb98d5c8543566a7aeacc500d4", "lines": ["E   AssertionError: {'approved_notional_fraction': None, 'approved_notional_usd': None, 'approved_quantity': None, 'binding_constraint': None, ...}", "E   assert None is not None"]}
+.............................................. [ 77%]
+...........Timeout (0:02:00)!
+Thread 0x000075c69b5fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c69bfff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bdffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 373 in wait
+  File "/usr/local/lib/python3.14/threading.py", line 670 in wait
+  File "/work/tests/unit/service/test_native_paper_query_lifecycle.py", line 435 in _wait_for_original_deadline
+  File "/work/tests/unit/service/test_native_paper_query_lifecycle.py", line 456 in returned
+  File "/work/src/trader/store/repos/paper.py", line 778 in _primary_read_check
+  File "/work/src/trader/store/repos/paper.py", line 799 in read
+  File "/work/src/trader/store/repos/paper.py", line 242 in job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6be7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c4f136c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bf7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6bffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6c57146c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075c6d29d8380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_quality.py", line ??? in _is_positive
+  <invalid frame>

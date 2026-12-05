@@ -1,0 +1,25 @@
+{
+ "scenario": "S23",
+ "provider": "grok_cli",
+ "title": "crash-by-signal",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B5 matrix S23; B13 Grok slice",
+ "derivation": "Synthetic SIGSEGV before a final envelope; not a normal cancellation.",
+ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": null,
+  "signal": 11,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "signal:11",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

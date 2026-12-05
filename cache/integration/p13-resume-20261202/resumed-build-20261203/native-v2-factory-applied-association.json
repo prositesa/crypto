@@ -1,0 +1,46 @@
+{
+  "candidate_manifest": "53d514d67e9da87489a561eee8ac9fd2b6cc8ce974da4fb33861ead9811cfe35",
+  "review": "SAME integrated CLOSED0 + NEW2future header explicitly accepted",
+  "base": "1061acc1cf98aef6708cc4f5d2c293867ac9e658",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_profiles.py",
+      "candidate_sha256": "dc05377b0ae64c05640ae864b724cdbb499ff033cdd63bfae4bb5d646b5ea045",
+      "actual_sha256": "dc05377b0ae64c05640ae864b724cdbb499ff033cdd63bfae4bb5d646b5ea045",
+      "change": "sameC0source; NEW2 postponedannotations+bodyASTequalformat"
+    },
+    {
+      "path": "src/trader/sys/service/native_paper_v2.py",
+      "candidate_sha256": "9911d2fde67c09c8fea8826304ddd72a2d12d56772f805ffe8f568d1dea1f5e6",
+      "actual_sha256": "6d330d69dc7f7cd966c37c5b4fa8da7f705410c0a397a27e3547a9679103d59a",
+      "change": "sameC0source; NEW2 postponedannotations+bodyASTequalformat"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_v2.py",
+      "candidate_sha256": "152143bc0a6e4e9e46c9a5337ce6e899ba9c4d3b608d45a6fab30101bdf9eea7",
+      "actual_sha256": "6bccc64aae43480569dc43e3376143610d631b7b266dc6c27932af71c48e276f",
+      "change": "sameC0source; NEW2 postponedannotations+bodyASTequalformat"
+    }
+  ],
+  "runtime": "UNRUN",
+  "native_source_wiring": "not yet applied; original defaultV1 unchanged",
+  "static": {
+    "compile": {
+      "exit": 0,
+      "files": 3
+    },
+    "ruff": {
+      "exit": 0,
+      "files": 3
+    },
+    "format": {
+      "exit": 0,
+      "files": 3
+    },
+    "mypy": {
+      "exit": 0,
+      "files": 3,
+      "session": 6976
+    }
+  }
+}

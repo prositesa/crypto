@@ -1,0 +1,584 @@
+diff --git a/src/trader/marketdata/book_sync.py b/src/trader/marketdata/book_sync.py
+index d7f019657c..13c3a805a8 100644
+--- a/src/trader/marketdata/book_sync.py
++++ b/src/trader/marketdata/book_sync.py
+@@ -63,6 +63,7 @@ from typing import Final
+ 
+ from trader.marketdata.ingest import IngestSource
+ from trader.marketdata.link import LinkFailure
++from trader.marketdata.paper_capture import BookOrigin
+ from trader.marketdata.resync import ResyncPolicy, ResyncSettings, ResyncVerdict
+ from trader.marketdata.settings import MarketSettings
+ from trader.marketdata.state import (
+@@ -100,12 +101,13 @@ from trader_domain.order_book import (
+     ApplyOutcome,
+     BookJoin,
+     BookState,
++    BookView,
+     DepthDelta,
+     DepthSnapshot,
+     LocalOrderBook,
+     SyncOutcome,
+ )
+-from trader_domain.venues import require_binance_segment
++from trader_domain.venues import InstrumentKey, require_binance_segment
+ 
+ # ---------------------------------------------------------------------------------------------
+ # Engineering bounds (no document id unless stated)
+@@ -308,6 +310,7 @@ class SnapshotOutcome:
+     fault: MarketRestFault | None
+     retry_after_ns: int = 0
+     elapsed_ns: int = 0
++    receipt: Receipt | None = None
+ 
+     def __post_init__(self) -> None:
+         """Refuse an outcome that is both or neither."""
+@@ -419,6 +422,7 @@ class _Build:
+     stale_loads: int = 0
+     fetch_failures: int = 0
+     overflows_seen: int = 0
++    snapshot_origin: tuple[DepthSnapshot, Receipt | None] | None = None
+ 
+ 
+ class _Generation:
+@@ -468,6 +472,7 @@ class _Entry:
+         "seeded_ignored",
+         "seeded_since_ns",
+         "serving",
++        "serving_origin",
+         "source_facts_ns",
+         "source_receipt_ns",
+         "target",
+@@ -480,6 +485,7 @@ class _Entry:
+         self.generation = generation
+         self.target = target
+         self.serving: LocalOrderBook | None = None
++        self.serving_origin: BookOrigin | None = None
+         self.build: _Build | None = None
+         self.topcheck: TopCrossCheck | None = None
+         self.verified_ns: int | None = None
+@@ -560,6 +566,46 @@ class BookSynchroniser:
+         """Choose who is told when many books of one link broke together; None: nobody."""
+         self._fault_sink = sink
+ 
++    def book_origin(self, key: InstrumentKey, book: BookView) -> BookOrigin | None:
++        """Original reception and active visibility of this serving coordinate.
++
++        Legacy or buffered builds without an exact source join remain unknown.
++        Equal copied views retain the same coordinate. No quality or financial
++        permission is granted by this read-only metadata.
++        """
++        entry = self._active_entry(key.symbol)
++        if (
++            entry is None
++            or key.segment != entry.target.venue
++            or entry.serving is None
++            or not entry.serving.is_usable
++            or book.symbol != key.symbol
++            or book.version != entry.serving.version
++            or book.last_update_id != entry.serving.last_update_id
++        ):
++            return None
++        return entry.serving_origin
++
++    def _book_origin(
++        self,
++        entry: _Entry,
++        book: LocalOrderBook,
++        original: DepthDelta | DepthSnapshot,
++        receipt: Receipt | None,
++    ) -> BookOrigin | None:
++        if book.last_update_id is None:
++            return None
++        return BookOrigin(
++            key=InstrumentKey(entry.target.venue, entry.target.symbol),
++            book_version=book.version,
++            last_update_id=book.last_update_id,
++            receipt=receipt,
++            serving_visible_at_mono_ns=None,
++            connection=entry.generation.link if isinstance(original, DepthDelta) else None,
++            generation=entry.generation.number if isinstance(original, DepthDelta) else None,
++            original=original,
++        )
++
+     @property
+     def resync_policy(self) -> ResyncPolicy:
+         """The policy that rations the rebuilds (for the displays and the tests)."""
+@@ -778,6 +824,11 @@ class BookSynchroniser:
+                 book = entry.reported()
+                 if book is not None:
+                     self._attach(entry.target, book)
++                    if entry.serving_origin is not None and entry.serving is book:
++                        entry.serving_origin = replace(
++                            entry.serving_origin,
++                            serving_visible_at_mono_ns=self._clock.monotonic_ns(),
++                        )
+             for key in [
+                 key for key in self._generations if key[0] == link and key[1] != generation
+             ]:
+@@ -857,6 +908,13 @@ class BookSynchroniser:
+                 return
+             entry.build = None
+             entry.serving = build.book
++            snapshot_origin = build.snapshot_origin
++            entry.serving_origin = (
++                self._book_origin(entry, build.book, *snapshot_origin)
++                if snapshot_origin is not None
++                and snapshot_origin[0].last_update_id == build.book.last_update_id
++                else None
++            )
+             entry.ahead.clear()
+             entry.topcheck = TopCrossCheck(self._grace_ns)
+             entry.verified_ns = now
+@@ -874,6 +932,11 @@ class BookSynchroniser:
+             if not entry.generation.standby:
+                 self._attach(entry.target, build.book)
+                 self._refresh_store(entry)
++                if entry.serving_origin is not None:
++                    entry.serving_origin = replace(
++                        entry.serving_origin,
++                        serving_visible_at_mono_ns=self._clock.monotonic_ns(),
++                    )
+             self._complete_source_entry(source_operation, entry, now)
+         except BaseException:
+             self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+@@ -1022,7 +1085,7 @@ class BookSynchroniser:
+         serving = entry.serving
+         if serving is not None:
+             if serving.is_usable:
+-                self._apply_serving(entry, serving, delta, now)
++                self._apply_serving(entry, serving, delta, now, receipt=receipt)
+             elif entry.build is None:
+                 counters.depth_dropped_while_withdrawn += 1  # no rebuild is buffering it yet
+         build = entry.build
+@@ -1030,7 +1093,13 @@ class BookSynchroniser:
+             self._feed_build(entry, build, delta, now)
+ 
+     def _apply_serving(
+-        self, entry: _Entry, serving: LocalOrderBook, delta: DepthDelta, now: int
++        self,
++        entry: _Entry,
++        serving: LocalOrderBook,
++        delta: DepthDelta,
++        now: int,
++        *,
++        receipt: Receipt | None = None,
+     ) -> None:
+         source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+             _SourceFamily.BOOK,
+@@ -1049,6 +1118,12 @@ class BookSynchroniser:
+                 if entry.topcheck is not None and top is not None:
+                     entry.topcheck.record_book(delta.last_id, top, now)
+                 self._refresh_store(entry)
++                entry.serving_origin = self._book_origin(entry, serving, delta, receipt)
++                if entry.serving_origin is not None and not entry.generation.standby:
++                    entry.serving_origin = replace(
++                        entry.serving_origin,
++                        serving_visible_at_mono_ns=self._clock.monotonic_ns(),
++                    )
+                 self._complete_source_entry(source_operation, entry, now)
+             elif outcome is ApplyOutcome.IGNORED_OLD:
+                 counters.events_ignored_old += 1
+@@ -1109,6 +1184,7 @@ class BookSynchroniser:
+             loads=0,
+             stale_loads=0,
+             overflows_seen=0,
++            snapshot_origin=None,
+             fetch_after_ns=now + self._fetch_backoff(build.fetch_failures + 1),
+         )
+         if entry.serving is None:
+@@ -1307,6 +1383,7 @@ class BookSynchroniser:
+             snapshot = replace(snapshot, requested_limit=request.limit)
+         build.loads += 1
+         self._counters.snapshots_loaded += 1
++        build.snapshot_origin = (snapshot, outcome.receipt)
+         result = build.book.load_snapshot(snapshot)
+         if result in (SyncOutcome.SYNCED, SyncOutcome.SEEDED):
+             self._finish_build(entry, now)
+diff --git a/src/trader/marketdata/events.py b/src/trader/marketdata/events.py
+index 7a2e590ca8..5ebf46049a 100644
+--- a/src/trader/marketdata/events.py
++++ b/src/trader/marketdata/events.py
+@@ -35,7 +35,7 @@ from collections.abc import Collection, Iterable
+ from dataclasses import dataclass
+ from enum import StrEnum
+ from types import MappingProxyType
+-from typing import Final
++from typing import TYPE_CHECKING, Final
+ 
+ from trader.marketdata.feeds import (
+     BoundedFeed,
+@@ -54,6 +54,9 @@ from trader_domain.market_quality import MAX_NAME_CHARS, GlobalVerdict, SymbolVe
+ from trader_domain.stream_seam import StreamFrame
+ from trader_domain.trade_display import AggregateTrade, TradeDisplayChange
+ 
++if TYPE_CHECKING:
++    from trader.marketdata.paper_capture import RawPaperCapture
++
+ MAX_SUBSCRIPTIONS: Final = 64
+ """Engineering bound, no document id: event subscriptions open at the same time."""
+ 
+@@ -249,8 +252,24 @@ class MarketEvent:
+     display: TradeDisplayChange | None = None
+     native: NativeData | None = None
+     gap: NativeGap | None = None
++    paper_capture: "RawPaperCapture | None" = None
++    paper_capture_error: Exception | None = None
+     detail: str = ""
+ 
++    def _check_paper_capture(self) -> None:
++        """Optional original-RAW metadata keeps a single external coordinate."""
++        if self.paper_capture is not None or self.paper_capture_error is not None:
++            if (
++                self.native is None
++                or self.native.key.kind is not NativeDataKind.AGGREGATE_TRADE
++                or self.kind is not MarketEventKind.RAW_TICK
++            ):
++                raise ValueError("PAPER capture accompanies only an original aggregate trade")
++            if self.paper_capture is not None and (
++                self.paper_capture_error is not None or self.paper_capture.raw != self.native
++            ):
++                raise ValueError("PAPER capture retains its original RAW binding or a read error")
++
+     def __post_init__(self) -> None:
+         """Refuse an event whose payload does not belong to its kind."""
+         if not isinstance(self.kind, MarketEventKind):
+@@ -278,6 +297,7 @@ class MarketEvent:
+                 self.kind is MarketEventKind.RAW_BAR
+             ):
+                 raise ValueError("native event kind and symbol must match its value")
++        self._check_paper_capture()
+         if self.gap is not None and self.symbol != self.gap.key.symbol:
+             raise ValueError("gap symbol must match its series")
+         if needed is None and not self.detail:
+diff --git a/src/trader/marketdata/native_events.py b/src/trader/marketdata/native_events.py
+index 18eef9bbc1..ab4847dca2 100644
+--- a/src/trader/marketdata/native_events.py
++++ b/src/trader/marketdata/native_events.py
+@@ -35,22 +35,41 @@ from trader_domain.trade_display import AggregateTradeEvent
+ 
+ if TYPE_CHECKING:
+     from trader.marketdata.ingest import IngestSource
++    from trader.marketdata.paper_capture import RawPaperCapture
+     from trader.marketdata.warm import WarmBooks
+     from trader_domain.market_models import BookTop, MarkPriceTick
+     from trader_domain.trade_display import AggregateTrade
+ 
+ 
++def _capture_original(
++    capture: "Callable[[NativeData], RawPaperCapture]", row: NativeData
++) -> "RawPaperCapture":
++    captured = capture(row)
++    if captured.raw != row:
++        raise ValueError("PAPER capture RAW binding changed")
++    return captured
++
++
+ class NativeEventPublisher:
+     """Read-only original RAW/GAP producer owned by the hub event-loop owner."""
+ 
+     def __init__(
+-        self, broker: EventBroker, snapshot: Callable[[], ClockOffsetSnapshot | None]
++        self,
++        broker: EventBroker,
++        snapshot: Callable[[], ClockOffsetSnapshot | None],
++        *,
++        paper_capture: "Callable[[NativeData], RawPaperCapture] | None" = None,
+     ) -> None:
+         self._broker = broker
+         self._snapshot = snapshot
+         self._seen: dict[NativeDataKey, NativeData] = {}
+         self._aggregate_ids: dict[NativeDataKey, int] = {}
+         self._partial: WarmBooks | None = None
++        self._paper_capture = paper_capture
++
++    def set_paper_capture(self, capture: "Callable[[NativeData], RawPaperCapture] | None") -> None:
++        """Attach or detach one synchronous original-owner capture before this same broker."""
++        self._paper_capture = capture
+ 
+     def set_partial_sink(self, sink: "WarmBooks | None") -> None:
+         """Attach the original hub's bounded partial snapshot cache, no second source/queue."""
+@@ -178,6 +197,15 @@ class NativeEventPublisher:
+             self._first_sink_gap(row, previous, source)
+             self._aggregate_gap(event, row)
+             self._seen[row.key] = row
++            paper_capture = None
++            paper_capture_error = None
++            capture = self._paper_capture
++            if capture is not None and row.key.kind is NativeDataKind.AGGREGATE_TRADE:
++                try:
++                    paper_capture = _capture_original(capture, row)
++                except Exception as error:  # noqa: BLE001 -- Extra read failure stays visible beside unchanged RAW; it is not feed loss.
++                    paper_capture = None
++                    paper_capture_error = error
+             self._broker.publish(
+                 MarketEvent(
+                     kind=MarketEventKind.RAW_BAR
+@@ -186,6 +214,8 @@ class NativeEventPublisher:
+                     as_of_mono_ns=origin.receipt.mono_ns,
+                     symbol=row.key.symbol,
+                     native=row,
++                    paper_capture=paper_capture,
++                    paper_capture_error=paper_capture_error,
+                 )
+             )
+ 
+diff --git a/src/trader/marketdata/session.py b/src/trader/marketdata/session.py
+index 143ee1af5b..46dda899d9 100644
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -45,7 +45,7 @@ from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+ from types import MappingProxyType
+-from typing import Any, Final, Self
++from typing import TYPE_CHECKING, Any, Final, Self
+ 
+ from trader.marketdata.book_sync import (
+     BookHealth,
+@@ -184,6 +184,13 @@ STOP_WAIT_S: Final = 40
+ """Engineering bound, no document id: the real-time bound of ``stop``. The supervisor needs at most
+ three rounds of ten seconds; the jobs end the moment they are cancelled."""
+ 
++if TYPE_CHECKING:
++    from trader.marketdata.events import NativeData
++    from trader.marketdata.paper_capture import BookOrigin, RawPaperCapture
++    from trader_domain.order_book import BookView
++    from trader_domain.venues import InstrumentKey
++
++
+ MAINTENANCE_TICK_NS: Final = NS_PER_S
+ """Engineering bound, no document id: the period of the maintenance job."""
+ 
+@@ -1048,6 +1055,14 @@ class MarketHub:
+         """The read side (the ``MarketView`` of Phase 4): snapshots, books and verdicts."""
+         return self._view
+ 
++    def set_paper_capture(self, capture: "Callable[[NativeData], RawPaperCapture] | None") -> None:
++        """Attach/detach the caller-owned synchronous capture on this existing publisher."""
++        self._native_events.set_paper_capture(capture)
++
++    def paper_book_origin(self, key: "InstrumentKey", book: "BookView") -> "BookOrigin | None":
++        """Borrow this hub's original keeper metadata; no read or timestamp is renewed."""
++        return self._sync.book_origin(key, book)
++
+     @property
+     def watched(self) -> tuple[str, ...]:
+         """The symbols that keep a local order book and per-symbol streams."""
+diff --git a/src/trader/marketdata/snapshots.py b/src/trader/marketdata/snapshots.py
+index 8245d157fd..739d946f19 100644
+--- a/src/trader/marketdata/snapshots.py
++++ b/src/trader/marketdata/snapshots.py
+@@ -41,6 +41,7 @@ from trader.marketdata.book_sync import (
+     SnapshotRequest,
+ )
+ from trader.marketdata.health import SampleTally
++from trader.marketdata.state import Receipt
+ from trader_domain.clock import NS_PER_MS, Clock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_ports import MarketRestError, MarketRestFault, Waiter
+@@ -272,8 +273,14 @@ class SnapshotScheduler:
+             finally:
+                 self._in_flight -= 1
+             self._completed += 1
++            completed_mono_ns = self._clock.monotonic_ns()
++            # Owned REST completion, never a claim about wire-receive time.
++            receipt = Receipt(mono_ns=completed_mono_ns, utc_ns=self._clock.now_utc_ns())
+             return SnapshotOutcome(
+-                snapshot=snapshot, fault=None, elapsed_ns=self._clock.monotonic_ns() - began
++                snapshot=snapshot,
++                fault=None,
++                elapsed_ns=completed_mono_ns - began,
++                receipt=receipt,
+             )
+ 
+     async def _pace(
+diff --git a/tests/unit/marketdata/test_raw_capture_hooks.py b/tests/unit/marketdata/test_raw_capture_hooks.py
+new file mode 100644
+index 0000000000..021a72df94
+--- /dev/null
++++ b/tests/unit/marketdata/test_raw_capture_hooks.py
+@@ -0,0 +1,183 @@
++"""Original keeper visibility and the actual RAW-to-broker capture boundary."""
++
++import asyncio
++from dataclasses import replace
++from types import MappingProxyType
++from typing import Never
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.marketdata.bookkit import BTC, PUBLIC, single_world, snapshot
++from tests.unit.marketdata.hubkit import VirtualWaiter, book_ticker_text
++from tests.unit.marketdata.support import EVENT_MS, run_async
++from tests.unit.marketdata.test_native_events import frame, native_world, trade_text
++from trader.marketdata.book_sync import SnapshotOutcome
++from trader.marketdata.events import NativeData
++from trader.marketdata.paper_capture import RawPaperCapture
++from trader.marketdata.snapshots import SnapshotScheduler
++from trader_domain.contract_family import ContractVenue
++from trader_domain.order_book import DepthDelta, DepthSnapshot
++from trader_domain.venues import InstrumentKey
++
++KEY = InstrumentKey(ContractVenue.USD_M, BTC)
++
++
++def test_owned_rest_completion_and_active_visibility_are_distinct_and_not_renewed() -> None:
++    world = single_world()
++    world.sync.link_live(PUBLIC, 1)
++    world.advance(5)
++    (request,) = world.poll()
++    original = world.receipt()
++    world.advance(1)
++    world.sync.snapshot_arrived(
++        request, SnapshotOutcome(snapshot=snapshot(100), fault=None, receipt=original)
++    )
++    book = world.world.view.book(BTC, None)
++    assert book is not None
++    origin = world.sync.book_origin(KEY, book)
++    assert origin is not None
++    assert origin.receipt == original
++    assert origin.serving_visible_at_mono_ns == world.now > original.mono_ns
++    assert isinstance(origin.original, DepthSnapshot)
++    assert origin.original.last_update_id == 100
++    assert world.sync.book_origin(KEY, replace(book)) == origin
++    world.advance(7)
++    assert world.sync.note_verified(BTC, world.now)
++    assert world.sync.book_origin(KEY, book) == origin
++
++
++def test_buffered_final_book_without_original_join_is_unknown_until_actual_live_apply() -> None:
++    world = single_world()
++    world.sync.link_live(PUBLIC, 1)
++    world.feed(BTC, 90, 105, 80)
++    (request,) = world.poll()
++    world.sync.snapshot_arrived(
++        request, SnapshotOutcome(snapshot=snapshot(100), fault=None, receipt=world.receipt())
++    )
++    before = world.world.view.book(BTC, None)
++    assert before is not None
++    assert before.last_update_id == 105
++    assert world.sync.book_origin(KEY, before) is None
++    world.advance(0.1)
++    received = world.receipt()
++    world.feed(BTC, 106, 110, 105)
++    after = world.world.view.book(BTC, None)
++    assert after is not None
++    origin = world.sync.book_origin(KEY, after)
++    assert origin is not None
++    assert origin.receipt == received
++    assert origin.book_version == after.version
++    assert origin.last_update_id == after.last_update_id == 110
++    assert isinstance(origin.original, DepthDelta)
++    assert origin.original.last_id == 110
++    assert origin.serving_visible_at_mono_ns == world.now
++    assert (origin.connection, origin.generation) == (PUBLIC, 1)
++    assert world.sync.book_origin(KEY, before) is None
++
++
++def test_standby_rest_completion_only_becomes_visible_when_actual_generation_commits() -> None:
++    world = single_world()
++    world.build(BTC)
++    world.sync.begin_generation(PUBLIC, 2)
++    world.advance(5)
++    (request,) = tuple(item for item in world.poll() if item.generation == 2)
++    received = world.receipt()
++    world.sync.snapshot_arrived(
++        request, SnapshotOutcome(snapshot=snapshot(900), fault=None, receipt=received)
++    )
++    before = world.world.view.book(BTC, None)
++    assert before is not None
++    assert before.last_update_id != 900
++    world.advance(2)
++    assert world.sync.commit_generation(PUBLIC, 2)
++    after = world.world.view.book(BTC, None)
++    assert after is not None
++    assert after.last_update_id == 900
++    origin = world.sync.book_origin(KEY, after)
++    assert origin is not None
++    assert origin.receipt == received
++    assert origin.serving_visible_at_mono_ns == world.now > received.mono_ns
++    assert world.sync.book_origin(KEY, before) is None
++
++
++def test_scheduler_records_actual_completion_clock_in_named_receipt_fields() -> None:
++    world = single_world()
++    world.sync.link_live(PUBLIC, 1)
++    world.advance(5)
++    (request,) = world.poll()
++    clock = world.world.clock
++
++    class Rest:
++        async def fetch_depth(self, venue: ContractVenue, symbol: str, limit: int) -> DepthSnapshot:
++            assert (venue, symbol, limit) == (ContractVenue.USD_M, BTC, request.limit)
++            await asyncio.sleep(0)
++            clock.advance_ns(11)
++            return snapshot(100)
++
++    async def scenario() -> None:
++        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++            scheduler = SnapshotScheduler(Rest(), clock, VirtualWaiter(clock))
++            outcome = await scheduler.fetch(request, lambda _: True)
++            assert outcome is not None
++            assert outcome.receipt is not None
++            assert outcome.receipt.mono_ns == clock.monotonic_ns()
++            assert outcome.receipt.utc_ns == clock.now_utc_ns()
++            assert outcome.elapsed_ns == 11
++
++    run_async(scenario())
++
++
++def test_actual_capture_runs_before_queue_and_keeps_earlier_snapshot_after_new_top() -> None:
++    ingest, source, world, publisher, sub = native_world()
++    ingest.handle(frame(book_ticker_text(BTC, 1, EVENT_MS), 1), source)
++    sub.get_nowait()
++    calls: list[int] = []
++
++    def capture(raw: NativeData) -> RawPaperCapture:
++        assert sub.pending == 0
++        calls.append(raw.origin.frame.sequence)
++        return RawPaperCapture(
++            raw=raw,
++            inputs=MappingProxyType({KEY: (world.store.snapshot(BTC), None, None, None)}),
++            origins=MappingProxyType({}),
++            errors=(),
++        )
++
++    publisher.set_paper_capture(capture)
++    ingest.handle(frame(trade_text(77), 2), source)
++    ingest.handle(frame(book_ticker_text(BTC, 3, EVENT_MS), 3), source)
++    event = sub.get_nowait()
++    assert event.paper_capture is not None
++    assert event.paper_capture_error is None
++    assert event.paper_capture.raw == event.native
++    captured = event.paper_capture.inputs[KEY][0]
++    assert captured is not None
++    assert captured.top is not None
++    assert captured.top.update_id == 1
++    current = world.store.snapshot(BTC)
++    assert current is not None
++    assert current.top is not None
++    assert current.top.update_id == 3
++    assert calls == [2]
++
++
++def test_auxiliary_capture_failure_retains_original_raw_and_visible_error_without_gap() -> None:
++    ingest, source, _, publisher, sub = native_world()
++    failure = RuntimeError("read boundary unavailable")
++
++    def capture(_raw: NativeData) -> Never:
++        raise failure
++
++    publisher.set_paper_capture(capture)
++    ingest.handle(frame(trade_text(77), 1), source)
++    event = sub.get_nowait()
++    assert event.native is not None
++    assert event.native.origin.frame.sequence == 1
++    assert event.paper_capture is None
++    assert event.paper_capture_error is failure
++    assert not sub.incomplete_keys()
++    publisher.set_paper_capture(None)
++    ingest.handle(frame(trade_text(78), 2), source)
++    next_event = sub.get_nowait()
++    assert next_event.native is not None
++    assert next_event.paper_capture is None
++    assert next_event.paper_capture_error is None

@@ -1,0 +1,89 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P16-TARGET67-REPAIR-8C65-XB-20261203",
+ "label": "QUAL-P16-TARGET67-REPAIR-8C65-XB-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P16-TARGET67-REPAIR-8C65-XB-20261203",
+  "--",
+  "tests/architecture/test_tripwires.py",
+  "tests/architecture/test_venue_static.py",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/unit/domain/test_custody_inventory.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_router.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T18:29:53Z",
+  "head": "8c65ce3e55ef496b387a317161e36cff2da731cd",
+  "tree": "1d381d588f1ad0a63cec2fd31b1efe4b79724501",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3084,
+  "tracked_index_sha256": "a424f04f22a85082136bf899faa4d0803431e95c6e7ac8edfc83e5885c0825d7"
+ },
+ "after": {
+  "utc": "2026-12-03T18:46:19Z",
+  "head": "8c65ce3e55ef496b387a317161e36cff2da731cd",
+  "tree": "1d381d588f1ad0a63cec2fd31b1efe4b79724501",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3084,
+  "tracked_index_sha256": "a424f04f22a85082136bf899faa4d0803431e95c6e7ac8edfc83e5885c0825d7"
+ },
+ "scope": {
+  "base": "3de762d55238380512ca2854a11b43923e62f8e3",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture/test_tripwires.py",
+   "tests/architecture/test_venue_static.py",
+   "tests/hardening/h3/test_tripwire_mutations.py",
+   "tests/unit/domain/test_custody_inventory.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_precondition.py",
+   "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/unit/domain/test_custody_inventory.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "required": [
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/unit/domain/test_custody_inventory.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "pregate_stdout_sha256": "376e4404b1e31a24c056aa0756dc29549e29f840f05989e190259b340bef702e",
+   "source_head": "8c65ce3e55ef496b387a317161e36cff2da731cd",
+   "source_tree": "1d381d588f1ad0a63cec2fd31b1efe4b79724501",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P16-TARGET67-REPAIR-8C65-XB-20261203: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 287732
+}

@@ -1,0 +1,466 @@
+diff --git a/src/trader/sys/service/management_entry_capture.py b/src/trader/sys/service/management_entry_capture.py
+index dfb7155..0f0bc1c 100644
+--- a/src/trader/sys/service/management_entry_capture.py
++++ b/src/trader/sys/service/management_entry_capture.py
+@@ -15,6 +15,7 @@
+ 
+ from trader.config.settings import Settings
+ from trader.sys.service.management_settings import management_settings
++from trader_domain.brain_entry_terms import CapturedEntryTerms
+ from trader_domain.brain_ids import Sha256Hex
+ from trader_domain.brain_outputs import DecisionAction, DecisionV2, structured_view
+ from trader_domain.brain_records import (
+@@ -31,6 +32,12 @@
+ from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
+ 
+ _FORMAT: Final = "trader.native-management-entry-origin.v1"
++_FORMAT_TERMS: Final = "trader.native-management-entry-origin.v2"
++_TERM_FIELDS: Final = frozenset(
++    {"decision_id", "entry_ttl_min", "valid_for_min", "max_hold_min",
++     "entry_expires_utc_ns", "dispatch_deadline_mono_ns",
++     "entry_expires_mono_ns", "boot_id", "time_namespace"}
++)
+ _ACCEPTED_ENTRY_FIELDS: Final = 3
+ _FIELDS: Final = frozenset(
+     {
+@@ -75,6 +82,7 @@
+     parameter_values: tuple[ParamValue, ...]
+     tradfi_weekend_hold: bool
+     btc_shock_be: bool
++    original_entry_terms: CapturedEntryTerms | None = None
+ 
+     def __post_init__(self) -> None:
+         if type(self.intent) is not TradeIntent or type(self.decision) is not DecisionV2:
+@@ -101,12 +109,41 @@
+         checked_values(self.parameter_values)
+         _check_flag(self.tradfi_weekend_hold)
+         _check_flag(self.btc_shock_be)
++        terms = self.original_entry_terms
++        if terms is not None:
++            _check_entry_terms(intent, decision, terms)
++
++
++
++def _check_entry_terms(
++    intent: TradeIntent, decision: DecisionV2, terms: CapturedEntryTerms
++) -> None:
++    if (
++        type(terms) is not CapturedEntryTerms
++        or terms.decision_id != intent.decision_id
++        or (terms.entry_ttl_min, terms.valid_for_min, terms.max_hold_min)
++        != (decision.entry.ttl_min, decision.valid_for_min, decision.horizon.max_hold_min)
++        or any(
++            type(value) is not int or value < 0
++            for value in (
++                terms.entry_ttl_min, terms.valid_for_min, terms.max_hold_min,
++                terms.entry_expires_utc_ns, terms.dispatch_deadline_mono_ns,
++                terms.entry_expires_mono_ns,
++            )
++        )
++        or terms.dispatch_deadline_mono_ns <= 0
++        or terms.entry_expires_mono_ns is None
++        or type(terms.boot_id) is not str or not terms.boot_id
++        or type(terms.time_namespace) is not str or not terms.time_namespace
++    ):
++        raise ValueError("management entry requires the original complete decision terms")
+ 
+ 
+ def capture_management_entry(
+     settings: Settings,
+     intent: TradeIntent,
+     accepted: tuple[DecisionV2, JournalEntry, JournalEntry],
++    *, original_entry_terms: CapturedEntryTerms | None = None,
+ ) -> NativeManagementEntryOrigin:
+     """Bind the accepted owner's existing result; no parser or authority fallback."""
+     if (
+@@ -158,6 +195,7 @@
+         parameter_values=selected.parameter_values,
+         tradfi_weekend_hold=selected.tradfi_weekend_hold,
+         btc_shock_be=selected.btc_shock_be,
++        original_entry_terms=original_entry_terms,
+     )
+ 
+ 
+@@ -165,32 +203,46 @@
+     """Canonical closed origin bytes; no raw FINAL call or lifetime token is copied."""
+     if type(origin) is not NativeManagementEntryOrigin:
+         raise TypeError("native management entry origin required")
+-    return canonical_bytes(
+-        {
+-            "format": _FORMAT,
+-            "intent": loads_strict(TypeAdapter(TradeIntent).dump_json(origin.intent)),
+-            "decision": loads_strict(TypeAdapter(DecisionV2).dump_json(origin.decision)),
+-            "decision_record_hash": origin.decision_record_hash,
+-            "final_call_record_hash": origin.final_call_record_hash,
+-            "parameter_values": loads_strict(
+-                TypeAdapter(tuple[ParamValue, ...]).dump_json(origin.parameter_values)
+-            ),
+-            "tradfi_weekend_hold": origin.tradfi_weekend_hold,
+-            "btc_shock_be": origin.btc_shock_be,
+-        }
+-    )
++    data: dict[str, object] = {
++        "format": _FORMAT,
++        "intent": loads_strict(TypeAdapter(TradeIntent).dump_json(origin.intent)),
++        "decision": loads_strict(TypeAdapter(DecisionV2).dump_json(origin.decision)),
++        "decision_record_hash": origin.decision_record_hash,
++        "final_call_record_hash": origin.final_call_record_hash,
++        "parameter_values": loads_strict(
++            TypeAdapter(tuple[ParamValue, ...]).dump_json(origin.parameter_values)
++        ),
++        "tradfi_weekend_hold": origin.tradfi_weekend_hold,
++        "btc_shock_be": origin.btc_shock_be,
++    }
++    if origin.original_entry_terms is not None:
++        data["format"] = _FORMAT_TERMS
++        data["original_entry_terms"] = loads_strict(
++            TypeAdapter(CapturedEntryTerms).dump_json(origin.original_entry_terms)
++        )
++    return canonical_bytes(data)
+ 
+ 
+ def decode_management_entry(raw: bytes) -> NativeManagementEntryOrigin:
+     """Read only explicit stored values; absent legacy origins have no reconstruction."""
+     data = loads_strict(raw)
++    with_terms = type(data) is dict and data.get("format") == _FORMAT_TERMS
++    expected = _FIELDS | {"original_entry_terms"} if with_terms else _FIELDS
+     if (
+         type(data) is not dict
+-        or set(data) != _FIELDS
+-        or data["format"] != _FORMAT
++        or set(data) != expected
++        or data["format"] not in {_FORMAT, _FORMAT_TERMS}
+         or canonical_bytes(data) != raw
+     ):
+         raise ValueError("canonical closed management entry origin required")
++    terms = None
++    if with_terms:
++        terms_data = data["original_entry_terms"]
++        if type(terms_data) is not dict or set(terms_data) != _TERM_FIELDS:
++            raise ValueError("canonical complete original entry terms required")
++        terms = TypeAdapter(CapturedEntryTerms).validate_json(
++            canonical_bytes(terms_data), strict=True
++        )
+     origin = NativeManagementEntryOrigin(
+         intent=TypeAdapter(TradeIntent).validate_json(canonical_bytes(data["intent"]), strict=True),
+         decision=TypeAdapter(DecisionV2).validate_json(
+@@ -209,6 +261,7 @@
+             data["tradfi_weekend_hold"], strict=True
+         ),
+         btc_shock_be=TypeAdapter(bool).validate_python(data["btc_shock_be"], strict=True),
++        original_entry_terms=terms,
+     )
+     if management_entry_bytes(origin) != raw:
+         raise ValueError("management entry origin spelling differs")
+diff --git a/src/trader/sys/service/paper_plans.py b/src/trader/sys/service/paper_plans.py
+index f5ed90d..118e343 100644
+--- a/src/trader/sys/service/paper_plans.py
++++ b/src/trader/sys/service/paper_plans.py
+@@ -42,6 +42,7 @@
+     management_entry_bytes,
+ )
+ from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
++from trader_domain.brain_entry_terms import CapturedEntryTerms
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_MS
+ from trader_domain.contract_family import ContractVenue
+@@ -66,6 +67,7 @@
+     from trader.adapters.paper.venue import PaperVenue
+     from trader.admin.ctl.market_source import BinanceMarketSource
+     from trader.config.settings import Settings
++    from trader.sys.service.brain_account_context import ContextIdentityReader
+     from trader.execution.engine import ExecEngine
+     from trader.execution.intake import IntakeResult, IntentIntake
+     from trader.marketdata.session import MarketHub
+@@ -111,6 +113,7 @@
+     scope: VenueScope
+     settings: Settings
+     authorities: AuthoritySource | None
++    entry_identity: ContextIdentityReader | None
+     retained_requests: set[asyncio.Task[object]] | None
+     loop: asyncio.AbstractEventLoop
+     state: _State
+@@ -139,6 +142,7 @@
+     deadline_ns: int
+     management_entry_json: str | None
+     generation: ConfigurationGeneration | None
++    original_entry_terms: CapturedEntryTerms | None = None
+ 
+ 
+ @dataclass(slots=True)
+@@ -180,6 +184,7 @@
+         scope: VenueScope,
+         authorities: AuthoritySource | None = None,
+         retained_requests: set[asyncio.Task[object]] | None = None,
++        entry_identity: ContextIdentityReader | None = None,
+     ) -> None:
+         if (
+             type(scope) is not VenueScope
+@@ -250,6 +255,7 @@
+             scope,
+             source.settings,
+             authorities,
++            entry_identity,
+             retained_requests,
+             asyncio.get_running_loop(),
+             _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
+@@ -262,7 +268,10 @@
+         _check_owners(owner)
+         return owner
+ 
+-    async def capture_entry(self, intent: TradeIntent, *, deadline_ns: int) -> _EntryCapture:
++    async def capture_entry(
++        self, intent: TradeIntent, *, deadline_ns: int,
++        original_entry_terms: CapturedEntryTerms | None = None,
++    ) -> _EntryCapture:
+         """Capture once in the original retained submit Task, before its locks."""
+         owner = self._owned()
+         task = asyncio.current_task()
+@@ -281,7 +290,10 @@
+             or owner.source.clock.monotonic_ns() >= deadline_ns
+         ):
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_REQUIRED")
+-        image, generation = await _capture_management_origin(owner, intent, deadline_ns=deadline_ns)
++        _capture_entry_domain(owner, intent, original_entry_terms)
++        image, generation = await _capture_management_origin(
++            owner, intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
++        )
+         _check_owners(owner)
+         if (
+             asyncio.current_task() is not task
+@@ -290,7 +302,7 @@
+             or owner.source.clock.monotonic_ns() >= deadline_ns
+         ):
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_CHANGED")
+-        captured = _EntryCapture(intent, deadline_ns, image, generation)
++        captured = _EntryCapture(intent, deadline_ns, image, generation, original_entry_terms)
+         owner.state.planned[task] = _RequestPlan(captured)
+         return captured
+ 
+@@ -382,6 +394,7 @@
+                 request.capture.management_entry_json,
+                 request.capture.generation,
+             ),
++            original_entry_terms=request.capture.original_entry_terms,
+         )
+         if planned is not None:
+             owner.state.last_mono = planned.facts.now_mono_ns
+@@ -668,8 +681,32 @@
+     return request
+ 
+ 
++
++def _capture_entry_domain(
++    owner: _Owners, intent: TradeIntent, terms: CapturedEntryTerms | None
++) -> None:
++    """Measure the existing Core identity reader before any entry/venue lock."""
++    if terms is None:
++        return
++    reader = owner.entry_identity
++    if (
++        type(terms) is not CapturedEntryTerms or reader is None
++        or intent.origin is not IntentOrigin.AI or terms.decision_id != intent.decision_id
++        or terms.entry_expires_mono_ns is None
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_TERMS_REQUIRED")
++    current = reader.measure()
++    now = owner.source.clock.monotonic_ns()
++    if (
++        (current.boot_id, current.time_namespace) != (terms.boot_id, terms.time_namespace)
++        or now >= terms.dispatch_deadline_mono_ns or now >= terms.entry_expires_mono_ns
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_WINDOW_UNAVAILABLE")
++
++
+ async def _capture_management_origin(
+-    owner: _Owners, intent: TradeIntent, *, deadline_ns: int
++    owner: _Owners, intent: TradeIntent, *, deadline_ns: int,
++    original_entry_terms: CapturedEntryTerms | None = None,
+ ) -> tuple[str | None, ConfigurationGeneration | None]:
+     """Capture the original AI entry inside its retained operation, before TX1.
+ 
+@@ -691,7 +728,13 @@
+     accepted = authorities.accepted_entry(intent.decision_id)
+     if accepted is None:
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_UNAVAILABLE")
+-    captured = capture_management_entry(owner.source.settings, intent, accepted)
++    captured = (
++        capture_management_entry(owner.source.settings, intent, accepted)
++        if original_entry_terms is None
++        else capture_management_entry(
++            owner.source.settings, intent, accepted, original_entry_terms=original_entry_terms
++        )
++    )
+     image = management_entry_bytes(captured).decode("ascii")
+     after = await owner.source.core.run(owner.source.store.configuration_generation)
+     _check_owners(owner)
+@@ -713,6 +756,7 @@
+     deadline_ns: int,
+     *,
+     management_capture: tuple[str | None, ConfigurationGeneration | None],
++    original_entry_terms: CapturedEntryTerms | None = None,
+ ) -> _Planned | None:
+     active = _active(owner)
+     if active is None:
+@@ -765,6 +809,7 @@
+         now_mono_ns=end,
+         gtd_s=owner.settings.get(EXEC_ENTRY_GTD_S),
+         gtx_ttl_s=owner.settings.get(EXEC_ENTRY_GTX_TTL_S),
++        original_entry_terms=original_entry_terms,
+         resting_allowed=owner.settings.get(EXEC_ENTRY_RESTING_ALLOWED),
+         remainder_policy=RemainderPolicy(owner.settings.get(EXEC_ENTRY_REMAINDER_POLICY)),
+         protection_deadline_mono_ns=end
+@@ -795,6 +840,13 @@
+     if type(configuration) is not NativePaperConfigurationOwner:
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
+     now = owner.source.clock.monotonic_ns()
++    terms = planned.facts.original_entry_terms
++    if terms is not None and (
++        terms.entry_expires_mono_ns is None
++        or now >= terms.dispatch_deadline_mono_ns
++        or now >= terms.entry_expires_mono_ns
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_WINDOW_EXPIRED")
+     held = _held(owner, planned.approved)
+     if (
+         now < planned.facts.now_mono_ns
+diff --git a/src/trader_domain/brain_entry_terms.py b/src/trader_domain/brain_entry_terms.py
+new file mode 100644
+index 0000000..c346239
+--- /dev/null
++++ b/src/trader_domain/brain_entry_terms.py
+@@ -0,0 +1,38 @@
++"""Original entry terms DATA shared by the brain and existing PAPER owners.
++
++The optional lifetime fields preserve historical construction. Absence is not
++an executable horizon; native callers must bind the actual owner and records.
++No clock, I/O, timer, publication or financial permission is created here.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from trader_domain.risk_intent import TradeIntent
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class CapturedEntryTerms:
++    """Original raw durations and immutable execution bounds, without renewal."""
++
++    decision_id: str
++    entry_ttl_min: int
++    valid_for_min: int
++    max_hold_min: int
++    entry_expires_utc_ns: int
++    dispatch_deadline_mono_ns: int
++    entry_expires_mono_ns: int | None = None
++    boot_id: str | None = None
++    time_namespace: str | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class PreparedBrainEntry:
++    """The SAME intent and captured terms retained through one original operation."""
++
++    intent: TradeIntent
++    deadline_ns: int
++    entry_terms: CapturedEntryTerms
+diff --git a/src/trader_domain/exec_plan.py b/src/trader_domain/exec_plan.py
+index ca81ddc..2245949 100644
+--- a/src/trader_domain/exec_plan.py
++++ b/src/trader_domain/exec_plan.py
+@@ -8,7 +8,11 @@
+ from dataclasses import dataclass, replace
+ from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
+ from enum import StrEnum
+-from typing import Final
++from typing import Annotated, Final
++
++from pydantic import Field
++
++from trader_domain.brain_entry_terms import CapturedEntryTerms
+ 
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import Side
+@@ -213,6 +217,9 @@
+     # Supplemental planning DATA. The native producer must bind the status to
+     # its original risk result; absent metadata never means a known absent root.
+     liquidation_status: LiquidationStatus | None = None
++    original_entry_terms: Annotated[
++        CapturedEntryTerms | None, Field(exclude_if=lambda value: value is None)
++    ] = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -323,6 +330,33 @@
+     return _rounded(cap, spec.tick, up=side is Side.SELL)
+ 
+ 
++
++def entry_expiry_mono_ns(facts: PlanFacts) -> int | None:
++    """Original GTX due DATA; no clock, renewal, timer or send permission."""
++    terms = facts.original_entry_terms
++    if terms is None:
++        return None
++    if (
++        type(terms) is not CapturedEntryTerms
++        or any(
++            type(value) is not int or value < 0
++            for value in (
++                terms.entry_ttl_min, terms.valid_for_min, terms.max_hold_min,
++                terms.entry_expires_utc_ns, terms.dispatch_deadline_mono_ns,
++                terms.entry_expires_mono_ns,
++            )
++        )
++        or terms.entry_expires_mono_ns is None
++        or type(terms.boot_id) is not str or not terms.boot_id
++        or type(terms.time_namespace) is not str or not terms.time_namespace
++    ):
++        raise ValueError("E2_ORIGINAL_ENTRY_TERMS_REQUIRED")
++    return min(
++        facts.now_mono_ns + facts.gtx_ttl_s * _NS,
++        terms.entry_expires_mono_ns,
++    )
++
++
+ def _facts(approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanFacts) -> None:
+     if type(facts) is not PlanFacts or type(facts.scope) is not VenueScope:
+         raise ValueError("E2_INVALID_PLAN_FACTS")
+@@ -349,6 +383,12 @@
+         )
+     ) or not all(type(value) is int and value > 0 for value in (facts.gtd_s, facts.gtx_ttl_s)):
+         raise ValueError("E2_INVALID_PLAN_TIME")
++    expiry = entry_expiry_mono_ns(facts)
++    if facts.original_entry_terms is not None and (
++        expiry is None or facts.now_mono_ns >= expiry
++        or facts.now_mono_ns >= facts.original_entry_terms.dispatch_deadline_mono_ns
++    ):
++        raise ValueError("E2_ORIGINAL_ENTRY_WINDOW_EXPIRED")
+     if (
+         facts.gtd_s <= _GTD_MIN_S
+         or not _native_bool(facts.resting_allowed)
+@@ -424,10 +464,19 @@
+         if tif is TimeInForce.GTX:
+             if facts.capabilities.post_only_tif is not Tif.GTX:
+                 raise ValueError("E2_UNVERIFIED_POST_ONLY")
+-            return Tif.GTX, None, facts.now_mono_ns + facts.gtx_ttl_s * _NS
++            original_due = entry_expiry_mono_ns(facts)
++            return (
++                Tif.GTX, None,
++                facts.now_mono_ns + facts.gtx_ttl_s * _NS
++                if original_due is None else original_due,
++            )
+         if not facts.capabilities.gtd:
+             raise ValueError("E2_UNSUPPORTED_GTD")
+-        return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None
++        gtd = (facts.now_utc_ns // _NS + facts.gtd_s) * 1000
++        if facts.original_entry_terms is not None:
++            # Both values are on the original EXCHANGE_CORRECTED UTC axis.
++            gtd = min(gtd, facts.original_entry_terms.entry_expires_utc_ns // 1_000_000)
++        return Tif.GTD, gtd, None
+     if tif is TimeInForce.IOC:
+         return Tif.IOC, None, None
+     if tif is TimeInForce.FOK:

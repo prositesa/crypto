@@ -1,0 +1,51 @@
+{
+  "authority": "None. Digest binds DATA only.",
+  "binding": "decode_paper_account_cut(body_cut,expected_sha256=outer_cut_sha256) rejects transport mismatch. Repo current native-verified cut vs requested digest remains its separate typed 409 path.",
+  "canonical_identity": [
+    "BINANCE",
+    "USD_M",
+    8,
+    2,
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    {
+      "audit_sequence": 11,
+      "audit_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "event_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "PAPER_TRANSITION_V1",
+      "payload_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "revision": 2,
+      "sequence": 7,
+      "transition_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "audit_sequence": 12,
+      "audit_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "event_id": "1111111111111111111111111111111111111111111111111111111111111111",
+      "kind": "PAPER_FINANCIAL_V1",
+      "payload_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "revision": null,
+      "sequence": 8,
+      "transition_sha256": null
+    },
+    false
+  ],
+  "canonical_identity_json": "[\"BINANCE\",\"USD_M\",8,2,\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",{\"audit_sequence\":11,\"audit_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"event_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"kind\":\"PAPER_TRANSITION_V1\",\"payload_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"revision\":2,\"sequence\":7,\"transition_sha256\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"},{\"audit_sequence\":12,\"audit_sha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"event_id\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"kind\":\"PAPER_FINANCIAL_V1\",\"payload_sha256\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"revision\":null,\"sequence\":8,\"transition_sha256\":null},false]",
+  "excluded_outer_fields": [
+    "financial_as_of_utc_ns",
+    "audit_database",
+    "audit_sequence",
+    "audit_sha256"
+  ],
+  "sha256": "561a3277ffcd40a6fc9a411b83a2af5e28e682097cc41a0406f7037077761cb7",
+  "uninitialized_identity": [
+    "BINANCE",
+    "USD_M",
+    0,
+    null,
+    null,
+    null,
+    null,
+    false
+  ],
+  "uninitialized_sha256": "d729818f7b61a5f60560ac0ae2ff3f8a97073bed5ab30bd355e8ab123c881c29"
+}

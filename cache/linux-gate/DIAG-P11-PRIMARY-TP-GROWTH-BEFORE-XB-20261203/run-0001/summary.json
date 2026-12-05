@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P11-PRIMARY-TP-GROWTH-BEFORE-XB-20261203",
+ "head": "7b221dfedda51e3336f8669175c1790b780f4b04",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[completed-target]",
+  "failed: tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[partial-target]"
+ ],
+ "started_utc": "2026-12-03T11:39:43.647001+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 210528,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 98.0,
+   "tail": "{\"files\": 2922, \"directories\": 212, \"skipped\": 0}",
+   "files": 2922,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 18.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[completed-target]",
+      "kind": "failed",
+      "fingerprint": "242bfe43d89b7ff0e12cf1538c554174c1cf0270a4c1093ac580bd9d9c0d25a7",
+      "lines": [
+       "E   ValueError: a book must not be crossed or locked"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[partial-target]",
+      "kind": "failed",
+      "fingerprint": "242bfe43d89b7ff0e12cf1538c554174c1cf0270a4c1093ac580bd9d9c0d25a7",
+      "lines": [
+       "E   ValueError: a book must not be crossed or locked"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

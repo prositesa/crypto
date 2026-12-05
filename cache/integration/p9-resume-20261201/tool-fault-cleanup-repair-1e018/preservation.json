@@ -1,0 +1,44 @@
+{
+  "base": "1e01872ce7db37f0296f43f9b7dfc77710b2848b",
+  "changed_functions": {
+    "OwnedCallSession.finish": {
+      "before_ast_sha256": "1fff7d26e63c0496d9dd394c142f191123b6c42697c2f8eff58dee5137f1facb",
+      "after_ast_sha256": "1e7511c5149f373379d74f9d81ac4b7e28750b6f3e717d68dc5698c19cc87a2f",
+      "before_line": 180,
+      "after_line": 180
+    },
+    "ToolFaultExecution.execute": {
+      "before_ast_sha256": "1dd7636f5626ace78aeb5ebdf7bb7324953c3952c0d1f910ade2406e4bb6a30b",
+      "after_ast_sha256": "3de6eebe21fd2e64eaf82599c828669d261bad51f53e7ddc02688c6a30fb19f2",
+      "before_line": 247,
+      "after_line": 255
+    }
+  },
+  "unchanged_function_raw_count": 13,
+  "imports_exact": true,
+  "protected_public_paths": {
+    "src/trader_safebox/attestd/server.py": "8ae60cf10667a9ffd7b8dd34eed86704491ee678dfd5df202f8ec3b4c19b928e",
+    "src/trader_safebox/attestd/native_terminal_contract_proposal.py": "dc45dfa9fbc161aa58374acc763c254d964c1a1cdc60dc963a591cf1bca92ecf",
+    "src/trader_safebox/attestd/protocol.py": "2836622ddcca96558c8442bb6e4bec5ce615016e0a053b31e50ce615fecf2f7f",
+    "src/trader_safebox/attestd/execution.py": "448f6dea7acf299034d50e310990d5f636141c1ebf6161a02b57298b0e32cc42",
+    "src/trader_safebox/attestd/helper_client.py": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+    "src/trader_safebox/attestd/tool_watch.py": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+    "src/trader_safebox/attestd/runtime.py": "9d784ef6e4d893f1c2268c4698a56f6b580c28b35383ec95130fcfde6a35fdc5",
+    "src/trader_safebox/attestd/local_render_protocol.py": "d175f688fd1f2b0c5ac541664314ce9ba36cc74616420e1fd0fc9d568b549ab5",
+    "tests/safebox/attestd/test_call_fault.py": "146de8e7e0fcce6b45f2d31ca88969c8268668c25a7f0ba7cc7484af8d2545aa",
+    "tests/safebox/attestd/test_tool_fault_cancellation.py": "6c396aa1b5403b422282d19d77487f1c41117101a169e9fc24d971b102a0ffa0",
+    "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py": "778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1",
+    "tests/unit/brain/test_native_terminal_issuer.py": "09e9ed1eca772b1775c93fdc6707bc643fe135b00cd306de110aa29c15ced096",
+    "src/trader_domain/brain_wire.py": "63b399ae7c125ef4dc0f0e463cb63cbb3e9433c5ffb1b5fc26fb1ef2072f583b",
+    "src/trader_domain/brain_invocation.py": "0f521cf893f28bd88e3d58eb6cad3fea582e303f761b09f044dc1c01d11bee29"
+  },
+  "MF": {
+    "old_rows": 340,
+    "new_rows": 341,
+    "foreign_rows_exact": 339,
+    "lock_records_exact": true,
+    "reversible_single_old_hash_and_one_append_only": true
+  },
+  "source_sha256": "d976f25ade4906175923dd0eb421b11adf41b89011720e8c610179cae75770e5",
+  "new_test_sha256": "3a028bf4076ca97e3d29bdbae83c68a86e597cc5fd2ab1e102210090665a95ba"
+}

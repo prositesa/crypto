@@ -1,0 +1,193 @@
+{
+  "src/trader_safebox/attestd/call_fault_execution.py": {
+    "changed": {
+      "_join_owner": {
+        "before": {
+          "line": 36,
+          "ast_sha256": "f1448363456c676154ab871cd243fb365c424405f14e0b41b2b4210764a24dcf"
+        },
+        "after": {
+          "line": 36,
+          "ast_sha256": "7212dc4b9e3dcac32a466dc6e8fb25a5a82a0b6c7cbe2d0214999a3fd0f9d899"
+        }
+      }
+    },
+    "new": {},
+    "unchanged": 14
+  },
+  "src/trader_safebox/attestd/native_terminal_contract_proposal.py": {
+    "changed": {
+      "NativeCallTerminalV1.completion": {
+        "before": {
+          "line": 32,
+          "ast_sha256": "4c69ac45a40e4a6bb83b1e22e61d399034e7cd435924eb24433e7aaa2e87574a"
+        },
+        "after": {
+          "line": 52,
+          "ast_sha256": "90ee785dfd88b346e9004a1a9cb369b1717795a19ac391a1c89a5ad0c4f11de3"
+        }
+      },
+      "NativeCallTerminalV1.completion_document": {
+        "before": {
+          "line": 46,
+          "ast_sha256": "1b73c05d6036435d3a8b598dae6066789f1a0692f06a30c6d572de38b891c8ba"
+        },
+        "after": {
+          "line": 82,
+          "ast_sha256": "ecfa6f5564b7ed5239453c98a0d19c97640e3976c342beadc143c73969f43cce"
+        }
+      },
+      "NativeCallTerminalV1.document": {
+        "before": {
+          "line": 49,
+          "ast_sha256": "91813e94b5854f849b05dfac9125bcf0ad8fe11f5d16398ccec55f50a173eb22"
+        },
+        "after": {
+          "line": 85,
+          "ast_sha256": "b18f1e2fd1072008574d2411db124c6677c60dd531956ea541b32b102839d5aa"
+        }
+      }
+    },
+    "new": {
+      "_document": {
+        "line": 40,
+        "ast_sha256": "3bb52aed0a0802def91c1f7c055aacfccd2b9501f0b687b65af986b9e54a92c4"
+      }
+    },
+    "unchanged": 1
+  },
+  "src/trader_safebox/attestd/server.py": {
+    "changed": {
+      "AttestServer._executed_with_terminal": {
+        "before": {
+          "line": 626,
+          "ast_sha256": "46da43c4b20f246fe83a65e43b17c27ffbea6b389a2f515eceb3b8e5c0760097"
+        },
+        "after": {
+          "line": 625,
+          "ast_sha256": "a062cbe62c0d86a7e767815f471dfe7d4c9b0d54d5c36643caf160a757c94a53"
+        }
+      },
+      "AttestServer._admitted_connection": {
+        "before": {
+          "line": 758,
+          "ast_sha256": "5a618cebc26b95b513c1d634db19317e864945704823b928c23365caa65cbb7b"
+        },
+        "after": {
+          "line": 757,
+          "ast_sha256": "1d1f3a025f29bd7902e39a782697aa1d0cec8eea6d814f86098e731a698e8ae6"
+        }
+      }
+    },
+    "new": {},
+    "unchanged": 43
+  },
+  "tests/safebox/attestd/test_tool_fault_cancellation.py": {
+    "changed": {},
+    "new": {
+      "_leaves": {
+        "line": 34,
+        "ast_sha256": "519fd3dd50222441f6d5b4fd811a55dcad595ce3f3d58ab9f5fabc2354146759"
+      },
+      "_Factory.__init__": {
+        "line": 41,
+        "ast_sha256": "19e04fb5008a322e404c033122f298d64370acccd4170b479a49aaf15a6a9b92"
+      },
+      "_Factory.open": {
+        "line": 46,
+        "ast_sha256": "b815551dd6758031db6967dbbcaecc9f8b109516551c1d7b2424782ece964e0c"
+      },
+      "_ShieldTrace.__init__": {
+        "line": 55,
+        "ast_sha256": "5f2227e8225ac58daf927c5465af44eb7d5da23763e74dc7dd737c7eba9fd308"
+      },
+      "_ShieldTrace.shield": {
+        "line": 61,
+        "ast_sha256": "909fa8d1b37d2f5edc1ee4cd06f2ab58517ac14851035e7cab3e1640a632a2ec"
+      },
+      "_ShieldTrace.shield.observed": {
+        "line": 66,
+        "ast_sha256": "3a7e30f79f862c6b133ca1c456795b025103dc08fa3fbb77496366ff8bf3344a"
+      },
+      "_Running.assert_finished_without_reply": {
+        "line": 88,
+        "ast_sha256": "5eb858b86107542038d06392fe6cdb2b7371687d449f0d51664b66558edaec4b"
+      },
+      "_running": {
+        "line": 96,
+        "ast_sha256": "5fa86e92970f50bf93e27cc18266dcc035dc62ef91ff281c5a77cd440d372b71"
+      },
+      "test_one_owned_work_cancel_keeps_its_token_after_actual_owner_cleanup": {
+        "line": 129,
+        "ast_sha256": "56cd6d498bd1f070773a51cb74de76590def54470399d6fb9d0f592dd821fc5c"
+      },
+      "test_one_owned_work_cancel_keeps_its_token_after_actual_owner_cleanup.run": {
+        "line": 132,
+        "ast_sha256": "6eed109c9b30a2b614ac14195ee1bbeaaa50b0596fc73d7336552b5bcd81783f"
+      },
+      "test_extra_work_cancel_remains_visible_with_each_original_observed_object": {
+        "line": 151,
+        "ast_sha256": "7bb3b7813fe7480f517cbde3c53ae2fa0e2af66fa2dcd8cae7a05cc16b92c7c9"
+      },
+      "test_extra_work_cancel_remains_visible_with_each_original_observed_object.run": {
+        "line": 154,
+        "ast_sha256": "f8e0f67f8a97dcba8d5148e81113bfcc8091e80b76a0ce4398fd3ab6928763c5"
+      },
+      "test_cancellation_and_real_owner_cleanup_failure_are_both_visible_and_redacted": {
+        "line": 178,
+        "ast_sha256": "50774804dd1e57c338c303ca225e7d877bc228d3f8dea3c43728e598c64ca954"
+      },
+      "test_cancellation_and_real_owner_cleanup_failure_are_both_visible_and_redacted.run": {
+        "line": 181,
+        "ast_sha256": "df4b6973daa3fd6488d7b300620ba0899d7e825fba4bb83bce35c4fca5ab27d1"
+      },
+      "test_cancelled_actual_owner_never_returns_a_tool_observation": {
+        "line": 203,
+        "ast_sha256": "0399770c6e7f2c7cd9cad0632eea96d9ab472988dbc374ab8801ebbf262649a4"
+      },
+      "test_cancelled_actual_owner_never_returns_a_tool_observation.run": {
+        "line": 204,
+        "ast_sha256": "01d1923ec7267172395094eb5f3f93627570ac73e95ecaf345d144c6d3ba1560"
+      }
+    },
+    "unchanged": 0
+  },
+  "tests/unit/brain/test_native_terminal_issuer.py": {
+    "changed": {},
+    "new": {
+      "_receipt": {
+        "line": 33,
+        "ast_sha256": "6701b4a030c434295ff541554c5c911328950554bdab0d28bf03d34920291c81"
+      },
+      "_mirror": {
+        "line": 46,
+        "ast_sha256": "7c7fd848ac415802a4151e0a363be588e5355c824abef45df6371bbda5b9401c"
+      },
+      "test_positive_issuer_bytes_equal_the_unchanged_core_mirror": {
+        "line": 64,
+        "ast_sha256": "449d9f1f10c764b3424fce9f285f46dbad5cccc9214d1e2d9e528f6bddbc7584"
+      },
+      "test_refusal_issuer_bytes_equal_the_unchanged_core_mirror": {
+        "line": 87,
+        "ast_sha256": "0b221ffbcf6cace9cef45f83bdfb0ffe9f5af310bd96320a9ace88ae4d2de729"
+      },
+      "test_invalid_terminal_primitives_are_refused_by_both_sides": {
+        "line": 116,
+        "ast_sha256": "7ebca3320af91aea93c851ae15786b5e2b3b452f9f6b01f20022c57661f2ddf5"
+      },
+      "test_invalid_call_hash_is_refused_by_both_sides": {
+        "line": 135,
+        "ast_sha256": "d1905c70212e90827140669327609858932e16c69de6d8768cb57bc4dd74100d"
+      },
+      "test_output_ascii_and_size_bounds_match_the_core_mirror": {
+        "line": 145,
+        "ast_sha256": "84ae8cfadfcf9cfa2cec7fb110b3eafa8861f736b940d5171b41e3d953837b01"
+      },
+      "test_missing_or_foreign_refusal_and_positive_refusal_mix_are_rejected": {
+        "line": 154,
+        "ast_sha256": "21b2b5e445bb83b2f634a3dba3a1c778545385361af46a636001af8fe063974a"
+      }
+    },
+    "unchanged": 0
+  }
+}

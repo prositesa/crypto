@@ -1,0 +1,1269 @@
+{
+ "label": "DIAG-P15-STUDY-ASSEMBLY-XB-20261203",
+ "head": "c42c88f7897afcfa5661492deb81bc6701794465",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_original_registered_batch_wire_aliases_and_actual_code_version_are_preserved",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_byte_hash_and_job_caps_precede_payload_interpretation",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_recipe_requires_the_original_full_ordered_roster[missing]",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_recipe_requires_the_original_full_ordered_roster[reordered]",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_sealed_outcome_requires_its_actual_seal_field",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_exact_nonterminating_values_and_original_opaque_sources_survive_the_study_seal",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[subject_sha256]",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[recipe_sha256]",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[payload]",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[job_seal]",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_completed_partial_prefix_and_opaque_cache_have_a_lossless_delivery",
+  "failed: tests/unit/domain/test_lab_study_measurements.py::test_received_original_source_cache_respects_its_independent_byte_cap",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_original_full_roster_runs_once_and_missing_finance_never_invents_observations",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_bundle_bytes]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_total_bundle_bytes]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_records_per_bundle]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_total_records]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_episode_references]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_fold_cells]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_bootstrap_draws]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_resampled_points]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_finance_wire_has_its_own_independent_predecode_byte_admission[max_finance_wire_bytes]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_finance_wire_has_its_own_independent_predecode_byte_admission[max_total_finance_wire_bytes]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_original_cpcv_path_allocation_refuses_before_shortfall_or_numeric_work",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[seal]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[record-reference]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_original_observer_stop_retains_completed_unavailable_candidate_and_source_prefix[CancelledError]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_original_observer_stop_retains_completed_unavailable_candidate_and_source_prefix[TimeoutError]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_projection_byte_cap_does_not_discard_actual_completed_unavailable_data",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_external_finance_array_count_is_bounded_before_native_snapshot_decoding",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_missing_original_cost_source_keeps_numeric_evidence_unavailable",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_original_retune_role_ids_and_chronological_pairs_are_required",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_sources_from_another_original_bundle_are_not_candidate_observations",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_actual_observation_allocation_refuses_before_numeric_kernels",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_cancellation_retains_current_completed_numeric_components",
+  "failed: tests/unit/domain/test_paper_steps_wire.py::test_external_fields_cannot_be_defaulted_or_discarded[\"venues\":{-\"zz_extra\":1,\"venues\":{]",
+  "failed: tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk",
+  "failed: tests/unit/lab/test_management_entry.py::test_generated_shell_uses_identical_original_risk_and_dispatch_on_actual_accounts",
+  "failed: tests/unit/lab/test_management_entry.py::test_only_actual_native_entry_fill_and_stop_ack_create_versioned_management_source",
+  "failed: tests/unit/lab/test_management_entry.py::test_actual_p4_refuses_unknown_quality_without_changing_original_samples",
+  "failed: tests/unit/lab/test_management_entry.py::test_original_processing_deadline_retains_completed_decisions_and_native_genesis",
+  "error: tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[BASE]",
+  "error: tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[STRESS]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_missing_original_mark_capture_keeps_real_closed_cash_without_shortfall",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_a_late_enable_cannot_treat_a_later_frame_as_the_original_arrival",
+  "error: tests/unit/lab/test_shortfall_capture.py::test_foreign_commission_fact_needs_an_original_conversion",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[False]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[True]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[cancel]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[deadline]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[cancel]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[deadline]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_actual_legacy_native_risk_and_financial_document_reopen_under_original_seal",
+  "error: tests/unit/lab/test_management_risk.py::test_actual_closed_bar_channel_exit_uses_original_fill_and_factory",
+  "error: tests/unit/lab/test_management_risk.py::test_current_publication_retains_actual_missing_sources_and_original_observation_time",
+  "error: tests/unit/lab/test_management_risk.py::test_same_p4_approves_only_the_actual_owned_reduction_without_entry_context",
+  "error: tests/unit/lab/test_management_risk.py::test_original_kernel_refuses_a_different_trade_reference_without_native_mutation",
+  "error: tests/unit/lab/test_management_risk.py::test_original_current_boundary_refuses_an_earlier_real_bar_without_clock_rewrite",
+  "failed: tests/unit/lab/test_management_risk.py::test_processing_deadline_retains_the_returned_answer_and_native_prefix",
+  "error: tests/unit/lab/test_management_risk.py::test_original_management_decision_codec_and_public_class_identity",
+  "failed: tests/unit/lab/test_management_risk.py::test_entry_request_cannot_submit_a_management_decision_without_native_mutation",
+  "failed: tests/unit/lab/test_management_risk.py::test_actual_original_fixed_stop_terminal_has_no_positive_management_view",
+  "error: tests/unit/lab/test_management_risk.py::test_original_queue_partial_and_stop_ack_leave_a_real_entry_before_its_actual_deadline",
+  "error: tests/unit/lab/test_management_risk.py::test_partial_remainder_uses_the_original_deadline_and_a_book_cannot_invent_more_fills",
+  "error: tests/unit/lab/test_management_risk.py::test_original_partial_exit_factory_orders_close_then_cancel_and_same_p4_approves_both",
+  "error: tests/unit/lab/test_management_risk.py::test_original_p4_refuses_cancel_targeting_actual_protection_instead_of_entry",
+  "error: tests/unit/lab/test_management_partial_close.py::test_cancel_rechecks_the_flat_account_and_remaining_owned_entry",
+  "error: tests/unit/lab/test_management_partial_close.py::test_exact_original_cancel_request_follows_the_small_close_and_precedes_stop_cleanup",
+  "error: tests/unit/lab/test_management_partial_close.py::test_original_sealed_partial_episode_retains_prepared_intents_and_both_native_operations",
+  "failed: tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[cancel]",
+  "failed: tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[deadline]",
+  "error: tests/unit/lab/test_management_partial_close.py::test_actual_pending_close_advances_at_declared_print_before_original_gtx_deadline",
+  "error: tests/unit/lab/test_management_partial_close.py::test_async_close_uses_original_book_liquidity_before_processing_new_trade_data",
+  "error: tests/unit/lab/test_management_partial_close.py::test_queued_cancel_keeps_old_observation_and_identity_with_fresh_flat_p4_inputs"
+ ],
+ "started_utc": "2026-12-03T17:05:48.365864+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 272684,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 158.3,
+   "tail": "{\"files\": 3162, \"directories\": 225, \"skipped\": 0}",
+   "files": 3162,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 128.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "error": 19,
+     "failed": 58,
+     "passed": 43
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_original_registered_batch_wire_aliases_and_actual_code_version_are_preserved",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_byte_hash_and_job_caps_precede_payload_interpretation",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_recipe_requires_the_original_full_ordered_roster[missing]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_recipe_requires_the_original_full_ordered_roster[reordered]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_sealed_outcome_requires_its_actual_seal_field",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_exact_nonterminating_values_and_original_opaque_sources_survive_the_study_seal",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[subject_sha256]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[recipe_sha256]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[payload]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_external_delivery_binds_the_whole_subject_recipe_and_payload[job_seal]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_completed_partial_prefix_and_opaque_cache_have_a_lossless_delivery",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_lab_study_measurements.py::test_received_original_source_cache_respects_its_independent_byte_cap",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_original_full_roster_runs_once_and_missing_finance_never_invents_observations",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_bundle_bytes]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_total_bundle_bytes]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_records_per_bundle]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_total_records]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_episode_references]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_fold_cells]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_bootstrap_draws]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_independent_admitted_limits_refuse_before_bundle_or_numeric_work[max_resampled_points]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_finance_wire_has_its_own_independent_predecode_byte_admission[max_finance_wire_bytes]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_finance_wire_has_its_own_independent_predecode_byte_admission[max_total_finance_wire_bytes]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_original_cpcv_path_allocation_refuses_before_shortfall_or_numeric_work",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[seal]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[record-reference]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_original_observer_stop_retains_completed_unavailable_candidate_and_source_prefix[CancelledError]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_original_observer_stop_retains_completed_unavailable_candidate_and_source_prefix[TimeoutError]",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_projection_byte_cap_does_not_discard_actual_completed_unavailable_data",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_external_finance_array_count_is_bounded_before_native_snapshot_decoding",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_missing_original_cost_source_keeps_numeric_evidence_unavailable",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_original_retune_role_ids_and_chronological_pairs_are_required",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_sources_from_another_original_bundle_are_not_candidate_observations",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_actual_observation_allocation_refuses_before_numeric_kernels",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_cancellation_retains_current_completed_numeric_components",
+      "kind": "failed",
+      "fingerprint": "9d3aca8ad93f75c85a2ea2f6141ba2efaa822a8ce21ff56bcce286ebfb1e0b8a",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for ExperimentSpec",
+       "E   seeds",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[7], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   success_keys",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=['expectancy_r'], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   origin",
+       "E     Input should be an instance of Origin [type=is_instance_of, input_value='USER', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_paper_steps_wire.py::test_external_fields_cannot_be_defaulted_or_discarded[\"venues\":{-\"zz_extra\":1,\"venues\":{]",
+      "kind": "failed",
+      "fingerprint": "19a4f52ca4ce68277228f53cf11fd0a538a2fe62ff166dec3fceb9709eb32935",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'discarded, defaulted or altered fields'",
+       "E     Actual message: 'recorded embedded JSON uses its original canonical bytes'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_generated_shell_uses_identical_original_risk_and_dispatch_on_actual_accounts",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_only_actual_native_entry_fill_and_stop_ack_create_versioned_management_source",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_actual_p4_refuses_unknown_quality_without_changing_original_samples",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_original_processing_deadline_retains_completed_decisions_and_native_genesis",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[BASE]",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[STRESS]",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_missing_original_mark_capture_keeps_real_closed_cash_without_shortfall",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_a_late_enable_cannot_treat_a_later_frame_as_the_original_arrival",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_foreign_commission_fact_needs_an_original_conversion",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[False]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[True]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[cancel]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[deadline]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[cancel]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[deadline]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_actual_legacy_native_risk_and_financial_document_reopen_under_original_seal",
+      "kind": "failed",
+      "fingerprint": "598b79488651299b25648512772dbc0be58e9d505b49c9e50069d748f0e93b07",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[str, int]` - serialized value may not be as expected [field_name='leverage_in_force', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[str, RegisteredAuthority]` - serialized value may not be as expected [field_name='registered_authorities', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_actual_closed_bar_channel_exit_uses_original_fill_and_factory",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_current_publication_retains_actual_missing_sources_and_original_observation_time",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_same_p4_approves_only_the_actual_owned_reduction_without_entry_context",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_kernel_refuses_a_different_trade_reference_without_native_mutation",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_current_boundary_refuses_an_earlier_real_bar_without_clock_rewrite",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_processing_deadline_retains_the_returned_answer_and_native_prefix",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_management_decision_codec_and_public_class_identity",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_entry_request_cannot_submit_a_management_decision_without_native_mutation",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_actual_original_fixed_stop_terminal_has_no_positive_management_view",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_queue_partial_and_stop_ack_leave_a_real_entry_before_its_actual_deadline",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_partial_remainder_uses_the_original_deadline_and_a_book_cannot_invent_more_fills",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_partial_exit_factory_orders_close_then_cancel_and_same_p4_approves_both",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_p4_refuses_cancel_targeting_actual_protection_instead_of_entry",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_cancel_rechecks_the_flat_account_and_remaining_owned_entry",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_exact_original_cancel_request_follows_the_small_close_and_precedes_stop_cleanup",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_original_sealed_partial_episode_retains_prepared_intents_and_both_native_operations",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[cancel]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[deadline]",
+      "kind": "failed",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_actual_pending_close_advances_at_declared_print_before_original_gtx_deadline",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_async_close_uses_original_book_liquidity_before_processing_new_trade_data",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_queued_cancel_keeps_old_observation_and_identity_with_fresh_flat_p4_inputs",
+      "kind": "error",
+      "fingerprint": "0684c3e8f1c66d892f3b06723663be9e5cb5bda2466d89e2ad1e46bbf32f8c70",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile",
+       "E   brackets.tiers.0.cap",
+       "E     a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+       "E   brackets.tiers",
+       "E     Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

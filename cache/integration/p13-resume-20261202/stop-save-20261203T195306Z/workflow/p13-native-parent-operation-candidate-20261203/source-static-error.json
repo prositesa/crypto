@@ -1,0 +1,17 @@
+{
+  "wrapper": "validate_sources.py",
+  "session_id": 12392,
+  "source_files_changed": false,
+  "first_step": "ruff:transport_spy",
+  "first_step_result": "TimeoutExpired at the declared 120-second child bound; no stdout or stderr",
+  "first_child_cleanup": "subprocess.run killed and waited before returning TimeoutExpired",
+  "next_step": "format:transport_spy",
+  "cancellation_request": "write_stdin Ctrl-C to the original owned wrapper session",
+  "wrapper_terminal_exit_code": 1,
+  "wrapper_terminal_additional_output": "empty",
+  "format_child_retirement": "UNKNOWN; no separate physical receipt or PID was available",
+  "subsequent_root_readback": "Root read the wrapper then performed a read-only exact-shape CIM query for the Ruff format child: exit 0, zero matches at the time of reading. No process was stopped; this is not a successful-formatting receipt.",
+  "remaining_statics": "UNRUN; do not infer source lint or type failures",
+  "runtime_tests": "UNRUN",
+  "followup": "Root uses the established direct CLI path; no additional child/static invocation here"
+}

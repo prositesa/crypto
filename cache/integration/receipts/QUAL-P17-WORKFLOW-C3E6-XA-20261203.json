@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P17-WORKFLOW-C3E6-XA-20261203",
+ "label": "QUAL-P17-WORKFLOW-C3E6-XA-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P17-WORKFLOW-C3E6-XA-20261203",
+  "--",
+  "tests/unit/scaffold/test_p17_workflow_controls.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T14:50:40Z",
+  "head": "c3e648a6f50fc6f5957a425494abdbca3f7444e7",
+  "tree": "affe57a3d025920182d8227cb01cdc19b735dec7",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2862,
+  "tracked_index_sha256": "a44f751e05a87d7bfefde87f942e75bae46757f6ec4095877617fa06182e951b"
+ },
+ "after": {
+  "utc": "2026-12-03T14:55:46Z",
+  "head": "c3e648a6f50fc6f5957a425494abdbca3f7444e7",
+  "tree": "affe57a3d025920182d8227cb01cdc19b735dec7",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2862,
+  "tracked_index_sha256": "a44f751e05a87d7bfefde87f942e75bae46757f6ec4095877617fa06182e951b"
+ },
+ "scope": {
+  "base": "2b121b4dc534d533db5ce5c91f527807cdda968a",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_p17_workflow_controls.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_p17_workflow_controls.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_p17_workflow_controls.py"
+   ],
+   "pregate_stdout_sha256": "11914c4fb5f40cd328ffb976057cded4ba8b5ca892139d720c5e072881cbf39f",
+   "source_head": "c3e648a6f50fc6f5957a425494abdbca3f7444e7",
+   "source_tree": "affe57a3d025920182d8227cb01cdc19b735dec7",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P17-WORKFLOW-C3E6-XA-20261203: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 489784
+}

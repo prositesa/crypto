@@ -1,0 +1,236 @@
+{
+  "format": "p8.private-persistence-offer.v1",
+  "status": "OFFER_ONLY_UNAPPLIED_OPEN1_REPAIR_PENDING_REVIEW",
+  "owner": "/root/p8_local_settings",
+  "root_base": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+  "intent_dependency": "4dd39cd61fcc29ba0f1e074900adf49e6a1ca411",
+  "folder": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203",
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\ollama-settings-private-persistence.offer.patch",
+    "bytes": 28346,
+    "sha256": "e417b9d7c6fc38972a18b095374adf10a12daa3e3d2bcf2df836046a0b98917a"
+  },
+  "files": {
+    "src/trader/store/repos/ollama_settings.py": {
+      "offer_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\ollama_settings.py.txt",
+      "before": "ABSENT",
+      "bytes": 11625,
+      "lines": 264,
+      "sha256": "c18e45f5f9788781bd29f4d71c4d58be8aeeb7b7bd86b67ad194fb6105f16af9"
+    },
+    "tests/unit/store/test_ollama_settings.py": {
+      "offer_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\test_ollama_settings.py.txt",
+      "before": "ABSENT",
+      "bytes": 15890,
+      "lines": 408,
+      "sha256": "e8888215e8589aa073695513be81dde4228e2b0fbf1dc072f6fc771c26e93bed"
+    }
+  },
+  "original_api_pins": {
+    "src/trader/store/writer_thread.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+      "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+    },
+    "src/trader/store/connection.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+      "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+    },
+    "src/trader/store/migrate.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+      "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+    },
+    "src/trader/store/audit_db.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+      "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+    },
+    "src/trader/store/repos/base.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "e18d01175a3bdb51d4451c327a79d2f5720dbb19",
+      "sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a"
+    },
+    "src/trader/store/repos/configuration.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "f864be086fb2175c42c1414d96ea98e919a9ebf6",
+      "sha256": "2dd978bd74f37c65571b7c8ea4e4e522f07a9b9cd511b28e99d9f0716c7ea2b1"
+    },
+    "src/trader/store/repos/models.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "8f18b5a0e6a50501ff47572b96ddbb99d146e1a6",
+      "sha256": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3"
+    },
+    "src/trader/config/rows.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "1744b50d5a3b1859f12cb4ebf6d39f483f870a99",
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "src/trader/config/vocab.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    "src/trader/admin/native_configuration.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "27e55401a151e302c67348135c71fe9e3773ebb6",
+      "sha256": "447329d7220d00f3195e82114512375ab5d9f3087803e7d7f3c02673a2b0ac8b"
+    },
+    "tests/unit/store/e4_support.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "f2afcdea2d10590fcb8724bcbf5ee5490d91c5d8",
+      "sha256": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5"
+    },
+    "tests/unit/store/runtime_support.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "28dfe61f8df2e67280f3ca04ca8f8d30754e7e25",
+      "sha256": "5041ba3330461bbe55feaebb1261112bb3f2ba44a8da6c85e08ea5d8428845da"
+    },
+    "tests/unit/store/test_native_configuration.py": {
+      "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "blob": "da3ef5a4bcbf21be482b785dac4cfc993c6c3731",
+      "sha256": "7c9307110f6257beaf65a963f77d8370a4523b6938b636f5a09d1214fe9e4538"
+    }
+  },
+  "classes": {
+    "_OllamaSettingsConflictError": {
+      "__init__": {
+        "line": 38,
+        "end": 39
+      }
+    },
+    "_PendingOllamaSettings": {},
+    "_PersistedOllamaSettings": {},
+    "_OllamaSettingsPersistence": {
+      "__init__": {
+        "line": 90,
+        "end": 93
+      },
+      "_deadline": {
+        "line": 95,
+        "end": 99
+      },
+      "_owned": {
+        "line": 101,
+        "end": 104
+      },
+      "_prepare": {
+        "line": 106,
+        "end": 109
+      },
+      "_versions": {
+        "line": 111,
+        "end": 134
+      },
+      "_pending": {
+        "line": 136,
+        "end": 189
+      },
+      "_operation": {
+        "line": 191,
+        "end": 202
+      }
+    },
+    "_SettingsWrite": {
+      "__init__": {
+        "line": 208,
+        "end": 216
+      },
+      "_terminal": {
+        "line": 218,
+        "end": 230
+      },
+      "_run_owned": {
+        "line": 232,
+        "end": 239
+      },
+      "_join": {
+        "line": 241,
+        "end": 264
+      }
+    }
+  },
+  "actual_api": {
+    "repository": "_OllamaSettingsPersistence(owner:WriterThread)",
+    "pending": "_pending(writer:WriterConnection,intent:OllamaSettingsIntent,*,deadline_ns:int)->_PendingOllamaSettings",
+    "operation": "_operation(writer,intent,deadline_ns)->_PersistedOllamaSettings after original FULL context exits",
+    "job": "_prepare(intent,*,deadline_ns)->_SettingsWrite; await job._join()->same original completed receipt",
+    "result_fields": [
+      "intent_sha256",
+      "original_rows:tuple[bytes,...]",
+      "audit_sequences:tuple[int,...]"
+    ]
+  },
+  "boundary": "This is a PRIVATE DATA persistence primitive, not an authenticated HUMAN writer. Only a future actual authenticated SETTINGS session may invoke it. No route, issuer, AuthProof, caller-actor/UID mapping, promotion grant, credential, admission flag, Store/connection/schema, queue/worker/manager/timer or configuration-default change is installed.",
+  "required_future_auth_composition": "Actual authenticated session must own the original SAME Writer/FULL, run its live admission/device checks before and after _pending before COMMIT, and publish only after actual FULL completion. Pending DATA is a different type from the completed private receipt; neither type authenticates anyone. Missing actual session remains HOLD.",
+  "persistence": "Original owned Core Writer and require_full; _pending requires actual writer.transaction_active. Validate closed ten-input DATA; native expected latest-version check for five fixed keys; original audited previous-row reader; five append_pending complete configuration_row documents before five insert_pending operations; original readback on the same writer inside the same FULL. All failures roll back using original transaction context.",
+  "metadata_not_authority": "ConfigRow/AuditContext HUMAN text is DATA only. Fixed OLLAMA_SETTINGS_ROW_DATA_V1/ROW_DATA neither authenticates a human nor activates a provider. No general actor/purpose argument exists.",
+  "idempotency": "Only one retained original job owns one owner.run Task and its actual FULL result/error. Concurrent/repeated joins share that same result object and never re-submit. A NEW job conflicts on stale expected versions even when current rows/values/intent hash/audit match; no operation token or cross-job replay inference is invented.",
+  "cancellation": "Caller cancellation never cancels or re-submits the original Writer job. The join consumes its actual terminal result/error first, retains completed receipt/error identity, then raises caller cancellation; actual Writer failure remains primary with a fixed cancellation note after rollback. No Future absence is claimed as physical retirement.",
+  "protected_source": "No existing file is edited or copied into an actual source tree. Root9174 CurrentM59/native_configuration.py is pinned above and remains untouched; no old1f0 native_configuration owner is ported.",
+  "controls": [
+    "test_five_rows_share_actual_full_and_original_reader_without_human_claim",
+    "test_same_job_retains_receipt_but_another_matching_operation_conflicts",
+    "test_next_versions_commit_atomically_and_stale_changed_values_never_write",
+    "test_real_second_insert_failure_rolls_back_audit_and_every_prior_row",
+    "test_queued_cancellation_waits_for_original_writer_and_retains_completed_full",
+    "test_actual_writer_failure_after_cancel_remains_original_after_rollback",
+    "test_expired_original_deadline_never_enqueues_or_writes",
+    "test_pending_entry_cannot_autocommit_without_the_actual_full_transaction",
+    "test_original_writer_refuses_a_real_full_pragma_downgrade",
+    "test_original_readback_failure_rolls_back_the_actual_row_and_audit",
+    "test_cancel_after_actual_full_before_result_consumption_keeps_original_receipt",
+    "test_prepared_before_expiry_but_first_join_expired_never_submits",
+    "test_created_owned_task_starting_after_expiry_never_submits"
+  ],
+  "fixture": "Actual tests.unit.store.e4_support.owner (WriterThread/core.db/migrations/native SQLite) plus HeldWriter/queued_jobs/wait_until from original runtime_support, FUNCTIONAL_JOURNAL_WAIT_MS only. No fake database or database shim.",
+  "static": {
+    "compile_offer_two": "PASS",
+    "ruff_format_two": "PASS",
+    "ruff_check_two": "PASS",
+    "strict_mypy_two_virtual_BuildSource": "PASS",
+    "mypy_context": "4dd39cd61fcc29ba0f1e074900adf49e6a1ca411 linked source for types/new intent; no installed repository module or project runtime imports"
+  },
+  "runtime": {
+    "windows_tests": "UNRUN",
+    "project_runtime_imports": "NOT_RUN",
+    "linux_tests": "UNRUN",
+    "ssh_native": "NOT_STARTED",
+    "sync": "NOT_STARTED",
+    "source_installation": "NONE"
+  },
+  "integration": "Parent obtains P6 Store/path release and independent source review before any sequential apply. All controls remain UNRUN; no acceptance, HUMAN producer, runtime or phase claim.",
+  "open1_predecessor": {
+    "folder": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\before-open1-8e11acada953",
+    "source_sha256": "8e11acada953bea8f6fac2ab947716a65be8cdabd49365008e4b9aa348681502",
+    "test_sha256": "f6e9df1dac184f982c691f6d4d527d9ec2e5d369eaebc96fd5e19846f25a017e",
+    "patch_sha256": "9aabbf16d8a632b85de30c0f4f4f27270624d486f5232a69b2f01263e749b7bd",
+    "metadata_sha256": "afd5e4f1ee1032197938d320aec73e65ff6a4df19296ff6e1f22e13b2bb20bc1",
+    "finding": "Deadline was checked only at preparation or inside the Writer callback, allowing an already-expired delayed first join to queue before original require_full I/O."
+  },
+  "open1_delta": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\open1-deadline.successor.patch",
+    "bytes": 5533,
+    "sha256": "4e51242374937d53893ff6a62f6ce50b4d9c54df346140b721a3323b876b1fa1",
+    "changed_existing_methods": [
+      "_SettingsWrite._join"
+    ],
+    "new_method": [
+      "_SettingsWrite._run_owned"
+    ],
+    "all_other_source_methods_unchanged": true,
+    "all_11_old_controls_and_helpers_exact_ast": true,
+    "meaning": "Only a review delta against the historical OFFER, not a patch to apply on a Root tree where these new files are absent."
+  },
+  "fresh_submission_contract": {
+    "implementation": "_SettingsWrite._run_owned checks the SAME immutable deadline as its first actual source action and immediately awaits original owner.run without an intervening await. _join creates only this owned coroutine once.",
+    "original_api": "Root9174 WriterThread.run325-328 checks closed, then evaluates _submit_work before its first await; _submit_work156-172 synchronously admits through original short metadata lock and executor.submit.",
+    "bounded_claim": "If the owned coroutine starts with an already-expired deadline, it refuses before submitting to Writer. This is not a claim that physical time cannot pass after the check or that original Writer FULL checks perform no I/O after an accepted queue wait. Existing inside-operation/FULL deadline guards remain unchanged.",
+    "new_controls": [
+      "prepared while valid, first joined at exact deadline and one nanosecond after: actual submission observer remains empty, no rows/audit changes",
+      "actual owned task delayed before original _run_owned until exact expiry: actual original submit is never reached"
+    ],
+    "runtime": "UNRUN"
+  }
+}

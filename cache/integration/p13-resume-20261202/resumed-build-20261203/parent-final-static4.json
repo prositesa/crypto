@@ -1,0 +1,45 @@
+{
+  "source_base": "5250b13abb50a83f74aa6e640767c559c2e6f69e",
+  "scope": "same original pre-factory native HTTP operation through actual successful resource retirement",
+  "compile": {
+    "exit": 0,
+    "files": 4
+  },
+  "ruff": {
+    "exit": 0,
+    "files": 4
+  },
+  "format": {
+    "exit": 0,
+    "files": 4
+  },
+  "mypy": {
+    "exit": 0,
+    "files": 4,
+    "session": 43350
+  },
+  "functional": "UNRUN: Linux only",
+  "qualification": "39740 runs prior immutable16b4; these4 paths not qualified by that run",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/transport_spy.py",
+      "bytes": 25227,
+      "sha256": "3921bf95ace1ca5af4461973e76b080b99e886968d4f408f2f86ed2de4e8f3bc"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "bytes": 47938,
+      "sha256": "f516dda70d4a6cb515e6c84b5b0370604b1277a45c72f1502f9781760dd20e3d"
+    },
+    {
+      "path": "tests/unit/service/test_phase13_native_parent_full_path.py",
+      "bytes": 8930,
+      "sha256": "e2383965e15c92415984a4c798e6f122060557bed4e6235aa0242021cf9d1351"
+    },
+    {
+      "path": "tests/unit/service/test_phase13_native_parent_lifetimes.py",
+      "bytes": 20804,
+      "sha256": "ed179fefbb3c947926dc7a5cd961d6508099d4d65b0833ddf507d18e0e5f26ab"
+    }
+  ]
+}

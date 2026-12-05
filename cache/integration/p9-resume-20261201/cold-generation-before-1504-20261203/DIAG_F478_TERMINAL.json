@@ -1,0 +1,77 @@
+{
+  "label": "DIAG-P9-COLD-GENERATION-F4787858-BEFORE-XB",
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source": "f4787858d0c3fdbfa7c106be228650b11e2c39b4",
+  "product": "1504de52f9bfaaaef4090ad539865361a44e08ea",
+  "exit": 1,
+  "failed": 1,
+  "passed": 0,
+  "pytest_seconds": 5.27,
+  "constructor_stage": "SUCCEEDED genuine V2 keys/physical history/mature successor outcome",
+  "first_actual_cause": "target inherited-prior assertion reached: actual sonnet n_eff 2.2 vs chronological haiku oracle 1.600000000; Opus inherited due artificial current-asof age tie",
+  "actual_skill": "0.002825535",
+  "expected_skill": "0.001595585",
+  "source_model_ages": {
+    "opus": 1792008000000,
+    "haiku": 1792015200000,
+    "sonnet": 1792029600000
+  },
+  "failure": {
+    "id": "tests/unit/brain/test_cold_snapshot_generation_order.py::test_next_daily_successor_keeps_real_generation_order_not_model_name_order",
+    "kind": "failed",
+    "fingerprint": "a370bbddb4966d2a4a7afe95efb2c775f34531e690b744f36af5bcec73bac6d3",
+    "lines": [
+      "E   AssertionError: ('sonnet must inherit the immediately preceding chronological haiku, not lexical opus', Decimal('2.2'), Decimal('1.600000000'), {'opus': 1792008000000, 'haiku': 1792015200000, 'sonnet': 1792029600000})",
+      "E   assert Decimal('2.2') == Decimal('1.600000000')",
+      "E    +  where Decimal('2.2') = MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='sonnet', cli_major=2, n_eff=Decimal('2.2'), skill=Decimal('0.002825535'), lcb90=Decimal('-0.011603272'), ucb90=Decimal('0.017254342'), trust=Decimal('0'), target=Decimal('1'), weight=Decimal('1'), excluded=False, local_capped=False).n_eff",
+      "E    +  and   Decimal('1.600000000') = MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='sonnet', cli_major=2, n_eff=Decimal('1.600000000'), skill=Decimal('0.001595585'), lcb90=Decimal('-0.005296051'), ucb90=Decimal('0.008487220'), trust=Decimal('0E-9'), target=Decimal('1'), weight=Decimal('1'), excluded=False, local_capped=False).n_eff"
+    ]
+  },
+  "deselected": 0,
+  "skips": {},
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-COLD-GENERATION-F4787858-BEFORE-XB.zip",
+  "archive_sha256": "c74bc2b413747b2753f232524462230a38f3067d2105206f6e554eac96b68756",
+  "archive_bytes": 4599,
+  "crc_pass": true,
+  "raw_members_match": [
+    {
+      "member": "workflow/diagnostic.json",
+      "bytes": 416,
+      "sha256": "1367f32a0a687c830a82843f1b521168a83ace490d48e32d900246fcae4fdfb9"
+    },
+    {
+      "member": "workflow/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "b68bc5a9e5c2e6f37aefa509f5d30cdac22793ac3286df9216440fb5d446ba69"
+    },
+    {
+      "member": "workflow/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": "workflow/diagnostic.stdout.txt",
+      "bytes": 4287,
+      "sha256": "21b06201aff5984499fe41cd589989ebc9df30571c299eb495f86a85db650fd0"
+    },
+    {
+      "member": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 3953,
+      "sha256": "d827f3777e4cfe4e3f9c4c9e4d60a61cb92023af530e9e23b5b0954af158e4a0"
+    },
+    {
+      "member": "linux-gate/run-0001/summary.json",
+      "bytes": 2398,
+      "sha256": "01efe77b6d40ea6c1147edeeec30caf776659bd10f8876fcdd79c133da057367"
+    }
+  ],
+  "source_clean_unchanged": true,
+  "owned_docker_count": 0,
+  "owned_docker_filter": "label=trader.linux-gate.label=DIAG-P9-COLD-GENERATION-F4787858-BEFORE-XB",
+  "frozen_worktree": "NOT_CREATED_BY_OFFICIAL_DIAGNOSTIC_LIGHT_PATH",
+  "prior_e137_construction_archive_sha256": "35a29b4afedccf9051ecca0c5958a7c45b2cb84c26e0668e2727f13dca5158ed",
+  "retry": false,
+  "after": false,
+  "native": false,
+  "archive_api": "original qualifier archive_logs(output,source,label); light diagnostic branch does not invoke automatically"
+}

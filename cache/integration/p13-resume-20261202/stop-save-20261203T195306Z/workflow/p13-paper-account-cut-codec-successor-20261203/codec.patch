@@ -1,0 +1,292 @@
+--- a/src/trader_domain/paper_account_read.py
++++ b/src/trader_domain/paper_account_read.py
+@@ -5,10 +5,19 @@
+ an explicit unavailable value, always beside its original asset coordinate.
+ """
+ 
+-from dataclasses import asdict, dataclass
+-from typing import Literal
+-
+-from trader_domain.risk_records import JsonObject, plain_object
++from collections.abc import Mapping
++from dataclasses import asdict, dataclass, fields
++from hashlib import sha256
++from typing import Literal, cast
++
++from pydantic import StrictBool, TypeAdapter
++
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.contract_family import ContractVenue
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_records import JsonObject, Sha256Hex, plain_object
++from trader_domain.venue_models import NativeTime, Text, VenueScope
++from trader_domain.venues import VenueId
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -163,3 +172,107 @@
+     def payload(self) -> JsonObject:
+         """Only these selected fields are transportable, never a FinancialCut dump."""
+         return plain_object(asdict(self))
++
++
++_CUT_FIELDS = frozenset(item.name for item in fields(PaperAccountReadCut))
++_REF_FIELDS = frozenset(item.name for item in fields(PaperAccountSourceRef))
++_CUT_HASH: TypeAdapter[str] = TypeAdapter(Sha256Hex)
++_CUT_TEXT: TypeAdapter[str] = TypeAdapter(Text)
++_CUT_UINT: TypeAdapter[int] = TypeAdapter(NativeTime)
++_CUT_BOOL: TypeAdapter[bool] = TypeAdapter(StrictBool)
++
++
++def paper_account_cut_sha256(cut: PaperAccountReadCut) -> str:
++    """SHA-256 of ONLY the existing semantic source_identity, in canonical JSON.
++
++    The exact array is [venue_id, segment, source_sequence, financial_revision,
++    financial_sha256, scope_head, financial_source, coverage_complete]. Only
++    its two existing reference dataclasses become their existing asdict/Frame
++    wire objects; tuples/primitives/None use the original canonical encoder.
++    The informational outer audit head and financial_as_of_utc_ns are excluded
++    by source_identity itself. This digest is DATA, never source authority.
++    """
++    identity = tuple(
++        plain_object(asdict(value)) if isinstance(value, PaperAccountSourceRef) else value
++        for value in cut.source_identity()
++    )
++    return sha256(canonical_bytes(identity)).hexdigest()
++
++
++def _cut_object(value: object, expected: frozenset[str]) -> Mapping[str, object]:
++    if not isinstance(value, Mapping) or set(value) != expected:
++        raise ValueError("PAPER_ACCOUNT_CUT_CLOSED_FIELDS_REQUIRED")
++    # Exact existing field names above establish string keys; values remain untrusted.
++    return cast("Mapping[str, object]", value)
++
++
++def _cut_integer(value: object, *, positive: bool = False) -> int:
++    result = _CUT_UINT.validate_python(value, strict=True)
++    if positive and result == 0:
++        raise ValueError("PAPER_ACCOUNT_CUT_POSITIVE_INTEGER_REQUIRED")
++    return result
++
++
++def _cut_optional_integer(value: object, *, positive: bool = False) -> int | None:
++    return None if value is None else _cut_integer(value, positive=positive)
++
++
++def _cut_optional_hash(value: object) -> str | None:
++    return None if value is None else _CUT_HASH.validate_python(value, strict=True)
++
++
++def _cut_reference(value: object) -> PaperAccountSourceRef | None:
++    if value is None:
++        return None
++    source = _cut_object(value, _REF_FIELDS)
++    return PaperAccountSourceRef(
++        sequence=_cut_integer(source["sequence"], positive=True),
++        event_id=_CUT_HASH.validate_python(source["event_id"], strict=True),
++        kind=_CUT_TEXT.validate_python(source["kind"], strict=True),
++        audit_sequence=_cut_integer(source["audit_sequence"], positive=True),
++        audit_sha256=_CUT_HASH.validate_python(source["audit_sha256"], strict=True),
++        payload_sha256=_CUT_HASH.validate_python(source["payload_sha256"], strict=True),
++        revision=_cut_optional_integer(source["revision"], positive=True),
++        transition_sha256=_cut_optional_hash(source["transition_sha256"]),
++    )
++
++
++def decode_paper_account_cut(
++    value: object, *, expected_sha256: str | None = None
++) -> PaperAccountReadCut:
++    """Decode the existing closed cut shape and optionally bind envelope to body.
++
++    Bytes use the original strict JSON reader. Valid Mapping copies are equally
++    accepted; no creator/identity evidence or database lookup is involved.
++    Digest mismatch is invalid transport DATA (ValueError). It is separate from
++    a repository's verified-current-cut/request comparison and its 409 outcome.
++    Optional source facts remain None; decoding invents no missing facts.
++    """
++    if isinstance(value, bytes):
++        value = loads_strict(value)
++    data = _cut_object(value, _CUT_FIELDS)
++    venue = VenueId(_CUT_TEXT.validate_python(data["venue_id"], strict=True))
++    segment = ContractVenue(_CUT_TEXT.validate_python(data["segment"], strict=True))
++    scope = VenueScope(book=RiskBook.PAPER, venue_id=venue, segment=segment)
++    database = _CUT_TEXT.validate_python(data["audit_database"], strict=True)
++    if database != "paper.db":
++        raise ValueError("PAPER_ACCOUNT_CUT_PAPER_DATABASE_REQUIRED")
++    result = PaperAccountReadCut(
++        venue_id=scope.venue_id.value,
++        segment=scope.segment.value,
++        source_sequence=_cut_integer(data["source_sequence"]),
++        financial_revision=_cut_optional_integer(data["financial_revision"], positive=True),
++        financial_sha256=_cut_optional_hash(data["financial_sha256"]),
++        financial_as_of_utc_ns=_cut_optional_integer(data["financial_as_of_utc_ns"]),
++        scope_head=_cut_reference(data["scope_head"]),
++        financial_source=_cut_reference(data["financial_source"]),
++        coverage_complete=_CUT_BOOL.validate_python(data["coverage_complete"], strict=True),
++        audit_database=database,
++        audit_sequence=_cut_integer(data["audit_sequence"]),
++        audit_sha256=_CUT_HASH.validate_python(data["audit_sha256"], strict=True),
++    )
++    if expected_sha256 is not None:
++        expected = _CUT_HASH.validate_python(expected_sha256, strict=True)
++        if paper_account_cut_sha256(result) != expected:
++            raise ValueError("PAPER_ACCOUNT_CUT_ENVELOPE_BODY_HASH_MISMATCH")
++    return result
+--- /dev/null
++++ b/tests/unit/domain/test_paper_account_cut_codec.py
+@@ -0,0 +1,155 @@
++"""One semantic cut fingerprint for producer, Gateway and repository DATA binding."""
++
++from copy import deepcopy
++from dataclasses import asdict, replace
++from types import MappingProxyType
++from typing import cast
++
++import pytest
++
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.paper_account_read import (
++    PaperAccountReadCut,
++    PaperAccountSourceRef,
++    decode_paper_account_cut,
++    paper_account_cut_sha256,
++)
++
++
++def example(initialized: bool = True) -> PaperAccountReadCut:
++    head = PaperAccountSourceRef(
++        7, "a" * 64, "PAPER_TRANSITION_V1", 11, "b" * 64, "c" * 64, 2, "d" * 64,
++    )
++    financial = PaperAccountSourceRef(
++        8, "1" * 64, "PAPER_FINANCIAL_V1", 12, "2" * 64, "3" * 64, None, None,
++    )
++    return PaperAccountReadCut(
++        "BINANCE", "USD_M", 8 if initialized else 0, 2 if initialized else None,
++        "e" * 64 if initialized else None, 1_700_000_000 if initialized else None,
++        head if initialized else None, financial if initialized else None, False,
++        "paper.db", 12 if initialized else 0, "f" * 64 if initialized else "0" * 64,
++    )
++
++
++@pytest.mark.parametrize(
++    ("initialized", "expected"),
++    [(True, "561a3277ffcd40a6fc9a411b83a2af5e28e682097cc41a0406f7037077761cb7"), (False, "d729818f7b61a5f60560ac0ae2ff3f8a97073bed5ab30bd355e8ab123c881c29")],
++)
++def test_initialized_and_uninitialized_literal_identity_fingerprints(
++    initialized: bool, expected: str,
++) -> None:
++    original = example(initialized)
++    assert paper_account_cut_sha256(original) == expected
++    decoded = decode_paper_account_cut(canonical_bytes(asdict(original)), expected_sha256=expected)
++    assert decoded == original
++    assert paper_account_cut_sha256(decoded) == expected
++
++
++def test_valid_mapping_and_independently_copied_refs_are_accepted() -> None:
++    original = example()
++    copied = deepcopy(original)
++    payload: dict[str, object] = deepcopy(asdict(copied))
++    decoded = decode_paper_account_cut(MappingProxyType(payload))
++    assert decoded == original
++    assert paper_account_cut_sha256(copied) == paper_account_cut_sha256(original)
++    assert paper_account_cut_sha256(decoded) == paper_account_cut_sha256(original)
++
++
++def test_informational_delivery_ack_head_does_not_change_digest() -> None:
++    original = example()
++    acknowledged = replace(original, audit_sequence=13, audit_sha256="9" * 64)
++    digest = paper_account_cut_sha256(original)
++    assert paper_account_cut_sha256(acknowledged) == digest
++    assert decode_paper_account_cut(asdict(acknowledged), expected_sha256=digest) == acknowledged
++
++
++def test_old_envelope_with_new_valid_body_is_rejected_by_same_public_codec() -> None:
++    old = example()
++    source = old.financial_source
++    assert source is not None
++    new = replace(
++        old, source_sequence=9, financial_revision=3, financial_sha256="4" * 64,
++        financial_source=replace(
++            source, sequence=9, event_id="5" * 64, audit_sequence=13,
++            audit_sha256="6" * 64, payload_sha256="7" * 64,
++        ),
++    )
++    old_digest, new_digest = paper_account_cut_sha256(old), paper_account_cut_sha256(new)
++    assert old_digest != new_digest
++    assert decode_paper_account_cut(asdict(new)) == new
++    with pytest.raises(ValueError, match=r"^PAPER_ACCOUNT_CUT_ENVELOPE_BODY_HASH_MISMATCH$"):
++        decode_paper_account_cut(asdict(new), expected_sha256=old_digest)
++    assert decode_paper_account_cut(asdict(new), expected_sha256=new_digest) == new
++
++
++@pytest.mark.parametrize(
++    ("name", "value"),
++    [
++        ("source_sequence", True), ("source_sequence", -1),
++        ("financial_revision", False), ("financial_revision", 0),
++        ("financial_sha256", "A" * 64), ("financial_as_of_utc_ns", True),
++        ("financial_as_of_utc_ns", -1), ("coverage_complete", 0),
++        ("coverage_complete", "false"), ("audit_sequence", False),
++        ("audit_sequence", -1), ("audit_sha256", "f" * 63),
++        ("audit_database", "core.db"), ("venue_id", "UNKNOWN"),
++        ("segment", "UNKNOWN"), ("venue_id", "KRAKEN"),
++    ],
++)
++def test_cut_field_native_types_hashes_and_original_scope_pair_are_strict(
++    name: str, value: object,
++) -> None:
++    payload: dict[str, object] = asdict(example())
++    payload[name] = value
++    with pytest.raises(ValueError):
++        decode_paper_account_cut(payload)
++
++
++@pytest.mark.parametrize(
++    ("name", "value"),
++    [
++        ("sequence", True), ("sequence", 0), ("audit_sequence", False),
++        ("audit_sequence", 0), ("event_id", "not-a-hash"),
++        ("audit_sha256", "Z" * 64), ("payload_sha256", None),
++        ("revision", True), ("revision", 0), ("transition_sha256", False),
++        ("kind", ""), ("kind", "bad\x00kind"),
++    ],
++)
++def test_nested_source_fields_use_original_native_validators(name: str, value: object) -> None:
++    payload: dict[str, object] = asdict(example())
++    head = cast("dict[str, object]", payload["scope_head"])
++    head[name] = value
++    with pytest.raises(ValueError):
++        decode_paper_account_cut(payload)
++
++
++@pytest.mark.parametrize("nested", [False, True])
++def test_closed_existing_shape_rejects_missing_or_extra_fields(nested: bool) -> None:
++    original: dict[str, object] = asdict(example())
++    extra = deepcopy(original)
++    missing = deepcopy(original)
++    extra_target = cast("dict[str, object]", extra["scope_head"]) if nested else extra
++    missing_target = cast("dict[str, object]", missing["scope_head"]) if nested else missing
++    extra_target["unused"] = None
++    del missing_target["kind" if nested else "coverage_complete"]
++    for payload in (extra, missing):
++        with pytest.raises(ValueError, match=r"^PAPER_ACCOUNT_CUT_CLOSED_FIELDS_REQUIRED$"):
++            decode_paper_account_cut(payload)
++
++
++def test_original_json_reader_rejects_duplicate_fields_and_floating_native_integer() -> None:
++    wire = canonical_bytes(asdict(example()))
++    duplicate = b'{"source_sequence":8,' + wire[1:]
++    floating = wire.replace(b'"source_sequence":8', b'"source_sequence":8.0', 1)
++    for payload in (duplicate, floating):
++        with pytest.raises(ValueError):
++            decode_paper_account_cut(payload)
++
++
++def test_nullable_unknown_fields_remain_unknown_without_invented_facts() -> None:
++    original = example(False)
++    decoded = decode_paper_account_cut(asdict(original))
++    assert decoded == original
++    assert decoded.scope_head is None and decoded.financial_source is None
++    assert decoded.financial_revision is None and decoded.financial_sha256 is None
++    assert decoded.financial_as_of_utc_ns is None
++    assert not decoded.coverage_complete

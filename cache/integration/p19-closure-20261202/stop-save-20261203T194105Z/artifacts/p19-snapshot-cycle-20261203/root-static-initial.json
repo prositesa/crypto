@@ -1,0 +1,50 @@
+{
+  "pins": {
+    "src/trader/store/snapshot_cycle.py": "0d34895a909429391791aef7762561d0da21748058021d598b93560238ccaf7b",
+    "tests/unit/store/test_snapshot_cycle.py": "1daec8ca4e0f5b3aabcc388f16950b6976c8a8c03c1e8c3f9ebb377da70bd0c0"
+  },
+  "actual_receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-snapshot-cycle-e4de",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)\n  --> src\\trader\\store\\snapshot_cycle.py:54:20\n   |\n52 |     \"\"\"\n53 |\n54 |     def __init__(  # noqa: PLR0913 - retain the explicit original source, schema and filesystem custody\n   |                    ^^^^^^^^^^^^^^^\n55 |         self,\n56 |         *,\n   |\nhelp: Remove unused `noqa` directive\n   |\n53 |\n   -     def __init__(  # noqa: PLR0913 - retain the explicit original source, schema and filesystem custody\n54 +     def __init__(\n55 |         self,\n   |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> src\\trader\\store\\snapshot_cycle.py:300:24\n    |\n298 |                 try:\n299 |                     self._snapshots.close()\n300 |                 except BaseException as error:\n    |                        ^^^^^^^^^^^^^\n301 |                     errors.append(error)\n302 |             if errors:\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\store\\test_snapshot_cycle.py:150:5\n    |\n148 |     )\n149 |     assert prior.path != current.path\n150 |     assert prior.path.exists() and current.path.exists()\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n151 |     assert prior.path.with_name(marker_name(prior.path.name)).exists()\n152 |     assert current.path.with_name(marker_name(current.path.name)).exists()\n    |\nhelp: Break down assertion into multiple parts\n    |\n149 |     assert prior.path != current.path\n    -     assert prior.path.exists() and current.path.exists()\n150 +     assert prior.path.exists()\n151 +     assert current.path.exists()\n152 |     assert prior.path.with_name(marker_name(prior.path.name)).exists()\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\store\\test_snapshot_cycle.py:275:9\n    |\n273 |         assert failed\n274 |         debt = cycle.prune_debt\n275 |         assert debt is not None and debt.marker_removed and not debt.marker_synced\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n276 |         assert old.path.exists()\n277 |         assert not old.path.with_name(marker_name(old.path.name)).exists()\n    |\nhelp: Break down assertion into multiple parts\n    |\n274 |         debt = cycle.prune_debt\n    -         assert debt is not None and debt.marker_removed and not debt.marker_synced\n275 +         assert debt is not None and debt.marker_removed\n276 +         assert not debt.marker_synced\n277 |         assert old.path.exists()\n    |\n\nFound 4 errors.\n[*] 3 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> src\\trader\\store\\snapshot_cycle.py:180:16\n    |\n179 |     @contextmanager\n    -     def _child(\n    -         self, parent: Directory, name: str, budget: SnapshotBudget\n    -     ) -> Iterator[Directory]:\n180 +     def _child(self, parent: Directory, name: str, budget: SnapshotBudget) -> Iterator[Directory]:\n181 |         self._mutation()\n--------------------------------------------------------------------------------\n215 |         budget.check()\n    -         self._snapshots = SnapshotDirectory(\n    -             self._parent / SNAPSHOT_ROOT, owner_uid=self._owner_uid\n    -         )\n216 +         self._snapshots = SnapshotDirectory(self._parent / SNAPSHOT_ROOT, owner_uid=self._owner_uid)\n217 |         observed = (self._parent / SNAPSHOT_ROOT).lstat()\n    |\n\nunformatted: File would be reformatted\n   --> tests\\unit\\store\\test_snapshot_cycle.py:206:27\n    |\n205 |         with pytest.raises(SnapshotError, match=\"poisoned\"):\n    -             cycle.run_due(\n    -                 now_utc_ms=_NOW_MS + _SIX_HOURS_MS, interval_h=6, budget=_budget(clock)\n    -             )\n206 +             cycle.run_due(now_utc_ms=_NOW_MS + _SIX_HOURS_MS, interval_h=6, budget=_budget(clock))\n207 |         assert _tree(backups) == before\n--------------------------------------------------------------------------------\n221 |         sync(fd)\n    -         if (\n    -             str(Path(f\"/proc/self/fd/{fd}\").readlink()) == str(completed_marker)\n    -             and tuple(completed_marker.glob(\"*.complete\"))\n222 +         if str(Path(f\"/proc/self/fd/{fd}\").readlink()) == str(completed_marker) and tuple(\n223 +             completed_marker.glob(\"*.complete\")\n224 |         ):\n    |\n\n2 files would be reformatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "behavior": "UNRUN"
+}

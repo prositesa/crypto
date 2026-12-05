@@ -1,0 +1,57 @@
+{
+  "label": "DIAG-P9-COLD-GENERATION-E13728B4-BEFORE-XB",
+  "state": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source": "e13728b44d081ac833d13fc1230f361496c470bd",
+  "exit": 1,
+  "failed": 1,
+  "passed": 0,
+  "pytest_seconds": 2.78,
+  "first_actual_cause": "KeyError opus at new test line150 before predecessor assertion",
+  "fingerprint": "b69af99bd946012085eccbaf9b96f0cc31d189d137b93ebd1197ad83bc06457f",
+  "chronological_prior_issue": "OPEN1_UNMEASURED",
+  "source_clean_unchanged": true,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-COLD-GENERATION-E13728B4-BEFORE-XB.zip",
+  "archive_sha256": "35a29b4afedccf9051ecca0c5958a7c45b2cb84c26e0668e2727f13dca5158ed",
+  "archive_bytes": 3626,
+  "crc_pass": true,
+  "raw_members_match": [
+    {
+      "member": "workflow/diagnostic.json",
+      "bytes": 416,
+      "sha256": "da574fa061c6f5d18f588108d6e23dbed2b9ae4313a22d5cd098740fee4917da"
+    },
+    {
+      "member": "workflow/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "b6e9f1972c77e0c0ecfe4d65b9bcbfe22dc583d78907c7b1efe641dbb13ee8d1"
+    },
+    {
+      "member": "workflow/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": "workflow/diagnostic.stdout.txt",
+      "bytes": 2470,
+      "sha256": "4657932ac0f13be717fe3d8381effa7a5e5f26830cec2875c37b7626255188e3"
+    },
+    {
+      "member": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 2081,
+      "sha256": "eaa486aefeeec396ada4ecc5136737c6431065c225f7c1427e3d20c5e451818f"
+    },
+    {
+      "member": "linux-gate/run-0001/summary.json",
+      "bytes": 1411,
+      "sha256": "bc8babba2120d5ca48d5df1e7cb3c3f4a72db3484ab502677b259dead0408f5e"
+    }
+  ],
+  "owned_docker_count": 0,
+  "owned_docker_filter": "label=trader.linux-gate.label=DIAG-P9-COLD-GENERATION-E13728B4-BEFORE-XB",
+  "frozen_worktree": "NOT_CREATED_BY_DIAGNOSTIC_LIGHT_PATH",
+  "retry": false,
+  "after": false,
+  "native": false,
+  "archive_api": "original qualify.py archive_logs(output,original_source,label) a7fc; diagnostic light path did not invoke automatically",
+  "constructor_trace": "scores._rows535-543 intentionally excludes legacy OutcomeLabelRecordV1; inputs.cycle_records publishes V1 so no eligible score records. Preserve legacy HOLD; no product defect measured."
+}

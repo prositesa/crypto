@@ -1,0 +1,31 @@
+{
+  "head": "958f6847f3c6cb059a8d7c045bdb1d857b21419c",
+  "base": "origin/claude/p6-closure-20261203",
+  "merge_base": "8dffbff07c8ffe7836008373e4c7dcc59a01b30d",
+  "files": [
+    "scripts/linux_gate.py",
+    "scripts/linux_trade_portal_control.py",
+    "scripts/sync_state.py",
+    "src/trader/config/deferred.py",
+    "src/trader/config/keys.py",
+    "src/trader/config/settings.py",
+    "src/trader/config/vocab.py",
+    "src/trader/marketdata/session.py",
+    "src/trader_safebox/gate/portal.py",
+    "src/trader_safebox/sbx.py",
+    "tests/safebox/gate/test_web_pins_leaf.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_loader_fail_closed.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "tests/unit/config/test_properties.py",
+    "tests/unit/config/test_registry.py",
+    "tests/unit/config/test_static_rules.py",
+    "tests/unit/deploy/test_safebox_init_custody.py",
+    "tests/unit/marketdata/test_hub_startup.py",
+    "tests/unit/safebox/test_default_portal_ca.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "exit": 0,
+  "grade": "STATIC_MYPY_REPORT"
+}

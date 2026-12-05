@@ -1,0 +1,323 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_portal_recovery_horizon.py tests/unit/store/test_portal_recovery.py tests/unit/store/test_portal_account_reads.py tests/unit/store/test_account_statements.py tests/unit/admin_api/test_portal_recovery.py tests/unit/admin_api/test_portal_accounts.py tests/unit/admin_api/test_account_statements.py tests/unit/dash/test_core_accounts.py tests/unit/domain/test_portal_promotion_wire.py tests/unit/admin_api/test_portal_promotion.py tests/unit/dash/test_portal_promotion_http.py
+........................................................................ [ 33%]
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_portal_accounts.py::test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency", "kind": "failed", "fingerprint": "d980ccb3b8824326b0103e5dab74c3991108c7cc45778c4b1b646a873d90e4f5", "lines": ["E   pydantic.warnings.PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0."]}
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_portal_accounts.py::test_closed_request_codec_refuses_wrong_version_coercion_and_authority_fields[change7]", "kind": "failed", "fingerprint": "9e06a7db53b5f33751f592f2959a12814b587158538c4bb1f994017829fffd5b", "lines": ["E   trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_portal_accounts.py::test_reply_correlation_and_decimal_codec_reject_changed_native_amounts", "kind": "failed", "fingerprint": "9e06a7db53b5f33751f592f2959a12814b587158538c4bb1f994017829fffd5b", "lines": ["E   trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1000]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1001]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1003]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[-1]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[0]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[1002]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_immutable_expired_deadline_is_a_closed_unavailable_response", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[False]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[False]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[False]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+E
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}
+................................. [ 67%]
+.....................................................................    [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_native_peer_policy_refuses_without_any_export_audit[1000] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 18
+  @pytest.mark.parametrize("uid", [1000, 1001, 1003, -1, True])
+  def test_native_peer_policy_refuses_without_any_export_audit(owner: WriterThread, uid: int) -> None:
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_native_peer_policy_refuses_without_any_export_audit[1001] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 18
+  @pytest.mark.parametrize("uid", [1000, 1001, 1003, -1, True])
+  def test_native_peer_policy_refuses_without_any_export_audit(owner: WriterThread, uid: int) -> None:
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_native_peer_policy_refuses_without_any_export_audit[1003] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 18
+  @pytest.mark.parametrize("uid", [1000, 1001, 1003, -1, True])
+  def test_native_peer_policy_refuses_without_any_export_audit(owner: WriterThread, uid: int) -> None:
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_native_peer_policy_refuses_without_any_export_audit[-1] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 18
+  @pytest.mark.parametrize("uid", [1000, 1001, 1003, -1, True])
+  def test_native_peer_policy_refuses_without_any_export_audit(owner: WriterThread, uid: int) -> None:
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_native_peer_policy_refuses_without_any_export_audit[True] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 18
+  @pytest.mark.parametrize("uid", [1000, 1001, 1003, -1, True])
+  def test_native_peer_policy_refuses_without_any_export_audit(owner: WriterThread, uid: int) -> None:
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_original_account_read_peers_receive_an_audited_exact_export[0] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 35
+  @pytest.mark.parametrize("uid", [0, 1002])
+  def test_original_account_read_peers_receive_an_audited_exact_export(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_original_account_read_peers_receive_an_audited_exact_export[1002] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 35
+  @pytest.mark.parametrize("uid", [0, 1002])
+  def test_original_account_read_peers_receive_an_audited_exact_export(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_immutable_expired_deadline_is_a_closed_unavailable_response _
+file /work/tests/unit/admin_api/test_account_statements.py, line 55
+  def test_immutable_expired_deadline_is_a_closed_unavailable_response(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[False] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 72
+  @pytest.mark.parametrize("observer_fails", [False, True])
+  def test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[True] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 72
+  @pytest.mark.parametrize("observer_fails", [False, True])
+  def test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[False] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 111
+  @pytest.mark.parametrize("cancelled", [False, True])
+  def test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[True] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 111
+  @pytest.mark.parametrize("cancelled", [False, True])
+  def test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_original_interruption_retains_both_late_audit_and_observer_failure_identities[False] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 167
+  @pytest.mark.parametrize("cancelled", [False, True])
+  def test_original_interruption_retains_both_late_audit_and_observer_failure_identities(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+_ ERROR at setup of test_original_interruption_retains_both_late_audit_and_observer_failure_identities[True] _
+file /work/tests/unit/admin_api/test_account_statements.py, line 167
+  @pytest.mark.parametrize("cancelled", [False, True])
+  def test_original_interruption_retains_both_late_audit_and_observer_failure_identities(
+file /work/tests/unit/store/e4_support.py, line 19
+  @pytest.fixture
+  def owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
+E       fixture 'data_dir' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, owner, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/store/e4_support.py:19
+=================================== FAILURES ===================================
+_ test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency _
+tests/unit/admin_api/test_portal_accounts.py:127: in test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/admin_api/test_portal_accounts.py:123: in scenario
+    assert "maker" not in row.model_fields
+                          ^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_utils.py:440: in __get__
+    warnings.warn(
+E   pydantic.warnings.PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+_ test_closed_request_codec_refuses_wrong_version_coercion_and_authority_fields[change7] _
+tests/unit/admin_api/test_portal_accounts.py:247: in test_closed_request_codec_refuses_wrong_version_coercion_and_authority_fields
+    decode_account_request(frame({**query().model_dump(mode="json"), **change}))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/admin_api/test_portal_accounts.py:224: in frame
+    encoded = canonical_bytes(body)
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:148: in canonical_bytes
+    _plain(value, 0),
+    ^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:128: in _plain
+    result[_text(key)] = _plain(item, depth + 1)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:136: in _plain
+    return _scalar(value)
+           ^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:107: in _scalar
+    raise CanonicalJsonError("a float is refused: write a Decimal or an integer (GL 0.5)")
+E   trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)
+____ test_reply_correlation_and_decimal_codec_reject_changed_native_amounts ____
+tests/unit/admin_api/test_portal_accounts.py:281: in test_reply_correlation_and_decimal_codec_reject_changed_native_amounts
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/admin_api/test_portal_accounts.py:275: in scenario
+    decode_account_reply(frame(body))
+                         ^^^^^^^^^^^
+tests/unit/admin_api/test_portal_accounts.py:224: in frame
+    encoded = canonical_bytes(body)
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:148: in canonical_bytes
+    _plain(value, 0),
+    ^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:128: in _plain
+    result[_text(key)] = _plain(item, depth + 1)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:135: in _plain
+    return [_plain(item, depth + 1) for item in value]
+            ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:128: in _plain
+    result[_text(key)] = _plain(item, depth + 1)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:136: in _plain
+    return _scalar(value)
+           ^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:107: in _scalar
+    raise CanonicalJsonError("a float is refused: write a Decimal or an integer (GL 0.5)")
+E   trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)
+=========================== short test summary info ============================
+ERROR tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1000]
+ERROR tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1001]
+ERROR tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1003]
+ERROR tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[-1]
+ERROR tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[True]
+ERROR tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[0]
+ERROR tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[1002]
+ERROR tests/unit/admin_api/test_account_statements.py::test_immutable_expired_deadline_is_a_closed_unavailable_response
+ERROR tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[False]
+ERROR tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[True]
+ERROR tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[False]
+ERROR tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[True]
+ERROR tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[False]
+ERROR tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[True]
+FAILED tests/unit/admin_api/test_portal_accounts.py::test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency
+FAILED tests/unit/admin_api/test_portal_accounts.py::test_closed_request_codec_refuses_wrong_version_coercion_and_authority_fields[change7]
+FAILED tests/unit/admin_api/test_portal_accounts.py::test_reply_correlation_and_decimal_codec_reject_changed_native_amounts
+3 failed, 196 passed, 14 errors in 43.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T11:15:10.607397+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 201644, "steps": {"snapshot": {"exit": 0, "seconds": 106.0, "tail": "{\"files\": 3334, \"directories\": 238, \"skipped\": 0}", "files": 3334, "directories": 238, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 47.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 14, "failed": 3, "passed": 196}, "deselected": 0, "failures": [{"id": "tests/unit/admin_api/test_portal_accounts.py::test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency", "kind": "failed", "fingerprint": "d980ccb3b8824326b0103e5dab74c3991108c7cc45778c4b1b646a873d90e4f5", "lines": ["E   pydantic.warnings.PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0."]}, {"id": "tests/unit/admin_api/test_portal_accounts.py::test_closed_request_codec_refuses_wrong_version_coercion_and_authority_fields[change7]", "kind": "failed", "fingerprint": "9e06a7db53b5f33751f592f2959a12814b587158538c4bb1f994017829fffd5b", "lines": ["E   trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)"]}, {"id": "tests/unit/admin_api/test_portal_accounts.py::test_reply_correlation_and_decimal_codec_reject_changed_native_amounts", "kind": "failed", "fingerprint": "9e06a7db53b5f33751f592f2959a12814b587158538c4bb1f994017829fffd5b", "lines": ["E   trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1000]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1001]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1003]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[-1]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[0]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[1002]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_immutable_expired_deadline_is_a_closed_unavailable_response", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[False]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[False]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[False]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}, {"id": "tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[True]", "kind": "error", "fingerprint": "00fec09c664fbe45722356b3654f666299f7740812430d75b5cdda779f4e5e0d", "lines": ["E       fixture 'data_dir' not found"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/admin_api/test_portal_accounts.py::test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_currency
+  - failed: tests/unit/admin_api/test_portal_accounts.py::test_closed_request_codec_refuses_wrong_version_coercion_and_authority_fields[change7]
+  - failed: tests/unit/admin_api/test_portal_accounts.py::test_reply_correlation_and_decimal_codec_reject_changed_native_amounts
+  - error: tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1000]
+  - error: tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1001]
+  - error: tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[1003]
+  - error: tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[-1]
+  - error: tests/unit/admin_api/test_account_statements.py::test_native_peer_policy_refuses_without_any_export_audit[True]
+  - error: tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[0]
+  - error: tests/unit/admin_api/test_account_statements.py::test_original_account_read_peers_receive_an_audited_exact_export[1002]
+  - error: tests/unit/admin_api/test_account_statements.py::test_immutable_expired_deadline_is_a_closed_unavailable_response
+  - error: tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[False]
+  - error: tests/unit/admin_api/test_account_statements.py::test_integrity_fault_notifies_original_owner_once_and_observer_errors_stay_visible[True]
+  - error: tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[False]
+  - error: tests/unit/admin_api/test_account_statements.py::test_drained_late_integrity_failure_reaches_owner_even_after_caller_interruption[True]
+  - error: tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[False]
+  - error: tests/unit/admin_api/test_account_statements.py::test_original_interruption_retains_both_late_audit_and_observer_failure_identities[True]
+RED DIAG-P17-READ-PROMOTION-C68-B-20261203: pytest-B: 18 finding(s)

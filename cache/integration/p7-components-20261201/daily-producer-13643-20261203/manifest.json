@@ -1,0 +1,285 @@
+{
+  "state": "FROZEN_CACHE_CANDIDATE",
+  "base": "13643cf6a4b48c385b9c7435a46064ab1414154a",
+  "donor": "841a6e846d2195d8e624601604376abc5e370083",
+  "saved_daily_source": "8622bbbc12ca2f4b96e5acc0d09d2bdbf71ca04f",
+  "product_git_writes": false,
+  "source_patch_sha256": "e547013e524cb993b72028fe3ab7da68257594a96c4a1d081191fedbe18e1a23",
+  "source_patch_bytes": 95182,
+  "source_origin": "same prositesa/crypto repository; no third-party code/dependency added",
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "before_git_blob": "989b8b0f3dc09e948be0d1e721684fa9f7161285",
+      "before_sha256": "5c6d6d651ede29c1c96bcff6a96acd65497b2e4cb2b5d00ef9aba59dc7ae6b6b",
+      "after_candidate_sha256": "4165c5bd0e93a4b0642abcfe533e86600b19c936d5fd9fa991b8e2c02c9359f0",
+      "after_candidate_bytes": 37815,
+      "after_lf_git_blob": "8139afef0e09fb770f193c69637c9be84a25e2f9",
+      "after_lf_sha256": "4165c5bd0e93a4b0642abcfe533e86600b19c936d5fd9fa991b8e2c02c9359f0",
+      "added_definitions": [
+        "BookRun",
+        "PreparedDailySnapshots",
+        "ScoreBooks",
+        "ScorePolicy",
+        "WeightBook",
+        "_JournalBook",
+        "_calibrations",
+        "_chains",
+        "_identity",
+        "_pending",
+        "_pool_key",
+        "_pool_order",
+        "_pool_row",
+        "_pool_rows",
+        "_previous",
+        "_served",
+        "_w_clim",
+        "_weights",
+        "score_books"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader/agent/brain/daily_snapshots.py",
+      "before_git_blob": "d311ab1d51f3d1d147e40fc4cd83477ddd8f2589",
+      "before_sha256": "2e64e3746095fee55b3f8d7ffae31433676c55d4db87ee4f8d924e81316fdd73",
+      "after_candidate_sha256": "0167022fab55e92534af978f10bf04312cc6edf3546d0db54173a09580e1e233",
+      "after_candidate_bytes": 12965,
+      "after_lf_git_blob": "d44cf209e5a799e2b55d88e96d9715aff6b8b255",
+      "after_lf_sha256": "0167022fab55e92534af978f10bf04312cc6edf3546d0db54173a09580e1e233",
+      "added_definitions": [
+        "DailySnapshotRun",
+        "DailySnapshots",
+        "daily_batches",
+        "expected_weights"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader/sys/service/brain_snapshots.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_candidate_sha256": "a5b8db221d682fcc7d9682a2490a59fc7c9cbeee251754a6e072f458f40c5e02",
+      "after_candidate_bytes": 3652,
+      "after_lf_git_blob": "d275d009d55936e7b9f82beeb7f4bc69b373a02e",
+      "after_lf_sha256": "a5b8db221d682fcc7d9682a2490a59fc7c9cbeee251754a6e072f458f40c5e02",
+      "added_definitions": [
+        "_setting",
+        "daily_score_policy",
+        "production_daily_snapshots"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader/config/brain_keys.py",
+      "before_git_blob": "db1dc3e8c2ee55114fc3dcab29350ed25ae571ae",
+      "before_sha256": "20d248fd061a943807c5fe86a4fd478919cb6287ef44432bf093df029e066915",
+      "after_candidate_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "after_candidate_bytes": 10766,
+      "after_lf_git_blob": "b87cdf86a3c1f94e1340164d4ee6aadf870f64f5",
+      "after_lf_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "added_definitions": [],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader/agent/brain/final_labels.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_candidate_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "after_candidate_bytes": 20836,
+      "after_lf_git_blob": "d34eaa99b60710f60097260451995c8db3d22148",
+      "after_lf_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "added_definitions": [
+        "FinalCalibrationBooks",
+        "FinalLabelSubject",
+        "FinalScoredJoin",
+        "FinalSubjects",
+        "FinalUnavailable",
+        "final_score_cells",
+        "final_scored_join",
+        "final_subjects",
+        "final_targets"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader/agent/brain/labels.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_candidate_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "after_candidate_bytes": 437,
+      "after_lf_git_blob": "9fa455cfdd0f57d82374a0e0d88fdaaabd8093ba",
+      "after_lf_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "added_definitions": [
+        "LabelRefusedError"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader_domain/brain_final_label_state.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_candidate_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "after_candidate_bytes": 7366,
+      "after_lf_git_blob": "6f3e42d144275ed7bbcddea0526ec2d6e8f5f7bd",
+      "after_lf_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "added_definitions": [
+        "FinalBarrierTargetV1",
+        "FinalLabelEvidenceV1",
+        "FinalLabelPolicyV1",
+        "FinalLabelTargetV1",
+        "FinalPageV1"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "before_git_blob": "f8e76101b5d55245f6a270ab01148df5ae796043",
+      "before_sha256": "e904d0a6731d7ecd7881845c9a7e9552c1f9ac6be0e202c162a4c4f1f96bbf6c",
+      "after_candidate_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "after_candidate_bytes": 17230,
+      "after_lf_git_blob": "f5a610b37bbf8a79a8e721a27aa98c049f94dbd6",
+      "after_lf_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "added_definitions": [
+        "final_label_id_of"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_git_blob": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+      "before_sha256": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+      "after_candidate_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "after_candidate_bytes": 144942,
+      "after_lf_git_blob": "1931168aa5604650e730b065eff83fc4154f3344",
+      "after_lf_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "added_definitions": [
+        "OutcomeLabelRecordV3"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "before_git_blob": "21a468b5480b903fc901f6b5598995d91b72380e",
+      "before_sha256": "e5d13a5037b5dab3fc9205f70384bf670606e09526244ae3e49c46a1644da94e",
+      "after_candidate_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "after_candidate_bytes": 64431,
+      "after_lf_git_blob": "bd661e77b54a39cf4d1be4dd6bf7b6075502d37d",
+      "after_lf_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "added_definitions": [],
+      "changed_top_level_definitions": [
+        "_effective",
+        "_overrides"
+      ],
+      "removed_definitions": []
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "before_git_blob": "799cca9650f9a250ced8b626f3d4e7e06f1dacd0",
+      "before_sha256": "b2d13643767e02d3f4544ad76c44b98b4fcd4351a13b5d9c355ffdb71ee7a1a5",
+      "after_candidate_sha256": "aa08a0730071ee175a5e4b95f90eac516a837b1f4e05c5428cf4bb8ab3294832",
+      "after_candidate_bytes": 41806,
+      "after_lf_git_blob": "e5c90233e006f15df246b42d6c68c8406f2c744b",
+      "after_lf_sha256": "aa08a0730071ee175a5e4b95f90eac516a837b1f4e05c5428cf4bb8ab3294832",
+      "added_definitions": [],
+      "changed_top_level_definitions": [
+        "BrainService"
+      ],
+      "removed_definitions": []
+    },
+    {
+      "path": "tests/unit/service/test_p7_daily_production.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_candidate_sha256": "be87765a67f7c2ee2b13d56383e3c47a4b5726021c02f16d8d58b8a3e98d7115",
+      "after_candidate_bytes": 18507,
+      "after_lf_git_blob": "1bb2bd3ff91faeeadf98d8e7b0f20ef8a1ff2133",
+      "after_lf_sha256": "be87765a67f7c2ee2b13d56383e3c47a4b5726021c02f16d8d58b8a3e98d7115",
+      "added_definitions": [
+        "ClockData",
+        "append_later_forecast",
+        "directories",
+        "seed_forecast",
+        "test_actual_factory_cold_or_insufficient_history_publishes_only_computed_rows",
+        "test_actual_factory_due_unknown_cutoff_and_restart_once_per_day",
+        "test_actual_factory_partial_restart_retains_original_policy_prefix_and_output",
+        "test_actual_factory_refuses_another_settings_journal",
+        "test_new_weight_settings_use_original_human_writer_and_preserve_unset_legacy_scope"
+      ],
+      "changed_top_level_definitions": [],
+      "removed_definitions": []
+    }
+  ],
+  "manifest_association": {
+    "path": "src/trader_safebox/data/MANIFEST.toml",
+    "before_git_blob": "d65f20a88d23ef6ec1a91537644db5687c65f12b",
+    "before_sha256": "69e4b219b9a23ab3728110e19efba91eedd582cf171eac5460fd2b99eec351ce",
+    "matching_affected_rows": [],
+    "changed": false
+  },
+  "dependency_contract": {
+    "producer": "production_daily_snapshots -> same runtime.journal/runtime.clock and checked SettingsFile -> WeightBook.prepare_daily -> DailySnapshotPlannedRecord -> WeightBook.publish_daily -> DailySnapshots.tick",
+    "lifecycle": "same BrainService._daily; synchronous tick before existing cycle.start and cycle.wake; no new task/queue/timer",
+    "policy": "four approved HUMAN keys only in existing revision-2 CYCLE_SET scope; unset omitted from effective digest; reader uses same merged Settings; exact policy captured in original DailyPlan",
+    "settings_versions": [
+      1,
+      2
+    ],
+    "version_3": "existing refusal preserved",
+    "records": "exact hypothetical OutcomeLabelRecordV3 + target/evidence contracts, NativeOutcomeLabel union and existing OUTCOME_LABEL-v3 decode arm; no new kind/global record version/writer",
+    "final_scoring": "nine original pure final_score_cells dependencies; no FinalLabelProducer/service labels/second publisher"
+  },
+  "static": {
+    "compile": "PASS12; freeze compile12 PASS; source/test not imported or executed",
+    "ruff": "PASS12 in 4678db; after measured fixture type repair affected test leaf format/check PASS1 in 6f9bfc",
+    "mypy": "normal strict/no-incremental 12-target check: nine errors solely in new test fixture; eleven source files error-free. Exact affected test leaf after repair: Success no issues found in 1 source file (session92384 exit0); unaffected source results reused",
+    "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-13643-20261203\\mypy-cache",
+    "config": "byte-exact project pyproject.toml staged at cache project root; normal imports through actual source overlay; no skip/ignore flag added",
+    "earlier_failures": [
+      "sandbox existing-venv launch hung; both owned sessions canceled via original Ctrl-C, terminal1",
+      "outside-cache-root test Ruff per-file configuration mismatch fixed by exact config root",
+      "nine test fixture import/MemberWeight-field errors corrected at defining source"
+    ]
+  },
+  "controls": {
+    "path": "tests/unit/service/test_p7_daily_production.py",
+    "declared_nodes": [
+      "test_actual_factory_cold_or_insufficient_history_publishes_only_computed_rows",
+      "test_actual_factory_due_unknown_cutoff_and_restart_once_per_day",
+      "test_actual_factory_partial_restart_retains_original_policy_prefix_and_output",
+      "test_new_weight_settings_use_original_human_writer_and_preserve_unset_legacy_scope",
+      "test_actual_factory_refuses_another_settings_journal"
+    ],
+    "declared_cases": 6,
+    "status": "ALL_UNRUN",
+    "coverage": [
+      "actual factory cold empty publication",
+      "known original forecast with genuine n_eff0",
+      "host due/exchange unavailable/as-of",
+      "once-per-day/reopen",
+      "partial output failure and actual later source cutoff",
+      "new four HUMAN overrides and unset legacy1/2 digests",
+      "unsupported version3",
+      "same journal ownership refusal"
+    ]
+  },
+  "functional": "UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN",
+  "phase_acceptance": false,
+  "preserved": [
+    "P7 Runtime/Budget/native completion/account publisher unchanged",
+    "window/mode/Hbook/accepted authority unchanged",
+    "retained lifetimes preserved",
+    "cold COMPLETE empty output does not imply Pool availability/readiness"
+  ]
+}

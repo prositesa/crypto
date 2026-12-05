@@ -1,0 +1,498 @@
+--- a/src/trader/admin/api/api.py
++++ b/src/trader/admin/api/api.py
+@@ -44,6 +44,7 @@
+     VerbKind,
+     peer_may,
+ )
++from trader_domain.ollama_settings_session import AuthenticatedSettingsSource, SettingsReply
+ from trader_domain.promotion_approval import AdmittedPromotionRequest, ApprovalReceipt
+ from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_intent import RiskBook
+@@ -108,6 +109,12 @@
+ class PromotionApprovalPort(Protocol):
+     async def publish(self, source: AdmittedPromotionRequest) -> ApprovalReceipt | None:
+         """One live native admission and original assessment on the Core FULL writer."""
++        ...
++
++
++class OllamaSettingsPublicationPort(Protocol):
++    async def publish(self, source: AuthenticatedSettingsSource) -> SettingsReply | None:
++        """Distinct actual SETTINGS source; ordinary UID admin frames cannot call this."""
+         ...
+ 
+ 
+@@ -124,6 +131,7 @@
+     mono_ns: Callable[[], int]
+     run_id: Callable[[], str] | None
+     promotion: PromotionApprovalPort | None = None
++    ollama_settings: OllamaSettingsPublicationPort | None = None
+ 
+ 
+ def actor_of(uid: int) -> str:
+@@ -149,6 +157,16 @@
+         """
+         source.recheck()
+         port = self._ports.promotion
++        if port is None:
++            return None
++        return await port.publish(source)
++
++    async def write_ollama_settings(
++        self, source: AuthenticatedSettingsSource
++    ) -> SettingsReply | None:
++        """No generic UID/ActorRef admission; the bound native publisher consumes the source."""
++        source.recheck()
++        port = self._ports.ollama_settings
+         if port is None:
+             return None
+         return await port.publish(source)
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -26,12 +26,17 @@
+ from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
+ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+ from trader.marketdata.health import HubHealth
++from trader.sys.service import ollama_settings_session as ows
+ from trader.sys.service.brain_admin import BrainAdmin
+ from trader.sys.service.brain_current_status import CurrentStatusOwner
+-from trader.sys.service.promotion_revocation import PromotionDrainHeldError
++from trader.sys.service.promotion_revocation import (
++    PromotionDrainHeldError,
++    PromotionRevocationFence,
++)
+ from trader_domain import admin_wire
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import brain_wire as bw
++from trader_domain import ollama_settings_session as sw
+ from trader_domain import promotion_approval as pa
+ from trader_domain import promotion_revocation as pr
+ from trader_domain import trade_display as td
+@@ -120,6 +125,21 @@
+     async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
+ 
+ 
++class OllamaSettingsHandler(Protocol):
++    @property
++    def settings_revocations(self) -> PromotionRevocationFence | None: ...
++
++    async def serve_ollama_settings(
++        self,
++        peer: ows.NativePeer,
++        reader: asyncio.StreamReader,
++        writer: asyncio.StreamWriter,
++        start: sw.SettingsStart,
++        *,
++        shared_current: Callable[[], None],
++    ) -> None: ...
++
++
+ class PeerSocket(Protocol):
+     def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
+ 
+@@ -186,6 +206,8 @@
+             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
+         self._brain_admin: BrainAdmin | None = None
+         self._promotion_approval: NativePromotionApproval | None = None
++        self._promotion_revocations: PromotionRevocationFence | None = None
++        self._ollama_settings: OllamaSettingsHandler | None = None
+         self._hub = hub
+         self._health = health
+         self._path = path
+@@ -216,10 +238,88 @@
+             raise ValueError("native Core brain admin owner required")
+         self._brain_admin = admin
+ 
++    def bind_promotion_revocations(self, owner: PromotionRevocationFence) -> None:
++        """Bind the existing effect owner's reducing fence before Core starts."""
++        if (
++            self._path.name != "core.sock"
++            or self._start_attempted
++            or self._closing
++            or self._promotion_revocations is not None
++        ):
++            raise ValueError("CORE_PROMOTION_REVOCATION_OWNER_REQUIRED")
++        self._promotion_revocations = owner
++
++    def _require_shared_revocations(self, owner: PromotionRevocationFence | None) -> None:
++        if (
++            self._closing
++            or self._server is None
++            or not self._server.is_serving()
++            or owner is None
++            or self._promotion_revocations is not owner
++        ):
++            raise ows.SettingsSessionRefusedError
++
++    def bind_ollama_settings(self, handler: OllamaSettingsHandler) -> None:
++        """Original endpoint/connection ownership only; absence remains HOLD."""
++        if self._ollama_settings is not None or self._start_attempted or self._closing:
++            raise ValueError("native SETTINGS already bound or listening")
++        self._ollama_settings = handler
++
++    async def _paired_issuer_frame(
++        self,
++        frame: bytes,
++        identity: PeerIdentity,
++        native: PeerSocket,
++        reader: asyncio.StreamReader,
++        writer: asyncio.StreamWriter,
++    ) -> bool:
++        if await self._promotion_revocation_frame(frame, identity, native, writer):
++            return True
++        if await self._ollama_settings_frame(frame, identity, native, reader, writer):
++            return True
++        return await self._promotion_frame(frame, identity, native, reader, writer)
++
++    async def _ollama_settings_frame(
++        self,
++        frame: bytes,
++        identity: PeerIdentity,
++        native: PeerSocket,
++        reader: asyncio.StreamReader,
++        writer: asyncio.StreamWriter,
++    ) -> bool:
++        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"settings.ollama.'):
++            return False
++        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
++            return True  # Metadata only, never HUMAN settings authority.
++        start = sw.decode_packet(frame)
++        if not isinstance(start, sw.SettingsStart):
++            raise sw.SettingsSessionWireError
++        handler = self._ollama_settings
++        if handler is None:
++            await ows.unavailable(writer)
++            return True
++
++        def shared_current() -> None:
++            self._require_shared_revocations(handler.settings_revocations)
++
++        try:
++            shared_current()
++        except ows.SettingsSessionRefusedError:
++            await ows.unavailable(writer)
++            return True
++        await handler.serve_ollama_settings(
++            cast("ows.NativePeer", native), reader, writer, start, shared_current=shared_current
++        )
++        return True
++
+     def bind_promotion_approval(self, handler: "NativePromotionApproval") -> None:
+         """Bind the closed issuer before listening; no generic HUMAN admin grant."""
+         if self._promotion_approval is not None or self._start_attempted or self._closing:
+             raise ValueError("native promotion approval already bound or listening")
++        if self._promotion_revocations is None:
++            self.bind_promotion_revocations(handler.revocations)
++        elif self._promotion_revocations is not handler.revocations:
++            raise ValueError("CORE_PROMOTION_REVOCATION_OWNER_REQUIRED")
+         self._promotion_approval = handler
+ 
+     async def _promotion_frame(
+@@ -259,23 +359,21 @@
+     async def _promotion_revocation_frame(
+         self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+     ) -> bool:
+-        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.'):
++        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.fence"'):
+             return False
+         if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
+             return True
+         request = pr.request_frame(frame)
+         status: Literal["DRAINED", "HOLD"] = "HOLD"
+-        handler = self._promotion_approval
+-        if handler is not None:
++        owner = self._promotion_revocations
++        if owner is not None:
+             try:
+-                await handler.revocations.drain(
+-                    request.device_digest, deadline_ns=request.deadline_ns
+-                )
++                await owner.drain(request.device_digest, deadline_ns=request.deadline_ns)
+             except PromotionDrainHeldError:
+-                pass  # Block/debt remain owned; never acknowledge unknown cleanup.
++                pass  # The original collector remains owned and cannot acknowledge unknown cleanup.
+             else:
+                 status = "DRAINED"
+-        if peer_identity(native) != identity:
++        if self._closing or peer_identity(native) != identity:
+             return True
+         writer.write(
+             pr.frame(
+@@ -502,6 +600,9 @@
+         if before is not None:
+             before()
+         await self._close_owned()
++        revocations = self._promotion_revocations
++        if revocations is not None:
++            await revocations.close()
+         dependent, self._before_disposal = self._before_disposal, None
+         if dependent is not None:
+             await dependent()
+@@ -576,7 +677,7 @@
+                 header = await reader.readexactly(FRAME_HEADER_BYTES)
+                 size = frame_length(header)
+                 frame = header + await reader.readexactly(size)
+-            if await self._promotion_frame(frame, identity, native, reader, writer):
++            if await self._paired_issuer_frame(frame, identity, native, reader, writer):
+                 return
+             if await self._admin_frame(frame, identity, native, writer):
+                 return
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -10,7 +10,7 @@
+ import asyncio
+ import inspect
+ import os
+-from collections.abc import Callable
++from collections.abc import Awaitable, Callable
+ from contextlib import closing
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -21,6 +21,7 @@
+     AdminApiError,
+     AdminPorts,
+     LimitsWriter,
++    OllamaSettingsPublicationPort,
+     ReconResolver,
+     RiskResumer,
+ )
+@@ -29,13 +30,16 @@
+ from trader.risk.inputs import ceiling_bound_limit_keys
+ from trader.store.errors import StoreError
+ from trader.store.migrate import MigrationError
++from trader.store.repos.ollama_settings import _OllamaSettingsPersistence
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.control.actions import ControlDesk
+ from trader.sys.control.authority import AuthorityState, VoidReason
++from trader.sys.service import ollama_settings_session as ows
+ from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
+ from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+ from trader.sys.service.native_risk_reads import NativeRiskReads
++from trader.sys.service.promotion_revocation import PromotionRevocationFence
+ from trader.sys.service.retained_job import RetainedJob
+ from trader.sys.service.risk_wiring import DurableRiskPublication
+ from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
+@@ -50,8 +54,14 @@
+     RefusedReply,
+     peer_may,
+ )
++from trader_domain.clock import Clock
+ from trader_domain.exec_journal import SinkFailureError
+ from trader_domain.health_wire import CoreHealth
++from trader_domain.ollama_settings_session import (
++    AuthenticatedSettingsSource,
++    SettingsReply,
++    SettingsStart,
++)
+ 
+ if TYPE_CHECKING:
+     from trader.store.writer_thread import WriterThread
+@@ -102,6 +112,7 @@
+     integrity: IntegrityObserver | None = None,
+     controls: AdminControls | None = None,
+     schemas: SchemaReads | None = None,
++    ollama_settings: OllamaSettingsPublicationPort | None = None,
+ ) -> AdminApi:
+     """Compose only after open_writer; no LVA/run id or effect port is fabricated.
+ 
+@@ -134,6 +145,7 @@
+                 schemas=schemas,
+             ),
+             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
++            ollama_settings=ollama_settings,
+             desk=None if controls is None else controls.desk,
+             resumer=None if controls is None else controls.resumer,
+             limits=None if controls is None else controls.limits,
+@@ -156,6 +168,18 @@
+     api: AdminApi
+ 
+ 
++class _SettingsThroughAdmin:
++    def __init__(
++        self,
++        clock: Clock,
++        publish: Callable[[AuthenticatedSettingsSource], Awaitable[SettingsReply | None]],
++    ) -> None:
++        self.clock, self._publish = clock, publish
++
++    async def publish(self, source: AuthenticatedSettingsSource) -> SettingsReply | None:
++        return await self._publish(source)
++
++
+ class _AdminLifetime:
+     """One service-owned handler; snapshots are complete original compositions.
+ 
+@@ -170,8 +194,14 @@
+         settings: Settings,
+         bootstrap: ProductionExecutionBootstrap,
+         halted: asyncio.Event,
++        *,
++        settings_pairing: ows.OriginalSettingsPairingFactory | None = None,
++        settings_revocations: PromotionRevocationFence | None = None,
+     ) -> None:
+         self._store, self._settings = store, settings
++        self._settings_pairing, self._settings_revocations = settings_pairing, settings_revocations
++        self._settings_publisher: ows.AuthenticatedOllamaSettingsPublisher | None = None
++        self._settings_session: ows.NativeOllamaSettingsSession | None = None
+         self._clock = store.clock
+         self._writer: WriterThread | None = None
+         self._bootstrap, self._halted = bootstrap, halted
+@@ -221,6 +251,30 @@
+         job.start(operation, deadline_ns=self._store.clock.monotonic_ns() + wait * 1_000_000)
+         return await job.quiesce()
+ 
++    def _new_settings_publisher(self) -> ows.AuthenticatedOllamaSettingsPublisher | None:
++        if self._settings_pairing is None:
++            return None
++        fence, writer = self._settings_revocations, self._writer
++        if fence is None or fence.clock is not self._clock or writer is None:
++            raise ValueError("SETTINGS_ORIGINAL_SHARED_FENCE_REQUIRED")
++        return ows.AuthenticatedOllamaSettingsPublisher(_OllamaSettingsPersistence(writer), fence)
++
++    def _bind_settings_session(self) -> None:
++        publisher = self._settings_publisher
++        if publisher is None:
++            return
++        fence = self._settings_revocations
++        if fence is None or self._settings_pairing is None:
++            raise ValueError("SETTINGS_ORIGINAL_SHARED_FENCE_REQUIRED")
++        session = ows.NativeOllamaSettingsSession(
++            _SettingsThroughAdmin(self._clock, self.write_ollama_settings),
++            pairing=self._settings_pairing,
++            revocations=fence,
++            lifetime_current=self._require_settings_current,
++        )
++        publisher.bind_issuer(session)
++        self._settings_session = session
++
+     async def _prepare(self) -> None:  # noqa: C901 -- One original metadata/Safety task, held native custody and publication barriers.
+         self._publication = self._bootstrap.metadata_publication()
+ 
+@@ -228,11 +282,13 @@
+             self._writer = self._store.core_writer
+             if self._writer.clock is not self._clock:
+                 raise TypeError("ADMIN_NATIVE_CLOCK_CHANGED")
++            self._settings_publisher = self._new_settings_publisher()
+             return compose_admin(
+                 self._store,
+                 publication=self._publication,
+                 integrity=self.integrity_failed,
+                 schemas=self._schemas,
++                ollama_settings=self._settings_publisher,
+             )
+ 
+         result = await self._native(initial_snapshot)
+@@ -241,6 +297,7 @@
+         if not self._current():
+             return
+         self._api = result
++        self._bind_settings_session()
+ 
+         # Optional safety is independently opened after public reads are bound.
+         # Missing existing state is not provisioned and grants no authority.
+@@ -281,6 +338,7 @@
+                         publication=self._publication,
+                         integrity=self.integrity_failed,
+                         schemas=self._schemas,
++                        ollama_settings=self._settings_publisher,
+                     )
+                     return _SafetySnapshot(safety, authority, api)
+ 
+@@ -323,6 +381,38 @@
+         self._halted.set()
+         self._start_retirement()
+ 
++    @property
++    def settings_revocations(self) -> PromotionRevocationFence | None:
++        return self._settings_revocations
++
++    def _require_settings_current(self) -> None:
++        if not self._current():
++            raise ows.SettingsSessionRefusedError
++
++    async def write_ollama_settings(
++        self, source: AuthenticatedSettingsSource
++    ) -> SettingsReply | None:
++        self._require_settings_current()
++        api = self._api
++        if api is None:
++            return None
++        return await api.write_ollama_settings(source)
++
++    async def serve_ollama_settings(
++        self,
++        peer: ows.NativePeer,
++        reader: asyncio.StreamReader,
++        writer: asyncio.StreamWriter,
++        start: SettingsStart,
++        *,
++        shared_current: Callable[[], None],
++    ) -> None:
++        session = self._settings_session
++        if session is None or not self._current():
++            await ows.unavailable(writer)
++            return
++        await session.serve(peer, reader, writer, start, shared_current=shared_current)
++
+     async def handle(self, uid: int, request: AdminRequest) -> AdminReply:
+         api = self._api
+         if api is None or not self._current():
+@@ -414,6 +504,8 @@
+         ):
+             raise TypeError("ADMIN_NATIVE_BOOTSTRAP_REQUIRED")
+         self._store, self._settings = store, settings
++        self._settings_pairing: ows.OriginalSettingsPairingFactory | None = None
++        self._settings_revocations: PromotionRevocationFence | None = None
+         self._bootstrap = bootstrap
+         self._halted: asyncio.Event | None = None
+         self._lifetime: _AdminLifetime | None = None
+@@ -434,6 +526,21 @@
+     async def reap(self) -> None:
+         if self._lifetime is not None:
+             await self._lifetime.reap()
++
++    def bind_ollama_settings(
++        self, pairing: ows.OriginalSettingsPairingFactory, revocations: PromotionRevocationFence
++    ) -> None:
++        """No production caller exists yet: actual SETTINGS issuer/fence are required."""
++        if (
++            self._bootstrap is None
++            or self._lifetime is not None
++            or self._settings_pairing is not None
++            or pairing.clock is not self._store.clock
++            or pairing.revocations is not revocations
++            or revocations.clock is not self._store.clock
++        ):
++            raise ValueError("SETTINGS_ORIGINAL_PRODUCTION_COMPOSITION_REQUIRED")
++        self._settings_pairing, self._settings_revocations = pairing, revocations
+ 
+     def __call__(
+         self,
+@@ -447,9 +554,16 @@
+         if self._bootstrap is not None:
+             if self._settings is None or self._halted is None or self._lifetime is not None:
+                 raise RuntimeError("ADMIN_NATIVE_SERVICE_LIFETIME_REQUIRED")
+-            lifetime = _AdminLifetime(self._store, self._settings, self._bootstrap, self._halted)
++            lifetime = _AdminLifetime(
++                self._store,
++                self._settings,
++                self._bootstrap,
++                self._halted,
++                settings_pairing=self._settings_pairing,
++                settings_revocations=self._settings_revocations,
++            )
+             self._lifetime = lifetime
+-            return CoreServer(
++            server = CoreServer(
+                 hub,
+                 health,
+                 path=path,
+@@ -457,6 +571,8 @@
+                 allowed_uids=allowed_uids,
+                 admin=lifetime,
+             )
++            server.bind_ollama_settings(lifetime)
++            return server
+         safety = None
+         if self._settings is not None:
+             try:

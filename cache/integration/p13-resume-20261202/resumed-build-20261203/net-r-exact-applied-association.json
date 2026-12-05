@@ -1,0 +1,103 @@
+{
+  "base": "7feb7ff48285a7cad956039c4740f4bb14fcc206",
+  "candidate_manifest_sha256": "85364adfd16cb83ef202983951df796fb48355779084236ab56d80c5cb6c0a4e",
+  "review": "SAME integrated CLOSED0 exact8",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/evidence.py",
+      "candidate_sha256": "ed5e556ff5482297151bfc5a3df5036c1e33d0ded8f17f0e01a3a3fe78f184e8",
+      "actual_sha256": "ed5e556ff5482297151bfc5a3df5036c1e33d0ded8f17f0e01a3a3fe78f184e8"
+    },
+    {
+      "path": "src/trader_domain/lab_report_numeric.py",
+      "candidate_sha256": "58e21975bf6b9406c3e074a45a28aacc52aba997c19641735a084190b23a841a",
+      "actual_sha256": "58e21975bf6b9406c3e074a45a28aacc52aba997c19641735a084190b23a841a"
+    },
+    {
+      "path": "src/trader_domain/learn_observations.py",
+      "candidate_sha256": "38e2322a777617c2694be878380e28a533b8b5854f9abf91afb3d735fb9984f9",
+      "actual_sha256": "8939ea665700d4864440c819d5bd6b7a8b2260e40057c3886ea3bbd3e77afc77"
+    },
+    {
+      "path": "tests/unit/learn/runtime/test_paper_observations.py",
+      "candidate_sha256": "26db52838395421aa473d08b7468111175fb3f7db5541d147e6a1448df5401fd",
+      "actual_sha256": "26db52838395421aa473d08b7468111175fb3f7db5541d147e6a1448df5401fd"
+    },
+    {
+      "path": "tests/unit/learn/runtime/test_training_runtime.py",
+      "candidate_sha256": "74577de78dd9a819466884965e1c41bb5814fe806dcf5a314447b062db1848a7",
+      "actual_sha256": "1dbbc9a030fddf3c303fb4bf0eb4521529f18ed756d205e3a3d5f5f1831754b1"
+    },
+    {
+      "path": "tests/unit/learn/test_records.py",
+      "candidate_sha256": "76d8e37028157bc67cdadae5e9b9cfd868296c3b65b4de98468fea007f5e989d",
+      "actual_sha256": "cd10f96c27f5ea6f5adabe7ea6ec9408e834989b5a85685530965c024880a736"
+    },
+    {
+      "path": "tests/unit/paper/test_evidence_runtime.py",
+      "candidate_sha256": "a1845d537dcd4086f0616249ef516aeb2cd96a390448327df6d87ecabb4a3a7f",
+      "actual_sha256": "bada71b84048f2f1c809fffc4a85aed77dafd271a634fecfb0a613574736a937"
+    },
+    {
+      "path": "tests/unit/paper/test_report_publication.py",
+      "candidate_sha256": "326f63a7e947d4e02af280a47ce6d6bb4b1e193a92360df61e4dd80bb76484a6",
+      "actual_sha256": "326f63a7e947d4e02af280a47ce6d6bb4b1e193a92360df61e4dd80bb76484a6"
+    }
+  ],
+  "compile": {
+    "exit": 0,
+    "files": 8
+  },
+  "cli": "PENDING",
+  "functional": "UNRUN; ownerDIAG17 nonqualifying",
+  "style_repair": [
+    {
+      "path": "src/trader_domain/learn_observations.py",
+      "before_sha256": "38e2322a777617c2694be878380e28a533b8b5854f9abf91afb3d735fb9984f9",
+      "after_sha256": "8939ea665700d4864440c819d5bd6b7a8b2260e40057c3886ea3bbd3e77afc77",
+      "imports_equal": true,
+      "function_class_AST_equal": true
+    },
+    {
+      "path": "tests/unit/learn/runtime/test_training_runtime.py",
+      "before_sha256": "74577de78dd9a819466884965e1c41bb5814fe806dcf5a314447b062db1848a7",
+      "after_sha256": "1dbbc9a030fddf3c303fb4bf0eb4521529f18ed756d205e3a3d5f5f1831754b1",
+      "imports_equal": true,
+      "function_class_AST_equal": true
+    },
+    {
+      "path": "tests/unit/learn/test_records.py",
+      "before_sha256": "76d8e37028157bc67cdadae5e9b9cfd868296c3b65b4de98468fea007f5e989d",
+      "after_sha256": "cd10f96c27f5ea6f5adabe7ea6ec9408e834989b5a85685530965c024880a736",
+      "imports_equal": true,
+      "function_class_AST_equal": true
+    },
+    {
+      "path": "tests/unit/paper/test_evidence_runtime.py",
+      "before_sha256": "a1845d537dcd4086f0616249ef516aeb2cd96a390448327df6d87ecabb4a3a7f",
+      "after_sha256": "bada71b84048f2f1c809fffc4a85aed77dafd271a634fecfb0a613574736a937",
+      "imports_equal": true,
+      "function_class_AST_equal": true
+    }
+  ],
+  "static": {
+    "compile": {
+      "exit": 0,
+      "files": 8
+    },
+    "ruff": {
+      "exit": 0,
+      "files": 8
+    },
+    "format": {
+      "exit": 0,
+      "files": 8
+    },
+    "mypy": {
+      "exit": 0,
+      "files": 8,
+      "session": 53971,
+      "association": "pre-format pass; imports and all function/class bodies unchanged after I001/format only"
+    }
+  }
+}

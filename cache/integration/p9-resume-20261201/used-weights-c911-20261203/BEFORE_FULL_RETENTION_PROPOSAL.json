@@ -1,0 +1,67 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_APPLIED_NO_PERSISTENCE_OR_FINANCIAL_PROOF",
+  "source": "9b70688a46094df347322a4cbf6285a9fb528da5",
+  "source_base": "c911da11286571aaf905eae7ac5c5c53f6c247a1",
+  "inspected_entry_source": "870bfa5ee85894e0c3a846c438f44421d415fcce",
+  "inspected_financial_receiver": "18e101fd2832f1b0cb2dd00f27b1c9ae12cac27b",
+  "same_original_public_api": {
+    "dto": "trader_domain.brain_used_weights.UsedWeightsBundleV1",
+    "producer": "OriginalUsedWeightsProducer(reader).capture(decision_record_hash, decision_id=...)",
+    "pure_projection": "capture_used_weights(original_evidence)",
+    "result": "UsedWeightsCapture(bundle: UsedWeightsBundleV1 | None, reason: str | None, unknown: original tuple)",
+    "bytes_and_hash": "bundle.canonical(); bundle.sha256()"
+  },
+  "named_hunks": [
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "symbol": "BrainService.bind_native_orders",
+      "proposal": "Borrow ONE OriginalDecisionEvidenceReader(self._journal,packs.get) for OriginalUsedWeightsProducer; inject into NativeBrainEntryPreparer on the existing owner. If the consumer also needs the same reader, pass it explicitly rather than a new parser/store/task."
+    },
+    {
+      "path": "src/trader/sys/service/brain_entry.py",
+      "symbols": [
+        "NativeBrainEntryPreparer.__init__",
+        "NativeBrainEntryPreparer.__call__",
+        "NativeBrainEntryPreparer._mapped"
+      ],
+      "proposal": "Capture once from the actual accepted physical decision prefix on the same retained pre-entry task, outside financial locks, before awaiting expectancy/financial I/O. Require matching original decision hash/id, final hash, and pack ref/fullSHA. Retain the SAME bundle through all subsequent checks; no recapture/current-at-close. Preserve original entry terms/deadline and the full actual ConfigurationGeneration bracket. Missing facts yields an explicit HOLD, never default weight or synthetic INV."
+    },
+    {
+      "path": "src/trader_domain/brain_entry_terms.py",
+      "symbol": "PreparedBrainEntry",
+      "proposal": "Add used_weights: UsedWeightsBundleV1 | None = None, preserving old three-argument callers. New AI sender requires the actual non-None bundle plus its existing immutable entry terms before using the financial receiver; absence never gets a fallback hash."
+    },
+    {
+      "path": "src/trader/sys/service/brain_orders.py",
+      "symbols": [
+        "BrainOrderConsumer._prepare_entry",
+        "BrainOrderConsumer._submit_result"
+      ],
+      "proposal": "Preserve the full PreparedBrainEntry carrier through SAME ONE submit_tool. Do not drop bundle/terms into an intent-only tuple. Existing safe HORIZON_FORWARDING_UNAVAILABLE remains until BOTH absolute entry-horizon receiver and bundle retention receiver exist and qualify."
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "symbols": [
+        "NativePaperPlans.capture_entry",
+        "_EntryCapture",
+        "_build_planned",
+        "_Planned",
+        "NativePaperPlans.retain_dispatch"
+      ],
+      "proposal": "Under the P11/Claude-owned receiver proposal, retain canonical used_weights_json + used_weights_sha256 as a pair in the SAME original task capture before locks/TX1, together with management_entry_json and actual generation. Verify actual accepted-entry decision/final/pack matches; forward unchanged into _Planned then SAME PRIMARY FULL origin payload. Explicit None omission preserves MANUAL/legacy bytes. No extra journal/table/FULL/worker or new generation invented from current state."
+    },
+    {
+      "path": "P11 strict origin readers/current format owner",
+      "proposal": "Pair explicit field acceptance or a reviewed format successor in ALL actual strict readers/recovery before writer admission. Existing v2 handling is not claimed compatible with extra fields. Check actual original payload/field caps; no new size cap guessed here. Return the retained original artifact/reference only after the existing FULL durable result."
+    }
+  ],
+  "native_source_bounds": [
+    "No ENTRY/PRIMARY FULL hook or physical native execution has been implemented by this NEW-only offer.",
+    "A standalone bundle hash, parsed DTO or this producer return is DATA, not financial acceptance, native custody, a registration receipt or learning admission.",
+    "Only original persisted pre-entry FULL bytes/hash may later supply P14 TradeIdentity.brain_weight_snapshot_hash; never post-close/current-state manufacture or first-H1/INV hash alias.",
+    "P14 consumes the SAME neutral DTO; per-horizon WeightSnapshot inputs and recorded PoolView shares remain separate. No single H1/H4 advisory role scalar is invented.",
+    "Advisory BULL/BEAR/RISK/FINAL numeric_weight_semantics is NOT_APPLICABLE; selected_in_outcome refers to actual original RoleVote. Absent member does not mean zero, original snapshot excluded/local_capped flags remain intact.",
+    "Calibration refs/hash identify the original FULL calibration record; no truncated document claims that full hash, and unrelated cells are not duplicated.",
+    "Linux tests, byte-size/runtime measurement, authenticated provider/native transport, financial FULL and restart/recovery remain UNRUN/UNKNOWN."
+  ]
+}

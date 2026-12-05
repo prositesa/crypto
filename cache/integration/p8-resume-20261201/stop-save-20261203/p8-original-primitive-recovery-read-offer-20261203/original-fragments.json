@@ -1,0 +1,180 @@
+{
+  "format": "p8.original-primitives-fragments.v1",
+  "head": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+  "path": "scripts/linux_gate.py",
+  "blob": "3f22e6f752d0a17847e57ea5daf981a641065060",
+  "bytes": 541795,
+  "sha256": "b2e8b5d7f02b5b03a9c8253d2a4ca8e18e02ce2b4fe29429c479a04f3fae3c61",
+  "clean_assignment_gate_lines": [
+    6100,
+    6329
+  ],
+  "clean_bytes": 15786,
+  "clean_sha256": "173d4865383a46f731d06fa954909311df822f7cf4372874e68ddbdd1ca5ea51",
+  "namespace_assignment_gate_lines": [
+    5620,
+    5769
+  ],
+  "fragments": [
+    {
+      "name": "_native_namespace_view",
+      "original_embedded_lines": [
+        2,
+        149
+      ],
+      "original_gate_lines": [
+        5621,
+        5768
+      ],
+      "bytes": 6383,
+      "sha256": "6fa337223e41099f4054c8120c348c4108b6cbf15f2806ccb50fcafddc54f92b",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def _native_namespace_view():\n    \"\"\"Fixed native self view. Metadata only; outer Root/birth/boot checks remain mandatory.\"\"\"\n    import ctypes\n    import errno\n    import os\n    import re\n    import stat\n\n    held = []\n    directories = []\n    proc_magic, ns_magic = 0x9FA0, 0x6E736673\n\n    def refuse():\n        raise ValueError(\"NATIVE_NAMESPACE_VIEW_REFUSED\")\n\n    def identity(meta):\n        return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)\n\n    def filesystem(fd, expected):\n        library = ctypes.CDLL(None, use_errno=True)\n        storage = ctypes.create_string_buffer(256)\n        if (ctypes.sizeof(ctypes.c_long) != 8\n                or library.fstatfs(fd, ctypes.byref(storage)) != 0\n                or ctypes.c_long.from_buffer(storage).value != expected):\n            refuse()\n\n    def directory(name, parent=None):\n        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC\n        fd = os.open(name, flags) if parent is None else os.open(name, flags, dir_fd=parent)\n        held.append(fd)\n        filesystem(fd, proc_magic)\n        before = os.fstat(fd)\n        named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(\n            name, dir_fd=parent, follow_symlinks=False)\n        if not stat.S_ISDIR(before.st_mode) or identity(before) != identity(named):\n            refuse()\n        directories.append((fd, name, parent, identity(before)))\n        return fd\n\n    def check_directories():\n        for fd, name, parent, expected in directories:\n            named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(\n                name, dir_fd=parent, follow_symlinks=False)\n            if identity(os.fstat(fd)) != expected or identity(named) != expected:\n                refuse()\n\n    def link_identity(parent, name):\n        before = os.stat(name, dir_fd=parent, follow_symlinks=False)\n        if not stat.S_ISLNK(before.st_mode):\n            refuse()\n        fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)\n        held.append(fd)\n        filesystem(fd, ns_magic)\n        native = os.fstat(fd)\n        if not stat.S_ISREG(native.st_mode) or native.st_dev < 0 or native.st_ino <= 0:\n            refuse()\n        named = os.stat(name, dir_fd=parent)\n        if ((native.st_dev, native.st_ino) != (named.st_dev, named.st_ino)\n                or identity(before) != identity(os.stat(name, dir_fd=parent, follow_symlinks=False))\n                or identity(native) != identity(os.fstat(fd))):\n            refuse()\n        return {\"dev\": native.st_dev, \"ino\": native.st_ino}\n\n    def missing(parent, name):\n        try:\n            os.stat(name, dir_fd=parent, follow_symlinks=False)\n        except FileNotFoundError as error:\n            if error.errno != errno.ENOENT:\n                raise\n            return True\n        return False\n\n    def offsets(parent):\n        fd = os.open(\"timens_offsets\", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC |\n                     os.O_NONBLOCK, dir_fd=parent)\n        held.append(fd)\n        filesystem(fd, proc_magic)\n        before = os.fstat(fd)\n        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:\n            refuse()\n        raw = bytearray()\n        while len(raw) <= 4096:\n            piece = os.read(fd, min(4097 - len(raw), 4096))\n            if not piece:\n                break\n            raw.extend(piece)\n        if (len(raw) > 4096 or identity(before) != identity(os.fstat(fd))\n                or identity(before) != identity(os.stat(\"timens_offsets\", dir_fd=parent,\n                                                        follow_symlinks=False))):\n            refuse()\n        result = {}\n        for line in raw.decode(\"ascii\").splitlines():\n            parts = line.split()\n            if (len(parts) != 3 or parts[0] not in {\"monotonic\", \"boottime\"}\n                    or parts[0] in result or re.fullmatch(r\"-?(?:0|[1-9][0-9]*)\", parts[1]) is None\n                    or re.fullmatch(r\"(?:0|[1-9][0-9]*)\", parts[2]) is None):\n                refuse()\n            seconds, nanoseconds = int(parts[1]), int(parts[2])\n            if not 0 <= nanoseconds < 1000000000:\n                refuse()\n            result[parts[0]] = {\"seconds\": seconds, \"nanoseconds\": nanoseconds}\n        if set(result) != {\"monotonic\", \"boottime\"}:\n            refuse()\n        return result\n\n    try:\n        proc = directory(\"/proc\")\n        process = directory(str(os.getpid()), proc)\n        ns = directory(\"ns\", process)\n        mandatory = {name: link_identity(ns, name) for name in (\"pid\", \"user\", \"mnt\")}\n        absent = (missing(ns, \"time\"), missing(ns, \"time_for_children\"),\n                  missing(process, \"timens_offsets\"))\n        if all(absent):\n            time_view = {\"state\": \"LSTAT_ABSENT\", \"paths\": [\"ns/time\", \"ns/time_for_children\",\n                                                            \"timens_offsets\"]}\n        elif any(absent):\n            refuse()\n        else:\n            current, children = link_identity(ns, \"time\"), link_identity(ns, \"time_for_children\")\n            if current != children:\n                refuse()\n            time_view = {\"state\": \"OBSERVED\", \"time\": current, \"time_for_children\": children,\n                         \"offsets\": offsets(process)}\n        check_directories()\n        if mandatory != {name: link_identity(ns, name) for name in (\"pid\", \"user\", \"mnt\")}:\n            refuse()\n        final_absent = (missing(ns, \"time\"), missing(ns, \"time_for_children\"),\n                        missing(process, \"timens_offsets\"))\n        if final_absent != absent:\n            refuse()\n        if not any(absent):\n            if (time_view[\"time\"] != link_identity(ns, \"time\")\n                    or time_view[\"time_for_children\"] != link_identity(ns, \"time_for_children\")\n                    or time_view[\"offsets\"] != offsets(process)):\n                refuse()\n        check_directories()\n        result = {\"format\": \"linux-gate.native-namespace-view.v1\", \"mandatory\": mandatory,\n                  \"time_interface\": time_view}\n    finally:\n        failure = None\n        for fd in reversed(held):\n            try:\n                os.close(fd)\n            except OSError as error:\n                failure = failure or error\n        if failure is not None:\n            raise ValueError(\"NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED\") from failure\n    return result"
+    },
+    {
+      "name": "refuse",
+      "original_embedded_lines": [
+        164,
+        165
+      ],
+      "original_gate_lines": [
+        6116,
+        6117
+      ],
+      "bytes": 67,
+      "sha256": "b8945ad7b9897a5add3a3cced5dbd0f01b32ee9754967a6f282e8f4b2a972d12",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def refuse():\n    raise SystemExit(\"ROOT_ROLE_CLEANUP_UNCONFIRMED\")"
+    },
+    {
+      "name": "identity",
+      "original_embedded_lines": [
+        167,
+        169
+      ],
+      "original_gate_lines": [
+        6119,
+        6121
+      ],
+      "bytes": 174,
+      "sha256": "2e887b044f4f479da12f07461882c5f6ce8f0848b99af3647ac6f47ae7750220",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def identity(meta):\n    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,\n            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)"
+    },
+    {
+      "name": "pairs",
+      "original_embedded_lines": [
+        171,
+        177
+      ],
+      "original_gate_lines": [
+        6123,
+        6129
+      ],
+      "bytes": 158,
+      "sha256": "440bc38d5d9c6f5eb885106c5820dc4a4bc93975e7618bd84d1d27915d8868bb",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def pairs(items):\n    result = {}\n    for name, value in items:\n        if name in result:\n            refuse()\n        result[name] = value\n    return result"
+    },
+    {
+      "name": "canonical",
+      "original_embedded_lines": [
+        179,
+        180
+      ],
+      "original_gate_lines": [
+        6131,
+        6132
+      ],
+      "bytes": 103,
+      "sha256": "7144e4dadace99cdccb63dfec514dd83f206f0d0bbbc046cd948b4f59efc3a99",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def canonical(body):\n    return json.dumps(body, sort_keys=True, separators=(\",\", \":\")).encode(\"ascii\")"
+    },
+    {
+      "name": "close_owned",
+      "original_embedded_lines": [
+        182,
+        184
+      ],
+      "original_gate_lines": [
+        6134,
+        6136
+      ],
+      "bytes": 58,
+      "sha256": "a6889b31aa006e05f390208bdca9b8e782d0cef03e28805704e4100d9e812d14",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def close_owned(fd):\n    owned.remove(fd)\n    os.close(fd)"
+    },
+    {
+      "name": "active",
+      "original_embedded_lines": [
+        186,
+        188
+      ],
+      "original_gate_lines": [
+        6138,
+        6140
+      ],
+      "bytes": 75,
+      "sha256": "52ed9af61bbd87a89e3d444c8b54ce271ba02b249d728e5d1be3c418aefb4f4a",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def active():\n    if select.select([timer], [], [], 0)[0]:\n        refuse()"
+    },
+    {
+      "name": "read_file",
+      "original_embedded_lines": [
+        190,
+        210
+      ],
+      "original_gate_lines": [
+        6142,
+        6162
+      ],
+      "bytes": 868,
+      "sha256": "09e8925f4af89570fa75f14442b094d3dce82f3fc3cc51b5f2ee6e1e92ff9c79",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def read_file(parent, name, limit):\n    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,\n                 dir_fd=parent)\n    owned.append(fd)\n    before = os.fstat(fd)\n    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)\n            or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444\n            or not 0 < before.st_size <= limit):\n        refuse()\n    data = bytearray()\n    while chunk := os.read(fd, min(65536, limit + 1 - len(data))):\n        active()\n        data.extend(chunk)\n        if len(data) > before.st_size:\n            refuse()\n    if len(data) != before.st_size or identity(os.fstat(fd)) != identity(before):\n        refuse()\n    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):\n        refuse()\n    close_owned(fd)\n    return bytes(data)"
+    },
+    {
+      "name": "require_retired_owner",
+      "original_embedded_lines": [
+        212,
+        244
+      ],
+      "original_gate_lines": [
+        6164,
+        6196
+      ],
+      "bytes": 1585,
+      "sha256": "110e87a77f5b33114080a4bc7d15714e44294533a88426bb21e381d6512fa7a1",
+      "emitted_AST_exact": true,
+      "invoked": true,
+      "text": "def require_retired_owner(parent):\n    # Candidate owner.json absence says NOTHING about the trusted initial process.\n    raw = read_file(parent, \"bootstrap-owner.json\", 4096)\n    body = json.loads(raw, object_pairs_hook=pairs)\n    keys = {\"format\", \"run\", \"dev\", \"ino\", \"pid\", \"pgid\", \"session\", \"start_ticks\",\n            \"boot_id\", \"namespaces\"}\n    if type(body) is not dict or set(body) != keys or raw != canonical(body):\n        refuse()\n    if body[\"format\"] != \"linux-gate.role-bootstrap-owner.v1\" or body[\"run\"] != run:\n        refuse()\n    for key in (\"dev\", \"ino\", \"pid\", \"pgid\", \"session\", \"start_ticks\"):\n        if type(body[key]) is not int or body[key] < (0 if key == \"dev\" else 1):\n            refuse()\n    if (body[\"dev\"], body[\"ino\"]) != expected_root:\n        refuse()\n    if not body[\"pid\"] == body[\"pgid\"] == body[\"session\"] or body[\"pid\"] == os.getpid():\n        refuse()\n    with open(\"/proc/sys/kernel/random/boot_id\", encoding=\"ascii\") as stream:\n        boot = stream.read(128).strip()\n    if body[\"boot_id\"] != boot:\n        refuse()\n    namespaces = _native_namespace_view()\n    if (type(body[\"namespaces\"]) is not dict\n            or canonical(body[\"namespaces\"]) != canonical(namespaces)):\n        refuse()\n    try:\n        pidfd = os.pidfd_open(body[\"pid\"])\n    except ProcessLookupError:\n        return  # No old process can be signalled. Success census is still mandatory.\n    owned.append(pidfd)\n    if not select.select([pidfd], [], [], 0)[0]:\n        refuse()  # Metadata-only retirement must NEVER stop a live/unknown owner.\n    close_owned(pidfd)"
+    },
+    {
+      "name": "capture",
+      "original_embedded_lines": [
+        246,
+        273
+      ],
+      "original_gate_lines": [
+        6198,
+        6225
+      ],
+      "bytes": 1126,
+      "sha256": "37be21f1852a4e0c94065340925987e67668d10b9b5976c28a9b08319dd619fb",
+      "emitted_AST_exact": false,
+      "invoked": false,
+      "text": "def capture(directory, prefix=\"\"):\n    result = {}\n    for name in sorted(os.listdir(directory)):\n        active()\n        if not prefix and name == \"namespace-census.json\":\n            continue\n        relative = prefix + name\n        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)\n        if (meta.st_uid, meta.st_gid) != (0, 0):\n            refuse()\n        link = None\n        if stat.S_ISDIR(meta.st_mode):\n            fd = os.open(name, flags, dir_fd=directory)\n            owned.append(fd)\n            if identity(os.fstat(fd)) != identity(meta):\n                refuse()\n            result.update(capture(fd, relative + \"/\"))\n            close_owned(fd)\n        elif stat.S_ISLNK(meta.st_mode):\n            if meta.st_nlink != 1:\n                refuse()\n            link = os.readlink(name, dir_fd=directory)\n        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:\n            refuse()\n        if identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != identity(meta):\n            refuse()\n        result[relative] = {\"stat\": list(identity(meta)), \"link\": link}\n    return result"
+    }
+  ]
+}

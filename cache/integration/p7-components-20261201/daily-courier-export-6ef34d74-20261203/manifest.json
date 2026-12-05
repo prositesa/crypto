@@ -1,0 +1,122 @@
+{
+  "state": "FROZEN_MATCHING_COURIER_ADDENDUM",
+  "base_head": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "path": "scripts/linux_trade_portal_control.py",
+  "before_git_blob": "97a14c8e8c94bedd94d9aeb2ee5572c4644b2f57",
+  "before_sha256": "b30df8912e66d9cf7fca5ddc0279b4f11d6d38c0af9a44894ab1fc2b587f8e3e",
+  "after_sha256": "f7e803924a8145f33cae6692133605ce511a60f055b01d8826ce991f3e72112c",
+  "patch_sha256": "cbc42e529ce335b88b15b4dd6d353737e8cbd5dfef5251eb08c5a03828dfbdf7",
+  "patch_bytes": 1215,
+  "added_export_rows": [
+    "src/trader/agent/brain/final_labels.py",
+    "src/trader/agent/brain/labels.py",
+    "src/trader_domain/brain_final_label_state.py",
+    "src/trader/sys/service/brain_snapshots.py"
+  ],
+  "prior_order_preserved": true,
+  "all_other_ast_identical": true,
+  "producer_source": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-deferred-13643-20261203",
+    "patch_sha256": "a212d0f25b5c564b2ebbfbf8ea3ef595d942616873b0ff48061f4508e890e278"
+  },
+  "actual_import_edges": [
+    {
+      "path": "src/trader/agent/brain/final_labels.py",
+      "module_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "module_bytes": 20836,
+      "actual_importer": "src/trader/agent/brain/scores.py",
+      "actual_importer_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+      "actual_import_module": "trader.agent.brain.final_labels",
+      "import_line": 21,
+      "imported_names": [
+        "final_score_cells"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/labels.py",
+      "module_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "module_bytes": 437,
+      "actual_importer": "src/trader/agent/brain/final_labels.py",
+      "actual_importer_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "actual_import_module": "trader.agent.brain.labels",
+      "import_line": 9,
+      "imported_names": [
+        "LabelRefusedError"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_final_label_state.py",
+      "module_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "module_bytes": 7366,
+      "actual_importer": "src/trader_domain/brain_records.py",
+      "actual_importer_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "actual_import_module": "trader_domain.brain_final_label_state",
+      "import_line": 123,
+      "imported_names": [
+        "FinalLabelEvidenceV1",
+        "FinalLabelTargetV1"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_snapshots.py",
+      "module_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6",
+      "module_bytes": 3978,
+      "actual_importer": "src/trader/sys/service/brain.py",
+      "actual_importer_sha256": "d658a8d049c3334d2cf3d2c93cb7a6d7edcdc63d9eeb39a9bb7add6f668f77ee",
+      "actual_import_module": "trader.sys.service.brain_snapshots",
+      "import_line": 63,
+      "imported_names": [
+        "production_daily_snapshots"
+      ]
+    }
+  ],
+  "actual_consumer": {
+    "export": "_export requires declared rows present and skips every source path outside EXPORT_SOURCE",
+    "native_child": "_child uses PUBLIC_PREFIX/source/src and PUBLIC_PREFIX/source then imports actual trade_portal_native_controls",
+    "source16": "_root_auxiliary_controls loads protected captured fixed fixture; public child receives only declared public exports",
+    "actual_existing_import_control": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+    "import_control_source_sha256": "0e12051657c74ae9f5fe0466e8eb4db950746ae70ac44aa0029c87b90c5d5531",
+    "new_test": false,
+    "reason": "reuse meaningful exact finite-export subprocess import/Domain parser control; no mirror membership test"
+  },
+  "source16_fixture": {
+    "path": "tests/unit/dash/test_server_inherited_tls.py",
+    "sha256": "48915a29f608970165ee7a8df8528c255fe8d1f741cf47d10525bf525045d0f8",
+    "pin_unchanged": true,
+    "script_sha256": "a50b8002006fa0d71d4d63e8262745f9d2c35cff9359edfb5d1603f1e70601a5",
+    "script_bytes": 3739,
+    "script_compile": "PASS_UNCHANGED_NO_EXECUTION",
+    "cases": 6
+  },
+  "preserved": [
+    "fixture489/current and historical pins",
+    "all cases/guards/limits/permissions/roles/lifetimes",
+    "Gate_BRAIN_COMPOSED public-source packaging",
+    "container_checks Root-only source rows",
+    "all frozen thirteen-path packets"
+  ],
+  "static": {
+    "outer_compile": "PASS1",
+    "embedded_SCRIPT_compile": "PASS1_UNCHANGED_NO_EXECUTION",
+    "ruff": {
+      "exit": 0,
+      "targets": 1,
+      "result": "All checks passed!",
+      "tool_chunk": "25dcf0"
+    },
+    "format": {
+      "exit": 0,
+      "targets": 1,
+      "result": "1 file already formatted",
+      "tool_chunk": "afd52e"
+    }
+  },
+  "windows_runtime": false,
+  "linux": "UNRUN",
+  "native": "UNRUN",
+  "phase_acceptance": false,
+  "unified_hunk_count": 3,
+  "inserted_source_rows": 4,
+  "removed_source_rows": 0,
+  "forwarding": "bounded four-row content patch only on later shared Root c0c variant; no whole script or source pin substitution"
+}

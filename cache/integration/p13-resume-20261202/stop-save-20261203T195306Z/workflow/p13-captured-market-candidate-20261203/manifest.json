@@ -1,0 +1,68 @@
+{
+  "status": "CANDIDATE_UNAPPLIED",
+  "base": "6d03da2069f35a66463ed366d28ff4172b7fad48",
+  "author_mutated": false,
+  "runtime_sql_tests": "UNRUN",
+  "scope": "Original four immutable DTO inputs at PaperMarket/PaperVenue consumer only; no RAW producer/clock/Source authority",
+  "paths": [
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "before_sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948",
+      "after_sha256": "3f1a9646b6f42bce1393a7358700b5aa33fa1410950d9c9d6f4d685f5987d909",
+      "afterimage": "afterimages/src/trader/adapters/paper/market.py",
+      "before_blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+      "after_blob": "188505e73f1048bfa589171a50a9bf441d6c4e27"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "e1e4fb5fede60c295e2acbaa29eeb13e692921a3843edf605456d41f79057e3c",
+      "after_sha256": "24d5225408f3c25a0436256ac028549da2096ad7a2e7b935e2cee08768bcd4dd",
+      "afterimage": "afterimages/src/trader/adapters/paper/venue.py",
+      "before_blob": "f5375435cc6f33819be53b6399e7c36816e9c09a",
+      "after_blob": "d032bf0892ee119fc75d6c0af972c04ce39de7eb"
+    },
+    {
+      "path": "tests/unit/paper/test_market.py",
+      "before_sha256": "0ba002c9fe3e151da62a22d44090d1f0aa003886c0639388c540832a074b8e5e",
+      "after_sha256": "17757a985988eea1ad9d3e0ddc55655b3df8cf0f5d56875d7083db82e2ed6cfc",
+      "afterimage": "afterimages/tests/unit/paper/test_market.py",
+      "before_blob": "f8cc794805ee7120d49d22a7ea4f62738c6af311",
+      "after_blob": "ca383b544d3c56e2ab517fc7e8c99bccafaef8f3"
+    }
+  ],
+  "immutability": {
+    "SymbolSnapshot/BookTop/MarkPriceTick/SessionState": "frozen native dataclasses",
+    "ContractRecord": "ExchangeModel(frozen=True), scalar/Decimal fields",
+    "BookView": "frozen dataclass; Level=tuple[Decimal,Decimal], sides tuple[Level,...]",
+    "SymbolVerdict/InputVerdict": "frozen dataclasses; evidence tuple[tuple[str,int],...], enums/scalars/tuples",
+    "PaperContractPrint": "_Facts frozen strict; InstrumentKey frozen native dataclass"
+  },
+  "kept": [
+    "legacy None getter path and original v1 fields",
+    "trade once/digest semantics",
+    "all original listing/age/booklineage/quality/regression/nativeCore validation",
+    "original functional deadline; no capture timestamp or origin claim",
+    "no Core/feed/keeper/source writes"
+  ],
+  "new_direct_cases": 11,
+  "patch_sha256": "a41c266e66d2c22bcc1646ecd31ff65268ff6c0ded2be354753d7764cfdc5bbc",
+  "api": {
+    "captured_alias": "tuple[SymbolSnapshot|None,BookView|None,PaperContractPrint|None,SymbolVerdict|None]",
+    "observe_trade": "observe_trade(key, trade, *, captured: Mapping[InstrumentKey,CapturedMarketInputs]|None=None)",
+    "market_observation": "observation(profile,prior,clock,*,max_age_ns,captured:CapturedMarketInputs|None=None)",
+    "availability": "explicit missing configured map key/whole null entry raises unavailable; missing tuple facts preserve original absence/quality refusals; never latest fallback",
+    "lifetime": "dict(captured) before first await, native frozen nested DTOs retained; frame sequence/new_book from real committed prior, frame UTC from original operation clock after await",
+    "legacy": "None retains original getter order/checks and every v1 field/byte; digest unchanged; existing duplicate returns original saved result",
+    "producer": "P10 retains RAW receipt capture/metadata attribution before queue; no native capture/Source/quality grant"
+  },
+  "static": {
+    "ruff_3": "PASS",
+    "format_3": "PASS stdin byte-exact",
+    "compile_AST_3": "PASS no product imports/execution",
+    "mypy_shadow_3": "PASS --follow-imports=silent --no-incremental --no-sqlite-cache --cache-dir nul",
+    "preserved": "every original market admission if exact; other market/venue methods, trade digest, all old test definitions AST exact",
+    "first_statics_repaired": "typed MarketFrame LiquidityLevel oracle shape; import order; extracted shared original verdict checks/lifecycle assertions for complexity; removed now-unused old C901 noqa",
+    "author_mutated": false,
+    "runtime_SQL_pytest": "UNRUN"
+  }
+}

@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P14-MONITOR-1677DD-XB-20261203",
+ "head": "1677dd55e7bdc5498f825fc9d10e0eec7b53453a",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash"
+ ],
+ "started_utc": "2026-12-03T14:37:22.184161+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 182840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 95.3,
+   "tail": "{\"files\": 3130, \"directories\": 227, \"skipped\": 0}",
+   "files": 3130,
+   "directories": 227,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 37.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 28
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash",
+      "kind": "failed",
+      "fingerprint": "55f4ee3a4d84b2ea0e74583208b08d2906fe8205146cc69bc7915b16f9c377fa",
+      "lines": [
+       "E   trader.store.repos.promotion.PromotionStoreError: PROMOTION_NEW_PIN_REQUIRES_DEMOTION"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

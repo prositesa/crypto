@@ -1,0 +1,15 @@
+--- a/controllers/browser_flow_controls.py
++++ b/controllers/browser_flow_controls.py
+@@ -11,9 +11,9 @@
+ import sys
+ from unittest.mock import patch
+ 
+-INPUT_RECORD_SHA256 = "bcbb541d446b6fee434018539e53bbc4fd72c8bbf9214104217843c448e5873d"
+-SOURCE_HEAD = "59bc69d966b87423e4309b12adab32f5f13cad97"
+-MANIFEST_SHA256 = "b5f8e5dae23fb63dab7e63e636585f6894af8b5f3086fa967999719b44ae62c9"
++INPUT_RECORD_SHA256 = "f8bd6e461b565143da4fd88fef88d859f53bf34e0bc93d6ef9b2ea75b3543369"
++SOURCE_HEAD = "5a86f8c152480e5c27e92e9a51b045c9cf3a0cb4"
++MANIFEST_SHA256 = "9aa82c5e11aa97fdad0e0689734b68c40326b85b181063b45411d7cf307b223d"
+ CASE = "portal-v2"
+ NODE = "tests/browser/portal_v2.py::test_real_chromium_portal_v2"
+ SCOPE = "PORTAL_V2_BROWSER_ONLY"

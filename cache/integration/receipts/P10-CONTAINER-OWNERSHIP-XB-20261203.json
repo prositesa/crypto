@@ -1,0 +1,101 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P10-CONTAINER-OWNERSHIP-XB-20261203",
+ "label": "P10-CONTAINER-OWNERSHIP-XB-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P10-CONTAINER-OWNERSHIP-XB-20261203",
+  "--",
+  "tests/architecture",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_container_ownership.py",
+  "tests/unit/scaffold/test_dependency_resolve.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T16:56:07Z",
+  "head": "dde2d765c7b0c202ebc962240af474f16c58d288",
+  "tree": "a426c2b9dd9b3d9f4d8e4369345f17d69a7cc374",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "8aa81c7fed2a63c218b76ca155d2642d870addcf89eaf7bef7a7acb3cb768627"
+ },
+ "after": {
+  "utc": "2026-12-03T17:23:21Z",
+  "head": "dde2d765c7b0c202ebc962240af474f16c58d288",
+  "tree": "a426c2b9dd9b3d9f4d8e4369345f17d69a7cc374",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "8aa81c7fed2a63c218b76ca155d2642d870addcf89eaf7bef7a7acb3cb768627"
+ },
+ "scope": {
+  "base": "2e7f68242ef66b12d148a4be5fa44a5fb7535944",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening/h3/test_tripwire_mutations.py",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_container_ownership.py",
+   "tests/unit/scaffold/test_dependency_resolve.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_container_ownership.py",
+    "tests/unit/scaffold/test_dependency_resolve.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_container_ownership.py",
+    "tests/unit/scaffold/test_dependency_resolve.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+   ],
+   "pregate_stdout_sha256": "524d9dae8e6c7cf21081ee9986203fab1f3893d73616c382986f5fde6896c18d",
+   "source_head": "dde2d765c7b0c202ebc962240af474f16c58d288",
+   "source_tree": "a426c2b9dd9b3d9f4d8e4369345f17d69a7cc374",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P10-CONTAINER-OWNERSHIP-XB-20261203: pytest-B: 6 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 721636
+}

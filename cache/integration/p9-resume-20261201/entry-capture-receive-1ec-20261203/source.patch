@@ -1,0 +1,1572 @@
+diff --git a/config/settings/defaults.export.toml b/config/settings/defaults.export.toml
+index a6703d4bd3..4cf491271c 100644
+--- a/config/settings/defaults.export.toml
++++ b/config/settings/defaults.export.toml
+@@ -903,3 +903,20 @@
+ "ensemble.weights.half_life_days" = 30
+ # ensemble.weights.step_cap: class H, AI reach NEVER; brain PLAN5.4 B4/B6/B9; proposed defaults to be calibrated; HUMAN-owned ensemble settings
+ "ensemble.weights.step_cap" = "0.10"
++
++# manage.be_r: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
++"manage.be_r" = "1.0"
++# manage.funding.tau_s: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
++"manage.funding.tau_s" = 600
++# manage.trail.activate_r: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
++"manage.trail.activate_r" = "1.5"
++# manage.trail.m: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
++"manage.trail.m" = "3"
++# manage.tradfi.weekend_hold: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
++"manage.tradfi.weekend_hold" = false
++# manage.btc_shock_be: class H, AI reach NEVER; AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment
++"manage.btc_shock_be" = true
++# manage.review.interval_s: class H, AI reach NEVER; P10-11 PLAN OP17: four-hour review cadence; native positive seconds
++"manage.review.interval_s" = 14400
++# manage.review.max_per_day: class H, AI reach NEVER; P10-11 PLAN K17/OP17: at most 24 review calls daily across providers
++"manage.review.max_per_day" = 24
+diff --git a/src/trader/config/keys.py b/src/trader/config/keys.py
+index 8d8d9d66ba..1d7807726e 100644
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -52,6 +52,7 @@ when the registry is built, so a wrong default cannot ship.
+ 
+ import ipaddress
+ import re
++from dataclasses import replace
+ from decimal import Decimal
+ from enum import StrEnum
+ from types import MappingProxyType
+@@ -90,6 +91,16 @@ from trader_domain.clock import (
+ from trader_domain.contract_family import ContractFamily
+ from trader_domain.exchange_models import MarginType
+ from trader_domain.key_model import ExchangeKeyModel
++from trader_domain.manage_params import (
++    KEY_BE_R,
++    KEY_BTC_SHOCK_BE,
++    KEY_FUNDING_TAU_S,
++    KEY_TRADFI_WEEKEND_HOLD,
++    KEY_TRAIL_ACTIVATE_R,
++    KEY_TRAIL_M,
++    MANAGE_FIXED_FLAGS,
++    MANAGE_PARAM_SPECS,
++)
+ from trader_domain.market_models import StreamHost
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_limits import (
+@@ -3024,6 +3035,94 @@ PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
+ )
+ 
+ 
++_P11_MANAGE: Final = "AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment"
++_MANAGE_SPECS: Final = MappingProxyType({spec.name: spec for spec in MANAGE_PARAM_SPECS})
++
++
++def _manage_parameter_check(name: str) -> ValueCheck:
++    """Reuse the original ParamSpec grid for a strict Decimal or whole-second key."""
++    spec = _MANAGE_SPECS[name]
++
++    def check(value: object) -> str | None:
++        if isinstance(value, Decimal):
++            number = value
++        elif isinstance(value, int) and not isinstance(value, bool):
++            number = Decimal(value)
++        else:
++            return "management parameter requires its native numeric type"
++        if not spec.contains(number):
++            return "management parameter is outside its original ParamSpec grid or bounds"
++        return None
++
++    return check
++
++
++def _manage_decimal_key(name: str) -> Key[Decimal]:
++    spec = _MANAGE_SPECS[name]
++    return replace(
++        decimal_key(
++            name,
++            default=spec.default,
++            ge=spec.lo,
++            le=spec.hi,
++            source=_P11_MANAGE,
++        ),
++        check=_manage_parameter_check(name),
++    )
++
++
++MANAGE_BE_R: Final = _manage_decimal_key(KEY_BE_R)
++MANAGE_FUNDING_TAU_S: Final = replace(
++    int_key(
++        KEY_FUNDING_TAU_S,
++        default=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].default),
++        ge=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].lo),
++        le=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].hi),
++        source=_P11_MANAGE,
++    ),
++    check=_manage_parameter_check(KEY_FUNDING_TAU_S),
++)
++MANAGE_TRAIL_ACTIVATE_R: Final = _manage_decimal_key(KEY_TRAIL_ACTIVATE_R)
++MANAGE_TRAIL_M: Final = _manage_decimal_key(KEY_TRAIL_M)
++MANAGE_TRADFI_WEEKEND_HOLD: Final = bool_key(
++    KEY_TRADFI_WEEKEND_HOLD,
++    default=MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD],
++    source=_P11_MANAGE,
++)
++MANAGE_BTC_SHOCK_BE: Final = bool_key(
++    KEY_BTC_SHOCK_BE,
++    default=MANAGE_FIXED_FLAGS[KEY_BTC_SHOCK_BE],
++    source=_P11_MANAGE,
++)
++PHASE_11_MANAGE_KEYS: Final[tuple[AnyKey, ...]] = (
++    MANAGE_BE_R,
++    MANAGE_FUNDING_TAU_S,
++    MANAGE_TRAIL_ACTIVATE_R,
++    MANAGE_TRAIL_M,
++    MANAGE_TRADFI_WEEKEND_HOLD,
++    MANAGE_BTC_SHOCK_BE,
++)
++"""Only the four sourced ParamSpecs and two flags; seven numeric policies stay L0 constants."""
++
++MANAGE_REVIEW_INTERVAL_S: Final = int_key(
++    "manage.review.interval_s",
++    default=14400,
++    ge=1,
++    source="P10-11 PLAN OP17: four-hour review cadence; native positive seconds",
++)
++MANAGE_REVIEW_MAX_PER_DAY: Final = int_key(
++    "manage.review.max_per_day",
++    default=24,
++    ge=1,
++    le=24,
++    source="P10-11 PLAN K17/OP17: at most 24 review calls daily across providers",
++)
++PHASE_11_REVIEW_KEYS: Final[tuple[AnyKey, ...]] = (
++    MANAGE_REVIEW_INTERVAL_S,
++    MANAGE_REVIEW_MAX_PER_DAY,
++)
++
++
+ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
+     *STEP_1B_KEYS,
+     *PHASE_2_KEYS,
+@@ -3049,6 +3148,8 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
+     *SETTLEMENT_KEYS,
+     *LINUX_SERVICE_KEYS,
+     *BRAIN_KEYS,
++    *PHASE_11_MANAGE_KEYS,
++    *PHASE_11_REVIEW_KEYS,
+ )
+ 
+ 
+diff --git a/src/trader/config/registry.py b/src/trader/config/registry.py
+index 40b9ab799d..90f5f6d894 100644
+--- a/src/trader/config/registry.py
++++ b/src/trader/config/registry.py
+@@ -214,6 +214,7 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
+         "data.",
+     ),
+     *_h_never("ARCHITECTURE, MARKET_INTELLIGENCE", "trigger.", "intel."),
++    *_h_never("ARCHITECTURE", "manage.", note="AR-P-11: original entry management policy"),
+     NamespaceRule(
+         "universe.eligible.",
+         KeyClass.C,
+diff --git a/src/trader/store/repos/paper_protection.py b/src/trader/store/repos/paper_protection.py
+index ea5bd507f5..46a69b9f6c 100644
+--- a/src/trader/store/repos/paper_protection.py
++++ b/src/trader/store/repos/paper_protection.py
+@@ -395,7 +395,7 @@ def _fold_protection_history(
+     document = loads_strict(value.plan_origin_json.encode("ascii"))
+     if type(document) is not dict:
+         return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+-    if document.get("format") == "trader.native-plan-origin.v1":
++    if document.get("format") in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}:
+         if state.plan is not None and state.plan != value.plan_origin_json:
+             return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
+         return replace(state, plan=value.plan_origin_json)
+@@ -466,7 +466,10 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only
+             document = loads_strict(prior.plan_origin_json.encode("ascii"))
+             if type(document) is not dict:
+                 raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+-            if document.get("format") == "trader.native-plan-origin.v1":
++            if document.get("format") in {
++                "trader.native-plan-origin.v1",
++                "trader.native-plan-origin.v2",
++            }:
+                 if plan is not None and plan != prior.plan_origin_json:
+                     raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
+                 plan = prior.plan_origin_json
+@@ -495,7 +498,9 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only
+         facts = _PLAN_FACTS_ADAPTER.validate_json(document["facts_json"], strict=True)
+         request = _ORDER_REQUEST_ADAPTER.validate_json(document["request_json"], strict=True)
+         approval.verify()
+-        return PrimaryPlanFields(approval, spec, facts, request)
++        return PrimaryPlanFields(
++            approval, spec, facts, request, document.get("management_entry_json")
++        )
+ 
+     fields = primary_plan_fields(plan, build_plan)
+     approval, spec, facts, request = fields.approval, fields.spec, fields.facts, fields.request
+diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
+index e1b876a999..fc9cd9aefe 100644
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -160,6 +160,12 @@ def _canonical_text(value: str) -> bytes:
+     return encoded
+ 
+ 
++def _canonical_plan_field(name: str, value: str) -> None:
++    encoded = _canonical_text(value)
++    if name == "management_entry_json" and type(loads_strict(encoded)) is not dict:
++        raise ValueError("PAPER_RISK_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
++
++
+ def _dispatch_record_from_json(data: bytes) -> DispatchRecord:
+     """Decode supplied dispatch DATA; no currentness or physical authority."""
+ 
+@@ -329,16 +335,23 @@ class PaperRiskEvent(BaseModel):
+                 "request_json",
+                 "record_json",
+             }
++            expected.update(
++                {"management_entry_json"}
++                if isinstance(origin, dict)
++                and origin.get("format") == "trader.native-plan-origin.v2"
++                else set()
++            )
+             if (
+                 not isinstance(origin, dict)
+                 or set(origin) != expected
+                 or any(type(value) is not str for value in origin.values())
+-                or origin["format"] != "trader.native-plan-origin.v1"
++                or origin["format"]
++                not in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}
+                 or origin["record_json"] != self.dispatch_json
+             ):
+                 raise ValueError("PAPER_RISK_ORIGINAL_PLAN_BINDING_REQUIRED")
+             for name in expected - {"format"}:
+-                _canonical_text(origin[name])
++                _canonical_plan_field(name, origin[name])
+             self._original_plan_models(origin)
+         return self
+ 
+@@ -2744,10 +2757,10 @@ class PaperRiskRepository:
+                 value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+                 text = value.plan_origin_json
+                 origin = None if text is None else loads_strict(text.encode("ascii"))
+-                if (
+-                    type(origin) is not dict
+-                    or origin.get("format") != "trader.native-plan-origin.v1"
+-                ):
++                if type(origin) is not dict or origin.get("format") not in {
++                    "trader.native-plan-origin.v1",
++                    "trader.native-plan-origin.v2",
++                }:
+                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_PLAN_REQUIRED")
+                 full = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
+                 expected = {name: getattr(full, name) for name in OrderRequest.model_fields}
+diff --git a/src/trader/sys/service/management_entry_capture.py b/src/trader/sys/service/management_entry_capture.py
+new file mode 100644
+index 0000000000..dfb71550dc
+--- /dev/null
++++ b/src/trader/sys/service/management_entry_capture.py
+@@ -0,0 +1,215 @@
++"""Closed entry DATA for the original before-PRIMARY-FULL capture.
++
++This is a Core leaf because selection uses the caller's actual Settings. It
++owns no journal, first-fill actor, configuration observer or execution grant.
++The caller supplies the accepted owner's original sealed entries.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from decimal import Decimal
++from typing import Final, Protocol, runtime_checkable
++
++from pydantic import TypeAdapter
++
++from trader.config.settings import Settings
++from trader.sys.service.management_settings import management_settings
++from trader_domain.brain_ids import Sha256Hex
++from trader_domain.brain_outputs import DecisionAction, DecisionV2, structured_view
++from trader_domain.brain_records import (
++    AiCallRecord,
++    AiCallRecordV3,
++    DecisionRecordV2,
++    DecisionRecordV3,
++    JournalEntry,
++    chain,
++)
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
++from trader_domain.learn_adapt import ParamValue
++from trader_domain.manage_params import checked_values
++from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
++
++_FORMAT: Final = "trader.native-management-entry-origin.v1"
++_ACCEPTED_ENTRY_FIELDS: Final = 3
++_FIELDS: Final = frozenset(
++    {
++        "format",
++        "intent",
++        "decision",
++        "decision_record_hash",
++        "final_call_record_hash",
++        "parameter_values",
++        "tradfi_weekend_hold",
++        "btc_shock_be",
++    }
++)
++_ENTRY_ACTIONS: Final = {
++    IntentAction.ENTER_LONG: DecisionAction.ENTER_LONG,
++    IntentAction.ENTER_SHORT: DecisionAction.ENTER_SHORT,
++}
++
++
++@runtime_checkable
++class AcceptedManagementEntries(Protocol):
++    """The existing book-bound P9 read method, without a new authority projection."""
++
++    def accepted_entry(
++        self, decision_id: str
++    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None: ...
++
++
++def _check_flag(value: object) -> None:
++    if type(value) is not bool:
++        raise TypeError("management entry flags are native bools")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class NativeManagementEntryOrigin:
++    """One durable original-entry record, without current review-queue settings."""
++
++    intent: TradeIntent
++    decision: DecisionV2
++    decision_record_hash: str
++    final_call_record_hash: str
++    parameter_values: tuple[ParamValue, ...]
++    tradfi_weekend_hold: bool
++    btc_shock_be: bool
++
++    def __post_init__(self) -> None:
++        if type(self.intent) is not TradeIntent or type(self.decision) is not DecisionV2:
++            raise TypeError("native original intent and DecisionV2 required")
++        intent, decision = self.intent, self.decision
++        if (
++            intent.book is not RiskBook.PAPER
++            or decision.book is not intent.book
++            or intent.decision_id is None
++            or intent.symbol != decision.symbol
++            or _ENTRY_ACTIONS.get(intent.action) is not decision.action
++        ):
++            raise ValueError("management entry belongs to one original PAPER decision")
++        if (
++            intent.protection is None
++            or intent.protection.stop is None
++            or intent.protection.stop.trigger_price != Decimal(decision.stop.price)
++        ):
++            raise ValueError("management entry preserves the original decision stop")
++        for record_hash in (self.decision_record_hash, self.final_call_record_hash):
++            TypeAdapter(Sha256Hex).validate_python(record_hash, strict=True)
++        if type(self.parameter_values) is not tuple:
++            raise TypeError("management entry values are an immutable tuple")
++        checked_values(self.parameter_values)
++        _check_flag(self.tradfi_weekend_hold)
++        _check_flag(self.btc_shock_be)
++
++
++def capture_management_entry(
++    settings: Settings,
++    intent: TradeIntent,
++    accepted: tuple[DecisionV2, JournalEntry, JournalEntry],
++) -> NativeManagementEntryOrigin:
++    """Bind the accepted owner's existing result; no parser or authority fallback."""
++    if (
++        type(settings) is not Settings
++        or type(intent) is not TradeIntent
++        or type(accepted) is not tuple
++        or len(accepted) != _ACCEPTED_ENTRY_FIELDS
++    ):
++        raise TypeError("original Settings and accepted-entry tuple required")
++    decision, decision_entry, final_entry = accepted
++    if type(decision) is not DecisionV2:
++        raise TypeError("the accepted owner's original DecisionV2 required")
++    for entry in (decision_entry, final_entry):
++        if (
++            type(entry) is not JournalEntry
++            or chain(entry.prev_hash, entry.record) != entry.record_hash
++        ):
++            raise ValueError("management entry preserves sealed original journal identities")
++    record, final = decision_entry.record, final_entry.record
++    if isinstance(record, DecisionRecordV2) and isinstance(final, AiCallRecord):
++        book: str = record.book
++    elif isinstance(record, DecisionRecordV3) and isinstance(final, AiCallRecordV3):
++        origin = record.final_origin
++        if origin is None or record.final_call_record_hash != final_entry.record_hash:
++            raise ValueError("management entry requires the original PAPER FINAL origin")
++        book = origin.book.value
++    else:
++        raise TypeError("original matching decision and FINAL call entry families required")
++    link = record.outcome.final
++    if (
++        link is None
++        or record.decision_id != intent.decision_id
++        or book != intent.book.value
++        or record.outcome.symbol != intent.symbol
++        or record.outcome.action is not decision.action
++        or (record.episode_id, record.cycle_id) != (final.episode_id, final.cycle_id)
++        or (link.request_id, link.provider, link.account_id)
++        != (final.request_id, final.result.provider_id, final.result.account_id)
++        or record.outcome.pack_ref != final.pack_ref
++        or link.structured_sha256 != canonical_sha256(structured_view(decision))
++    ):
++        raise ValueError("management entry references differ from the accepted original decision")
++    selected = management_settings(settings)
++    return NativeManagementEntryOrigin(
++        intent=intent,
++        decision=decision,
++        decision_record_hash=decision_entry.record_hash,
++        final_call_record_hash=final_entry.record_hash,
++        parameter_values=selected.parameter_values,
++        tradfi_weekend_hold=selected.tradfi_weekend_hold,
++        btc_shock_be=selected.btc_shock_be,
++    )
++
++
++def management_entry_bytes(origin: NativeManagementEntryOrigin) -> bytes:
++    """Canonical closed origin bytes; no raw FINAL call or lifetime token is copied."""
++    if type(origin) is not NativeManagementEntryOrigin:
++        raise TypeError("native management entry origin required")
++    return canonical_bytes(
++        {
++            "format": _FORMAT,
++            "intent": loads_strict(TypeAdapter(TradeIntent).dump_json(origin.intent)),
++            "decision": loads_strict(TypeAdapter(DecisionV2).dump_json(origin.decision)),
++            "decision_record_hash": origin.decision_record_hash,
++            "final_call_record_hash": origin.final_call_record_hash,
++            "parameter_values": loads_strict(
++                TypeAdapter(tuple[ParamValue, ...]).dump_json(origin.parameter_values)
++            ),
++            "tradfi_weekend_hold": origin.tradfi_weekend_hold,
++            "btc_shock_be": origin.btc_shock_be,
++        }
++    )
++
++
++def decode_management_entry(raw: bytes) -> NativeManagementEntryOrigin:
++    """Read only explicit stored values; absent legacy origins have no reconstruction."""
++    data = loads_strict(raw)
++    if (
++        type(data) is not dict
++        or set(data) != _FIELDS
++        or data["format"] != _FORMAT
++        or canonical_bytes(data) != raw
++    ):
++        raise ValueError("canonical closed management entry origin required")
++    origin = NativeManagementEntryOrigin(
++        intent=TypeAdapter(TradeIntent).validate_json(canonical_bytes(data["intent"]), strict=True),
++        decision=TypeAdapter(DecisionV2).validate_json(
++            canonical_bytes(data["decision"]), strict=True
++        ),
++        decision_record_hash=TypeAdapter(Sha256Hex).validate_python(
++            data["decision_record_hash"], strict=True
++        ),
++        final_call_record_hash=TypeAdapter(Sha256Hex).validate_python(
++            data["final_call_record_hash"], strict=True
++        ),
++        parameter_values=TypeAdapter(tuple[ParamValue, ...]).validate_json(
++            canonical_bytes(data["parameter_values"]), strict=True
++        ),
++        tradfi_weekend_hold=TypeAdapter(bool).validate_python(
++            data["tradfi_weekend_hold"], strict=True
++        ),
++        btc_shock_be=TypeAdapter(bool).validate_python(data["btc_shock_be"], strict=True),
++    )
++    if management_entry_bytes(origin) != raw:
++        raise ValueError("management entry origin spelling differs")
++    return origin
+diff --git a/src/trader/sys/service/management_settings.py b/src/trader/sys/service/management_settings.py
+new file mode 100644
+index 0000000000..9427518d0c
+--- /dev/null
++++ b/src/trader/sys/service/management_settings.py
+@@ -0,0 +1,73 @@
++"""P11 policy values from the caller's actual immutable Settings snapshot.
++
++This is configuration DATA, not a generation observer or execution capability.
++The production entry factory must capture and recheck the original configuration
++generation before freezing the actual first-fill profile. This adapter neither
++supplies that generation nor falls back to defaults when its Settings is absent.
++Existing trades recover their saved profile rather than rereading these values.
++"""
++
++from collections.abc import Mapping
++from dataclasses import dataclass
++from decimal import Decimal
++
++from trader.config.keys import (
++    MANAGE_BE_R,
++    MANAGE_BTC_SHOCK_BE,
++    MANAGE_FUNDING_TAU_S,
++    MANAGE_REVIEW_INTERVAL_S,
++    MANAGE_REVIEW_MAX_PER_DAY,
++    MANAGE_TRADFI_WEEKEND_HOLD,
++    MANAGE_TRAIL_ACTIVATE_R,
++    MANAGE_TRAIL_M,
++)
++from trader.config.settings import Settings
++from trader_domain.clock import NS_PER_S
++from trader_domain.learn_adapt import ParamValue
++from trader_domain.manage_params import (
++    KEY_TRAIL_MIN_INTERVAL_S,
++    MANAGE_FIXED_NUMBERS,
++    checked_values,
++)
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ManagementSettings:
++    """Frozen profile inputs and the independent current review queue settings."""
++
++    parameter_values: tuple[ParamValue, ...]
++    tradfi_weekend_hold: bool
++    btc_shock_be: bool
++    review_interval_ns: int
++    review_max_per_day: int
++
++    @property
++    def fixed_numbers(self) -> Mapping[str, Decimal]:
++        """Seven L0 default-only policies, never editable or phantom Settings keys."""
++        return MANAGE_FIXED_NUMBERS
++
++    @property
++    def stop_interval_ns(self) -> int:
++        """The existing fixed whole-second trailing interval in nanoseconds."""
++        return int(MANAGE_FIXED_NUMBERS[KEY_TRAIL_MIN_INTERVAL_S]) * NS_PER_S
++
++
++def management_settings(settings: Settings) -> ManagementSettings:
++    """Compile the supplied validated snapshot, without I/O or current-source claims."""
++    values = (
++        ParamValue(name=MANAGE_BE_R.name, value=settings.get(MANAGE_BE_R)),
++        ParamValue(
++            name=MANAGE_FUNDING_TAU_S.name,
++            value=Decimal(settings.get(MANAGE_FUNDING_TAU_S)),
++        ),
++        ParamValue(name=MANAGE_TRAIL_ACTIVATE_R.name, value=settings.get(MANAGE_TRAIL_ACTIVATE_R)),
++        ParamValue(name=MANAGE_TRAIL_M.name, value=settings.get(MANAGE_TRAIL_M)),
++    )
++    checked_values(values)
++    return ManagementSettings(
++        parameter_values=values,
++        tradfi_weekend_hold=settings.get(MANAGE_TRADFI_WEEKEND_HOLD),
++        btc_shock_be=settings.get(MANAGE_BTC_SHOCK_BE),
++        review_interval_ns=settings.get(MANAGE_REVIEW_INTERVAL_S) * NS_PER_S,
++        review_max_per_day=settings.get(MANAGE_REVIEW_MAX_PER_DAY),
++    )
+diff --git a/src/trader/sys/service/paper_execution.py b/src/trader/sys/service/paper_execution.py
+index 645d14e76e..42f8030e85 100644
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -58,6 +58,7 @@ if TYPE_CHECKING:
+     from trader.execution.settings_writes import SettingsOutcome
+     from trader.marketdata.session import MarketHub
+     from trader.risk.engine import RiskEngine
++    from trader.risk.inputs import AuthoritySource
+     from trader.sys.service.paper_clock import NativePaperClockBundle
+     from trader.sys.service.paper_inputs import NativePaperInputs
+     from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -202,6 +203,8 @@ class NativePaperExecution:
+         bundle: NativePaperClockBundle,
+         financial: NativePaperFinancialSource,
+         hub: MarketHub,
++        *,
++        authorities: AuthoritySource | None = None,
+     ) -> None:
+         parts = _selected_parts(preview)
+         # Composition joins, checked once: the SAME runtime, Source, clock and Hub.
+@@ -252,6 +255,8 @@ class NativePaperExecution:
+             scope=VenueScope(
+                 book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+             ),
++            authorities=authorities,
++            retained_requests=self._requests,
+         )
+         publication = NativePaperEntryPublication(
+             runtime=runtime, risk=preview.risk, plans=self._plans
+@@ -590,6 +595,16 @@ class NativePaperExecution:
+         return (await self._submit_result(intent, deadline_ns)).report
+ 
+     async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
++        self._admit(intent, deadline_ns)
++        captured = await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
++        try:
++            return await self._submit_captured_result(intent, deadline_ns)
++        finally:
++            self._plans.retire_entry(captured)
++
++    async def _submit_captured_result(
++        self, intent: TradeIntent, deadline_ns: int
++    ) -> ToolSubmission:
+         from trader.sys.service.tool_intake import ToolSubmission  # noqa: PLC0415 -- DATA return avoids a composition import cycle.
+ 
+         async with self._lock:
+diff --git a/src/trader/sys/service/paper_plans.py b/src/trader/sys/service/paper_plans.py
+index b6b116f20d..0ead75433e 100644
+--- a/src/trader/sys/service/paper_plans.py
++++ b/src/trader/sys/service/paper_plans.py
+@@ -35,6 +35,11 @@ from trader.risk.engine import (
+ from trader.risk.inputs import OwnedInstruments, RepositoryClock
+ from trader.risk.paper_config import NativePaperConfigurationOwner
+ from trader.risk.paper_prepared import _entry_plan_data_type, _EntryPlanData
++from trader.sys.service.management_entry_capture import (
++    AcceptedManagementEntries,
++    capture_management_entry,
++    management_entry_bytes,
++)
+ from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_MS
+@@ -46,7 +51,7 @@ from trader_domain.exec_machine import OrderRecord, OrderState
+ from trader_domain.exec_plan import PlanFacts, RemainderPolicy
+ from trader_domain.paper_config import PaperConfigAvailability
+ from trader_domain.risk_inputs import InstrumentRiskSpec
+-from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
++from trader_domain.risk_intent import ENTRY_ACTIONS, IntentOrigin, RiskBook, TradeIntent
+ from trader_domain.risk_money import LiquidationStatus
+ from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
+ from trader_domain.venue_models import OrderRequest, VenueScope
+@@ -61,7 +66,9 @@ if TYPE_CHECKING:
+     from trader.execution.engine import ExecEngine
+     from trader.execution.intake import IntakeResult, IntentIntake
+     from trader.marketdata.session import MarketHub
++    from trader.risk.inputs import AuthoritySource
+     from trader.risk.native_paper import NativePaperRiskRepository
++    from trader.store.runtime import ConfigurationGeneration
+     from trader.sys.service.paper_clock import NativePaperClockBundle
+     from trader.sys.service.paper_financial_source import (
+         NativePaperFinancialSource,
+@@ -99,6 +106,8 @@ class _Owners:
+     hub: MarketHub
+     scope: VenueScope
+     settings: Settings
++    authorities: AuthoritySource | None
++    retained_requests: set[asyncio.Task[object]] | None
+     loop: asyncio.AbstractEventLoop
+     state: _State
+ 
+@@ -108,6 +117,7 @@ class _Planned:
+     approved: ApprovedOrderIntent
+     spec: InstrumentRiskSpec
+     facts: PlanFacts
++    original_intent: TradeIntent
+     approval_json: str
+     spec_json: str
+     facts_json: str
+@@ -115,6 +125,22 @@ class _Planned:
+     configuration: object
+     deadline_ns: int
+     coordinate: object
++    management_entry_json: str | None
++    management_generation: ConfigurationGeneration | None
++
++
++@dataclass(frozen=True, slots=True)
++class _EntryCapture:
++    intent: TradeIntent
++    deadline_ns: int
++    management_entry_json: str | None
++    generation: ConfigurationGeneration | None
++
++
++@dataclass(slots=True)
++class _RequestPlan:
++    capture: _EntryCapture
++    planned: _Planned | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -128,7 +154,7 @@ class _Final:
+ 
+ @dataclass(slots=True)
+ class _State:
+-    planned: weakref.WeakKeyDictionary[asyncio.Task[object], _Planned]
++    planned: weakref.WeakKeyDictionary[asyncio.Task[object], _RequestPlan]
+     final: weakref.WeakKeyDictionary[asyncio.Task[object], _Final]
+     last_mono: int = -1
+ 
+@@ -136,7 +162,7 @@ class _State:
+ class NativePaperPlans:
+     """Original PlanInputs/PlanOriginObserver interfaces, without admission power."""
+ 
+-    def __init__(
++    def __init__(  # noqa: PLR0913 -- Original owners plus their existing retained Task ledger.
+         self,
+         *,
+         runtime: NativePaperRuntime,
+@@ -145,6 +171,8 @@ class NativePaperPlans:
+         market: BinanceMarketSource,
+         intake: IntentIntake,
+         scope: VenueScope,
++        authorities: AuthoritySource | None = None,
++        retained_requests: set[asyncio.Task[object]] | None = None,
+     ) -> None:
+         if (
+             type(scope) is not VenueScope
+@@ -214,6 +242,8 @@ class NativePaperPlans:
+             hub,
+             scope,
+             source.settings,
++            authorities,
++            retained_requests,
+             asyncio.get_running_loop(),
+             _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
+         )
+@@ -225,6 +255,49 @@ class NativePaperPlans:
+         _check_owners(owner)
+         return owner
+ 
++    async def capture_entry(self, intent: TradeIntent, *, deadline_ns: int) -> _EntryCapture:
++        """Capture once in the original retained submit Task, before its locks."""
++        owner = self._owned()
++        task = asyncio.current_task()
++        if (
++            task is None
++            or owner.retained_requests is None
++            or task not in owner.retained_requests
++            or task in owner.state.planned
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_TASK_REQUIRED")
++        if (
++            type(intent) is not TradeIntent
++            or intent.book is not RiskBook.PAPER
++            or intent.action not in ENTRY_ACTIONS
++            or type(deadline_ns) is not int
++            or owner.source.clock.monotonic_ns() >= deadline_ns
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_REQUIRED")
++        image, generation = await _capture_management_origin(owner, intent, deadline_ns=deadline_ns)
++        _check_owners(owner)
++        if (
++            asyncio.current_task() is not task
++            or task not in owner.retained_requests
++            or task in owner.state.planned
++            or owner.source.clock.monotonic_ns() >= deadline_ns
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_CHANGED")
++        captured = _EntryCapture(intent, deadline_ns, image, generation)
++        owner.state.planned[task] = _RequestPlan(captured)
++        return captured
++
++    def retire_entry(self, captured: _EntryCapture) -> None:
++        """Retire only this operation's capture, including on failure/cancellation."""
++        owner = self._owner
++        task = asyncio.current_task()
++        request = None if task is None else owner.state.planned.get(task)
++        if task is not None and request is not None and request.capture is captured:
++            owner.state.planned.pop(task)
++            final = owner.state.final.get(task)
++            if final is not None and final.planned.original_intent == captured.intent:
++                owner.state.final.pop(task)
++
+     async def inputs(
+         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+@@ -232,7 +305,9 @@ class NativePaperPlans:
+         task = asyncio.current_task()
+         if task is None:
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_TASK_REQUIRED")
+-        owner.state.planned.pop(task, None)
++        request = owner.state.planned.get(task)
++        if request is not None:
++            request.planned = None
+         owner.state.final.pop(task, None)
+         if type(approved) is not ApprovedOrderIntent or type(key) is not DispatchKey:
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_INPUT_TYPES_REQUIRED")
+@@ -254,6 +329,7 @@ class NativePaperPlans:
+             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
+         ):
+             return None
++        request = _entry_request(owner, task, held.intent, deadline_ns)
+         await observe_before_tx1()
+         root, coordinate = owner.repository._root_and_coordinate()
+         configuration = owner.repository.paper_configuration(RiskBook.PAPER)
+@@ -278,12 +354,32 @@ class NativePaperPlans:
+             or now_mono >= deadline_ns
+         ):
+             return None
+-        planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
+-        if planned is None:
++        if (
++            owner.state.planned.get(task) is not request
++            or request.capture.intent != held.intent
++            or request.capture.deadline_ns != deadline_ns
++            or (
++                request.capture.management_entry_json is not None
++                and request.capture.generation != owner.source.generation
++            )
++        ):
+             return None
+-        owner.state.last_mono = planned.facts.now_mono_ns
+-        owner.state.planned[task] = planned
+-        return planned.spec, planned.facts
++        planned = _build_planned(
++            owner,
++            approved,
++            key,
++            held,
++            now_mono,
++            deadline_ns,
++            management_capture=(
++                request.capture.management_entry_json,
++                request.capture.generation,
++            ),
++        )
++        if planned is not None:
++            owner.state.last_mono = planned.facts.now_mono_ns
++            request.planned = planned
++        return None if planned is None else (planned.spec, planned.facts)
+ 
+     async def setting_inputs(
+         self, intent: TradeIntent, *, deadline_ns: int
+@@ -357,9 +453,14 @@ class NativePaperPlans:
+         owner = self._owned()
+         task = asyncio.current_task()
+         _engine(owner, self, engine)
+-        planned = None if task is None else owner.state.planned.pop(task, None)
++        request_plan = None if task is None else owner.state.planned.get(task)
++        planned = None if request_plan is None else request_plan.planned
+         if task is None or planned is None:
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_TASK_INPUTS_REQUIRED")
++        if request_plan is not None:
++            request_plan.planned = None
++            if owner.retained_requests is None or task not in owner.retained_requests:
++                owner.state.planned.pop(task)
+         _current_plan(owner, planned)
+         if (
+             planned.approved is not approved
+@@ -384,16 +485,18 @@ class NativePaperPlans:
+         ):
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_FINAL_RECORD_CHANGED")
+         body = canonical_bytes(record.body())
+-        payload = canonical_bytes(
+-            {
+-                "format": "trader.native-plan-origin.v1",
+-                "approval_json": planned.approval_json,
+-                "spec_json": planned.spec_json,
+-                "facts_json": planned.facts_json,
+-                "request_json": _json(OrderRequest, request),
+-                "record_json": body.decode("ascii"),
+-            }
+-        )
++        document = {
++            "format": "trader.native-plan-origin.v1",
++            "approval_json": planned.approval_json,
++            "spec_json": planned.spec_json,
++            "facts_json": planned.facts_json,
++            "request_json": _json(OrderRequest, request),
++            "record_json": body.decode("ascii"),
++        }
++        if planned.management_entry_json is not None:
++            document["format"] = "trader.native-plan-origin.v2"
++            document["management_entry_json"] = planned.management_entry_json
++        payload = canonical_bytes(document)
+         owner.state.final[task] = _Final(weakref.ref(engine), record, body, planned, payload)
+ 
+     def take_dispatch_origin(
+@@ -509,6 +612,68 @@ def _prices(owner: _Owners, approved: ApprovedOrderIntent, mono_ns: int) -> _Pri
+     return _Prices(mark.mark, top.ask if approved.side is Side.BUY else top.bid, now)
+ 
+ 
++def _entry_request(
++    owner: _Owners, task: asyncio.Task[object], intent: TradeIntent, deadline_ns: int
++) -> _RequestPlan:
++    retained = owner.retained_requests
++    if retained is None or task not in retained:
++        # Existing direct MANUAL plan callers have no retained AI entry.
++        if intent.origin is not IntentOrigin.MANUAL:
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_TASK_REQUIRED")
++        owner.state.planned[task] = _RequestPlan(_EntryCapture(intent, deadline_ns, None, None))
++    request = owner.state.planned.get(task)
++    if (
++        request is None
++        or request.capture.intent != intent
++        or request.capture.deadline_ns != deadline_ns
++        or (
++            intent.origin is IntentOrigin.AI
++            and (
++                request.capture.management_entry_json is None
++                or request.capture.generation != owner.source.generation
++            )
++        )
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_CAPTURE_REQUIRED")
++    return request
++
++
++async def _capture_management_origin(
++    owner: _Owners, intent: TradeIntent, *, deadline_ns: int
++) -> tuple[str | None, ConfigurationGeneration | None]:
++    """Capture the original AI entry inside its retained operation, before TX1.
++
++    Actual Core metadata brackets the P9 read and Settings selection. Neither
++    Core job holds a transaction or lock across the brain read or Paper I/O.
++    """
++    if intent.origin is IntentOrigin.MANUAL:
++        return None, None
++    authorities: object = owner.authorities
++    if intent.decision_id is None or not isinstance(authorities, AcceptedManagementEntries):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_SOURCE_UNAVAILABLE")
++    _check_owners(owner)
++    if owner.source.clock.monotonic_ns() >= deadline_ns:
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_DEADLINE")
++    before = await owner.source.core.run(owner.source.store.configuration_generation)
++    _check_owners(owner)
++    if before != owner.source.generation or owner.source.clock.monotonic_ns() >= deadline_ns:
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_GENERATION_CHANGED")
++    accepted = authorities.accepted_entry(intent.decision_id)
++    if accepted is None:
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_UNAVAILABLE")
++    captured = capture_management_entry(owner.source.settings, intent, accepted)
++    image = management_entry_bytes(captured).decode("ascii")
++    after = await owner.source.core.run(owner.source.store.configuration_generation)
++    _check_owners(owner)
++    if (
++        before != after
++        or after != owner.source.generation
++        or owner.source.clock.monotonic_ns() >= deadline_ns
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_GENERATION_CHANGED")
++    return image, after
++
++
+ def _build_planned(
+     owner: _Owners,
+     approved: ApprovedOrderIntent,
+@@ -516,6 +681,8 @@ def _build_planned(
+     held: IntakeResult,
+     before: int,
+     deadline_ns: int,
++    *,
++    management_capture: tuple[str | None, ConfigurationGeneration | None],
+ ) -> _Planned | None:
+     active = _active(owner)
+     if active is None:
+@@ -577,10 +744,12 @@ def _build_planned(
+         approved,
+         spec,
+         facts,
++        held.intent,
+         _json(ApprovedOrderIntent, approved),
+         _json(InstrumentRiskSpec, spec),
+         _json(PlanFacts, facts),
+         *_root_with_coordinate(owner.repository, view, deadline_ns),
++        *management_capture,
+     )
+ 
+ 
+@@ -596,12 +765,18 @@ def _current_plan(owner: _Owners, planned: _Planned) -> None:
+     if type(configuration) is not NativePaperConfigurationOwner:
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
+     now = owner.source.clock.monotonic_ns()
++    held = _held(owner, planned.approved)
+     if (
+         now < planned.facts.now_mono_ns
+         or now >= planned.deadline_ns
+         or not _financially_unmoved(owner.repository, planned.root, planned.coordinate)
+         or configuration.capture() != planned.configuration
+-        or _held(owner, planned.approved) is None
++        or held is None
++        or held.intent is not planned.original_intent
++        or (
++            planned.management_entry_json is not None
++            and planned.management_generation != owner.source.generation
++        )
+     ):
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_CAPTURE_CHANGED")
+ 
+diff --git a/src/trader/sys/service/paper_service.py b/src/trader/sys/service/paper_service.py
+index 40a5fb2eac..1d431388a0 100644
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -569,7 +569,9 @@ def _service_quote_inputs(
+         )
+     )
+     require_native_paper_inputs(preview, runtime, quotes)
+-    execution = paper_execution.NativePaperExecution(runtime, preview, clock, financial, market.hub)
++    execution = paper_execution.NativePaperExecution(
++        runtime, preview, clock, financial, market.hub, authorities=inputs.authorities
++    )
+     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
+     return runtime
+ 
+diff --git a/src/trader_domain/lab_vocab.py b/src/trader_domain/lab_vocab.py
+new file mode 100644
+index 0000000000..36ef81e734
+--- /dev/null
++++ b/src/trader_domain/lab_vocab.py
+@@ -0,0 +1,80 @@
++"""Shared strict record base for the learning (LE1/LE2) and lab records (pure L0).
++
++Explicit caller facts describe reproducibility, never authentication or permission to trade.
++No configuration defaults, host clocks, entropy, storage or strategy grammar live here.
++This is the subset of Codex PR #28's BT1 module that LE1/LE2 import; the Phase 12 result
++labels and contexts arrive with their own task and only append to this module.
++"""
++
++import hashlib
++from decimal import Decimal
++from typing import Annotated, Self
++
++from pydantic import (
++    AfterValidator,
++    BaseModel,
++    ConfigDict,
++    Field,
++    StrictInt,
++    StrictStr,
++)
++
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.exchange_models import to_decimal
++from trader_domain.risk_records import ExactDecimal, plain_object
++
++INT64_MAX = (1 << 63) - 1
++MAX_REF_CHARS = 160
++Ref = Annotated[StrictStr, Field(min_length=1, max_length=MAX_REF_CHARS)]
++Nanoseconds = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
++RawDecimal = Annotated[ExactDecimal, AfterValidator(to_decimal)]
++MAX_DECIMAL_TEXT_CHARS = 4096
++"""Engineering allocation bound for one derived numeric text, not a money/value limit."""
++
++
++def _record_decimal(value: Decimal) -> Decimal:
++    if value == 0:
++        return value
++    sign, digits, exponent = value.as_tuple()
++    if not isinstance(exponent, int):
++        raise TypeError("record decimal must be finite")
++    if exponent >= 0:
++        size = sign + len(digits) + exponent
++    elif len(digits) + exponent > 0:
++        size = sign + len(digits) + 1
++    else:
++        size = sign + 2 - exponent
++    if size > MAX_DECIMAL_TEXT_CHARS:
++        raise ValueError("derived decimal text exceeds its allocation bound")
++    return value
++
++
++RecordDecimal = Annotated[ExactDecimal, AfterValidator(_record_decimal)]
++
++
++class LabModel(BaseModel):
++    """Strict frozen data, revalidated when reused; one existing canonical JSON encoder."""
++
++    model_config = ConfigDict(
++        strict=True,
++        frozen=True,
++        extra="forbid",
++        validate_default=True,
++        revalidate_instances="always",
++        allow_inf_nan=False,
++    )
++
++    def canonical_bytes(self) -> bytes:
++        """No serializer repair of a corrupt native model; Decimal stays exact text."""
++        checked = type(self).model_validate(self)
++        return canonical_bytes(plain_object(checked.model_dump(mode="python", warnings="error")))
++
++    def digest(self) -> str:
++        """Content identity only, not an authenticated source proof."""
++        return hashlib.sha256(self.canonical_bytes()).hexdigest()
++
++    @classmethod
++    def from_bytes(cls, data: bytes) -> Self:
++        """Reject duplicate keys/fractional JSON numbers before the typed JSON reader."""
++        loads_strict(data)
++        return cls.model_validate_json(data, strict=True)
+diff --git a/src/trader_domain/learn_adapt.py b/src/trader_domain/learn_adapt.py
+new file mode 100644
+index 0000000000..5ee23e6e74
+--- /dev/null
++++ b/src/trader_domain/learn_adapt.py
+@@ -0,0 +1,50 @@
++"""The canonical LE2 ParamSpec and ParamValue needed by original entry DATA.
++
++Only these original definitions are in this bounded prerequisite. Adaptation,
++publication and learning execution remain with their original owners.
++"""
++
++from decimal import Decimal
++from fractions import Fraction
++from typing import Annotated, Self
++
++from pydantic import Field, StrictBool, model_validator
++
++from trader_domain.lab_vocab import LabModel, Ref
++from trader_domain.learn_records import LearningRawDecimal
++from trader_domain.learn_vocab import Direction
++
++
++class ParamSpec(LabModel):
++    """The ONE common numeric spec; existing strategy/trigger grammar is unchanged."""
++
++    name: Ref
++    lo: LearningRawDecimal
++    hi: LearningRawDecimal
++    grid_step: Annotated[LearningRawDecimal, Field(gt=0)]
++    default: LearningRawDecimal
++    direction_when_raised: Direction
++    frequency_proxy: StrictBool
++
++    @model_validator(mode="after")
++    def _grid(self) -> Self:
++        if self.lo > self.hi or not self.contains(self.default):
++            raise ValueError("ParamSpec bounds/default are on the declared grid")
++        if self.direction_when_raised is Direction.MIXED:
++            raise ValueError("one numeric parameter has a single registered direction")
++        return self
++
++    def contains(self, value: Decimal) -> bool:
++        checked = ParamValue(name=self.name, value=value)
++        return (
++            self.lo <= checked.value <= self.hi
++            and (
++                (Fraction(checked.value) - Fraction(self.lo)) / Fraction(self.grid_step)
++            ).denominator
++            == 1
++        )
++
++
++class ParamValue(LabModel):
++    name: Ref
++    value: LearningRawDecimal
+diff --git a/src/trader_domain/learn_records.py b/src/trader_domain/learn_records.py
+new file mode 100644
+index 0000000000..2d89a35381
+--- /dev/null
++++ b/src/trader_domain/learn_records.py
+@@ -0,0 +1,20 @@
++"""Canonical LE2 numeric input alias required by parameter DATA."""
++
++from decimal import Decimal
++from typing import Annotated
++
++from pydantic import BeforeValidator, ValidationInfo
++
++from trader_domain.lab_vocab import RawDecimal
++from trader_domain.learn_stats import native_decimal
++
++
++def _native_number(value: object, info: ValidationInfo) -> object:
++    if info.mode == "python":
++        if type(value) is not Decimal:
++            raise ValueError("native learning values require Decimal, never numeric text")
++        return native_decimal(value)
++    return value
++
++
++LearningRawDecimal = Annotated[RawDecimal, BeforeValidator(_native_number)]
+diff --git a/src/trader_domain/learn_stats.py b/src/trader_domain/learn_stats.py
+new file mode 100644
+index 0000000000..fa49b81561
+--- /dev/null
++++ b/src/trader_domain/learn_stats.py
+@@ -0,0 +1,12 @@
++"""Canonical LE1 native Decimal boundary required by parameter DATA."""
++
++from decimal import Decimal
++
++
++def native_decimal(value: Decimal) -> Decimal:
++    """Finite native Decimal; official numeric text decoding belongs outside this kernel."""
++    if type(value) is not Decimal:
++        raise TypeError("learning arithmetic requires native Decimal, never float/bool/text")
++    if not value.is_finite():
++        raise ValueError("learning arithmetic requires finite Decimal")
++    return value
+diff --git a/src/trader_domain/learn_vocab.py b/src/trader_domain/learn_vocab.py
+new file mode 100644
+index 0000000000..3a78e3a044
+--- /dev/null
++++ b/src/trader_domain/learn_vocab.py
+@@ -0,0 +1,10 @@
++"""Canonical LE2 numeric-parameter direction; no adaptation authority."""
++
++from enum import StrEnum
++
++
++class Direction(StrEnum):
++    TIGHTEN = "TIGHTEN"
++    LOOSEN = "LOOSEN"
++    NEUTRAL = "NEUTRAL"
++    MIXED = "MIXED"
+diff --git a/src/trader_domain/manage_params.py b/src/trader_domain/manage_params.py
+new file mode 100644
+index 0000000000..de5bd21469
+--- /dev/null
++++ b/src/trader_domain/manage_params.py
+@@ -0,0 +1,305 @@
++"""The LE2 ParamSpecs of the position-management tunables and the builders that turn validated
++parameter values into the frozen OP15 policy values (L0, pure).
++
++Owner document: the Phase 10-11 plan of 2026-10-15 (.cache/p10-design/PLAN.md): task OP15
++    ("Behaviour. Parameters are ParamSpecs; the formulas are the rules designer's", rules PM-2,
++    PM-3, PM-4 and PM-6) and the OP16 table "Keys (class H; tunables are ParamSpecs)"; the
++    learning plan LE2 (``ParamSpec``: name, lo, hi, grid step, default, direction when raised,
++    frequency proxy; ``trader_domain.learn_adapt``).
++Filled in: Phase 11 (AR-P-11), task OP15, the binding ``manage_vocab`` and ``manage_eval`` left
++    open ("the parameters are plain frozen dataclasses until OP15 binds them to the LE2
++    ParamSpecs").
++
++Each of the thirteen retained ``manage.*`` keys is in exactly one of three closed tables,
++with its approved default. The closing K19 amendment removes ``manage.cluster.auto_reduce``:
++
++* ``MANAGE_PARAM_SPECS``: the tunables that HAVE a closed range, so a ParamSpec can be declared.
++* ``MANAGE_FIXED_NUMBERS``: the numeric keys for which neither the plan nor a ``manage_vocab``
++  validator gives a closed range. A ParamSpec needs a finite ``lo`` and ``hi``; inventing one
++  would be a guess, so these stay fixed at the plan default until the rules designer states a
++  range. They are NOT tunable through LE2.
++* ``MANAGE_FIXED_FLAGS``: the two retained booleans. A ParamSpec is numeric; a flag is not a
++  ParamSpec.
++
++Where each ParamSpec field comes from (``MANAGE_SPEC_SOURCES`` records it per key):
++
++* ``lo``/``hi``: the bounds the ``manage_vocab`` validator accepts, read from its own constants.
++  For ``manage.be_r`` and ``manage.trail.activate_r`` these are the plan's ranges NARROWED by P4
++  AMENDMENT 6 (1.0..2.0 instead of 0.5..2.0, and 1.5..3.0 instead of 1.0..3.0): the validator is
++  the authority. ``manage.time.soft_rho`` has no plan range and its validator domain ``(0, 1]``
++  is open at zero, so it has no ``lo``: it is a fixed number (see below), not a ParamSpec.
++* ``default``: the OP16 table.
++* ``direction_when_raised``: the plan states it only for ``manage.be_r`` (PM-2 "LOOSEN when
++  raised": the protective move happens later). The other three are DERIVED in that same sense
++  from the evaluator's own formulas and are pinned by tests that run those formulas at ``lo``
++  and ``hi``: a later trailing start and a wider chandelier multiple leave the stop further
++  away (LOOSEN), a longer funding lead opens the close window earlier (TIGHTEN).
++* ``grid_step``: the plan gives none for these keys. The steps here are an engineering
++  declaration with no source text, bounded by two checked constraints: every default and both
++  bounds lie on the grid (``manage.funding.tau_s`` stays a whole number of seconds), and the
++  real LE2 consumer can move between every pair of neighbouring grid points.
++  ``learn_adapt.apply_change`` refuses a parameter change larger than one grid step OR larger
++  than 20 percent of the old value (learning plan LE2: "at most 1 grid step and 20% relative"),
++  so a grid point ``p`` can be left only when ``grid_step <= p/5``; on a uniform grid that is
++  ``grid_step * 5 <= lo`` (``MAX_STEP_SHARE_OF_LO``). ``manage.trail.m`` (2..4, default 3)
++  therefore steps by 0.25, the largest exact decimal step that is at most 2/5 and keeps 2, 3
++  and 4 on the grid; a step of 0.5 would make 2.0 reachable but impossible to leave.
++  ``manage.time.soft_rho`` cannot meet the rule on its validator domain: whatever the step,
++  the points below five steps are unreachable, so its lower bound would only be a product of
++  an invented step. It is left out until the rules designer states its range and grid.
++* ``frequency_proxy``: false for all. Management acts on a trade that is already open; none of
++  these keys changes how often an entry is taken, which is what LE2's paired frequency
++  prediction measures.
++
++Fail closed: the builders refuse a value set that is not exactly the declared keys in sorted
++order, a value off its spec's grid or outside its bounds (``ValueError``), and the policy
++constructors of ``manage_vocab`` validate again. No I/O, no clock, no float.
++"""
++
++from collections.abc import Mapping, Sequence
++from decimal import Decimal
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.learn_adapt import ParamSpec, ParamValue
++from trader_domain.learn_vocab import Direction
++from trader_domain.manage_vocab import (
++    BREAK_EVEN_MAX_R,
++    BREAK_EVEN_MIN_R,
++    FUNDING_MAX_LEAD_S,
++    FUNDING_MIN_LEAD_S,
++    TRAIL_MAX_ATR_MULTIPLE,
++    TRAIL_MAX_START_R,
++    TRAIL_MIN_ATR_MULTIPLE,
++    TRAIL_MIN_START_R,
++    BreakEvenSpec,
++    FundingPolicy,
++    SessionPolicy,
++    TimeStopSpec,
++    TrailSpec,
++)
++
++# ---------------------------------------------------------------------------------------------
++# The retained OP16 keys, in table order after the closing K19 amendment
++# ---------------------------------------------------------------------------------------------
++
++KEY_BE_R: Final = "manage.be_r"
++KEY_TRAIL_ACTIVATE_R: Final = "manage.trail.activate_r"
++KEY_TRAIL_M: Final = "manage.trail.m"
++KEY_TRAIL_MIN_STEP_ATR: Final = "manage.trail.min_step_atr"
++KEY_TRAIL_MIN_INTERVAL_S: Final = "manage.trail.min_interval_s"
++KEY_TIME_SOFT_RHO: Final = "manage.time.soft_rho"
++KEY_TIME_SOFT_MU: Final = "manage.time.soft_mu"
++KEY_FUNDING_TAU_S: Final = "manage.funding.tau_s"
++KEY_FUNDING_PHI_HARD: Final = "manage.funding.phi_hard"
++KEY_FUNDING_PHI: Final = "manage.funding.phi"
++KEY_TRADFI_PRE_CLOSE_S: Final = "manage.tradfi.pre_close_s"
++KEY_TRADFI_WEEKEND_HOLD: Final = "manage.tradfi.weekend_hold"
++KEY_BTC_SHOCK_BE: Final = "manage.btc_shock_be"
++
++MANAGE_KEYS: Final = (
++    KEY_BE_R,
++    KEY_TRAIL_ACTIVATE_R,
++    KEY_TRAIL_M,
++    KEY_TRAIL_MIN_STEP_ATR,
++    KEY_TRAIL_MIN_INTERVAL_S,
++    KEY_TIME_SOFT_RHO,
++    KEY_TIME_SOFT_MU,
++    KEY_FUNDING_TAU_S,
++    KEY_FUNDING_PHI_HARD,
++    KEY_FUNDING_PHI,
++    KEY_TRADFI_PRE_CLOSE_S,
++    KEY_TRADFI_WEEKEND_HOLD,
++    KEY_BTC_SHOCK_BE,
++)
++"""The retained OP16 "Keys" rows after K19 removes automatic cluster reduction."""
++
++
++class SpecSource(StrEnum):
++    """Where one ParamSpec field was read from."""
++
++    PLAN = "PLAN"
++    """The plan text states it and the ``manage_vocab`` validator agrees."""
++    AMENDED = "AMENDED"
++    """The plan states a range that P4 AMENDMENT 6 narrowed; the validator's bounds are used."""
++    EVALUATOR = "EVALUATOR"
++    """The plan is silent; derived from the ``manage_eval`` formula and pinned by a test."""
++
++
++# ---------------------------------------------------------------------------------------------
++# The ParamSpecs (sorted by name, as RuleVersion.params requires)
++# ---------------------------------------------------------------------------------------------
++
++MAX_STEP_SHARE_OF_LO: Final = 5
++"""LE2 moves a parameter by at most one grid step and at most a fifth of its old value
++(``learn_adapt``: "parameter change exceeds one grid step or 20 percent relative"), so every
++spec here keeps ``grid_step * 5 <= lo``: each grid point can be reached and left."""
++
++MANAGE_PARAM_SPECS: Final[tuple[ParamSpec, ...]] = (
++    ParamSpec(
++        name=KEY_BE_R,
++        lo=BREAK_EVEN_MIN_R,
++        hi=BREAK_EVEN_MAX_R,
++        grid_step=Decimal("0.1"),
++        default=Decimal("1.0"),
++        direction_when_raised=Direction.LOOSEN,
++        frequency_proxy=False,
++    ),
++    ParamSpec(
++        name=KEY_FUNDING_TAU_S,
++        lo=Decimal(FUNDING_MIN_LEAD_S),
++        hi=Decimal(FUNDING_MAX_LEAD_S),
++        grid_step=Decimal(60),
++        default=Decimal(600),
++        direction_when_raised=Direction.TIGHTEN,
++        frequency_proxy=False,
++    ),
++    ParamSpec(
++        name=KEY_TRAIL_ACTIVATE_R,
++        lo=TRAIL_MIN_START_R,
++        hi=TRAIL_MAX_START_R,
++        grid_step=Decimal("0.1"),
++        default=Decimal("1.5"),
++        direction_when_raised=Direction.LOOSEN,
++        frequency_proxy=False,
++    ),
++    ParamSpec(
++        name=KEY_TRAIL_M,
++        lo=TRAIL_MIN_ATR_MULTIPLE,
++        hi=TRAIL_MAX_ATR_MULTIPLE,
++        grid_step=Decimal("0.25"),
++        default=Decimal(3),
++        direction_when_raised=Direction.LOOSEN,
++        frequency_proxy=False,
++    ),
++)
++"""One ParamSpec per tunable that has a closed range, in sorted name order."""
++
++MANAGE_SPEC_NAMES: Final = tuple(spec.name for spec in MANAGE_PARAM_SPECS)
++
++MANAGE_SPEC_SOURCES: Final[Mapping[str, tuple[SpecSource, SpecSource]]] = MappingProxyType(
++    {
++        KEY_BE_R: (SpecSource.AMENDED, SpecSource.PLAN),
++        KEY_FUNDING_TAU_S: (SpecSource.PLAN, SpecSource.EVALUATOR),
++        KEY_TRAIL_ACTIVATE_R: (SpecSource.AMENDED, SpecSource.EVALUATOR),
++        KEY_TRAIL_M: (SpecSource.PLAN, SpecSource.EVALUATOR),
++    }
++)
++"""Per spec: the source of its range, then the source of its direction."""
++
++# ---------------------------------------------------------------------------------------------
++# What is NOT a ParamSpec
++# ---------------------------------------------------------------------------------------------
++
++MANAGE_FIXED_NUMBERS: Final[Mapping[str, Decimal]] = MappingProxyType(
++    {
++        KEY_TRAIL_MIN_STEP_ATR: Decimal("0.25"),
++        KEY_TRAIL_MIN_INTERVAL_S: Decimal(60),
++        KEY_TIME_SOFT_RHO: Decimal("0.5"),
++        KEY_TIME_SOFT_MU: Decimal("0.5"),
++        KEY_FUNDING_PHI_HARD: Decimal("0.25"),
++        KEY_FUNDING_PHI: Decimal("0.10"),
++        KEY_TRADFI_PRE_CLOSE_S: Decimal(900),
++    }
++)
++"""The numeric keys with no closed range in the plan or in a ``manage_vocab`` validator
++(``0 < soft_rho <= 1`` is open at zero, so LE2's 20 percent rule leaves it no sourced lower
++bound; ``soft_mu >= 0``, ``0 < phi <= phi_hard``, ``pre_close_s >= 0`` have no upper bound; the two
++trail limits have no policy field at all: ``manage_eval.TRAIL_STEP_ATR_SHARE`` is a constant and
++the interval is the manager's ``stop_interval_ns`` argument). Fixed at the OP16 default."""
++
++MANAGE_FIXED_FLAGS: Final[Mapping[str, bool]] = MappingProxyType(
++    {
++        KEY_TRADFI_WEEKEND_HOLD: False,
++        KEY_BTC_SHOCK_BE: True,
++    }
++)
++"""The retained OP16 flag defaults, outside numeric LE2 ParamSpecs. Class H settings select
++their values before the entry profile is frozen. K19 removes the old cluster-reduction switch;
++cluster drift still requests review and permitted break-even protection under P4's entry limits."""
++
++
++# ---------------------------------------------------------------------------------------------
++# Values
++# ---------------------------------------------------------------------------------------------
++
++
++def default_values() -> tuple[ParamValue, ...]:
++    """The plan defaults as ParamValues, in sorted name order."""
++    return tuple(ParamValue(name=spec.name, value=spec.default) for spec in MANAGE_PARAM_SPECS)
++
++
++def checked_values(values: Sequence[ParamValue]) -> Mapping[str, Decimal]:
++    """The values by key, after checking that they are exactly the declared keys in sorted
++    order, each on its spec's grid and inside its bounds.
++
++    Raises:
++        ValueError: a missing, extra, repeated or misordered key, or a value off its grid or
++            outside ``[lo, hi]``.
++    """
++    checked = tuple(ParamValue.model_validate(value) for value in values)
++    if tuple(value.name for value in checked) != MANAGE_SPEC_NAMES:
++        raise ValueError("management values are exactly the declared keys in sorted order")
++    for spec, value in zip(MANAGE_PARAM_SPECS, checked, strict=True):
++        if not spec.contains(value.value):
++            raise ValueError(f"{spec.name} is outside its ParamSpec grid or bounds")
++    return MappingProxyType({value.name: value.value for value in checked})
++
++
++def _whole(value: Decimal, what: str) -> int:
++    if value != value.to_integral_value():
++        raise ValueError(f"{what} is a whole number")
++    return int(value)
++
++
++# ---------------------------------------------------------------------------------------------
++# Builders of the frozen policy values
++# ---------------------------------------------------------------------------------------------
++
++
++def break_even_spec(values: Sequence[ParamValue]) -> BreakEvenSpec:
++    """PM-2 from ``manage.be_r``."""
++    return BreakEvenSpec(trigger_r=checked_values(values)[KEY_BE_R])
++
++
++def trail_spec(values: Sequence[ParamValue], *, exchange_trail: bool = True) -> TrailSpec:
++    """PM-3 from ``manage.trail.activate_r`` and ``manage.trail.m``; ``exchange_trail`` is the
++    trade's own choice, not a key."""
++    checked = checked_values(values)
++    return TrailSpec(
++        start_r=checked[KEY_TRAIL_ACTIVATE_R],
++        atr_multiple=checked[KEY_TRAIL_M],
++        exchange_trail=exchange_trail,
++    )
++
++
++def time_stop_spec(*, hard_hold_ns: int, expiry_close_ns: int | None) -> TimeStopSpec:
++    """PM-4: both of its keys are fixed (``manage.time.soft_rho`` and ``manage.time.soft_mu``
++    have no closed range), so it takes no values; the hard time stop ``H`` and a dated
++    contract's expiry close belong to the trade, fixed at entry."""
++    return TimeStopSpec(
++        hard_hold_ns=hard_hold_ns,
++        soft_fraction=MANAGE_FIXED_NUMBERS[KEY_TIME_SOFT_RHO],
++        soft_mfe_r=MANAGE_FIXED_NUMBERS[KEY_TIME_SOFT_MU],
++        expiry_close_ns=expiry_close_ns,
++    )
++
++
++def funding_policy(values: Sequence[ParamValue]) -> FundingPolicy:
++    """PM-6 from ``manage.funding.tau_s`` and the fixed ``phi`` and ``phi_hard``."""
++    return FundingPolicy(
++        lead_s=_whole(checked_values(values)[KEY_FUNDING_TAU_S], KEY_FUNDING_TAU_S),
++        close_fraction=MANAGE_FIXED_NUMBERS[KEY_FUNDING_PHI],
++        hard_fraction=MANAGE_FIXED_NUMBERS[KEY_FUNDING_PHI_HARD],
++    )
++
++
++def session_policy(
++    *, weekend_hold: bool = MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD]
++) -> SessionPolicy:
++    """PM-4, TradFi: the numeric lead stays fixed; the class H flag is frozen at entry."""
++    return SessionPolicy(
++        pre_close_s=_whole(MANAGE_FIXED_NUMBERS[KEY_TRADFI_PRE_CLOSE_S], KEY_TRADFI_PRE_CLOSE_S),
++        weekend_hold=weekend_hold,
++    )
+diff --git a/src/trader_domain/paper_protection.py b/src/trader_domain/paper_protection.py
+index 803fecd9ab..fa1ffe221f 100644
+--- a/src/trader_domain/paper_protection.py
++++ b/src/trader_domain/paper_protection.py
+@@ -46,6 +46,7 @@ class PrimaryPlanFields:
+     spec: InstrumentRiskSpec
+     facts: PlanFacts
+     request: OrderRequest
++    management_entry_json: str | None = None
+ 
+ 
+ @dataclass(slots=True)
+@@ -129,18 +130,25 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+     ):
+         raise ValueError("PAPER_PROTECTION_CLOSED_ORIGIN_FIELDS_REQUIRED")
+     plan, cover = _document(data["plan_json"]), _document(data["cover_json"])
+-    if (
+-        set(plan)
+-        != {
+-            "format",
+-            "approval_json",
+-            "spec_json",
+-            "facts_json",
+-            "request_json",
+-            "record_json",
+-        }
+-        or plan["format"] != "trader.native-plan-origin.v1"
+-    ):
++    plan_fields = {
++        "format",
++        "approval_json",
++        "spec_json",
++        "facts_json",
++        "request_json",
++        "record_json",
++    }
++    management_entry_json = None
++    if plan.get("format") == "trader.native-plan-origin.v2":
++        plan_fields.add("management_entry_json")
++        management_entry_json = plan.get("management_entry_json")
++        if type(management_entry_json) is not str:
++            raise ValueError("PAPER_PROTECTION_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
++        _document(management_entry_json)
++    if set(plan) != plan_fields or plan.get("format") not in {
++        "trader.native-plan-origin.v1",
++        "trader.native-plan-origin.v2",
++    }:
+         raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+ 
+     def build_plan() -> PrimaryPlanFields:
+@@ -151,7 +159,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
+         entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
+         approval.verify()
+-        return PrimaryPlanFields(approval, spec, facts, entry)
++        return PrimaryPlanFields(approval, spec, facts, entry, management_entry_json)
+ 
+     decoded_plan = primary_plan_fields(data["plan_json"], build_plan)
+     approval, spec, facts, entry = (

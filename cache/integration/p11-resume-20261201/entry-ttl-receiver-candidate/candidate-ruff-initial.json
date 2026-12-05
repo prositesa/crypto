@@ -1,0 +1,31 @@
+{
+  "mode": "Actual candidate syntax/Ruff only; no product imports/tests",
+  "paths": [
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_risk.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/management_entry_capture.py",
+    "src/trader/sys/service/paper_entry_cancel.py",
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_plans.py",
+    "src/trader/sys/service/paper_service.py",
+    "src/trader_domain/brain_entry_terms.py",
+    "src/trader_domain/exec_plan.py",
+    "tests/unit/execution/test_entry_lifetime.py",
+    "tests/unit/service/test_entry_ttl_lifetime.py"
+  ],
+  "checks": [
+    {
+      "command": "check",
+      "exit": 1,
+      "output": "too-many-arguments: Too many arguments in function definition (8 > 7)\n   --> src\\trader\\sys\\service\\paper_execution.py:210:9\n    |\n208 |     _recovery: asyncio.Task[tuple[ExecutionReport, ...]] | None\n209 |\n210 |     def __init__(\n    |         ^^^^^^^^\n211 |         self,\n212 |         runtime: NativePaperRuntime,\n    |\n\nio-error: Access is denied. (os error 5)\n  Cause: Access is denied. (os error 5)\n--> tests\\unit\\service\\test_entry_ttl_lifetime.py:1:1\n\nFound 2 errors.\n"
+    },
+    {
+      "command": "format",
+      "exit": 2,
+      "output": "11 files left unchanged\nerror: Failed to write src\\trader\\sys\\service\\paper_entry_cancel.py: Access is denied. (os error 5)\nerror: Failed to write src\\trader\\sys\\service\\paper_service.py: Access is denied. (os error 5)\nerror: Failed to write tests\\unit\\service\\test_entry_ttl_lifetime.py: Access is denied. (os error 5)\n"
+    }
+  ]
+}

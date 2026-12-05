@@ -1,0 +1,109 @@
+{
+  "combined_dry_apply": {
+    "exit": 0,
+    "fixed_stderr": ""
+  },
+  "offer": {
+    "production_patch": {
+      "bytes": 582,
+      "git_blob": "9cdf6fc682d9a5b6f7f11838846d21483dbc3245",
+      "sha256": "ed1857d030ca6bae82eceb79196fbae666a92246e0b47654b2a1b0554df6efb1"
+    },
+    "source_sha256": "b14c53852783fc97026fa77ad411802629e51ca45814f489b841530a1dd6c733",
+    "test_patch": {
+      "bytes": 10807,
+      "git_blob": "d4e7924e6fdb3e56a3406763b6db6ed8effc137a",
+      "sha256": "c57b20f4323a7a79f10569cd04ff8866c61fd6de3f3c24ab9e54afdbbce02ef9"
+    }
+  },
+  "original_dry_apply": {
+    "production": {
+      "exit": 0,
+      "fixed_stderr": ""
+    },
+    "test_retention": {
+      "exit": 1,
+      "fixed_stderr": "error: patch failed: tests/unit/service/test_paper_runtime.py:428\nerror: tests/unit/service/test_paper_runtime.py: patch does not apply\n"
+    }
+  },
+  "preservation": [
+    "NativePaperEntryAdmission.close only is original production patch. No application or other source change.",
+    "Receiver keeps both original Task trace callbacks and its cancel/join/release/holder cleanup and close assertion placement.",
+    "Removing only added test retention contexts reconstructs both existing P7 control ASTs exactly.",
+    "The existing observer clock invalidate step remains exactly as supplied on receiver; P8 clock test successor is separate and pending.",
+    "The offered independent close test is included byte-identically in patch only. Other guards, owner/source-status tests and timeout/defaults unchanged."
+  ],
+  "receiver_adapter": {
+    "bytes": 10814,
+    "git_blob": "28b5738a0360bed43bb95a7805f0e27df14bfb66",
+    "path": "receiver-test-retention.patch",
+    "sha256": "348245eb7c60b03d25313aef21c5dc66763c02eb3664352b7b2b480cf706f836"
+  },
+  "recipient": "18207fbc90f1798a1c25b4d3c332a5a3dbc38a3d",
+  "scope": "In-memory association and actual receiver Git dry-apply; cache patch/manifest only",
+  "source_files": {
+    "src/trader/sys/service/paper_entry.py": {
+      "after": {
+        "bytes": 7760,
+        "git_blob": "28ccfe6d0ec21599b2643ce16271f2f906650dfb",
+        "sha256": "ad1a5a1a4473cb59736e3a13bf8a9a1071714f83445a9bbd7536ac32c498f4d6"
+      },
+      "before": {
+        "bytes": 7441,
+        "git_blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "sha256": "9eb2e2b0730e75a996c13e51081991cd482842f322437bb9ddfa46bc9130f0e2"
+      },
+      "exact_reviewed_postimage": true
+    },
+    "tests/unit/service/test_paper_entry_retained_close.py": {
+      "after": {
+        "bytes": 5788,
+        "git_blob": "157594253adfa58708af775a20a1b1d54521eaf0",
+        "sha256": "2f40a22754f7972ac1b0e24f60dc7cab6ab731acd2211f3c198622cf8ddf9736"
+      },
+      "before": null,
+      "exact_reviewed_postimage": true
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "after": {
+        "bytes": 95045,
+        "git_blob": "f061b277e904b0affbf9abf49956442367802d51",
+        "sha256": "ec6c9cd6bd420db020b4958757d09716eda6817d25a691a7c1b1c52164eb0117"
+      },
+      "before": {
+        "bytes": 93649,
+        "git_blob": "e48348173593c1008ffe6add3c51d498cafd7ece",
+        "sha256": "4245cdce4b43eb3e2d884b784c2f17f0dcac954bde3b4f32b9d17b71d9d94b27"
+      },
+      "retention_helper_bodies_exact_reviewed": true
+    }
+  },
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cross-delta-review-20261203\\APPEND-PROPOSAL.json",
+    "sha256": "69f8d24eb5fb21931013ccbd6cfabf0ab5f462f66e69198f2c50b3b6840bb647",
+    "status": "BOUNDED_SOURCE_C0_UNAPPLIED_RUNTIME_CONTROLS_UNRUN"
+  },
+  "state": "UNAPPLIED_RUNTIME_UNRUN_P8_CLOCK_TEST_SUCCESSOR_PENDING",
+  "test_original_hunks": [
+    {
+      "exact_old_context_occurrences_in_receiver": 0,
+      "hunk": "@@ -428,6 +428,29 @@"
+    },
+    {
+      "exact_old_context_occurrences_in_receiver": 0,
+      "hunk": "@@ -436,10 +459,13 @@"
+    },
+    {
+      "exact_old_context_occurrences_in_receiver": 0,
+      "hunk": "@@ -685,14 +711,18 @@"
+    },
+    {
+      "exact_old_context_occurrences_in_receiver": 1,
+      "hunk": "@@ -710,14 +740,16 @@"
+    },
+    {
+      "exact_old_context_occurrences_in_receiver": 1,
+      "hunk": "@@ -853,7 +885,8 @@"
+    }
+  ]
+}

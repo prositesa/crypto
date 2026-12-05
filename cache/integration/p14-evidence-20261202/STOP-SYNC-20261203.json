@@ -1,5 +1,68 @@
 {
+  "schema": "p14-fixed-stop-save-cut-v2",
+  "created_utc": "2026-12-03T20:02:41.127730+00:00",
+  "status": "READY_STOPPED_SAVE_SYNC_ONLY",
+  "root_code_head": "936746c114a18237ac3f73ff888cc38ae0c1f692",
+  "all_46_sources_clean_published": true,
   "cache_files": [
+    {
+      "path": "cache/integration/p14-evidence-20261202/STOP-STATE.json",
+      "bytes": 3609,
+      "sha256": "2e159e6b2bfb20d23c8064faae1114be5b901d762f65ab271be3fb95635df766",
+      "git_blob_sha1": "180d5167df61003581c335b04c0a0897913ddb54",
+      "selection": "ELIGIBLE",
+      "reason": null
+    },
+    {
+      "path": "cache/integration/p14-evidence-20261202/SYNC-RESULT.json",
+      "bytes": 789,
+      "sha256": "63c7c15e00a1c2f8b6f93a3d025b1209d8d6fffb7e97027f3346153a6549c462",
+      "git_blob_sha1": "275789297abcaaf9060d91030dbd8332ad01c331",
+      "selection": "ELIGIBLE",
+      "reason": null
+    },
+    {
+      "path": "cache/integration/p14-resume-20261203/save-source-cut-20261203.json",
+      "bytes": 19314,
+      "sha256": "b482ecd47bb17bfde315b729dd7ce883693a38376eaa08dd59193cc72bf12694",
+      "git_blob_sha1": "d46a5c83c37c20c9d93f2f6e3c88efc3067ec047",
+      "selection": "ELIGIBLE",
+      "reason": null
+    },
+    {
+      "path": "cache/integration/p14-entry-native-integration-source-manifest-20261203.json",
+      "bytes": 8685,
+      "sha256": "e5f7cc57ac760b51582b15d8da460c266da64fbfff3469b69c2b9bc5e08e1476",
+      "git_blob_sha1": "48e371724a6b88e5eb090b9f875e609401eebe31",
+      "selection": "ELIGIBLE",
+      "reason": null
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P14-KNOWLEDGE-R2-3E136E-XB-20261203/diagnostic.json",
+      "bytes": 224,
+      "sha256": "5dddcad547a31a4cd8a0e30165bf82b5fb46701f7d856481c67596321ab06ba6",
+      "git_blob_sha1": "014f5089abc717317b485f93412b0e9d36d5a9d8",
+      "selection": "ELIGIBLE",
+      "reason": null
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P14-KNOWLEDGE-R2-3E136E-XB-20261203/diagnostic.process.json",
+      "bytes": 38,
+      "sha256": "7048b6d9fcd9ea9bf659238fb4ebe2bc55e0a9df3d2158b05ff21fc4cc2561ae",
+      "git_blob_sha1": "d1130e5b187608d541cf09668878df92086b0d2a",
+      "selection": "ELIGIBLE",
+      "reason": null
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P14-KNOWLEDGE-R2-3E136E-XB-20261203/cleanup.json",
+      "bytes": 615,
+      "sha256": "b374722e456290fd52d6ed173440a9760e00bf069f5e7ec3d5d190992ac83aff",
+      "git_blob_sha1": "462919c3cfe7f59577edcdf04e3016be130af3f5",
+      "selection": "ELIGIBLE",
+      "reason": null
+    }
+  ],
+  "historical_prior_cache_files": [
     {
       "bytes": 585658,
       "git_blob_sha1": "e370625939eac4d6b86e5848de3f2b3e46d6e456",
@@ -201,163 +264,12 @@
       "selection": "EXCLUDED"
     }
   ],
-  "client_date": "2026-12-03",
-  "code_refs": [
-    {
-      "local_ref": "refs/heads/claude/p14-lane",
-      "published_ref": "refs/heads/claude/p14-lane",
-      "remote_sha": "c0f390f82e3a326c11d4688f62cc2fd6b3aa3d58",
-      "sha": "c0f390f82e3a326c11d4688f62cc2fd6b3aa3d58"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-autopsy-carrier-paused-20261203",
-      "published_ref": "refs/heads/codex/p14-autopsy-carrier-paused-20261203",
-      "remote_sha": "8c5e796b96c33928c036d5bfff2b1547f08357d3",
-      "sha": "8c5e796b96c33928c036d5bfff2b1547f08357d3"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-autopsy-runtime-20261202",
-      "published_ref": "refs/heads/codex/p14-autopsy-runtime-20261202",
-      "remote_sha": "d72fe6390eaefc05f20f205ec74500fe048e9634",
-      "sha": "d72fe6390eaefc05f20f205ec74500fe048e9634"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-catalogue-bridge-20261203",
-      "published_ref": "refs/heads/codex/p14-catalogue-bridge-20261203",
-      "remote_sha": "8661fd05f5df50e0c79d48f5bfef413014348303",
-      "sha": "8661fd05f5df50e0c79d48f5bfef413014348303"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-entry-models-20261203",
-      "published_ref": "refs/heads/codex/p14-entry-models-20261203",
-      "remote_sha": "e1d10e6f7bd8545e2e89bd8f9e8f5cb82ba5bc20",
-      "sha": "e1d10e6f7bd8545e2e89bd8f9e8f5cb82ba5bc20"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-entry-risk-usedtrace-20261202",
-      "published_ref": "refs/heads/codex/p14-entry-risk-usedtrace-20261202",
-      "remote_sha": "161353120de6093322124731cd742e28ca9e55d1",
-      "sha": "161353120de6093322124731cd742e28ca9e55d1"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-entry-usedtrace-consumer-fea-20261202",
-      "published_ref": "refs/heads/codex/p14-entry-usedtrace-consumer-fea-20261202",
-      "remote_sha": "fb525ec2ad675f238a94bb2ad7540e6a1ee6b094",
-      "sha": "fb525ec2ad675f238a94bb2ad7540e6a1ee6b094"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-financial-document-20261202",
-      "published_ref": "refs/heads/codex/p14-financial-document-20261202",
-      "remote_sha": "cdf5dac7ca79b7a38f70696c5ccc38ce758fe024",
-      "sha": "cdf5dac7ca79b7a38f70696c5ccc38ce758fe024"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-gate-simplification-20261202",
-      "published_ref": "refs/heads/codex/p14-gate-simplification-20261202",
-      "remote_sha": "ca353bd6d941b718cf0254a032c9a0481f42b501",
-      "sha": "ca353bd6d941b718cf0254a032c9a0481f42b501"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-learn-definitions-fixture-repair-20261203",
-      "published_ref": "refs/heads/codex/p14-learn-definitions-fixture-repair-20261203",
-      "remote_sha": "698d0b04224d739244e1b6c38b441f486651a568",
-      "sha": "698d0b04224d739244e1b6c38b441f486651a568"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-major-report-repair-20261202",
-      "published_ref": "refs/heads/codex/p14-major-report-repair-20261202",
-      "remote_sha": "7fb7dc38a725e0b2943032e5bda334220dc70a82",
-      "sha": "7fb7dc38a725e0b2943032e5bda334220dc70a82"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-monitor-policy-packet-20261203",
-      "published_ref": "refs/heads/codex/p14-monitor-policy-packet-20261203",
-      "remote_sha": "4377d9e20444b754944578ec0660eeaa362ca8e5",
-      "sha": "4377d9e20444b754944578ec0660eeaa362ca8e5"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-observation-audit-cut-20261203",
-      "published_ref": "refs/heads/codex/p14-observation-audit-cut-20261203",
-      "remote_sha": "ef8c18c7c2f49f95b44c467eca1cf03ab7426fe4",
-      "sha": "ef8c18c7c2f49f95b44c467eca1cf03ab7426fe4"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-pattern-deadline-20261203",
-      "published_ref": "refs/heads/codex/p14-pattern-deadline-20261203",
-      "remote_sha": "c356febb504508fef5cc96eff23b0c208054d53a",
-      "sha": "c356febb504508fef5cc96eff23b0c208054d53a"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-pattern-draws-20261202",
-      "published_ref": "refs/heads/codex/p14-pattern-draws-20261202",
-      "remote_sha": "2ae458112ba27b4b60d5146a4cded8938a730aa5",
-      "sha": "2ae458112ba27b4b60d5146a4cded8938a730aa5"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-pattern-financial-source-20261203",
-      "published_ref": "refs/heads/codex/p14-pattern-financial-source-20261203",
-      "remote_sha": "beacf326ba42e3334285ef15922c371bf208f0d4",
-      "sha": "beacf326ba42e3334285ef15922c371bf208f0d4"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-pattern-registration-20261203",
-      "published_ref": "refs/heads/codex/p14-pattern-registration-20261203",
-      "remote_sha": "ce86507bcc1ff05acf396e5832664a1128fbd11b",
-      "sha": "ce86507bcc1ff05acf396e5832664a1128fbd11b"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-policy-simplification-20261202",
-      "published_ref": "refs/heads/codex/p14-policy-simplification-20261202",
-      "remote_sha": "1f7dc5336655ffdaca35aaab6ecd300f79e8d174",
-      "sha": "1f7dc5336655ffdaca35aaab6ecd300f79e8d174"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-queue-repair-20261202",
-      "published_ref": "refs/heads/codex/p14-queue-repair-20261202",
-      "remote_sha": "2798c027b989c00e7228d421f5f5b58acc78c785",
-      "sha": "2798c027b989c00e7228d421f5f5b58acc78c785"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-registered-code-20261203",
-      "published_ref": "refs/heads/codex/p14-registered-code-20261203",
-      "remote_sha": "ca8c9b2c5da6a9fa73046bdd812b16ba8d2274c6",
-      "sha": "ca8c9b2c5da6a9fa73046bdd812b16ba8d2274c6"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-resume-decision-20261202",
-      "published_ref": "refs/heads/codex/p14-paused-resume-decision-6e1c190d",
-      "remote_sha": "6e1c190d0a0c30d77b3bd55a0134e07c1be8b3ad",
-      "sha": "6e1c190d0a0c30d77b3bd55a0134e07c1be8b3ad"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-rollback-policy-keys-20261203",
-      "published_ref": "refs/heads/codex/p14-rollback-policy-keys-20261203",
-      "remote_sha": "a5adeb641e3cd1eea45232982ff6b6c02059c9d8",
-      "sha": "a5adeb641e3cd1eea45232982ff6b6c02059c9d8"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-stage-identity-20261202",
-      "published_ref": "refs/heads/codex/p14-stage-identity-20261202",
-      "remote_sha": "90be9f952a3c468fcd40c13cf223da950bd3a1bf",
-      "sha": "90be9f952a3c468fcd40c13cf223da950bd3a1bf"
-    },
-    {
-      "local_ref": "refs/heads/codex/p14-trade-completed-e4de-20261202",
-      "published_ref": "refs/heads/codex/p14-trade-completed-e4de-20261202",
-      "remote_sha": "6a4326f7f6f746eb17f36004ab05a01ad498132b",
-      "sha": "6a4326f7f6f746eb17f36004ab05a01ad498132b"
-    }
-  ],
-  "excluded_generated_work": "mypy/ruff/generated caches are not product source; code-worktree tracked content is retained by Git, not reclassified as a second cache source.",
-  "helpers": "COMPLETED",
-  "official_sync_owner_thread": "01a2302b-e6dc-77a3-9e40-a897bf5605fd",
-  "official_sync_status": "WAITING_FOR_EXISTING_WATCH_PASS",
-  "owned_active_linux_ssh_native_jobs": 0,
-  "phase_status": "OPEN",
-  "preserved_foreign_hold": "P6 test81723 UNKNOWN/HELD; untouched",
-  "product_head": "d0ee58063d5c6f3fdcf8fe675ac96dec181ff1a0",
-  "saved_head": "c0f390f82e3a326c11d4688f62cc2fd6b3aa3d58",
-  "schema": "p14-stop-save-sync-cut-v1",
-  "selection_note": "Read-only classification with the on-disk official selector. Final publication/exclusion status must be read back from the actual official pass. No policy override or ZIP admission. Tracked code is preserved separately by the published Git refs.",
-  "user_status": "STOPPED_SAVE_SYNC_ONLY"
+  "shared_memory": {
+    "path": "claude-memory/project_ai-trader-desktop.md",
+    "owner_entry_prefix": "- P14-CURRENT-20261203:",
+    "owner_entry_sha256": "57eb2fcd3140075e9e8887c281ab119127e2825c9dc92314dbe3fb69ffa13520",
+    "other_owner_updates_allowed": true
+  },
+  "publication": "PENDING_ORIGINAL_COORDINATOR",
+  "scope": "Named current metadata only. Original standard sync owns every other eligible cache/workflow/memory file and secret/name/size/deletion admission; no broad content inventory or independent content scanning. ZIP/oversize files remain local under unchanged policy."
 }

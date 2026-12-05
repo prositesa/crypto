@@ -1,0 +1,135 @@
+{
+  "status": "CANDIDATE_STATIC_GREEN_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_6df_302_sha256": "6dfb15de17d0234cca17895a53c3aa2cc608894fca56719666b501426a3cc9bb",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401",
+      "bytes": 154896
+    },
+    "candidate.patch": {
+      "sha256": "a31385f46bf1dfd90db01b168080ee21f52f5db4dad366ac82cf3bf8d1da6421",
+      "bytes": 32811
+    },
+    "function-signature-fix.patch": {
+      "sha256": "6665789bcd3d439fe0569c1fdef9c5e2b585415a3061aef3cb4f5d8cab5deb5c",
+      "bytes": 1844
+    },
+    "reexport_controls.json": {
+      "sha256": "31722f5cd4008a50e3c84826893c8244fdcdd4c42994ec9b1a0b3a0cf99e7524",
+      "bytes": 2026234
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "b0752954ac0f6a3e29022d1a6012cb7885e64d31b65c4c3a829f48d6ed77e43b",
+      "bytes": 2966
+    },
+    "workflow-static.json": {
+      "sha256": "196cdc9c04c7444d4c33977176feb5f9de87723333d0a70e7dc548370fb4cc75",
+      "bytes": 2407
+    }
+  },
+  "measured_review_causes": [
+    "The used imported-FunctionDef branch relied only on source_local_escapes; its lexical index does not interpret quoted annotation payloads. An actual annotation-evaluating callback can execute the quoted factory mutating the proved Enum.",
+    "The same lexical index omits function type_params; a used __bound__/__default__ access can expose a proved Enum member without activating the wrapper binding proof."
+  ],
+  "repair": {
+    "bounded_site": "Only the used FunctionDef/AsyncFunctionDef forwarding branch adds deferred signature dependency analysis. It reuses unchanged annotation_values and class_callable primitives.",
+    "ordinary_annotations": "Ordinary signature AST activates according to future-string semantics and existing actual consumer mode2. A quoted AST string under mode2 remains UNKNOWN without parsing or evaluating its text.",
+    "type_thunks": "Function parameter bound/default AST is retained under actual use independently of future annotations. Related Enum references and tracked UNKNOWN imports retain dependency; local/project thunk calls remain UNKNOWN.",
+    "existing_proof": "Existing source_local_escapes body capability remains. The actual wrapper alias mutation/callback escape is still refused by the unchanged original source_binding. Unused imports and inert raw quoted-string observations do not enter this branch.",
+    "independent_functions": "Closed builtin signature/bound controls ensure this is not a blanket used-function refusal."
+  },
+  "ast_scope": {
+    "only_changed_findings_helper": [
+      "source_reexport_safe"
+    ],
+    "only_changed_existing_local_helper": [
+      "forwarded"
+    ],
+    "new_local_helpers": [],
+    "collector_owner_caches_enum_values_source_binding_and_other_module_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "old302_case_objects_and_expectations_unchanged": true,
+    "old280_261_239_204_190_and_actual905_full_map_values_strict_callback_test_source_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_function_or_annotation_string_interpreter": true,
+    "no_name_path_project_STOP_or_typing_consumer_waiver": true,
+    "no_live_workflow_or_P12_carrier_edits": true
+  },
+  "controls": {
+    "total": 319,
+    "preserved_prior": 302,
+    "added": 17,
+    "added_names": [
+      "used_imported_function_quoted_return_annotation_eval_mutation_is_refused",
+      "unused_imported_function_quoted_return_annotation_stays_inert",
+      "imported_function_raw_quoted_return_text_observation_is_valid",
+      "future_imported_function_quoted_return_eval_mutation_is_refused",
+      "future_imported_function_raw_quoted_return_text_is_valid",
+      "used_imported_function_type_parameter_bound_mutation_is_refused",
+      "unused_imported_function_type_parameter_bound_stays_inert",
+      "used_imported_function_type_parameter_default_mutation_is_refused",
+      "unused_imported_function_type_parameter_default_stays_inert",
+      "future_imported_function_type_bound_is_not_stringified",
+      "future_imported_function_type_default_is_not_stringified",
+      "used_imported_function_quoted_parameter_eval_mutation_is_refused",
+      "imported_function_raw_quoted_parameter_text_is_valid",
+      "used_imported_function_closed_builtin_annotation_stays_independent",
+      "used_imported_function_closed_builtin_bound_stays_independent",
+      "used_imported_async_function_type_bound_mutation_is_refused",
+      "unused_imported_async_function_type_bound_stays_inert"
+    ],
+    "expected_positive_count": 128,
+    "expected_negative_count": 191,
+    "expectations": "Old302 literal objects/expectations unchanged. New causal expectations are UNRUN source controls; no Windows behavior executed."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 1222,
+    "old302_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "a31385f46bf1dfd90db01b168080ee21f52f5db4dad366ac82cf3bf8d1da6421",
+        "bytes": 32811,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "function-signature-fix.patch",
+        "sha256": "6665789bcd3d439fe0569c1fdef9c5e2b585415a3061aef3cb4f5d8cab5deb5c",
+        "bytes": 1844,
+        "apply_check": "PASS"
+      }
+    ],
+    "workflow_static": {
+      "status": "PASS",
+      "profiles": {
+        "helper_binding_F": "PASS",
+        "controller_full_ruff": "PASS",
+        "controller_actual_file_format": "PASS",
+        "controller_strict_mypy": "PASS"
+      },
+      "full_output": "workflow-static.json"
+    },
+    "guard_controls": "UNRUN on successor",
+    "actual35b_case277": "Prior8d3 PASS; successor UNRUN",
+    "Linux_B_A": "UNRUN on successor"
+  },
+  "history": {
+    "frozen_6df_sourceproof_sha256": "5bc81713a517f71f10c740e330cbd775717cbc1a0839887637591f31398debac",
+    "reported_review": "Same reviewer finished with exactly the two used imported function-signature paths OPEN; no additional owner-cache/callee findings. No prior static/review/behavior result is relabelled successor GREEN.",
+    "unaffected_linux": "Original8d3 B633 PASS/7 FAIL and STOP277 PASS remain historical evidence; current helper has no successor behavior qualification."
+  },
+  "remaining": {
+    "review": "Same independent reviewer must review the exact bounded successor. No C0 claim.",
+    "static": "Complete on exact pins with helper-F and controller Ruff/actual-file-format/strict-mypy; profiles were not widened or relaxed.",
+    "qualification": "P12 one composition owner supplies combined B then A only after B GREEN. No Linux dispatch belongs to this child."
+  }
+}

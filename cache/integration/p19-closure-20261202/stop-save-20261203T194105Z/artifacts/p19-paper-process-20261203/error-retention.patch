@@ -1,0 +1,167 @@
+diff --git a/tests/integration/service/test_p19_paper_process_recovery.py b/tests/integration/service/test_p19_paper_process_recovery.py
+index d634cff172ae7d689f6a26adcc40082ae4581d9a..bc6edefab0a13db58a34b6e95011912ec209b4e2 100644
+--- a/tests/integration/service/test_p19_paper_process_recovery.py
++++ b/tests/integration/service/test_p19_paper_process_recovery.py
+@@ -15,6 +15,7 @@ import signal
+ import socket
+ import struct
+ import sys
++import traceback
+ from contextlib import contextmanager
+ from pathlib import Path
+ from types import CodeType
+@@ -64,7 +65,7 @@ _WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+ _FRAME_BYTES = 262_144
+ _TEST_CLOCK = SystemClock()
+ _RETAINED_BACKENDS: list[_Backend] = []
+-_CHILD = """import socket,sys
++_CHILD = r"""import socket,sys,traceback
+ from pathlib import Path
+ root,directory,control,mode,horizon=sys.argv[1:]
+ sys.path[:0]=[root,str(Path(root)/'src')]
+@@ -81,6 +82,18 @@ try:
+     _backend_main(Path(directory),mode,channel,int(horizon))
+ except BaseException as error:
+     primary=error
++    try:
++        rendered=''.join(traceback.TracebackException.from_exception(
++            error,capture_locals=False
++        ).format(chain=True))
++        safe=rendered.encode('ascii','backslashreplace').decode('ascii')
++        if len(safe)>262144:
++            safe=safe[:131072]+'\n... traceback truncated ...\n'+safe[-131072:]
++        sys.stderr.write(safe)
++        sys.stderr.flush()
++    except BaseException as capture:
++        primary=BaseExceptionGroup('backend and diagnostic capture failed',[error,capture])
++        raise primary from None
+     raise
+ finally:
+     try:
+@@ -94,6 +107,35 @@ finally:
+ """
+ 
+ 
++def _stage(name: str) -> None:
++    sys.stderr.write(f"P19_STAGE {name} mono_ns={_TEST_CLOCK.monotonic_ns()}\n")
++    sys.stderr.flush()
++
++
++@contextmanager
++def _child_diagnostics() -> Iterator[None]:
++    try:
++        yield
++    except BaseException as error:
++        try:
++            rendered = "".join(
++                traceback.TracebackException.from_exception(error, capture_locals=False).format(
++                    chain=True
++                )
++            )
++            safe = rendered.encode("ascii", "backslashreplace").decode("ascii")
++            if len(safe) > _FRAME_BYTES:
++                half = _FRAME_BYTES // 2
++                safe = safe[:half] + "\n... traceback truncated ...\n" + safe[-half:]
++            sys.stderr.write(safe)
++            sys.stderr.flush()
++        except BaseException as capture:  # noqa: BLE001 -- Preserve diagnostic interruption alongside the original failure.
++            raise BaseExceptionGroup(
++                "original backend and diagnostic capture failed", [error, capture]
++            ) from None
++        raise
++
++
+ def _remaining(horizon_ns: int) -> float:
+     remaining = (horizon_ns - _TEST_CLOCK.monotonic_ns()) / NS_PER_S
+     if remaining <= 0:
+@@ -223,9 +265,15 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+     ):
+         if mode == "restore":
+             controlled.crossed = _crossed_levels(expected["peer_crossed"])
++        _stage("runtime-enter")
+         async with original._default_runtime(initial, patch) as (owner, _public):
+-            with original._startup_primary_peer(owner, initial, exchange=exchange):
++            with (
++                original._startup_primary_peer(owner, initial, exchange=exchange),
++                _child_diagnostics(),
++            ):
++                _stage("paper-start")
+                 runtime = await owner.start_paper()
++                _stage("paper-return")
+                 assert runtime is not None
+                 service = owner.paper_service_for_admin()
+                 assert service is not None
+@@ -274,6 +322,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                     ) -> None:
+                         if actual is not read_code:
+                             return
++                        _stage("census-physical")
+                         assert isinstance(value, _NativeFlatHistory)
+                         assert value.writer is not None
+                         writer = value.writer()
+@@ -348,6 +397,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                     events = monitor.get_local_events(tool, read_code)
+                     try:
+                         monitor.set_local_events(tool, read_code, monitor.events.PY_RETURN)
++                        _stage("census-admit")
+                         await paper.native_flat_history(deadline_ns=horizon_ns)
+                         raise AssertionError("seed native census returned without the actual kill")
+                     finally:
+@@ -424,6 +474,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+ 
+ 
+ def _backend_main(directory: Path, mode: str, channel: socket.socket, horizon_ns: int) -> None:
++    _stage("backend-enter")
+     expected = _receive(channel, horizon_ns)
+     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+         assert isinstance(rig.clock, SystemClock)
+@@ -495,6 +546,7 @@ class _Backend:
+         self.writer: asyncio.StreamWriter | None = None
+         self.pidfd = -1
+         self.killed = False
++        self.preframe_eof = False
+         self.joined = False
+         self.horizon_ns = 0
+ 
+@@ -547,7 +599,11 @@ class _Backend:
+             assert len(payload) <= _FRAME_BYTES
+             self.writer.write(len(payload).to_bytes(4, "big") + payload)
+             await self.writer.drain()
+-            header = await self.reader.readexactly(4)
++            try:
++                header = await self.reader.readexactly(4)
++            except asyncio.IncompleteReadError:
++                self.preframe_eof = True
++                raise
+             size = int.from_bytes(header, "big")
+             assert 0 < size <= _FRAME_BYTES
+             result = json.loads(await self.reader.readexactly(size))
+@@ -565,7 +621,8 @@ class _Backend:
+         async with asyncio.timeout(_remaining(self.horizon_ns)):
+             assert await self.reader.read() == b""
+         result = await asyncio.shield(self.job)
+-        assert result.returncode == (-signal.SIGKILL if kill else 0), result.stderr
++        code = result.returncode
++        assert code == (-signal.SIGKILL if kill else 0), result.stderr
+         assert select.select([self.pidfd], [], [], 0)[0] == [self.pidfd]
+         self.joined = True
+ 
+@@ -582,7 +639,7 @@ class _Backend:
+         if self.server is not None:
+             self.server.close()
+         if self.job is not None:
+-            if not self.job.done():
++            if not self.job.done() and not self.preframe_eof:
+                 try:
+                     await asyncio.to_thread(self.owner.stop)
+                 except BaseException as error:  # noqa: BLE001 -- Still join the original retained worker.
+@@ -591,7 +648,8 @@ class _Backend:
+                 cancellations: list[asyncio.CancelledError] = []
+                 result = await _join_actual_core_worker(self.job, cancellations)
+                 failures.extend(cancellations)
+-                assert result.returncode == (-signal.SIGKILL if self.killed else 0), result.stderr
++                code = result.returncode
++                assert code == (-signal.SIGKILL if self.killed else 0), result.stderr
+                 if self.pidfd >= 0:
+                     assert select.select([self.pidfd], [], [], 0)[0] == [self.pidfd]
+                 self.joined = True

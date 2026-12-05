@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P14-ENTRY-HORIZON-5DA2BB-XB-20261203",
+ "head": "5da2bb7441779d1558d52dfac45a28ff7cf0c619",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T16:49:44.381070+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 204876,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 95.9,
+   "tail": "{\"files\": 3032, \"directories\": 225, \"skipped\": 0}",
+   "files": 3032,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 12.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

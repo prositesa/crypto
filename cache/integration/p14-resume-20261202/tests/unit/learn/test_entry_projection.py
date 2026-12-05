@@ -10,6 +10,8 @@ import pytest
 
 from tests.unit.risk.engine_support import entry_case, without_guard
 from tests.unit.risk.support import ULID_B
+from tests.unit.risk.test_cash_requirement import _fees
+from tests.unit.risk.test_reservation_factory import _case as reservation_case
 from trader_domain import risk_evaluate
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.learn_entry import (
@@ -220,7 +222,11 @@ def test_an_original_dry_run_never_acquires_an_entry_projection() -> None:
 
 
 def test_a_marketable_worst_price_does_not_become_a_planned_entry() -> None:
-    case = changed_intent(entry_case(), order_kind="MARKET", entry_price=None, time_in_force=None)
+    # Reuse the approved MARKET request from test_cash_requirement: the original
+    # 100 notional is above the captured 50 minimum without changing its limits.
+    case = changed_intent(
+        _fees(reservation_case()), order_kind="MARKET", entry_price=None, time_in_force=None
+    )
     intent, verdict, approval, record = produced(case)
     assert intent.order_kind is OrderKind.MARKET
     assert intent.entry_price is None
@@ -229,7 +235,7 @@ def test_a_marketable_worst_price_does_not_become_a_planned_entry() -> None:
     projected = project_entry(intent, verdict, approval, risk_record=record)
     assert projected.intent_sha256 == content_hash(plain_object(intent))
     assert record.intent["entry_price"] is None
-    assert projected.requested_risk_fraction == D("0.00015")
+    assert projected.requested_risk_fraction is None
     assert projected.approved_risk_fraction == verdict.max_loss_fraction
     assert projected.kelly_phase is None
 
@@ -328,11 +334,13 @@ def test_sealed_trace_copies_original_order_phase_and_full_operands_without_lear
     assert projected.requested_risk_fraction == trace.requested_risk_fraction
     assert projected.approved_risk_fraction == verdict.max_loss_fraction
     assert projected.kelly_phase is phase
-    assert projected.kelly_state_ref is None
+    assert projected.kelly_state_ref == record.record_hash
+    assert trace.kelly.state_ref is None
+    assert record.used_risk_trace is not None
+    assert record.used_risk_trace.kelly.state_ref is None
     assert projected.m_learn is None
     assert projected.missing == (
         EntryMissingReason.M_LEARN_NOT_RECORDED,
-        EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED,
         EntryMissingReason.DECISION_CONTEXT_NOT_RECORDED,
     )
     assert EntryRiskProjection.from_bytes(projected.canonical_bytes()) == projected
@@ -491,3 +499,164 @@ def test_legacy_none_projection_keeps_its_original_canonical_wire() -> None:
     projected = project_entry(intent, verdict, approval, risk_record=record)
     assert projected.canonical_bytes() == canonical_bytes(expected)
     assert "used_risk_trace" not in projected.model_dump(mode="json")
+
+
+def test_original_used_kelly_reference_survives_record_roundtrip_without_rewriting_trace() -> None:
+    originals = produced()
+    trace = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+    original_wire = record.to_json()
+    reopened = type(record).from_json(original_wire)
+
+    projected = project_entry(intent, verdict, approval, risk_record=reopened)
+
+    assert projected.kelly_state_ref == record.record_hash == reopened.record_hash
+    assert reopened.to_json() == original_wire
+    assert reopened.used_risk_trace == trace
+    assert trace.kelly.state_ref is None
+    assert EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED not in projected.missing
+    assert projected.m_learn is None
+
+
+def test_an_existing_original_kelly_state_row_reference_is_retained() -> None:
+    originals = produced()
+    original_trace = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    kelly = UsedKellyState.model_validate(
+        original_trace.kelly.model_dump() | {"state_ref": "kelly-state:original-recorded-unit"}
+    )
+    trace = UsedRiskTrace.model_validate(original_trace.model_dump() | {"kelly": kelly})
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+
+    assert projected.kelly_state_ref == "kelly-state:original-recorded-unit"
+    assert projected.kelly_state_ref != record.record_hash
+    assert projected.used_risk_trace == trace
+    assert record.used_risk_trace == trace
+
+
+def trace_with_recorded_multipliers(
+    trace: UsedRiskTrace, multipliers: tuple[UsedRiskMultiplier, ...]
+) -> UsedRiskTrace:
+    """Consistent explicit TRACE UNITDATA, not a claim that Risk captured these values."""
+    effective = effective_risk_fraction(
+        requested=trace.requested_risk_fraction,
+        kelly_cap=trace.kelly_cap,
+        per_trade_cap=trace.per_trade_cap,
+        multipliers=tuple(item.value for item in multipliers),
+        reentry_cap=trace.reentry_cap,
+    )
+    return trace.model_copy(
+        update={
+            "multipliers": multipliers,
+            "brake": effective.brake,
+            "effective_risk_fraction": effective.fraction,
+            "binding_constraint": effective.binding,
+        }
+    )
+
+
+@pytest.mark.parametrize("value", [D(0), D("0.5"), D(1)], ids=["zero", "half", "one"])
+def test_sealed_named_learning_operand_is_copied_without_default_or_reordering(
+    value: Decimal,
+) -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    multipliers = (
+        original.multipliers[0],
+        UsedRiskMultiplier(name="m_learn", value=value),
+        original.multipliers[1],
+    )
+    trace = trace_with_recorded_multipliers(original, multipliers)
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+
+    assert projected.m_learn == value
+    assert projected.multiplier_chain == trace.multipliers == multipliers
+    assert projected.used_risk_trace == record.used_risk_trace == trace
+    assert EntryMissingReason.M_LEARN_NOT_RECORDED not in projected.missing
+    assert EntryRiskProjection.from_bytes(projected.canonical_bytes()) == projected
+
+
+@pytest.mark.parametrize("recorded_trace", [False, True], ids=["legacy-none", "other-names"])
+def test_learning_operand_stays_missing_without_its_exact_recorded_name(
+    recorded_trace: bool,
+) -> None:
+    originals = produced()
+    if recorded_trace:
+        original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+        trace = trace_with_recorded_multipliers(original, original.multipliers)
+        originals = sealed_trace_inputs(originals, trace)
+    intent, verdict, approval, record = originals
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+
+    assert projected.m_learn is None
+    assert EntryMissingReason.M_LEARN_NOT_RECORDED in projected.missing
+    assert (projected.used_risk_trace is not None) is recorded_trace
+
+
+@pytest.mark.parametrize("values", [(D("0.5"), D("0.5")), (D(0), D(1))], ids=["equal", "different"])
+def test_duplicate_original_learning_operands_are_ambiguous_even_when_values_agree(
+    values: tuple[Decimal, Decimal],
+) -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    multipliers = original.multipliers + tuple(
+        UsedRiskMultiplier(name="m_learn", value=value) for value in values
+    )
+    trace = trace_with_recorded_multipliers(original, multipliers)
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    with pytest.raises(EntryProjectionError, match="ENTRY_ORIGINAL_M_LEARN_AMBIGUOUS"):
+        project_entry(intent, verdict, approval, risk_record=record)
+
+
+def test_recorded_learning_operand_retains_native_exact_width_in_projection_wire() -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    value = D("0." + "9" * 60)
+    multipliers = (*original.multipliers, UsedRiskMultiplier(name="m_learn", value=value))
+    trace = trace_with_recorded_multipliers(original, multipliers)
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    wire = projected.canonical_bytes()
+    reopened = EntryRiskProjection.from_bytes(wire)
+
+    assert projected.m_learn == value
+    assert reopened.m_learn is not None
+    assert reopened.m_learn.as_tuple() == value.as_tuple()
+    assert f'"m_learn":"{value}"'.encode("ascii") in wire
+    assert reopened.multiplier_chain == trace.multipliers
+    assert EntryMissingReason.M_LEARN_NOT_RECORDED not in reopened.missing
+
+
+@pytest.mark.parametrize("mismatch", ["recorded-verdict", "approval-trace"])
+def test_named_learning_operand_still_requires_same_sealed_record_and_approval(
+    mismatch: str,
+) -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    trace = trace_with_recorded_multipliers(
+        original, (*original.multipliers, UsedRiskMultiplier(name="m_learn", value=D("0.5")))
+    )
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+    if mismatch == "recorded-verdict":
+        record = originals[3]
+        error = "ENTRY_ORIGINAL_VERDICT_CHANGED"
+    else:
+        other = trace_with_recorded_multipliers(
+            original,
+            (*original.multipliers, UsedRiskMultiplier(name="m_learn", value=D("0.25"))),
+        )
+        approval = ApprovedOrderIntent.model_validate(
+            approval.model_dump() | {"used_risk_trace": other, "approval_hash": ""}
+        ).sealed()
+        error = "ENTRY_APPROVAL_USED_RISK_TRACE_CHANGED"
+    approval.verify()
+    record.verify()
+
+    with pytest.raises(EntryProjectionError, match=error):
+        project_entry(intent, verdict, approval, risk_record=record)

@@ -1,0 +1,142 @@
+{
+  "source_commit": "1504de52f9bfaaaef4090ad539865361a44e08ea",
+  "source_tree": "637043454055802464ab1a7de0f0dfb186791a5e",
+  "base": "07d3decfd254a9c6c5efe5fe37b844f996811a24",
+  "branch": "codex/p9-cold-bootstrap-07d3-20261203",
+  "source_review": "PENDING_ROOT_SAME_INTEGRATED_REVIEW",
+  "runtime": "UNRUN",
+  "linux_jobs": 0,
+  "native_jobs": 0,
+  "root_tracked_writes": 0,
+  "source_patch": {
+    "bytes": 74869,
+    "sha256": "4debc500a0d6a911ce0dd8a9ad39985cbe0b32a516487f3d2fbd41ee5e99b548"
+  },
+  "host_static": {
+    "compile": {
+      "state": "PASS",
+      "files": 8,
+      "method": "builtins.compile(...,exec,dont_inherit=True), no import/execution"
+    },
+    "ruff": {
+      "state": "PASS",
+      "files": 8
+    },
+    "format": {
+      "state": "PASS",
+      "files": 8,
+      "method": "ruff format --no-cache --check; eight files already formatted"
+    },
+    "mypy": {
+      "state": "PASS",
+      "files": 8,
+      "mode": "--strict --follow-imports=normal --no-incremental --no-sqlite-cache --cache-dir=NUL",
+      "source_commit": "1504de52f9bfaaaef4090ad539865361a44e08ea"
+    },
+    "initial_cache_error": {
+      "state": "TOOL_ERROR_BEFORE_TYPECHECK",
+      "exception": "PermissionError [WinError 5] creating isolated mypy cache; no ACL override; original tool output retained in tool history, saved final mypy logs contain the successful rerun"
+    },
+    "formatter_cache_error": {
+      "state": "TOOL_CACHE_ERROR",
+      "cause": "format --check attempted unavailable cache creation; repeated exact source check with standard --no-cache passed8; no ACL/source change"
+    }
+  },
+  "measured_before": {
+    "label": "DIAG-P9-COLD-FORECAST-07D3-BEFORE-XB",
+    "result": "1 FAILED / 13.40s",
+    "cause": "POOL_SNAPSHOT_UNAVAILABLE",
+    "archive_sha256": "2dab1185e8187f8b6a59503c18caf83f805bf0f7e8460a5c213cfde3e06fea74",
+    "measured_by": "Root official x86; no child runtime invocation"
+  },
+  "source_contract": {
+    "ordinary_daily": "00:30 and once per UTC day unchanged; known empty routes can publish original EMPTY/COMPLETE without readiness",
+    "bootstrap": "same DailyPlan v1 optional None-omitted forecast_cells/bootstrap; derived identity, same owner/index/publications",
+    "knowledge": "same original plan prefix/asof/policy on same-day supplement; current captured roster observation separate",
+    "historical_membership": "actual eligible prior weight/calibration cells retained even when a route becomes unready; no performance rows invented",
+    "reads": "only complete visible physical parent-child replacement; unbound duplicates remain ambiguous and old prefixes unchanged",
+    "math": "original cell_score/weight_snapshot/calibrate_cell; zero observed performance remains zero n_eff and original identity/uniform/local cap policy",
+    "supplier": "P7 816a exact journal.tail_from and bounded verified-tail/index helpers only; no other P7 source or runtime credit"
+  },
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/daily_snapshots.py",
+      "before_blob": "b43889bd6209e28452c0d5c8c0b383d454259184",
+      "after_blob": "0f0c8c036503cd65515ab5fe97ea93c655d1f0d4",
+      "after_sha256": "bc73c4846ba50ebf9a0a92abf46f5783e80284309c16d578325bc9db1890c3ce",
+      "bytes": 25438
+    },
+    {
+      "path": "src/trader/agent/brain/readviews.py",
+      "before_blob": "31d4d70829ae3e331c9c97c33bf42afd5fc41795",
+      "after_blob": "8b1e439eb8113f5317745116f05e74075b75650c",
+      "after_sha256": "7c907cf6e0fad7786900aa61ee31a255217b175923b2707103b7b4462cfa6962",
+      "bytes": 59302
+    },
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "before_blob": "f6abca3cc6059bd1901fb4d60f5a27994617c1d3",
+      "after_blob": "b017c1caa821363790167439ce433f30a22e4e66",
+      "after_sha256": "f19a75f14e7b53b726d789d679500425c685791946e8fa21f5fe5e5b6a2e70f1",
+      "bytes": 48290
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "before_blob": "6818dd277f8ace3599efdecbcdff68e0cd71ad8a",
+      "after_blob": "f033a429673ab8b0dec9836a634ae6553fb9f0dc",
+      "after_sha256": "2dcfb45e8e7dc15842073c0d5ed71b4704fa3303de40a2212bb14e01633b7558",
+      "bytes": 17342
+    },
+    {
+      "path": "src/trader/sys/service/brain_snapshots.py",
+      "before_blob": "91facae0d8e85fa979bc62816fa6fb6d98860fb0",
+      "after_blob": "9a5450e0aeaa158f1a71d69bf41da801eef8e471",
+      "after_sha256": "51907a2e37826b405a40a028efc4ce6ea04a13a451d61a5da7865cd63b5b04b2",
+      "bytes": 3910
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_blob": "743474781cda060f745fb7acf37c23fe7d1492ef",
+      "after_blob": "ba98b10218923e51b17a4982befe36551c905920",
+      "after_sha256": "142dc49fbda939c82d9baabd1ed9ae078aa739d8bf6c01855811a5bfb2d20a93",
+      "bytes": 169795
+    },
+    {
+      "path": "tests/unit/brain/test_cold_start_snapshots.py",
+      "before_blob": "3788ccf86d164ce6494ec9b58dc5259cd7f3cb6e",
+      "after_blob": "0f10dfab8d28a6c545a81ad99bdd0578f32fff69",
+      "after_sha256": "0db61fad87f5513e7e4a8bf90029bdc06486f3cbe49ad8c9017e7f9976fc70a7",
+      "bytes": 7867
+    },
+    {
+      "path": "tests/unit/brain/test_cold_snapshot_bootstrap.py",
+      "before_blob": null,
+      "after_blob": "22f7bf7bf9a393d47b28592cc716c5c3ec4beaf5",
+      "after_sha256": "a8931d3577ffecfbb65c6af249201d4a926bc1b769e6ca3d045f123ac43b48a7",
+      "bytes": 22320
+    }
+  ],
+  "direct_cases": [
+    "tests/unit/brain/test_cold_start_snapshots.py::test_first_cold_forecast_pools_from_original_zero_history_publication",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_first_boot_before_daily_due_publishes_original_prior_and_survives_reopen",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_enable_after_original_empty_daily_keeps_knowledge_and_old_prefix",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_known_empty_routes_keep_normal_daily_without_claiming_ai_availability",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_unavailable_routes_before_due_cannot_make_bootstrap_members",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_ready_missing_member_supplements_same_knowledge_and_preserves_history_on_reopen[True]",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_ready_missing_member_supplements_same_knowledge_and_preserves_history_on_reopen[False]",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_failed_roster_read_before_due_retains_original_error_without_publication",
+    "tests/unit/brain/test_cold_snapshot_bootstrap.py::test_normal_next_daily_keeps_published_zero_history_member_when_route_is_unready"
+  ],
+  "direct_case_count": 9,
+  "pit_contract": {
+    "path": "PIT_CONTRACT.json",
+    "sha256": "4ab676d4402f6ffe14560f099ba4870c6a1bba8607e12acf8ed11d90009bd840"
+  },
+  "protected_scope": {
+    "journal": "all31 old functions AST-exact07d3; only original816a tail_from added",
+    "records": "153 old methods AST-exact except named DailyPlan validator; no kind/version/union/decoder changes",
+    "original_measured_test": "body AST-exact07d3; only helper optional boundary input added",
+    "primitive_major": "scores._major AST-exact07d3; no P7 primitive import-cycle patch transferred",
+    "runtime_budget_server_brainservice_financials": "no changed path"
+  }
+}

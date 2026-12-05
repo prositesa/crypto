@@ -1,0 +1,375 @@
+{
+  "label": "DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB",
+  "head": "7552b2b5d0e01faaab088966f247101f21e9e767",
+  "tree": "469c2c0e40f97c802f79e9ee01352b8f13d1c332",
+  "base": "cbfd74b77158c60692247f99c97e17f7e02e8a1a",
+  "main_checkpoint": "21cedf89ba6ab6a6e83d6a4b4e191b46dd833c1b",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-pre-final-origin-diagnostic-cbfd",
+  "selectors": [
+    "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward]",
+    "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback]"
+  ],
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "exit": 1,
+  "source_clean_unchanged": true,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB.zip",
+  "archive_sha256": "8a2cf3b7123d8cbe6aec2e11a1861394c9751cafa5b0f8572d7e0597e21a0365",
+  "archive_members": 6,
+  "archive_crc": true,
+  "raw_associations": {
+    "summary": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-pre-final-origin-diagnostic-cbfd\\.cache\\linux-gate\\DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB\\run-0001\\summary.json",
+      "member": "linux-gate/run-0001/summary.json",
+      "bytes": 2718,
+      "sha256": "7329f1ea845b21bb3ae20072acbb33c1a51b6951e3bc53d9f8ff18ccaef8beba",
+      "literal_match": true
+    },
+    "pytest_log": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-pre-final-origin-diagnostic-cbfd\\.cache\\linux-gate\\DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB\\run-0001\\pytest-B.log",
+      "member": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 43950,
+      "sha256": "427caf25a52f195a73beecb1afdf365e507225977b1b50e291881034477807d1",
+      "literal_match": true
+    },
+    "diagnostic": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB\\diagnostic.json",
+      "member": "workflow/diagnostic.json",
+      "bytes": 404,
+      "sha256": "792ab236df03fca49fedc7a88f03e30edb6e833a00a3858ec2b1e0d4ea6bddfd",
+      "literal_match": true
+    },
+    "diagnostic_stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB\\diagnostic.stdout.txt",
+      "member": "workflow/diagnostic.stdout.txt",
+      "bytes": 44487,
+      "sha256": "ab8176fff3caf1ec711d88ecf901225ea974602ec2d60323fb75b8ea72509ac8",
+      "literal_match": true
+    }
+  },
+  "pytest_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward]",
+        "kind": "failed",
+        "fingerprint": "8eff52c9c84fe7b5790e8aefad01609f14c024bd7299f8f7ffad9559c1abf58a",
+        "lines": [
+          "E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=(), handoff_reason='PROV.STALE_RESPONSE'), {'received_frame_count': 6, 'received_frames_omitted': 0, 'received_frames",
+          "E   assert ()"
+        ]
+      },
+      {
+        "id": "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback]",
+        "kind": "failed",
+        "fingerprint": "d9994946f165273e1258296db7b7d1f038ba08b9469461554a6ffcdee93c26c0",
+        "lines": [
+          "E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=('a5e26abf4bc1359b0987038019d300d02e85bfb0a8fe75ad070965689ab17e4b',), handoff_reason=None), {'received_frame_count':",
+          "E   assert ()"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "pytest_actual_summary": "2 failed in 75.51s (0:01:15)",
+  "pytest_step_seconds": 80.0,
+  "hostpg": {
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-u",
+      "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-pre-final-origin-diagnostic-cbfd",
+      "--base",
+      "cbfd74b77158c60692247f99c97e17f7e02e8a1a"
+    ],
+    "started_utc": "2026-12-03T16:28:47.224558+00:00",
+    "seconds": 125.723723199917,
+    "exit": 0,
+    "head": "7552b2b5d0e01faaab088966f247101f21e9e767",
+    "main_checkpoint": "21cedf89ba6ab6a6e83d6a4b4e191b46dd833c1b",
+    "grade": "HOST_STATIC_ONLY",
+    "stdout": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-pre-final-origin-diagnostic-cbfd\\.cache\\origin-diag-launch\\hostpg.stdout.txt"
+  },
+  "tool_pins": {
+    "qualify.py": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889",
+    "run_with_receipt.py": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8",
+    "pregate.py": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  },
+  "causes": {
+    "forward": {
+      "event_count": 65,
+      "events_omitted": 0,
+      "physical_records_omitted": 0,
+      "frames_omitted": 0,
+      "frame_roles": [
+        "FORECASTER",
+        "FORECASTER",
+        "FORECASTER",
+        "BEAR",
+        "BULL",
+        "RISK"
+      ],
+      "reserve": [
+        {
+          "actual_exception_sites": [
+            {
+              "function": "reserve_original",
+              "line": 88
+            },
+            {
+              "function": "reserve",
+              "line": 551
+            },
+            {
+              "function": "_now",
+              "line": 336
+            }
+          ],
+          "code": "PROV.STALE_RESPONSE",
+          "has_retry": false,
+          "method": "CallBudget.reserve",
+          "provider": "claude_cli",
+          "request_id": "req_HEP8NDX8T63NA2J8EG3YVFR7T3",
+          "role": "FINAL",
+          "sequence": 65
+        }
+      ],
+      "route_counts": [
+        {
+          "role": "BULL",
+          "routes": 3
+        },
+        {
+          "role": "BEAR",
+          "routes": 3
+        },
+        {
+          "role": "RISK",
+          "routes": 3
+        },
+        {
+          "role": "FINAL",
+          "routes": 2
+        }
+      ],
+      "no_current_account_events": [],
+      "decisions": [],
+      "final_records": [
+        {
+          "kind": "PLAN",
+          "opening": "b9cff830bf3e6984406c14c4c84a50d7ca91744ea65f1990ee2155cc6e3a0d43",
+          "position": 106,
+          "record_hash": "d571d7a1bdb8b0436707cd3bf5bc6e0513b2b4fe5cd5b44fd5d4cd50f9d00365",
+          "request_id": "req_HEP8NDX8T63NA2J8EG3YVFR7T3",
+          "role": "FINAL"
+        }
+      ]
+    },
+    "rollback": {
+      "event_count": 17,
+      "events_omitted": 0,
+      "physical_records_omitted": 0,
+      "frames_omitted": 0,
+      "frame_roles": [
+        "FORECASTER",
+        "FORECASTER",
+        "FORECASTER",
+        "BEAR",
+        "BULL",
+        "RISK"
+      ],
+      "reserve": [],
+      "route_counts": [
+        {
+          "role": "BULL",
+          "routes": 0
+        },
+        {
+          "role": "BEAR",
+          "routes": 0
+        },
+        {
+          "role": "RISK",
+          "routes": 0
+        },
+        {
+          "role": "FINAL",
+          "routes": 0
+        }
+      ],
+      "no_current_account_events": [
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "claude_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 2
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "codex_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 3
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "grok_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 4
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "claude_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 6
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "codex_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 7
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "grok_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 8
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "claude_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 10
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "codex_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 11
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "grok_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 12
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "claude_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 14
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "codex_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 15
+        },
+        {
+          "account_id": null,
+          "activation_hash": null,
+          "effective_utc_ns": null,
+          "generation": null,
+          "method": "AccountBook.current",
+          "provider": "grok_cli",
+          "queried_utc_ns": 1791999499999999999,
+          "recorded_utc_ns": null,
+          "sequence": 16
+        }
+      ],
+      "decisions": [
+        {
+          "final_call": null,
+          "final_present": false,
+          "kind": "DECISION",
+          "opening": "b9cff830bf3e6984406c14c4c84a50d7ca91744ea65f1990ee2155cc6e3a0d43",
+          "outcome": "NO_DECISION",
+          "position": 106,
+          "reason": "AI_UNAVAILABLE",
+          "record_hash": "a5e26abf4bc1359b0987038019d300d02e85bfb0a8fe75ad070965689ab17e4b"
+        }
+      ],
+      "final_records": []
+    }
+  },
+  "owned_docker_command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB",
+    "--format",
+    "{{.ID}}"
+  ],
+  "owned_docker_count": 0,
+  "owned_docker_ids": [],
+  "prior_three_pass_reuse": {
+    "source": "cbfd74b77158c60692247f99c97e17f7e02e8a1a",
+    "archive": "3c909c57b9d096614200849b15c5ee08865eeb26b605260527888e1e580d20ce",
+    "nodes": [
+      "baseline",
+      "expired",
+      "tests/unit/brain/test_post_submit_scope_cleanup.py"
+    ]
+  },
+  "limits": "No retry/code repair/native/phase or authenticated physical-execution credit. Full safe diagnostic JSON remains in original archived pytest log; no event omissions."
+}

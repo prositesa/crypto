@@ -1,0 +1,19 @@
+--- a/src/trader/store/market_recovery.py
++++ b/src/trader/store/market_recovery.py
+@@ -22,6 +22,7 @@
+ from trader.store.market_schema import MarketStagingWorkRetainedError
+ from trader.store.settings import DatabaseSettings
+ from trader.store.snapshots import (
++    MissingMarketRecoveryHookError as MissingMarketRecoveryHookError,
+     Directory,
+     DurabilityFailure,
+     DurableIO,
+@@ -45,8 +46,6 @@
+     from trader.store.migrate import SchemaFact
+ 
+ 
+-class MissingMarketRecoveryHookError(SnapshotError):
+-    pass
+ 
+ 
+ class MarketRecoveryOwner(Protocol):

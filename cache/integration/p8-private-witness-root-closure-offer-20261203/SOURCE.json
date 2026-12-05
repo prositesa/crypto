@@ -1,0 +1,364 @@
+{
+  "state": "LOCAL_SOURCE_COMMITTED_AWAITING_REVIEW_TYPING_CONTEXT_RED1_PUBLICATION_BLOCKED",
+  "created_utc": "2026-12-03T17:46:54.174045+00:00",
+  "base": "de62950a9ffd8bf362f24eb90493f146a78aa069",
+  "donor": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+  "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-private-witness-root-closure-20261203",
+  "reviewed_offer_sha256": "f0a76dceaea91e4b57de769126148683a2102037f460193e7932e916f7ee798c",
+  "review_sha256": "e2ec425478edfd899e23bcd3ac44dad159704347e8d33c21684f5a0ec9c20853",
+  "missing_original_symbols": [
+    "OLLAMA_SERVER_CASE",
+    "OLLAMA_SERVER_UID",
+    "OLLAMA_SERVER_FORMAT",
+    "OLLAMA_SERVER_PAYLOAD_FORMAT",
+    "OLLAMA_SERVER_BUNDLE_NAME",
+    "OLLAMA_SERVER_BUNDLE_BYTES",
+    "OLLAMA_SERVER_BUNDLE_SHA256",
+    "OLLAMA_SERVER_TAR_SHA256",
+    "OLLAMA_SERVER_TREE_SHA256",
+    "OLLAMA_SERVER_MARKER",
+    "OLLAMA_SERVER_MODULES",
+    "_ollama_server_payload",
+    "_OllamaProjectImports",
+    "prove_ollama_private_server_removed",
+    "_ollama_observation",
+    "_VersionWitnessLimits",
+    "_WitnessClock",
+    "_WitnessSignals",
+    "_WitnessChild",
+    "_WitnessOwner",
+    "_ollama_library",
+    "_ollama_unmount",
+    "_ollama_namespace",
+    "_ollama_private_data",
+    "_ollama_readonly_cpu",
+    "_ollama_wait_observation",
+    "_ollama_unmounts",
+    "_OLLAMA_CLI_LINE_COUNT",
+    "_OLLAMA_CLI_OUTPUT_LIMIT",
+    "_OLLAMA_CLI_WAIT_STATUS_MAX",
+    "_CliVersionRun",
+    "_ollama_parse_cli_version",
+    "_ollama_cli_output",
+    "_ollama_cli_identity",
+    "_ollama_cli_recheck_deadline",
+    "_ollama_cli_version",
+    "_ollama_cli_observation",
+    "_ollama_cli_close",
+    "_ollama_worker_retire",
+    "_ollama_worker",
+    "_ollama_worker_entry",
+    "_ollama_closed_errors",
+    "_ollama_deferred_interrupt",
+    "_ollama_namespace_record",
+    "_ollama_completed_record",
+    "_ollama_error_record",
+    "_ollama_failed_record",
+    "_ollama_terminal_body",
+    "_ollama_available_terminal_record",
+    "_ollama_terminal_channels",
+    "_ollama_native",
+    "run_ollama_private_server"
+  ],
+  "unchanged_existing_symbols_raw_AST": [
+    "CASE",
+    "FORMAT",
+    "PAYLOAD_FORMAT",
+    "INTENT",
+    "CREATED",
+    "CREATED_FORMAT",
+    "FIXTURE",
+    "SOURCE_PINS",
+    "WHEELS",
+    "CONTROLS",
+    "MAX_REPORT",
+    "MAX_WHEEL",
+    "MAX_WHEEL_ENTRIES",
+    "MAX_SOURCE_FILES",
+    "FILE_MODE",
+    "TEMP_MODE",
+    "RECORD_LIMIT",
+    "REPORT_FD",
+    "IDENTITY_FIELDS",
+    "require",
+    "canonical",
+    "_close_owned",
+    "_pairs",
+    "payload_document",
+    "_directory_identity",
+    "_protected_directory",
+    "validate_source",
+    "validate_wheel",
+    "prepare_intent",
+    "read_intent",
+    "read_created",
+    "prove_removed",
+    "MODULES",
+    "_ProjectImports",
+    "_child",
+    "run",
+    "_artifact_identity",
+    "fresh_artifacts",
+    "findings"
+  ],
+  "direct_original_controls": [
+    {
+      "donor_path": "tests/unit/scaffold/test_ollama_cli_version_control.py",
+      "name": "test_parser_observes_the_actual_client_line_not_an_api_or_expected_pin",
+      "raw_sha256": "8d8a255783c89c9a5e2178d3fec5beb7d012c741e5329e1fff06d234d5624c4d"
+    },
+    {
+      "donor_path": "tests/unit/scaffold/test_ollama_cli_version_control.py",
+      "name": "test_server_version_missing_client_and_unknown_output_never_become_cli_proof",
+      "raw_sha256": "073189c94d2d0856bcc23ddfdd49b2ef08dca2a09fc6de2a82a3f68482501065"
+    },
+    {
+      "donor_path": "tests/unit/scaffold/test_ollama_cli_version_control.py",
+      "name": "test_version_channels_are_not_closed_without_original_physical_retirement",
+      "raw_sha256": "54630e0a7673b8b0ea8e40f4d12c37d3e5c85eea23ebc296263871cc4056a4d6"
+    },
+    {
+      "donor_path": "tests/unit/scaffold/test_ollama_cli_version_control.py",
+      "name": "test_channel_close_failure_remains_same_visible_debt_without_retry",
+      "raw_sha256": "f5da9f574c21b0512bee6aeea4ddfe71705ed691f771d4431520bb572c77d2a2"
+    },
+    {
+      "donor_path": "tests/unit/scaffold/test_ollama_private_server_control.py",
+      "name": "test_retirement_failure_keeps_owner_and_mounts_without_a_second_close",
+      "raw_sha256": "533ffb14fbde927e30dc4621a4ea9227d11f7931fe88090aa79237234e2a13af"
+    },
+    {
+      "donor_path": "tests/unit/scaffold/test_ollama_private_server_control.py",
+      "name": "test_retirement_closes_once_after_reap_before_normal_reverse_unmount",
+      "raw_sha256": "f1e6449133755fb142e7bce52437fb117811bc327837f8b3b9fabd305797e982"
+    }
+  ],
+  "compile": "PASS",
+  "files": {
+    "scripts/linux_cli_install_control.py": {
+      "before_sha256": "e1ad4b4d278e12c2e4ef4e9e7344e075457254dfd19a282773f8390755149240",
+      "after_sha256": "bb4059f168f949aa794f9b30c08b1a4e7389ce4933367754ca61184786c4dccc",
+      "bytes": 78863,
+      "git_blob": "048173bc2d4c69eda8eec0512fbbafe050903f18"
+    },
+    "deploy/router/brain_ollama_private_witness.py": {
+      "before_sha256": null,
+      "after_sha256": "3a86653f798e921421c59e485244a8acfb4f6d5af7c20fb94db98bb6ea8fcfcc",
+      "bytes": 13616,
+      "git_blob": "2cf77393de7d039ebf466c5e6619126552ea4c3c"
+    },
+    "tests/unit/deploy/test_brain_ollama_private_witness.py": {
+      "before_sha256": null,
+      "after_sha256": "70939ad0ca5f0bef7541053ee42084faaa24f924a868f3bfa6759054d085036f",
+      "bytes": 2703,
+      "git_blob": "4059398ea7522b0a6d4eac352017926a8890bd0d"
+    },
+    "tests/unit/scaffold/test_ollama_private_witness_foundation.py": {
+      "before_sha256": null,
+      "after_sha256": "c01195e3be2f7b5e81e4d19e7cc8e6068f0bda6ee75cc0393c6342b952cdb3e9",
+      "bytes": 6160,
+      "git_blob": "5912ac72759ef559c8368816fb7e771777181774"
+    }
+  },
+  "not_composed": [
+    "P6 keyless29658010d5 entrypoint/Dockerfile/supervisor/trader_release image composition",
+    "new closed case/workflow dispatch/qualification/adoption",
+    "public DATA/profile/approval/H5/SPECS/MODELS grant"
+  ],
+  "runtime": "UNRUN",
+  "new_runtime_jobs": 0,
+  "sealed_utc": "2026-12-03T18:03:45.663163+00:00",
+  "owner": "P8 /root/p8_cpu_carrier, released isolated source only",
+  "branch": "codex/p8-private-witness-root-closure-20261203",
+  "preservation_record": "PRESERVATION.json",
+  "compile_record": "COMPILE.json",
+  "compile4": "PASS",
+  "ruff4": "PASS",
+  "format4": "PASS",
+  "strict4": {
+    "exit": 1,
+    "own_subject_findings": 0,
+    "dependency_findings": 1,
+    "path": "src/trader/agent/brain/runtime.py",
+    "line": 752,
+    "message": "BrainInvocationV2 request union contains WorkCallRequestV2, which that constructor does not accept.",
+    "unchanged_root_bytes": true,
+    "original_binding_check": "PASS1",
+    "direct_original_runtime_check": "see mypy-unchanged-runtime.stdout.txt; not suppressed"
+  },
+  "constructors": {
+    "PrivateCpuWitness": "actual install._Run, SAME kernel.Clock, original RuntimePolicy; retained before namespace/install/fork",
+    "prepare": "original custody ModuleType, governed base Path, original role timer FD, original ctypes library; no caller selector",
+    "PrivateWitnessManager": "SAME actual Run/VerifiedBundle/private descriptor/Child/OwnedOllamaServer/Clock; server API and CLI version facts remain separate",
+    "worker_retirement": "original RoleChildren.retire with original 2-second containment timer; descriptor/tree/unmount order retained; added held namespace-FD close within same allowance"
+  },
+  "omitted_unreached_helpers": [
+    "ollama_server_fresh_artifacts",
+    "ollama_server_findings"
+  ],
+  "source_pin_tables": "existing SOURCE_PINS/MODULES/WHEELS/CONTROLS untouched; new closed OLLAMA_SERVER_MODULES uses reviewed same-source closure only",
+  "negative_controls": "four reviewed witness controls plus six exact original parser/channel/retirement functions; source authored, all functional execution UNRUN",
+  "functional": "UNRUN",
+  "linux_docker_ssh_native_jobs": 0,
+  "embedded_code": "No literal inline child programs in the four affected files; all four complete source ASTs compiled.",
+  "image_composition": "P6 keyless29658010d5 entrypoint/Dockerfile/supervisor/trader_release not composed; existing Root kernel80b and receiver bytes unchanged.",
+  "author_verdict": "not an independent C0 review; no full static GREEN, qualification or adoption claim",
+  "artifacts": {
+    "COMPILE.json": {
+      "bytes": 961,
+      "sha256": "a51a0bd346f3f7ea252cdefebe3a1b90cdc49859e8a3b70481c4d1463bbe81fb"
+    },
+    "format-final.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format-final.stdout.txt": {
+      "bytes": 26,
+      "sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+    },
+    "format-host.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format-host.stdout.txt": {
+      "bytes": 224,
+      "sha256": "07b24496a91f08fb5eb5441dfbbd16f8045bb258d4389c3a1326d5427ac4c1b7"
+    },
+    "format-v1.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format-v1.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "foundation.patch": {
+      "bytes": 47730,
+      "sha256": "f818c4d3ca53d9587431a6d9001c8919988f8899d35d136a3423add9f9b8f652"
+    },
+    "FOUNDATION_SYMBOLS.json": {
+      "bytes": 10338,
+      "sha256": "9da851381e4e44d493a11e469d760c375fa3d904ee31a10f68f3b8fb66f30b3d"
+    },
+    "mypy-final.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-final.stdout.txt": {
+      "bytes": 289,
+      "sha256": "68a7fdb9ad97f0d736b159a6528ed7bea54cba8aeb5382a92ea106697dd8099e"
+    },
+    "mypy-host.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-host.stdout.txt": {
+      "bytes": 527,
+      "sha256": "99b1d7c4146d09f3291bf4b3bded0397b3e2a4392d714d330194f30e6fe0f510"
+    },
+    "mypy-unchanged-binding.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-unchanged-binding.stdout.txt": {
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "mypy-unchanged-runtime.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-unchanged-runtime.stdout.txt": {
+      "bytes": 288,
+      "sha256": "54b61d749330231904d4e519fd05c48a0affe11daf3105a39483df196993d818"
+    },
+    "mypy-v1.stderr.txt": {
+      "bytes": 622,
+      "sha256": "6343b1c4459e4ea8d5ff3bf9f8ed4185686ee7ef461c3bef6d086b513b72ecca"
+    },
+    "mypy-v1.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "PRESERVATION.json": {
+      "bytes": 2010,
+      "sha256": "1d8d39749340439f7d486dba6df4899b4021c0cab08252f5489107142b94d971"
+    },
+    "production-and-controls.patch": {
+      "bytes": 69458,
+      "sha256": "d507a47ad931985bc63a1c449bbbba09c81507c84b0114a945b5f67e17030f53"
+    },
+    "PUBLICATION.json": {
+      "bytes": 573,
+      "sha256": "bedb11f59a1e1beab6ea9acb7eea6301deded823d6692df33167694dcbee5c6d"
+    },
+    "ruff-final.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-final.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "ruff-host.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-host.stdout.txt": {
+      "bytes": 1186,
+      "sha256": "935a3c2c094c987c33bf7b43af28b8fc27bd49b158d2c097adad144d631dbb76"
+    },
+    "ruff-v1.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-v1.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "witness.patch": {
+      "bytes": 6467,
+      "sha256": "0474e5141a0ebb7d82907a05f00f5459e23d09f059343870a3be31a8902d6344"
+    }
+  },
+  "head": "021643ec49e79e28272149dec38e64c09f4eff9f",
+  "tree": "ef0c8e38e82ab41e7e17d9938f2dc096fedf2eb8",
+  "source_status_porcelain": [],
+  "source_commit_paths": [
+    "deploy/router/brain_ollama_private_witness.py",
+    "scripts/linux_cli_install_control.py",
+    "tests/unit/deploy/test_brain_ollama_private_witness.py",
+    "tests/unit/scaffold/test_ollama_private_witness_foundation.py"
+  ],
+  "source_commit_summary": "commit 021643ec49e79e28272149dec38e64c09f4eff9f\nAuthor: albalawin-stack <albalawin@np-designs.com>\n\n    Build private CPU witness caller foundation\n\n deploy/router/brain_ollama_private_witness.py      |  284 +++++\n scripts/linux_cli_install_control.py               | 1126 +++++++++++++++++++-\n .../deploy/test_brain_ollama_private_witness.py    |   72 ++\n .../test_ollama_private_witness_foundation.py      |  175 +++\n 4 files changed, 1656 insertions(+), 1 deletion(-)",
+  "publication": {
+    "state": "PUSH_NOT_EXECUTED_AUTO_REVIEW_REJECTED",
+    "command": [
+      "git",
+      "push",
+      "-u",
+      "origin",
+      "codex/p8-private-witness-root-closure-20261203"
+    ],
+    "reason": "Potentially non-public source egress to unverified origin; reviewer says transcript does not establish trusted destination or this branch publication authority.",
+    "preservation": "Local clean commit retained; no proxy copy, indirect publication, remote override or retry.",
+    "review_scope": "Local source/static review can continue; source publication needs explicit resolution."
+  },
+  "whole_static_green": false,
+  "source_review": "NEW Root-relative SAME review required; old virtual f0 review reused only for exact reviewed hunks",
+  "unchanged_runtime_error_independent_reproduction": {
+    "command": [
+      "mypy",
+      "--strict",
+      "--cache-dir=nul",
+      "src/trader/agent/brain/runtime.py"
+    ],
+    "exit": 1,
+    "findings": 1,
+    "path": "src/trader/agent/brain/runtime.py",
+    "line": 752,
+    "source_sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+    "raw_exact_de629": true
+  },
+  "no_runtime_executed": true
+}

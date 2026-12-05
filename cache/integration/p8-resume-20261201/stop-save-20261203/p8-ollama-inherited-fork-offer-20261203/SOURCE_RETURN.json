@@ -1,0 +1,142 @@
+{
+  "format": "p8.original-root-inherited-publication-offer.v1",
+  "status": "PARTIAL_SOURCE_OFFER_UNAPPLIED_KERNEL_BINDING_UNBOUND",
+  "author": "/root/sync_retirement_execution; must NOT independently review own fork offer",
+  "base_head": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+  "base_tree": "ece4c801551102370c510198b4ea74ac65faf88f",
+  "base_observation": "Actual clean HEAD/tree observed before authoring; every hunk constructed from immutable Git56b20c6. No tracked source was edited.",
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\inherited-root-publication.fixed-offer.patch",
+    "bytes": 18758,
+    "sha256": "210ab6cf32e643d87f1de9210d5a85ba2fb7480731c04eb0293d36bb79bc6c07"
+  },
+  "source_pins": [
+    {
+      "path": "deploy/router/brain_startup.py",
+      "before_bytes": 25773,
+      "before_sha256": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+      "after_bytes": 37458,
+      "after_sha256": "16024360f2445fc9df22cb489805a1206215b7ab42b171665780d86befbc2fce"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "before_bytes": 88668,
+      "before_sha256": "9165fdd4b10a1556f7e014ac5683c02d719319d95ce663a7bb171beb7be32302",
+      "after_bytes": 89032,
+      "after_sha256": "e8788565e190fd0883b1380185f44dd53fb75c25efb6ec3aaecc3f7536251508"
+    },
+    {
+      "path": "deploy/router/brain_ollama_server.py",
+      "before_bytes": 29182,
+      "before_sha256": "ddbf50a35c1af91669caebd39eb59b5869d14db71bed2c51a340ace16a4da5ff",
+      "after_bytes": 31379,
+      "after_sha256": "f9add56d89e2450c7409b0bfb78e1732999cd14d8da703f81b698aa3b470c9fe"
+    }
+  ],
+  "original_kernel_anchors": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "bytes": 223928,
+      "sha256": "9ecc62d3e4f766ad4b0c24411c8a18342f534e6ebd3f683f3b6dafed280b7c9d"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "bytes": 196106,
+      "sha256": "8466b84e187e04cb6281b9d6284e2ab233ecf3a72127fa4441761c3831dbe0a2"
+    },
+    {
+      "path": "deploy/router/brain_startup_coordinator.py",
+      "bytes": 62018,
+      "sha256": "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+    }
+  ],
+  "closed_hunks": {
+    "native_parent": "OwnedOllamaServer captures the actual original Root PID/PPID/start and own pidfd at birth. Its native _process now rechecks that same live root pidfd/start/UID and permits self or its actual direct fork child, rather than replacing the server PPID expectation with worker os.getpid. Original child pidfd/exe/cgroup/listener/Clock checks remain. New publication_fds returns only the same native owner/installed/Child held graph; no caller FD list or permission is accepted.",
+    "publication_bytes": "Fixed ollama.json parent-born O_EXCL temp/dir FDs, real held server and installed descriptor identity, NO_REPLACE from existing installer. Any preexisting observation holds even if matching; a race arrival at publish is preserved atomically. There is no os.replace and no new writer mutex/flock. Constructor-only unshared rollback uses NO_REPLACE quarantine/restoration and compares current held FD after legitimate rename ctime change; unresolved foreign/close debt stays attached to the exception/resource.",
+    "data_and_legacy_exclusion": "Original _observe body is factored to _observe_value with every prior guard and exact returned v1 dict preimage preserved. Public observe/observe_version AST unchanged, non-Ollama _publish body exact after one fixed Ollama denial. Legacy direct Ollama _observe/_publish now HOLD before doing work, to exclude that new-source writer until the original native fork lane is actually constructed. No second installer/publisher, models, defaults or public approval row is added.",
+    "VERSION_only": "Original reviewed closed two-line Ollama VERSION parser plus ace997 exact bytes/nonempty/cap guard. Only fixed Ollama VERSION child environment OLLAMA_HOST becomes127.0.0.1:0; other commands/providers preserve environment. RootPolicy top-level approval/pin/UID/source/profile assignments AST-exact."
+  },
+  "preservation": {
+    "deploy/router/brain_startup.py": {
+      "changed_old_methods": [
+        "parse_version",
+        "_publish",
+        "_observe"
+      ],
+      "removed_old_names": [],
+      "added_names": [
+        "_ollama_parse_cli_version",
+        "_OllamaPublicationInstaller._rename_new",
+        "_ollama_publication_installer",
+        "_OllamaPublicationBirth.__init__",
+        "_OllamaPublicationBirth._directory",
+        "_OllamaPublicationBirth.inherited_fds",
+        "_OllamaPublicationBirth.write_once",
+        "_OllamaPublicationBirth.read_owned_bytes",
+        "_OllamaPublicationBirth._discard_unshared_constructor_birth",
+        "_OllamaPublicationBirth._close_unlinked",
+        "_observe_value"
+      ],
+      "unchanged_old_method_count": 29
+    },
+    "deploy/router/brain_root_policy.py": {
+      "changed_old_methods": [
+        "RootPolicy.render"
+      ],
+      "removed_old_names": [],
+      "added_names": [],
+      "unchanged_old_method_count": 90
+    },
+    "deploy/router/brain_ollama_server.py": {
+      "changed_old_methods": [
+        "OwnedOllamaServer.__init__",
+        "OwnedOllamaServer._process"
+      ],
+      "removed_old_names": [],
+      "added_names": [
+        "OwnedOllamaServer.root_parent_pid",
+        "OwnedOllamaServer.root_parent_start_ticks",
+        "OwnedOllamaServer.publication_fds"
+      ],
+      "unchanged_old_method_count": 51
+    }
+  },
+  "v1_proof": {
+    "public_observe_and_observe_version_AST_exact": true,
+    "non_ollama_original_publish_body_AST_exact": true,
+    "DATA_factor_all_before_return_AST_exact": true,
+    "returned_v1_dict_AST_exact": true,
+    "existing_canonical_encoder_unchanged": true,
+    "RootPolicy_all_top_level_assignments_AST_exact": true
+  },
+  "not_implemented_and_no_success_stubs": {
+    "Kernel_fixed_fork": "Missing actual closed constructor in supervisor.py: _fork_exec1847 uses _child_exec930, which closes the retained graph and execs. No fixed inherited publication worker exists. This offer emits no pretend _fork method/Callable/argv/module selector and does not apply a Kernel change.",
+    "original_Run_binding": "BrainInstallationOwner.start1228 returns Child and _installation_begin3455 creates _InstallationRun only afterward. The owner currently has no reference to that SAME original run or server Runtime.child/retiring_io. Need named Kernel lease for actual fixed fork/custody registration and original-run binding, not a completed flag or pidfd readability as group proof.",
+    "accept_and_withdraw": "No publication accept/withdraw-after-worker methods are emitted. They need the actual original sole-reaper wait_status, descendants empty, EOF and retired I/O, with the Root owner retaining every resource/debt. Current _installation_finish3500 and poll3564 are the exact required native seam.",
+    "sequential_v1_server_v2": "Current _require_installation3638 permits server only after original v1; preserve that ABI. A new original retained v1 birth must be owned through the first run, server must be attached to its actual Runtime.child, and owned v1 withdrawn only after barriers before creating a v2 birth. _OllamaPublicationBirth refuses preexisting records rather than fabricating this missing transition.",
+    "before_server_stop": "Need named original Kernel hook before normal server termination to cancel/join the same active installation run, withdraw actual accepted publication durably, then stop/reap server via original native owner; hold all debt and original stop deadlines. No new watcher/IPC/queue/grace time or foreign cleanup.",
+    "H5_profile_and_DATA": "Actual original H5 producer/Root wiring, approved public Ollama profile and cold/exclusive-DATA proof are still absent. _APPROVED and profile/spec selection unchanged. No stage/default/FD/constructor success grants those facts.",
+    "v2_reader_and_actual_dispatch": "No actual fixed worker operation or v2 coordinator/Runner reader is installed. Partial lower-layer DATA bytes cannot be accepted as v2 runtime/ready/phase evidence."
+  },
+  "static": {
+    "compile": "PASS3 in memory only; no offered module execution/import",
+    "ruff_format_check": {
+      "status": "RUNNING_UNPROVEN",
+      "owned_session": 26818,
+      "pid": "UNKNOWN_NO_PROCESS_ATTRIBUTION",
+      "command_family": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -B -m ruff format|check --no-cache --stdin-filename <one of exact three source_pins paths> -",
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-services-9174-20261202",
+      "input": "Prepared virtual source text; no whole source files written",
+      "actual_wrapper": "Own Python wrapper uses subprocess.run(timeout=60,captured pipes) for each of3format+3check calls; terminal not received. Preserve session; no taskkill/timeout change or second check launched. Possible launcher/grandchild pipe retention is UNPROVEN, not a measured cause."
+    },
+    "mypy": "UNRUN",
+    "Linux_runtime_tests": "UNRUN",
+    "SSH": "NOT_STARTED"
+  },
+  "limits": [
+    "Patch OFFER only; no Root/primary/canonical/shared source or review writes. No whole existing source files copied; only bounded diffs, builder and this packet are saved in owned cache.",
+    "All root proof/inode/data classes are lower-layer resources. They do not authorize publication acceptance, caller HUMAN/auth, grant/profile/SPECS/H defaults, installation or phase completion.",
+    "Original exec/start/check/accept/reaper/installation interfaces and Kernel files remain byte-unchanged because their privileged constructor lease has not been granted.",
+    "Author cannot provide independent source C0. Root broker review and exact named privilege leases plus subsequent actual original lifetime construction/qualification remain necessary."
+  ]
+}

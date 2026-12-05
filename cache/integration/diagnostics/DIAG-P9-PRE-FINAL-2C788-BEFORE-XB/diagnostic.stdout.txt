@@ -1,0 +1,48 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_pre_final_clock.py
+.FF.                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward] _
+tests/unit/brain/test_pre_final_clock.py:248: in test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pre_final_clock.py:228: in run
+    assert finals, ("live original scope lost FINAL before issuance", result)
+E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=(), handoff_reason='DISCUSSION_CALL_DEADLINE_ELAPSED'))
+E   assert ()
+_ test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback] _
+tests/unit/brain/test_pre_final_clock.py:248: in test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pre_final_clock.py:228: in run
+    assert finals, ("live original scope lost FINAL before issuance", result)
+E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=('a5e26abf4bc1359b0987038019d300d02e85bfb0a8fe75ad070965689ab17e4b',), handoff_reason=None))
+E   assert ()
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward]
+FAILED tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback]
+2 failed, 2 passed in 99.65s (0:01:39)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T13:38:08.858522+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 237904, "steps": {"snapshot": {"exit": 0, "seconds": 96.0, "tail": "{\"files\": 2968, \"directories\": 209, \"skipped\": 0}", "files": 2968, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 103.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward]", "kind": "failed", "fingerprint": "9445932d93b58980467387a7ea3fa9da7dd60b66bbb11dde006d9958377b5cd7", "lines": ["E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=(), handoff_reason='DISCUSSION_CALL_DEADLINE_ELAPSED'))", "E   assert ()"]}, {"id": "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback]", "kind": "failed", "fingerprint": "bb7c2e007dc1244bc051b0e773970341f2e747186227b2acfbc4cb3c30b76485", "lines": ["E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=('a5e26abf4bc1359b0987038019d300d02e85bfb0a8fe75ad070965689ab17e4b',), handoff_reason=None))", "E   assert ()"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward]
+  - failed: tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback]
+RED DIAG-P9-PRE-FINAL-2C788-BEFORE-XB: pytest-B: 3 finding(s)

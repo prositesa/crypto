@@ -1,0 +1,1509 @@
+"""The guard shell: SI6's runtime in sbox (own reads, own streams, GuardFacts, backstops).
+
+Owner document: .cache/si-design/PLAN.md section 4.5 (GR-1 "Data" item 1: sbox's own signed reads
+    and private streams; G18's GUARD and BACKSTOP lanes; "Backstops"; the per-position protection
+    lock QR2-08), 4.4 (rule 5 listen after protect; the journal row before any signature) and task
+    SI6 ("Behaviour": the cadence, its own Binance user stream, its own public streams decoded in
+    their own thread, the GUARD lane, GuardFacts every 1 s, backstops B1-B4 with the event-view
+    triggers).
+Filled in: task SI6 of the SAFE BOX plan (the composition the guard modules leave to their shell).
+
+Parts:
+* ``GUARD_READS`` (data): where each of the guard's own reads lives per venue, and
+  ``SignedGuardReader``: one signed GET through the allow-list, costed on G18's GUARD lane;
+* ``parse_protect``: the open conditional orders of OURS as ``Conditional`` rows (field maps);
+* ``BackstopWriter``: a backstop ``Action`` as the venue's row with a role client id (gps, gfl,
+  gfd), its journal row written BEFORE the signature, costed on the BACKSTOP lane, and the
+  venue's answer as an ``Answer``;
+* ``GuardShell``: one ``tick`` reads what the schedule says is due, drains sbox's own private
+  streams (the relay) into the event view, runs B1-B4 and publishes GuardFacts every second; it
+  is also gate.replace_stop's ``ReplaceObserver``.
+
+Nothing here sends a byte while LIVE is off for core: backstops are risk-reducing by
+construction (``Action``), and core's writes still go through the gate's guard.
+"""
+
+import json
+import secrets
+import threading
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from pathlib import Path
+from types import MappingProxyType
+from typing import Final, Protocol
+
+from trader_safebox import venues, wire
+from trader_safebox.consent.permissions import PermissionBook, classify
+from trader_safebox.gate.clock import ClockError, ExchangeClocks
+from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.server import Delivered, Dispatcher, Events, Undelivered, VenueRestore
+from trader_safebox.gate.verbs import CANCEL_FOR, Reader
+from trader_safebox.gate.weight import WeightBook
+from trader_safebox.guard.backstops import (
+    Action,
+    Answer,
+    Attribution,
+    B1Engine,
+    B2Flatten,
+    Backstop,
+    ConfirmRead,
+    Form,
+    Open,
+    Protected,
+    ProtectionLocks,
+    ReplaceEnd,
+    SqliteStars,
+    StopStatus,
+    Trigger,
+    band_edge,
+)
+from trader_safebox.guard.canary import CanaryBook
+from trader_safebox.guard.cover import Conditional, HeldPosition, has_whole_cover
+from trader_safebox.guard.facts import FactsPublisher, Published
+from trader_safebox.guard.latches import LatchMachine
+from trader_safebox.guard.leverage import LeverageBook
+from trader_safebox.guard.market import MarketBook, MarketThread
+from trader_safebox.guard.money import Side
+from trader_safebox.guard.rules import Lane, Role
+from trader_safebox.guard.staleness import CorrectedClock
+from trader_safebox.guard.steps import LadderState
+from trader_safebox.guard.view import (
+    PLACE_FORMS,
+    ROW_FORMS,
+    GuardLane,
+    GuardRuntime,
+    MapGapError,
+    NoticeKind,
+    OrderRecord,
+    ReadKind,
+    ReadSchedule,
+    Switches,
+    SymbolMeta,
+    VenueRuntime,
+    ViewError,
+    conditional_of,
+    parse_equity,
+    parse_leverage,
+    parse_positions,
+)
+from trader_safebox.vault.clock import Clock
+from trader_safebox.wire import CeilingKey, CeilingView, Family, Venue
+
+NS_PER_MS: Final = 1_000_000
+NS_PER_SECOND: Final = 1_000_000_000
+PUBLISH_EVERY_S: Final = 1.0
+"""GuardFacts every 1 s (task SI6); the loop also runs the reads and the backstops."""
+MAX_FOLLOW_UPS: Final = 4
+"""How many follow-up actions one answer may chain (a fallback form, then the close)."""
+_OK: Final = range(200, 300)
+_CLIENT_ERROR: Final = range(400, 500)
+CROCKFORD: Final = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+BACKSTOP_BOOK: Final = "L"
+
+
+# ---------------------------------------------------------------------------------------------
+# The guard's own reads (data) and the signed reader on the GUARD lane
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ReadRow:
+    """One of the guard's own signed GETs: its allow-list segment, path and query. ``path`` may
+    instead name an exact READ row of the allow-list by its id (``venues.build_read`` takes both).
+    """
+
+    segment: str
+    path: str
+    params: Mapping[str, str]
+
+
+def _row(segment: str, path: str, **params: str) -> ReadRow:
+    return ReadRow(segment=segment, path=path, params=MappingProxyType(dict(params)))
+
+
+GUARD_READS: Final[Mapping[Venue, Mapping[ReadKind, ReadRow]]] = MappingProxyType(
+    {
+        Venue.BINANCE: MappingProxyType(
+            {
+                ReadKind.EQUITY: _row("USD_M", "/fapi/v3/account"),
+                ReadKind.POSITIONS: _row("USD_M", "/fapi/v3/positionRisk"),
+                ReadKind.PROTECT: _row("USD_M", "/fapi/v1/openAlgoOrders"),
+                ReadKind.LEDGER: _row("USD_M", "/fapi/v1/income"),
+                ReadKind.LEVERAGE: _row("USD_M", "/fapi/v1/symbolConfig"),
+                ReadKind.BRACKETS: _row("USD_M", "/fapi/v1/leverageBracket"),
+            }
+        ),
+        Venue.BYBIT: MappingProxyType(
+            {
+                ReadKind.EQUITY: _row(
+                    "BYBIT_LINEAR", "/v5/account/wallet-balance", accountType="UNIFIED"
+                ),
+                ReadKind.POSITIONS: _row(
+                    "BYBIT_LINEAR", "/v5/position/list", category="linear", settleCoin="USDT"
+                ),
+                ReadKind.PROTECT: _row(
+                    "BYBIT_LINEAR",
+                    "/v5/order/realtime",
+                    category="linear",
+                    orderFilter="StopOrder",
+                    settleCoin="USDT",
+                ),
+                ReadKind.LEDGER: _row("BYBIT_LINEAR", "/v5/account/transaction-log"),
+                ReadKind.LEVERAGE: _row(
+                    "BYBIT_LINEAR", "/v5/position/list", category="linear", settleCoin="USDT"
+                ),
+                ReadKind.BRACKETS: _row("BYBIT_LINEAR", "/v5/market/risk-limit", category="linear"),
+            }
+        ),
+        Venue.OKX: MappingProxyType(
+            {
+                ReadKind.EQUITY: _row("OKX_SWAP", "/api/v5/account/balance"),
+                ReadKind.POSITIONS: _row("OKX_SWAP", "/api/v5/account/positions", instType="SWAP"),
+                ReadKind.PROTECT: _row(
+                    "OKX_SWAP", "/api/v5/trade/orders-algo-pending", ordType="conditional"
+                ),
+                ReadKind.LEDGER: _row("OKX_SWAP", "/api/v5/account/bills"),
+                ReadKind.LEVERAGE: _row("OKX_SWAP", "/api/v5/account/positions", instType="SWAP"),
+                ReadKind.BRACKETS: _row(
+                    "OKX_SWAP", "/api/v5/public/position-tiers", instType="SWAP", tdMode="isolated"
+                ),
+            }
+        ),
+        Venue.KRAKEN: MappingProxyType(
+            {
+                ReadKind.EQUITY: _row("KRAKEN_PF", "/derivatives/api/v3/accounts"),
+                ReadKind.POSITIONS: _row("KRAKEN_PF", "/derivatives/api/v3/openpositions"),
+                ReadKind.PROTECT: _row("KRAKEN_PF", "/derivatives/api/v3/openorders"),
+                ReadKind.LEDGER: _row(
+                    "KRAKEN_PF", "/api/history/v3/account-log", sort="asc", count="25"
+                ),
+                ReadKind.LEVERAGE: _row("KRAKEN_PF", "/derivatives/api/v3/leveragepreferences"),
+                ReadKind.BRACKETS: _row("KRAKEN_PF", "/derivatives/api/v3/instruments"),
+            }
+        ),
+    }
+)
+"""4.5 / U20: the guard's own reads; LEDGER feeds the flow book, BRACKETS the G7 tables."""
+
+PERMISSION_READS: Final[Mapping[Venue, ReadRow | None]] = MappingProxyType(
+    {
+        Venue.BINANCE: None,  # apiRestrictions lives on api.binance.com: not admitted yet
+        # The one /v5/user read (4.6 G2), named by its exact READ row: AMD5 refuses every other
+        # /v5/user path, so the path itself is never written in code (EXC-7).
+        Venue.BYBIT: _row("BYBIT_LINEAR", "BY-R-QUERY-API"),
+        Venue.OKX: _row("OKX_SWAP", "/api/v5/account/config"),
+        Venue.KRAKEN: _row("KRAKEN_PF", "/api/auth/v1/api-keys/v3/check"),
+    }
+)
+"""G2's key-permission read per venue (None: a path the allow-list does not admit, so the read
+fails to send and the permission state machine fails closed)."""
+
+KRAKEN_EXTRA_READS: Final[Mapping[str, ReadRow]] = MappingProxyType(
+    {
+        "executions": _row("KRAKEN_PF", "/api/history/v3/executions"),
+        "tickers": _row("KRAKEN_PF", "/derivatives/api/v3/tickers"),
+        "pnl": _row("KRAKEN_PF", "/derivatives/api/v3/pnlpreferences"),
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ReadAnswer:
+    status: int
+    body: bytes
+
+
+class GuardReader(Protocol):
+    """One of the guard's own signed reads; None when nothing was read (refused or failed)."""
+
+    def read(self, venue: Venue, row: ReadRow) -> ReadAnswer | None: ...
+
+
+class SignedGuardReader:
+    """The production reader: the allow-list builds the GET, G18's GUARD lane costs it, the
+    venue clock signs it, sbox's read pool sends it. Never a WRITE row."""
+
+    def __init__(
+        self, *, reader: Reader, clocks: ExchangeClocks, weights: WeightBook, clock: Clock
+    ) -> None:
+        self._reader = reader
+        self._clocks = clocks
+        self._weights = weights
+        self._clock = clock
+
+    def _now_ms(self) -> int:
+        return self._clock.monotonic_ns() // NS_PER_MS
+
+    def read(self, venue: Venue, row: ReadRow) -> ReadAnswer | None:
+        try:
+            canonical = venues.build_read(venue, row.segment, row.path, row.params)
+        except (venues.AllowlistRefusedError, venues.AllowlistDataError):
+            return None
+        if canonical.kind is not venues.Kind.READ or not self._reader.ready(venue):
+            return None
+        if self._weights.guard_room(venue, now_ms=self._now_ms()) < canonical.weight:
+            return None  # G18: the GUARD lane is spent for this minute (Binance 240)
+        try:
+            basis = self._clocks.sign_basis_ms(venue)
+        except ClockError:
+            return None
+        self._weights.charge(venue, Lane.GUARD, canonical.weight, now_ms=self._now_ms())
+        result = self._reader.read(venue, canonical, sign_basis_ms=basis)
+        if isinstance(result, Undelivered):
+            return None
+        self._weights.note_response(
+            venue, status=result.status, headers=result.headers, now_ms=self._now_ms()
+        )
+        return ReadAnswer(status=result.status, body=result.body)
+
+
+# ---------------------------------------------------------------------------------------------
+# The protect read: our open conditional orders (field maps as data)
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectFields:
+    """How one venue's open-conditionals read names each part, as the placement row's params."""
+
+    rows: tuple[str | int, ...]
+    form: str
+    symbol: str
+    params: Mapping[str, str]
+    """read field -> the placement row's parameter name (``view.ROW_FORMS``)."""
+
+
+PROTECT_FIELDS: Final[Mapping[Venue, ProtectFields]] = MappingProxyType(
+    {
+        Venue.BINANCE: ProtectFields(
+            rows=(),
+            form="BN-ALGO",
+            symbol="symbol",
+            params=MappingProxyType(
+                {
+                    "clientAlgoId": "clientAlgoId",
+                    "side": "side",
+                    "orderType": "type",
+                    "type": "type",
+                    "triggerPrice": "triggerPrice",
+                    "workingType": "workingType",
+                    "closePosition": "closePosition",
+                    "reduceOnly": "reduceOnly",
+                    "quantity": "quantity",
+                    "priceProtect": "priceProtect",
+                    "positionSide": "positionSide",
+                    "price": "price",
+                }
+            ),
+        ),
+        Venue.BYBIT: ProtectFields(
+            rows=("result", "list"),
+            form="BY-ORDER",
+            symbol="symbol",
+            params=MappingProxyType(
+                {
+                    "orderLinkId": "orderLinkId",
+                    "side": "side",
+                    "orderType": "orderType",
+                    "triggerPrice": "triggerPrice",
+                    "triggerBy": "triggerBy",
+                    "qty": "qty",
+                    "reduceOnly": "reduceOnly",
+                    "positionIdx": "positionIdx",
+                    "price": "price",
+                }
+            ),
+        ),
+        Venue.OKX: ProtectFields(
+            rows=("data",),
+            form="OK-ALGO",
+            symbol="instId",
+            params=MappingProxyType(
+                {
+                    "algoClOrdId": "algoClOrdId",
+                    "side": "side",
+                    "ordType": "ordType",
+                    "sz": "sz",
+                    "slTriggerPx": "slTriggerPx",
+                    "slOrdPx": "slOrdPx",
+                    "slTriggerPxType": "slTriggerPxType",
+                    "reduceOnly": "reduceOnly",
+                    "closeFraction": "closeFraction",
+                    "posSide": "posSide",
+                }
+            ),
+        ),
+        Venue.KRAKEN: ProtectFields(
+            rows=("openOrders",),
+            form="KR-ORDER",
+            symbol="symbol",
+            params=MappingProxyType(
+                {
+                    "cliOrdId": "cliOrdId",
+                    "side": "side",
+                    "orderType": "orderType",
+                    "stopPrice": "stopPrice",
+                    "triggerSignal": "triggerSignal",
+                    "unfilledSize": "size",
+                    "reduceOnly": "reduceOnly",
+                }
+            ),
+        ),
+    }
+)
+_KRAKEN_ORDER_TYPES: Final = MappingProxyType({"stop": "stp", "take_profit": "take_profit"})
+
+
+def _text(value: object) -> str | None:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (str, int, float)):
+        return str(value)
+    return None
+
+
+def parse_protect(venue: Venue, body: bytes | str) -> dict[str, tuple[Conditional, ...]]:
+    """OUR open conditional orders per symbol (a foreign one never counts as cover)."""
+    fields = PROTECT_FIELDS[venue]
+    try:
+        document: object = json.loads(body)
+    except ValueError as error:
+        raise ViewError("a protect read is not JSON") from error
+    rows: object = document
+    for step in fields.rows:
+        if isinstance(step, int) or not isinstance(rows, dict) or step not in rows:
+            raise ViewError("a protect read misses its rows")
+        rows = rows[step]
+    if not isinstance(rows, list):
+        raise ViewError("a protect read's rows are a list")
+    found: dict[str, list[Conditional]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ViewError("a protect row is an object")
+        symbol = row.get(fields.symbol)
+        params = {
+            target: text
+            for source, target in fields.params.items()
+            if (text := _text(row.get(source))) is not None
+        }
+        if venue is Venue.KRAKEN:
+            params["orderType"] = _KRAKEN_ORDER_TYPES.get(params.get("orderType", ""), "")
+        client = params.get(ROW_FORMS[fields.form].client, "")
+        if not isinstance(symbol, str) or venues.OWN_CLIENT_ID_RE.fullmatch(client) is None:
+            continue
+        side = params.get("side", "")
+        order_side = Side.LONG if side.lower() == "buy" else Side.SHORT
+        try:
+            conditional = conditional_of(fields.form, params, order_side)
+        except MapGapError:
+            continue  # not a conditional the cover rule counts
+        found.setdefault(symbol, []).append(replace(conditional, acknowledged=True))
+    return {symbol: tuple(items) for symbol, items in found.items()}
+
+
+# ---------------------------------------------------------------------------------------------
+# Backstop writes: journal first, BACKSTOP lane, role client ids
+# ---------------------------------------------------------------------------------------------
+
+ANSWER_CODES: Final[Mapping[Venue, Mapping[int, Answer]]] = MappingProxyType(
+    {
+        Venue.BINANCE: MappingProxyType(
+            {
+                -2021: Answer.WOULD_TRIGGER,
+                -4137: Answer.CLOSE_POSITION_REFUSED,
+                -4138: Answer.CLOSE_POSITION_REFUSED,
+            }
+        ),
+        Venue.BYBIT: MappingProxyType({}),
+        Venue.OKX: MappingProxyType({}),
+        Venue.KRAKEN: MappingProxyType({}),
+    }
+)
+"""The venue codes B1 acts on. The U8 uniqueness code is NOT here until U8 pins it (V20): an
+unknown 4xx is FAILED, and B1 then decides from its next confirming read."""
+
+
+def mint_client_id(role: str) -> str:
+    """A client id of P5's grammar with a guard role (gps, gfl, gfd): never core's."""
+    if role not in venues.GUARD_ROLES:
+        raise ValueError("a backstop client id carries a guard role")
+    tail = "".join(secrets.choice(CROCKFORD) for _ in range(26))
+    return f"{role}{BACKSTOP_BOOK}01{tail}"
+
+
+def _segment(venue: Venue, symbol: str) -> str:
+    if venue is Venue.BINANCE:
+        return "COIN_M" if symbol.endswith("_PERP") else "USD_M"
+    return {Venue.BYBIT: "BYBIT_LINEAR", Venue.OKX: "OKX_SWAP", Venue.KRAKEN: "KRAKEN_PF"}[venue]
+
+
+def _number(value: Decimal | None) -> str:
+    if value is None:
+        raise ValueError("a backstop order needs this number")
+    return format(value.normalize(), "f")
+
+
+def _closing_side(action: Action, venue: Venue) -> str:
+    sell = action.closes is Side.LONG
+    if venue is Venue.BINANCE:
+        return "SELL" if sell else "BUY"
+    if venue is Venue.BYBIT:
+        return "Sell" if sell else "Buy"
+    return "sell" if sell else "buy"
+
+
+BINANCE_ROW_PREFIX: Final = MappingProxyType({"USD_M": "BN-UM", "COIN_M": "BN-CM"})
+"""The allow-list row prefix of each Binance segment (Binance-scoped: any other segment is a
+KeyError, never the USD-M rows)."""
+
+
+def _binance_row(action: Action, cid: str, segment: str) -> tuple[str, dict[str, str]]:
+    prefix = BINANCE_ROW_PREFIX[segment]
+    side = _closing_side(action, Venue.BINANCE)
+    if action.form in {Form.STOP_CLOSE_POSITION, Form.STOP_QUANTITY}:
+        params = {
+            "algoType": "CONDITIONAL", "symbol": action.symbol, "side": side,
+            "type": "STOP_MARKET", "triggerPrice": _number(action.price),
+            "workingType": "MARK_PRICE", "priceProtect": "FALSE", "clientAlgoId": cid,
+        }  # fmt: skip
+        if action.form is Form.STOP_CLOSE_POSITION:
+            params["closePosition"] = "true"
+        else:
+            params["quantity"], params["reduceOnly"] = _number(action.qty), "true"
+        return f"{prefix}-ALGO-NEW", params
+    params = {
+        "symbol": action.symbol, "side": side, "quantity": _number(action.qty),
+        "reduceOnly": "true", "newClientOrderId": cid,
+        "selfTradePreventionMode": "EXPIRE_MAKER",
+    }  # fmt: skip
+    if action.form is Form.CLOSE_IOC:
+        params |= {"type": "LIMIT", "timeInForce": "IOC", "price": _number(action.price)}
+    else:
+        params["type"] = "MARKET"
+    return f"{prefix}-ORDER-NEW", params
+
+
+def _bybit_row(action: Action, cid: str) -> tuple[str, dict[str, str]]:
+    params = {
+        "category": "linear", "symbol": action.symbol,
+        "side": _closing_side(action, Venue.BYBIT), "qty": _number(action.qty),
+        "reduceOnly": "true", "orderLinkId": cid, "positionIdx": "0",
+        "smpType": "CancelTaker",
+    }  # fmt: skip
+    if action.form is Form.STOP_QUANTITY:
+        params |= {
+            "orderType": "Market", "triggerPrice": _number(action.price),
+            "triggerBy": "MarkPrice",
+            "triggerDirection": "2" if action.closes is Side.LONG else "1",
+        }  # fmt: skip
+    elif action.form is Form.CLOSE_IOC:
+        params |= {"orderType": "Limit", "timeInForce": "IOC", "price": _number(action.price)}
+    else:
+        params["orderType"] = "Market"
+    return "BY-ORDER-CREATE", params
+
+
+def _okx_row(action: Action, cid: str) -> tuple[str, dict[str, str]]:
+    base = {
+        "instId": action.symbol, "tdMode": "isolated",
+        "side": _closing_side(action, Venue.OKX), "sz": _number(action.qty),
+        "reduceOnly": "true",
+    }  # fmt: skip
+    if action.form is Form.STOP_QUANTITY:
+        return "OK-ALGO", base | {
+            "ordType": "conditional", "algoClOrdId": cid, "slTriggerPx": _number(action.price),
+            "slOrdPx": "-1", "slTriggerPxType": "mark",
+        }  # fmt: skip
+    if action.form is Form.CLOSE_IOC:
+        return "OK-ORDER", base | {
+            "ordType": "ioc", "px": _number(action.price), "clOrdId": cid,
+            "stpMode": "cancel_taker",
+        }  # fmt: skip
+    return "OK-ORDER", base | {"ordType": "market", "clOrdId": cid, "stpMode": "cancel_taker"}
+
+
+def _kraken_row(action: Action, cid: str) -> tuple[str, dict[str, str]]:
+    base = {
+        "symbol": action.symbol, "side": _closing_side(action, Venue.KRAKEN),
+        "size": _number(action.qty), "cliOrdId": cid, "reduceOnly": "true",
+    }  # fmt: skip
+    if action.form is Form.STOP_QUANTITY:
+        return "KR-W1", base | {
+            "orderType": "stp",
+            "stopPrice": _number(action.price),
+            "triggerSignal": "mark",
+        }
+    # Kraken's mkt is a 1%-protected IOC: every close is the 6.D ioc collar at its price.
+    return "KR-W1", base | {"orderType": "ioc", "limitPrice": _number(action.price)}
+
+
+def backstop_request(action: Action, client_id: str) -> tuple[str, str, dict[str, str]]:
+    """The venue row of one backstop action: (segment, row id, params)."""
+    segment = _segment(action.venue, action.symbol)
+    if action.venue is Venue.BINANCE:
+        row, params = _binance_row(action, client_id, segment)
+    elif action.venue is Venue.BYBIT:
+        row, params = _bybit_row(action, client_id)
+    elif action.venue is Venue.OKX:
+        row, params = _okx_row(action, client_id)
+    else:
+        row, params = _kraken_row(action, client_id)
+    return segment, row, params
+
+
+def _venue_code(body: bytes) -> int | None:
+    try:
+        document: object = json.loads(body)
+    except ValueError:
+        return None
+    if not isinstance(document, dict):
+        return None
+    for name in ("code", "retCode", "sCode"):
+        value = document.get(name)
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, int):
+            return value
+        if isinstance(value, str) and value.lstrip("-").isdigit():
+            return int(value)
+    return None
+
+
+def _kraken_placed(body: bytes) -> bool:
+    try:
+        document: object = json.loads(body)
+    except ValueError:
+        return False
+    status = document.get("sendStatus") if isinstance(document, dict) else None
+    return isinstance(status, dict) and status.get("status") == "placed"
+
+
+def classify_answer(
+    venue: Venue,
+    result: Delivered | Undelivered,
+    codes: Mapping[Venue, Mapping[int, Answer]] = ANSWER_CODES,
+) -> Answer:
+    """The venue's answer to a backstop placement, as B1-B4 read it."""
+    if isinstance(result, Undelivered):
+        return Answer.FAILED if result.phase is wire.FaultPhase.CONNECT else Answer.UNKNOWN
+    code = _venue_code(result.body)
+    if result.status in _OK:
+        if venue is Venue.KRAKEN and not _kraken_placed(result.body):
+            return Answer.FAILED
+        mapped = None if not code else codes.get(venue, {}).get(code)
+        return Answer.ACKED if mapped is None else mapped
+    if result.status in _CLIENT_ERROR:
+        found = None if code is None else codes.get(venue, {}).get(code)
+        return Answer.FAILED if found is None else found
+    return Answer.UNKNOWN
+
+
+class BackstopWriter:
+    """Signs and sends one backstop action: journal row first, then the BACKSTOP lane, the clock
+    and the dispatcher (protect=True). Every action is risk-reducing by construction."""
+
+    def __init__(  # noqa: PLR0913 - every seam explicit
+        self,
+        *,
+        journal: Journal,
+        dispatcher: Dispatcher,
+        clocks: ExchangeClocks,
+        weights: WeightBook,
+        events: Events,
+        clock: Clock,
+        codes: Mapping[Venue, Mapping[int, Answer]] = ANSWER_CODES,
+        mint: Callable[[str], str] = mint_client_id,
+    ) -> None:
+        self._journal = journal
+        self._dispatcher = dispatcher
+        self._clocks = clocks
+        self._weights = weights
+        self._events = events
+        self._clock = clock
+        self._codes = codes
+        self._mint = mint
+        self.sent: list[tuple[Action, str]] = []
+
+    def _now_ms(self) -> int:
+        return self._clock.monotonic_ns() // NS_PER_MS
+
+    def _refused(self, action: Action, why: str) -> Answer:
+        self._events.record(
+            "BACKSTOP_NOT_SENT",
+            {"venue": action.venue.value, "backstop": action.backstop.value, "why": why},
+        )
+        return Answer.FAILED
+
+    def place(self, action: Action) -> tuple[Answer, str | None]:
+        """(the answer, the client id it was sent under or None when nothing was signed)."""
+        cid = self._mint(action.role.value.lower())
+        try:
+            segment, row, params = backstop_request(action, cid)
+            canonical = venues.build(action.venue, segment, row, params, minter=venues.Minter.GUARD)
+        except (ValueError, KeyError, venues.AllowlistRefusedError, venues.AllowlistDataError):
+            return self._refused(action, "FORM"), None
+        if not self._dispatcher.ready(action.venue):
+            return self._refused(action, "KEY_MISSING"), None
+        key = WriteKey(action.venue.value, segment, action.symbol, cid)
+        try:
+            # Journal before effect: the row exists before any signature (4.4).
+            self._journal.record(key, cid, WriteState.INTENT, action=WriteAction.PLACE)
+        except (JournalError, OSError):
+            return self._refused(action, "JOURNAL"), None
+        try:
+            basis = self._clocks.sign_basis_ms(action.venue)
+        except ClockError:
+            self._close(key, cid, WriteState.NOT_SENT)
+            return self._refused(action, "CLOCK"), None
+        for event in self._weights.charge(
+            action.venue, Lane.BACKSTOP, canonical.weight, now_ms=self._now_ms()
+        ):
+            self._events.record(event.value, {"venue": action.venue.value})
+        result = self._dispatcher.send(action.venue, canonical, sign_basis_ms=basis, protect=True)
+        self.sent.append((action, cid))
+        if isinstance(result, Undelivered):
+            state = (
+                WriteState.NOT_SENT
+                if result.phase is wire.FaultPhase.CONNECT
+                else (WriteState.FAULT)
+            )
+            self._close(key, cid, state, phase=result.phase.value)
+        else:
+            body = result.body.decode("utf-8", errors="replace")
+            self._close(key, cid, WriteState.SENT, status=result.status, body=body)
+        answer = classify_answer(action.venue, result, self._codes)
+        self._events.record(
+            "BACKSTOP_SENT",
+            {
+                "venue": action.venue.value,
+                "backstop": action.backstop.value,
+                "trigger": action.trigger.value,
+                "attribution": action.attribution.value,
+                "answer": answer.value,
+            },
+        )
+        return answer, cid
+
+    def _close(
+        self,
+        key: WriteKey,
+        cid: str,
+        state: WriteState,
+        *,
+        action: WriteAction = WriteAction.PLACE,
+        status: int | None = None,
+        body: str | None = None,
+        phase: str | None = None,
+    ) -> None:
+        try:
+            self._journal.record(
+                key, cid, state, action=action, status=status, body=body, phase=phase
+            )
+        except (JournalError, OSError):
+            self._events.record("JOURNAL_FAILED", {"venue": key.venue})
+
+    def cancel(self, venue: Venue, symbol: str, client_id: str) -> bool:
+        """Cancel one of sbox's own stops (the bridge's step (iv)); journal row first."""
+        segment = _segment(venue, symbol)
+        if venue is Venue.BINANCE:
+            placement = f"{BINANCE_ROW_PREFIX[segment]}-ALGO-NEW"
+        else:
+            placement = {
+                Venue.BYBIT: "BY-ORDER-CREATE",
+                Venue.OKX: "OK-ALGO",
+                Venue.KRAKEN: "KR-W1",
+            }[venue]
+        row, symbol_name, id_name = CANCEL_FOR[placement]
+        params = {id_name: client_id}
+        if symbol_name:
+            params[symbol_name] = symbol
+        if venue is Venue.BYBIT:
+            params["category"] = "linear"
+        try:
+            canonical = venues.build(venue, segment, row, params, minter=venues.Minter.GUARD)
+        except (venues.AllowlistRefusedError, venues.AllowlistDataError):
+            return False
+        if not self._dispatcher.ready(venue):
+            return False
+        key = WriteKey(venue.value, segment, symbol, client_id)
+        try:
+            self._journal.record(key, client_id, WriteState.INTENT, action=WriteAction.CANCEL)
+        except (JournalError, OSError):
+            return False
+        try:
+            basis = self._clocks.sign_basis_ms(venue)
+        except ClockError:
+            self._close(key, client_id, WriteState.NOT_SENT, action=WriteAction.CANCEL)
+            return False
+        self._weights.charge(venue, Lane.BACKSTOP, canonical.weight, now_ms=self._now_ms())
+        result = self._dispatcher.send(venue, canonical, sign_basis_ms=basis, protect=True)
+        if isinstance(result, Undelivered):
+            self._close(
+                key, client_id, WriteState.FAULT, action=WriteAction.CANCEL,
+                phase=result.phase.value,
+            )  # fmt: skip
+            return False
+        body = result.body.decode("utf-8", errors="replace")
+        self._close(
+            key, client_id, WriteState.SENT, action=WriteAction.CANCEL,
+            status=result.status, body=body,
+        )  # fmt: skip
+        return result.status in _OK
+
+
+class Writer(Protocol):
+    def place(self, action: Action) -> tuple[Answer, str | None]: ...
+
+    def cancel(self, venue: Venue, symbol: str, client_id: str) -> bool: ...
+
+
+# ---------------------------------------------------------------------------------------------
+# The shell
+# ---------------------------------------------------------------------------------------------
+
+
+class Stream(Protocol):
+    """A relay subscription (gate/relay.Subscription): drained frames, None for a gap."""
+
+    def drain(self) -> list[str | None]: ...
+
+
+@dataclass(slots=True)
+class ShellState:
+    published: Published | None = None
+    reads: int = 0
+    failed_reads: int = 0
+
+
+class GuardShell:
+    """SI6's runtime in sbox: reads, streams, B1-B4 and GuardFacts, one ``tick`` at a time."""
+
+    def __init__(  # noqa: PLR0913 - every part explicit
+        self,
+        *,
+        runtime: GuardRuntime,
+        publisher: FactsPublisher,
+        schedule: ReadSchedule,
+        b1: B1Engine,
+        b2: B2Flatten,
+        reader: GuardReader,
+        writer: Writer,
+        market: MarketThread | None = None,
+        streams: Mapping[Venue, Stream] | None = None,
+        events: Events | None = None,
+        uniqueness_codes: Mapping[Venue, frozenset[int]] | None = None,
+        quantity_stop_coexists: frozenset[Venue] = frozenset({Venue.BINANCE}),
+    ) -> None:
+        self.events = events
+        self.uniqueness_codes = dict(uniqueness_codes or {})
+        """U8's pinned two-stops refusal per venue (empty until U8 pins it: V20)."""
+        self.quantity_stop_coexists = quantity_stop_coexists
+        self.runtime = runtime
+        self.publisher = publisher
+        self.schedule = schedule
+        self.b1 = b1
+        self.b2 = b2
+        self.reader = reader
+        self.writer = writer
+        self.market = market
+        self.streams = dict(streams or {})
+        self.state = ShellState()
+        self._lock = threading.RLock()
+        self._confirming: dict[tuple[Venue, str], ConfirmRead] = {}
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        publisher.attach()
+
+    def _record(self, kind: str, venue: Venue | None) -> None:
+        if self.events is not None:
+            self.events.record(kind, {} if venue is None else {"venue": venue.value})
+
+    # --- time ----------------------------------------------------------------------------------
+
+    def now_ns(self) -> int:
+        """The guard's one time base (exchange-corrected UTC), also the protection lock's."""
+        return self.runtime.view_clock().now_ns
+
+    # --- one pass ------------------------------------------------------------------------------
+
+    def tick(self) -> Published:
+        """Drain the streams, run the due reads, the backstops, then publish GuardFacts."""
+        with self._lock:
+            now = self.now_ns()
+            self._drain_streams(now)
+            for venue in tuple(self.runtime.venues):
+                self._due_reads(venue, now)
+                self._permissions(venue, now)
+            self._sync_b1(now)
+            self._notices(now)
+            self._marks(now)
+            for read in self.b1.poll(now):
+                self._confirming[read.venue, read.symbol] = read
+            self._confirm_all(now)
+            self._b4(now)
+            self._b2(now)
+            published = self.publisher.publish(now)
+            self.state.published = published
+            return published
+
+    def public_frame(self, venue: Venue, frame: bytes, recv_ns: int) -> None:
+        """One frame of sbox's own public streams: decoded in the market thread."""
+        if self.market is not None:
+            self.market.put(venue, frame, recv_ns)
+        else:
+            self.runtime.market.feed(venue, frame, recv_ns)
+
+    # --- streams -------------------------------------------------------------------------------
+
+    def _drain_streams(self, now: int) -> None:
+        for venue, stream in self.streams.items():
+            for frame in stream.drain():
+                if frame is None:
+                    continue  # a gap: the states keep their own ages (G3 fails closed)
+                if venue is Venue.BINANCE:
+                    event = self.runtime.binance_event(frame, now)
+                    if event is not None and event.read_positions:
+                        self.schedule.force(venue, ReadKind.POSITIONS)
+                elif venue is Venue.KRAKEN:
+                    self.runtime.venues[venue].kraken_balances(frame)
+
+    # --- reads ---------------------------------------------------------------------------------
+
+    def _read(self, venue: Venue, row: ReadRow) -> bytes | None:
+        answer = self.reader.read(venue, row)
+        if answer is None or answer.status not in _OK:
+            self.state.failed_reads += 1
+            return None
+        self.state.reads += 1
+        return answer.body
+
+    def _due_reads(self, venue: Venue, now: int) -> None:
+        item = self.runtime.venues[venue]
+        exposed = bool(item.ours or item.pending)
+        pushed = item.stream_state_at_ns
+        stream_fresh = pushed is not None and now - pushed <= 5 * NS_PER_SECOND
+        for kind in self.schedule.due(venue, now, exposed=exposed, stream_fresh=stream_fresh):
+            self.read_kind(venue, kind, now)
+
+    def read_kind(self, venue: Venue, kind: ReadKind, now: int) -> bool:
+        """One of the guard's own reads, applied to the view; False when it did not land."""
+        row = GUARD_READS[venue][kind]
+        body = self._read(venue, row)
+        if body is None:
+            self.schedule.force(venue, kind)  # a failure asks for the read again
+            return False
+        try:
+            with self.runtime.locked():
+                self._apply(venue, kind, body, now)
+        except ViewError:
+            self._record("VENUE_SCHEMA_DRIFT", venue)
+            return False
+        if venue is Venue.KRAKEN and kind is ReadKind.LEDGER:
+            self._kraken_extras(now)
+        if kind in {ReadKind.EQUITY, ReadKind.POSITIONS}:
+            self.runtime.reads_landed(venue)
+        return True
+
+    def _apply(self, venue: Venue, kind: ReadKind, body: bytes, now: int) -> None:
+        item = self.runtime.venues[venue]
+        if kind is ReadKind.EQUITY:
+            item.equity_read(parse_equity(venue, body), now)
+        elif kind is ReadKind.POSITIONS:
+            item.positions_read(parse_positions(venue, body), now)
+        elif kind is ReadKind.PROTECT:
+            item.protect_read(parse_protect(venue, body), now)
+        elif kind is ReadKind.LEVERAGE:
+            for symbol, (value, mode) in parse_leverage(venue, body).items():
+                self.runtime.leverage.read(venue, symbol, value, now)
+                if mode is not None:
+                    item.margin_modes[symbol] = mode
+        elif kind is ReadKind.LEDGER and venue is Venue.KRAKEN:
+            item.kraken_log_read(body)
+        elif kind is ReadKind.BRACKETS and venue is Venue.KRAKEN:
+            item.kraken_instruments_read(body)
+
+    def _kraken_extras(self, now: int) -> None:
+        item = self.runtime.venues[Venue.KRAKEN]
+        body = self._read(Venue.KRAKEN, KRAKEN_EXTRA_READS["executions"])
+        try:
+            if body is not None:
+                item.kraken_fee_read(body)
+            tickers = self._read(Venue.KRAKEN, KRAKEN_EXTRA_READS["tickers"])
+            if tickers is not None:
+                item.kraken_fx_read(tickers, now)
+            pnl = self._read(Venue.KRAKEN, KRAKEN_EXTRA_READS["pnl"])
+            if pnl is not None:
+                item.kraken_pnl_read(pnl)
+        except ViewError:
+            self._record("VENUE_SCHEMA_DRIFT", Venue.KRAKEN)
+
+    def _permissions(self, venue: Venue, now: int) -> None:
+        book = self.runtime.permissions
+        if not book.due(venue, now):
+            return
+        row = PERMISSION_READS.get(venue)
+        answer = None if row is None else self.reader.read(venue, row)
+        if answer is None:
+            book.failed_to_send(venue, now)
+            return
+        book.observe(venue, classify(venue, answer.status, answer.body), now)
+
+    # --- B1 ------------------------------------------------------------------------------------
+
+    def _held(self, venue: Venue) -> dict[str, HeldPosition]:
+        """Our positions as B1 sees them. Without the guard's own mark yet (a start before the
+        public streams), the read's entry stands in: B1 still protects at S*_pos, and a venue
+        answering would-trigger (-2021) turns it into the close."""
+        item = self.runtime.venues[venue]
+        now = self.now_ns()
+        marks = {}
+        for symbol in item.ours:
+            market = self.runtime.market.market(venue, symbol, now)
+            read = item.positions.get(symbol)
+            if market is not None:
+                marks[symbol] = market.mark
+            elif read is not None:
+                marks[symbol] = read.entry
+        f_v = self.runtime.ceilings.f_v.get(venue, Decimal(0))
+        return {h.position.symbol: h.position for h in item.holdings(marks, f_v)}
+
+    def _sync_b1(self, now: int) -> None:
+        """Track every position of OURS (never a foreign one) with sbox's own terms."""
+        del now
+        seen: set[tuple[Venue, str]] = set()
+        for venue, item in self.runtime.venues.items():
+            for symbol, position in self._held(venue).items():
+                key = (venue, symbol)
+                seen.add(key)
+                if self.b1.get(key) is None:
+                    meta = item.meta.get(symbol)
+                    tick = Decimal("0.01") if meta is None else meta.instrument.tick
+                    self.b1.track(Protected(venue=venue, position=position, tick=tick))
+                else:
+                    self.b1.refresh(key, position)
+                item.stars[symbol] = self.b1.star(key)  # S*_pos of the rules (G14, A_v)
+        for key in self.b1.tracked_keys():
+            holder = self.runtime.venues.get(key[0])
+            if key not in seen and (holder is None or key[1] not in holder.ours):
+                self.b1.forget(key)  # flat (or no longer ours): its s_star row goes with it
+                if holder is not None:
+                    holder.stars.pop(key[1], None)
+
+    def _notices(self, now: int) -> None:
+        for notice in self.runtime.drain():
+            key = (notice.venue, notice.symbol)
+            if notice.kind is NoticeKind.GREW:
+                position = self._held(notice.venue).get(notice.symbol)
+                if position is not None and self.b1.get(key) is not None:
+                    self.b1.grew(key, position)
+            elif notice.client_id is not None and notice.status is not None:
+                read = self.b1.stop_event(key, notice.client_id, StopStatus(notice.status), now)
+                if read is not None:
+                    self._confirming[key] = read
+
+    def _marks(self, now: int) -> None:
+        for key in self.b1.tracked_keys():
+            market = self.runtime.market.market(key[0], key[1], now)
+            if market is None:
+                continue
+            read = self.b1.mark(key, market.mark, now)
+            if read is not None:
+                self._confirming[key] = read
+
+    def _confirm_all(self, now: int) -> None:
+        for key, read in list(self._confirming.items()):
+            if self._confirm(read, now):
+                del self._confirming[key]
+
+    def _confirm(self, read: ConfirmRead, now: int) -> bool:
+        """ONE signed read of the position and its open conditionals, then B1 decides."""
+        venue = read.venue
+        if not (
+            self.read_kind(venue, ReadKind.POSITIONS, now)
+            and self.read_kind(venue, ReadKind.PROTECT, now)
+        ):
+            return False  # retried at the next tick (the read is still the one read)
+        position = self._held(venue).get(read.symbol)
+        key = (venue, read.symbol)
+        if position is None and read.symbol in self.runtime.venues[venue].ours:
+            return False  # no mark yet: B1 waits for its own market view
+        for action in self.b1.confirmed(key, position, now):
+            self._execute(action, now, MAX_FOLLOW_UPS)
+        return True
+
+    def _priced(self, action: Action, now: int) -> Action | None:
+        if action.form is not Form.CLOSE_IOC or action.price is not None:
+            return action
+        market = self.runtime.market.market(action.venue, action.symbol, now)
+        meta = self.runtime.venues[action.venue].meta.get(action.symbol)
+        if market is None or meta is None:
+            return None
+        price = band_edge(action.closes, market.mark, self._band_bps(), meta.instrument.tick)
+        return replace(action, price=price)
+
+    def _band_bps(self) -> Decimal:
+        return self.runtime.ceilings.max_slippage_bps.get(Family.CRYPTO_PERPETUAL, Decimal(50))
+
+    def _execute(self, action: Action, now: int, budget: int) -> None:
+        priced = self._priced(action, now)
+        if priced is None:
+            answer: Answer = Answer.FAILED
+            cid = None
+        else:
+            answer, cid = self.writer.place(priced)
+        if cid is not None and answer is Answer.ACKED:
+            with self.runtime.locked():
+                self.runtime.venues[action.venue].order_state(
+                    cid,
+                    OrderRecord(
+                        symbol=action.symbol,
+                        state="NEW",
+                        risk_increasing_entry=False,
+                        reduce_only=True,
+                    ),
+                )
+        self.runtime.canary.backstop(action.attribution, now)
+        key = (action.venue, action.symbol)
+        if action.backstop is Backstop.B4:
+            self.b1.b4_answered(key, action, answer, now)
+            return
+        if action.backstop is not Backstop.B1:
+            return
+        for follow in self.b1.answered(key, action, answer, now):
+            if isinstance(follow, ConfirmRead):
+                self._confirming[key] = follow
+            elif budget > 0:
+                self._execute(follow, now, budget - 1)
+
+    # --- B2 and B4 -----------------------------------------------------------------------------
+
+    def _b4(self, now: int) -> None:
+        mult = int(self.runtime.ceilings.values[CeilingKey.LIQ_BUFFER_MULT])
+        for key in self.b1.tracked_keys():
+            item = self.runtime.venues[key[0]]
+            read = item.positions.get(key[1])
+            action = self.b1.b4(
+                key,
+                liquidation_price=None if read is None else read.liquidation,
+                buffer_mult=mult,
+                now_ns=now,
+            )
+            if action is not None:
+                self._execute(action, now, 0)
+
+    def _b2(self, now: int) -> None:
+        latches = self.runtime.latches
+
+        def latched(until: int | None) -> bool:
+            return latches.total or (until is not None and now < until)
+
+        scope = frozenset(
+            venue for venue, state in latches.venues.items() if latched(state.drawdown_until_ns)
+        )
+        if scope:
+            self.b2.latch(scope, now)
+        positions: list[Open] = []
+        for venue, item in self.runtime.venues.items():
+            for symbol, position in self._held(venue).items():
+                meta = item.meta.get(symbol)
+                if meta is None:
+                    continue
+                positions.append(
+                    Open(
+                        venue=venue,
+                        symbol=symbol,
+                        side=position.side,
+                        qty=position.qty,
+                        notional_usd=position.qty * position.mark,
+                        mark=position.mark,
+                        tick=meta.instrument.tick,
+                    )
+                )
+        for action in self.b2.round(tuple(positions), now, self._band_bps()):
+            self._execute(action, now, 0)
+
+    # --- gate.replace_stop's observer (QR2-08) -------------------------------------------------
+
+    def replace_finished(
+        self,
+        venue: Venue,
+        symbol: str,
+        cancel_client_id: str,
+        new_stop: wire.WriteRequest,
+        placed: wire.GateOutcome | None,
+    ) -> None:
+        """How a replace ended, before its lock is released: S*_pos moves to an ACKED new stop,
+        -2021 sends the gfl close, and B1 re-runs its cover check with ONE read."""
+        with self._lock:
+            now = self.now_ns()
+            end, conditional = self._replace_end(venue, new_stop, placed)
+            key = (venue, symbol)
+            follow_ups = self.b1.replace_finished(
+                key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional, now_ns=now
+            )
+            for follow in follow_ups:
+                if isinstance(follow, ConfirmRead):
+                    self._confirming[key] = follow
+                else:
+                    self._execute(follow, now, MAX_FOLLOW_UPS)
+
+    def _replace_end(
+        self, venue: Venue, new_stop: wire.WriteRequest, placed: wire.GateOutcome | None
+    ) -> tuple[ReplaceEnd, Conditional | None]:
+        if placed is None or placed.sent is None:
+            return ReplaceEnd.UNKNOWN, None
+        result = Delivered(placed.sent.status, {}, placed.sent.body.encode())
+        answer = classify_answer(venue, result)
+        if answer is Answer.WOULD_TRIGGER:
+            return ReplaceEnd.WOULD_TRIGGER, None
+        if answer is not Answer.ACKED:
+            return ReplaceEnd.UNKNOWN, None
+        form = PLACE_FORMS.get(new_stop.endpoint_id)
+        if form is None:
+            return ReplaceEnd.UNKNOWN, None
+        side = new_stop.params.get("side", "")
+        order_side = Side.LONG if side.lower() == "buy" else Side.SHORT
+        try:
+            conditional = conditional_of(form, new_stop.params, order_side)
+        except MapGapError:
+            return ReplaceEnd.UNKNOWN, None
+        return ReplaceEnd.NEW_ACKED, replace(conditional, acknowledged=True)
+
+    # --- the protect phase's hooks ---------------------------------------------------------------
+
+    def locked(self) -> threading.RLock:
+        return self._lock
+
+    def sync(self, now: int) -> None:
+        self._sync_b1(now)
+
+    def protect_now(self, read: ConfirmRead, now: int) -> None:
+        """Listen after protect: B1's one confirming read and its action, at once."""
+        if not self._confirm(read, now):
+            self._confirming[read.venue, read.symbol] = read
+
+    def covered(self, key: tuple[Venue, str], now: int) -> bool:
+        item = self.b1.get(key)
+        if item is None:
+            return True  # flat: nothing to cover
+        in_flight = item.close_until_ns is not None and now < item.close_until_ns
+        placed = item.placing_until_ns is not None and now < item.placing_until_ns
+        return in_flight or placed or has_whole_cover(item.position, self.b1.star(key))
+
+    def flatten(self, now: int) -> None:
+        self._b2(now)
+
+    # --- gate.replace_stop's ReplaceBridge (G14 (6), QR2-08) --------------------------------------
+
+    def two_stops_refused(self, venue: Venue, placed: wire.GateOutcome) -> bool:
+        """The venue's pinned two-stops refusal (the U8 code; none is pinned until U8 is)."""
+        if placed.sent is None:
+            return False
+        code = _venue_code(placed.sent.body.encode())
+        return code is not None and code in self.uniqueness_codes.get(venue, frozenset())
+
+    def quantity_coexists(self, venue: Venue) -> bool:
+        """Whether a reduceOnly quantity stop may stand beside a closePosition stop (U8)."""
+        return venue in self.quantity_stop_coexists
+
+    def bridge_place(self, new_stop: wire.WriteRequest) -> str | None:
+        """(i): a reduceOnly quantity stop at new_stop's trigger for abs(positionAmt) (gps)."""
+        venue = new_stop.venue
+        symbol = new_stop.params.get("symbol", "")
+        trigger = new_stop.params.get("triggerPrice")
+        with self._lock:
+            read = self.runtime.venues[venue].positions.get(symbol)
+            if read is None or trigger is None:
+                return None
+            action = Action(
+                backstop=Backstop.B1,
+                trigger=Trigger.REPLACE,
+                role=Role.GPS,
+                venue=venue,
+                symbol=symbol,
+                closes=read.side,
+                form=Form.STOP_QUANTITY,
+                qty=read.qty,
+                price=Decimal(trigger),
+                attribution=Attribution.MARKET_BACKSTOP,
+            )
+            answer, cid = self.writer.place(action)
+            return cid if answer is Answer.ACKED else None
+
+    def bridge_cancel(self, venue: Venue, symbol: str, client_id: str) -> bool:
+        with self._lock:
+            return self.writer.cancel(venue, symbol, client_id)
+
+    def adopt(self, venue: Venue, symbol: str) -> bool:
+        """ONE read of the position and its open conditionals: True when one of OUR VALID_STOPs
+        gives whole cover at or tighter than S*_pos (or the position is flat)."""
+        with self._lock:
+            now = self.now_ns()
+            if not (
+                self.read_kind(venue, ReadKind.POSITIONS, now)
+                and self.read_kind(venue, ReadKind.PROTECT, now)
+            ):
+                return False
+            held = self._held(venue).get(symbol)
+            if held is None:
+                return symbol not in self.runtime.venues[venue].ours
+            key = (venue, symbol)
+            star = self.b1.star(key) if self.b1.get(key) is not None else held.declared_stop
+            return has_whole_cover(held, star)
+
+    def close_whole(self, venue: Venue, symbol: str) -> bool:
+        """A reduce-only close of the whole position at once (gfl; KRAKEN the 6.D ioc)."""
+        with self._lock:
+            now = self.now_ns()
+            read = self.runtime.venues[venue].positions.get(symbol)
+            if read is None:
+                return True
+            action = Action(
+                backstop=Backstop.B1,
+                trigger=Trigger.REPLACE,
+                role=Role.GFL,
+                venue=venue,
+                symbol=symbol,
+                closes=read.side,
+                form=Form.CLOSE_IOC if venue is Venue.KRAKEN else Form.CLOSE_MARKET,
+                qty=read.qty,
+                price=None,
+                attribution=Attribution.MARKET_BACKSTOP,
+            )
+            priced = self._priced(action, now)
+            if priced is None:
+                return False
+            answer, _ = self.writer.place(priced)
+            key = (venue, symbol)
+            if self.b1.get(key) is not None and answer in {Answer.ACKED, Answer.UNKNOWN}:
+                self.b1.close_sent(key, now)
+            return answer is Answer.ACKED
+
+    # --- the loop ------------------------------------------------------------------------------
+
+    def start(self) -> None:
+        if self.market is not None:
+            self.market.start()
+        self._thread = threading.Thread(target=self._run, name="guard-shell", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(5.0)
+        if self.market is not None:
+            self.market.stop()
+
+    def _run(self) -> None:
+        while not self._stop.wait(PUBLISH_EVERY_S):
+            try:
+                self.tick()
+            except (ValueError, KeyError, ArithmeticError):
+                # One bad pass never stops the guard: the view ages and G3 fails closed.
+                self._record("GUARD_TICK_FAILED", None)
+
+
+# ---------------------------------------------------------------------------------------------
+# Listen after protect (4.4 rule 5) with SI6's readers
+# ---------------------------------------------------------------------------------------------
+
+ORDER_STATUS_READS: Final[Mapping[Venue, tuple[tuple[str, str, str], ...]]] = MappingProxyType(
+    {
+        Venue.BINANCE: (
+            ("USD_M", "/fapi/v1/order", "origClientOrderId"),
+            ("USD_M", "/fapi/v1/algoOrder", "clientAlgoId"),
+        ),
+    }
+)
+"""Where an unresolved journal row's client id is looked up (others: not yet pinned)."""
+BINANCE_UNKNOWN_ORDER: Final = frozenset({-2013})
+
+
+class GuardProtectSteps:
+    """4.4 rule 5: (i) each venue restored from its own reads or marked unreachable, (ii) each
+    unresolved journal row resolved by an order-status read (or the protect phase stops),
+    (iii) every position of OURS covered at S*_pos (listen after protect), (iv) B2's round."""
+
+    def __init__(self, shell: GuardShell) -> None:
+        self._shell = shell
+
+    def restore(self, venue: Venue) -> VenueRestore:
+        shell = self._shell
+        now = shell.now_ns()
+        landed = all(
+            shell.read_kind(venue, kind, now)
+            for kind in (ReadKind.EQUITY, ReadKind.POSITIONS, ReadKind.PROTECT)
+        )
+        if not landed:
+            return VenueRestore.UNREACHABLE
+        stars = shell.b1.stars()
+        item = shell.runtime.venues[venue]
+        with shell.runtime.locked():
+            for known_venue, symbol in stars.known():
+                if known_venue is not venue:
+                    continue
+                if symbol not in item.positions:
+                    stars.drop(venue, symbol)  # flat while sbox was down
+                    continue
+                declared = stars.declared(venue, symbol) or stars.get(venue, symbol)
+                if declared is not None:
+                    item.ours.add(symbol)
+                    item.declared[symbol] = declared
+        return VenueRestore.RESTORED
+
+    def resolve(self, key: WriteKey) -> bool | None:
+        """True: the venue knows the client id; False: it does not; None: unknown (stop)."""
+        venue = Venue(key.venue)
+        rows = ORDER_STATUS_READS.get(venue)
+        if rows is None:
+            return None
+        unknown = 0
+        for segment, path, id_name in rows:
+            params = {id_name: key.client_id}
+            if path == "/fapi/v1/order":
+                params["symbol"] = key.symbol
+            answer = self._shell.reader.read(venue, _row(segment, path, **params))
+            if answer is None:
+                return None
+            if answer.status in _OK:
+                return True
+            if _venue_code(answer.body) in BINANCE_UNKNOWN_ORDER:
+                unknown += 1
+        return False if unknown == len(rows) else None
+
+    def cover(self, venue: Venue) -> bool:
+        """Every position of OURS on ``venue`` has whole cover at S*_pos, a B1 placement of
+        sbox acknowledged, or a whole-position close in flight; False stops the protect phase."""
+        shell = self._shell
+        now = shell.now_ns()
+        with shell.locked():
+            shell.sync(now)
+            keys = [key for key in shell.b1.tracked_keys() if key[0] is venue]
+            for key in keys:
+                shell.protect_now(shell.b1.listen_after_protect(key), now)
+            return all(shell.covered(key, now) for key in keys)
+
+    def drawdown_b2(self) -> bool:
+        shell = self._shell
+        with shell.locked():
+            shell.flatten(shell.now_ns())
+        return True
+
+
+# ---------------------------------------------------------------------------------------------
+# The composition (sbx: Seams.guard_factory)
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ShellParts:
+    """What sbx's run hands the guard composition (its own journal, IO halves and books)."""
+
+    journal: Journal
+    dispatcher: Dispatcher
+    reader: Reader
+    clocks: ExchangeClocks
+    weights: WeightBook
+    events: Events
+    clock: Clock
+    streams: Mapping[Venue, Stream]
+
+
+@dataclass(frozen=True, slots=True)
+class GuardConfig:
+    """His numbers and the guard's instrument rows, as the safe box holds them (SI7 fills the
+    LIVE consent; until then ``Switches.live_on`` stays False and every entry is refused)."""
+
+    ceilings: CeilingView
+    steps: LadderState
+    meta: Mapping[Venue, Mapping[str, SymbolMeta]]
+    stars_path: Path
+    clean_start: bool
+    switches: Switches = field(default_factory=Switches)
+    uniqueness_codes: Mapping[Venue, frozenset[int]] = field(default_factory=dict)
+    read_weights: Mapping[ReadKind, int] = field(
+        default_factory=lambda: MappingProxyType(
+            {
+                ReadKind.EQUITY: 5,
+                ReadKind.POSITIONS: 5,
+                ReadKind.PROTECT: 40,
+                ReadKind.LEDGER: 30,
+                ReadKind.LEVERAGE: 5,
+                ReadKind.BRACKETS: 1,
+            }
+        )
+    )
+
+
+def corrected_clock(clock: Clock, clocks: ExchangeClocks) -> Callable[[], CorrectedClock]:
+    """The guard's time: local UTC beside Binance's corrected UTC when known (PLAT-20)."""
+
+    def now() -> CorrectedClock:
+        local = clock.now_utc_ns()
+        exchange = (
+            clocks.corrected_ms(Venue.BINANCE) * NS_PER_MS if clocks.known(Venue.BINANCE) else local
+        )
+        return CorrectedClock(local_ns=local, exchange_ns=exchange)
+
+    return now
+
+
+def compose_guard(config: GuardConfig, parts: ShellParts) -> GuardShell:
+    """SI6's whole runtime over sbox's own IO: the gate's Guard, OrderView, MoveGuard and
+    SignedEntries are its ``runtime``; gate.replace_stop's lock, observer and bridge its shell."""
+    venues_ = {
+        venue: VenueRuntime(
+            venue=venue, unrestored=not config.clean_start, meta=dict(config.meta.get(venue, {}))
+        )
+        for venue in Venue
+    }
+    authorized = {venue: frozenset(config.meta.get(venue, {})) for venue in Venue}
+    clock = corrected_clock(parts.clock, parts.clocks)
+    runtime = GuardRuntime(
+        venues=venues_,
+        market=MarketBook(authorized),
+        leverage=LeverageBook(),
+        permissions=PermissionBook.boot(
+            {venue: venue in parts.streams for venue in Venue}, clock().now_ns
+        ),
+        canary=CanaryBook(),
+        ceilings=config.ceilings,
+        steps=config.steps,
+        latches=LatchMachine.clear(tuple(Venue)),
+        clock=clock,
+        switches=config.switches,
+    )
+    codes = {
+        venue: MappingProxyType(
+            {**ANSWER_CODES.get(venue, {}),
+             **dict.fromkeys(config.uniqueness_codes.get(venue, frozenset()), Answer.UNIQUENESS)}
+        )
+        for venue in Venue
+    }  # fmt: skip
+    writer = BackstopWriter(
+        journal=parts.journal,
+        dispatcher=parts.dispatcher,
+        clocks=parts.clocks,
+        weights=parts.weights,
+        events=parts.events,
+        clock=parts.clock,
+        codes=codes,
+    )
+    reader = SignedGuardReader(
+        reader=parts.reader, clocks=parts.clocks, weights=parts.weights, clock=parts.clock
+    )
+    return GuardShell(
+        runtime=runtime,
+        publisher=FactsPublisher(runtime),
+        schedule=ReadSchedule(GuardLane(), config.read_weights),
+        b1=B1Engine(SqliteStars(config.stars_path), ProtectionLocks(),
+                    enabled=config.switches.backstops_on),
+        b2=B2Flatten(enabled=config.switches.backstops_on),
+        reader=reader,
+        writer=writer,
+        market=MarketThread(runtime.market),
+        streams=parts.streams,
+        events=parts.events,
+        uniqueness_codes=config.uniqueness_codes,
+    )  # fmt: skip

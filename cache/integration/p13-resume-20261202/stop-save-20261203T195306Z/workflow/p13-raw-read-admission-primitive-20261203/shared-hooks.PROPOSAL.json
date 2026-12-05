@@ -1,0 +1,63 @@
+{
+  "admission_calls": 7,
+  "base": "e0408e76672adbe88349354d9f8ebc47257a6bdd",
+  "excluded": "No WriterConnection/default change, no startup census hook, no notification writer, no verification guard removal.",
+  "files": [
+    {
+      "before_sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c",
+      "changed_methods": [
+        {
+          "before_method_sha256": "c84957f3c80438cab0c8bac87f40942fe923c8198b3dac32cee497049ee26222",
+          "name": "_verify_after"
+        },
+        {
+          "before_method_sha256": "3195edc2f9096a4f2b26c8ee79717a9a1b288fb500e278d3546f1d741841c960",
+          "name": "payload"
+        }
+      ],
+      "path": "src/trader/store/audit_db.py",
+      "proposed_sha256": "64f63eff3792e3ae13c8f4ea26e5646d19915ae418369d81b1b959b29c51af45"
+    },
+    {
+      "before_sha256": "e00d945261fd4f3be4e5b60c6d48c006afbb9df003aa45f29e89d90f9740e4de",
+      "changed_methods": [
+        {
+          "before_method_sha256": "1c60e6e49d2eda4640a41c8b47ee4671f51c78904c89536c38de259e9c25d8c0",
+          "name": "read_events"
+        }
+      ],
+      "path": "src/trader/store/repos/events.py",
+      "proposed_sha256": "6435f58cc8091135042116544fb6ba095e806d11eead63de8813ac38c195ad34"
+    },
+    {
+      "before_sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+      "changed_methods": [
+        {
+          "before_method_sha256": "9b2e73b75e80b5a2aa0acb60db036f2bef830b08af3e3f2879a71f9f463105ae",
+          "name": "load_row"
+        }
+      ],
+      "path": "src/trader/store/repos/base.py",
+      "proposed_sha256": "8eb37cb02f524d70e95a6f167ed0393c005adc027bc91b3c496f22f17df533f6"
+    },
+    {
+      "before_sha256": "f24d0a06fb9fea8bd90621703f886e5f81c61a42aed604f528eab2f15bc2575b",
+      "changed_methods": [
+        {
+          "before_method_sha256": "5a1e5b61e1c694e406f6ccaa007629865e649d90331ace5419c86b4f2e6d10cd",
+          "name": "consume_checkpoint"
+        },
+        {
+          "before_method_sha256": "0bb3d6abe7b3a401197e28f7358e98cb571d3728d580224809fa7e772cf4bdaf",
+          "name": "_check_delivery_prefix"
+        }
+      ],
+      "path": "src/trader/store/repos/paper_protection.py",
+      "proposed_sha256": "81f93be57dc369c882581e2de22fcabf2f66852a76be66dd2541ac71a35a6549"
+    }
+  ],
+  "patch_sha256": "491b279c7e6a31f5e2f9276a595ce6a0a1b01850bcc966e3e538d596df7888f4",
+  "proposed_compile_units": 4,
+  "six_hook_functions": 6,
+  "status": "PROPOSAL_ONLY_NO_SHARED_SOURCE_WRITES"
+}

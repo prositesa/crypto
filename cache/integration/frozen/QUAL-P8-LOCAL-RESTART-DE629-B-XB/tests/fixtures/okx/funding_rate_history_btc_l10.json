@@ -1,0 +1,33 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=10",
+  "params": {
+   "instId": "BTC-USDT-SWAP",
+   "limit": "10"
+  },
+  "captured_utc": "2026-10-15T23:08:27.566Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:26 GMT",
+   "Content-Type": "application/json;charset=UTF-8",
+   "Transfer-Encoding": "chunked",
+   "Connection": "close",
+   "CF-Ray": "a4b27c596aac1f9c-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": false,
+  "note": "GET funding-rate-history limit=10: fundingRate, realizedRate, fundingTime, method, formulaType; newest first, 8 h apart.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105707566,
+  "local_recv_ms": 1792105707882,
+  "rtt_ms": 316.2,
+  "original_body_bytes": 2000,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"code":"0","data":[{"formulaType":"withRate","fundingRate":"0.0000257859748836","fundingTime":"1792080000000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000257859748836"},{"formulaType":"withRate","fundingRate":"0.0000529366889594","fundingTime":"1792051200000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000529366889594"},{"formulaType":"withRate","fundingRate":"0.0000363031762521","fundingTime":"1792022400000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000363031762521"},{"formulaType":"withRate","fundingRate":"0.0000710897488654","fundingTime":"1791993600000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000710897488654"},{"formulaType":"withRate","fundingRate":"0.0000630585898942","fundingTime":"1791964800000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000630585898942"},{"formulaType":"withRate","fundingRate":"-0.000030665006641","fundingTime":"1791936000000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"-0.000030665006641"},{"formulaType":"withRate","fundingRate":"0.0000484206016569","fundingTime":"1791907200000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000484206016569"},{"formulaType":"withRate","fundingRate":"0.0000395456528596","fundingTime":"1791878400000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000395456528596"},{"formulaType":"withRate","fundingRate":"0.0000235736131727","fundingTime":"1791849600000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000235736131727"},{"formulaType":"withRate","fundingRate":"0.0000400425180854","fundingTime":"1791820800000","instId":"BTC-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0000400425180854"}],"msg":""}
+}

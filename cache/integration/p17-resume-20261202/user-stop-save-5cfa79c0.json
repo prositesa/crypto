@@ -1,0 +1,69 @@
+{
+  "boundaries": [
+    "No source/review/test/build/deploy work after STOP",
+    "Existing canonical cache/workflow remains under original scanner",
+    "ZIP/archive exclusions and refused deletions preserved; no override/proxy",
+    "Local preview image and noncanonical temporary build/cache remain locally preserved, not claimed published",
+    "No phase GREEN, native or serving acceptance"
+  ],
+  "code": {
+    "claude/p17-lane": "5cfa79c08d1d0195b24f5a431927a9a356c99389",
+    "codex/p17-staged-portal-r1-20261203": "a9aee52b581922ae03b7109578c0bbe09ee7177f",
+    "codex/p17-workflow-tool-subject-20261203": "c3e648a6f50fc6f5957a425494abdbca3f7444e7"
+  },
+  "date": "2026-12-03",
+  "exact_anchor_files": [
+    {
+      "bytes": 2423,
+      "path": "cache/integration/p17-resume-20261202/portal-workflow-current-a7fc/packet.manifest.json",
+      "sha256": "c847c7d6da6c44d45e392b383a3f30ce955db389e5008b87d2c17ebd63e27901"
+    },
+    {
+      "bytes": 2079,
+      "path": "cache/integration/p17-resume-20261202/portal-workflow-current-a7fc/qualification-c3e6.json",
+      "sha256": "8b073c5dd6ef7a3ab85106b6159210360681671e23d62e7e109bb967999ee7f3"
+    },
+    {
+      "bytes": 398,
+      "path": "cache/integration/diagnostics/DIAG-P17-PAPER-CHANGES-4412-XB-20261203/diagnostic.json",
+      "sha256": "342f9fd432e551d5567e88e68963d747b6f35c3cc495f165109ddbd2dc08cb65"
+    },
+    {
+      "bytes": 48,
+      "path": "cache/integration/diagnostics/DIAG-P17-PAPER-CHANGES-4412-XB-20261203/diagnostic.process.json",
+      "sha256": "166a1bd014b91fd48802164df46f8a6c50ce0f33d20f2319fbc95dad625551c8"
+    },
+    {
+      "bytes": 1223,
+      "path": "cache/integration/diagnostics/DIAG-P17-PAPER-CHANGES-4412-XB-20261203/diagnostic.stdout.txt",
+      "sha256": "a4c76b5fd48b729c43bc424ef66a9c43145df8b7b75b98e22a437669c1dde6ca"
+    },
+    {
+      "bytes": 0,
+      "path": "cache/integration/diagnostics/DIAG-P17-PAPER-CHANGES-4412-XB-20261203/diagnostic.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1111,
+      "path": "cache/integration/diagnostics/DIAG-P17-PAPER-CHANGES-4412-XB-20261203/gate-run-0001/pytest-B.log",
+      "sha256": "2865e0f0804bde97ba9d81b915021ac6839517ca776d7d7239f30e5278f81051"
+    },
+    {
+      "bytes": 803,
+      "path": "cache/integration/diagnostics/DIAG-P17-PAPER-CHANGES-4412-XB-20261203/gate-run-0001/summary.json",
+      "sha256": "53e9bb0acb3ca82ff20a90be8bdffcea479da8eedf6c4cb9cc5854f9d7da3c91"
+    }
+  ],
+  "phase": 17,
+  "requested_cache_prefixes": [
+    "cache/integration/p17-resume-20261202/",
+    "cache/integration/diagnostics/DIAG-P17-PAPER-CHANGES-4412-XB-20261203/"
+  ],
+  "shared_memory": {
+    "owned_paragraph_sha256": "abd4a17316411ced1818185a7dcfc2c63b06b21ab2876381aadc915b27ad93c7",
+    "paragraph_prefix": "- P17-CURRENT-20261203:",
+    "path": "claude-memory/project_ai-trader-desktop.md"
+  },
+  "state": "USER_STOPPED_FROZEN_SAVE_CUT",
+  "v": 1
+}

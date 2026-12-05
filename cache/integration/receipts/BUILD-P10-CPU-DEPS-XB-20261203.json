@@ -1,0 +1,54 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\BUILD-P10-CPU-DEPS-XB-20261203",
+ "label": "BUILD-P10-CPU-DEPS-XB-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "dependency-resolve",
+  "--label",
+  "BUILD-P10-CPU-DEPS-XB-20261203",
+  "--target",
+  "x86",
+  "--image",
+  "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+  "--uploaded-prior-to",
+  "2026-11-09T00:00:00Z"
+ ],
+ "before": {
+  "utc": "2026-12-03T14:06:21Z",
+  "head": "7c03955405d725b9a5dbeb994dc61a5d4e88edfc",
+  "tree": "d564171d57d947dbe8b7247a13461474e93d390a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "20624d25a8a9dd52f59234a2f7ff99e6bdc9fd65cb6a56b11dab5b18f38ec729"
+ },
+ "after": {
+  "utc": "2026-12-03T14:09:45Z",
+  "head": "7c03955405d725b9a5dbeb994dc61a5d4e88edfc",
+  "tree": "d564171d57d947dbe8b7247a13461474e93d390a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "20624d25a8a9dd52f59234a2f7ff99e6bdc9fd65cb6a56b11dab5b18f38ec729"
+ },
+ "scope": {
+  "qualification": "BUILD_DATA_ONLY",
+  "target": "x86",
+  "pytest_leg_accepted": false,
+  "phase_accepted": false
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED BUILD-P10-CPU-DEPS-XB-20261203: dependency-resolve BUILD_DATA_ONLY; .cache/linux-gate/BUILD-P10-CPU-DEPS-XB-20261203/run-0001"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 512656,
+ "dependency_build_result": {
+  "status": "DEPENDENCY_BUILD_UNPROVEN",
+  "proven": false,
+  "qualification": "BUILD_DATA_ONLY",
+  "error": "ReceiptRefusedError: DEPENDENCY_BUILD: actual source/runtime/cleanup association unproven"
+ }
+}

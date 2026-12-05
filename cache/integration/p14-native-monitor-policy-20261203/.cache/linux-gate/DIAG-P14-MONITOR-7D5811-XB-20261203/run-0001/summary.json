@@ -1,0 +1,80 @@
+{
+ "label": "DIAG-P14-MONITOR-7D5811-XB-20261203",
+ "head": "7d5811b19dec7c1bf8b992310196f03df41fbe4f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_explicit_native_major_duration_data_retains_exact_values_and_quantum[execution1-quorum1-quality1-exponents1]"
+ ],
+ "started_utc": "2026-12-03T14:03:25.710488+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 178624,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 98.0,
+   "tail": "{\"files\": 3130, \"directories\": 227, \"skipped\": 0}",
+   "files": 3130,
+   "directories": 227,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 73.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 126
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash",
+      "kind": "failed",
+      "fingerprint": "f0cd38189c63c69d903ff1e563e463e86180a281b7f0246c1b755e637b8f0e10",
+      "lines": [
+       "E   TypeError: promo.demote.aal.max_hours: a policy value of this key is a Decimal, not int"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_explicit_native_major_duration_data_retains_exact_values_and_quantum[execution1-quorum1-quality1-exponents1]",
+      "kind": "failed",
+      "fingerprint": "3f707936db28df6b8045dfdd2cb35522f96e6e7f6ba9ae51932f55acd2ea6bec",
+      "lines": [
+       "E   assert (0, 0, 0) == (-3, -2, -4)",
+       "E",
+       "E     At index 0 diff: 0 != -3",
+       "E",
+       "E     Full diff:",
+       "E       (",
+       "E     -     -3,",
+       "E     ?     ^^",
+       "E     +     0,",
+       "E     ?     ^",
+       "E     -     -2,",
+       "E     ?     ^^",
+       "E     +     0,",
+       "E     ?     ^",
+       "E     -     -4,",
+       "E     ?     ^^",
+       "E     +     0,",
+       "E     ?     ^",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

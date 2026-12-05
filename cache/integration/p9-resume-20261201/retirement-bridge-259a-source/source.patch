@@ -1,0 +1,2065 @@
+diff --git a/src/trader/agent/brain/budget.py b/src/trader/agent/brain/budget.py
+index 570cbb7dcc..d71b9e8caf 100644
+--- a/src/trader/agent/brain/budget.py
++++ b/src/trader/agent/brain/budget.py
+@@ -10,6 +10,7 @@ from __future__ import annotations
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING, Literal, overload
+ 
++from trader.agent.brain.completion import ordinary_completion_matches, ordinary_native_invoked
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.settings import BrainSettings, ProviderBudget
+ from trader_domain.brain_catalog import ProviderId, Role
+@@ -40,7 +41,7 @@ from trader_domain.brain_records import (
+     WorkDeclaredRecordV1,
+     read_entry,
+ )
+-from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose
++from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose, NativeCallCompletionV1
+ from trader_domain.clock import (
+     DEFAULT_DRIFT_BOUND_PPM,
+     NS_PER_S,
+@@ -85,12 +86,39 @@ def _time(value: object) -> int:
+     return value
+ 
+ 
++def _native_released(
++    entries: tuple[JournalEntry, ...],
++    debit: NativeAiDispatch | None,
++    completion: NativeCallCompletionV1 | None,
++) -> bool:
++    return (
++        not isinstance(debit, AiDispatchRecordV3)
++        or not ordinary_native_invoked(entries, debit)
++        or ordinary_completion_matches(entries, debit, completion)
++    )
++
++
++def _require_work_completion(
++    entries: tuple[JournalEntry, ...],
++    record: AiCallRecordV4 | AiCallRecordV5,
++) -> None:
++    if isinstance(record, AiCallRecordV5) and not any(
++        isinstance(before.record, AiInvocationRecordV4)
++        and before.record_hash == record.invocation_record_hash
++        and before.record.request_id == record.request_id
++        and before.record.context.dispatch_record_hash == record.dispatch_record_hash
++        for before in entries
++    ):
++        raise JournalBrokenError
++
++
+ def _debits(
+     entries: tuple[JournalEntry, ...],
+ ) -> tuple[dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
+     dispatched: dict[str, NativeAiDispatch] = {}
+     completed: dict[str, NativeAiCall] = {}
+     dispatch_hashes: dict[str, str] = {}
++    result_ids: set[str] = set()
+     for index, entry in enumerate(entries):
+         record = entry.record
+         if isinstance(
+@@ -102,23 +130,23 @@ def _debits(
+             dispatch_hashes[record.request_id] = entry.record_hash
+         elif isinstance(record, AiCallRecordV4 | AiCallRecordV5):
+             if (
+-                record.request_id in completed
++                record.request_id in result_ids
+                 or dispatched.get(record.request_id) != record.dispatch
+                 or dispatch_hashes.get(record.request_id) != record.dispatch_record_hash
+             ):
+                 raise JournalBrokenError
+-            if isinstance(record, AiCallRecordV5) and not any(
+-                isinstance(before.record, AiInvocationRecordV4)
+-                and before.record_hash == record.invocation_record_hash
+-                and before.record.request_id == record.request_id
+-                and before.record.context.dispatch_record_hash == record.dispatch_record_hash
+-                for before in entries[:index]
++            _require_work_completion(entries[:index], record)
++            result_ids.add(record.request_id)
++            if _native_released(
++                entries[:index],
++                record.dispatch,
++                record.native_completion if isinstance(record, AiCallRecordV4) else None,
+             ):
+-                raise JournalBrokenError
+-            completed[record.request_id] = record
++                completed[record.request_id] = record
+         elif isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)):
+-            if record.request_id in completed:
++            if record.request_id in result_ids:
+                 raise JournalBrokenError
++            result_ids.add(record.request_id)
+             debit = dispatched.get(record.request_id)
+             if debit is not None and (
+                 debit.provider_id,
+@@ -139,7 +167,8 @@ def _debits(
+                 != (record.scope if isinstance(record, AiCallRecordV2) else None)
+             ):
+                 raise JournalBrokenError
+-            completed[record.request_id] = record
++            if _native_released(entries[:index], debit, record.result.native_completion):
++                completed[record.request_id] = record
+     return dispatched, completed
+ 
+ 
+@@ -385,6 +414,9 @@ class CallBudget:
+             if key in completed:
+                 continue
+             state: SlotLifetime = "LEGACY_UTC"
++            if isinstance(debit, AiDispatchRecordV3) and ordinary_native_invoked(entries, debit):
++                occupied.append((debit, "UNKNOWN"))
++                continue
+             if isinstance(debit, AiDispatchRecordV2 | AiDispatchRecordV4) or (
+                 isinstance(debit, AiDispatchRecordV3) and debit.coordinator_call_window is not None
+             ):
+diff --git a/src/trader/agent/brain/completion.py b/src/trader/agent/brain/completion.py
+new file mode 100644
+index 0000000000..5ac5f90fc4
+--- /dev/null
++++ b/src/trader/agent/brain/completion.py
+@@ -0,0 +1,148 @@
++"""Physical original ordinary-call bindings for the existing Core consumer.
++
++This verifies DATA agreement. Only the actual authenticated native producer
++after its successful owned close supplies a completion; hashes alone do not.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_records import (
++    AiCallPlannedRecord,
++    AiDispatchRecordV3,
++    AiInvocationRecordV3,
++    CandidateRecord,
++    CycleStartedRecordV3,
++    EpisodeOpenedRecord,
++)
++from trader_domain.brain_wire import CallPurpose
++
++if TYPE_CHECKING:
++    from trader_domain.brain_invocation import OriginalCallWindowV1
++    from trader_domain.brain_records import JournalEntry
++    from trader_domain.brain_wire import NativeCallCompletionV1
++
++
++@dataclass(frozen=True, slots=True)
++class OrdinaryNativeBinding:
++    dispatch_hash: str
++    invocation_hash: str
++    invocation: AiInvocationRecordV3
++    plan: AiCallPlannedRecord
++    window: OriginalCallWindowV1
++
++
++def ordinary_native_invoked(entries: tuple[JournalEntry, ...], debit: AiDispatchRecordV3) -> bool:
++    """A durable native invocation is an unfinished permit, not retirement."""
++    return (
++        debit.provider_id is not ProviderId.OLLAMA
++        and debit.coordinator_call_window is None
++        and any(
++            isinstance(entry.record, AiInvocationRecordV3)
++            and entry.record.request_id == debit.request_id
++            for entry in entries
++        )
++    )
++
++
++def _scope_window(
++    index: dict[str, tuple[int, JournalEntry]],
++    started: tuple[int, JournalEntry],
++    planned_position: int,
++    plan: AiCallPlannedRecord,
++    invocation: AiInvocationRecordV3,
++    debit: AiDispatchRecordV3,
++) -> OriginalCallWindowV1 | None:
++    start = started[1].record
++    if not isinstance(start, CycleStartedRecordV3):
++        return None
++    if plan.episode_opened_record_hash is None:
++        return (
++            start.original_call_window
++            if invocation.context.scope_record_hash == plan.started_record_hash
++            else None
++        )
++    opened = index.get(plan.episode_opened_record_hash)
++    scope = index.get(invocation.context.scope_record_hash or "")
++    if (
++        opened is None
++        or not isinstance(opened[1].record, EpisodeOpenedRecord)
++        or not started[0] < opened[0] < planned_position
++        or scope is None
++        or not isinstance(scope[1].record, CandidateRecord)
++        or not started[0] < scope[0] < opened[0]
++        or (scope[1].record.cycle_id, scope[1].record.episode_id, scope[1].record.symbol)
++        != (debit.cycle_id, debit.episode_id, debit.symbol)
++    ):
++        return None
++    return opened[1].record.original_call_window
++
++
++def ordinary_native_binding(
++    entries: tuple[JournalEntry, ...], debit: AiDispatchRecordV3
++) -> OrdinaryNativeBinding | None:
++    if debit.provider_id is ProviderId.OLLAMA or debit.coordinator_call_window is not None:
++        return None
++    index = {entry.record_hash: (position, entry) for position, entry in enumerate(entries)}
++    dispatches = [(i, e) for i, e in enumerate(entries) if e.record == debit]
++    invoked = [
++        (i, e)
++        for i, e in enumerate(entries)
++        if isinstance(e.record, AiInvocationRecordV3) and e.record.request_id == debit.request_id
++    ]
++    planned = index.get(debit.planned_record_hash)
++    if len(dispatches) != 1 or len(invoked) != 1 or planned is None:
++        return None
++    dispatch_position, dispatch_entry = dispatches[0]
++    invocation_position, invocation_entry = invoked[0]
++    invocation, plan = invocation_entry.record, planned[1].record
++    if not isinstance(invocation, AiInvocationRecordV3) or not isinstance(
++        plan, AiCallPlannedRecord
++    ):
++        return None
++    request, context = plan.request, invocation.context
++    started = index.get(plan.started_record_hash)
++    if (
++        started is None
++        or not isinstance(started[1].record, CycleStartedRecordV3)
++        or started[1].record.cycle_id != debit.cycle_id
++        or not started[0] < planned[0] < dispatch_position < invocation_position
++        or invocation.call_payload_sha256 is None
++        or context.work_declared_record_hash is not None
++        or context.coordinator_declared_record_hash is not None
++        or context.probe_only
++        or context.dispatch_record_hash != dispatch_entry.record_hash
++        or context.request_sha256 != plan.request_sha256
++        or request.request_id != debit.request_id
++        or request.purpose is not CallPurpose.DECISION
++        or plan.coordinator_work is not None
++        or (context.provider_id, context.output_schema_id, context.deadline_utc_ns)
++        != (debit.provider_id, debit.output_schema_id, debit.deadline_utc_ns)
++        or (request.account_id, request.model_id, request.role)
++        != (debit.account_id, debit.model_id, debit.role)
++    ):
++        return None
++    window = _scope_window(index, started, planned[0], plan, invocation, debit)
++    if window is None:
++        return None
++    return OrdinaryNativeBinding(
++        dispatch_entry.record_hash, invocation_entry.record_hash, invocation, plan, window
++    )
++
++
++def ordinary_completion_matches(
++    entries: tuple[JournalEntry, ...],
++    debit: AiDispatchRecordV3,
++    completion: NativeCallCompletionV1 | None,
++) -> bool:
++    """Rebuild the same Core-verified completion join, never infer from expiry."""
++    if completion is None:
++        return False
++    binding = ordinary_native_binding(entries, debit)
++    return (
++        binding is not None
++        and binding.invocation.call_payload_sha256 == completion.call_payload_sha256
++    )
+diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
+index b47cf8c2a7..b5fdbbafe4 100644
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -25,7 +25,9 @@ from urllib.parse import urlsplit
+ 
+ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
++from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
+ from trader.agent.brain.check import OutputCheck
++from trader.agent.brain.completion import ordinary_native_binding
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.management import ManagementReviewResults
+ from trader.agent.brain.providers_state import ProviderBook
+@@ -366,6 +368,8 @@ class _Pending:
+     completed_status: _CompletedStatus | _CurrentCompletedStatus | None = None
+     invocation: NativeBrainInvocation | None = None
+     publication: InvocationPublication | None = None
++    effect_closed: bool = False
++    unproven_result_sha256: str | None = None
+ 
+     def retain_publication(
+         self, invocation: NativeBrainInvocation, publication: InvocationPublication | None
+@@ -842,9 +846,16 @@ class CoreInvocationProducer:
+                         ),
+                         call_payload_sha256=(
+                             sha256(raw_call_bytes(frame)).hexdigest()
+-                            if isinstance(request, ManagementCallRequest)
+-                            and job.management is not None
+-                            and job.management.operation_horizon is not None
++                            if (
++                                isinstance(request, ManagementCallRequest)
++                                and job.management is not None
++                                and job.management.operation_horizon is not None
++                            )
++                            or (
++                                isinstance(debit, AiDispatchRecordV3)
++                                and debit.coordinator_call_window is None
++                                and job.plan is not None
++                            )
+                             else None
+                         ),
+                     )
+@@ -3346,6 +3357,7 @@ class BrainRuntime:
+                         for p in self._pending.values()
+                         if not self._native_management_pending(p)
+                         and not isinstance(p.debit, AiDispatchRecordV4)
++                        and not self._ordinary_native_pending(p)
+                     ]
+                     + [
+                         now + max(0, row.charter_deadline_mono_ns - self.clock.monotonic_ns())
+@@ -3369,8 +3381,17 @@ class BrainRuntime:
+                         if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
+                     ]
+                 )
++                ordinary_waits = [
++                    cap - self.clock.monotonic_ns()
++                    for pending in self._pending.values()
++                    if self._ordinary_native_pending(pending)
++                    and not pending.effect_closed
++                    and (cap := self._ordinary_cap(pending)) is not None
++                    and cap > self.clock.monotonic_ns()
++                ]
+                 waits = (
+-                    ([max(0, min(deadlines) - now)] if deadlines else [])
++                    ordinary_waits
++                    + ([max(0, min(deadlines) - now)] if deadlines else [])
+                     + [
+                         max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
+                         for p in self._pending.values()
+@@ -3393,8 +3414,70 @@ class BrainRuntime:
+         except (JournalBrokenError, ValueError, RuntimeError, BaseExceptionGroup):
+             self._fail_calls()
+ 
++    def _ordinary_native_pending(self, pending: _Pending) -> bool:
++        return (
++            self._invocations is not None
++            and isinstance(pending.debit, AiDispatchRecordV3)
++            and pending.debit.coordinator_call_window is None
++            and pending.debit.provider_id is not ProviderId.OLLAMA
++        )
++
++    def _ordinary_cap(self, pending: _Pending) -> int | None:
++        if not isinstance(pending.debit, AiDispatchRecordV3) or self._invocations is None:
++            return None
++        binding = ordinary_native_binding(self.journal.replay(), pending.debit)
++        if binding is None or self._invocations.work_window_lifetime(binding.window) == "UNKNOWN":
++            return None
++        timing = assess_owned_call_timing(
++            binding.plan.original_deadline,
++            pending.debit.dispatched,
++            original_window=binding.window,
++        )
++        return (
++            None
++            if timing.deadline_mono_ns is None
++            else min(timing.deadline_mono_ns, binding.window.expires_mono_ns)
++        )
++
++    def _ordinary_completion_holds(self, pending: _Pending, native: BrainCallResult) -> bool:
++        if not isinstance(pending.debit, AiDispatchRecordV3):
++            return False
++        completion, frame = native.native_completion, pending.invocation
++        binding = ordinary_native_binding(self.journal.replay(), pending.debit)
++        return (
++            completion is not None
++            and binding is not None
++            and isinstance(frame, BrainInvocationV2)
++            and frame.context == binding.invocation.context
++            and frame.request == binding.plan.request
++            and frame.context.start_nonce == pending.session.hello.start_nonce
++            and frame.context.runner_uid == pending.session.peer_uid
++            and frame.context.provider_id is pending.session.provider_id
++            and completion.call_payload_sha256 == binding.invocation.call_payload_sha256
++            and completion.call_payload_sha256 == sha256(raw_call_bytes(frame)).hexdigest()
++        )
++
+     def _expire(self, now: int) -> None:
+         for key, pending in tuple(self._pending.items()):
++            if self._ordinary_native_pending(pending):
++                if not pending.effect_closed:
++                    cap = self._ordinary_cap(pending)
++                    if (
++                        cap is None
++                        or self.clock.monotonic_ns() >= cap
++                        or pending.queued.future.done()
++                    ):
++                        pending.effect_closed = True
++                        self._refuse(
++                            pending.queued,
++                            "DEADLINE_ELAPSED"
++                            if cap is not None
++                            else "ORIGINAL_CALL_WINDOW_UNAVAILABLE",
++                        )
++                        if self._canary_event is not None:
++                            self._canary_event.set()
++                # Logical expiry never retires the original physical borrower.
++                continue
+             refusal = "DEADLINE_ELAPSED" if now > pending.debit.deadline_utc_ns else None
+             if isinstance(pending.debit, AiDispatchRecordV4):
+                 lifetime = (
+@@ -3554,6 +3637,52 @@ class BrainRuntime:
+         )
+         return record, parsed
+ 
++    def _ordinary_checked_result(
++        self,
++        pending: _Pending,
++        native: BrainCallResult,
++        received: ExchangeTimingV1,
++    ) -> Parsed | Abstain | None:
++        cap = self._ordinary_cap(pending)
++        late = (
++            pending.effect_closed
++            or pending.queued.future.done()
++            or (cap is not None and self.clock.monotonic_ns() >= cap)
++        )
++        if late or cap is None:
++            return (
++                Abstain(
++                    BrainReason.LATE if late else BrainReason.STALE_RESPONSE,
++                    "Original ordinary call no longer has semantic authority",
++                )
++                if native.outcome is CallOutcome.OK
++                else Abstain(
++                    native.reason or BrainReason.CLI_ERROR, native.detail_code or "native_abstain"
++                )
++            )
++        parsed = self._checked_result(pending, native, None)
++        if not isinstance(parsed, Parsed) or not isinstance(pending.debit, AiDispatchRecordV3):
++            return parsed
++        binding = ordinary_native_binding(self.journal.replay(), pending.debit)
++        timing = (
++            None
++            if binding is None
++            else assess_owned_call_timing(
++                binding.plan.original_deadline,
++                received,
++                after=pending.debit.dispatched,
++                original_window=binding.window,
++            )
++        )
++        if timing is None or timing.state is not CallTimingState.IN_WINDOW:
++            return Abstain(
++                BrainReason.LATE
++                if timing is not None and timing.state is CallTimingState.LATE
++                else BrainReason.STALE_RESPONSE,
++                "Original ordinary call receipt is outside its owned window",
++            )
++        return parsed
++
+     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
+         if isinstance(result, WorkCallResultV2):
+             return self._receive_work(session, result)
+@@ -3590,6 +3719,12 @@ class BrainRuntime:
+                 request_id=native.request_id,
+             )
+             return None
++        ordinary = self._ordinary_native_pending(pending)
++        if ordinary and not self._ordinary_completion_holds(pending, native):
++            pending.unproven_result_sha256 = canonical_sha256(native.model_dump(mode="python"))
++            pending.effect_closed = True
++            self._refuse(pending.queued, "NATIVE_RETIREMENT_UNCONFIRMED")
++            return None
+         core_received_utc_ns = self.clock.now_utc_ns()
+         completion_receipt = None
+         if self._native_management_pending(pending) and pending.publication is not None:
+@@ -3606,8 +3741,12 @@ class BrainRuntime:
+                 native.model_reported is not None
+                 and native.model_reported != pending.debit.model_id
+             )
+-            or native.started_utc_ns < pending.debit.at_utc_ns
+-            or (completion_receipt is None and native.received_utc_ns > core_received_utc_ns)
++            or (not ordinary and native.started_utc_ns < pending.debit.at_utc_ns)
++            or (
++                not ordinary
++                and completion_receipt is None
++                and native.received_utc_ns > core_received_utc_ns
++            )
+         ):
+             self.security(
+                 SecurityEventKind.FRAME_REFUSED,
+@@ -3634,12 +3773,18 @@ class BrainRuntime:
+                 output_sha256=native.output_sha256,
+                 native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+                 completion_receipt=completion_receipt,
++                native_completion=native.native_completion if ordinary else None,
+             )
+             return self._complete_call(
+                 pending, native, Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT"), refused
+             )
+-        parsed = self._checked_result(pending, native, completion_receipt)
+-        parsed = self._timed_answer(pending, parsed, received)
++        parsed = (
++            self._ordinary_checked_result(pending, native, received)
++            if ordinary
++            else self._timed_answer(
++                pending, self._checked_result(pending, native, completion_receipt), received
++            )
++        )
+         answered = (
+             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
+         )
+@@ -3839,6 +3984,10 @@ class BrainRuntime:
+             return
+         pending = self._pending.get(request_id)
+         if pending is not None:
++            if self._ordinary_native_pending(pending):
++                # Seal semantic effects before transport yields to an actual reply.
++                pending.effect_closed = True
++                self._refuse(pending.queued, "CANCEL_REQUESTED")
+             if isinstance(pending.debit, AiDispatchRecordV4):
+                 if not isinstance(pending.invocation, WorkInvocationV2):
+                     raise RuntimeRefusedError("WORK_INVOCATION_UNAVAILABLE")
+@@ -3869,6 +4018,10 @@ class BrainRuntime:
+ 
+     async def close(self) -> None:
+         if self._closing_task is None:
++            for pending in self._pending.values():
++                if self._ordinary_native_pending(pending):
++                    pending.effect_closed = True
++                    self._refuse(pending.queued, "CORE_STOPPED")
+             current_error: BaseException | None = None
+             try:
+                 self._revoke_all_current_statuses()
+@@ -5368,7 +5521,14 @@ class BrainRuntime:
+             self._refuse(pending.queued, "CORE_STOPPED")
+         self._queue.clear()
+         self._queued.clear()
+-        self._pending.clear()
++        unretired = [
++            key for key, pending in self._pending.items() if self._ordinary_native_pending(pending)
++        ]
++        for key in tuple(self._pending):
++            if key not in unretired:
++                del self._pending[key]
++        if unretired:
++            errors.append(RuntimeRefusedError("NATIVE_RETIREMENT_UNCONFIRMED"))
+         try:
+             await self._clear_runtime()
+         except BaseException as error:  # noqa: BLE001 -- Keep the original cleanup and read-retirement failures together.
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index 743474781c..43616f5f7a 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -211,6 +211,7 @@ from trader_domain.brain_wire import (
+     Count,
+     InvocationMetadataV1,
+     InvocationMetadataV2,
++    NativeCallCompletionV1,
+     SchemaId,
+     UtcNs,
+     WireCode,
+@@ -815,10 +816,9 @@ class AiInvocationRecordV3(JournalRecord):
+         if self.call_payload_sha256 is not None and (
+             self.context.scope_record_hash is None
+             or self.context.probe_only
+-            or self.context.output_schema_id != "review.v2"
+-            or self.context.kind is not InvocationKind.FINAL
++            or self.context.coordinator_declared_record_hash is not None
+         ):
+-            raise ValueError("original payload locator is MANAGEMENT only")
++            raise ValueError("original payload locator needs its ordinary or MANAGEMENT scope")
+         return self
+ 
+ 
+@@ -3333,6 +3333,9 @@ class AiCallRecordV4(JournalRecord):
+     completion_receipt: ManagementCompletionReceiptV1 | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
++    native_completion: NativeCallCompletionV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @field_validator("v", mode="before")
+     @classmethod
+@@ -3345,13 +3348,22 @@ class AiCallRecordV4(JournalRecord):
+     def _consistent(self) -> Self:
+         if self.request_id != self.dispatch.request_id:
+             raise ValueError("Core refusal belongs to its original request")
+-        if not (
++        if self.native_completion is None and not (
+             self.dispatch.at_utc_ns <= self.result_started_utc_ns <= self.result_received_utc_ns
+         ):
+             raise ValueError("Core refusal keeps the original result receipt binding")
+         receipt = self.completion_receipt
++        if self.native_completion is not None and (
++            not isinstance(self.dispatch, AiDispatchRecordV3)
++            or self.dispatch.coordinator_call_window is not None
++            or receipt is not None
++        ):
++            raise ValueError("ordinary completion differs from its original refusal")
+         if receipt is None:
+-            if self.result_received_utc_ns > self.core_received_utc_ns:
++            if (
++                self.native_completion is None
++                and self.result_received_utc_ns > self.core_received_utc_ns
++            ):
+                 raise ValueError("Core refusal keeps the original result receipt binding")
+         elif (
+             not isinstance(self.dispatch, AiDispatchRecordV2)
+diff --git a/src/trader_domain/brain_wire.py b/src/trader_domain/brain_wire.py
+index 7463c6cc4f..4eed65697c 100644
+--- a/src/trader_domain/brain_wire.py
++++ b/src/trader_domain/brain_wire.py
+@@ -458,6 +458,75 @@ class CallUsage(WireModel):
+     cost_usd_estimate: UsdEstimate | None
+ 
+ 
++_WAIT_SIGNAL_MASK = 0x7F
++_WAIT_SIGNAL_STATUS_MAX = 0xFF
++_WAIT_EXIT_SHIFT = 8
++
++
++class NativeCallCompletionV1(WireModel):
++    """Original IMAGE terminal DATA after its owned close succeeded.
++
++    Actual authenticated transport and the original durable INV/Dispatch/Plan
++    are required. These fields and hashes alone prove no physical retirement.
++    Reasons and waitpid bounds are the existing helper terminal vocabulary.
++    """
++
++    call_payload_sha256: Sha256Hex
++    reason: Literal[
++        "EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"
++    ]
++    wait_status: Annotated[StrictInt, Field(ge=0, le=65535)]
++    peak_rss_bytes: Count
++    exit_code: ExitCode | None
++    signal: SignalNumber | None
++
++    @model_validator(mode="after")
++    def _terminal(self) -> Self:
++        status = self.wait_status
++        expected: tuple[int | None, int | None]
++        if status & _WAIT_SIGNAL_MASK == 0:
++            expected = (status >> _WAIT_EXIT_SHIFT, None)
++        elif status <= _WAIT_SIGNAL_STATUS_MAX and 1 <= status & _WAIT_SIGNAL_MASK <= MAX_SIGNAL:
++            expected = (None, status & _WAIT_SIGNAL_MASK)
++        else:
++            raise ValueError("native wait status is not terminal")
++        if (self.exit_code, self.signal) != expected:
++            raise ValueError("native terminal status differs from its exit")
++        return self
++
++
++class NativeCallOutputCompletionV1(WireModel):
++    """Bounded completion companion on the SAME original framed call reply."""
++
++    type: Literal["call.output"] = "call.output"
++    version: Literal["1"] = "1"
++    native_completion: NativeCallCompletionV1
++    output_document: Annotated[StrictStr, Field(max_length=MAX_FRAME_BYTES)] | None
++    output_sha256: Sha256Hex | None
++    unavailable_reason: (
++        Literal[BrainReason.SANDBOX_UNAVAILABLE, BrainReason.CLI_ERROR, BrainReason.CANCELLED]
++        | None
++    )
++    unavailable_code: Literal["native_output_unavailable", "attestation_unacknowledged"] | None
++
++    @model_validator(mode="after")
++    def _output(self) -> Self:
++        document = self.output_document
++        if document is None:
++            if self.output_sha256 is not None or self.unavailable_reason is None:
++                raise ValueError("completion without output keeps its actual refusal")
++            if self.unavailable_code is None:
++                raise ValueError("completion without output keeps its refusal code")
++        elif (
++            not document.isascii()
++            or self.output_sha256 != hashlib.sha256(document.encode("ascii")).hexdigest()
++            or self.unavailable_reason is not None
++            or self.unavailable_code is not None
++        ):
++            raise ValueError("completion output document binding differs")
++        return self
++
++
+ class BrainCallResult(WireModel):
+     """``call.result``: how one call ended. The runner never retries (brain plan C24)."""
+ 
+@@ -482,6 +551,9 @@ class BrainCallResult(WireModel):
+     stderr_sha256: Sha256Hex | None
+     quota_until_utc_ns: UtcNs | None
+     lockdown_ok: StrictBool
++    native_completion: NativeCallCompletionV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+diff --git a/src/trader_harness/supervisor/attest_client.py b/src/trader_harness/supervisor/attest_client.py
+index c601e02dfa..ab94d9746e 100644
+--- a/src/trader_harness/supervisor/attest_client.py
++++ b/src/trader_harness/supervisor/attest_client.py
+@@ -29,14 +29,20 @@ from trader_domain.brain_ids import MAX_INT64, AccountId
+ from trader_domain.brain_wire import (
+     BrainCallRequest,
+     BrainCallResult,
++    BrainReason,
++    CallOutcome,
+     CallPurpose,
++    CallUsage,
+     InvocationMetadataV2,
+     ManagementCallRequest,
+     NativeBrainRequest,
++    NativeCallCompletionV1,
++    NativeCallOutputCompletionV1,
+     WorkCallRequestV2,
+     native_request,
+     request_sha256,
+ )
++from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import Clock, ClockBracketRead
+ from trader_harness.providers.local.rendered import LocalRenderedInputs, decode_local_rendered
+ from trader_harness.supervisor import account_control, attest_output
+@@ -814,9 +820,13 @@ class AttestCallClient(AttestFaultClient):
+         endpoint: Path | None = None,
+         frame_timeout_ms: int | None = None,
+         cancel_timeout_ms: int | None = None,
++        observed_cli_version: str | None = None,
+     ) -> None:
+         super().__init__(context, endpoint=endpoint, frame_timeout_ms=frame_timeout_ms)
+         self._clock = clock
++        self._native_completion: NativeCallCompletionV1 | None = None
++        self._completed_result: BrainCallResult | None = None
++        self._observed_cli_version = observed_cli_version
+         self._cancel_seconds = None if cancel_timeout_ms is None else _seconds(cancel_timeout_ms)
+ 
+     async def render_local(
+@@ -897,6 +907,118 @@ class AttestCallClient(AttestFaultClient):
+             )
+             await _close_exchange(writer, descriptors, cleanup_seconds)
+ 
++    @property
++    def native_completion(self) -> NativeCallCompletionV1 | None:
++        return self._native_completion
++
++    @property
++    def completed_result(self) -> BrainCallResult | None:
++        return self._completed_result
++
++    async def _retain_exchange(
++        self,
++        request: NativeBrainRequest,
++        payload: bytes,
++        seconds: float,
++        operation_start: ClockBracketRead | None,
++    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
++        # The same one exchange has its original configured finite bound. A
++        # caller's logical timeout does not close its socket or lose completion.
++        operation = asyncio.create_task(
++            self._exchange(request, payload, seconds, operation_start=operation_start)
++        )
++        cancelled: asyncio.CancelledError | None = None
++        while not operation.done():
++            try:
++                await asyncio.shield(operation)
++            except asyncio.CancelledError as error:
++                if cancelled is None:
++                    cancelled = error
++            except BaseException:  # noqa: BLE001 -- Re-raised by the same owned task.result below.
++                break
++        try:
++            value = operation.result()
++        except BaseException as cleanup:
++            if cancelled is not None:
++                raise BaseExceptionGroup(
++                    "native exchange and caller cancellation", [cancelled, cleanup]
++                ) from None
++            raise
++        if isinstance(value, BrainCallResult):
++            self._completed_result = value
++        if cancelled is not None:
++            raise cancelled
++        return value
++
++    def _completion_only_result(
++        self,
++        request: NativeBrainRequest,
++        wrapped: NativeCallOutputCompletionV1,
++        operation_start: ClockBracketRead | None,
++    ) -> BrainCallResult:
++        # These are actual local refusal-classification observations, not a
++        # fabricated UTC projection of the Root process's monotonic interval.
++        return self._completion_result(
++            request,
++            wrapped.unavailable_reason,
++            wrapped.unavailable_code,
++            operation_start,
++            completion=wrapped.native_completion,
++        )
++
++    def _completion_result(
++        self,
++        request: NativeBrainRequest,
++        reason: BrainReason | None,
++        code: str | None,
++        operation_start: ClockBracketRead | None,
++        *,
++        completion: NativeCallCompletionV1 | None = None,
++    ) -> BrainCallResult:
++        completion = self._native_completion if completion is None else completion
++        if completion is None or reason is None or code is None:
++            raise ClientHeldError("actual native completion refusal unavailable")
++        observed = self._clock.now_utc_ns()
++        elapsed = (
++            0
++            if operation_start is None
++            else self._clock.monotonic_ns() - operation_start.monotonic_before_ns
++        )
++        if elapsed < 0 or self._observed_cli_version is None:
++            raise ClientHeldError("actual native completion observation unavailable")
++        return BrainCallResult.model_validate(
++            {
++                "request_id": request.request_id,
++                "outcome": CallOutcome.ABSTAIN,
++                "reason": reason,
++                "detail_code": code,
++                "provider_id": self._context.provider_id,
++                "account_id": request.account_id,
++                "model": request.model_id,
++                "model_reported": None,
++                "cli_version": self._observed_cli_version,
++                "output_json": None,
++                "output_sha256": None,
++                "started_utc_ns": observed,
++                "received_utc_ns": observed,
++                "latency_ms": elapsed // 1_000_000,
++                "usage": CallUsage(
++                    input_tokens=None,
++                    cached_input_tokens=None,
++                    output_tokens=None,
++                    reasoning_tokens=None,
++                    cost_usd_estimate=None,
++                ),
++                "exit_code": completion.exit_code,
++                "signal": completion.signal,
++                "stderr_sha256": None,
++                "quota_until_utc_ns": None,
++                "lockdown_ok": True,
++                "native_completion": completion,
++            },
++            strict=True,
++        )
++
+     async def execute(
+         self, request: NativeBrainRequest
+     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
+@@ -931,6 +1053,12 @@ class AttestCallClient(AttestFaultClient):
+                     raise ClientHeldError("actual operation start observation unavailable")
+             except (OSError, RuntimeError, TypeError, ValueError):
+                 raise ClientHeldError("actual operation start observation unavailable") from None
++        if (
++            type(request) is BrainCallRequest
++            and request.purpose is CallPurpose.DECISION
++            and context.expected_charter_sha256 is not None
++        ):
++            return await self._retain_exchange(request, payload, seconds, operation_start)
+         return await self._exchange(request, payload, seconds, operation_start=operation_start)
+ 
+     async def execute_probe(
+@@ -946,6 +1074,81 @@ class AttestCallClient(AttestFaultClient):
+             return value
+         raise ClientHeldError("probe did not return a probe output")
+ 
++    def _completion_body(
++        self,
++        request: NativeBrainRequest,
++        payload: bytes,
++        body: bytes,
++        descriptors: list[int],
++        operation_start: ClockBracketRead | None,
++    ) -> tuple[bytes, NativeCallCompletionV1 | None] | BrainCallResult:
++        fields = json.loads(body)
++        if not isinstance(fields, dict) or "native_completion" not in fields:
++            return body, None
++        wrapped = NativeCallOutputCompletionV1.model_validate_json(body, strict=True)
++        if (
++            canonical_bytes(wrapped.model_dump(mode="python")) != body
++            or wrapped.native_completion.call_payload_sha256 != hashlib.sha256(payload).hexdigest()
++        ):
++            raise ClientHeldError("native completion differs from original payload")
++        if type(request) is not BrainCallRequest or request.purpose is not CallPurpose.DECISION:
++            raise ClientHeldError("ordinary native completion context required")
++        if wrapped.output_document is None:
++            if descriptors:
++                raise ClientHeldError("completion without output has no descriptor")
++            result = self._completion_only_result(request, wrapped, operation_start)
++            self._native_completion = wrapped.native_completion
++            self._completed_result = result
++            return result
++        return wrapped.output_document.encode("ascii"), wrapped.native_completion
++
++    def refusal_with_completion(
++        self, request: NativeBrainRequest, reason: BrainReason, code: str
++    ) -> BrainCallResult:
++        return self._completion_result(request, reason, code, None)
++
++    def _output_result(
++        self,
++        request: NativeBrainRequest,
++        body: bytes,
++        descriptors: list[int],
++        operation_start: ClockBracketRead | None,
++        completion: NativeCallCompletionV1 | None,
++    ) -> BrainCallResult | ProbeOutput:
++        context = self._context
++        if len(descriptors) != 1:
++            raise ClientHeldError("CallOutput needs one sealed descriptor")
++        output = attest_output.decode_output(body)
++        self._context.require_output(output)
++        self._observed_cli_version = output.cli_version
++        try:
++            stdout, stderr = attest_output.read_sealed(
++                descriptors[0], output.stdout_bytes, output.stderr_bytes
++            )
++        finally:
++            os.close(descriptors[0])
++        descriptors.clear()
++        # Only a valid original header, bound payload and sealed output handoff
++        # can retain the companion through a later normalization refusal.
++        self._native_completion = completion
++        if context.kind in (RunKind.STATUS, RunKind.VERSION):
++            return ProbeOutput(output, stdout, stderr)
++        result = result_from_output(
++            request,
++            output,
++            stdout,
++            stderr,
++            self._clock,
++            executed_metadata=context.executed_metadata,
++            operation_start=operation_start,
++        )
++        if self._native_completion is not None:
++            result = BrainCallResult.model_validate(
++                {**dict(result), "native_completion": self._native_completion}, strict=True
++            )
++            self._completed_result = result
++        return result
++
+     async def _exchange(
+         self,
+         request: NativeBrainRequest,
+@@ -970,27 +1173,14 @@ class AttestCallClient(AttestFaultClient):
+                     raise ClientHeldError("reply connection changed or has extra data")
+                 reply_type = _reply_type(body)
+                 if reply_type == "call.output":
+-                    if len(descriptors) != 1:
+-                        raise ClientHeldError("CallOutput needs one sealed descriptor")
+-                    output = attest_output.decode_output(body)
+-                    context.require_output(output)
+-                    try:
+-                        stdout, stderr = attest_output.read_sealed(
+-                            descriptors[0], output.stdout_bytes, output.stderr_bytes
+-                        )
+-                    finally:
+-                        os.close(descriptors[0])
+-                    descriptors.clear()
+-                    if context.kind in (RunKind.STATUS, RunKind.VERSION):
+-                        return ProbeOutput(output, stdout, stderr)
+-                    return result_from_output(
+-                        request,
+-                        output,
+-                        stdout,
+-                        stderr,
+-                        self._clock,
+-                        executed_metadata=context.executed_metadata,
+-                        operation_start=operation_start,
++                    decoded = self._completion_body(
++                        request, payload, body, descriptors, operation_start
++                    )
++                    if isinstance(decoded, BrainCallResult):
++                        return decoded
++                    body, completion = decoded
++                    return self._output_result(
++                        request, body, descriptors, operation_start, completion
+                     )
+                 if descriptors:
+                     raise ClientHeldError("this reply must not carry a descriptor")
+diff --git a/src/trader_harness/supervisor/invocation.py b/src/trader_harness/supervisor/invocation.py
+index 19d8b41e85..35d191481c 100644
+--- a/src/trader_harness/supervisor/invocation.py
++++ b/src/trader_harness/supervisor/invocation.py
+@@ -512,6 +512,7 @@ class InvocationSession:
+             await self._refuse(invocation, BrainReason.DEADLINE_TOO_SHORT, "deadline", started)
+             return
+         context = context_of(invocation)
++        client: AttestCallClient | None = None
+         execution: OwnedLocalBackend | _WorkPort | _LocalPort
+         if self._hello.provider_id is ProviderId.OLLAMA:
+             legacy_decision = (
+@@ -541,6 +542,7 @@ class InvocationSession:
+                         endpoint=self._transport.attest_endpoint,
+                         frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
+                         cancel_timeout_ms=self._transport.cancel_timeout_ms,
++                        observed_cli_version=self._hello.cli_version,
+                     ),
+                     self._local_backend,
+                     self._clock,
+@@ -556,6 +558,7 @@ class InvocationSession:
+                 endpoint=self._transport.attest_endpoint,
+                 frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
+                 cancel_timeout_ms=self._transport.cancel_timeout_ms,
++                observed_cli_version=self._hello.cli_version,
+             )
+             execution = _WorkPort(client)
+         runner = BrainRunner(
+@@ -571,14 +574,11 @@ class InvocationSession:
+                 result = await runner.run(
+                     request, run_dir=self._transport.run_root / context.call_id
+                 )
+-        except asyncio.CancelledError:
+-            if self._closed:
+-                raise
+-            result = AdmissionRefusal(BrainReason.CANCELLED, "core_cancelled")
++        except asyncio.CancelledError as error:
++            result = self._cancelled_native_work(client, error)
+         except TimeoutError:
+             result = AdmissionRefusal(BrainReason.TIMEOUT, "invocation_deadline")
+-        if isinstance(result, AdmissionRefusal):
+-            result = refusal_result(invocation, self._hello, result, self._clock, started)
++        result = self._retain_native_result(invocation, started, result, client)
+         self._mark_reply(invocation)
+         await self._link.send(
+             LinkFrame(
+@@ -589,6 +589,48 @@ class InvocationSession:
+             )
+         )
+ 
++    def _cancelled_native_work(
++        self, client: AttestCallClient | None, error: asyncio.CancelledError
++    ) -> BrainCallResult | AdmissionRefusal:
++        if client is not None and client.completed_result is not None:
++            return client.completed_result
++        if self._closed:
++            raise error
++        return AdmissionRefusal(BrainReason.CANCELLED, "core_cancelled")
++
++    def _retain_native_result(
++        self,
++        invocation: NativeBrainInvocation,
++        started: tuple[int, int],
++        result: BrainCallResult | AdmissionRefusal,
++        client: AttestCallClient | None,
++    ) -> BrainCallResult:
++        if client is None or client.native_completion is None:
++            return (
++                refusal_result(invocation, self._hello, result, self._clock, started)
++                if isinstance(result, AdmissionRefusal)
++                else result
++            )
++        if (
++            isinstance(result, AdmissionRefusal)
++            and result.reason
++            in {
++                BrainReason.LATE,
++                BrainReason.STALE_RESPONSE,
++                BrainReason.TIMEOUT,
++                BrainReason.CANCELLED,
++            }
++            and client.completed_result is not None
++        ):
++            result = client.completed_result
++        if isinstance(result, AdmissionRefusal):
++            return client.refusal_with_completion(
++                invocation.request, result.reason, result.detail_code
++            )
++        return BrainCallResult.model_validate(
++            {**dict(result), "native_completion": client.native_completion}, strict=True
++        )
++
+     def _call_scope(self, invocation: NativeBrainInvocation) -> RunnerScope:
+         """Internal DATA adapter reached only after native receive and the guard.
+ 
+diff --git a/src/trader_safebox/attestd/accounts.py b/src/trader_safebox/attestd/accounts.py
+index 48a4946f76..f56bffcac1 100644
+--- a/src/trader_safebox/attestd/accounts.py
++++ b/src/trader_safebox/attestd/accounts.py
+@@ -264,6 +264,7 @@ def _decode(
+         f"/home/ai/{profile.provider.removesuffix('_cli')}/accounts/{account}/home",
+         reference,
+         hashlib.sha256(raw).hexdigest(),
++        cast("str", row["format"]),
+     )
+     validate_account_binding(binding, profile, call=call)
+     return binding
+diff --git a/src/trader_safebox/attestd/execution.py b/src/trader_safebox/attestd/execution.py
+index e71730bac5..75ab19805d 100644
+--- a/src/trader_safebox/attestd/execution.py
++++ b/src/trader_safebox/attestd/execution.py
+@@ -78,6 +78,7 @@ class AccountBinding:
+     home: str
+     context_ref: str | None = None
+     context_sha256: str | None = None
++    context_format: str | None = None
+ 
+ 
+ class AccountBindingPort(Protocol):
+@@ -336,7 +337,15 @@ class HelperExecution:
+             ):
+                 raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
+             return ExecutedCall(
+-                rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
++                rendered,
++                drained,
++                receipt.exit_code,
++                receipt.signal,
++                stop,
++                start,
++                now(self.clock),
++                terminal_receipt=receipt,
++                account_context_format=None if binding is None else binding.context_format,
+             )
+         except BaseException:
+             cleanup = asyncio.create_task(session.close())
+diff --git a/src/trader_safebox/attestd/native_terminal_contract_proposal.py b/src/trader_safebox/attestd/native_terminal_contract_proposal.py
+new file mode 100644
+index 0000000000..ae3df4a5c3
+--- /dev/null
++++ b/src/trader_safebox/attestd/native_terminal_contract_proposal.py
+@@ -0,0 +1,77 @@
++"""Original closed-execution completion on the existing framed call reply.
++
++Only the trusted producer after HelperSession.close supplies these facts. The
++receiver still authenticates its peer and binds the exact original request.
++"""
++
++from __future__ import annotations
++
++import hashlib
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from trader_domain.brain_wire import (
++    BrainReason,
++    NativeCallCompletionV1,
++    NativeCallOutputCompletionV1,
++)
++from trader_domain.canonical_json import canonical_bytes
++from trader_safebox.attestd.helper_client import HelperHeldError, TerminalReceipt
++from trader_safebox.attestd.protocol import BoundCall, encode_call
++
++if TYPE_CHECKING:
++    from trader_safebox.attestd.server import ExecutedCall
++
++
++@dataclass(frozen=True, slots=True)
++class NativeCallTerminalV1:
++    call_payload_sha256: str
++    terminal: TerminalReceipt
++    call_output_document: bytes | None = None
++
++    def completion(self) -> NativeCallCompletionV1:
++        receipt = self.terminal
++        return NativeCallCompletionV1.model_validate(
++            {
++                "call_payload_sha256": self.call_payload_sha256,
++                "reason": receipt.reason,
++                "wait_status": receipt.wait_status,
++                "peak_rss_bytes": receipt.peak_rss_bytes,
++                "exit_code": receipt.exit_code,
++                "signal": receipt.signal,
++            },
++            strict=True,
++        )
++
++    def completion_document(self) -> bytes:
++        return canonical_bytes(self.completion().model_dump(mode="python"))
++
++    def document(
++        self,
++        *,
++        unavailable_reason: BrainReason | None = None,
++        unavailable_code: str | None = None,
++    ) -> bytes:
++        document = self.call_output_document
++        value = NativeCallOutputCompletionV1.model_validate(
++            {
++                "native_completion": self.completion(),
++                "output_document": None if document is None else document.decode("ascii"),
++                "output_sha256": None if document is None else hashlib.sha256(document).hexdigest(),
++                "unavailable_reason": unavailable_reason,
++                "unavailable_code": unavailable_code,
++            },
++            strict=True,
++        )
++        return canonical_bytes(value.model_dump(mode="python"))
++
++
++def from_closed_execution(
++    call: BoundCall, value: ExecutedCall, output_document: bytes | None
++) -> NativeCallTerminalV1:
++    terminal = value.terminal_receipt
++    if terminal is None:
++        raise HelperHeldError("actual original native terminal receipt unavailable")
++    return NativeCallTerminalV1(
++        hashlib.sha256(encode_call(call.request)).hexdigest(), terminal, output_document
++    )
+diff --git a/src/trader_safebox/attestd/server.py b/src/trader_safebox/attestd/server.py
+index 785964af4c..08eaf3c298 100644
+--- a/src/trader_safebox/attestd/server.py
++++ b/src/trader_safebox/attestd/server.py
+@@ -27,9 +27,11 @@ import os
+ import re
+ import socket
+ import struct
++from collections.abc import Callable
+ from dataclasses import dataclass, replace
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
++from trader_domain.brain_wire import BrainReason
+ from trader_safebox import wire
+ from trader_safebox.attestd import account_protocol as account_wire
+ from trader_safebox.attestd.account_protocol import (
+@@ -40,13 +42,19 @@ from trader_safebox.attestd.account_protocol import (
+ from trader_safebox.attestd.answer import extract_answer
+ from trader_safebox.attestd.call_fault_execution import ObservedToolFault
+ from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
+-from trader_safebox.attestd.helper_client import HelperError, HelperHeldError, now
++from trader_safebox.attestd.helper_client import (
++    HelperError,
++    HelperHeldError,
++    TerminalReceipt,
++    now,
++)
+ from trader_safebox.attestd.live_watch import LiveScan, watch_for
+ from trader_safebox.attestd.local_render_protocol import (
+     LocalRenderReplyV1,
+     LocalRenderRequestV1,
+     encode_local_rendered,
+ )
++from trader_safebox.attestd.native_terminal_contract_proposal import from_closed_execution
+ from trader_safebox.attestd.output import OutputError, seal_output
+ from trader_safebox.attestd.output import digest as sha256_hex
+ from trader_safebox.attestd.protocol import (
+@@ -136,6 +144,17 @@ class ExecutedCall:
+     stop: OutputStop | None
+     t_start_ns: int
+     t_end_ns: int
++    terminal_receipt: TerminalReceipt | None = None
++    account_context_format: str | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class ClosedExecutedReply:
++    """One original output/FD plus the closed ordinary completion companion."""
++
++    output_document: bytes | None
++    output_descriptor: int | None
++    terminal_document: bytes
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -535,6 +554,82 @@ class AttestServer:
+         # No await after the descriptor exists: it is returned or never created.
+         return data, seal_output(drained.stdout, drained.stderr)
+ 
++    async def _executed_with_terminal(
++        self,
++        call: BoundCall,
++        value: ExecutedCall,
++        attestation: AttestationPort,
++        *,
++        retain_terminal: Callable[[bytes], None],
++    ) -> ClosedExecutedReply:
++        """Keep one original output/ack and the actual successful Root retirement.
++
++        After _executed seals a descriptor, no await or second output occurs.
++        """
++        # The original call owner must retain this exact pre-attestation proof
++        # before an additional await. It is not a completed model/financial result.
++        terminal_before_attestation = from_closed_execution(call, value, None)
++        retain_terminal(terminal_before_attestation.completion_document())
++        try:
++            body, descriptor = await self._executed(call, value, attestation)
++        except _UnacknowledgedError:
++            return ClosedExecutedReply(
++                None,
++                None,
++                terminal_before_attestation.document(
++                    unavailable_reason=BrainReason.SANDBOX_UNAVAILABLE,
++                    unavailable_code="attestation_unacknowledged",
++                ),
++            )
++        except (OSError, RuntimeError, ValueError, TypeError):
++            return ClosedExecutedReply(
++                None,
++                None,
++                terminal_before_attestation.document(
++                    unavailable_reason=BrainReason.CLI_ERROR,
++                    unavailable_code="native_output_unavailable",
++                ),
++            )
++        if descriptor is None:
++            raise ServiceRefusedError("executed output descriptor unavailable")
++        try:
++            attached = from_closed_execution(call, value, body)
++            return ClosedExecutedReply(body, descriptor, attached.document())
++        except BaseException as primary:
++            try:
++                os.close(descriptor)
++            except OSError as cleanup:
++                raise BaseExceptionGroup(
++                    "native completion and descriptor cleanup", [primary, cleanup]
++                ) from None
++            raise
++
++    async def _executed_reply(
++        self,
++        call: BoundCall,
++        value: ExecutedCall,
++        attestation: AttestationPort,
++    ) -> _Reply:
++        if (
++            value.terminal_receipt is not None
++            and value.account_context_format == "brain.account-call-context.v1"
++            and isinstance(call.request, CallRunV2)
++            and call.request.body.schema_id != "review.v2"
++        ):
++            retained_terminal: bytes | None = None
++
++            def retain_terminal(document: bytes) -> None:
++                nonlocal retained_terminal
++                retained_terminal = document
++
++            closed = await self._executed_with_terminal(
++                call, value, attestation, retain_terminal=retain_terminal
++            )
++            # This original request stack retains the actual receipt
++            # across _executed's attestation await; never a second queue.
++            return closed.terminal_document, closed.output_descriptor
++        return await self._executed(call, value, attestation)
++
+     async def _reply(self, call: BoundCall) -> _Reply:
+         """The reply payload and, for CallOutput only, the sealed output descriptor."""
+         self._ready()
+@@ -556,7 +651,7 @@ class AttestServer:
+                     return encode_prespawn(admission_fault(call.profile, value.code)), None
+                 return encode_prespawn(prespawn_fault_for_call(call, value.code)), None
+             if isinstance(value, ExecutedCall):
+-                return await self._executed(call, value, attestation)
++                return await self._executed_reply(call, value, attestation)
+             frame = _checked_frame(call, value)
+             payload = _frame_payload(frame)
+             acknowledged = await attestation.submit(frame)
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 3fb06730f1..a61925a8bd 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -718,7 +718,7 @@ sha256 = "3e8b6bccf8724404a94dec710f29258d6435a5d2082165435727243643342776"
+ [[file]]
+ path = "src/trader_safebox/attestd/server.py"
+ kind = "FILE"
+-sha256 = "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63"
++sha256 = "685d63254a26dd997f3bfd1c24cff61a290df9b684bfe4c77fba4b3ca906136b"
+ 
+ 
+ [[file]]
+@@ -1528,7 +1528,7 @@ sha256 = "718c08f9a366e079e83016bdb87a3f24e40ebde4703faf82558fdf905adf32fd"
+ [[file]]
+ path = "src/trader_safebox/attestd/execution.py"
+ kind = "FILE"
+-sha256 = "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd"
++sha256 = "448f6dea7acf299034d50e310990d5f636141c1ebf6161a02b57298b0e32cc42"
+ 
+ 
+ [[file]]
+@@ -1618,7 +1618,7 @@ sha256 = "4c4a74eb1f2f07034afa49eaa6fa648cc7b1a04eea9ca4581b7ba406052d90a0"
+ [[file]]
+ path = "src/trader_safebox/attestd/accounts.py"
+ kind = "FILE"
+-sha256 = "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec"
++sha256 = "29c5d7d3bad03b778f3b347044efa6372a8dc08d84b353300b0e45dcaafff912"
+ 
+ 
+ [[file]]
+@@ -2038,3 +2038,15 @@ sha256 = "89b147fc38746b20adceb8a23d2ac0eeaaff4c4d70f8e8eeff0a28cde4cb0f45"
+ path = "tests/safebox/attestd/test_local_render_execution.py"
+ kind = "FILE"
+ sha256 = "2bf5356f7bb33df97caf90a40ee59902547a2882c5fc374f7e5e20ff5107a47c"
++
++
++[[file]]
++path = "src/trader_safebox/attestd/native_terminal_contract_proposal.py"
++kind = "FILE"
++sha256 = "2e4951027a9a07d549218af2fb8ef06bc9af06645fbdfcff0dd251144d2ceec5"
++
++
++[[file]]
++path = "tests/safebox/attestd/test_native_completion.py"
++kind = "FILE"
++sha256 = "5168a522648667c7c8f126eccf587a74c2d43d9074518e5f0966a18cdab068ff"
+diff --git a/tests/safebox/attestd/test_native_completion.py b/tests/safebox/attestd/test_native_completion.py
+new file mode 100644
+index 0000000000..cc7d393fbd
+--- /dev/null
++++ b/tests/safebox/attestd/test_native_completion.py
+@@ -0,0 +1,158 @@
++"""Actual pipe/EOF/close and framed FD handoff with explicit synthetic grants.
++
++These UID1000 fixtures are not Root authentication, provider execution or
++financial acceptance. They keep the existing real descriptor and session owners.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import os
++from dataclasses import replace
++
++import pytest
++
++from tests.safebox.attestd.test_execution import (
++    Accounts,
++    Charter,
++    Pipes,
++    bound,
++    synthetic_binding,
++)
++from tests.safebox.attestd.test_execution import (
++    pipes as pipes,  # noqa: PLC0414 -- Existing real-pipe fixture opt-in.
++)
++from tests.safebox.attestd.test_helper_client import terminal
++from tests.safebox.attestd.test_server_output import (
++    CHARTER,
++    exchange,
++    request,
++    service,
++    unframe,
++)
++from tests.safebox.attestd.test_slots import profiles
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader_domain.brain_wire import NativeCallOutputCompletionV1
++from trader_safebox.attestd.execution import HelperExecution
++from trader_safebox.attestd.helper_client import decode_terminal
++from trader_safebox.attestd.output import read_sealed
++from trader_safebox.attestd.protocol import BoundCall, CallRunV2, encode_call
++from trader_safebox.attestd.reply import decode_output, encode_output
++from trader_safebox.attestd.server import ExecutedCall
++
++_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++@pytest.mark.parametrize("close_failure", [False, True])
++def test_helper_terminal_escapes_only_after_the_same_session_close_succeeds(
++    pipes: Pipes,
++    monkeypatch: pytest.MonkeyPatch,
++    close_failure: bool,
++) -> None:
++    call = bound()
++    binding = replace(
++        synthetic_binding(call.profile, call=call), context_format="brain.account-call-context.v1"
++    )
++    accounts = Accounts(binding)
++    monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
++    execution = HelperExecution(
++        profiles(),
++        pipes.helper,
++        pipes.clock,
++        charter=Charter(),
++        accounts=accounts,
++    )
++    original_close = pipes.session.close
++    cause = OSError(5, "declared failure after real session close")
++    closed = asyncio.Event()
++
++    async def close() -> None:
++        await original_close()
++        closed.set()
++        if close_failure:
++            raise cause
++
++    monkeypatch.setattr(pipes.session, "close", close)
++
++    async def run() -> None:
++        peer = asyncio.create_task(pipes.peer("normal"))
++        try:
++            async with asyncio.timeout(_SECONDS):
++                if close_failure:
++                    with pytest.raises(
++                        OSError, match="declared failure after real session close"
++                    ) as error:
++                        await execution.execute(call)
++                    assert error.value is cause
++                else:
++                    result = await execution.execute(call)
++                    assert isinstance(result, ExecutedCall)
++                    assert result.terminal_receipt is not None
++                    assert result.terminal_receipt.exit_code == 7
++                    assert result.account_context_format == binding.context_format
++                assert closed.is_set()
++                assert pipes.session.connection.fileno() == -1
++                await peer
++        finally:
++            if not peer.done():
++                peer.cancel()
++            await asyncio.gather(peer, return_exceptions=True)
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("acknowledged", [False, True])
++def test_same_call_reply_keeps_old_output_bytes_or_zero_fds_after_attestation_failure(
++    acknowledged: bool,
++) -> None:
++    async def run() -> None:
++        server, pool, backend, sink, profile = service()
++        old = request()
++        call = CallRunV2(
++            old.call_id,
++            old.episode_id,
++            old.kind,
++            old.role,
++            old.model,
++            old.body,
++            hashlib.sha256(CHARTER.encode()).hexdigest(),
++        )
++        # Explicit admitted-profile DATA seam from the existing real-FD tests.
++        value = await backend.execute(BoundCall(profile, call))
++        assert isinstance(value, ExecutedCall)
++        backend.result = replace(
++            value,
++            terminal_receipt=decode_terminal(terminal()),
++            account_context_format="brain.account-call-context.v1",
++        )
++        backend.events.clear()
++        sink.answer = acknowledged
++        data, descriptors, error = await exchange(server, profile, call)
++        assert error is None
++        wrapped = NativeCallOutputCompletionV1.model_validate_json(unframe(data), strict=True)
++        assert (
++            wrapped.native_completion.call_payload_sha256
++            == hashlib.sha256(encode_call(call)).hexdigest()
++        )
++        assert backend.events == ["execute", "attest"]
++        try:
++            if acknowledged:
++                assert len(descriptors) == 1
++                assert wrapped.output_document is not None
++                old_output = decode_output(wrapped.output_document.encode("ascii"))
++                assert encode_output(old_output).decode("ascii") == wrapped.output_document
++                stdout, stderr = read_sealed(
++                    descriptors[0], old_output.stdout_bytes, old_output.stderr_bytes
++                )
++                assert (stdout, stderr) == (backend.stdout, backend.stderr)
++            else:
++                assert descriptors == []
++                assert wrapped.output_document is None
++                assert wrapped.unavailable_code == "attestation_unacknowledged"
++            assert pool.snapshot().total == 0
++        finally:
++            for descriptor in descriptors:
++                os.close(descriptor)
++
++    asyncio.run(run())
+diff --git a/tests/unit/brain/test_native_completion_bridge.py b/tests/unit/brain/test_native_completion_bridge.py
+new file mode 100644
+index 0000000000..ec25465283
+--- /dev/null
++++ b/tests/unit/brain/test_native_completion_bridge.py
+@@ -0,0 +1,276 @@
++"""Core Pending/accounting causals with declared external completion DATA.
++
++The real cycle, journal, queue, INV/frame, clock and replay owners are used.
++Direct result injection proves DATA agreement only, not authenticated native
++execution, Root retirement, custody or financial authority. No model is called.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import json
++from contextlib import suppress
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.safebox.attestd.test_helper_client import terminal
++from tests.unit.brain import pack_builders as packs
++from tests.unit.brain import record_builders as old
++from tests.unit.brain import test_original_timing_runtime as timing
++from tests.unit.brain.test_budget import P, policy
++from tests.unit.brain.test_original_window_producer import BracketClock, cycle
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Same real file/owner fixture, explicit unit DATA.
++from trader.agent.brain.budget import CallBudget
++from trader.agent.brain.completion import ordinary_native_binding
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import BrainJob, RuntimeRefusedError
++from trader_domain.brain_outputs import Abstain
++from trader_domain.brain_records import (
++    AiCallPlannedRecord,
++    AiCallRecordV3,
++    AiCallRecordV4,
++    AiDispatchRecordV3,
++    CheckStatus,
++    DecisionRecordV3,
++)
++from trader_domain.brain_wire import (
++    BrainCallResult,
++    BrainInvocationV2,
++    BrainReason,
++    CallOutcome,
++    NativeCallCompletionV1,
++    raw_call_bytes,
++)
++from trader_safebox.attestd.helper_client import decode_terminal
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++def completion_data(frame: BrainInvocationV2, *, reason: str = "EXITED") -> NativeCallCompletionV1:
++    """Explicit synthetic Root terminal input, never an authenticated receipt."""
++    received = decode_terminal(terminal(reason=reason))
++    return NativeCallCompletionV1.model_validate(
++        {
++            "call_payload_sha256": hashlib.sha256(raw_call_bytes(frame)).hexdigest(),
++            "reason": received.reason,
++            "wait_status": received.wait_status,
++            "peak_rss_bytes": received.peak_rss_bytes,
++            "exit_code": received.exit_code,
++            "signal": received.signal,
++        },
++        strict=True,
++    )
++
++
++def answer_data(
++    rig: timing.Rig,
++    frame: BrainInvocationV2,
++    *,
++    native_reason: BrainReason | None = None,
++    secret: bool = False,
++) -> BrainCallResult:
++    (plan,) = (
++        e.record
++        for e in rig.journal.replay()
++        if isinstance(e.record, AiCallPlannedRecord)
++        and e.record.request.request_id == frame.request.request_id
++    )
++    pack = packs.evidence_pack()
++    job = BrainJob(P, frame.request, None, None, 0, 0, pack, None, plan=plan)
++    text = json.dumps(packs.forecast_answer(pack))
++    if secret:
++        text = '{"api_key":"sk-' + "x" * 48 + '"}'
++    result = rig.connected.answer(
++        rig.clock,
++        job,
++        output_json=text,
++        output_sha256=hashlib.sha256(text.encode()).hexdigest(),
++    )
++    fields = dict(result)
++    fields["native_completion"] = completion_data(
++        frame, reason="TIMEOUT" if native_reason is BrainReason.TIMEOUT else "EXITED"
++    )
++    if native_reason is not None:
++        fields.update(
++            outcome=CallOutcome.ABSTAIN,
++            reason=native_reason,
++            detail_code="original_native_timeout",
++            output_json=None,
++            output_sha256=None,
++        )
++    return BrainCallResult.model_validate(fields, strict=True)
++
++
++async def native_frame[T](rig: timing.Rig, task: asyncio.Task[T]) -> BrainInvocationV2:
++    frame = await timing.frame_before_terminal(rig.channel.sent, task)
++    assert isinstance(frame.body, BrainInvocationV2)
++    return frame.body
++
++
++def assert_late_record(
++    rig: timing.Rig,
++    journal_hash: str,
++    result: BrainCallResult,
++    native_reason: BrainReason | None,
++) -> None:
++    (entry,) = (e for e in rig.journal.replay() if e.record_hash == journal_hash)
++    assert isinstance(entry.record, AiCallRecordV3)
++    assert entry.record.result.native_completion == result.native_completion
++    assert entry.record.result.outcome is result.outcome
++    if native_reason is None:
++        assert entry.record.check is CheckStatus.ABSTAIN
++        assert entry.record.check_reason is BrainReason.LATE
++    else:
++        assert entry.record.check is CheckStatus.NOT_CHECKED
++        assert entry.record.result.reason is native_reason
++
++
++@pytest.mark.parametrize("native_reason", [None, BrainReason.TIMEOUT])
++def test_expiry_retains_same_pending_until_correlated_terminal_without_semantic_effects(
++    tmp_path: Path,
++    owned_status_files: Path,
++    native_reason: BrainReason | None,
++) -> None:
++    async def run() -> None:
++        clock = BracketClock(old.AT_NS)
++        async with timing.ready(
++            tmp_path, owned_status_files, native_invocations=True, clock=clock
++        ) as rig:
++            engine, _policy = cycle(rig)
++            engine.bind_original_timing()
++            task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
++            try:
++                frame = await native_frame(rig, task)
++                request_id = frame.request.request_id
++                pending = rig.runtime._pending[request_id]
++                (debit,) = (
++                    e.record
++                    for e in rig.journal.replay()
++                    if isinstance(e.record, AiDispatchRecordV3)
++                )
++                binding = ordinary_native_binding(rig.journal.replay(), debit)
++                assert binding is not None
++                assert (
++                    binding.invocation.call_payload_sha256
++                    == hashlib.sha256(raw_call_bytes(frame)).hexdigest()
++                )
++                before = rig.runtime.budget.view(P)
++                clock.advance_ns(binding.window.expires_mono_ns - clock.monotonic_ns())
++                rig.runtime._expire(clock.now_utc_ns())
++                assert rig.runtime._pending[request_id] is pending
++                assert pending.effect_closed
++                assert pending.queued.future.done()
++                assert rig.runtime.budget.view(P).in_flight == 1
++                assert rig.runtime.budget.view(P).hour == before.hour
++                # Repeating expiry cannot append, charge, retry or remove the borrower.
++                prefix = rig.journal.replay()
++                rig.runtime._expire(clock.now_utc_ns())
++                assert rig.journal.replay() == prefix
++                result = answer_data(rig, frame, native_reason=native_reason)
++                receipt = rig.runtime.receive(rig.connected.session, result)
++                assert receipt is not None
++                assert isinstance(receipt.parsed, Abstain)
++                assert_late_record(rig, receipt.journal_hash, result, native_reason)
++                assert request_id not in rig.runtime._pending
++                assert rig.runtime.budget.view(P).in_flight == 0
++                assert rig.runtime.budget.view(P).hour == before.hour
++                assert not any(isinstance(e.record, DecisionRecordV3) for e in rig.journal.replay())
++                await asyncio.wait_for(task, timing.WAIT_S)
++            finally:
++                if not task.done():
++                    task.cancel()
++                    with suppress(asyncio.CancelledError):
++                        await task
++                await engine.close()
++        with BrainJournal.open(
++            tmp_path / "journal", clock, state_digest=provider_state_digest
++        ) as reopened:
++            rebuilt = CallBudget(reopened, clock, policy()).view(P)
++            assert rebuilt.in_flight == 0
++            assert rebuilt.hour == before.hour
++
++    asyncio.run(run())
++
++
++def test_missing_completion_stays_unknown_after_close_and_reopen(
++    tmp_path: Path,
++    owned_status_files: Path,
++) -> None:
++    clock = BracketClock(old.AT_NS)
++
++    async def exercise() -> None:
++        async with timing.ready(
++            tmp_path, owned_status_files, native_invocations=True, clock=clock
++        ) as rig:
++            engine, _policy = cycle(rig)
++            engine.bind_original_timing()
++            task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
++            try:
++                frame = await native_frame(rig, task)
++                result = answer_data(rig, frame)
++                without = BrainCallResult.model_validate(
++                    {**dict(result), "native_completion": None}, strict=True
++                )
++                assert rig.runtime.receive(rig.connected.session, without) is None
++                assert rig.runtime.budget.view(P).in_flight == 1
++                assert not any(isinstance(e.record, AiCallRecordV3) for e in rig.journal.replay())
++                await asyncio.wait_for(task, timing.WAIT_S)
++            finally:
++                if not task.done():
++                    task.cancel()
++                    with suppress(asyncio.CancelledError):
++                        await task
++                await engine.close()
++
++    async def run() -> None:
++        with pytest.raises(RuntimeRefusedError, match="NATIVE_RETIREMENT_UNCONFIRMED"):
++            await exercise()
++
++    asyncio.run(run())
++    with BrainJournal.open(
++        tmp_path / "journal", clock, state_digest=provider_state_digest
++    ) as reopened:
++        assert CallBudget(reopened, clock, policy()).view(P).in_flight == 1
++
++
++def test_secret_redaction_keeps_only_safe_terminal_companion(
++    tmp_path: Path,
++    owned_status_files: Path,
++) -> None:
++    async def run() -> None:
++        clock = BracketClock(old.AT_NS)
++        async with timing.ready(
++            tmp_path, owned_status_files, native_invocations=True, clock=clock
++        ) as rig:
++            engine, _policy = cycle(rig)
++            engine.bind_original_timing()
++            task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
++            try:
++                frame = await native_frame(rig, task)
++                result = answer_data(rig, frame, secret=True)
++                receipt = rig.runtime.receive(rig.connected.session, result)
++                assert receipt is not None
++                (record,) = (
++                    e.record for e in rig.journal.replay() if e.record_hash == receipt.journal_hash
++                )
++                assert isinstance(record, AiCallRecordV4)
++                assert record.native_completion == result.native_completion
++                assert record.completion_receipt is None
++                assert result.output_json is not None
++                document = record.model_dump_json()
++                assert "output_json" not in document
++                assert "sk-" + "x" * 48 not in document
++                assert rig.runtime.budget.view(P).in_flight == 0
++                await asyncio.wait_for(task, timing.WAIT_S)
++            finally:
++                if not task.done():
++                    task.cancel()
++                    with suppress(asyncio.CancelledError):
++                        await task
++                await engine.close()
++
++    asyncio.run(run())
+diff --git a/tests/unit/brain/test_native_completion_lifetime.py b/tests/unit/brain/test_native_completion_lifetime.py
+new file mode 100644
+index 0000000000..84e4f8e973
+--- /dev/null
++++ b/tests/unit/brain/test_native_completion_lifetime.py
+@@ -0,0 +1,179 @@
++"""Real cancellation/socket lifetimes behind an explicit untrusted-port seam.
++
++The port bypasses native admission exactly here and returns declared result
++DATA. No uid/peer/Root receipt/ACK is forged and no native success is claimed.
++The actual InvocationSession, runner, cancellation and exchange owner run.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import socket
++from contextlib import suppress
++from dataclasses import replace
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.brain.test_invocation_session import session
++from tests.unit.brain.test_invocation_wire import invocation
++from tests.unit.brain.test_native_completion_bridge import completion_data
++from tests.unit.brain.test_wire import STARTED_NS, result_fields
++from trader_domain.brain_wire import (
++    BrainCallResult,
++    BrainInvocationV2,
++    InvocationMetadataV2,
++    LinkFrame,
++    NativeBrainRequest,
++    raw_call_bytes,
++    request_sha256,
++)
++from trader_harness.supervisor import invocation as invocation_owner
++from trader_harness.supervisor.attest_client import AttestCallClient
++from trader_harness.supervisor.invocation import InvocationSession, _Active
++
++if TYPE_CHECKING:
++    from trader_domain.clock import ClockBracketRead
++
++_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def ordinary() -> BrainInvocationV2:
++    source = invocation()
++    context = InvocationMetadataV2.model_validate(
++        {
++            **dict(source.context),
++            "v": 2,
++            "expected_charter_sha256": hashlib.sha256(b"unit charter").hexdigest(),
++        },
++        strict=True,
++    )
++    return BrainInvocationV2(
++        context=context, request=source.request, output_schema_json=source.output_schema_json
++    )
++
++
++async def _finish_lifetime(
++    receiver: InvocationSession,
++    active: asyncio.Task[None],
++    cancelling: asyncio.Task[bool] | None,
++    peer: socket.socket,
++) -> None:
++    peer.close()
++    if not active.done():
++        active.cancel()
++    await asyncio.gather(active, return_exceptions=True)
++    if cancelling is not None and not cancelling.done():
++        cancelling.cancel()
++        with suppress(asyncio.CancelledError):
++            await cancelling
++    await receiver.aclose()
++
++
++@pytest.mark.parametrize("cancel_waiter", [False, True])
++def test_core_cancel_retains_actual_work_and_one_late_result_through_exchange(
++    monkeypatch: pytest.MonkeyPatch,
++    cancel_waiter: bool,
++) -> None:
++    async def run() -> None:
++        native = ordinary()
++        receiver = session()
++        receiver._transport = replace(
++            receiver._transport,
++            attest_exchange_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++            cancel_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        )
++        sent: list[LinkFrame] = []
++        entered, cancellation_seen = asyncio.Event(), asyncio.Event()
++        left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
++        left.setblocking(False)  # noqa: FBT003 -- Native nonblocking socket API.
++        right.setblocking(False)  # noqa: FBT003 -- Native nonblocking socket API.
++        original = BrainCallResult.model_validate(
++            {**result_fields(cli_version="2.1.292"), "native_completion": completion_data(native)},
++            strict=True,
++        )
++
++        class ExchangeBoundary(AttestCallClient):
++            async def execute(self, request: NativeBrainRequest) -> BrainCallResult:
++                # Explicit port-only DATA seam, never SO_PEERCRED/UID admission.
++                value = await self._retain_exchange(request, raw_call_bytes(native), _SECONDS, None)
++                assert isinstance(value, BrainCallResult)
++                return value
++
++            async def _exchange(
++                self,
++                request: NativeBrainRequest,
++                payload: bytes,
++                seconds: float,
++                *,
++                operation_start: ClockBracketRead | None = None,
++            ) -> BrainCallResult:
++                assert operation_start is None
++                assert request == native.request
++                assert request_sha256(request) == native.context.request_sha256
++                assert payload == raw_call_bytes(native)
++                assert seconds == _SECONDS
++                try:
++                    entered.set()
++                    async with asyncio.timeout(seconds):
++                        assert await asyncio.get_running_loop().sock_recv(left, 1) == b"T"
++                    self._native_completion = original.native_completion
++                    return original
++                finally:
++                    left.close()
++
++            async def _retain_exchange(
++                self,
++                request: NativeBrainRequest,
++                payload: bytes,
++                seconds: float,
++                operation_start: ClockBracketRead | None,
++            ) -> BrainCallResult:
++                try:
++                    result = await super()._retain_exchange(
++                        request, payload, seconds, operation_start
++                    )
++                except asyncio.CancelledError:
++                    cancellation_seen.set()
++                    raise
++                else:
++                    assert isinstance(result, BrainCallResult)
++                    return result
++
++        async def send(frame: LinkFrame) -> None:
++            sent.append(frame)
++
++        monkeypatch.setattr(invocation_owner, "AttestCallClient", ExchangeBoundary)
++        monkeypatch.setattr(receiver._link, "send", send)
++        checked = receiver._guard.take(native, receiver._clock.now_utc_ns())
++        active = asyncio.create_task(receiver._work(checked, (STARTED_NS, 0)))
++        receiver._active = _Active(checked, active, (STARTED_NS, 0))
++        cancelling: asyncio.Task[bool] | None = None
++        try:
++            async with asyncio.timeout(_SECONDS):
++                await entered.wait()
++                cancelling = asyncio.create_task(receiver._cancel(native.request.request_id))
++                # A loop checkpoint lets the real Task.cancel reach the existing
++                # shield; no Future/task result or completion state is assigned.
++                await asyncio.sleep(0)
++                assert receiver._active is not None
++                assert not active.done()
++                if cancel_waiter:
++                    cancelling.cancel()
++                    with pytest.raises(asyncio.CancelledError):
++                        await cancelling
++                    assert not active.done()
++                await asyncio.get_running_loop().sock_sendall(right, b"T")
++                await active
++                assert cancellation_seen.is_set()
++                if not cancel_waiter:
++                    assert await cancelling
++                assert len(sent) == 1
++                assert sent[0].body == original
++                assert original.native_completion is not None
++        finally:
++            await _finish_lifetime(receiver, active, cancelling, right)
++
++    asyncio.run(run())
+diff --git a/tests/unit/brain/test_original_window_consumers.py b/tests/unit/brain/test_original_window_consumers.py
+index 1e5b73e90b..57710c96e4 100644
+--- a/tests/unit/brain/test_original_window_consumers.py
++++ b/tests/unit/brain/test_original_window_consumers.py
+@@ -16,6 +16,7 @@ from tests.unit.brain import pack_builders as packs
+ from tests.unit.brain import record_builders as old
+ from tests.unit.brain import test_original_timing_runtime as timing
+ from tests.unit.brain.test_budget import P
++from tests.unit.brain.test_native_completion_bridge import completion_data
+ from tests.unit.brain.test_original_window_producer import BracketClock, cycle
+ from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing opt-in actual file/owner fixture.
+ from trader.agent.brain.journal import BrainJournal
+@@ -29,7 +30,7 @@ from trader_domain.brain_records import (
+     AiInvocationRecordV3,
+     CycleStartedRecordV3,
+ )
+-from trader_domain.brain_wire import BrainInvocationV2, LinkVerb
++from trader_domain.brain_wire import BrainCallResult, BrainInvocationV2, LinkVerb
+ 
+ if TYPE_CHECKING:
+     from pathlib import Path
+@@ -131,6 +132,10 @@ def test_actual_cycle_window_precedes_native_dispatch_and_survives_reopen(
+                     output_json=text,
+                     output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                 )
++                # Direct unit response DATA, not authenticated Root retirement.
++                result = BrainCallResult.model_validate(
++                    {**dict(result), "native_completion": completion_data(frame.body)}, strict=True
++                )
+                 receipt = rig.runtime.receive(rig.connected.session, result)
+                 assert receipt is not None
+                 assert isinstance(receipt.parsed, Parsed)

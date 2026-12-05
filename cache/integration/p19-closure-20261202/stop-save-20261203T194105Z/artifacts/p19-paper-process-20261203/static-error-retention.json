@@ -1,0 +1,49 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-paper-process-e4de\\tests\\integration\\service\\test_p19_paper_process_recovery.py"
+    ],
+    "exit": 1,
+    "stdout": "blind-except: Do not catch blind exception: `BaseException`\n   --> tests\\integration\\service\\test_p19_paper_process_recovery.py:132:16\n    |\n130 |             sys.stderr.write(safe)\n131 |             sys.stderr.flush()\n132 |         except BaseException as capture:\n    |                ^^^^^^^^^^^^^\n133 |             raise BaseExceptionGroup(\n134 |                 \"original backend and diagnostic capture failed\", [error, capture]\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-paper-process-e4de\\tests\\integration\\service\\test_p19_paper_process_recovery.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--follow-imports=silent",
+      "--no-incremental",
+      "--cache-dir",
+      "nul",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-paper-process-e4de\\tests\\integration\\service\\test_p19_paper_process_recovery.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

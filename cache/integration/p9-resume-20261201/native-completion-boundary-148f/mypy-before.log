@@ -1,0 +1,8 @@
+tests\safebox\attestd\test_tool_fault_cancellation.py:101: error: Need type annotation for "events" (hint: "events: list[<type>] = ...")  [var-annotated]
+tests\safebox\attestd\test_tool_fault_cancellation.py:134: error: Item "None" of "Event | None" has no attribute "set"  [union-attr]
+tests\safebox\attestd\test_tool_fault_cancellation.py:157: error: Item "None" of "Event | None" has no attribute "set"  [union-attr]
+tests\safebox\attestd\test_tool_fault_cancellation.py:177: error: Item "None" of "Event | None" has no attribute "set"  [union-attr]
+tests\unit\brain\test_native_terminal_issuer.py:116: error: Argument 2 to "replace" of "TerminalReceipt" has incompatible type "**dict[str, object]"; expected "str"  [arg-type]
+tests\unit\brain\test_native_terminal_issuer.py:116: error: Argument 2 to "replace" of "TerminalReceipt" has incompatible type "**dict[str, object]"; expected "int"  [arg-type]
+tests\unit\brain\test_native_terminal_issuer.py:116: error: Argument 2 to "replace" of "TerminalReceipt" has incompatible type "**dict[str, object]"; expected "int | None"  [arg-type]
+Found 7 errors in 2 files (checked 5 source files)

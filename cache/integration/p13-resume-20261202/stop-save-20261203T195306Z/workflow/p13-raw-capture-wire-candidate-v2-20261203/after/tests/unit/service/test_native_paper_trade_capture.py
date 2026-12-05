@@ -1,0 +1,713 @@
+"""Real native v1 refusal plus original FM2 receipt custody and capture lifetime controls.
+
+The receipt control uses the existing explicit synthetic PAPER profile and its
+actual PaperRepository/FULL/reopen fixture. It does not qualify native FM2.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import threading
+from collections.abc import AsyncIterator, Callable, Collection
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from pathlib import Path
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Never
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.paper import Inputs, order, profile, rig
+from tests.unit.paper.test_feed import BTC, NativeRig, native_rig, paper_scope
+from tests.unit.paper.test_market import captured_inputs, captured_model
+from tests.unit.paper.test_gap_reconstruction import horizon, original_rig
+from tests.unit.service import test_native_paper_market_refresh as market_cases
+from tests.unit.service.test_native_paper_initial_state import physical_census
+from trader.marketdata.events import EventSubscription, MarketEventKind, NativeData
+from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+from trader.marketdata.paper_capture import RawPaperCapture
+from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+from trader.store.connection import WriterConnection
+from trader.sys.service.paper_trade import (
+    PaperCaptureCallback,
+    PaperCaptureLimits,
+    PaperTradeCapture,
+)
+from trader_domain.clock import NS_PER_MS
+from trader_domain.exchange_models import Side
+from trader_domain.market_models import StreamHost
+from trader_domain.paper_ports import encode_transition
+from trader_domain.venue_core import CoreTrade
+from trader_domain.venue_ports import DispatchToken
+
+if TYPE_CHECKING:
+    from concurrent.futures import Future
+
+    from tests.unit.paper import Rig
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.store.repos.paper import _Chain
+    from trader.store.writer_thread import WriterThread
+    from trader_domain.paper_ports import PaperSaved, PaperState
+    from trader.marketdata.paper_capture import BookOrigin
+    from trader_domain.order_book import BookView
+    from trader_domain.venues import InstrumentKey
+    from trader_domain.venue_models import VenueScope
+
+initial_inputs = market_cases.initial_inputs
+__all__ = ["initial_inputs"]
+
+
+def test_actual_native_v1_factory_refuses_before_subscribe_or_foreign_hook_change(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def check() -> None:
+        async with market_cases._actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+            case = actual.original.active.case
+            venue = actual.original.plans._owned().venue
+            assert venue.settings.fill_model_version == 1
+            assert all(row.maker_queue is None for row in venue.settings.profiles)
+            hub = case.public_source._hub_required()
+            before = await physical_census(case)
+            saved = venue._saved
+
+            def foreign(raw: NativeData) -> RawPaperCapture:
+                return RawPaperCapture(raw, MappingProxyType({}), MappingProxyType({}), ())
+
+            assert hub.compare_paper_capture(None, foreign)
+            try:
+                with pytest.raises(
+                    NativePaperFinancialUnavailableError,
+                    match="^PAPER_NATIVE_FM2_PROFILE_REQUIRED$",
+                ):
+                    case.financial.paper_trade_feed(
+                        case.runtime,
+                        expected_host=StreamHost.FSTREAM,
+                        max_keys=50,
+                        maxlen=32,
+                        policy=FeedPolicy.NEVER_DROP_MARK_INCOMPLETE,
+                    )
+                assert venue._saved is saved
+                assert await physical_census(case) == before
+                assert not case.owner._works
+            finally:
+                # This succeeds only if the valid original foreign hook was preserved.
+                assert hub.compare_paper_capture(foreign, None)
+
+    asyncio.run(check())
+
+
+def test_original_trade_receipt_survives_restart_without_new_capture_clock_or_install(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def check() -> None:
+        with rig(tmp_path / "trade-receipt", rtt_ms=0.0) as r:
+            configured = captured_model(r, "BASE")
+            request = order(configured, price="100")
+            response = await r.venue.submit_order(
+                DispatchToken(request.dispatch_key),
+                request,
+                deadline_ns=r.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
+            )
+            assert response.snapshot is not None
+            assert response.snapshot.executed_quantity == 0
+            original_capture = captured_inputs(r)
+            trade = CoreTrade(
+                1, r.clock.now_utc_ns(), Decimal(99), Decimal(1), Side.SELL, "receipt:1"
+            )
+            saved = await r.venue.observe_trade(
+                configured.key, trade, captured={configured.key: original_capture}
+            )
+            assert saved.transition.state.engines[0].quantity == 1
+            assert len(saved.transition.state.engines[0].fills) == 1
+            first_bytes = encode_transition(saved.transition)
+            r.restart()
+            current = r.repo.latest(r.settings.scope)
+            assert current is not None
+            assert encode_transition(current.transition) == first_bytes
+            r.clock.advance_ns(NS_PER_MS)
+
+            def forbidden(*_args: object, **_kwargs: object) -> Never:
+                raise AssertionError("completed receipt requested current capture/clock")
+
+            with monkeypatch.context() as patch:
+                patch.setattr(r.market, "capture_clock", forbidden)
+                for name in ("symbol", "book", "verdict", "latest"):
+                    patch.setattr(r.inputs, name, forbidden)
+                receipt = r.venue.trade_receipt(configured.key, replace(trade))
+                assert receipt is not None
+                assert receipt == current
+                assert encode_transition(receipt.transition) == first_bytes
+                assert r.venue._saved is current
+                assert receipt.revision == saved.revision
+                assert receipt.audit_sequence == saved.audit_sequence
+                with pytest.raises(ValueError, match="trade identity changed its original input"):
+                    r.venue.trade_receipt(configured.key, replace(trade, price=Decimal(98)))
+                assert r.repo.latest(r.settings.scope) is current
+                assert encode_transition(current.transition) == first_bytes
+
+    asyncio.run(check())
+
+
+@dataclass
+class _CaptureHub:
+    """Delegate to the actual original broker/publisher; no replacement queue."""
+
+    rig: NativeRig
+    swaps: list[tuple[PaperCaptureCallback | None, PaperCaptureCallback | None]] = field(
+        default_factory=list
+    )
+
+    def compare_paper_capture(
+        self,
+        expected: PaperCaptureCallback | None,
+        replacement: PaperCaptureCallback | None,
+    ) -> bool:
+        result = self.rig.publisher.compare_paper_capture(expected, replacement)
+        self.swaps.append((expected, replacement))
+        return result
+
+    def paper_book_origin(self, key: InstrumentKey, book: BookView) -> BookOrigin | None:
+        # This fixture has no original keeper depth receipt. Never invent one.
+        del key, book
+        return None
+
+    def subscribe_events(
+        self,
+        kinds: Collection[MarketEventKind],
+        symbols: Collection[str] | None,
+        maxlen: int,
+        policy: FeedPolicy,
+    ) -> EventSubscription:
+        return self.rig.broker.subscribe(kinds, symbols, maxlen, policy)
+
+
+def _capture_resource(hub: _CaptureHub) -> PaperTradeCapture:
+    original = hub.rig
+    return PaperTradeCapture(
+        hub,
+        original.world.view,
+        Inputs(profile(), original.world.clock),
+        lambda: (BTC,),
+        paper_scope(),
+        original.world.clock,
+        PaperCaptureLimits(
+            expected_host=StreamHost.FSTREAM,
+            max_age_ns=1_000_000_000,
+            max_keys=1,
+            maxlen=4,
+            policy=FeedPolicy.NEVER_DROP_MARK_INCOMPLETE,
+        ),
+    )
+
+
+def test_capture_resource_reads_same_raw_and_retires_only_its_hook_and_subscription() -> None:
+    async def check() -> None:
+        with native_rig() as native:
+            hub = _CaptureHub(native)
+            resource = _capture_resource(hub)
+            assert native.broker.subscriptions == 2
+            try:
+                frame = native.trade()
+                result = await resource.read(deadline_ns=native.deadline_ns)
+                assert result is not None
+                assert result.data is not None
+                assert result.data.origin.frame is frame
+                assert result.trade is not None
+                assert result.paper_capture is not None
+                assert result.paper_capture.raw == result.data
+                # Missing keeper receipt remains unavailable; BBO is never upgraded.
+                assert result.captured_inputs()[BTC][1] is None
+                assert len(hub.swaps) == 1
+                assert hub.swaps[0][0] is None
+                assert hub.swaps[0][1] is not None
+            finally:
+                resource.close()
+            assert resource.closed
+            assert native.broker.subscriptions == 1
+            assert not native.subscription.closed
+            assert len(hub.swaps) == 2
+            assert hub.swaps[1][0] is hub.swaps[0][1]
+            assert hub.swaps[1][1] is None
+            resource.close()
+            assert len(hub.swaps) == 2
+            assert (await native.read()).data is not None
+
+    asyncio.run(check())
+
+
+def test_existing_foreign_capture_is_preserved_and_failed_constructor_closes_only_its_queue() -> None:
+    with native_rig() as native:
+        hub = _CaptureHub(native)
+
+        def foreign(raw: NativeData) -> RawPaperCapture:
+            return RawPaperCapture(raw, MappingProxyType({}), MappingProxyType({}), ())
+
+        assert native.publisher.compare_paper_capture(None, foreign)
+        try:
+            with pytest.raises(RuntimeError, match="^PAPER_CAPTURE_HOOK_ALREADY_OWNED$"):
+                _capture_resource(hub)
+            assert native.broker.subscriptions == 1
+            assert not native.subscription.closed
+        finally:
+            assert native.publisher.compare_paper_capture(foreign, None)
+
+
+def test_resource_close_never_detaches_a_later_foreign_owner() -> None:
+    with native_rig() as native:
+        hub = _CaptureHub(native)
+        resource = _capture_resource(hub)
+        original = hub.swaps[0][1]
+        assert original is not None
+
+        def foreign(raw: NativeData) -> RawPaperCapture:
+            return RawPaperCapture(raw, MappingProxyType({}), MappingProxyType({}), ())
+
+        assert native.publisher.compare_paper_capture(original, foreign)
+        try:
+            with pytest.raises(RuntimeError, match="^PAPER_CAPTURE_HOOK_OWNERSHIP_CHANGED$"):
+                resource.close()
+            assert not resource.closed
+            assert native.broker.subscriptions == 1
+            assert not native.subscription.closed
+        finally:
+            assert native.publisher.compare_paper_capture(foreign, None)
+
+
+def test_resource_close_wakes_actual_pending_read_and_cancelling_a_read_does_not_retire_owner() -> None:
+    async def check() -> None:
+        with native_rig() as native:
+            hub = _CaptureHub(native)
+            resource = _capture_resource(hub)
+            ready = asyncio.Event()
+
+            async def read() -> object:
+                ready.set()
+                return await resource.read(deadline_ns=native.deadline_ns)
+
+            pending: asyncio.Task[object] | None = None
+            try:
+                pending = asyncio.create_task(read())
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await ready.wait()
+                    assert not pending.done()
+                    pending.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await pending
+                assert not resource.closed
+                assert native.broker.subscriptions == 2
+                native.trade()
+                assert await resource.read(deadline_ns=native.deadline_ns) is not None
+                ready.clear()
+                pending = asyncio.create_task(read())
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await ready.wait()
+                    assert not pending.done()
+                    resource.close()
+                    with pytest.raises(FeedClosedError):
+                        await pending
+                assert resource.closed
+                assert native.broker.subscriptions == 1
+            finally:
+                try:
+                    if not resource.closed:
+                        resource.close()
+                finally:
+                    if pending is not None and not pending.done():
+                        pending.cancel()
+                        try:
+                            await pending
+                        except asyncio.CancelledError:
+                            pass
+
+    asyncio.run(check())
+
+
+@dataclass
+class _ReadQueueHold:
+    release: threading.Event = field(default_factory=threading.Event)
+    retired: threading.Event = field(default_factory=threading.Event)
+
+
+@asynccontextmanager
+async def _held_original_writer(owner: WriterThread) -> AsyncIterator[_ReadQueueHold]:
+    """Block the real original queue only for this declared functional fault."""
+    loop = asyncio.get_running_loop()
+    entered = asyncio.Event()
+    hold = _ReadQueueHold()
+
+    def block(writer: WriterConnection) -> None:
+        assert writer.query("SELECT 1") == [(1,)]
+        loop.call_soon_threadsafe(entered.set)
+        try:
+            if not hold.release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                raise TimeoutError("declared original Writer blocker was not released")
+        finally:
+            hold.retired.set()
+
+    job = asyncio.create_task(owner.run(block))
+    try:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await entered.wait()
+        yield hold
+    finally:
+        hold.release.set()
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await asyncio.shield(job)
+
+
+def _observe_read_admission(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> asyncio.Event:
+    admitted = asyncio.Event()
+    original = owner._submit_work
+
+    def submit[T](operation: Callable[[WriterConnection], T]) -> Future[T]:
+        future = original(operation)
+        admitted.set()
+        return future
+
+    monkeypatch.setattr(owner, "_submit_work", submit)
+    return admitted
+
+
+async def _original_saved(r: Rig) -> PaperSaved:
+    saved = await r.venue.refresh()
+    assert saved.transition.operation == "MARKET"
+    return saved
+
+
+def test_expired_receipt_read_in_actual_writer_queue_never_blocks_loop_or_enters_lookup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def check() -> None:
+        with original_rig(tmp_path / "queued-receipt") as r:
+            saved = await _original_saved(r)
+            before = encode_transition(saved.transition)
+            deadline = horizon(r)
+            lookups: list[str] = []
+            original = r.repo.operation
+
+            def operation(scope: VenueScope, operation_id: str) -> PaperSaved | None:
+                lookups.append(operation_id)
+                return original(scope, operation_id)
+
+            monkeypatch.setattr(r.repo, "operation", operation)
+            async with _held_original_writer(r.owner) as hold:
+                admitted = _observe_read_admission(r.owner, monkeypatch)
+                pending = asyncio.create_task(
+                    r.repo.operation_with_deadline(
+                        r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+                    )
+                )
+                try:
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        await admitted.wait()
+                        heartbeat = asyncio.Event()
+                        asyncio.get_running_loop().call_soon(heartbeat.set)
+                        await heartbeat.wait()
+                        assert not hold.retired.is_set()
+                        assert lookups == []
+                        r.clock.advance_ns(deadline - r.clock.monotonic_ns())
+                        hold.release.set()
+                        with pytest.raises(
+                            TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+                        ):
+                            await pending
+                finally:
+                    hold.release.set()
+                    if not pending.done():
+                        pending.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+            assert lookups == []
+            recovered = await r.repo.operation_with_deadline(
+                r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
+            )
+            assert recovered is not None
+            assert encode_transition(recovered.transition) == before
+            assert recovered.revision == saved.revision
+            assert recovered.audit_sequence == saved.audit_sequence
+
+    asyncio.run(check())
+
+
+def test_real_sqlite_progress_interrupts_expired_receipt_read_and_preserves_the_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def check() -> None:
+        with original_rig(tmp_path / "receipt-progress") as r:
+            saved = await _original_saved(r)
+            before = encode_transition(saved.transition)
+            deadline = horizon(r)
+            executed: list[int] = []
+            expire = False
+            original = r.repo._saved_at
+
+            def step() -> int:
+                executed.append(1)
+                if expire and r.clock.monotonic_ns() < deadline:
+                    r.clock.advance_ns(deadline - r.clock.monotonic_ns())
+                return 0
+
+            await r.owner.run(
+                lambda writer: writer._connection().create_function("receipt_test_step", 0, step)
+            )
+
+            def saved_at(writer: WriterConnection, chain: _Chain, index: int) -> PaperSaved:
+                writer.query(
+                    "WITH RECURSIVE numbers(n) AS (SELECT 0 UNION ALL "
+                    "SELECT n+1 FROM numbers WHERE n<10000) "
+                    "SELECT sum(n+receipt_test_step()) FROM numbers"
+                )
+                return original(writer, chain, index)
+
+            monkeypatch.setattr(r.repo, "_saved_at", saved_at)
+            healthy = await r.repo.operation_with_deadline(
+                r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+            )
+            assert healthy == saved
+            assert executed
+            executed.clear()
+            expire = True
+            with pytest.raises(
+                TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+            ):
+                await r.repo.operation_with_deadline(
+                    r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+                )
+            assert executed
+            # An independent caller gets its own H; the failed read's H was never renewed.
+            recovered = await r.repo.operation_with_deadline(
+                r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
+            )
+            assert recovered is not None
+            assert encode_transition(recovered.transition) == before
+            assert recovered.audit_sequence == saved.audit_sequence
+
+    asyncio.run(check())
+
+
+def test_child_receipt_read_narrows_actual_parent_budget_and_restores_it_after_expiry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def check() -> None:
+        with original_rig(tmp_path / "receipt-parent") as r:
+            saved = await _original_saved(r)
+            deadline = horizon(r)
+            parent_deadline = deadline + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            restored: list[tuple[int]] = []
+            original_run, original_saved = r.owner.run, r.repo._saved_at
+
+            def saved_at(writer: WriterConnection, chain: _Chain, index: int) -> PaperSaved:
+                r.clock.advance_ns(deadline - r.clock.monotonic_ns())
+                writer.check_read_budget()
+                return original_saved(writer, chain, index)
+
+            def parent_check() -> None:
+                if r.clock.monotonic_ns() >= parent_deadline:
+                    raise TimeoutError("declared original parent expired")
+
+            async def run[T](operation: Callable[[WriterConnection], T]) -> T:
+                def envelope(writer: WriterConnection) -> T:
+                    with writer.read_budget(parent_check):
+                        parent = writer._active_read_budget()
+                        try:
+                            return operation(writer)
+                        except TimeoutError:
+                            assert writer._active_read_budget() is parent
+                            assert writer.query("SELECT 19") == [(19,)]
+                            restored.append((19,))
+                            raise
+
+                return await original_run(envelope)
+
+            monkeypatch.setattr(r.repo, "_saved_at", saved_at)
+            monkeypatch.setattr(r.owner, "run", run)
+            with pytest.raises(
+                TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+            ):
+                await r.repo.operation_with_deadline(
+                    r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+                )
+            assert restored == [(19,)]
+
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("fail_read", [False, True])
+def test_cancelled_queued_receipt_read_awaits_same_real_job_and_keeps_its_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fail_read: bool
+) -> None:
+    async def check() -> None:
+        with original_rig(tmp_path / "receipt-cancel") as r:
+            saved = await _original_saved(r)
+            deadline = horizon(r)
+            failure = ValueError("declared original receipt read failure")
+            lookups: list[str] = []
+            original = r.repo.operation
+
+            def operation(scope: VenueScope, operation_id: str) -> PaperSaved | None:
+                lookups.append(operation_id)
+                if fail_read:
+                    raise failure
+                return original(scope, operation_id)
+
+            monkeypatch.setattr(r.repo, "operation", operation)
+            async with _held_original_writer(r.owner) as hold:
+                admitted = _observe_read_admission(r.owner, monkeypatch)
+                pending = asyncio.create_task(
+                    r.repo.operation_with_deadline(
+                        r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+                    )
+                )
+                try:
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        await admitted.wait()
+                        pending.cancel()
+                        observed = asyncio.Event()
+                        asyncio.get_running_loop().call_soon(observed.set)
+                        await observed.wait()
+                        assert lookups == []
+                        assert not hold.retired.is_set()
+                        hold.release.set()
+                        if fail_read:
+                            with pytest.raises(BaseExceptionGroup) as caught:
+                                await pending
+                            assert any(
+                                isinstance(error, asyncio.CancelledError)
+                                for error in caught.value.exceptions
+                            )
+                            assert failure in caught.value.exceptions
+                        else:
+                            with pytest.raises(asyncio.CancelledError):
+                                await pending
+                finally:
+                    hold.release.set()
+                    if not pending.done():
+                        pending.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+            assert lookups == [saved.transition.operation_id]
+            monkeypatch.setattr(r.repo, "operation", original)
+            recovered = await r.repo.operation_with_deadline(
+                r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
+            )
+            assert recovered == saved
+
+    asyncio.run(check())
+
+
+def test_actual_completed_read_arriving_after_original_h_is_not_admitted_as_current(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def check() -> None:
+        with original_rig(tmp_path / "receipt-late-read") as r:
+            saved = await _original_saved(r)
+            deadline = horizon(r)
+            original_run = r.owner.run
+            delivered: list[object] = []
+
+            async def late[T](operation: Callable[[WriterConnection], T]) -> T:
+                result = await original_run(operation)
+                delivered.append(result)
+                if r.clock.monotonic_ns() < deadline:
+                    r.clock.advance_ns(deadline - r.clock.monotonic_ns())
+                return result
+
+            monkeypatch.setattr(r.owner, "run", late)
+            with pytest.raises(
+                TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+            ):
+                await r.repo.operation_with_deadline(
+                    r.settings.scope, saved.transition.operation_id, deadline_ns=deadline
+                )
+            assert delivered == [saved]
+            monkeypatch.setattr(r.owner, "run", original_run)
+            assert await r.repo.operation_with_deadline(
+                r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
+            ) == saved
+
+    asyncio.run(check())
+
+
+def test_inner_trade_receipt_uses_async_original_h_and_expiry_cannot_book_the_print(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercise the adapter branch on explicit synthetic FM2 and the real Store.
+
+    Native Source factory/custody acceptance remains dependent on its genuine
+    original v2 producer; no native profile guard is replaced here.
+    """
+    async def check() -> None:
+        with original_rig(tmp_path / "inner-trade-receipt") as r:
+            configured = captured_model(r, "BASE")
+            request = order(configured, price="100")
+            response = await r.venue.submit_order(
+                DispatchToken(request.dispatch_key), request, deadline_ns=horizon(r)
+            )
+            assert response.snapshot is not None
+            assert response.snapshot.executed_quantity == 0
+            # Keep the actual installed predecessor rather than guessing an ID.
+            saved = r.venue._saved
+            assert saved is not None
+            before = encode_transition(saved.transition)
+            actual_capture = captured_inputs(r)
+            trade = CoreTrade(
+                1, r.clock.now_utc_ns(), Decimal(99), Decimal(1), Side.SELL, "inner-h:1"
+            )
+            deadline = horizon(r)
+            original_load = r.venue._load
+            hold_manager = _held_original_writer(r.owner)
+            hold_box: list[_ReadQueueHold] = []
+            admission_box: list[asyncio.Event] = []
+            loaded = asyncio.Event()
+
+            async def load_then_hold_queue() -> PaperState | None:
+                state = await original_load()
+                hold_box.append(await hold_manager.__aenter__())
+                admission_box.append(_observe_read_admission(r.owner, monkeypatch))
+                loaded.set()
+                return state
+
+            monkeypatch.setattr(r.venue, "_load", load_then_hold_queue)
+            pending = asyncio.create_task(
+                r.venue.observe_trade(
+                    configured.key,
+                    trade,
+                    captured={configured.key: actual_capture},
+                    deadline_ns=deadline,
+                )
+            )
+            try:
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await loaded.wait()
+                    await admission_box[0].wait()
+                    assert not hold_box[0].retired.is_set()
+                    r.clock.advance_ns(deadline - r.clock.monotonic_ns())
+                    hold_box[0].release.set()
+                    with pytest.raises(
+                        TimeoutError, match="^PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED$"
+                    ):
+                        await pending
+            finally:
+                if hold_box:
+                    hold_box[0].release.set()
+                try:
+                    if not pending.done():
+                        pending.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+                finally:
+                    if hold_box:
+                        await hold_manager.__aexit__(None, None, None)
+            assert not r.venue._lock.locked()
+            current = r.venue._saved
+            assert current is saved
+            assert encode_transition(current.transition) == before
+            assert current.transition.state.engines[0].quantity == 0
+            assert current.transition.state.engines[0].fills == ()
+            assert current.transition.state.engines[0].wallet == saved.transition.state.engines[0].wallet
+
+    asyncio.run(check())

@@ -1,0 +1,52 @@
+{
+  "status": "SOURCE_C0_CANDIDATE_STATIC_GREEN_PENDING_SAME_REVIEW",
+  "base": "021643ec49e79e28272149dec38e64c09f4eff9f",
+  "head": "dc585423a0b0f2d02b92c60201b3f9b2c6bcb09b",
+  "tree": "e1361f67409724dc6cec1b28d3adf7c79829d530",
+  "branch": "codex/p8-unsupported-work-hold-20261203",
+  "local_clean": true,
+  "paths": {
+    "src/trader/agent/brain/runtime.py": {
+      "before_sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+      "after_sha256": "e0eb87301804f6d105a3b81dc3f612bbec998218e8d6b0aa17a3f1d4416105f3",
+      "after_bytes": 161359,
+      "after_blob": "5b093214ab369e73d4ecccad6abae2a59772aa3d"
+    },
+    "tests/unit/brain/test_unsupported_work_owner.py": {
+      "before_sha256": null,
+      "after_sha256": "237aec815c5f332638dfeb56352112b9b813e7254cf6b62a5a2ca4ba2dce1d3c",
+      "after_bytes": 5920,
+      "after_blob": "afb2c945c3f8521924b6976a53698edfdc6f39eb"
+    },
+    "docs/HANDOFF.md": {
+      "before_sha256": "98c892444e1294f1dbadbf581a4175bbdcd77ee76cf1b2dd54ac068e01123c04",
+      "after_sha256": "8d73aa2a2dcf42e31cf789030d84a793804052bfe5a5b6cba187901c8d971cf5",
+      "after_bytes": 154042,
+      "after_blob": "39587fc60cd539b702ffa12949e491fee2d9d32a"
+    }
+  },
+  "unchanged_critical_inputs": {
+    "src/trader_domain/brain_wire.py": "cda3c93ef9ca86a010b91b7c1bc239e96bbddc7c629b08ba3f2062b8cc2b22fd",
+    "src/trader_domain/brain_records.py": "44fe88065128752850473c035ff50a4f120784a0297cd221ac736ac39585ef25",
+    "src/trader/agent/brain/budget.py": "15e66d9441d3c0eecadcad3007a7e2c295b91fbe5559c94112bc8908db485e2e",
+    "src/trader_harness/supervisor/attest_result.py": "b7af5e9b9cf86cb58a7044b8dd9d598bcb4c8376790868370a67428668e4cdc0",
+    "deploy/router/brain_ollama_private_witness.py": "3a86653f798e921421c59e485244a8acfb4f6d5af7c20fb94db98bb6ea8fcfcc",
+    "scripts/linux_cli_install_control.py": "bb4059f168f949aa794f9b30c08b1a4e7389ce4933367754ca61184786c4dccc",
+    "tests/unit/deploy/test_brain_ollama_private_witness.py": "70939ad0ca5f0bef7541053ee42084faaa24f924a868f3bfa6759054d085036f",
+    "tests/unit/scaffold/test_ollama_private_witness_foundation.py": "c01195e3be2f7b5e81e4d19e7cc8e6068f0bda6ee75cc0393c6342b952cdb3e9",
+    "tests/unit/brain/test_runtime.py": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+    "tests/unit/brain/test_invocation_runtime.py": "49a5275fb95cfef6cfb8fc2d982f69d9f01fc6bb3b5b5a797fcdb239abdea7c7",
+    "tests/unit/brain/test_management_runtime.py": "9ebe8c03f0c28a9859210237c049f52b300f10880f0a756377b19de4c3853d41"
+  },
+  "original_ordinary_management_controls": "unchanged; prior evidence not relabelled",
+  "publication": {
+    "status": "BLOCKED_AUTOMATIC_APPROVAL_REVIEW_BEFORE_EXECUTION",
+    "target": "github.com/prositesa/crypto",
+    "userinfo_present": false,
+    "push_attempts": 1,
+    "retry_or_proxy": false,
+    "reason": "Reviewer found broader runtime/test/HANDOFF payload not authorized by its visible specific HANDOFF approval and private verified repository ownership unestablished"
+  },
+  "no_new_WORK_owner_Budget_RecordV4_profile_models_or_ready": true,
+  "old_B_carrier": "de629 remains untouched; monitoring exclusively Root"
+}

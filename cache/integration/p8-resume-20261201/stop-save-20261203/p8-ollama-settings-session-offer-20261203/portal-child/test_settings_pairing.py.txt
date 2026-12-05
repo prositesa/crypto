@@ -1,0 +1,56 @@
+"""Linux original-custody DATA mechanics only; never real SETTINGS/HUMAN acceptance."""
+
+from pathlib import Path
+
+from trader_dash.devices import DeviceCredentials, DeviceCustody
+from trader_domain.clock import ManualClock
+from trader_domain.ollama_settings_session import SettingsPairingEnvelope
+
+
+def _owned_data(tmp_path: Path) -> tuple[DeviceCustody, DeviceCredentials]:
+    # Ordinary test uid/files only; no Portal/Core native peer, profile or accepted issuer.
+    custody = DeviceCustody.create_owned(tmp_path, ManualClock(1_000_000_000))
+    issued = custody.issue_pairing()
+    return custody, custody.pair(issued.code)
+
+
+def test_settings_bridge_is_held_without_original_reducing_composition(tmp_path: Path) -> None:
+    custody, credentials = _owned_data(tmp_path)
+    try:
+        assert custody.settings_pairing(credentials.token) is None
+    finally:
+        custody.close()
+
+
+def test_settings_bridge_projects_only_current_original_data(tmp_path: Path) -> None:
+    custody, credentials = _owned_data(tmp_path)
+    try:
+        # Existing original methods establish Linux file-state DATA, not native H authority.
+        custody.enable_promotion_fencing()
+        custody.enable_promotion_current_source()
+        before = custody.revision()
+        observed = custody.settings_pairing(credentials.token)
+        assert type(observed) is SettingsPairingEnvelope
+        assert observed.purpose == "SETTINGS"
+        assert observed.method == "POST"
+        assert observed.record == custody.lookup(credentials.token)
+        assert observed.custody_revision == before
+        assert custody.revision() == before
+    finally:
+        custody.close()
+
+
+def test_settings_bridge_refuses_pending_original_rotation_and_revocation(tmp_path: Path) -> None:
+    custody, credentials = _owned_data(tmp_path)
+    try:
+        custody.enable_promotion_fencing()
+        custody.enable_promotion_current_source()
+        observed = custody.settings_pairing(credentials.token)
+        assert type(observed) is SettingsPairingEnvelope
+        ticket = custody.begin_promotion_rotation(credentials.token)
+        assert ticket is not None
+        assert custody.settings_pairing(credentials.token) is None
+        custody.begin_promotion_revocation(observed.record.token_digest)
+        assert custody.settings_pairing(credentials.token) is None
+    finally:
+        custody.close()

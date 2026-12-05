@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P14-EVAL-REOPEN-D946A5-XB-20261203",
+ "head": "d946a5d03483807afa7d1cf656cf7686fe84181a",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T17:21:22.588434+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 163324,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 120.7,
+   "tail": "{\"files\": 3160, \"directories\": 227, \"skipped\": 0}",
+   "files": 3160,
+   "directories": 227,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 11.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

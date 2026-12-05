@@ -1,0 +1,21 @@
+{
+ "label": "DIAG-P14-SETTING-840D95-XB-20261203",
+ "terminal": true,
+ "exit": 0,
+ "source_before_after_clean": true,
+ "source_head": "840d955dbffb19f151ed35760f72bf7bc55bcfa5",
+ "owned_docker_query": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P14-SETTING-840D95-XB-20261203",
+  "--format",
+  "{{.ID}} {{.Names}} {{.Status}}"
+ ],
+ "query_exit": 0,
+ "query_stdout": "",
+ "owned_docker_containers": 0,
+ "native_or_ssh_dispatch": false,
+ "frozen_worktree": "not created by original diagnostic mode"
+}

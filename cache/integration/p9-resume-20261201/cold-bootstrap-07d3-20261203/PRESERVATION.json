@@ -1,0 +1,141 @@
+{
+  "base": "07d3decfd254a9c6c5efe5fe37b844f996811a24",
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/daily_snapshots.py",
+      "before_blob": "b43889bd6209e28452c0d5c8c0b383d454259184",
+      "after_sha256": "bc73c4846ba50ebf9a0a92abf46f5783e80284309c16d578325bc9db1890c3ce",
+      "changed_old_functions": [
+        "DailySnapshotIndex.__init__",
+        "DailySnapshotIndex._fold",
+        "DailySnapshotIndex.snapshot_entries",
+        "DailySnapshots.__init__",
+        "DailySnapshots.tick"
+      ],
+      "added_functions": [
+        "bootstrap_forecast_inputs",
+        "bootstrap_identity",
+        "DailySnapshotIndex._knowledge_key",
+        "DailySnapshotIndex._check_bootstrap",
+        "DailySnapshotIndex.incomplete_batch",
+        "DailySnapshotIndex.day_batch",
+        "DailySnapshotIndex.planned_batch",
+        "DailySnapshotIndex.published_batch",
+        "DailySnapshotIndex.latest_batch",
+        "DailySnapshotIndex.latest_daily_batch",
+        "DailySnapshotIndex.bootstrap_parent",
+        "DailySnapshots._covers",
+        "DailySnapshots._cut",
+        "DailySnapshots._finish",
+        "DailySnapshots._publish",
+        "DailySnapshots._run_tick",
+        "DailySnapshots._bootstrap_tick"
+      ],
+      "unchanged_old_function_count": 10
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "before_blob": "6818dd277f8ace3599efdecbcdff68e0cd71ad8a",
+      "after_sha256": "2dcfb45e8e7dc15842073c0d5ed71b4704fa3303de40a2212bb14e01633b7558",
+      "changed_old_functions": [],
+      "added_functions": [
+        "BrainJournal.tail_from"
+      ],
+      "unchanged_old_function_count": 31
+    },
+    {
+      "path": "src/trader/agent/brain/readviews.py",
+      "before_blob": "31d4d70829ae3e331c9c97c33bf42afd5fc41795",
+      "after_sha256": "7c907cf6e0fad7786900aa61ee31a255217b175923b2707103b7b4462cfa6962",
+      "changed_old_functions": [
+        "_History.__init__",
+        "_History.add",
+        "_History.latest",
+        "_Journal._daily_weight",
+        "_Journal.resolve_daily"
+      ],
+      "added_functions": [
+        "_replacement_digest"
+      ],
+      "unchanged_old_function_count": 46
+    },
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "before_blob": "f6abca3cc6059bd1901fb4d60f5a27994617c1d3",
+      "after_sha256": "f19a75f14e7b53b726d789d679500425c685791946e8fa21f5fe5e5b6a2e70f1",
+      "changed_old_functions": [
+        "_seen",
+        "_chains",
+        "_weights",
+        "_calibrations",
+        "score_books",
+        "WeightBook.prepare_daily",
+        "WeightBook.publish_daily"
+      ],
+      "added_functions": [
+        "forecast_roster_cells",
+        "_with_published_forecast_cells",
+        "WeightBook.__init__",
+        "WeightBook.daily_source",
+        "WeightBook.forecast_roster"
+      ],
+      "unchanged_old_function_count": 26
+    },
+    {
+      "path": "src/trader/sys/service/brain_snapshots.py",
+      "before_blob": "91facae0d8e85fa979bc62816fa6fb6d98860fb0",
+      "after_sha256": "51907a2e37826b405a40a028efc4ce6ea04a13a451d61a5da7865cd63b5b04b2",
+      "changed_old_functions": [
+        "production_daily_snapshots"
+      ],
+      "added_functions": [
+        "_ready_forecast_roster"
+      ],
+      "unchanged_old_function_count": 2
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_blob": "743474781cda060f745fb7acf37c23fe7d1492ef",
+      "after_sha256": "142dc49fbda939c82d9baabd1ed9ae078aa739d8bf6c01855811a5bfb2d20a93",
+      "changed_old_functions": [
+        "DailySnapshotPlannedRecord._consistent"
+      ],
+      "added_functions": [],
+      "unchanged_old_function_count": 153
+    },
+    {
+      "path": "tests/unit/brain/test_cold_start_snapshots.py",
+      "before_blob": "3788ccf86d164ce6494ec9b58dc5259cd7f3cb6e",
+      "after_sha256": "0db61fad87f5513e7e4a8bf90029bdc06486f3cbe49ad8c9017e7f9976fc70a7",
+      "changed_old_functions": [
+        "_complete_first_forecast"
+      ],
+      "added_functions": [],
+      "unchanged_old_function_count": 2
+    },
+    {
+      "path": "tests/unit/brain/test_cold_snapshot_bootstrap.py",
+      "before_blob": null,
+      "after_sha256": "a8931d3577ffecfbb65c6af249201d4a926bc1b769e6ca3d045f123ac43b48a7",
+      "changed_old_functions": [],
+      "added_functions": [
+        "_daily",
+        "_weights",
+        "_assert_reopened",
+        "test_first_boot_before_daily_due_publishes_original_prior_and_survives_reopen",
+        "test_enable_after_original_empty_daily_keeps_knowledge_and_old_prefix",
+        "test_known_empty_routes_keep_normal_daily_without_claiming_ai_availability",
+        "test_unavailable_routes_before_due_cannot_make_bootstrap_members",
+        "_refresh_original_probe",
+        "_reconnect_same_codex_account",
+        "_assert_raw_duplicate_refused",
+        "test_ready_missing_member_supplements_same_knowledge_and_preserves_history_on_reopen",
+        "test_failed_roster_read_before_due_retains_original_error_without_publication",
+        "test_normal_next_daily_keeps_published_zero_history_member_when_route_is_unready"
+      ],
+      "unchanged_old_function_count": 0
+    }
+  ],
+  "measured_before_node_ast_unchanged": true,
+  "journal_raw_exact_original_816a": true
+}

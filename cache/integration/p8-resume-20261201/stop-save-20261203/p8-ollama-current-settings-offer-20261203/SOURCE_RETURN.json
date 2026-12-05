@@ -1,0 +1,160 @@
+{
+  "format": "p8.ollama-current-settings-offer.v1",
+  "status": "OFFER_ONLY_UNAPPLIED_UNBOUND",
+  "owner": "/root/p8_local_settings",
+  "root_base": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+  "p9_dependency_source": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+  "files": {
+    "src/trader/sys/service/ollama_current_settings.py": {
+      "before": "ABSENT",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-current-settings-offer-20261203\\ollama_current_settings.py.txt",
+      "bytes": 9476,
+      "lines": 206,
+      "sha256": "c0933ba1642298d9f75cf66072a17a50a1c35c675503b0d2156fa6e10e49e03c"
+    },
+    "tests/unit/service/test_ollama_current_settings.py": {
+      "before": "ABSENT",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-current-settings-offer-20261203\\test_ollama_current_settings.py.txt",
+      "bytes": 15022,
+      "lines": 373,
+      "sha256": "a6f03e1ddfcc07c12db7fa472fcc409dcb5a892189f3f03c8bd477a0cdca2d5f"
+    }
+  },
+  "original_source_pins": {
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:src/trader/store/runtime.py": {
+      "blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
+      "bytes": 26073,
+      "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:src/trader/store/repos/configuration.py": {
+      "blob": "f864be086fb2175c42c1414d96ea98e919a9ebf6",
+      "bytes": 5995,
+      "sha256": "2dd978bd74f37c65571b7c8ea4e4e522f07a9b9cd511b28e99d9f0716c7ea2b1"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:src/trader/config/settings.py": {
+      "blob": "a9d5e1e6de47d003a251feccd459e250b048a029",
+      "bytes": 11903,
+      "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:src/trader/config/rows.py": {
+      "blob": "1744b50d5a3b1859f12cb4ebf6d39f483f870a99",
+      "bytes": 2848,
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:src/trader/config/keys.py": {
+      "blob": "99b009c8b1fcea79ff28f72d30cbb8d217c6d458",
+      "bytes": 118273,
+      "sha256": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:src/trader/config/brain_keys.py": {
+      "blob": "29e2c96b7e34ac981daff765417fce080df63f7c",
+      "bytes": 6447,
+      "sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:src/trader/admin/native_configuration.py": {
+      "blob": "27e55401a151e302c67348135c71fe9e3773ebb6",
+      "bytes": 5962,
+      "sha256": "447329d7220d00f3195e82114512375ab5d9f3087803e7d7f3c02673a2b0ac8b"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:tests/unit/store/test_configuration_generation.py": {
+      "blob": "5c0e813a28fdc2fda979cef1bad03d3da241cf92",
+      "bytes": 18058,
+      "sha256": "0f39c553dc3218f80aa3e0f5e4900aeed53c57feebeabd146956aa3d7a80a847"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:tests/unit/store/test_native_configuration.py": {
+      "blob": "da3ef5a4bcbf21be482b785dac4cfc993c6c3731",
+      "bytes": 6224,
+      "sha256": "7c9307110f6257beaf65a963f77d8370a4523b6938b636f5a09d1214fe9e4538"
+    },
+    "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d:tests/unit/config/support.py": {
+      "blob": "52a770aaec55c801efc23cdd54be474225c1664a",
+      "bytes": 4039,
+      "sha256": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd"
+    },
+    "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a:src/trader/config/ollama_settings.py": {
+      "blob": "fb51a42a4a253424c8107cc5adf30690034c5368",
+      "bytes": 3565,
+      "sha256": "a14bf32c83c0674697490ee589a4b15b22c61b7f775f2af059930ea26211e6ac"
+    },
+    "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a:src/trader/config/brain_keys.py": {
+      "blob": "40f7df7777d35136ff7aca646ea0e4200dd7f8e6",
+      "bytes": 10871,
+      "sha256": "1668fd2041c567868f50d70ec1a4d614420bc25e992140abbc78fc6c8ea496fc"
+    }
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-current-settings-offer-20261203\\ollama-current-settings.offer.patch",
+    "bytes": 25254,
+    "sha256": "8b31190c8168193d45f76873cf20b427289bb28bc2196644ee8eda483220bd7f"
+  },
+  "api": {
+    "constructor": "OllamaCurrentSettingsCapture(store:ExecutionStoreRuntime,bootstrap:BootstrapConfig)",
+    "capture": "capture_data(*,deadline_ns:int)->OllamaSettingsData",
+    "current_read": "read_data(*,deadline_ns:int)->samecaptured OllamaSettingsData after original current generation/owner/Clock/deadline checks",
+    "projection": "data.policy_fields_data()->dict[str,int], exactly limits.policy_fields(); DATA only, never a trusted Root policy grant",
+    "record": "OllamaSettingsData(limits:SettingsLocalLimits,versions:tuple[tuple[str,int],...])",
+    "binding": "read-only Literal[UNBOUND]; no binder, registration/proof parameter, actor flag or trusted constructor exists",
+    "close": "Revoke this reader only; do not close/claim physical retirement of borrowed Store, Writer or an inflight startup call."
+  },
+  "actual_flow": "One store.startup_call invokes original configuration_generation(writer), NativeConfigurationRepository(owner).capture() inline on the same owning Writer thread, build_settings(bootstrap, all original complete ConfigRows), actual pinned SettingsLocalLimits.from_settings/OLLAMA_KEYS versions, then original configuration_generation(writer) again. Capture requires positive row versions and unchanged generation. Current read is off-loop original store.observe_configuration(baseline, same absolute deadline), then original no-I/O _generation_current(owner,lifetime,Clock), Clock/deadline and reader lifecycle rechecks. No core_writer getter is used inside that Writer callback or the current read.",
+  "authority_boundary": "Sibling confirms no actual accepted current-H5 authenticated writer registration-source API exists. HUMAN ConfigRow/AuditLog or settings_admission metadata alone cannot establish current-H authority. This leaf never authenticates a person, approves a writer, grants a profile/provider/model, or wires Root policy. It remains UNBOUND even when all five audited rows validate. Root author must HOLD its trusted H5 projection until actual independent authenticated writer registration is composed; do not promote this record or its type into that registration.",
+  "required_dependency": {
+    "module": {
+      "source": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+      "path": "src/trader/config/ollama_settings.py",
+      "blob": "fb51a42a4a253424c8107cc5adf30690034c5368",
+      "sha256": "a14bf32c83c0674697490ee589a4b15b22c61b7f775f2af059930ea26211e6ac"
+    },
+    "registry_hunks": [
+      "Actual P9 brain_keys.py import from trader.config.ollama_settings import OLLAMA_KEYS (line19).",
+      "Actual P9 BRAIN_KEYS membership *OLLAMA_KEYS (line325)."
+    ],
+    "root_before_brain_keys_blob": "29e2c96b7e34ac981daff765417fce080df63f7c",
+    "p9_brain_keys_blob": "40f7df7777d35136ff7aca646ea0e4200dd7f8e6",
+    "consumption": "Dependency only: no whole brain_keys copy or patch is included. Before Linux positive controls/application, Root must adopt the exact bounded registration through its owner. Module alone on Root9174/CPU56b is insufficient; missing registration/partial/invalid values remain HOLD. There is no substitute Registry/fake key table or operational default."
+  },
+  "lifetime": "Short RAM lock only for this reader state; never held over startup_call/metadata I/O/Clock access. Concurrent capture holds one original startup call and rejects a second capture without another submission. close revokes DATA immediately but leaves capture-inflight ownership until the actual original call returns. None metadata means unavailable, never physical retirement. Repeated capture only calls current read on the same baseline; changed generation never auto-refreshes or renews an operation deadline.",
+  "budget": "Use caller original absolute Clock deadline; no defaults, new timer or wait. startup_call preserves its original unbounded retained-startup-worker contract. Checks bracket it and run inside its callback, so no expired DATA is published; this is not a no-native-I/O-after-an-accepted-queue-wait claim.",
+  "no_secret_projection": "Only five numeric limits and versions leave this leaf. Never open bootstrap/credential files, serialize/hash/log complete Settings or config, copy a token or use a financial NativeConfigurationOwner as authority.",
+  "controls": [
+    "test_original_rows_and_generation_share_one_owned_startup_job_but_remain_unbound",
+    "test_absent_original_history_does_not_produce_defaults",
+    "test_each_partial_h5_history_is_held_without_selecting_missing_values",
+    "test_original_loader_class_violation_stays_unavailable",
+    "test_actual_config_commit_invalidates_the_original_generation_without_refresh",
+    "test_busy_actual_writer_is_unavailable_not_retired_or_an_accepted_cache",
+    "test_reader_close_does_not_close_or_reclassify_the_borrowed_store",
+    "test_actual_store_clock_replacement_is_held",
+    "test_same_deadline_is_checked_again_after_actual_metadata_observation",
+    "test_a_close_during_actual_startup_wait_never_publishes_a_late_capture",
+    "test_event_loop_never_performs_the_original_capture_or_metadata_io",
+    "test_expired_deadline_does_not_capture_or_recheck",
+    "test_concurrent_capture_keeps_one_original_startup_job_without_an_extra_queue",
+    "test_actual_store_close_invalidates_the_borrowed_capture",
+    "test_projection_is_detached_five_field_data_and_still_not_a_registration",
+    "test_actual_change_during_startup_capture_cannot_publish_a_mixed_generation",
+    "test_actual_store_close_after_observation_is_rechecked_before_returning_data"
+  ],
+  "fixtures": "Actual original Runtime fixture/Writer/core.db/AuditLog configuration-row seeder and functional HeldWriter/Background controls; no fake database/Registry/auth source. Controller code UNRUN.",
+  "static": {
+    "compile_two": "PASS",
+    "format_two": "PASS",
+    "ruff_two": "PASS",
+    "strict_mypy_two_plus_pinned_dependency_virtual_BuildSource": "PASS",
+    "context": "4dd linked source for common original types + exact fb51 module as memory-only BuildSource; no project runtime imports/module installation or whole brain_keys copy."
+  },
+  "protected": {
+    "root_current_M59_native_configuration": "Pinned original Root9174 file only, never imported/ported/edited.",
+    "repository_offer_c18e": "Byte-equal c18e45f5f9788781bd29f4d71c4d58be8aeeb7b7bd86b67ad194fb6105f16af9 preserved.",
+    "existing_shared_source": "No edits/application; P6 candidate lease remains pending.",
+    "root_metadata_brain_transport": "No changes; author fork owns those offers."
+  },
+  "runtime": {
+    "linux": "UNRUN",
+    "pytest_windows": "UNRUN",
+    "native_ssh": "NOT_STARTED",
+    "new_SQL_DB_Writer_threads_queues": "NONE",
+    "shared_source_installation": "NONE",
+    "push_sync": "NOT_STARTED"
+  }
+}

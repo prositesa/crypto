@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P18-REAL-KEY-FIX-49E-XB-20261203",
+ "head": "49e2c0811cd68d848efe3529010235da4d5faabb",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T18:48:18.926148+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 131780,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 109.9,
+   "tail": "{\"files\": 3206, \"directories\": 220, \"skipped\": 0}",
+   "files": 3206,
+   "directories": 220,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 78.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 81
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

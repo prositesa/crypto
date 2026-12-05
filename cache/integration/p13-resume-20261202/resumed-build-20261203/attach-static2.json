@@ -1,0 +1,27 @@
+{
+  "source_sha256": {
+    "src\\trader\\sys\\service\\execution_bootstrap.py": "d5f03b818063b8d40470bcc0707d58ec95b53666a38a72d07d169ccdd93e0d44",
+    "tests\\unit\\service\\test_phase13_native_http_attach.py": "d81145ca4ca13e2d8beffca6fabaa9f64b7a1de18921878544308f11b13aee8b"
+  },
+  "checks": [
+    {
+      "label": "ruff2",
+      "exit_code": 1,
+      "stdout": "complex-structure: `test_actual_factory_attaches_before_first_worker_and_retires_only_after_owned_close` is too complex (16 > 12)\n  --> tests\\unit\\service\\test_phase13_native_http_attach.py:46:5\n   |\n44 |     ids=[\"default\", \"observed\", \"retained-close-failure\"],\n45 | )\n46 | def test_actual_factory_attaches_before_first_worker_and_retires_only_after_owned_close(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n47 |     tmp_path: Path,\n48 |     monkeypatch: pytest.MonkeyPatch,\n   |\n\ntoo-many-statements: Too many statements (84 > 50)\n  --> tests\\unit\\service\\test_phase13_native_http_attach.py:46:5\n   |\n44 |     ids=[\"default\", \"observed\", \"retained-close-failure\"],\n45 | )\n46 | def test_actual_factory_attaches_before_first_worker_and_retires_only_after_owned_close(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n47 |     tmp_path: Path,\n48 |     monkeypatch: pytest.MonkeyPatch,\n   |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "label": "format2",
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\service\\test_phase13_native_http_attach.py:116:37\n    |\n115 |             context = (\n    -                 owner.runtime(clock)\n    -                 if spy is None\n    -                 else owner.runtime(clock, transport_spy=spy)\n116 +                 owner.runtime(clock) if spy is None else owner.runtime(clock, transport_spy=spy)\n117 |             )\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy2",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "runtime_sql_pytest": "UNRUN"
+}

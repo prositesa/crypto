@@ -1,0 +1,47 @@
+building trader-linux-test:8b674c615351 (log .cache/linux-gate/image/amd64-8b674c615351.log)
+built trader-linux-test:8b674c615351 sha256:208b450578ffcee2856548a4f945ace4f87daa25d8033d0be658bc0452e383da
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/unit/deploy/test_seccomp_profiles.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+.........................F.............................................. [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+____________ test_filter_retains_original_gate_and_core_components _____________
+tests/unit/deploy/test_seccomp_profiles.py:203: in test_filter_retains_original_gate_and_core_components
+    assert result.returncode == 0
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/usr/bin/setpriv', '--no-new-privs', '--seccomp-filter=/scratch/basetemp/fn18-native-filter0/svc-x86_64.bpf', '/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-o', 'addopts=', '--basetemp=/scratch/basetemp/test_filter_retains_original_g0/original-components', 'tests/safebox/gate/test_gate_write.py::test_a_reducing_close_is_journaled_then_signed_with_the_corrected_clock', 'tests/unit/service/test_server.py::test_authorized_unit_seam_reads_only_actual_public_native_values[market.snapshot]'], returncode=1, stdout='.F                                                                       [100%]\n=================================== FAILURES ===================================\n_ test_authorized_unit_seam_reads_only_actual_public_native_values[market.snapshot] _\n\ntmp_path = PosixPath(\'/scratch/basetemp/test_filter_retains_original_g0/original-components/test_authorized_unit_seam_read0\')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77fddcac9f30>\nverb = \'market.snapshot\'\n\n    @pytest.mark.parametrize("verb", ["health", "market.snapshot"])\n    def test_authorized_unit_seam_reads_only_actual_public_native_values(\n        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: str\n    ) -> None:\n        allow_unit_peer(monkeypatch)\n    \n        async def case() -> None:\n            hub = FakePublicHub()\n            service = server.CoreServer(\n                hub, health, path=tmp_path / "core.sock", socket_gid=os.getgid()\n            )\n            await service.start()\n            try:\n                reader, writer = await asyncio.open_unix_connection(service.path)\n                request = (\n                    HealthRequest(v=1, request_id="a", verb="health")\n                    if verb == "health"\n                    else SnapshotRequest(\n                        v=1, request_id="a", verb="market.snapshot", symbols=("BTCUSDT",)\n                    )\n                )\n                writer.write(encode_request(request))\n                await writer.drain()\n                reply = await receive(reader)\n                if verb == "health":\n                    assert isinstance(reply, HealthReply)\n                    assert reply.health == health()\n                    assert reply.health.vault_state == "KEY_MISSING"\n                else:\n                    assert isinstance(reply, SnapshotReply)\n                    assert reply.rows[0].snapshot == hub.read_view.symbol("BTCUSDT")\n                    assert reply.rows[0].verdict.gate_open is False\n                assert await reader.read() == b""\n                writer.close()\n                await writer.wait_closed()\n            finally:\n                await service.close()\n    \n>       asyncio.run(case())\n\ntests/unit/service/test_server.py:324: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.14/asyncio/runners.py:205: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:128: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/unit/service/test_server.py:297: in case\n    await service.start()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <trader.sys.service.server.CoreServer object at 0x77fddcb4d2b0>\n\n    async def start(self) -> None:\n        if self._server is not None or self._closing:\n            raise RuntimeError("server already started or closed")\n        self._start_attempted = True\n        await self._prepare_path()\n        if self._closing:\n            raise RuntimeError("server closed while preparing the endpoint")\n        # bind() atomically refuses any arrival. asyncio path= would unlink it first.\n        owned = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n        handed_off = False\n        try:\n>           owned.bind(str(self._path))\nE           OSError: AF_UNIX path too long\n\nsrc/trader/sys/service/server.py:343: OSError\n=========================== short test summary info ============================\nFAILED tests/unit/service/test_server.py::test_authorized_unit_seam_reads_only_actual_public_native_values[market.snapshot]\n1 failed, 1 passed in 2.46s\n', stderr='').returncode
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_seccomp_profiles.py::test_filter_retains_original_gate_and_core_components
+1 failed, 2003 passed in 749.81s (0:12:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T12:29:37.247402+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 360408, "steps": {"snapshot": {"exit": 0, "seconds": 80.7, "tail": "{\"files\": 2771, \"directories\": 206, \"skipped\": 0}", "files": 2771, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 753.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2003}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_seccomp_profiles.py::test_filter_retains_original_gate_and_core_components", "kind": "failed", "fingerprint": "13d238484a1f809145a0c6e2b2e32d83eb1a492e51388ab3c93750a511600c0a", "lines": ["E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/usr/bin/setpriv', '--no-new-privs', '--seccomp-filter=<tmp>', '/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-o', 'addopts=', '--basetemp=<tmp>', 'tests/safebox/gate/test_gate_write.py::test_a_reducing_close_is_journaled_then_signed_with_the_corrected_clock', 'tests/unit/service/test_server.py::test_authorized_unit_seam_rea"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_seccomp_profiles.py::test_filter_retains_original_gate_and_core_components
+RED DIAG-P18-ENOSYS-7751-X86-B-20261203: pytest-B: 2 finding(s)

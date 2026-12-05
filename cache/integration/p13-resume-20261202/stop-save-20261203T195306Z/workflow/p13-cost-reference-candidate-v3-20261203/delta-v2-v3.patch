@@ -1,0 +1,458 @@
+--- a/src/trader_domain/calibration_reference.py
++++ b/src/trader_domain/calibration_reference.py
+@@ -24,6 +24,7 @@
+ )
+ from trader_domain.exec_journal import DispatchRecord
+ from trader_domain.fill_calibration import CalibBucket, OrderKind
++from trader_domain.guard_wire import GateOrigin
+ from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
+ from trader_domain.paper_results import PaperResultBatch, PaperResultQuality
+ from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+@@ -113,6 +114,13 @@
+     reasons: tuple[CostReferenceReason, ...]
+ 
+ 
++def _dispatch_origin_matches(intent: TradeIntent, dispatch: DispatchRecord) -> bool:
++    if dispatch.origin is GateOrigin.SYSTEM:
++        # Original protection/close dispatch facts, never authority from this DATA.
++        return dispatch.reduce_only or dispatch.safety_exit
++    return dispatch.origin.value == intent.origin.value
++
++
+ def _association(
+     intent: TradeIntent, dispatch: DispatchRecord, inputs: CalibrationCostInputs
+ ) -> None:
+@@ -128,7 +136,7 @@
+         or intent.venue is not dispatch.instrument.segment
+         or intent.symbol != dispatch.instrument.symbol
+         or dispatch.family is not request.epoch.family
+-        or dispatch.origin.value != intent.origin.value
++        or not _dispatch_origin_matches(intent, dispatch)
+         or dispatch.side is None
+         or dispatch.side.value != ("BUY" if request.side.value == "LONG" else "SELL")
+         or (intent.entry_direction is not None and request.side is not intent.entry_direction)
+@@ -199,7 +207,7 @@
+         if row.dispatch_key == reference.dispatch.key
+     )
+     if len(contexts) != 1 or (
+-        contexts[0].origin != reference.intent.origin.value
++        contexts[0].origin != reference.dispatch.origin.value
+         or contexts[0].decision_id != reference.intent.decision_id
+         or contexts[0].strategy_version_id != reference.intent.strategy_version_id
+     ):
+--- a/src/trader/sys/service/paper_calibration_reference.py
++++ b/src/trader/sys/service/paper_calibration_reference.py
+@@ -36,6 +36,11 @@
+     reference: ProspectiveCostReference
+     audit_sequence: int
+     payload_sha256: str
++
++
++def _propagate_interruption(interrupted: asyncio.CancelledError | None) -> None:
++    if interrupted is not None:
++        raise interrupted
+ 
+ 
+ class CostReferenceRead:
+@@ -90,12 +95,12 @@
+                         [interrupted, error],
+                     ) from None
+                 raise
+-            if interrupted is not None:
+-                raise interrupted
+-            return result
++            _propagate_interruption(interrupted)
+         except BaseException as error:
+             self._error = error
+             raise
++        else:
++            return result
+         finally:
+             self._pending = False
+ 
+@@ -184,7 +189,6 @@
+             while True:
+                 try:
+                     result = await asyncio.shield(task)
+-                    return result, interrupted
+                 except asyncio.CancelledError as error:
+                     if task.cancelled():
+                         raise
+@@ -196,6 +200,8 @@
+                             [interrupted, error],
+                         ) from None
+                     raise
++                else:
++                    return result, interrupted
+         except BaseException as error:
+             self._error = error
+             raise
+--- a/tests/unit/domain/test_calibration_reference.py
++++ b/tests/unit/domain/test_calibration_reference.py
+@@ -52,7 +52,10 @@
+ PAYLOAD_BYTES = 65_536
+ 
+ 
+-def reference(*, origin: IntentOrigin = IntentOrigin.AI, closing: bool = False) -> ProspectiveCostReference:
++def reference(
++    *, origin: IntentOrigin = IntentOrigin.AI, closing: bool = False,
++    dispatch_origin: GateOrigin | None = None,
++) -> ProspectiveCostReference:
+     """Typed pure DATA, with an independent original PAPER synthetic request codec."""
+     intent = make_intent(origin=origin.value, created_utc_ns=DECISION_NS)
+     if closing:
+@@ -62,6 +65,7 @@
+             entry_price=None, time_in_force=None, sizing=None, protection=None,
+             leverage_request=None, margin_type_pref=None, invalidation_price=None, timeframe=None,
+         )
++    actual_origin = GateOrigin(origin.value) if dispatch_origin is None else dispatch_origin
+     key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+     instrument = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+     scope = VenueScope(book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
+@@ -71,12 +75,7 @@
+         "endpoint_id": "SYNTHETIC_ORDER_CREATE", "params": {"symbol": "BTCUSDT"},
+         "client_id": cid, "intent_id": intent.intent_id, "envelope": None,
+     })
+-    dispatch = DispatchRecord(
+-        key, scope, instrument, ContractFamily.CRYPTO_PERPETUAL, NativeOrderKind.ORDER,
+-        cid, request, hashlib.sha256(request).hexdigest(), Side.BUY, D(10), False,
+-        GateOrigin(origin.value), None, False, "DB", 3000, 9_000_000_000,
+-        "a" * 64, "unit-boot", None,
+-    )
++    dispatch = DispatchRecord(key=key, scope=scope, instrument=instrument, family=ContractFamily.CRYPTO_PERPETUAL, kind=NativeOrderKind.ORDER, client_id=cid, canonical_request=request, request_hash=hashlib.sha256(request).hexdigest(), side=Side.BUY, quantity=D(10), reduce_only=closing, origin=actual_origin, trade_id=None, safety_exit=closing, journal_source='DB', recv_window_ms=3000, horizon_local_ns=9000000000, gate_request_sha256='a' * 64, tx2_boot_id='unit-boot', sign_ts_ms=None)
+     epoch = InstrumentEpoch(
+         key=instrument, family=ContractFamily.CRYPTO_PERPETUAL, epoch_id="unit-epoch",
+         listed_from_ns=0, listed_to_ns=None, contract_multiplier=D(1),
+@@ -130,12 +129,10 @@
+         **dict(request), "dispatch_key": ref.dispatch.key,
+         "client_id": ref.dispatch.client_id,
+     }, strict=True)
+-    fill = CoreFill("unit-order", D(10), D(100), True, D(0), D(0), DECISION_NS+1, False,
+-                    model_version=2)
++    fill = CoreFill(order_id='unit-order', quantity=D(10), price=D(100), maker=True, commission=D(0), realized_pnl=D(0), utc_ns=DECISION_NS + 1, liquidation=False, model_version=2)
+     audit = CoreFillAudit("unit-order", 0, "BASE", "unit-original-print", 8, 9,
+                           D(100), D(10), D(0), D(0), "QUEUE_FILL", DECISION_NS+1)
+-    native_order = CoreOrder("unit-order", request, OrderStatus.FILLED, (fill,),
+-                             DECISION_NS, DECISION_NS+1, False, None, None, model_version=2)
++    native_order = CoreOrder(order_id='unit-order', request=request, status=OrderStatus.FILLED, fills=(fill,), ready_ns=DECISION_NS, updated_ns=DECISION_NS + 1, resting=False, expiry_reason=None, rejection_code=None, model_version=2)
+     engine = PaperEngineRecord(
+         profile=configured, wallet=D(100000), collateral=D(10000), leverage=10,
+         quantity=D(10), entry_price=D(100), frame=None, orders=(native_order,), algos=(),
+@@ -145,7 +142,7 @@
+         maker_queues=(), fill_audits=(audit,), book_sequence=8, trade_sequence=9,
+     )
+     context = PaperIntentContext(
+-        dispatch_key=ref.dispatch.key, origin=ref.intent.origin.value,
++        dispatch_key=ref.dispatch.key, origin=ref.dispatch.origin.value,
+         limit_set_hash=None, verdict_id=None, reservation_id=None,
+         strategy_version_id=ref.intent.strategy_version_id, decision_id=ref.intent.decision_id,
+     )
+@@ -166,7 +163,8 @@
+ 
+ def test_original_model_terms_and_opaque_version_survive_codec_without_bps_display() -> None:
+     ref = reference()
+-    assert ref.reasons == () and ref.estimate is not None
++    assert ref.reasons == ()
++    assert ref.estimate is not None
+     assert ref.estimate.status == "ESTIMATE"
+     assert ref.model_quote_cost is not None
+     assert ref.model_quote_cost.fraction() == Fraction(1, 5)
+@@ -195,15 +193,23 @@
+                                        prior_consumptions=())
+     observed = prepare_cost_reference(ref.reference_id, ref.intent, ref.dispatch, inputs,
+                                      source_cut=source, bucket=bucket)
+-    assert observed.reasons and observed.estimate is None
++    assert observed.reasons
++    assert observed.estimate is None
+     assert observed.model_quote_cost is None
+ 
+ 
+-@pytest.mark.parametrize("origin", [IntentOrigin.AI, IntentOrigin.SYSTEM, IntentOrigin.MANUAL])
++@pytest.mark.parametrize(
++    ("origin", "dispatch_origin", "closing"),
++    [
++        (IntentOrigin.AI, GateOrigin.AI, False),
++        (IntentOrigin.AI, GateOrigin.SYSTEM, True),
++        (IntentOrigin.MANUAL, GateOrigin.MANUAL, False),
++    ],
++)
+ def test_original_three_origins_preserve_manual_exclusion_without_excluding_system(
+-    origin: IntentOrigin,
++    origin: IntentOrigin, dispatch_origin: GateOrigin, closing: bool,
+ ) -> None:
+-    ref = reference(origin=origin)
++    ref = reference(origin=origin, dispatch_origin=dispatch_origin, closing=closing)
+     assert (CostReferenceReason.MANUAL in ref.reasons) is (origin is IntentOrigin.MANUAL)
+     assert (ref.estimate is None) is (origin is IntentOrigin.MANUAL)
+ 
+@@ -216,8 +222,10 @@
+                                    policy=ref.inputs.policy, prior_consumptions=())
+     result = prepare_cost_reference(ref.reference_id, ref.intent, ref.dispatch, inputs,
+                                     source_cut=ref.source_cut, bucket=ref.bucket)
+-    assert result.estimate is not None and result.estimate.status == "UNKNOWN"
+-    assert result.estimate.terms is None and result.model_quote_cost is None
++    assert result.estimate is not None
++    assert result.estimate.status == 'UNKNOWN'
++    assert result.estimate.terms is None
++    assert result.model_quote_cost is None
+     assert result.reasons == (CostReferenceReason.MODEL_UNKNOWN,)
+ 
+ 
+@@ -235,7 +243,8 @@
+ def test_manual_join_does_not_read_any_original_fill() -> None:
+     ref = reference(origin=IntentOrigin.MANUAL)
+     joined = join_cost_reference(ref, result_data(ref), fill_index=0)
+-    assert joined.fill is None and joined.fill_audit is None
++    assert joined.fill is None
++    assert joined.fill_audit is None
+     assert CostReferenceReason.MANUAL in joined.reasons
+ 
+ 
+@@ -245,9 +254,11 @@
+     unknown = PaperResultBatch.model_validate({**dict(original),
+         "coverage_complete": False, "quality": PaperResultQuality.UNKNOWN}, strict=True)
+     joined = join_cost_reference(ref, unknown, fill_index=0)
+-    assert joined.fill is None and CostReferenceReason.RESULT_UNKNOWN in joined.reasons
++    assert joined.fill is None
++    assert CostReferenceReason.RESULT_UNKNOWN in joined.reasons
+     missing = join_cost_reference(ref, original, fill_index=1)
+-    assert missing.fill is None and CostReferenceReason.FILL_MISSING in missing.reasons
++    assert missing.fill is None
++    assert CostReferenceReason.FILL_MISSING in missing.reasons
+ 
+ 
+ def test_other_dispatch_is_not_joined_by_same_symbol_or_model_version() -> None:
+@@ -257,7 +268,8 @@
+     other = ProspectiveCostReference.model_validate({**dict(ref),
+                                                     "dispatch": different}, strict=True)
+     joined = join_cost_reference(other, result_data(ref), fill_index=0)
+-    assert joined.fill is None and CostReferenceReason.FILL_MISSING in joined.reasons
++    assert joined.fill is None
++    assert CostReferenceReason.FILL_MISSING in joined.reasons
+ 
+ 
+ def test_codec_uses_explicit_wire_bound() -> None:
+@@ -266,10 +278,16 @@
+ 
+ 
+ def test_automatic_system_exit_uses_actual_dispatch_side_without_entry_only_exclusion() -> None:
+-    ref = reference(origin=IntentOrigin.SYSTEM, closing=True)
++    ref = reference(origin=IntentOrigin.AI, dispatch_origin=GateOrigin.SYSTEM, closing=True)
+     assert ref.intent.entry_direction is None
+-    assert ref.reasons == () and ref.estimate is not None
+-    assert ref.dispatch.side is Side.BUY and ref.inputs.request.side is PositionDirection.LONG
++    assert ref.intent.origin is IntentOrigin.AI
++    assert ref.dispatch.origin is GateOrigin.SYSTEM
++    assert ref.dispatch.reduce_only
++    assert ref.dispatch.safety_exit
++    assert ref.reasons == ()
++    assert ref.estimate is not None
++    assert ref.dispatch.side is Side.BUY
++    assert ref.inputs.request.side is PositionDirection.LONG
+ 
+ 
+ def test_same_intent_key_different_original_decision_is_not_the_same_cost_join() -> None:
+@@ -279,7 +297,8 @@
+     other = ProspectiveCostReference.model_validate({**dict(ref), "intent": intent}, strict=True)
+     assert other.intent.intent_id == ref.intent.intent_id
+     joined = join_cost_reference(other, result_data(ref), fill_index=0)
+-    assert joined.fill is None and CostReferenceReason.FILL_CONTEXT_MISMATCH in joined.reasons
++    assert joined.fill is None
++    assert CostReferenceReason.FILL_CONTEXT_MISMATCH in joined.reasons
+ 
+ 
+ def test_exchange_label_may_be_after_core_decision_when_original_availability_is_known() -> None:
+@@ -289,7 +308,8 @@
+         "exchange_ns": DECISION_NS+1_000_000_000})
+     ref = prepare_cost_reference(original.reference_id, original.intent, original.dispatch,
+         original.inputs, source_cut=cut, bucket=original.bucket)
+-    assert ref.reasons == () and ref.estimate is not None
++    assert ref.reasons == ()
++    assert ref.estimate is not None
+     assert ref.source_cut == cut
+     assert ref.inputs.row.available_ns == DECISION_NS-10
+ 
+@@ -305,8 +325,23 @@
+     later = PaperResultBatch(saved=later_saved, from_utc_ns=DECISION_NS+2,
+         through_utc_ns=DECISION_NS+3, coverage_complete=True, quality=PaperResultQuality.COMPLETE)
+     joined = join_cost_reference(ref, later, fill_index=0)
+-    assert joined.fill is None and joined.fill_audit is None
++    assert joined.fill is None
++    assert joined.fill_audit is None
+     assert CostReferenceReason.FILL_OUTSIDE_QUALITY_WINDOW in joined.reasons
+     boundary = PaperResultBatch(saved=original.saved, from_utc_ns=DECISION_NS+1,
+         through_utc_ns=DECISION_NS+1, coverage_complete=True, quality=PaperResultQuality.COMPLETE)
+     assert join_cost_reference(ref, boundary, fill_index=0).fill is not None
++
++
++def test_system_without_original_protective_dispatch_facts_is_not_associated() -> None:
++    with pytest.raises(ValueError, match="original PAPER"):
++        reference(dispatch_origin=GateOrigin.SYSTEM)
++
++
++def test_manual_protective_system_dispatch_remains_excluded_without_reading_fills() -> None:
++    ref = reference(origin=IntentOrigin.MANUAL, dispatch_origin=GateOrigin.SYSTEM, closing=True)
++    assert CostReferenceReason.MANUAL in ref.reasons
++    assert ref.estimate is None
++    joined = join_cost_reference(ref, result_data(ref), fill_index=0)
++    assert joined.fill is None
++    assert joined.fill_audit is None
+--- a/tests/unit/service/test_paper_calibration_reference.py
++++ b/tests/unit/service/test_paper_calibration_reference.py
+@@ -11,7 +11,10 @@
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.domain.test_calibration_reference import (
+-    DECISION_NS, PAYLOAD_BYTES, reference, result_data,
++    DECISION_NS,
++    PAYLOAD_BYTES,
++    reference,
++    result_data,
+ )
+ from tests.unit.learn.runtime.test_calibration_custody import owner
+ from trader.store.connection import WriterConnection
+@@ -21,8 +24,11 @@
+     PaperCalibrationReferences,
+ )
+ from trader_domain.calibration_reference import (
+-    CalibrationSourceCut, CostReferenceReason, ProspectiveCostReference,
+-    join_cost_reference, prepare_cost_reference,
++    CalibrationSourceCut,
++    CostReferenceReason,
++    ProspectiveCostReference,
++    join_cost_reference,
++    prepare_cost_reference,
+ )
+ from trader_domain.clock import NS_PER_MS, ManualClock
+ from trader_domain.paper_ports import PaperSaved, PaperTransition
+@@ -52,7 +58,8 @@
+     def read(writer: WriterConnection) -> tuple[int, int]:
+         audit = writer.query("SELECT COUNT(*) FROM audit_log WHERE action=?", (PAPER_COST_REFERENCE_V1,))[0][0]
+         steps = writer.query("SELECT COUNT(*) FROM exec_step")[0][0]
+-        assert type(audit) is int and type(steps) is int
++        assert type(audit) is int
++        assert type(steps) is int
+         return audit, steps
+     return current.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+@@ -62,7 +69,8 @@
+     publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
+     deadline = horizon(owner)
+     saved = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=deadline)))
+-    assert saved.reference == original and saved.audit_sequence > 0
++    assert saved.reference == original
++    assert saved.audit_sequence > 0
+     assert counts(owner) == (1, 0)  # No calibration step/model activation is claimed.
+     settings, clock = owner.settings, owner.clock
+     owner.close()
+@@ -72,7 +80,8 @@
+         loaded = asyncio.run(bounded(reader.read(original.reference_id, deadline_ns=horizon(reopened))))
+         assert loaded == saved
+         replay = asyncio.run(bounded(reader.register_before_dispatch(original, deadline_ns=horizon(reopened))))
+-        assert replay == saved and counts(reopened) == (1, 0)
++        assert replay == saved
++        assert counts(reopened) == (1, 0)
+     finally:
+         reopened.close()
+ 
+@@ -84,7 +93,8 @@
+     changed = ProspectiveCostReference.model_validate({**dict(original), "bucket": None}, strict=True)
+     with pytest.raises(ValueError, match="changed duplicate"):
+         asyncio.run(bounded(publisher.register_before_dispatch(changed, deadline_ns=horizon(owner))))
+-    assert publisher.receipt == saved and counts(owner) == (1, 0)
++    assert publisher.receipt == saved
++    assert counts(owner) == (1, 0)
+ 
+ 
+ def test_completed_same_receipt_is_retained_before_new_clock_check(owner: WriterThread) -> None:
+@@ -92,7 +102,8 @@
+     original = reference()
+     saved = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=horizon(owner))))
+     replay = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=0)))
+-    assert replay == saved and counts(owner) == (1, 0)
++    assert replay == saved
++    assert counts(owner) == (1, 0)
+ 
+ 
+ def hold_original_transaction(
+@@ -133,7 +144,8 @@
+         with pytest.raises(TimeoutError):
+             await task
+     asyncio.run(bounded(scenario()))
+-    assert publisher.receipt is None and not publisher.pending
++    assert publisher.receipt is None
++    assert not publisher.pending
+     assert counts(owner) == (0, 0)
+ 
+ 
+@@ -154,7 +166,8 @@
+             await task
+         assert caught.value.args == ("register-original-cancellation",)
+     asyncio.run(bounded(scenario()))
+-    assert publisher.receipt is not None and not publisher.pending
++    assert publisher.receipt is not None
++    assert not publisher.pending
+     assert counts(owner) == (1, 0)
+ 
+ 
+@@ -188,8 +201,10 @@
+     operation = publisher.read(original.reference_id, deadline_ns=horizon(owner))
+     with pytest.raises(TimeoutError) as caught:
+         asyncio.run(bounded(operation.run()))
+-    assert operation.completed and operation.result == saved
+-    assert operation.error is caught.value and not operation.pending
++    assert operation.completed
++    assert operation.result == saved
++    assert operation.error is caught.value
++    assert not operation.pending
+     assert publisher.receipt is saved  # A read never replaces the actual FULL ACK slot.
+ 
+ 
+@@ -201,7 +216,8 @@
+     deadline = horizon(owner)
+     saved = asyncio.run(bounded(publisher.register_before_dispatch(reference(), deadline_ns=deadline)))
+     assert owner.clock.monotonic_ns() >= deadline
+-    assert publisher.receipt is saved and counts(owner) == (1, 0)
++    assert publisher.receipt is saved
++    assert counts(owner) == (1, 0)
+ 
+ 
+ def hold_original_read(monkeypatch: pytest.MonkeyPatch) -> tuple[Event, Event]:
+@@ -264,7 +280,9 @@
+             assert error is interruptions[0]
+         assert interruptions[0].args == ("read-original-cancellation",)
+         assert operation.error is error
+-        assert operation.completed and operation.result == saved and not operation.pending
++        assert operation.completed
++        assert operation.result == saved
++        assert not operation.pending
+         assert publisher.receipt is saved
+ 
+     asyncio.run(bounded(scenario()))
+@@ -279,12 +297,15 @@
+         "exchange_ns": DECISION_NS+1_000_000_000})
+     model = prepare_cost_reference(original.reference_id, original.intent, original.dispatch,
+         original.inputs, source_cut=cut, bucket=original.bucket)
+-    assert model.reasons == () and model.estimate is not None
++    assert model.reasons == ()
++    assert model.estimate is not None
+     publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
+     saved = asyncio.run(bounded(publisher.register_before_dispatch(model, deadline_ns=horizon(owner))))
+     operation = publisher.read(model.reference_id, deadline_ns=horizon(owner))
+     loaded = asyncio.run(bounded(operation.run()))
+-    assert operation.completed and operation.error is None and loaded == saved
++    assert operation.completed
++    assert operation.error is None
++    assert loaded == saved
+     assert loaded is not None
+     assert loaded.reference.source_cut == cut
+     assert counts(owner) == (1, 0)
+@@ -304,6 +325,7 @@
+     later = PaperResultBatch(saved=later_saved, from_utc_ns=DECISION_NS+2,
+         through_utc_ns=DECISION_NS+3, coverage_complete=True, quality=PaperResultQuality.COMPLETE)
+     joined = join_cost_reference(saved.reference, later, fill_index=0)
+-    assert joined.fill is None and joined.fill_audit is None
++    assert joined.fill is None
++    assert joined.fill_audit is None
+     assert CostReferenceReason.FILL_OUTSIDE_QUALITY_WINDOW in joined.reasons
+     assert counts(owner) == (1, 0)

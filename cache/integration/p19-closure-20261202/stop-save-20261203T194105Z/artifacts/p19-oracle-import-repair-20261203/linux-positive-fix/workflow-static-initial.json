@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "scope": "Windows static-only; no guard/control/product behavior executed",
+  "candidate_sha256": "6dfb15de17d0234cca17895a53c3aa2cc608894fca56719666b501426a3cc9bb",
+  "controller_sha256": "edaa62995b8e4b4697611f1b4947b4c0c06aac528e727533fc8d7bf843fdb803",
+  "controls_sha256": "cc9d558a7c112996f7e2b7762ebad47553dba08a7a3fef4dcdc78438c6d9fd01",
+  "profiles": [
+    {
+      "profile": "helper_binding_F",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--isolated",
+        "--select",
+        "F",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\linux-positive-fix\\candidate.py"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "Command '['C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe', 'check', '--isolated', '--select', 'F', '--no-cache', 'C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\e4de\\\\CRYPTO\\\\.cache\\\\p19-oracle-import-repair-20261203\\\\linux-positive-fix\\\\candidate.py']' timed out after 60 seconds",
+      "status": "LAUNCH_OR_TIMEOUT_ERROR"
+    },
+    {
+      "profile": "controller_full_ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_p19_oracle_reexports.py",
+        "-"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "Command '['C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe', 'check', '--no-cache', '--stdin-filename', 'tests/unit/scaffold/test_p19_oracle_reexports.py', '-']' timed out after 60 seconds",
+      "status": "LAUNCH_OR_TIMEOUT_ERROR"
+    },
+    {
+      "profile": "controller_actual_file_format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\linux-positive-fix\\test_p19_oracle_reexports.py"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "Command '['C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe', 'format', '--check', '--no-cache', 'C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\e4de\\\\CRYPTO\\\\.cache\\\\p19-oracle-import-repair-20261203\\\\linux-positive-fix\\\\test_p19_oracle_reexports.py']' timed out after 60 seconds",
+      "status": "LAUNCH_OR_TIMEOUT_ERROR"
+    },
+    {
+      "profile": "controller_strict_mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\linux-positive-fix\\test_p19_oracle_reexports.py"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe\\__main__.py\", line 2, in <module>\n    from mypy.__main__ import console_entry\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\__main__.py\", line 10, in <module>\n    from mypy.main import main, process_options\n  File \"mypy\\main.py\", line 25, in <module>\n  File \"mypy\\build.py\", line 99, in <module>\n  File \"mypy\\ipc.py\", line 28, in <module>\n  File \"C:\\Python314\\Lib\\ctypes\\__init__.py\", line 10, in <module>\n    from _ctypes import Union, Structure, Array\nImportError: DLL load failed while importing _ctypes: An internal error occurred.\n",
+      "status": "FAIL"
+    }
+  ],
+  "status": "NOT_GREEN"
+}

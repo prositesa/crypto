@@ -1,0 +1,49 @@
+{
+  "format": "p8.exact-v3-static-inputs.v1",
+  "status": "PREPARED_COMPILE3_PASS_ONLY",
+  "base": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+  "patch_sha256": "210ab6cf32e643d87f1de9210d5a85ba2fb7480731c04eb0293d36bb79bc6c07",
+  "virtual_root": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\virtual-root",
+  "subjects": [
+    {
+      "path": "deploy/router/brain_startup.py",
+      "bytes": 37458,
+      "sha256": "16024360f2445fc9df22cb489805a1206215b7ab42b171665780d86befbc2fce"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "bytes": 89032,
+      "sha256": "e8788565e190fd0883b1380185f44dd53fb75c25efb6ec3aaecc3f7536251508"
+    },
+    {
+      "path": "deploy/router/brain_ollama_server.py",
+      "bytes": 31379,
+      "sha256": "f9add56d89e2450c7409b0bfb78e1732999cd14d8da703f81b698aa3b470c9fe"
+    }
+  ],
+  "pyproject": {
+    "bytes": 41425,
+    "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+    "byte_equal_base56": true
+  },
+  "compile": "PASS3_IN_MEMORY_ONLY",
+  "old26818": "One same-context poll returned Unknown process id; old terminal/current liveness not inferred",
+  "mypy_config": {
+    "python_version": "3.13",
+    "plugins": [
+      "pydantic.mypy"
+    ],
+    "mypy_path": "src",
+    "explicit_package_bases": true
+  },
+  "ruff_config": {
+    "target-version": "py313",
+    "line-length": 100,
+    "src": [
+      "src",
+      "tests",
+      "scripts",
+      "tools"
+    ]
+  }
+}

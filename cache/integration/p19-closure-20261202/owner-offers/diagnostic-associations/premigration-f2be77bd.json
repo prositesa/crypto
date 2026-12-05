@@ -1,0 +1,21 @@
+{
+  "label": "DIAG-P19-PREMIG-FIX-F2BE77BD-X86-B-20261203",
+  "head": "f2be77bdc49cf0c2181027065778543c07b1431f",
+  "target": "x86",
+  "qualifying": false,
+  "passed": 9,
+  "pytest_seconds": 32.6,
+  "original_artifacts": [
+    {
+      "path": "diagnostics/DIAG-P19-PREMIG-FIX-F2BE77BD-X86-B-20261203/diagnostic.json",
+      "sha256": "54d336393707fd6a4a29b5f9635bc6eb31b0592b6ff3be0588d87ccd4aa468ce"
+    },
+    {
+      "path": "diagnostics/DIAG-P19-PREMIG-FIX-F2BE77BD-X86-B-20261203/diagnostic.stdout.txt",
+      "sha256": "d30010f945eff26802c4320b00c06f866c69845944832e4590f932316f3c1f26"
+    }
+  ],
+  "source_clean_unchanged": true,
+  "association": "Affected eight premigration modes plus inherited unknown-database negative repaired. Product exact 4a82; test-only 8894 fixture corrections and exact 610 E4 case. The other 86 original passing cases retain exact inputs; counts overlap and are not summed as a new run.",
+  "limits": "No native, production scheduling budget, CLI initialization budget, whole-phase, release or deployment acceptance."
+}

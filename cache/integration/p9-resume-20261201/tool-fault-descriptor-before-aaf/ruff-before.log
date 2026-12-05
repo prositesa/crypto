@@ -1,0 +1,102 @@
+typing-only-third-party-import: Move third-party import `pytest` into a type-checking block
+  --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:19:8
+   |
+17 | from typing import TYPE_CHECKING, cast
+18 |
+19 | import pytest
+   |        ^^^^^^
+20 |
+21 | from tests.safebox.attestd.test_call_fault import PipeFactory, scheduler_turn
+   |
+help: Move into type-checking block
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+  --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:45:42
+   |
+43 |         session = await super().open(call)
+44 |         # Borrow the exact transferred native handles for fault selection only.
+45 |         self.control = session._control  # noqa: SLF001
+   |                                          ^^^^^^^^^^^^^^
+46 |         self.owner = session._completion  # noqa: SLF001
+47 |         return session
+   |
+help: Remove unused `noqa` directive
+   |
+44 |         # Borrow the exact transferred native handles for fault selection only.
+   -         self.control = session._control  # noqa: SLF001
+45 +         self.control = session._control
+46 |         self.owner = session._completion  # noqa: SLF001
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+  --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:46:43
+   |
+44 |         # Borrow the exact transferred native handles for fault selection only.
+45 |         self.control = session._control  # noqa: SLF001
+46 |         self.owner = session._completion  # noqa: SLF001
+   |                                           ^^^^^^^^^^^^^^
+47 |         return session
+   |
+help: Remove unused `noqa` directive
+   |
+45 |         self.control = session._control  # noqa: SLF001
+   -         self.owner = session._completion  # noqa: SLF001
+46 +         self.owner = session._completion
+47 |         return session
+   |
+
+too-many-statements: Too many statements (77 > 50)
+  --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:81:5
+   |
+81 | def test_owned_descriptor_close_failure_and_original_cancel_both_survive_owner_join(
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 |     monkeypatch: pytest.MonkeyPatch,
+83 | ) -> None:
+   |
+
+too-many-statements: Too many statements (75 > 50)
+  --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:84:15
+   |
+82 |     monkeypatch: pytest.MonkeyPatch,
+83 | ) -> None:
+84 |     async def run() -> None:
+   |               ^^^
+85 |         before = len(tuple(Path("/proc/self/fd").iterdir()))
+86 |         table = profiles()
+   |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+  --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:85:28
+   |
+83 | ) -> None:
+84 |     async def run() -> None:
+85 |         before = len(tuple(Path("/proc/self/fd").iterdir()))
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+86 |         table = profiles()
+87 |         profile = table.for_peer(1134)
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:145:24
+    |
+143 |                 try:
+144 |                     await asyncio.wait_for(task, _WAIT_S)
+145 |                 except BaseException as error:
+    |                        ^^^^^^^^^^^^^
+146 |                     returned = error
+147 |                 assert completed_at_return == [(True, True)]
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\safebox\attestd\test_tool_fault_descriptor_cancellation.py:181:26
+    |
+179 |                 if factory.control is not None:
+180 |                     fault.actual(factory.control)
+181 |         assert len(tuple(Path("/proc/self/fd").iterdir())) == before
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+182 |
+183 |     asyncio.run(run())
+    |
+
+Found 8 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

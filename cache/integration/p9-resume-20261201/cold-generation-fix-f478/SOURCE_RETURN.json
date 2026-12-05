@@ -1,0 +1,73 @@
+{
+  "source_commit": "60169c82643a2c76b756bad2d19180eb89715b09",
+  "tree": "98b5fae7c6a07dc15f1b2df4341818a109513126",
+  "base": "f4787858d0c3fdbfa7c106be228650b11e2c39b4",
+  "branch": "codex/p9-cold-generation-fix-f478-20261203",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-cold-generation-fix-f478",
+  "source_scope": [
+    "src/trader/agent/brain/scores.py",
+    "tests/unit/brain/test_cold_snapshot_generation_order.py"
+  ],
+  "changed_paths_in_commit": [
+    "docs/HANDOFF.md",
+    "src/trader/agent/brain/scores.py",
+    "tests/unit/brain/test_cold_snapshot_generation_order.py"
+  ],
+  "before_measured": {
+    "label": "DIAG-P9-COLD-GENERATION-F4787858-BEFORE-XB",
+    "source": "f4787858d0c3fdbfa7c106be228650b11e2c39b4",
+    "result": "1FAILED/0PASS, 5.27s; target n_eff assertion reached",
+    "actual_n_eff": "2.2",
+    "oracle_n_eff": "1.600000000",
+    "archive_sha256": "c74bc2b413747b2753f232524462230a38f3067d2105206f6e554eac96b68756",
+    "terminal_sha256": "c4c1f3cbcedb2a5276f5dc61e781827a77ec1c8d220b09ab353760f0c36fcc7b"
+  },
+  "semantics": {
+    "age": "Original scored-row cycle_ms or received Prediction.as_of_exch_ms only; None until genuinely observed.",
+    "unknown": "Retained membership neutral before observed generations; no synthetic timestamp, score row or extra vote. Captured current selection remains explicit.",
+    "ties": "Original equal-observed-time CLI-major/model canonical tie rule unchanged.",
+    "math": "Original weights, priors, calibration functions and scoring functions unchanged.",
+    "public_view": "Observed integer ages only; no public DTO/type change."
+  },
+  "source_pins": {
+    "src/trader/agent/brain/scores.py": {
+      "before_blob": "b017c1caa821363790167439ce433f30a22e4e66",
+      "after_blob": "99b217a5dba551c5ee3a95c7368f1869c181a32e",
+      "before_sha256": "f19a75f14e7b53b726d789d679500425c685791946e8fa21f5fe5e5b6a2e70f1",
+      "after_sha256": "c9190cce002ca3b44c4dc361e37a25ed6888e4e9b3a9db80fbabed5b0b328b2e",
+      "after_bytes": 49099
+    },
+    "tests/unit/brain/test_cold_snapshot_generation_order.py": {
+      "before_blob": "eb1ed0590dce5d735fcd6607fc238d9257e175b1",
+      "after_blob": "b1ff52595c52978d80d1dcf2432c8ce29efc34c2",
+      "before_sha256": "edd42fe534c3e3759a49179967bb76e0b213a04fbd7b7ed297d853726c56c29d",
+      "after_sha256": "7029bb17278ea27d7cf1c723a205845dc98c5daebe9ed2ac1c4c1dc21df89cfb",
+      "after_bytes": 19596
+    }
+  },
+  "static": {
+    "compile": "PASS 2 changed Python files",
+    "ruff": "PASS 2; final test-only retained-input edit PASS",
+    "format": "PASS 2; final CRLF-only mismatch corrected and failed check PASS",
+    "mypy": "PASS strict --follow-imports=normal 2; final test-only retained-input edit PASS strict normal1",
+    "pytest": "UNRUN",
+    "HOST_full_pregate": "UNRUN on repaired source",
+    "Linux_AFTER": "UNRUN",
+    "independent_review": "PENDING SAME reviewer"
+  },
+  "selectors": [
+    "tests/unit/brain/test_cold_snapshot_generation_order.py::test_next_daily_successor_keeps_real_generation_order_not_model_name_order",
+    "tests/unit/brain/test_cold_snapshot_generation_order.py::test_retained_unobserved_cells_are_neutral_before_the_real_predecessor"
+  ],
+  "old_nine_controls": "Raw unchanged; first cold BEFORE measured pool failure, old nine repair behaviors still UNRUN.",
+  "files": {
+    "source.patch": {
+      "bytes": 8212,
+      "sha256": "6f2b74dc7b9eff1a4b471337773ce8cf10f5477dcb459c6662a9e11a7900bcd8"
+    },
+    "PRESERVATION.json": {
+      "sha256": "cf8c90bb65f2a90bb9ee2512c42790ce5951bd939bd0308f05e0d015f46d4346"
+    }
+  },
+  "scope_limits": "Isolated candidate source only; no Root adoption/financial/native/source qualification/automatic AFTER/sync claim."
+}

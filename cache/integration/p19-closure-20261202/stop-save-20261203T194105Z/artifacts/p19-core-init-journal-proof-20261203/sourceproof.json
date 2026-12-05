@@ -1,0 +1,39 @@
+{
+  "baseline": "72aa79f79bc1438cb4dd642124cd4c69cf7e3a24",
+  "compile": "PASS2+child1",
+  "pins": [
+    {
+      "path": "src/trader/store/database_file.py",
+      "sha256": "e058618e4a70f3153744485dc17dda6cb64be69be9d665faa1e528ef704a1345",
+      "git_blob": "dc6de15eb9a836d79dd25c0e553580d6e269f51f"
+    },
+    {
+      "path": "tests/unit/store/test_initial_core.py",
+      "sha256": "694af51a623b2092b36f36195bb10274525e498c684410a0be6d7fcd3a3d869b",
+      "git_blob": "fbd98b9b76664e8db9d56e2e2f4834a2ead6ca95"
+    }
+  ],
+  "embedded_unchanged_from_baseline": "af93078226acb613aa919608d0bcfef8690ad8f6dcdbe15d6adc734b9eb36312",
+  "behavior": "UNRUN20",
+  "scope": "Only fixed initial Core sidecar helper + same direct test module; initial and postcreation recheck share that helper",
+  "selectors": [
+    "tests/unit/store/test_initial_core.py::test_initial_core_preserves_orphan_sqlite_history_without_opening_it",
+    "tests/unit/store/test_initial_core.py::test_initial_core_postcreation_journal_race_preserves_artifact_and_retires_custody"
+  ],
+  "unchanged_original_AST": [
+    "resolve_database_file",
+    "require_initial_core_path",
+    "sqlite_sidecar_paths"
+  ],
+  "cases": 20,
+  "head": "385fa6436fbd4e91692b4508616bb21b9be48869",
+  "branch": "codex/p19-core-init-journal-20261203",
+  "remote_tracking_head": "385fa6436fbd4e91692b4508616bb21b9be48869",
+  "clean": true,
+  "Ruff_check": "PASS2",
+  "Ruff_format": "PASS2",
+  "mypy_strict": "PASS2",
+  "review": "PENDING same integrated reviewer",
+  "CLI_consumer": "OPEN: actual initialization horizon producer absent",
+  "Linux_jobs": 0
+}

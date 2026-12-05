@@ -1,0 +1,105 @@
+{
+  "status": "BUILT_SOURCE_STATIC_ONLY",
+  "compile": "23 PASS",
+  "ruff": "23 PASS, zero diagnostics",
+  "format": "23 PASS",
+  "mypy": "23 PASS before equivalent format, affected annotations/return3 PASS after",
+  "review": "SAME integrated reviewer C0 RAW styleV4 /CostV4/eprocess; P10 prerequisites C0 reused",
+  "runtime": "all new functional/SQLite/native cases UNRUN; old frozen16b4 B39740 remains RUNNING with F/E markers at last96percent",
+  "source_baseline": "54d22d8bd36eef15fef6b42c2e43062b7dfa9267",
+  "files": [
+    {
+      "path": "src/trader/marketdata/paper_capture.py",
+      "sha256": "3a0818f794fde127b88a6d3b3785691d3557b3e3f681c02c5076c3ae5f81e252"
+    },
+    {
+      "path": "tests/unit/marketdata/test_paper_capture.py",
+      "sha256": "262b77d4393bfe695983f8807a80adf712e8bed150cfda1625bdf77aa8097821"
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "sha256": "53c4ce7cfa44fd341cdb6b748f3031aae79c24831559ae56effe85caeb0c6629"
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "sha256": "5dc8aa605e1ef5cb97657ee27c01c656af47d92d95c07c9161c15583e3d610e8"
+    },
+    {
+      "path": "src/trader/marketdata/snapshots.py",
+      "sha256": "ccc56a4c168ea399c1b6d011595944733406eb7bcd66c0b4f047c77b815b73e9"
+    },
+    {
+      "path": "tests/unit/marketdata/test_raw_capture_hooks.py",
+      "sha256": "6112dd083982ce30a57de0c86db38276bf3c64169f1a9be9c39733fddec878f6"
+    },
+    {
+      "path": "src/trader/marketdata/native_events.py",
+      "sha256": "9c67cf3d973735c9245320f703b25253e3398cdbbc25502506eba338adc8ada3"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "64e0705565e833a698724d576416c10cad427e2df8d0dde83e91188b7c9a1345"
+    },
+    {
+      "path": "src/trader/adapters/paper/feed.py",
+      "sha256": "430c7d562a0eb18cc1c1322c4f523cdfb86cf8ccbb4c98696acbafbb0c98bad3"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "13ed408405963dcd706d274ee9062a609e83f256f19327d632a6e68f8f72f612"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "89e2ad2b65765ce719ae634e58496251a3465947e49c28a978d14349534bf17e"
+    },
+    {
+      "path": "src/trader/sys/service/paper_trade.py",
+      "sha256": "86151b5a6086fde8ba53ae8e1d24ee134f27255f90b49d308c4cf31ac659d145"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "b5ca2ab74c33609595eae5f4965470144995bbf285f4b7300562835b616f876a"
+    },
+    {
+      "path": "tests/unit/paper/test_feed_capture.py",
+      "sha256": "518b0a0d1997c0db5c44ee9cf67ce71e48043e1225d5825d3fde939b4ef1426f"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_trade_capture.py",
+      "sha256": "b0e34d889bb82e9ae65426de5e6da312b624dfece5137ad9502f7e9008800420"
+    },
+    {
+      "path": "src/trader_domain/cost_model.py",
+      "sha256": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0"
+    },
+    {
+      "path": "src/trader_domain/data_manifest.py",
+      "sha256": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2"
+    },
+    {
+      "path": "src/trader_domain/calibration_reference.py",
+      "sha256": "723e10253c47151d49872725e6caa3a2361e7ce36ba039bd92df9a4786486fac"
+    },
+    {
+      "path": "src/trader/sys/service/paper_calibration_reference.py",
+      "sha256": "21e07f65e67af959530466377d97326c895e56571e9b10d4a7c56d99b138394c"
+    },
+    {
+      "path": "tests/unit/domain/test_calibration_reference.py",
+      "sha256": "8adc862b6a0464ec73d1cab372161f13d69fbe9b775bf07c2281743cacdfa8ec"
+    },
+    {
+      "path": "tests/unit/service/test_paper_calibration_reference.py",
+      "sha256": "80ccee1b5a1faf97f94529e00692e15851264d7012240105278874de2bb89567"
+    },
+    {
+      "path": "src/trader_domain/paper_eprocess.py",
+      "sha256": "fa1dc540b76a6029f34e482e277c47193bae6d73cb93bc1568b8c680afcf0f20"
+    },
+    {
+      "path": "tests/unit/domain/test_paper_eprocess.py",
+      "sha256": "c1eee25d873704758fb82499b375a6d83b2581aa7c453b34311f57c1b83866b5"
+    }
+  ],
+  "pending": "native Stage/twin/paired H6/STRESS2, calibration t_m/bps/LE1 supplier/hook, native GAP and service attachments; old B failure causes/terminal/archive/cleanup; AR-P05 concrete publisher relocation"
+}

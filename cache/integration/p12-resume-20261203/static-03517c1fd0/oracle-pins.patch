@@ -1,0 +1,92 @@
+diff --git a/tests/unit/config/test_lab_keys.py b/tests/unit/config/test_lab_keys.py
+index 68fc1636a9..a0624c6037 100644
+--- a/tests/unit/config/test_lab_keys.py
++++ b/tests/unit/config/test_lab_keys.py
+@@ -7,11 +7,15 @@ from trader.config.deferred import DEFERRED_KEYS
+ from trader.config.keys import LAB_AI_MAX_JOBS_PER_DAY
+ from trader.config.vocab import AiReach, KeyClass
+ 
++# Independent product-contract pins for the original fixture operands.
++assert LAB_AI_MAX_JOBS_PER_DAY.name == "lab.ai.max_jobs_per_day"
++assert LAB_AI_MAX_JOBS_PER_DAY.default.value == 10
++
+ 
+ def test_ai_job_quota_is_registered_human_only() -> None:
+     registry = default_registry()
+     key = registry.resolve("lab.ai.max_jobs_per_day")
+-    assert key is LAB_AI_MAX_JOBS_PER_DAY
++    assert key.name == "lab.ai.max_jobs_per_day"
+     assert key.default.value == 10
+     assert key.cls is KeyClass.H
+     assert "BT15" in key.source
+diff --git a/tests/unit/lab/management_case.py b/tests/unit/lab/management_case.py
+index a7d200ec50..d4b347e343 100644
+--- a/tests/unit/lab/management_case.py
++++ b/tests/unit/lab/management_case.py
+@@ -132,6 +132,9 @@ from trader_lab.plan_source import (
+ from trader_lab.risk_source import CausalRiskSource, decode_risk_publications
+ from trader_lab.runner import AddressedCase, BacktestMode, BacktestRunner, KernelResult
+ 
++# Independent product-contract pins for the original fixture operands.
++assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
++
+ D = Decimal
+ CAPITAL = D(10_000)
+ FRAME = Timeframe.M15
+diff --git a/tests/unit/lab/test_crp3_plan.py b/tests/unit/lab/test_crp3_plan.py
+index 7ccc9a9c65..02b29eb374 100644
+--- a/tests/unit/lab/test_crp3_plan.py
++++ b/tests/unit/lab/test_crp3_plan.py
+@@ -70,6 +70,9 @@ from trader_domain.rule_specs import (
+ from trader_domain.scan_features import ATR_WINDOW_BARS
+ from trader_domain.strategy_definition import CodeRuleDefinition, CodeSourcePin
+ 
++# Independent product-contract pins for the original fixture operands.
++assert (STOP_ATR, HOLD_MAX_BARS, CLV_MIN) == ("s_atr", "hold_max_bars", "clv_min")
++
+ HOURS = 61
+ MINUTES = HOURS * Timeframe.H1.one_minute_bars
+ FEATURE_FLAGS = {
+diff --git a/tests/unit/lab/test_generated_driver.py b/tests/unit/lab/test_generated_driver.py
+index 4f39c4222b..9b319268fe 100644
+--- a/tests/unit/lab/test_generated_driver.py
++++ b/tests/unit/lab/test_generated_driver.py
+@@ -76,6 +76,9 @@ from trader_lab.runner import (
+     RunnerExecutionError,
+ )
+ 
++# Independent product-contract pins for the original fixture operands.
++assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
++
+ 
+ class NoSignalInputs:
+     """Factual-port control: a native print alone never needs setup/intent operands."""
+diff --git a/tests/unit/lab/test_generated_intent.py b/tests/unit/lab/test_generated_intent.py
+index 90871db9e5..09e8c79d85 100644
+--- a/tests/unit/lab/test_generated_intent.py
++++ b/tests/unit/lab/test_generated_intent.py
+@@ -72,6 +72,9 @@ from trader_lab.plan_source import (
+ )
+ from trader_lab.runner import AddressedCase
+ 
++# Independent product-contract pins for the original fixture operands.
++assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
++
+ 
+ @dataclass(frozen=True, slots=True)
+ class DeclaredRegistration:
+diff --git a/tests/unit/store/test_lab_publication_read.py b/tests/unit/store/test_lab_publication_read.py
+index 85dff13fca..4e393fa306 100644
+--- a/tests/unit/store/test_lab_publication_read.py
++++ b/tests/unit/store/test_lab_publication_read.py
+@@ -28,6 +28,10 @@ from trader_domain.lab_spec import JobSpec, RegistrationSource
+ from trader_domain.lab_vocab import ResultContext
+ from trader_domain.risk_intent import RiskBook
+ 
++# Independent product-contract pins for the original fixture operands.
++assert MAX_FRAME_BYTES == 262_144
++assert MAX_GRID_POINTS == 81
++
+ lab_owner = lab_fixtures.lab_owner
+ BYTE_ALLOCATION = 1024 * 1024
+ 

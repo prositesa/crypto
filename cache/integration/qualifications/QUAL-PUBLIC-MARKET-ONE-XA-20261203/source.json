@@ -1,0 +1,52 @@
+{
+ "label": "QUAL-PUBLIC-MARKET-ONE-XA-20261203",
+ "head": "6a171d3957acae6cf2922f8a215de1a402a6e3ab",
+ "base": "ae00e7e96079a90c146ef49d0420e623ccf98071",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO-prune",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-PUBLIC-MARKET-ONE-XA-20261203",
+ "status": "LEG_RUNNING",
+ "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "owner_pid": 431580,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-PUBLIC-MARKET-ONE-XA-20261203\\source.json",
+ "before": {
+  "utc": "2026-12-03T19:14:00Z",
+  "head": "6a171d3957acae6cf2922f8a215de1a402a6e3ab",
+  "tree": "8b1046541d18183b7aeeab7b21b8a8d04e25155a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2771,
+  "tracked_index_sha256": "ae0e59ae49f764217ab8ab1d020c42cde137206fa7a2b3999f2a4e77ea073a96"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/scaffold/test_binance_live_prune.py",
+   "tests/unit/scaffold/test_history_guard.py",
+   "tests/unit/scaffold/test_public_market_reconcile.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+  ],
+  "required": [
+   "tests/unit/scaffold/test_binance_live_prune.py",
+   "tests/unit/scaffold/test_history_guard.py",
+   "tests/unit/scaffold/test_public_market_reconcile.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+  ],
+  "pregate_stdout_sha256": "cfd08aeb898b8543656f2bb0a2c04695536f66b5a2a1809cda7b6cf9f57eb190",
+  "source_head": "6a171d3957acae6cf2922f8a215de1a402a6e3ab",
+  "source_tree": "8b1046541d18183b7aeeab7b21b8a8d04e25155a",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/scaffold/test_binance_live_prune.py",
+  "tests/unit/scaffold/test_history_guard.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": []
+}

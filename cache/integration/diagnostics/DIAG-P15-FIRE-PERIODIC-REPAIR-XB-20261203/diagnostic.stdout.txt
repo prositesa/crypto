@@ -1,0 +1,361 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/lab/test_recorded_job.py tests/unit/learn/test_retune_runtime.py tests/unit/lab/test_retune.py tests/unit/store/test_lab_result_document.py tests/unit/learn/runtime/test_retune_intake.py tests/unit/learn/test_retune_periodic.py tests/unit/store/test_learn_events_deadline.py tests/unit/learn/test_learn_example.py tests/unit/lab/test_report_marks.py
+.....................................................................FFF [ 82%]
+FF.FF.FF.FF.FF.                                                          [100%]
+=================================== FAILURES ===================================
+_ test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE] _
+src/trader_lab/runner.py:750: in replay
+    return self._replay_checked(streams, cases, completed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:828: in _replay_checked
+    else self._profile_case(event, operands, selected)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:672: in _profile_case
+    financial=next(row for row in finance.snapshots() if row.profile is selected),
+                                  ^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+
+During handling of the above exception, another exception occurred:
+tests/unit/lab/test_report_marks.py:214: in test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch
+    native = native_arrival(profile)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_report_marks.py:83: in native_arrival
+    result = runner(job, operands, original).replay(
+src/trader_lab/runner.py:758: in replay
+    finance=() if self.finance is None else self.finance.snapshots(),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+<string>:26: in __init__
+    ???
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+_ test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS] _
+src/trader_lab/runner.py:750: in replay
+    return self._replay_checked(streams, cases, completed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:828: in _replay_checked
+    else self._profile_case(event, operands, selected)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:672: in _profile_case
+    financial=next(row for row in finance.snapshots() if row.profile is selected),
+                                  ^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+
+During handling of the above exception, another exception occurred:
+tests/unit/lab/test_report_marks.py:214: in test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch
+    native = native_arrival(profile)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_report_marks.py:83: in native_arrival
+    result = runner(job, operands, original).replay(
+src/trader_lab/runner.py:758: in replay
+    finance=() if self.finance is None else self.finance.snapshots(),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+<string>:26: in __init__
+    ???
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+_____ test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE] ______
+src/trader_lab/runner.py:750: in replay
+    return self._replay_checked(streams, cases, completed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:828: in _replay_checked
+    else self._profile_case(event, operands, selected)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:672: in _profile_case
+    financial=next(row for row in finance.snapshots() if row.profile is selected),
+                                  ^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+
+During handling of the above exception, another exception occurred:
+tests/unit/lab/test_report_marks.py:244: in test_actual_native_stop_child_capture_keeps_its_trigger_frame
+    native = native_trigger(profile)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_report_marks.py:114: in native_trigger
+    _, _, snapshots = closed_source()
+                      ^^^^^^^^^^^^^^^
+tests/unit/lab/test_reference_lifecycle.py:73: in closed_source
+    result = runner(job, operands, finance).replay(
+src/trader_lab/runner.py:758: in replay
+    finance=() if self.finance is None else self.finance.snapshots(),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+<string>:26: in __init__
+    ???
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+____ test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS] _____
+src/trader_lab/runner.py:750: in replay
+    return self._replay_checked(streams, cases, completed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:828: in _replay_checked
+    else self._profile_case(event, operands, selected)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:672: in _profile_case
+    financial=next(row for row in finance.snapshots() if row.profile is selected),
+                                  ^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+
+During handling of the above exception, another exception occurred:
+tests/unit/lab/test_report_marks.py:244: in test_actual_native_stop_child_capture_keeps_its_trigger_frame
+    native = native_trigger(profile)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_report_marks.py:114: in native_trigger
+    _, _, snapshots = closed_source()
+                      ^^^^^^^^^^^^^^^
+tests/unit/lab/test_reference_lifecycle.py:73: in closed_source
+    result = runner(job, operands, finance).replay(
+src/trader_lab/runner.py:758: in replay
+    finance=() if self.finance is None else self.finance.snapshots(),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+<string>:26: in __init__
+    ???
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+______ test_absent_native_frame_never_defaults_to_the_entry_or_child_fill ______
+src/trader_lab/runner.py:750: in replay
+    return self._replay_checked(streams, cases, completed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:828: in _replay_checked
+    else self._profile_case(event, operands, selected)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/runner.py:672: in _profile_case
+    financial=next(row for row in finance.snapshots() if row.profile is selected),
+                                  ^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+
+During handling of the above exception, another exception occurred:
+tests/unit/lab/test_report_marks.py:268: in test_absent_native_frame_never_defaults_to_the_entry_or_child_fill
+    arrival = native_arrival(Profile.BASE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_report_marks.py:83: in native_arrival
+    result = runner(job, operands, original).replay(
+src/trader_lab/runner.py:758: in replay
+    finance=() if self.finance is None else self.finance.snapshots(),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_lab/finance.py:466: in snapshots
+    return tuple(
+           ^^^^^
+src/trader_lab/finance.py:469: in <genexpr>
+    row.engine.export_state(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:2546: in export_state
+    return CoreSnapshot(
+<string>:26: in __init__
+    ???
+src/trader_domain/venue_core.py:534: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:813: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:751: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+_ test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+_ test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+_ test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+_ test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+_ test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+_ test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+_ test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+_ test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger] _
+tests/unit/lab/test_report_marks.py:337: in test_every_capture_requires_its_independent_admitted_source_bytes
+    with pytest.raises(ValueError, match=r"REPORT_MARK_.*BYTE_ALLOCATION"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'
+E     Actual message: 'snapshot request scope/key/authority changed'
+=========================== short test summary info ============================
+FAILED tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE]
+FAILED tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS]
+FAILED tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE]
+FAILED tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS]
+FAILED tests/unit/lab/test_report_marks.py::test_absent_native_frame_never_defaults_to_the_entry_or_child_fill
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival]
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger]
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival]
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger]
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival]
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger]
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival]
+FAILED tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger]
+13 failed, 74 passed in 50.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T11:42:01.254924+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 187688, "steps": {"snapshot": {"exit": 0, "seconds": 95.1, "tail": "{\"files\": 3129, \"directories\": 225, \"skipped\": 0}", "files": 3129, "directories": 225, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 54.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 74}, "deselected": 0, "failures": [{"id": "tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE]", "kind": "failed", "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e", "lines": ["E   ValueError: snapshot request scope/key/authority changed", "E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS]", "kind": "failed", "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e", "lines": ["E   ValueError: snapshot request scope/key/authority changed", "E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE]", "kind": "failed", "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e", "lines": ["E   ValueError: snapshot request scope/key/authority changed", "E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS]", "kind": "failed", "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e", "lines": ["E   ValueError: snapshot request scope/key/authority changed", "E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/lab/test_report_marks.py::test_absent_native_frame_never_defaults_to_the_entry_or_child_fill", "kind": "failed", "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e", "lines": ["E   ValueError: snapshot request scope/key/authority changed", "E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}, {"id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger]", "kind": "failed", "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'", "E     Actual message: 'snapshot request scope/key/authority changed'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE]
+  - failed: tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS]
+  - failed: tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE]
+  - failed: tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS]
+  - failed: tests/unit/lab/test_report_marks.py::test_absent_native_frame_never_defaults_to_the_entry_or_child_fill
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival]
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger]
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival]
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger]
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival]
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger]
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival]
+  - failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger]
+RED DIAG-P15-FIRE-PERIODIC-REPAIR-XB-20261203: pytest-B: 14 finding(s)

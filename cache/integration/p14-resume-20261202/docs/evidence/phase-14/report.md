@@ -1,16 +1,302 @@
 # Phase 14: learning engine
 
-USER STOP 2026-12-03: product work and helpers are paused until an explicit resume.
-Only preserving and synchronizing the existing work is active. Product source d0ee58063d
-is pushed; the older uncommitted entry/report/Autopsy drafts are saved unchanged as
-161353120d, 7fb7dc38a7 and 8c5e796b96 on their own paused branches. All source-only
-and UNRUN limits below remain; none becomes phase acceptance. The user explicitly
-authorized waiting for the original sync lock to release, without breaking it.
+STOPPED 2026-12-03 by the user's explicit stop/save/sync instruction. All owned
+source work, helpers, reviews and tests are halted until explicit resumption.
+Phase remains OPEN; the one remaining-work list below and every RED/UNKNOWN/
+UNRUN/native/final obligation are preserved. No product answer is pending.
 
+Root product3e136e9991e3e887504792e4e3690a038853f0c0 is saved/pushed. The policy
+candidate4ca8ef268c9a62864e7f5154a0fd25c78d73e4da is clean and remote-matched.
+Entry native integration WIP is saved/pushed as
+ffc88911d0093773abbbb7f52e9b704ad10c79c3, tree
+9476c68f9acae79764863e663f55ef51e76fca5c, SOURCE_UNREVIEWED/runtime UNRUN;
+manifest e5f7cc57ac760b51582b15d8da460c266da64fbfff3469b69c2b9bc5e08e1476
+is unchanged. Native learning factory423acd03cd7a685240b9e11c245de1e25d4a2a0b
+remains saved WIP. Saving a candidate grants no source or runtime acceptance.
+
+Latest policy4ca nonqualifying x86 diagnostic ended35PASS/20FAIL in61.8s:
+19 failures are unexecuted async test-driver bodies in the registration harness;
+one control expected the previous parent error but received the real nested
+child deadline error at the same immutable horizon. Subsequent assertions were
+not reached. No production deadline behavior was weakened to satisfy a regex.
+Archive b02c00657db97f13261adba592feb2e756f28a8f8df3a8ad786e4a7cb600ce81
+is preserved (7836B/7members); failed/affected repairs remain suspended.
+
+The coupled R2 source3e136 has integrated Source C0 and affected static passes.
+Its diagnostic was interrupted by the user STOP: outer session39876 exit1;
+the original diagnostic has no terminal test result. Partial failures remain
+partial evidence, with no passed or completed grade. Recorded host PID351716
+and exact-owned Docker label are now absent. Truthful cleanup metadata and the
+unchanged partial logs are archived as
+00860beab20ebb7ee864addf58f2124207c8872457946a1411a23de7f0201f56 (1846B).
+
+Source is saved by Git; canonical cache/memory publication still requires the
+sole original sync coordinator's actual immutable ref and named readback.
+P8 handed that coordination to RootP6; P14 starts no competing sync/watch and
+preserves locks, deletion refusals and original suffix/size exclusions. ZIP
+archives and oversized raw stdout stay local under that policy. Earlier19/19
+readback at7365784a10079defb169a89b7f6c83581a8c1e29 is historical only.
+
+The following resume context and measured results precede the current STOP.
 RESUMED under P14-RESUME-TEST4-20261202. Continue actual implementation on the same
 PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 and
 specific shared-capacity allocation; historical evidence keeps its original target.
 Phase remains OPEN; formal dependency is closed P5, not formal P13 acceptance.
+
+Current measured repair checkpoint (2026-12-03), still OPEN and diagnostic only:
+
+The original shared-owner read repair7008e159fb7ac6138a023bf3d9661ef135269840
+is now received with SAME Source C0 and actual29PASS/0FAIL in129.1s, no skips or
+deselection. This executes all three archived-native read cases, four new owner
+controls, parent narrowing and the relevant real SQL/authorizer/rollback guards.
+The owner lease covers native FULL preamble, payload and metadata retirement.
+A genuine primary SQL error and later cleanup deadline both remain visible;
+normal VM timeout translation and legacy financial call/run behavior are intact.
+Original archive3890B/7members/SHAe3c2e3ff5258d8baf0fec4496347873206ee28ec1ee6654c333667e351534eb6
+has verified clean exact source, CRC/raw bytes and ownedDocker0. The older a7
+2PASS/1FAIL below is historical and only this failed/affected scope supersedes it.
+
+The original retained ENTRY coordinator3a2baa129aee65235abf458655e55934291edf05
+also executed11PASS/0FAIL in18.3s on an owned immutable detached source checkout.
+Actual Core/PAPER Store writes, contiguous progress/PAPER ACK, generation and
+lifetime controls passed in their explicitly declared metadata-actor scope.
+This does not prove a native admitted order or the default production caller.
+Archive3178B/7members/SHAa98ea7f467284f9637dfc9f92c799bd86265488d7787e660502ea08cba39c639
+is verified source-clean/CRC/raw/ownedDocker0. The required five actual resource
+allocations, pre-first-ENTRY injection and Root factory remain implementation
+work, not values inferred from this fixture. Every result remains diagnostic.
+
+The coupled original secret-admission/knowledge source is saved atf8ac562d338a5ca3a1ffad04c9d701ac5763e222.
+The follow-up review also identified a global redaction consequence: after
+masking its newly recognized bare payload, dotted TVK1/JWT output could retain
+prefix/check material. This did not expose a usable 32-byte key, but violated
+whole-native-span masking. The bounded redactor repair masks a detected cross-dot
+credential as one whole value and keeps ordinary dotted-name segment behavior.
+The original native encoder corpus now checks complete redaction as well as card
+and metadata admission. Static7 passed; source review/behavior remain OPEN.
+
+Its SAME review found a real bare-token omission: the original device codec
+emits canonical43-character UNPADDED text, while f76 only caught its envelopes,
+cookies and padded form. The native canary helper omitted that bare form. The
+bounded successor keeps one predicate and delegates fixed-size candidates to the
+original native parser, and adds the original encoder's bare value to the same
+canary corpus. Static7 passed; Source C0/behavior remain OPEN until review and
+actual failed/affected controls. No secret or prompt/supplier authority is
+inferred from a wrapper or a passing shape check.
+It replaces the false-positive sink-scanner OR with the corrected original
+config predicate used at both boundaries; raw lint/hash/caps/FLAG remain intact.
+The actual synthetic native canary helper and P17's original minimal token/cookie
+codec close its real imports. Seven-file static checks passed; source review and
+Linux behavior remain OPEN, with no HUMAN supplier/Store/prompt attachment claim.
+
+The received original linear-risk delegation on exact90eb3fa6a56882b56dbbea176caeed7ec84a8ec6
+now executed111PASS/0FAIL in4.6s (six direct kernel cases and the existing record
+scope), without skips/deselection. The interval reopen repair on exactd946a5d03483807afa7d1cf656cf7686fe84181a
+also executed1PASS in11.3s. Together with the15 unchanged publisher successes,
+all16 logical publisher controls pass by explicit old/new association, not as a
+single new-head qualifying run. Verified original archives respectively3213B/7
+members/SHAe4676fea24a5d8acbd8584196ef8b5cb7b9fb4888abea18f7c57ead4146e3081
+and3251B/7members/SHA7ad09723ccd861935beea8de40065d5a6547ab392689baf31a2d3b715c0b3c58;
+clean exact source, CRC/raw bytes and ownedDocker0 were proved for each.
+
+Archived-reader a7b3 executed2PASS/1FAIL, pytest step149.0s. The strict observer
+identified a real shared-owner gap: WriterThread._work runs native FULL PRAGMA
+checks before the reader callback, and audit-prefix metadata SQL after its inner
+lease exits. Thus wrapping only reader SQL is insufficient. The existing native
+resource/cancellation cases passed, while the first case stopped at this lease
+assertion before cash assertions. Archive7101B/7members/SHA9db4ac47b4d2f9d580e2366ec240c3d45549f9fd4bf0ba7c96196571bf5002c2
+is verified/source-clean/ownedDocker0. The additive readonly run_read proposal
+uses the same original executor/admission/retirement and read/narrow lease around
+unchanged _work; old financial call/run behavior and FULL/health guards remain.
+P19 confirmed no active overlap in its named spans; its fixed-snapshot hooks are
+preserved by direct preimage comparison. Candidate source/review/controls remain
+OPEN. No observer restriction, new connection or deadline renewal substitutes
+for the real first/last SQL bound.
+
+- Exact a203c2194bc5f290f866fcb07590a3d104b74a4e passed75/76 selected cases
+  in492.98s. The two former terminal post-COMMIT debt controls and complete-fill
+  proof now pass: the decoder carries the original checked reduction projection,
+  not an unproved subset. Its one failure occurred earlier in native leverage
+  setup (readback None), before the retained query. Test-only passive840d955
+  repeated both relevant native-parent cases:2PASS, pytest step102.4s. The unknown
+  setup cause did not recur; no production timeout/cap/guard was changed.
+- Native policy controls passed by bounded association:19PASS on c37 plus the
+  sole repaired storage-fixture case on4bad2b39773fe0179b37f745dca8e2922e7822ed
+  (1PASS20.7s). The original valid SHADOW-to-PAPER DEMOTE/CAS/audit path supplies
+  the old LR44 pin; HOLD cannot create a demotion pin. Unchanged108 catalog and
+  9 export successes retain their own original heads. This is not a20-case run
+  on one new head and grants no HUMAN or financial-effect ACK.
+- Contiguous ENTRY source recovery d41 passed9/10. The remaining control had an
+  invalid leg1 test identity, before recovery code. Test-only5da2bb7441779d1558d52dfac45a28ff7cf0c619
+  repaired that identity and passed the one failed case (1PASS12.6s). Product
+  bytes and all10 case bodies are unchanged. Core progress remains ACK_PENDING
+  until the actual PAPER acknowledgement/current-generation join is composed.
+- The original EVAL_INTERVAL publisher5aefb84327facea2dd7466039b8f27055cf9e18e
+  passed15/16 in23.88s. The remaining test compared the pre-close head with a
+  reopened Core head that legitimately adds SQLITE_STARTUP_GRADE. Test-onlyd946a5d
+  now compares the exact post-open head before/after replay, preserving cold
+  verification, original Stored equality and exactly one interval event. The
+  failed-only follow-up is not claimed passed here.
+- SAME review closed Source C0 on archived PAPER readera7b3aa20e4b773724ff0213f99bf90490c050085:
+  first SQL runs inside the actual read lease and SQL LIMIT respects signed64
+  representation without reducing the caller allocation. Its native DATA keeps
+  exact archived checkpoint/Saved/fills/commission/realized-PnL and quality;
+  missing intent/risk/pre-entry/mode/twin/funding ownership remains explicit.
+- The single original P12 linear initial-risk kernel is received byte-exact
+  (69bcd4fc76670513b79a6a45dc7f69c6885f5e97). Shortfall delegates its existing
+  Fraction expression once; all source/quantity/linear/zero guards and per-horizon
+  role evidence are unchanged. SAME review C0 and scoped static4 PASS; direct
+  literal tests remain UNRUN. No inverse/FX/R-unit custody is inferred.
+
+Original verified archives for these results retain their own scopes and grades:
+native75:7b4121d212f558b6bf6595a44c080bb786641a353192a53c8724bb87648a6a4d;
+passive2:52e88c197fd1164342835a563b698d92704145fd6090db0ff0bf074a83547d94;
+policy1:b1f161d6c96054e2cf323f3edcb651b02ff0f325d2a0c16e7bd71fd8d3ed4bd2;
+ENTRY1:dc13cf17a3d59d424d90c8acf73ae19b0305914008c0bfb1e92646ec2cc259af;
+interval15/1:0650f884369f158b26132797976d3c871efd90116fe21c1bdbe9fe79bf3180c9.
+All have exact clean source, verified member/CRC/bytes and owned Docker0;
+none establishes native test4 or phase acceptance. Historical REDs below remain
+historical and are superseded only by the stated failed/affected association.
+
+The actual P6 owner confirms no per-drain CoreWork allocation supplier exists.
+P14 owns the candidate native learning allocation/lifetime hook; original ENTRY
+custody must be injected before PAPER service start, and learning/retune borrowers
+retire before PAPER/Core. Real production context, native policy/effect owners,
+source-backed C1 values and the qualifying whole/native train remain OPEN.
+Original sync19516 terminated EXIT1 on git write-tree120s; its up57368/conflicts0
+is not a publication proof. Deletion/suffix/size refusals were preserved and the
+sole sync coordinator received the terminal; no competing sync was started.
+
+The latest reviewed source keeps the exact stored ledger ratio in
+`PaperObservation.net_r_exact`; legacy `net_r` remains display DATA, never an
+exact statistical source. Actual stored/page controls cover recurring1/3, absent
+ledger PnL, fresh PAPER quality and old None-omitted wire. EntryRiskProjection
+now references the original sealed risk record containing the USED Kelly snapshot
+when no earlier state-row reference exists; the trace is unchanged, its own hash
+is not written back, and legacy missing traces remain missing. This is a DATA
+reference, not native ENTRY custody. Same integrated source review C0 and scoped
+Ruff/format/compile/mypy PASS; behavioral evidence now has the diagnostic grade below,
+with qualifying/native acceptance still open.
+
+The bounded terminal follow-up on exact1f3d8929e85cb9c5d72c4b2883f002350f226ab4
+completed **3PASS/2FAIL** in166.43s, without skips/deselection. Both original
+native PPS cancellation variants and the direct native stop fill-ID join now pass.
+The two genuine terminal reconciliation controls still fail after actual
+completion/CLOSED persistence: the original decoder raises
+PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED. The opening PRIMARY origin
+contains opening fills, while a completed checkpoint also contains verified
+reductions; the owner is carrying the original checked reduction proof through
+that decoder. Equality is not being weakened to an unproved subset. Source3 and
+its real causal/safety controls remain under construction/review. Original
+archive11300B/7members,
+SHA56a0205065f61c3804a84452d656bff2e0c2bcbc820fe55e81dd27b25a0b0f71,
+verified source/CRC/bytes and ownedDocker0, no native/SSH. Diagnostic grade only.
+
+Whole official static check on exacta5c329c5f44e186ae4d5305c4192ea1d17351c35
+checked203 Python files; typing/style/fence checks passed. It remains RED only
+for three historical closed-P5 source pins (exit-evidence rows1609,1647,1683).
+Their original hashes/evidence were preserved. The one shared workflow owner is
+repairing the original historical-reference classification; no ledger repin or
+alternate qualification path is used. Canonical log is
+.cache/integration/p14-resume-20261203/static-a5c329c5/pregate.log.
+
+Latest failed/affected Linux result on exact
+`94eb705feab1751cbfc2c90451a4b928da1c3bb4`: **176PASS/0FAIL** in37.76s,
+with no skips or deselection. This executed the repaired canonical ENTRY custody
+reopen/replay/cancellation paths, original P9 per-horizon role evidence, legacy
+records, normalizer, training runtime and PaperObservation exact-R consumers.
+The four prior ENTRY codec failures did not recur. Source was clean and unchanged
+before/after; exact owned Docker query was empty, with no native or SSH dispatch.
+Official archive3323B/7members,
+SHAa07f4c3ed437f0ea9f4d921d97419e31fd356d7e867e644fb1f8afb33b690922,
+verified all member bytes and CRCs. This is DIAGNOSTIC_NOT_QUALIFYING, not phase
+acceptance. Actual contiguous native ENTRY recovery/ACK, mandatory pre-entry
+context, policy production binding and terminal reconciliation remain open.
+
+The original PAPER stop-to-completion path now passed in Linux on exact
+`35873bdfe256089dad4b39b67dd090f5779da1fa`: the real owned PAPER order/stop publishes
+one TRADE_COMPLETED in the original checkpoint FULL. The selected compiled-rule
+and original P10 factory controls also passed. The complete diagnostic selected
+56 cases: **48PASS/8FAIL**, no skips/deselection, pytest step445.6s. Open failures
+are two real terminal-reconciliation debt assertions, one cancellation control
+waiting on the wrong outer observer, one older direct checkpoint fill join,
+and four auxiliary ENTRY envelope reopen/replay codec mismatches. The latter
+passed in the176-case follow-up above; the native debt causes are still being
+measured without clearing a guard/debt to pass a test.
+This is DIAGNOSTIC_NOT_QUALIFYING and no native/router/phase acceptance follows.
+Official archive16,042,129B,
+SHAad641071dfed46fbe83f48c806aa032f3813f7612f8b18c622a2efdb488eee83,
+verified every member/CRC/byte, clean before/after source and ownedDocker0/SSH0.
+The original stdout is102,368,108B because pytest expanded nested owner assertions;
+it stays canonical/local under the existing25MiB file policy, and the ZIP remains
+excluded by its suffix. Future owned assertions will report bounded scalar facts.
+
+The native MonitorPolicy follow-up on actual P16 carrier7d5811 completed
+**126PASS/2FAIL** in69.69s, without skips/deselection. The original absent
+three-duration cause is repaired by the owner's b514 declarations; all108
+original catalog cases passed. Two own controls supplied a non-Decimal LR44 pin
+and expected presentation scale before the original PolicyEntry canonical codec.
+The test-only successor1677 uses the actual native contracts; product source is
+byte-identical. Its20 affected controls plus9 original export controls are frozen
+for the official follow-up, with no outcome inferred here. Original RED archive
+5682B/7members/SHA690ba28a00401546a1c48b27811e8ec83be256e454fc1fa35958859efc70cd49,
+exact clean source/ownedDocker0 verified, no native/SSH. The prior27c521
+5PASS/10FAIL archivecb55dab9 remains historical. No HUMAN issuer/effect ACK or
+phase acceptance follows from catalog or DATA publisher checks.
+
+Latest failed/affected checkpoint: original Linux x86 diagnostic on exact
+`cc496a6e67da2384549d71930f04f71612e69145` completed **342PASS/0FAIL** in62.90s,
+without skips or deselection. This scope executed H8 registry/default consistency,
+selected native configuration bounds and physical SQL deadlines, migration13
+upgrade/rollback/FK/append-only/reopen, independent Core/PAPER clock capture,
+original training runtime, exact sealed m_learn projection and both previously
+failing service/pin fixtures. The original soft threshold remains strict greater
+than; the test now uses its actual golden alarm. The service test waits on the
+actual held training event, after its unrelated startup adaptation HOLD.
+This is DIAGNOSTIC_NOT_QUALIFYING; native/qualification and the original stop path
+remain open. Original archive3627B,
+SHA06cb0177cec130d16a40b7c36cd0989d835b4d73268aef7cdb15817a5b1c09ee,
+verified all members/CRC/bytes, exact clean source before/after and ownedDocker0.
+No native/SSH ran. Raw records remain canonical; ZIP suffix exclusion is unchanged.
+
+Current measured runtime checkpoint: official Linux x86 DIAG on exact
+`53e96d1f056b0bcd9d581b909339ff0e81bd0b4c` completed **100PASS/3FAIL** in130.44s,
+with no deselection. The selected failed/affected scope includes all LearningCenter
+physical-deadline cases, original registered-rule cases, actual restart gaps,
+exact R/Kelly projections and the new normalization controls. These are diagnostic
+results, not qualification. The remaining failures are the original PAPER stop
+position/fill join, a service test waiting on an unrelated startup HOLD, and a
+soft-pin test supplying CUSUM score equal to its strict alarm boundary. The two
+fixtures were repaired and passed in the342-case follow-up; the native guard remains intact. Its passive
+observation proved native quantity0 and a saved STOP SELL fill while Trade was
+CLOSING with reduced_quantity0 and only the entry fill ID. The missing original
+stop-child application must run before terminal retention. Candidate826ba carries
+that source, but its added parent query under a trade lock has review P1 and is
+not adopted until a retained-operation repair preserves original serialization,
+deadline, cancellation and fresh source/cover checks outside I/O.
+
+The exact terminal run archive is
+`DIAG-P14-REPAIR-48F-OBS-XB-20261203.zip`,11958B,
+SHA50c098ff3fe9b2f716244dcdb3a7783a99c25efa4051eed48f6ffe4b9cb0b945.
+The official archive API verified every member/CRC/source byte, clean before/after
+head53e96, exact owned Docker query0/empty and no native/SSH dispatch. Previous
+c705 diagnostic302PASS/54FAIL in520.87s is preserved in its original33989B archive
+SHA750012524163d6562c9136d9b08bd13b534e20f2db613b51886b5a9574e4a005.
+The first ten462a failures did not recur. Raw canonical records travel by normal
+sync; ZIPs retain the original suffix-policy exclusion.
+
+Owner Claude explicitly released H8 registration2fc099, additive selected-settings
+getter954e (test-only correction7a6), and independent-clock migration7ea7 with
+**0013 reserved for P14**. They are now composed by ordinary merge, alongside
+reviewed unique sealed m_learn projection347bdb. SQL7/checksums/raw timestamps and
+all prior native configuration helpers remain unchanged. The eight approved H
+keys enter the actual registry; selected_pending reads original row/default and
+specific audit under the caller FULL/H/resource bounds. The forward migration
+rebuilds training/autopsy custody atomically with foreign keys enabled; it removes
+only the invalid cross-clock inequality. Their actual Linux upgrade/configuration
+and new operand controls passed in the342-case diagnostic; qualifying/native acceptance remains open. P6 carrier key/default deletions remain
+owned by P6 and will be preserved during actual carrier composition. These source
+joins create neither a HUMAN issuer nor an installed rule or native effect ACK.
 
 The current carrier adds executable TrainingRecorder and Core FULL/audit custody,
 Class S AdaptActivator/AdaptBook and recovery, durable ChangeGate/e-LOND/stages,
@@ -19,9 +305,14 @@ controls cover real SQL/CAS/rollback, restart, exclusion and cancellation. They
 are UNRUN on Linux at this checkpoint. P12 transferred the migration registry
 6+7, its eight exit names and the bounded P14 learning architecture contract.
 These are now composed on this carrier: 0006 is byte-identical to the original
-P12 SQL, and runtime fixtures use the production registry. The five-path native
-TRADE_COMPLETED publisher is being built on the released P6 c729 source; it is
-not included in this checkpoint or claimed as runtime acceptance.
+P12 SQL, and runtime fixtures use the production registry. The original native
+TRADE_COMPLETED publisher and exact failed-checkpoint reconciliation are now
+included from reviewed candidate30e4fa3d975d: only the six original source/test
+paths were integrated, without670 unrelated P6 ancestor paths. Actual TradeEffects
+are retained before await and published with original opening-plan/PaperSaved
+references in the same FULL and outbox. The six initial runtime cases failed upstream; the observed stop repair remains open. It
+still does not synthesize the missing normalized TrainingExample or establish
+service attachment or native acceptance.
 
 The first resumed x86 B diagnostic ran exact clean `462a5050f0966baa0729d65650ab0591c6947a79`:
 280 passed and 10 failed in 39.42 seconds, with no skips. Four new causal-order controls
@@ -33,7 +324,7 @@ its exact-source Docker count is zero, and its verified archive is
 `01616805407c65ec3944c81028cfd7501af0e60014a41f0742735d82cdce1a2e`.
 The separate publisher successor `6a4326f7f6` retains actual completion in the original
 checkpoint FULL and reconciles the same failed request against the original committed audit.
-Its delta review is C0; the before/after Linux witness is queued, and it is not integrated or accepted.
+Its bounded six-path source is now integrated through30e4; the actual stop-child prerequisite still blocks its positive runtime witness, with no acceptance inferred.
 
 The PAPER page reader now carries a fixed training-table audit cut and the raw continuation
 cursor even after all rows are filtered, while rechecking actual PAPER quality for every row.
@@ -102,8 +393,9 @@ The recorder, LearningRuntime and native Autopsy source forward the same absolut
 monotonic deadline to physical PAPER reads. EntryRiskProjection binds the full original
 accepted intent, verdict, approval and RiskCheckRecord without reevaluation. The sealed P10
 USED trace now supplies actual converted requested risk, ordered native multipliers and Kelly
-phase when retained. Legacy None bytes are preserved; unavailable m_learn and state references
-remain explicit None. The bounded neutral dependency and consumer delta is reviewed C0 with
+phase when retained. Legacy None bytes are preserved; unavailable m_learn stays None.
+The USED-state reference now names its original sealed record when no earlier
+state-row reference was retained; it does not claim a separate prior state row. The bounded neutral dependency and consumer delta is reviewed C0 with
 21 cases Linux UNRUN; actual P10 production capture and accepted ENTRY composition remain
 separate obligations.
 

@@ -1,0 +1,83 @@
+{
+  "base": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "incoming": "f06980dbc07f148bc9b53f729eeba4d05990c988",
+  "receiver_before": "a04551629877d570900d763b6cb038c60563e0a5",
+  "patch_sha256": "5a40c6c1091e049d522e28c33385e545652b742f911828d68aff7fd96593455e",
+  "claimed14": {
+    "deploy/router/brain_root_policy.py": {
+      "before": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "after": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
+      "after_blob": "3670617b1d17faf8d407943c06ce78d85da5b0a0"
+    },
+    "scripts/linux_cli_install_control.py": {
+      "before": "6aa7ae68dbb50d7b978095b0cbe729a9105c83faa0a6d5682470262266f2bac1",
+      "after": "c3ec9fcc1a00bf55a911bd388b60556f9d04a79f361efa0f25a94304f4954ec7",
+      "after_blob": "37cac23589b7662d065951dbc094b721085dfd8d"
+    },
+    "src/trader/sys/service/paper_execution.py": {
+      "before": "d0c149f4c13af5ce8c375b156f305a11e4db12c336ea439b536ca0b514c76f7f",
+      "after": "2e28e8a51f38d18789c6fe3f799ad2be6cd9a7a4fee97b40496c76fd9750622a",
+      "after_blob": "ed32e28d0eb3e1fdc56449429a7acd465047af03"
+    },
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+      "before": "4f5c61e1c58e9922d68d5d8856250d831f6a4749b4e0a748286a0c655b0e7bc3",
+      "after": "f1f7de8c3c09d0b23cc0d6bf73cbced9e3ea8b947702787caf159bbd1b221ba2",
+      "after_blob": "24233f7c2521dbd79e7f899d08c674bbec8dc928"
+    },
+    "tests/unit/deploy/test_brain_root_policy.py": {
+      "before": "928104374e80fa09a3a1a1b2bd1f51a31f3a546239210be18bce7d204fa2e5e2",
+      "after": "f412ccd2772a6e84cc62e6f9463aa48c952147bb82ad0f80d0dce6e333a86df3",
+      "after_blob": "b4c1adb465e1a5995eca37ea19d8c8c6028863b7"
+    },
+    "tests/unit/deploy/test_brain_status_cancel_native.py": {
+      "before": "4cab21a0f468a02befce036fa2bc1736eb5c62af198698483088500044d40efe",
+      "after": "8b87578adf3e4bfad321a5aa1cb241d0038098cb84d6a5ff9177837a386e9a93",
+      "after_blob": "79689828eaef194547c0a90d7deac90efc84c0be"
+    },
+    "tests/unit/risk/strategies.py": {
+      "before": "ed8851b5cd6fd6bfff55746de90e1d21f0a81e637b6224c1374d1b49cf9a70c5",
+      "after": "1c3f30528e0e98255679c7bcb6a88950ebe5ac1095894b224bc0c4469380d028",
+      "after_blob": "c2d9fb647178b393fc026fa8b93f2c1e30e5f2f9"
+    },
+    "tests/unit/risk/test_engine_app.py": {
+      "before": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c",
+      "after": "907e07d6356a02efba75f0b8cb219ef3874e888690b6e521df971559b24a4d42",
+      "after_blob": "f2969e73d6a3af5e117890fd3c789483f48aa973"
+    },
+    "tests/unit/risk/test_native_paper_prepared_entry.py": {
+      "before": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "after": "081d040697e8f255463f1b47c59c6c7003099218f9f58059e48c5bdfc0ae085e",
+      "after_blob": "5a207cf8c4d02ed9c1056d533350480412b7d3bd"
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py": {
+      "before": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "after": "2cd191dc4705a705e2a1f55cc3ab9319b77f0a338737a2a928ce6dfe290866c4",
+      "after_blob": "a67ad1fa3f2b65137f3d58f8f4a09f8cbd388392"
+    },
+    "tests/unit/risk/test_reservation_factory.py": {
+      "before": "85784f2c3e0857ce29d3aa4d3dddfdf7b3a596c87b6d1f058ae5e7952080d0d3",
+      "after": "11dfb0a22fe1bd62f0d56057aed847e6cb21b1becfba5f7bfc8de8f053450528",
+      "after_blob": "896765cd18bc74629e43c2f2444053031d5a5a61"
+    },
+    "tests/unit/scaffold/test_linux_cli_install_control.py": {
+      "before": "4c9094fe5ade7a0f9f724beeea6db3abc4e809ecd6289a4b95a653b9ded7dcd9",
+      "after": "e0d29d7766f460f84277afd15a9db833aa8aba2c21c9a145c381608241f05f4c",
+      "after_blob": "ca338ee04e1c50bdb3f0c3f6aedc749a04e3eed8"
+    },
+    "tests/unit/service/test_default_paper_execution.py": {
+      "before": "4c68153e1ea4a4cf5bf25dadb118f24ba859e91bfeb22a33b0a6fd6cf36bbd64",
+      "after": "821f523c746fe507e5049cc1161c1b5c3e50854bbf4ce6a45547e6b41414034c",
+      "after_blob": "d2d93eff3491af919fbff775f0664d43068fd210"
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "before": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "after": "9a37ece005d21730d2e1fce352f743458c2299d9599766e0c48f3d8ef53204c7",
+      "after_blob": "7af9f7b65d4a0c2b4f4455c8d479f7c3797e46c3"
+    }
+  },
+  "core11": "ALL_EXACT_C0_BYTES_UNCHANGED",
+  "parent_diagnostics": "source-bound DIAGNOSTIC_NOT_QUALIFYING; not combined/native acceptance",
+  "risk_rate": "FINAL_SUCCESSOR_PENDING_P6",
+  "P17_absolute_SQL_horizon": "NOT_IN_THIS_DELTA",
+  "qualification": "UNRUN_NO_ALLOCATION"
+}

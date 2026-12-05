@@ -1,0 +1,41 @@
+{
+  "base": "6e5831dc2628310ac8f5445b5d9c6a93e9b9440c",
+  "compile": "PASS_SYNTAX_ONLY_NO_IMPORT_RUNTIME",
+  "neutral_source": "870bfa5ee85894e0c3a846c438f44421d415fcce",
+  "patch": "transport-draft.patch",
+  "patch_sha256": "5f37fb78c98f85e1ae7cfdfaf747e5f56f5b8bfe05d86f47bbd3cbb115b156aa",
+  "paths": [
+    {
+      "after_blob": "0f0bc1c9c66f02c389cc3d3a1706fda8faeaa036",
+      "after_sha256": "af3c73b7b7c8fa557161aee88de6f015502e8bb1d83e525ffbcdc7cc054f42c2",
+      "before_blob": "dfb71550dcf5b2c1689c8524e213994ac1fd006a",
+      "path": "src/trader/sys/service/management_entry_capture.py"
+    },
+    {
+      "after_blob": "118e3435d484517d5b5bb55d5aeb56bcd3c458ef",
+      "after_sha256": "ea5d58a27d670c9782347f005f0bc38fa689b3610a4b7c0886306481cc780b07",
+      "before_blob": "f5ed90d9eb05a5d50ce0d1bc315dea8386fb2abf",
+      "path": "src/trader/sys/service/paper_plans.py"
+    },
+    {
+      "after_blob": "c34623930f84a5a9499d51d831eb8617cf826e33",
+      "after_sha256": "baf3da31e89c4ec1bc6dee1198e6314b2aadef2fa80bae08ff6a1ced5725b98d",
+      "before_blob": null,
+      "path": "src/trader_domain/brain_entry_terms.py"
+    },
+    {
+      "after_blob": "22459495378f7379ea404f4ec3390f2f2da38337",
+      "after_sha256": "7abbcef5032877401d479150d61d2733de9b5e7e05d29945a4ed7c3458b86378",
+      "before_blob": "ca81ddc4cfe79a812bc27afa9c864a29ad4ac03f",
+      "path": "src/trader_domain/exec_plan.py"
+    }
+  ],
+  "qualification": false,
+  "runtime": false,
+  "shared_held": [
+    "exec_plan.py PlanFacts/_entry_tif",
+    "PAPER original identity factory binding",
+    "TTL/partial CANCEL lifecycle and original read"
+  ],
+  "status": "DRAFT_CACHE_ONLY_NOT_ADOPTED"
+}

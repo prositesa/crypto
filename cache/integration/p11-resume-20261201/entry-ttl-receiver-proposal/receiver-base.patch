@@ -1,0 +1,1537 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -120,6 +120,8 @@
+     OrderState,
+     apply_evidence,
+ )
++from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
++from trader_domain.exec_plan import entry_expiry_mono_ns
+ from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
+ from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
+ from trader_domain.outage_model import classify_boot
+@@ -130,6 +132,8 @@
+     PaperSaved,
+     encode_transition,
+ )
++from trader_domain.plan_fire import ORIGIN_V3 as ENTRY_PLAN_V3
++from trader_domain.plan_fire import financial_plan_origin
+ from trader_domain.risk_book import RiskScope, _down
+ from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
+ from trader_domain.risk_intent import IntentEffect, RiskBook
+@@ -145,7 +149,14 @@
+ )
+ from trader_domain.risk_state import RiskState
+ from trader_domain.user_events import OrderEvent
+-from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder, VenueResult
++from trader_domain.venue_models import (
++    CancelRequest,
++    OrderRequest,
++    OrderStore,
++    VenueOrder,
++    VenueResult,
++)
++from trader_domain.venue_models import Tif as EntryTif
+ from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+@@ -1344,11 +1355,54 @@
+     )
+ 
+ 
+-def native_entry_cancel_data(
+-    text: str,
+-) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
+-    """Closed zero-fill cancel DATA; no Task, caller, currentness or FULL authority."""
++def _entry_cancel_expiry_data(value: dict[str, Any], primary: DispatchRecord) -> None:
++    """Closed original ENTRY/clock DATA; the native actor still issues it."""
++    text = value["primary_plan_json"]
++    raw = text.encode("ascii")
++    original = loads_strict(raw)
++    if type(original) is not dict or canonical_bytes(original) != raw:
++        raise InvalidCommit("PAPER_ENTRY_TTL_CANONICAL_PLAN_REQUIRED")
++    projected = (
++        loads_strict(financial_plan_origin(raw))
++        if original.get("format") == ENTRY_PLAN_V3
++        else original
++    )
++    if (
++        type(projected) is not dict
++        or projected.get("record_json") != canonical_bytes(primary.body()).decode("ascii")
++        or type(projected.get("facts_json")) is not str
++        or type(projected.get("request_json")) is not str
++    ):
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_PLAN_CHANGED")
++    facts = TypeAdapter(EntryPlanFacts).validate_json(projected["facts_json"], strict=True)
++    request = TypeAdapter(OrderRequest).validate_json(projected["request_json"], strict=True)
++    terms = facts.original_entry_terms
++    due = entry_expiry_mono_ns(facts)
++    observed = value["expiry_observed_mono_ns"]
++    if (
++        terms is None
++        or terms.entry_expires_mono_ns is None
++        or due is None
++        or request.tif is not EntryTif.GTX
++        or request.dispatch_key != primary.key
++        or facts.dispatch_key != primary.key
++        or request.scope != primary.scope
++        or request.key != primary.instrument
++        or request.client_id != primary.client_id
++        or type(observed) is not int
++        or observed < due
++        or (value["expiry_boot_id"], value["expiry_time_namespace"])
++        != (terms.boot_id, terms.time_namespace)
++    ):
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_EXPIRED_DOMAIN_REQUIRED")
++
++
++def _entry_cancel_document(text: str) -> tuple[dict[str, Any], bool]:
+     value = loads_strict(text.encode("ascii"))
++    expiry = (
++        isinstance(value, dict)
++        and value.get("format") == "trader.native-paper-entry-cancel-origin.v2"
++    )
+     fields = {
+         "format",
+         "phase",
+@@ -1359,21 +1413,52 @@
+         "record_json",
+         "outcome_json",
+     }
++    if expiry:
++        fields |= {
++            "primary_plan_json",
++            "expiry_observed_mono_ns",
++            "expiry_boot_id",
++            "expiry_time_namespace",
++        }
+     if (
+         not isinstance(value, dict)
+         or set(value) != fields
+         or canonical_bytes(value) != text.encode("ascii")
+-        or value["format"] != "trader.native-paper-entry-cancel-origin.v1"
++        or value["format"]
++        not in {
++            "trader.native-paper-entry-cancel-origin.v1",
++            "trader.native-paper-entry-cancel-origin.v2",
++        }
+         or value["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
+-        or any(type(value[field]) is not str for field in fields - {"outcome_json"})
++        or any(
++            type(value[field]) is not str
++            for field in fields - {"outcome_json", "expiry_observed_mono_ns"}
++        )
+         or ((value["phase"] == "PROTECTION_OUTCOME") != (value["outcome_json"] is not None))
+     ):
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_ORIGIN_REQUIRED")
+-    for field in fields - {"format", "phase", "outcome_json"}:
++    json_fields = {
++        "primary_json",
++        "initial_order_json",
++        "current_order_json",
++        "request_json",
++        "record_json",
++    }
++    if expiry:
++        json_fields.add("primary_plan_json")
++    for field in json_fields:
+         if canonical_bytes(loads_strict(value[field].encode("ascii"))) != value[field].encode(
+             "ascii"
+         ):
+             raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_FIELDS_REQUIRED")
++    return value, expiry
++
++
++def native_entry_cancel_data(
++    text: str,
++) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
++    """Closed zero-fill cancel DATA; no Task, caller, currentness or FULL authority."""
++    value, expiry = _entry_cancel_document(text)
+     primary = DispatchRecord.from_body(loads_strict(value["primary_json"].encode("ascii")))
+     initial = TypeAdapter(OrderRecord).validate_json(value["initial_order_json"], strict=True)
+     current = TypeAdapter(OrderRecord).validate_json(value["current_order_json"], strict=True)
+@@ -1398,12 +1483,18 @@
+         or initial.scope != primary.scope
+         or initial.key != primary.instrument
+         or initial.family != primary.family
+-        or initial.state is not OrderState.ACKED
+-        or initial.cumulative_quantity != 0
++        or initial.state
++        not in ({OrderState.ACKED, OrderState.PARTIALLY_FILLED} if expiry else {OrderState.ACKED})
++        or (not expiry and initial.cumulative_quantity != 0)
++        or (expiry and not 0 <= initial.cumulative_quantity < initial.quantity)
+         or initial.order_id is None
+         or identity(current) != identity(initial)
+         or current.state
+-        is not (OrderState.CANCELED if value["phase"] == "PROTECTION_OUTCOME" else OrderState.ACKED)
++        not in (
++            {OrderState.CANCELED}
++            if value["phase"] == "PROTECTION_OUTCOME"
++            else ({OrderState.ACKED, OrderState.PARTIALLY_FILLED} if expiry else {OrderState.ACKED})
++        )
+         or record.key != DispatchKey(primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
+         or record.scope != primary.scope
+         or record.instrument != primary.instrument
+@@ -1424,6 +1515,8 @@
+         or request.venue_order_id is not None
+     ):
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_EXACT_OWN_ZERO_FILL_TARGET_REQUIRED")
++    if expiry:
++        _entry_cancel_expiry_data(value, primary)
+     wire = decode(WriteRequest, record.canonical_request)
+     if (
+         wire.params.get("origClientOrderId") != primary.client_id
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -196,6 +196,7 @@
+         NativePaperProtectionCensus,
+         ProtectionCheckpointDeliveryData,
+     )
++    from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
+     from trader_domain.management_command import ManagementRequest
+     from trader_domain.paper_financial import (
+         PaperFinancialCut,
+@@ -206,6 +207,7 @@
+     from trader_domain.risk_ports import GateAnswer
+     from trader_domain.risk_replay import DecisionContextV3
+     from trader_domain.risk_reservations import ReservationItem, ReservationLedger
++    from trader_domain.venue_models import OrderRequest
+ 
+     class _NativeEconomicVenue(Protocol):
+         @property
+@@ -2845,6 +2847,22 @@
+             self._configuration_publication,
+         )
+ 
++    def _read_native_entry_plan(
++        self, writer: WriterConnection, primary: DispatchRecord, *, deadline_ns: int
++    ) -> tuple[str, EntryPlanFacts, OrderRequest] | None:
++        self._verify_native_owner()
++        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
++            raise RepositoryConflictError("PAPER_ENTRY_TTL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
++        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
++            self._sync(writer, self._financial_scopes)
++            repository, journal = self._native_owner, self._risk
++            if repository is None or journal is None:
++                return None
++            actual = dict(repository.machine_snapshot().dispatches).get(primary.key)
++            if actual != canonical_bytes(primary.body()).decode("ascii"):
++                raise RepositoryConflictError("PAPER_ENTRY_TTL_CURRENT_PRIMARY_CHANGED")
++            return journal.original_primary_plan(writer, primary)
++
+     def _read_native_protection_origin(
+         self, writer: WriterConnection, publication_id: str, event_ordinal: int, *, deadline_ns: int
+     ) -> object:
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -61,6 +61,7 @@
+     apply_evidence,
+ )
+ from trader_domain.exec_plan import PlanFacts
++from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
+ from trader_domain.financial_job_scope import once_by_bytes_detached
+ from trader_domain.guard_wire import GateEffect, WriteRequest, decode
+ from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
+@@ -328,10 +329,10 @@
+             ):
+                 _native_primary_query_origin(self, origin)
+                 return self
+-            if (
+-                isinstance(origin, dict)
+-                and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+-            ):
++            if isinstance(origin, dict) and origin.get("format") in {
++                "trader.native-paper-entry-cancel-origin.v1",
++                "trader.native-paper-entry-cancel-origin.v2",
++            }:
+                 _validate_entry_cancel_event(self)
+                 return self
+             origin = self.financial_origin_projection(origin)
+@@ -796,10 +797,10 @@
+     if value.plan_origin_json is None:
+         return False
+     origin = loads_strict(value.plan_origin_json.encode("ascii"))
+-    return (
+-        isinstance(origin, dict)
+-        and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+-    )
++    return isinstance(origin, dict) and origin.get("format") in {
++        "trader.native-paper-entry-cancel-origin.v1",
++        "trader.native-paper-entry-cancel-origin.v2",
++    }
+ 
+ 
+ def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
+@@ -867,7 +868,7 @@
+         or actual.key != current.key
+         or actual.client_id != current.client_id
+         or actual.order_id != current.order_id
+-        or actual.executed_quantity != 0
++        or actual.executed_quantity != current.cumulative_quantity
+         or actual.status.value != "CANCELED"
+     ):
+         raise AuditIntegrityError("PAPER_ENTRY_CANCEL_SAVED_TARGET_OUTCOME_CHANGED")
+@@ -1080,10 +1081,10 @@
+     is_entry_cancel = False
+     if type(origin_json) is str:
+         document = loads_strict(origin_json.encode("ascii"))
+-        is_entry_cancel = (
+-            isinstance(document, dict)
+-            and document.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+-        )
++        is_entry_cancel = isinstance(document, dict) and document.get("format") in {
++            "trader.native-paper-entry-cancel-origin.v1",
++            "trader.native-paper-entry-cancel-origin.v2",
++        }
+         if is_entry_cancel:
+             native_entry_cancel_data(origin_json)
+     if not is_entry_cancel and (
+@@ -2764,6 +2765,49 @@
+             or economic.sequence >= setting_event.sequence
+         ):
+             raise AuditIntegrityError("PAPER_NATIVE_SETTING_ORIGINAL_OPERATION_RESULT_CHANGED")
++
++    def original_primary_plan(
++        self, writer: WriterConnection, primary: DispatchRecord
++    ) -> tuple[str, EntryPlanFacts, OrderRequest] | None:
++        """Original ENTRY provenance DATA from the same already-synced Writer."""
++        if primary.key.purpose is not DispatchPurpose.PRIMARY:
++            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_PRIMARY_REQUIRED")
++        body = canonical_bytes(primary.body()).decode("ascii")
++        rows = writer.query(
++            "SELECT event_id FROM event_outbox WHERE kind=? "
++            "AND json_extract(payload_json,'$.operation')='ENTRY' "
++            "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
++            (PAPER_RISK_EVENT_KIND, body),
++        )
++        writer.check_read_budget()
++        if not rows:
++            return None
++        if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
++            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_ENTRY_REQUIRED")
++        event = self._event(writer, rows[0][0])
++        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
++        text = value.plan_origin_json
++        if text is None:
++            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_PLAN_REQUIRED")
++        origin = PaperRiskEvent.financial_origin_projection(loads_strict(text.encode("ascii")))
++        if (
++            type(origin) is not dict
++            or origin.get("record_json") != body
++            or type(origin.get("facts_json")) is not str
++            or type(origin.get("request_json")) is not str
++        ):
++            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_PLAN_CHANGED")
++        facts = TypeAdapter(EntryPlanFacts).validate_json(origin["facts_json"], strict=True)
++        request = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
++        if (
++            facts.dispatch_key != primary.key
++            or request.dispatch_key != primary.key
++            or request.scope != primary.scope
++            or request.key != primary.instrument
++            or request.client_id != primary.client_id
++        ):
++            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_REQUEST_CHANGED")
++        return text, facts, request
+ 
+     def check_primary_core_projection(self, writer: WriterConnection, saved: PaperSaved) -> None:
+         """Replay the exact Core DATA/full ENTRY wire join, never issue a send."""
+--- a/src/trader/sys/service/management_entry_capture.py
++++ b/src/trader/sys/service/management_entry_capture.py
+@@ -15,6 +15,7 @@
+ 
+ from trader.config.settings import Settings
+ from trader.sys.service.management_settings import management_settings
++from trader_domain.brain_entry_terms import CapturedEntryTerms
+ from trader_domain.brain_ids import Sha256Hex
+ from trader_domain.brain_outputs import DecisionAction, DecisionV2, structured_view
+ from trader_domain.brain_records import (
+@@ -31,6 +32,20 @@
+ from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
+ 
+ _FORMAT: Final = "trader.native-management-entry-origin.v1"
++_FORMAT_TERMS: Final = "trader.native-management-entry-origin.v2"
++_TERM_FIELDS: Final = frozenset(
++    {
++        "decision_id",
++        "entry_ttl_min",
++        "valid_for_min",
++        "max_hold_min",
++        "entry_expires_utc_ns",
++        "dispatch_deadline_mono_ns",
++        "entry_expires_mono_ns",
++        "boot_id",
++        "time_namespace",
++    }
++)
+ _ACCEPTED_ENTRY_FIELDS: Final = 3
+ _FIELDS: Final = frozenset(
+     {
+@@ -75,6 +90,7 @@
+     parameter_values: tuple[ParamValue, ...]
+     tradfi_weekend_hold: bool
+     btc_shock_be: bool
++    original_entry_terms: CapturedEntryTerms | None = None
+ 
+     def __post_init__(self) -> None:
+         if type(self.intent) is not TradeIntent or type(self.decision) is not DecisionV2:
+@@ -101,12 +117,46 @@
+         checked_values(self.parameter_values)
+         _check_flag(self.tradfi_weekend_hold)
+         _check_flag(self.btc_shock_be)
++        terms = self.original_entry_terms
++        if terms is not None:
++            _check_entry_terms(intent, decision, terms)
++
++
++def _check_entry_terms(
++    intent: TradeIntent, decision: DecisionV2, terms: CapturedEntryTerms
++) -> None:
++    if (
++        type(terms) is not CapturedEntryTerms
++        or terms.decision_id != intent.decision_id
++        or (terms.entry_ttl_min, terms.valid_for_min, terms.max_hold_min)
++        != (decision.entry.ttl_min, decision.valid_for_min, decision.horizon.max_hold_min)
++        or any(
++            type(value) is not int or value < 0
++            for value in (
++                terms.entry_ttl_min,
++                terms.valid_for_min,
++                terms.max_hold_min,
++                terms.entry_expires_utc_ns,
++                terms.dispatch_deadline_mono_ns,
++                terms.entry_expires_mono_ns,
++            )
++        )
++        or terms.dispatch_deadline_mono_ns <= 0
++        or terms.entry_expires_mono_ns is None
++        or type(terms.boot_id) is not str
++        or not terms.boot_id
++        or type(terms.time_namespace) is not str
++        or not terms.time_namespace
++    ):
++        raise ValueError("management entry requires the original complete decision terms")
+ 
+ 
+ def capture_management_entry(
+     settings: Settings,
+     intent: TradeIntent,
+     accepted: tuple[DecisionV2, JournalEntry, JournalEntry],
++    *,
++    original_entry_terms: CapturedEntryTerms | None = None,
+ ) -> NativeManagementEntryOrigin:
+     """Bind the accepted owner's existing result; no parser or authority fallback."""
+     if (
+@@ -158,6 +208,7 @@
+         parameter_values=selected.parameter_values,
+         tradfi_weekend_hold=selected.tradfi_weekend_hold,
+         btc_shock_be=selected.btc_shock_be,
++        original_entry_terms=original_entry_terms,
+     )
+ 
+ 
+@@ -165,32 +216,46 @@
+     """Canonical closed origin bytes; no raw FINAL call or lifetime token is copied."""
+     if type(origin) is not NativeManagementEntryOrigin:
+         raise TypeError("native management entry origin required")
+-    return canonical_bytes(
+-        {
+-            "format": _FORMAT,
+-            "intent": loads_strict(TypeAdapter(TradeIntent).dump_json(origin.intent)),
+-            "decision": loads_strict(TypeAdapter(DecisionV2).dump_json(origin.decision)),
+-            "decision_record_hash": origin.decision_record_hash,
+-            "final_call_record_hash": origin.final_call_record_hash,
+-            "parameter_values": loads_strict(
+-                TypeAdapter(tuple[ParamValue, ...]).dump_json(origin.parameter_values)
+-            ),
+-            "tradfi_weekend_hold": origin.tradfi_weekend_hold,
+-            "btc_shock_be": origin.btc_shock_be,
+-        }
+-    )
++    data: dict[str, object] = {
++        "format": _FORMAT,
++        "intent": loads_strict(TypeAdapter(TradeIntent).dump_json(origin.intent)),
++        "decision": loads_strict(TypeAdapter(DecisionV2).dump_json(origin.decision)),
++        "decision_record_hash": origin.decision_record_hash,
++        "final_call_record_hash": origin.final_call_record_hash,
++        "parameter_values": loads_strict(
++            TypeAdapter(tuple[ParamValue, ...]).dump_json(origin.parameter_values)
++        ),
++        "tradfi_weekend_hold": origin.tradfi_weekend_hold,
++        "btc_shock_be": origin.btc_shock_be,
++    }
++    if origin.original_entry_terms is not None:
++        data["format"] = _FORMAT_TERMS
++        data["original_entry_terms"] = loads_strict(
++            TypeAdapter(CapturedEntryTerms).dump_json(origin.original_entry_terms)
++        )
++    return canonical_bytes(data)
+ 
+ 
+ def decode_management_entry(raw: bytes) -> NativeManagementEntryOrigin:
+     """Read only explicit stored values; absent legacy origins have no reconstruction."""
+     data = loads_strict(raw)
++    with_terms = type(data) is dict and data.get("format") == _FORMAT_TERMS
++    expected = _FIELDS | {"original_entry_terms"} if with_terms else _FIELDS
+     if (
+         type(data) is not dict
+-        or set(data) != _FIELDS
+-        or data["format"] != _FORMAT
++        or set(data) != expected
++        or data["format"] not in {_FORMAT, _FORMAT_TERMS}
+         or canonical_bytes(data) != raw
+     ):
+         raise ValueError("canonical closed management entry origin required")
++    terms = None
++    if with_terms:
++        terms_data = data["original_entry_terms"]
++        if type(terms_data) is not dict or set(terms_data) != _TERM_FIELDS:
++            raise ValueError("canonical complete original entry terms required")
++        terms = TypeAdapter(CapturedEntryTerms).validate_json(
++            canonical_bytes(terms_data), strict=True
++        )
+     origin = NativeManagementEntryOrigin(
+         intent=TypeAdapter(TradeIntent).validate_json(canonical_bytes(data["intent"]), strict=True),
+         decision=TypeAdapter(DecisionV2).validate_json(
+@@ -209,6 +274,7 @@
+             data["tradfi_weekend_hold"], strict=True
+         ),
+         btc_shock_be=TypeAdapter(bool).validate_python(data["btc_shock_be"], strict=True),
++        original_entry_terms=terms,
+     )
+     if management_entry_bytes(origin) != raw:
+         raise ValueError("management entry origin spelling differs")
+--- a/src/trader/sys/service/paper_entry_cancel.py
++++ b/src/trader/sys/service/paper_entry_cancel.py
+@@ -29,21 +29,26 @@
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderRecord, OrderState
++from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
++from trader_domain.exec_plan import entry_expiry_mono_ns, plan_entry_cancel
+ from trader_domain.guard_wire import GateOrigin
+ from trader_domain.outcomes import ClassifiedWriteOutcome
+ from trader_domain.paper_ports import encode_transition
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder
++from trader_domain.venue_models import Tif as EntryTif
+ from trader_domain.venue_write_binding import WriteOperation
+ 
+ if TYPE_CHECKING:
+     from trader.adapters.paper.venue import PaperVenue
+     from trader.marketdata.session import MarketHub
++    from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
+     from trader.sys.service.paper_financial_source import (
+         NativePaperFinancialSource,
+         _EconomicOperation,
+     )
+     from trader.sys.service.paper_order_records import NativePaperOrderRecords, _ActorOwner
++    from trader.sys.service.paper_plans import NativePaperPlans
+     from trader_domain.exec_journal import DispatchRecord
+     from trader_domain.paper_ports import PaperTransition
+     from trader_domain.venue_ports import DispatchToken
+@@ -61,6 +66,7 @@
+     operation: _EconomicOperation | None = None
+     outcome_data: tuple[str, str, int, str] | None = None
+     revoked: bool = False
++    expiry: tuple[str, EntryPlanFacts, ContextIdentity, int] | None = None
+ 
+ 
+ def _order_json(order: OrderRecord | None) -> str:
+@@ -89,7 +95,10 @@
+         or stage.actor is not actor
+         or stage.task is not task
+         or stage.revoked
+-        or owner.clock.monotonic_ns() >= stage.deadline_ns
++        or (
++            owner.clock.monotonic_ns() >= stage.deadline_ns
++            and not (terminal and stage.expiry is not None)
++        )
+         or actor.record(stage.primary.key) != stage.primary
+         or current is None
+         or (
+@@ -111,10 +120,133 @@
+             stage.initial.cumulative_quantity,
+         )
+         or current.state
+-        not in ({OrderState.ACKED, OrderState.CANCELED} if terminal else {OrderState.ACKED})
++        not in (
++            (
++                {OrderState.ACKED, OrderState.PARTIALLY_FILLED, OrderState.CANCELED}
++                if terminal
++                else {OrderState.ACKED, OrderState.PARTIALLY_FILLED}
++            )
++            if stage.expiry is not None
++            else ({OrderState.ACKED, OrderState.CANCELED} if terminal else {OrderState.ACKED})
++        )
+     ):
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_ZERO_FILL_TARGET_CHANGED")
+     return stage
++
++
++def _entry_ttl_target(
++    actor: NativePaperOrderRecords, key: DispatchKey, body: str
++) -> tuple[DispatchRecord, OrderRecord] | None:
++    if key.purpose is not DispatchPurpose.PRIMARY:
++        return None
++    order = TypeAdapter(OrderRecord).validate_json(body, strict=True)
++    if (
++        order.state not in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}
++        or order.order_id is None
++        or order.cumulative_quantity >= order.quantity
++    ):
++        return None
++    primary = actor.record(key)
++    if primary is None or primary.scope.book is not RiskBook.PAPER:
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_PRIMARY_REQUIRED")
++    cancel_key = DispatchKey(key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
++    if actor.dispatch_state(cancel_key) is not None:
++        return None  # The original retained cancel/status must be collected, never resent.
++    return primary, order
++
++
++async def _entry_ttl_saved(
++    actor: NativePaperOrderRecords,
++    source: NativePaperFinancialSource,
++    primary: DispatchRecord,
++    order: OrderRecord,
++    reader: ContextIdentityReader | None,
++    *,
++    deadline_ns: int,
++) -> tuple[str, EntryPlanFacts, ContextIdentity, int, int] | None:
++    saved = await source.original_primary_plan(actor, primary, deadline_ns=deadline_ns)
++    if saved is None:
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_FULL_REQUIRED")
++    plan_json, facts, request = saved
++    terms = facts.original_entry_terms
++    if request.tif is not EntryTif.GTX or terms is None:
++        return None
++    if reader is None:
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_IDENTITY_READER_REQUIRED")
++    measured = reader.measure()
++    if (measured.boot_id, measured.time_namespace) != (terms.boot_id, terms.time_namespace):
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
++    due = entry_expiry_mono_ns(facts)
++    if due is None:
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_CAP_REQUIRED")
++    now = _owner(actor).clock.monotonic_ns()
++    if actor.record(primary.key) != primary or actor.order(primary.key) != order:
++        raise InvalidCommit("PAPER_ENTRY_TTL_ACTUAL_TARGET_CHANGED")
++    return plan_json, facts, measured, now, due
++
++
++async def cancel_expired_entries(
++    actor: NativePaperOrderRecords,
++    source: NativePaperFinancialSource,
++    plans: NativePaperPlans,
++    *,
++    deadline_ns: int,
++) -> int | None:
++    """Use original FULL and the existing cancel owner; never renew entry expiry."""
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Original Source completes the economic actor before importing this stage.
++    from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Original defining actor ABI, also used by the existing cancel path.
++
++    owner, task = _owner(actor), asyncio.current_task()
++    if task is None or owner.runtime._open_source is not source:
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_SOURCE_TASK_REQUIRED")
++    plan_owner = plans._owned()
++    if (
++        records._engine(actor, owner)._plans is not plans
++        or plan_owner.runtime is not owner.runtime
++        or plan_owner.financial is not source
++    ):
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_PLANS_REQUIRED")
++    _origin, binding = financial._economic_bound(source)
++    if binding.economic is None or binding.economic.records is not actor:
++        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_PRIMARY_ACTOR_REQUIRED")
++    next_due: int | None = None
++    for key, body in tuple(owner.repository.machine_snapshot().orders):
++        target = _entry_ttl_target(actor, key, body)
++        if target is None:
++            continue
++        primary, order = target
++        saved = await _entry_ttl_saved(
++            actor, source, primary, order, plan_owner.entry_identity, deadline_ns=deadline_ns
++        )
++        if saved is None:
++            continue
++        plan_json, facts, measured, now, due = saved
++        if now < due:
++            next_due = due if next_due is None else min(next_due, due)
++            continue
++        if now >= deadline_ns:
++            raise TimeoutError("PAPER_ENTRY_CANCEL_DEADLINE_EXPIRED")
++        if task in owner.state.entry_cancels:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_PREVIOUS_PHYSICAL_DEBT")
++        cancel = plan_entry_cancel(
++            scope=primary.scope,
++            key=primary.instrument,
++            dispatch_key=DispatchKey(key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0),
++            entry_client_id=order.client_id,
++        )
++        stage = EntryCancelStage(
++            actor,
++            source,
++            task,
++            primary,
++            order,
++            cancel,
++            deadline_ns,
++            expiry=(plan_json, facts, measured, now),
++        )
++        owner.state.entry_cancels[task] = stage
++        await _cancel_one(stage)
++    return next_due
+ 
+ 
+ async def cancel_closed_entries(
+@@ -263,20 +395,28 @@
+     elif phase is not NativePaperSystemPhase.PROTECTION_OUTCOME or deadline_ns is not None:
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_PHASE_REQUIRED")
+     current = actor.order(stage.primary.key)
+-    origin = canonical_bytes(
+-        {
+-            "format": "trader.native-paper-entry-cancel-origin.v1",
+-            "phase": phase.value,
+-            "primary_json": canonical_bytes(stage.primary.body()).decode("ascii"),
+-            "initial_order_json": _order_json(stage.initial),
+-            "current_order_json": _order_json(current),
+-            "request_json": canonical_bytes(stage.request.model_dump(mode="json")).decode("ascii"),
+-            "record_json": canonical_bytes(record.body()).decode("ascii"),
+-            "outcome_json": _outcome(stage)
+-            if phase is NativePaperSystemPhase.PROTECTION_OUTCOME
+-            else None,
+-        }
+-    ).decode("ascii")
++    data: dict[str, object] = {
++        "format": "trader.native-paper-entry-cancel-origin.v1",
++        "phase": phase.value,
++        "primary_json": canonical_bytes(stage.primary.body()).decode("ascii"),
++        "initial_order_json": _order_json(stage.initial),
++        "current_order_json": _order_json(current),
++        "request_json": canonical_bytes(stage.request.model_dump(mode="json")).decode("ascii"),
++        "record_json": canonical_bytes(record.body()).decode("ascii"),
++        "outcome_json": _outcome(stage)
++        if phase is NativePaperSystemPhase.PROTECTION_OUTCOME
++        else None,
++    }
++    if stage.expiry is not None:
++        plan_json, _facts, measured, observed = stage.expiry
++        data.update(
++            format="trader.native-paper-entry-cancel-origin.v2",
++            primary_plan_json=plan_json,
++            expiry_observed_mono_ns=observed,
++            expiry_boot_id=measured.boot_id,
++            expiry_time_namespace=measured.time_namespace,
++        )
++    origin = canonical_bytes(data).decode("ascii")
+     native_entry_cancel_data(origin)
+     return _NativePaperSystemInput(
+         owner.repository,
+@@ -400,7 +540,12 @@
+     if facts is None:
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_VERIFIED_FULL_FACTS_REQUIRED")
+     order = stage.actor.order(stage.primary.key)
+-    if order is None or order.state is not OrderState.CANCELED or order.cumulative_quantity != 0:
++    if (
++        order is None
++        or order.state is not OrderState.CANCELED
++        or order.cumulative_quantity
++        != (stage.initial.cumulative_quantity if stage.expiry is not None else 0)
++    ):
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_REAL_TERMINAL_QUERY_STILL_OWED")
+     # These are historical DATA copied while the original receipt was live.
+     # Its registry lifetime is not extended or queried after native retirement.
+@@ -498,7 +643,8 @@
+         or actual.order_id != stage.initial.order_id
+         or actual.scope != stage.initial.scope
+         or actual.key != stage.initial.key
+-        or actual.executed_quantity != 0
++        or actual.executed_quantity
++        != (stage.initial.cumulative_quantity if stage.expiry is not None else 0)
+         or actual.status.value != "CANCELED"
+     ):
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_CANCELED_TARGET_REQUIRED")
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -228,6 +228,7 @@
+         _ReceiverQuery,
+     )
+     from trader.sys.service.retained_job import RetainedJob
++    from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
+     from trader_domain.market_models import HubQuoteStatistics24hRead
+     from trader_domain.paper_financial import PaperNativeProjection
+     from trader_domain.risk_inputs import NativePaperSourceV2
+@@ -512,7 +513,7 @@
+ 
+ @dataclass(frozen=True, slots=True)
+ class _EconomicBinding:
+-    # Do not create global weak-key value→Source→actor/plan/price-key cycles.
++    # Do not create global weak-key value -> Source -> actor/plan/price-key cycles.
+     # Actual operation loans retain these owners strongly only through reap.
+     records_ref: weakref.ReferenceType[object]
+     plans_ref: weakref.ReferenceType[object]
+@@ -3934,6 +3935,26 @@
+                 operation.binding.failures.append(cleanup)
+                 if failure is None:
+                     raise
++
++    async def original_primary_plan(
++        self, actor: object, primary: DispatchRecord, *, deadline_ns: int
++    ) -> tuple[str, EntryPlanFacts, OrderRequest] | None:
++        """Bounded original ENTRY read; no refresh or financial admission."""
++        origin, binding = _economic_bound(self)
++        economic, task = binding.economic, asyncio.current_task()
++        if economic is None or actor is not economic.records or task is None:
++            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_TTL_ORIGINAL_ACTOR_REQUIRED")
++        _economic_actor(economic, source=self)
++        now = origin.clock.monotonic_ns()
++        if type(deadline_ns) is not int or now >= deadline_ns:
++            raise NativePaperFinancialUnavailableError(
++                "PAPER_ENTRY_TTL_ORIGINAL_READ_BOUND_REQUIRED"
++            )
++        deadline = min(deadline_ns, now + origin.read_wait_ns)
++        paper = _paper(binding)
++        return await paper.owner.run(
++            lambda writer: paper._read_native_entry_plan(writer, primary, deadline_ns=deadline)
++        )
+ 
+     async def management_current_cut(
+         self,
+--- a/src/trader/sys/service/paper_plans.py
++++ b/src/trader/sys/service/paper_plans.py
+@@ -10,7 +10,7 @@
+ import asyncio
+ import weakref
+ from contextlib import contextmanager
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from typing import TYPE_CHECKING, cast
+ 
+ from pydantic import TypeAdapter
+@@ -42,6 +42,7 @@
+     management_entry_bytes,
+ )
+ from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
++from trader_domain.brain_entry_terms import CapturedEntryTerms
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_MS
+ from trader_domain.contract_family import ContractVenue
+@@ -72,6 +73,7 @@
+     from trader.risk.inputs import AuthoritySource
+     from trader.risk.native_paper import NativePaperRiskRepository
+     from trader.store.runtime import ConfigurationGeneration
++    from trader.sys.service.brain_account_context import ContextIdentityReader
+     from trader.sys.service.paper_clock import NativePaperClockBundle
+     from trader.sys.service.paper_financial_source import (
+         NativePaperFinancialSource,
+@@ -111,6 +113,7 @@
+     scope: VenueScope
+     settings: Settings
+     authorities: AuthoritySource | None
++    entry_identity: ContextIdentityReader | None
+     retained_requests: set[asyncio.Task[object]] | None
+     loop: asyncio.AbstractEventLoop
+     state: _State
+@@ -139,6 +142,7 @@
+     deadline_ns: int
+     management_entry_json: str | None
+     generation: ConfigurationGeneration | None
++    original_entry_terms: CapturedEntryTerms | None = None
+ 
+ 
+ @dataclass(slots=True)
+@@ -180,6 +184,7 @@
+         scope: VenueScope,
+         authorities: AuthoritySource | None = None,
+         retained_requests: set[asyncio.Task[object]] | None = None,
++        entry_identity: ContextIdentityReader | None = None,
+     ) -> None:
+         if (
+             type(scope) is not VenueScope
+@@ -250,6 +255,7 @@
+             scope,
+             source.settings,
+             authorities,
++            entry_identity,
+             retained_requests,
+             asyncio.get_running_loop(),
+             _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
+@@ -262,7 +268,30 @@
+         _check_owners(owner)
+         return owner
+ 
+-    async def capture_entry(self, intent: TradeIntent, *, deadline_ns: int) -> _EntryCapture:
++    def bind_entry_identity(self, reader: ContextIdentityReader) -> None:
++        """Bind the existing Core reader once before any retained entry operation."""
++        owner = self._owned()
++        if owner.entry_identity is reader:
++            return
++        if (
++            owner.entry_identity is not None
++            or owner.state.planned
++            or owner.state.final
++            or (
++                owner.retained_requests is not None
++                and any(not task.done() for task in owner.retained_requests)
++            )
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_ENTRY_IDENTITY_ALREADY_ACTIVE")
++        self._owner = replace(owner, entry_identity=reader)
++
++    async def capture_entry(
++        self,
++        intent: TradeIntent,
++        *,
++        deadline_ns: int,
++        original_entry_terms: CapturedEntryTerms | None = None,
++    ) -> _EntryCapture:
+         """Capture once in the original retained submit Task, before its locks."""
+         owner = self._owned()
+         task = asyncio.current_task()
+@@ -281,7 +310,10 @@
+             or owner.source.clock.monotonic_ns() >= deadline_ns
+         ):
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_REQUIRED")
+-        image, generation = await _capture_management_origin(owner, intent, deadline_ns=deadline_ns)
++        _capture_entry_domain(owner, intent, original_entry_terms)
++        image, generation = await _capture_management_origin(
++            owner, intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
++        )
+         _check_owners(owner)
+         if (
+             asyncio.current_task() is not task
+@@ -290,7 +322,7 @@
+             or owner.source.clock.monotonic_ns() >= deadline_ns
+         ):
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_CHANGED")
+-        captured = _EntryCapture(intent, deadline_ns, image, generation)
++        captured = _EntryCapture(intent, deadline_ns, image, generation, original_entry_terms)
+         owner.state.planned[task] = _RequestPlan(captured)
+         return captured
+ 
+@@ -378,10 +410,7 @@
+             held,
+             now_mono,
+             deadline_ns,
+-            management_capture=(
+-                request.capture.management_entry_json,
+-                request.capture.generation,
+-            ),
++            management_capture=request.capture,
+         )
+         if planned is not None:
+             owner.state.last_mono = planned.facts.now_mono_ns
+@@ -668,8 +697,37 @@
+     return request
+ 
+ 
++def _capture_entry_domain(
++    owner: _Owners, intent: TradeIntent, terms: CapturedEntryTerms | None
++) -> None:
++    """Measure the existing Core identity reader before any entry/venue lock."""
++    if terms is None:
++        return
++    reader = owner.entry_identity
++    if (
++        type(terms) is not CapturedEntryTerms
++        or reader is None
++        or intent.origin is not IntentOrigin.AI
++        or terms.decision_id != intent.decision_id
++        or terms.entry_expires_mono_ns is None
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_TERMS_REQUIRED")
++    current = reader.measure()
++    now = owner.source.clock.monotonic_ns()
++    if (
++        (current.boot_id, current.time_namespace) != (terms.boot_id, terms.time_namespace)
++        or now >= terms.dispatch_deadline_mono_ns
++        or now >= terms.entry_expires_mono_ns
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_WINDOW_UNAVAILABLE")
++
++
+ async def _capture_management_origin(
+-    owner: _Owners, intent: TradeIntent, *, deadline_ns: int
++    owner: _Owners,
++    intent: TradeIntent,
++    *,
++    deadline_ns: int,
++    original_entry_terms: CapturedEntryTerms | None = None,
+ ) -> tuple[str | None, ConfigurationGeneration | None]:
+     """Capture the original AI entry inside its retained operation, before TX1.
+ 
+@@ -691,7 +749,13 @@
+     accepted = authorities.accepted_entry(intent.decision_id)
+     if accepted is None:
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_UNAVAILABLE")
+-    captured = capture_management_entry(owner.source.settings, intent, accepted)
++    captured = (
++        capture_management_entry(owner.source.settings, intent, accepted)
++        if original_entry_terms is None
++        else capture_management_entry(
++            owner.source.settings, intent, accepted, original_entry_terms=original_entry_terms
++        )
++    )
+     image = management_entry_bytes(captured).decode("ascii")
+     after = await owner.source.core.run(owner.source.store.configuration_generation)
+     _check_owners(owner)
+@@ -712,7 +776,7 @@
+     before: int,
+     deadline_ns: int,
+     *,
+-    management_capture: tuple[str | None, ConfigurationGeneration | None],
++    management_capture: _EntryCapture,
+ ) -> _Planned | None:
+     active = _active(owner)
+     if active is None:
+@@ -765,6 +829,7 @@
+         now_mono_ns=end,
+         gtd_s=owner.settings.get(EXEC_ENTRY_GTD_S),
+         gtx_ttl_s=owner.settings.get(EXEC_ENTRY_GTX_TTL_S),
++        original_entry_terms=management_capture.original_entry_terms,
+         resting_allowed=owner.settings.get(EXEC_ENTRY_RESTING_ALLOWED),
+         remainder_policy=RemainderPolicy(owner.settings.get(EXEC_ENTRY_REMAINDER_POLICY)),
+         protection_deadline_mono_ns=end
+@@ -779,7 +844,8 @@
+         _json(InstrumentRiskSpec, spec),
+         _json(PlanFacts, facts),
+         *_root_with_coordinate(owner.repository, view, deadline_ns),
+-        *management_capture,
++        management_capture.management_entry_json,
++        management_capture.generation,
+     )
+ 
+ 
+@@ -795,6 +861,13 @@
+     if type(configuration) is not NativePaperConfigurationOwner:
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
+     now = owner.source.clock.monotonic_ns()
++    terms = planned.facts.original_entry_terms
++    if terms is not None and (
++        terms.entry_expires_mono_ns is None
++        or now >= terms.dispatch_deadline_mono_ns
++        or now >= terms.entry_expires_mono_ns
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_WINDOW_EXPIRED")
+     held = _held(owner, planned.approved)
+     if (
+         now < planned.facts.now_mono_ns
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -67,11 +67,13 @@
+     from trader.risk.clock_source import OwnedClockConfig
+     from trader.risk.inputs import AuthoritySource
+     from trader.risk.native_paper import NativeQuoteInputs
++    from trader.sys.service.brain_account_context import ContextIdentityReader
+     from trader.sys.service.paper_clock import NativePaperClockBundle
+     from trader.sys.service.paper_execution import NativePaperExecution
+     from trader.sys.service.paper_runtime import NativePaperRuntime
+     from trader.sys.service.tool_intake import ToolSubmission
+     from trader_domain.ai_health import AiHealthPort
++    from trader_domain.brain_entry_terms import CapturedEntryTerms
+     from trader_domain.risk_intent import TradeIntent
+ 
+     class _ChildParent(Protocol):
+@@ -443,9 +445,23 @@
+         owner = _required_service_execution(self)
+         return await owner.submit(intent, deadline_ns=deadline_ns)
+ 
+-    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
++    def bind_entry_identity(self, reader: ContextIdentityReader) -> None:
++        """Bind the existing Core clock-domain reader before its first retained entry."""
++        _required_service_execution(self).bind_entry_identity(reader)
++
++    async def submit_tool(
++        self,
++        intent: TradeIntent,
++        *,
++        deadline_ns: int,
++        original_entry_terms: CapturedEntryTerms | None = None,
++    ) -> ToolSubmission:
+         owner = _required_service_execution(self)
+-        return await owner.submit_tool(intent, deadline_ns=deadline_ns)
++        if original_entry_terms is None:
++            return await owner.submit_tool(intent, deadline_ns=deadline_ns)
++        return await owner.submit_tool(
++            intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
++        )
+ 
+     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
+         """Collect through the owned intake after an actual paired MARKET observation."""
+--- /dev/null
++++ b/src/trader_domain/brain_entry_terms.py
+@@ -0,0 +1,38 @@
++"""Original entry terms DATA shared by the brain and existing PAPER owners.
++
++The optional lifetime fields preserve historical construction. Absence is not
++an executable horizon; native callers must bind the actual owner and records.
++No clock, I/O, timer, publication or financial permission is created here.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from trader_domain.risk_intent import TradeIntent
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class CapturedEntryTerms:
++    """Original raw durations and immutable execution bounds, without renewal."""
++
++    decision_id: str
++    entry_ttl_min: int
++    valid_for_min: int
++    max_hold_min: int
++    entry_expires_utc_ns: int
++    dispatch_deadline_mono_ns: int
++    entry_expires_mono_ns: int | None = None
++    boot_id: str | None = None
++    time_namespace: str | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class PreparedBrainEntry:
++    """The SAME intent and captured terms retained through one original operation."""
++
++    intent: TradeIntent
++    deadline_ns: int
++    entry_terms: CapturedEntryTerms
+--- a/src/trader_domain/exec_plan.py
++++ b/src/trader_domain/exec_plan.py
+@@ -8,8 +8,11 @@
+ from dataclasses import dataclass, replace
+ from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
+ from enum import StrEnum
+-from typing import Final
+-
++from typing import Annotated, Final
++
++from pydantic import Field
++
++from trader_domain.brain_entry_terms import CapturedEntryTerms
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import Side
+ from trader_domain.exec_ids import (
+@@ -213,6 +216,9 @@
+     # Supplemental planning DATA. The native producer must bind the status to
+     # its original risk result; absent metadata never means a known absent root.
+     liquidation_status: LiquidationStatus | None = None
++    original_entry_terms: Annotated[
++        CapturedEntryTerms | None, Field(exclude_if=lambda value: value is None)
++    ] = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -323,6 +329,37 @@
+     return _rounded(cap, spec.tick, up=side is Side.SELL)
+ 
+ 
++def entry_expiry_mono_ns(facts: PlanFacts) -> int | None:
++    """Original GTX due DATA; no clock, renewal, timer or send permission."""
++    terms = facts.original_entry_terms
++    if terms is None:
++        return None
++    if (
++        type(terms) is not CapturedEntryTerms
++        or any(
++            type(value) is not int or value < 0
++            for value in (
++                terms.entry_ttl_min,
++                terms.valid_for_min,
++                terms.max_hold_min,
++                terms.entry_expires_utc_ns,
++                terms.dispatch_deadline_mono_ns,
++                terms.entry_expires_mono_ns,
++            )
++        )
++        or terms.entry_expires_mono_ns is None
++        or type(terms.boot_id) is not str
++        or not terms.boot_id
++        or type(terms.time_namespace) is not str
++        or not terms.time_namespace
++    ):
++        raise ValueError("E2_ORIGINAL_ENTRY_TERMS_REQUIRED")
++    return min(
++        facts.now_mono_ns + facts.gtx_ttl_s * _NS,
++        terms.entry_expires_mono_ns,
++    )
++
++
+ def _facts(approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanFacts) -> None:
+     if type(facts) is not PlanFacts or type(facts.scope) is not VenueScope:
+         raise ValueError("E2_INVALID_PLAN_FACTS")
+@@ -349,6 +386,13 @@
+         )
+     ) or not all(type(value) is int and value > 0 for value in (facts.gtd_s, facts.gtx_ttl_s)):
+         raise ValueError("E2_INVALID_PLAN_TIME")
++    expiry = entry_expiry_mono_ns(facts)
++    if facts.original_entry_terms is not None and (
++        expiry is None
++        or facts.now_mono_ns >= expiry
++        or facts.now_mono_ns >= facts.original_entry_terms.dispatch_deadline_mono_ns
++    ):
++        raise ValueError("E2_ORIGINAL_ENTRY_WINDOW_EXPIRED")
+     if (
+         facts.gtd_s <= _GTD_MIN_S
+         or not _native_bool(facts.resting_allowed)
+@@ -424,10 +468,19 @@
+         if tif is TimeInForce.GTX:
+             if facts.capabilities.post_only_tif is not Tif.GTX:
+                 raise ValueError("E2_UNVERIFIED_POST_ONLY")
+-            return Tif.GTX, None, facts.now_mono_ns + facts.gtx_ttl_s * _NS
++            original_due = entry_expiry_mono_ns(facts)
++            return (
++                Tif.GTX,
++                None,
++                facts.now_mono_ns + facts.gtx_ttl_s * _NS if original_due is None else original_due,
++            )
+         if not facts.capabilities.gtd:
+             raise ValueError("E2_UNSUPPORTED_GTD")
+-        return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None
++        gtd = (facts.now_utc_ns // _NS + facts.gtd_s) * 1000
++        if facts.original_entry_terms is not None:
++            # Both values are on the original EXCHANGE_CORRECTED UTC axis.
++            gtd = min(gtd, facts.original_entry_terms.entry_expires_utc_ns // 1_000_000)
++        return Tif.GTD, gtd, None
+     if tif is TimeInForce.IOC:
+         return Tif.IOC, None, None
+     if tif is TimeInForce.FOK:
+--- /dev/null
++++ b/tests/unit/execution/test_entry_lifetime.py
+@@ -0,0 +1,96 @@
++"""Original entry window properties; pure DATA, no native admission or financial receipt."""
++
++from dataclasses import replace
++
++import pytest
++from pydantic import TypeAdapter
++
++from tests.unit.execution import test_plan as original_plan
++from trader_domain import exec_plan
++from trader_domain.brain_entry_terms import CapturedEntryTerms
++from trader_domain.canonical_json import loads_strict
++
++
++def _terms() -> CapturedEntryTerms:
++    return CapturedEntryTerms(
++        decision_id="recorded-decision-data",
++        entry_ttl_min=1,
++        valid_for_min=1,
++        max_hold_min=15,
++        entry_expires_utc_ns=2_000_000_000_000_000_000,
++        dispatch_deadline_mono_ns=2_000_000_000,
++        entry_expires_mono_ns=5_000_000_000,
++        boot_id="10000000-0000-0000-0000-000000000001",
++        time_namespace="time:[4026531834]",
++    )
++
++
++def _facts() -> exec_plan.PlanFacts:
++    return replace(
++        original_plan.facts(original_plan.approval()),
++        now_mono_ns=1_000_000_000,
++        gtx_ttl_s=30,
++        original_entry_terms=_terms(),
++    )
++
++
++def test_none_keeps_the_entire_old_plan_json_field_set() -> None:
++    legacy = replace(_facts(), original_entry_terms=None, liquidation_status=None)
++    raw = TypeAdapter(exec_plan.PlanFacts).dump_json(legacy)
++    value = loads_strict(raw)
++    assert type(value) is dict
++    assert set(value) == {
++        "scope",
++        "capabilities",
++        "dispatch_key",
++        "role",
++        "revision",
++        "reference_price",
++        "mark_price",
++        "liquidation_price",
++        "best_opposite",
++        "max_slippage_bps",
++        "now_utc_ns",
++        "now_mono_ns",
++        "gtd_s",
++        "gtx_ttl_s",
++        "resting_allowed",
++        "remainder_policy",
++        "protection_deadline_mono_ns",
++        "liquidation_status",
++    }
++    assert value["liquidation_status"] is None
++    reopened = TypeAdapter(exec_plan.PlanFacts).validate_json(raw, strict=True)
++    assert TypeAdapter(exec_plan.PlanFacts).dump_json(reopened) == raw
++
++
++def test_full_original_expiry_is_not_reissued_on_codec_replay() -> None:
++    before = _facts()
++    raw = TypeAdapter(exec_plan.PlanFacts).dump_json(before)
++    reopened = TypeAdapter(exec_plan.PlanFacts).validate_json(raw, strict=True)
++    assert exec_plan.entry_expiry_mono_ns(before) == 5_000_000_000
++    assert exec_plan.entry_expiry_mono_ns(reopened) == 5_000_000_000
++    assert TypeAdapter(exec_plan.PlanFacts).dump_json(reopened) == raw
++
++
++@pytest.mark.parametrize(
++    "broken",
++    [
++        replace(_terms(), entry_expires_mono_ns=None),
++        replace(_terms(), boot_id=None),
++        replace(_terms(), time_namespace=None),
++    ],
++)
++def test_missing_original_clock_group_has_no_executable_expiry(
++    broken: CapturedEntryTerms,
++) -> None:
++    with pytest.raises(ValueError, match="E2_ORIGINAL_ENTRY_TERMS_REQUIRED"):
++        exec_plan.entry_expiry_mono_ns(replace(_facts(), original_entry_terms=broken))
++
++
++def test_dispatch_bound_and_max_hold_do_not_become_resting_entry_ttl() -> None:
++    terms = replace(_terms(), dispatch_deadline_mono_ns=1_500_000_000, max_hold_min=120)
++    assert (
++        exec_plan.entry_expiry_mono_ns(replace(_facts(), original_entry_terms=terms))
++        == 5_000_000_000
++    )
+--- /dev/null
++++ b/tests/unit/service/test_entry_ttl_lifetime.py
+@@ -0,0 +1,234 @@
++"""Actual PAPER ENTRY expiry before/after controls.
++
++External AI/market frames are the existing scripted DATA. All authority, Risk,
++PRIMARY, native PAPER, cancel journal and economic FULL are the original actors.
++No order result, approval, cover or durable receipt is substituted. These tests
++remain UNRUN and do not prove provider/native isolation or phase acceptance.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass, field, replace
++from pathlib import Path
++from typing import TYPE_CHECKING
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.service import test_management_submit_completion as original_owner
++from tests.unit.service import test_paper_management_origin as original_origin
++from trader.config.keys import EXEC_ENTRY_GTX_TTL_S, EXEC_INTENT_TTL_S
++from trader.marketdata.events import EventSubscription
++from trader.risk.inputs import RepositoryClock
++from trader.risk.native_paper import NativePaperRiskRepository
++from trader.sys.power.boot import read_boot_id
++from trader.sys.service import paper_entry_cancel
++from trader.sys.service.brain_account_context import ContextIdentity
++from trader.sys.service.management_entry_capture import AcceptedManagementEntries
++from trader_domain.brain_entry_terms import CapturedEntryTerms
++from trader_domain.brain_outputs import DecisionV1
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import NS_PER_MS, NS_PER_S
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose
++from trader_domain.exec_machine import OrderState
++from trader_domain.risk_intent import RiskBook, TimeInForce
++
++if TYPE_CHECKING:
++    import pytest
++
++    from tests.unit.service.native_paper_market_peer import _CrossingPeer
++    from trader.marketdata.events import MarketEvent
++    from trader.risk.memory_store import AdmissionStamp
++    from trader.sys.service.paper_execution import NativePaperExecution
++    from trader_domain.risk_inputs import NativePaperSourceV2
++    from trader_domain.risk_intent import TradeIntent
++
++crossing_peer = original_origin.crossing_peer
++__all__ = ["crossing_peer"]
++
++
++class _NativeIdentity:
++    def measure(self) -> ContextIdentity:
++        # The real test process's native identity, outside all Paper/Core locks.
++        return ContextIdentity(
++            boot_id=read_boot_id(), time_namespace=str(Path("/proc/self/ns/time").readlink())
++        )
++
++
++def _maker_script(monkeypatch: pytest.MonkeyPatch) -> None:
++    original = original_origin._ScriptedAgent.original()
++    raw = original.decision.model_dump(mode="json")
++    raw["entry"]["time_in_force"] = "GTX"
++    changed = replace(
++        original, decision=DecisionV1.model_validate_json(canonical_bytes(raw), strict=True)
++    )
++
++    def build(_cls: type[original_origin._ScriptedAgent]) -> original_origin._ScriptedAgent:
++        return changed
++
++    monkeypatch.setattr(original_origin._ScriptedAgent, "original", classmethod(build))
++
++
++def _original_terms(owner: NativePaperExecution, entry: TradeIntent) -> CapturedEntryTerms:
++    book: object = owner._plans._owned().authorities
++    assert isinstance(book, AcceptedManagementEntries)
++    assert entry.decision_id is not None
++    accepted = book.accepted_entry(entry.decision_id)
++    assert accepted is not None
++    answer = accepted[0]
++    settings = owner._plans._owned().settings
++    identity = _NativeIdentity().measure()
++    before = owner._clock.monotonic_ns()
++    exchange_utc = RepositoryClock(owner._repository).now_utc_ns()
++    assert exchange_utc is not None
++    after = owner._clock.monotonic_ns()
++    assert before <= after
++    # One original pre-I/O capture. None of these bounds comes from FJ or max_hold.
++    ttl = min(
++        answer.entry.ttl_min * 60 * NS_PER_S,
++        answer.valid_for_min * 60 * NS_PER_S,
++        settings.get(EXEC_ENTRY_GTX_TTL_S) * NS_PER_S,
++        settings.get(EXEC_INTENT_TTL_S) * NS_PER_S,
++    )
++    assert ttl > 0
++    return CapturedEntryTerms(
++        decision_id=entry.decision_id,
++        entry_ttl_min=answer.entry.ttl_min,
++        valid_for_min=answer.valid_for_min,
++        max_hold_min=answer.horizon.max_hold_min,
++        entry_expires_utc_ns=exchange_utc + ttl,
++        dispatch_deadline_mono_ns=before + ttl,
++        entry_expires_mono_ns=before + ttl,
++        boot_id=identity.boot_id,
++        time_namespace=identity.time_namespace,
++    )
++
++
++@dataclass(slots=True)
++class _ExpiryTrace:
++    observed: list[tuple[bool, bool]] = field(default_factory=list)
++    stages: list[paper_entry_cancel.EntryCancelStage] = field(default_factory=list)
++    paused: asyncio.Event = field(default_factory=asyncio.Event)
++    release: asyncio.Event = field(default_factory=asyncio.Event)
++    finished: asyncio.Event = field(default_factory=asyncio.Event)
++
++
++def _install_observers(
++    owner: NativePaperExecution,
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    require_unlocked: bool,
++    dormant: bool,
++) -> _ExpiryTrace:
++    subscription = owner._subscription
++    assert subscription is not None
++    trace = _ExpiryTrace()
++    actual_get = EventSubscription.get
++
++    async def hold_callbacks(actual: EventSubscription) -> MarketEvent:
++        if dormant and actual is subscription:
++            trace.paused.set()
++            await trace.release.wait()
++        return await actual_get(actual)
++
++    monkeypatch.setattr(EventSubscription, "get", hold_callbacks)
++    original_capture = NativePaperRiskRepository.capture_source_async
++
++    async def capture(
++        repository: NativePaperRiskRepository,
++        stamp: AdmissionStamp,
++        *,
++        deadline_ns: int | None = None,
++    ) -> NativePaperSourceV2:
++        stages = owner._records._owner.state.entry_cancels.values()
++        if repository is owner._repository and any(stage.expiry is not None for stage in stages):
++            book_locked = owner._repository._admissions[RiskBook.PAPER].locked()
++            venue_locked = owner._plans._owned().venue._lock.locked()
++            trace.observed.append((book_locked, venue_locked))
++            if require_unlocked:
++                assert not book_locked, "actual expiry READ held the original book admission"
++                assert not venue_locked, "actual expiry READ held the original venue lock"
++        return await original_capture(repository, stamp, deadline_ns=deadline_ns)
++
++    monkeypatch.setattr(NativePaperRiskRepository, "capture_source_async", capture)
++    original_cancel = paper_entry_cancel._cancel_one
++
++    async def cancel(stage: paper_entry_cancel.EntryCancelStage) -> None:
++        if stage.expiry is not None:
++            trace.stages.append(stage)
++        try:
++            await original_cancel(stage)
++        finally:
++            if stage.expiry is not None:
++                trace.finished.set()  # Wait signal only; actual FULL is asserted below.
++
++    monkeypatch.setattr(paper_entry_cancel, "_cancel_one", cancel)
++    return trace
++
++
++async def _actual_expiry(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, require_unlocked: bool, dormant: bool
++) -> None:
++    _maker_script(monkeypatch)
++    async with original_owner._original_ai_owner(tmp_path, monkeypatch) as (service, owner, entry):
++        assert entry.time_in_force is TimeInForce.GTX
++        service.bind_entry_identity(_NativeIdentity())
++        terms = _original_terms(owner, entry)
++        deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        await service.submit_tool(entry, deadline_ns=deadline, original_entry_terms=terms)
++        primary = DispatchKey(entry.intent_id, DispatchPurpose.PRIMARY, 0, 0)
++        before = owner._records.order(primary)
++        assert before is not None
++        assert before.state is OrderState.ACKED
++        assert before.cumulative_quantity == 0
++        covers_before = owner._runtime.require_native_protection()._owner.desk.covers()
++        trace = _install_observers(
++            owner, monkeypatch, require_unlocked=require_unlocked, dormant=dormant
++        )
++        dirty = owner._dirty
++        try:
++            assert terms.entry_expires_mono_ns is not None
++            wait_ns = max(0, terms.entry_expires_mono_ns - owner._clock.monotonic_ns())
++            # Observer budget only. It never changes the original entry/window or cancel cap.
++            async with asyncio.timeout(wait_ns / NS_PER_S + FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                await trace.finished.wait()
++            if owner._market is not None and owner._market.done():
++                owner._market.result()
++            assert trace.observed
++            assert trace.stages
++            operation = trace.stages[0].operation
++            assert operation is not None
++            assert operation.phase.physical is not None
++            assert operation.phase.reaped
++            assert operation.phase.installed
++            current = owner._records.order(primary)
++            assert current is not None
++            assert current.state is OrderState.CANCELED
++            assert (
++                current.client_id,
++                current.order_id,
++                current.quantity,
++                current.cumulative_quantity,
++            ) == (before.client_id, before.order_id, before.quantity, before.cumulative_quantity)
++            cancel_key = DispatchKey(entry.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
++            assert owner._records.dispatch_state(cancel_key) == "OUTCOME"
++            assert owner._runtime.require_native_protection()._owner.desk.covers() == covers_before
++            if dormant:
++                assert trace.paused.is_set()
++                assert owner._dirty == dirty
++        finally:
++            trace.release.set()
++
++
++def test_actual_expiry_source_read_is_outside_book_and_venue_locks(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
++) -> None:
++    # Genuine BEFORE target: current submit_economic holds admission at READ570.
++    assert crossing_peer.crossed is None
++    asyncio.run(_actual_expiry(tmp_path, monkeypatch, require_unlocked=True, dormant=False))
++
++
++def test_dormant_original_expiry_cancels_without_another_market_callback(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
++) -> None:
++    assert crossing_peer.crossed is None
++    asyncio.run(_actual_expiry(tmp_path, monkeypatch, require_unlocked=False, dormant=True))

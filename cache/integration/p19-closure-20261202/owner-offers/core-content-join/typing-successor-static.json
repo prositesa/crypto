@@ -1,0 +1,47 @@
+{
+  "state": "SOURCE_ONLY_BEHAVIOR_UNRUN",
+  "receiver_before": "8593107956462f2c794839aa7c3957dccc12f105",
+  "owner": "ec08ce10066e01eb6761942aaa3b9e8f3f89c504",
+  "path": "tests/unit/service/test_default_paper_execution.py",
+  "sha256": "43100a670d66bbdd9a08eecb71e683406a2b3cfbb5ff86354ee74f4535d805a0",
+  "patch_sha256": "a9537b44442a2ef2d04d0da787a75f9211c6fbf1dd0fe93ed143a079c20629eb",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_default_paper_execution.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/service/test_default_paper_execution.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "tests/unit/service/test_default_paper_execution.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ]
+}

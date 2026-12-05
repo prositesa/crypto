@@ -1,0 +1,28 @@
+{
+  "scope": "test-only one positive Ladder case input repair; no product change",
+  "measured_first_cause": "SIZE_BELOW_MINIMUM: shared small-request fixture .00015 gives at most .15 risk at the reported base1000, below one .001 lot with reported loss-unit1323.5393",
+  "cause_source": "P10 measurement supplied by Root; no Windows product execution",
+  "constructor": "original TradeIntent.model_validate over original JSON-mode document with only SizingSpec value changed to .0015",
+  "same_intent_flow": "_collector(current,intent), collect(intent), evaluate(case), verify_approval(case)",
+  "preserved": [
+    "wallet1000/950",
+    "rung.10",
+    "stop and lot",
+    "all product caps and math",
+    "shared engine_support fixture",
+    "same native owner and FULL path",
+    "all original assertion ASTs and independent verification"
+  ],
+  "path": "tests/integration/paper/test_ladder_activation.py",
+  "before_sha256": "218942e3238ecfaa50f8fd6c487dd13c424fd64cddcbd9068edcca8b4e1c1e10",
+  "after_sha256": "b8672622dc5691216934b3fddba0fb382afe39d99c0c5a15ddb8e90c04f74a54",
+  "patch_sha256": "005c0082bf6bcb89cb5a843ef1ebe195371223a40a9dd7fa6f3d6b2655c05d33",
+  "preserved_assertion_count": 80,
+  "validation": {
+    "ast_compile": "PASS",
+    "checkers": "UNRUN",
+    "runtime": "UNRUN",
+    "receiving_positive_result": "PENDING",
+    "author_application": "UNAPPLIED"
+  }
+}

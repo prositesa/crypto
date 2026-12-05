@@ -1,0 +1,63 @@
+{
+  "status": "SOURCE_BUILT_C0_STATIC_ONLY",
+  "compile": "11 PASS",
+  "mypy": "11 PASS after typed retained-task helper",
+  "ruff": "10 unaffected PASS from last11 plus final first_live1 PASS after TYPE_CHECKING-order-only fix",
+  "format": "11 AST-equivalent formatter PASS, final first_live check1 PASS",
+  "review": "SAME integrated C0 publication9 and narrow helper continuation; test/text-only repairs need no additional source review",
+  "functional": "new8 Store cases and repaired socket4/FAST1 Linux UNRUN",
+  "association_files": [
+    "publication-ports-applied-association.json",
+    "publication-ports-style-association.json",
+    "publication-final-import-association.json",
+    "measured-fixture-repairs.json"
+  ],
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/first_live.py",
+      "sha256": "fe86150b7a69cdcaf942af0dbe94f8e437102586446d64ec49fc5ce488bd3228"
+    },
+    {
+      "path": "src/trader/adapters/paper/runtime.py",
+      "sha256": "ee33e642a536ae99ed88e048d83524dfa863b9c2d32227f19f38e312a21f996f"
+    },
+    {
+      "path": "src/trader/store/repos/paper_reports.py",
+      "sha256": "537f4c8b8de21a1ab9c61a33e930e1e244e87c50d34e20bbbac8ff6fbbd00a0f"
+    },
+    {
+      "path": "src/trader/sys/service/paper_reports.py",
+      "sha256": "02169e834e90026fc90f6f20b1028d8e06215af66a999a32a9f24eda33c8a25b"
+    },
+    {
+      "path": "src/trader_domain/paper_publication.py",
+      "sha256": "4da15d0614a1055bcc02e7a163a74f00c8ed7c8003dbffa1c2cd39fc8b6b390a"
+    },
+    {
+      "path": "tests/unit/paper/test_first_live_publication.py",
+      "sha256": "83c0791d00822ee868c3c190b18920b4fc59c8b2159f1869cd67b1451c0a118f"
+    },
+    {
+      "path": "tests/unit/paper/test_phase13_session.py",
+      "sha256": "13e0269b91edda03f0f763609d924225634ee3ba73105f26b8f2b072f0b52f1d"
+    },
+    {
+      "path": "tests/unit/paper/test_report_publication.py",
+      "sha256": "a165cf29b55e6a2090bb275f4093bf100ba13477cb1c139ddfdc032ae42adb86"
+    },
+    {
+      "path": "tests/unit/store/test_paper_reports.py",
+      "sha256": "5a96b11b63d9dd9e5a1928f127dc25b4662cf4478efe7b81000317daf347f82a"
+    },
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "sha256": "aeb536b38519bfbb2aafb860612f6e701936c38f3714ba9525e7a0ee750a9951"
+    },
+    {
+      "path": "tests/unit/domain/test_core_fast_projection.py",
+      "sha256": "34c84effa6e03c58b7efa3c6ff4da339e2df206a1296702f0ad93039083ee3f4"
+    }
+  ],
+  "architecture": "No contract waiver; Linux AR-P05/import-cycle acceptance UNRUN. P16 owns pending minimal neutral promotion-models4 cycle repair.",
+  "read_port": "account6 packet remains isolated CHANGES_REQUIRED: historical native risk/economic/protection raw reads need actual admission hooks, not prefix or physicalDB census"
+}

@@ -1,0 +1,6 @@
+src\trader_domain\venue_gap.py:387: error: Signature of "_execute" incompatible with supertype "trader_domain.venue_core.VenueCore"  [override]
+src\trader_domain\venue_gap.py:387: note:      Superclass:
+src\trader_domain\venue_gap.py:387: note:          def _execute(self, row: CoreOrder, *, proposed_plan: list[tuple[Decimal, Decimal, bool]] | None = ...) -> CoreOrder
+src\trader_domain\venue_gap.py:387: note:      Subclass:
+src\trader_domain\venue_gap.py:387: note:          def _execute(self, row: CoreOrder) -> CoreOrder
+Found 1 error in 1 file (checked 87 source files)

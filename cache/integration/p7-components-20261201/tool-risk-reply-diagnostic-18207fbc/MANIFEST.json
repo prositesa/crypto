@@ -1,0 +1,54 @@
+{
+  "disposition": "NEVER_MERGE_DIAG",
+  "source_subject": "18207fbc90f1798a1c25b4d3c332a5a3dbc38a3d",
+  "test_node": "tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent",
+  "test_preimage_sha256": "2e620690e64473432842f7450caae287acd237ede564b7117219f0fcfe0e9fa7",
+  "candidate_sha256": "de873bb342dd85a116389cf3950e4b844e803459a0274fc350cf070c6d2427c2",
+  "patch_sha256": "e08bcf9783ee54c1506fd6dc64da9a8d0935b4d63b7746c849dd8b591b0ef15c",
+  "historical": {
+    "archive_sha256": "ec7c86631c024c387f2be6412df6ed7ce79392d8142288023f138fa3ef11f618",
+    "member": "linux-gate/run-0001/pytest-B.log",
+    "member_sha256": "06e005fc4317a87cc6e8e80bb4bd09dbe3ff21d4994e927a810e27c379ca76cf",
+    "lines": [
+      24,
+      28
+    ],
+    "verdict_hash": "fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c"
+  },
+  "binding": {
+    "point": "Original tool_intake.reply_of already serializes the same result.verdict",
+    "same_invocation": "Single tool-1 observation must match the decoded reply hash",
+    "historical": "NOT_BOUND unless matched independently to the archived fcc269 hash",
+    "classification": "Diagnostic data only"
+  },
+  "raw_input_verdict": {
+    "status": "MISSING",
+    "global_projection": "_NativePorts.global_quality -> GlobalQuality.of(actual GlobalVerdict, mapped original monotonic time)",
+    "symbol_projection": "_native_quote_quote_adapter.quote -> SymbolQuality.of(actual SymbolVerdict, mapped original monotonic time)",
+    "needed_join": "Raw served projection result must be linked to the exact RiskInputs used by the same original GateAnswer; a latest hub publication or the projected input hash alone cannot reconstruct it."
+  },
+  "checks": {
+    "compile": "PASS",
+    "asserts_unchanged": true,
+    "awaits_unchanged": true,
+    "one_call_to_original_reply_of_per_observation": true,
+    "ruff_lint": "PASS",
+    "ruff_format": "PASS",
+    "strict_mypy": {
+      "status": "PASS",
+      "scope": "Single affected test target with normal import following and actual checkout source and pyproject",
+      "direct_test_importers": [],
+      "message": "Success: no issues found in 1 source file",
+      "direct_context_hashes_before_and_after_equal": true,
+      "direct_context_sha256": {
+        "tests/integration/service/test_tool_intake.py": "2e620690e64473432842f7450caae287acd237ede564b7117219f0fcfe0e9fa7",
+        "pyproject.toml": "cd11de7926fa0ce5f7b250374d3f1312cc58ef5c8809d5f0f0735787bcb43215",
+        "src/trader/sys/service/tool_intake.py": "1d9e60cdcfba431e04c3c0497837c2ab77cbbaa6b96fe50c9a95021f0bd84af4",
+        "src/trader_domain/tool_wire.py": "c9d649c259fa040657cc183c8bcb65661c39cb5ad998f7062471572bbcec26f4",
+        "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+      }
+    },
+    "runtime": "UNRUN",
+    "candidate_patch_reconstructed_against_unchanged_actual_preimage": true
+  }
+}

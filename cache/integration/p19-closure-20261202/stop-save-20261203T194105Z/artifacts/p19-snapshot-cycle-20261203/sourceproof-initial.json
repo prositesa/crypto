@@ -1,0 +1,51 @@
+{
+  "base": "9a2c4bea3dde989fcce0b85ba94b6cb238a892d1",
+  "receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-snapshot-cycle-e4de",
+  "source_files": [
+    {
+      "path": "src/trader/store/snapshot_cycle.py",
+      "bytes": 12071,
+      "sha256": "0d34895a909429391791aef7762561d0da21748058021d598b93560238ccaf7b"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_cycle.py",
+      "bytes": 12273,
+      "sha256": "1daec8ca4e0f5b3aabcc388f16950b6976c8a8c03c1e8c3f9ebb377da70bd0c0"
+    }
+  ],
+  "compile": "PASS actual source bytes",
+  "ruff_format": "TIMED_OUT default sandbox30s each; processes reaped",
+  "behavior": "UNRUN_WINDOWS",
+  "review": "UNREVIEWED",
+  "files_claim": "Rootf07463bb88365f0ce60ca0208e2604d4e3885653",
+  "patch": {
+    "path": "source-initial.patch",
+    "bytes": 25357,
+    "sha256": "dc0afa17a44149ad51305bc12ad09485858311e28b1d9041a7e46b0fe547306f"
+  },
+  "declared_behavior_cases": 12,
+  "api": {
+    "constructor": [
+      "source",
+      "settings",
+      "expected_schema",
+      "directory(existing parent only)",
+      "owner_uid",
+      "sqlite_owner"
+    ],
+    "run_due": [
+      "now_utc_ms",
+      "interval_h",
+      "budget(original absolute SnapshotBudget)",
+      "cap_bytes(original policy default)"
+    ],
+    "before_change": [
+      "request(original ACT/MIG)",
+      "created_utc_ms",
+      "budget(original absolute SnapshotBudget)"
+    ],
+    "close": "only after physical worker completion; active operations refuse close; failed close debt retained"
+  },
+  "shared_owner_hooks": "UNAPPLIED proposals only; no Reader/Writer/Store/app edits",
+  "frozen_initial_source": true
+}

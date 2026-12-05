@@ -1,0 +1,93 @@
+{
+  "source": "97a6aaae8d59bebab829d9ce1674dc4cb5cbeaba",
+  "module": "trader_domain.brain_expectancy_declaration",
+  "case_document_class": "ProspectiveCaseClosureV1",
+  "field_types": {
+    "DeclaredRiskV1": {
+      "amount": "Annotated[ExactDecimal, Field(gt=0)]",
+      "currency": "Annotated[StrictStr, Field(min_length=1, max_length=32)]",
+      "source_ref": "EvidenceRef",
+      "source_sha256": "Sha256Hex"
+    },
+    "ProspectiveCaseV1": {
+      "case_ref": "EvidenceRef",
+      "job_sha256": "Sha256Hex",
+      "run_manifest_sha256": "Sha256Hex",
+      "source_pit_ref": "EvidenceRef",
+      "data_manifest_sha256": "Sha256Hex",
+      "book": "RiskBook",
+      "hypothetical": "StrictBool",
+      "execution_profile": "EvidenceRef",
+      "target_start_ns": "Annotated[StrictInt, Field(ge=0)]",
+      "target_end_ns": "Annotated[StrictInt, Field(gt=0)]",
+      "declared_risk": "DeclaredRiskV1"
+    },
+    "ProspectiveCaseManifestV1": {
+      "schema_id": "Literal['brain.expectancy_case_manifest.v1']",
+      "target": "NetProfitTargetV1",
+      "experiment_sha256": "Sha256Hex",
+      "original_registration_sha256": "Sha256Hex",
+      "original_grid_sha256": "Sha256Hex",
+      "original_grid_source_ref": "EvidenceRef",
+      "source_scope_ref": "EvidenceRef",
+      "cases": "Annotated[tuple[ProspectiveCaseV1, ...], Field(min_length=1)]"
+    },
+    "ProspectiveCaseSetV1": {
+      "manifest": "ProspectiveCaseManifestV1",
+      "registration_source_ref": "EvidenceRef",
+      "registration_source_sha256": "Sha256Hex"
+    },
+    "OriginalCaseJob": {
+      "job": "JobSpec",
+      "manifest": "RunManifest",
+      "case": "ProspectiveCaseV1"
+    },
+    "CaseClosureEvidenceV1": {
+      "order_ref": "EvidenceRef",
+      "order_sha256": "Sha256Hex",
+      "order_status": "OrderStatus",
+      "filled_quantity": "Annotated[ExactDecimal, Field(ge=0)]",
+      "audit_ref": "EvidenceRef",
+      "audit_sha256": "Sha256Hex",
+      "horizon_source_ref": "EvidenceRef",
+      "horizon_source_sha256": "Sha256Hex",
+      "covered_from_ns": "Annotated[StrictInt, Field(ge=0)]",
+      "covered_through_ns": "Annotated[StrictInt, Field(ge=0)]",
+      "unreplayed_gap_refs": "tuple[EvidenceRef, ...]"
+    },
+    "ProspectiveCaseClosureV1": {
+      "schema_id": "Literal['brain.expectancy_case_closure.v1']",
+      "case_manifest_sha256": "Sha256Hex",
+      "case_registration_source_ref": "EvidenceRef",
+      "case_ref": "EvidenceRef",
+      "experiment_sha256": "Sha256Hex",
+      "job_sha256": "Sha256Hex",
+      "run_manifest_sha256": "Sha256Hex",
+      "target_sha256": "Sha256Hex",
+      "source_scope_ref": "EvidenceRef",
+      "data_manifest_sha256": "Sha256Hex",
+      "book": "RiskBook",
+      "hypothetical": "StrictBool",
+      "execution_profile": "EvidenceRef",
+      "declared_risk": "DeclaredRiskV1",
+      "status": "OutcomeStatus",
+      "coverage": "CaseClosureEvidenceV1 | None",
+      "cash_currency": "Annotated[StrictStr, Field(min_length=1, max_length=32)]",
+      "native_net_cashflow": "ExactDecimal | None",
+      "financial_episode_record_sha256": "Sha256Hex | None",
+      "source_ref": "EvidenceRef",
+      "component_refs": "tuple[EvidenceRef, ...]",
+      "void_reason_ref": "EvidenceRef | None",
+      "missing_facts": "tuple[EvidenceRef, ...]"
+    }
+  },
+  "proposed_original_record": {
+    "kind": "PROSPECTIVE_CASE_OUTCOME",
+    "base": "original lab_records._ResultRecord",
+    "document_type": "ProspectiveCaseClosureV1",
+    "sole_owner": "P12",
+    "existing_3357_variant": "ABSENT; no positive case seal is inferred",
+    "required_order": "actual registration before jobs; original financial episode before case result; case row included in SAME RunSeal"
+  },
+  "all_case_binding": "Original lab_ledger.Registration.require_jobs covers the entire existing grid; target SHA is actual ExperimentSpec.hypothesis; Experiment/grid/Registration/case-manifest hashes stay separate. Original RegisteredBatch/registrationAudit and sealedTrialOrigins must supply custody outside this DATA adapter."
+}

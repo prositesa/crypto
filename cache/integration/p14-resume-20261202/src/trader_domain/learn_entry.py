@@ -10,7 +10,9 @@ No risk evaluation, account read, clock or price reconstruction occurs. An origi
 USED trace supplies its converted request, ordered operands and actual Kelly state.
 Without it, only a RISK_FRACTION request is copied; NOTIONAL_FRACTION stays unknown.
 Approved risk remains the verdict's max_loss_fraction. Native operands are kept in
-their own vocabulary, with no learning source refs, m_learn or Kelly reference invented.
+their own vocabulary. A recorded USED Kelly state may reference the sealed risk
+record containing it; that reference neither names an earlier state row nor
+establishes native ENTRY custody. No m_learn operand is invented.
 The legacy None path keeps its original bytes and explicit missing facts.
 P10 retains the original opening plan and planned entry; the approval's worst
 entry price is never substituted for it.
@@ -19,7 +21,7 @@ entry price is never substituted for it.
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import TYPE_CHECKING, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -95,7 +97,7 @@ class EntryRiskProjection(LabModel):
     requested_risk_fraction: Share | None
     approved_risk_fraction: NotNegative | None
     multiplier_chain: tuple[MultiplierRecord, ...] | tuple[UsedRiskMultiplier, ...] | None
-    m_learn: Share | None
+    m_learn: Annotated[NotNegative, Field(le=1)] | None
     kelly_phase: KellyPhase | None
     kelly_state_ref: Ref | None
     missing: tuple[EntryMissingReason, ...]
@@ -228,14 +230,31 @@ def project_entry(
         else None
     )
     multiplier_chain = None if trace is None else trace.multipliers
+    learning_operands = (
+        ()
+        if trace is None
+        else tuple(item.value for item in trace.multipliers if item.name == "m_learn")
+    )
+    if len(learning_operands) > 1:
+        raise EntryProjectionError("ENTRY_ORIGINAL_M_LEARN_AMBIGUOUS")
+    m_learn = learning_operands[0] if learning_operands else None
     kelly_phase = None if trace is None else trace.kelly.phase
-    kelly_state_ref = None if trace is None else trace.kelly.state_ref
+    # The verified original record already contains the exact USED Kelly state,
+    # including KERNEL_START. Refer to that recorded snapshot when there is no
+    # separate state-row reference. Never write this later record hash back into
+    # its own trace, and never infer a prior state row or native custody from it.
+    kelly_state_ref = (
+        None
+        if trace is None
+        else trace.kelly.state_ref
+        if trace.kelly.state_ref is not None
+        else risk_record.record_hash
+    )
     provenance = approval.provenance
-    missing = {
-        EntryMissingReason.M_LEARN_NOT_RECORDED,
-    }
+    missing: set[EntryMissingReason] = set()
     for value, reason in (  # fence-guard: REAL Risk units unavailable.
         (multiplier_chain, EntryMissingReason.MULTIPLIER_CHAIN_NOT_RECORDED),
+        (m_learn, EntryMissingReason.M_LEARN_NOT_RECORDED),
         (kelly_phase, EntryMissingReason.KELLY_PHASE_NOT_RECORDED),
         (kelly_state_ref, EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED),
         (requested, EntryMissingReason.REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION),
@@ -270,7 +289,7 @@ def project_entry(
         requested_risk_fraction=requested,
         approved_risk_fraction=verdict.max_loss_fraction,
         multiplier_chain=multiplier_chain,
-        m_learn=None,
+        m_learn=m_learn,
         kelly_phase=kelly_phase,
         kelly_state_ref=kelly_state_ref,
         missing=tuple(reason for reason in EntryMissingReason if reason in missing),

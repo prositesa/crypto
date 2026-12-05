@@ -1,0 +1,116 @@
+{
+  "status": "FROZEN_TEST_ONLY_BEFORE_FUNCTIONAL_UNRUN",
+  "base": "8a744dee620f00f8476701808014631f7811a9a5",
+  "base_tree": "a11ce0a81d95aad97a436cd247611c54df395e9e",
+  "head": "4d3fe56034616c227445c30b204c92e55e34e4f0",
+  "tree": "4f67e5beca904ef06885b887c0169529783eee85",
+  "branch": "codex/p9-mixed-quota-before-8a744",
+  "claim": "bafc6c593ec9a5e94cebc3079c013b68d60db24a",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-mixed-quota-before-8a744",
+  "clean": true,
+  "patch": {
+    "path": "test-only.patch",
+    "bytes": 3173,
+    "sha256": "623b6850ca4669f9d7d2bb1f57a3b812e75a4e593fd936e2bf84fb004b156388",
+    "subjects": [
+      "tests/unit/brain/test_mixed_quota_prefix.py"
+    ],
+    "excludes": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  "new_file": {
+    "path": "tests/unit/brain/test_mixed_quota_prefix.py",
+    "blob": "125397675c313b3bf3552d3533ff6b99c1f56af9",
+    "sha256": "a9f777108091a6ba543a0519453b5b066d41b5f9b7ffb6b41a9befab66363f7c",
+    "bytes": 2870
+  },
+  "source_association": {
+    "product_subtrees": {
+      "src": {
+        "base": "32cb45d6b0d26714f6c96805801ba218dc22c95f",
+        "child": "32cb45d6b0d26714f6c96805801ba218dc22c95f",
+        "equal": true
+      },
+      "deploy": {
+        "base": "d76327fa87b6722f3fa8fe427f5f30263c0ca387",
+        "child": "d76327fa87b6722f3fa8fe427f5f30263c0ca387",
+        "equal": true
+      }
+    },
+    "all_prior_source12_and_controls": "EXACT8A_NO_PRODUCT_FIX",
+    "original_four_arm_postsubmit_and_new12_controls": {
+      "tests/unit/brain/test_pre_final_clock.py": {
+        "equal": true,
+        "sha256": "87cdb534598c3ed227121c970e1b0ead291d4ec07749459b1ba145e27dae212f"
+      },
+      "tests/unit/brain/test_post_submit_scope_cleanup.py": {
+        "equal": true,
+        "sha256": "652cb99c4feb3a10e78ef55557cf0e8f22d54af1c135b6afeab751dfe20f8b05"
+      },
+      "tests/unit/brain/test_owned_budget_clock.py": {
+        "equal": true,
+        "sha256": "ff41e81208b10c781c50f0c0e14ea67bd4e994f9da80bf9ec9af0ce3487b1131"
+      },
+      "tests/unit/brain/test_live_account_prefix.py": {
+        "equal": true,
+        "sha256": "527c87e33909f032baa919f867f8e7db52401df684d8b4e6d220af90d1af955f"
+      }
+    },
+    "manifest_native_wire_pub_actor": "UNCHANGED8A_BY_EQUAL_SRC_DEPLOY_TREES"
+  },
+  "constructor_chain": [
+    "test_admin.owners(tmp_path) supplies actual original ManualClock/BrainJournal/BrainRuntime/SettingsFile/BrainAdmin component owners",
+    "Original public add/activate/applied call actual HUMAN ACCOUNT_ADD and sole ACCOUNT_ACTIVATE writer; no private pending state or patched read method",
+    "test_admin_account_rules.state writes declared UNIT ProviderStateRecord on exact provider/account key with actual previous row, original same clock and journal prefix",
+    "Original HUMAN target ACCOUNT-specific OK passes existing _activate policy while old current account/provider QUOTA produces actual DEFERRED switch",
+    "Read original AccountBook.of(journal).live_current(P) after first then both early original OK transitions; original account/hash/generation required",
+    "Only DAY advancement is original HUMAN24h policy before switch. Both clears preserve MONO and occur before actual finite UTC label; no original reset axis invented",
+    "Projection input UNIT DATA only, no status/canary/native execution/physical retirement/financial authority"
+  ],
+  "expected_semantics": "ANY finite published reset remains pending without proved original reset axis, even if another applicable scope has unknown reset and both clear early; only all-unknown may release on actual nonQUOTA",
+  "unmeasured_source_concern": "Frozen8A all(quota.until_utc_ns is not None) can classify mixed scopes as all-unknown. Product is deliberately unchanged; no all-to-any fix, no asserted runtime cause until official execution.",
+  "new_literal_nodeids": [
+    "tests/unit/brain/test_mixed_quota_prefix.py::test_published_reset_in_either_quota_scope_holds_after_both_early_clears[provider-finite]",
+    "tests/unit/brain/test_mixed_quota_prefix.py::test_published_reset_in_either_quota_scope_holds_after_both_early_clears[account-finite]"
+  ],
+  "minimum_grouped_causal_file_selectors": [
+    "tests/unit/brain/test_pre_final_clock.py",
+    "tests/unit/brain/test_post_submit_scope_cleanup.py",
+    "tests/unit/brain/test_owned_budget_clock.py",
+    "tests/unit/brain/test_live_account_prefix.py",
+    "tests/unit/brain/test_mixed_quota_prefix.py"
+  ],
+  "minimum_declared_cases": 19,
+  "all_behavior": "ALL_UNRUN",
+  "static": {
+    "compile": {
+      "exit_code": 0
+    },
+    "functional": "UNRUN",
+    "source": "8a744dee620f00f8476701808014631f7811a9a5",
+    "paths": [
+      "tests/unit/brain/test_mixed_quota_prefix.py"
+    ],
+    "ruff": {
+      "exit_code": 0,
+      "seconds": 1.419
+    },
+    "format": {
+      "exit_code": 0,
+      "seconds": 1.301
+    },
+    "mypy": {
+      "exit_code": 0,
+      "seconds": 129.89
+    }
+  },
+  "existing_source_review": "/root/p9_integrated_review_successor remains SAME; test/text-only needs no new source review stream",
+  "jobs": {
+    "linux": 0,
+    "native": 0,
+    "windows_runtime": 0
+  },
+  "root_consolidation": "Root reviews constructors then groups this mixed BEFORE with already-required ordinary-clock AFTER; no automatic launch/retry/after from this child.",
+  "additional_acknowledged_gap": "_invalid_repair raw original result.atUTC<=candidate.atUTC remains exact148F and an ordinary attempt1 wall-correction gap, not repaired or claimed closed here."
+}

@@ -1,0 +1,129 @@
+{
+  "status": "DESIGN_ONLY_UNIMPLEMENTED; Root approval of named shared facts/capture needed before source writes",
+  "base": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "source_blobs": {
+    "src/trader/agent/brain/budget.py": "4234f215d7ba6d9ef24a345e63661eea9afb44a7",
+    "src/trader/agent/brain/accounts.py": "99c207f0de314e762fc0efe0169c77356ebd6b2c",
+    "src/trader/agent/brain/runtime.py": "67e205cf076e5677f06f8ec1d39f952012afc101",
+    "src/trader/agent/brain/discussion_engine.py": "1953527e1868c5095678aa20ad9a78ea40da667f",
+    "src/trader_domain/brain_records.py": "c110bde19f9c13cbfcc68bcdee1874d2da00274f",
+    "src/trader/sys/service/brain_account_context.py": "be44ef38c0f654c06b0d67438cff127dadf1fae0",
+    "src/trader/agent/brain/check.py": "ee17c9d6f99554199cdd1e94fc89a1a3cb06993d",
+    "src/trader_harness/supervisor/invocation.py": "79d57957dd5d8f897fe5dd0abb4fba2a21872eda",
+    "src/trader_harness/supervisor/runner.py": "e9fe817ae8565b076ada72f8b6a1287b249af57a",
+    "src/trader_domain/brain_wire.py": "56ee1c9b6b04719671348ba5e14e7c60fc016940"
+  },
+  "measured_causes": {
+    "diagnostic": "DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB",
+    "archive_sha256": "8a2cf3b7123d8cbe6aec2e11a1861394c9751cafa5b0f8572d7e0597e21a0365",
+    "forward": "FINAL Plan106 -> CallBudget.reserve551 -> _now336 anchored wall/MONO drift; no debit/INV/frame",
+    "rollback": "AccountBook.current returned None for all three providers; all decision routes empty; NO_DECISION/AI_UNAVAILABLE final_present=false final_call=null"
+  },
+  "verified_existing_facts": [
+    "OriginalCallWindowV1 supplies immutable original boot/ns/issued/cap, and timed dispatch3.dispatched supplies the original actual selected Core observation.",
+    "INVv2/InvocationMetadataV1 has UTC labels only. INV3/Meta2 may retain original_call_window; it does not retain an exact later budget reservation observation.",
+    "InvocationPublication has actual issued/expires/boot/ns but is a returned runtime value; ordinary Meta2 issued is parent-issued, not a quota charge timestamp.",
+    "HUMAN/PROVIDER_STATE currently have no durable boot/MONO observation. The current _now UTC/MONO anchors are volatile and may not backfill old records.",
+    "ClockBracketRead already exists and contains actual mono-before/host-UTC/mono-after; it is DATA, not clock-domain proof.",
+    "ProviderBook/providers_state.py is READ-ONLY projection. Actual ProviderState writer is BrainRuntime._set_state4045-4074 plus the original PROBE transition3391; do not add a second transition owner.",
+    "Runtime._state4082 passes vendor result.quota_until_utc_ns unchanged; no actual original MONO/reset-axis fact accompanies it. Error cooldown4118-4119 is a Core-owned relative equation min(3600,900*2**min(2,faults-trip)); this original equation can be paired with its same captured point without guessing a new duration.",
+    "BrainAdmin actual provider-enable writer _write_request885-900; sole activation writer _activate1175-1236. _activate currently enforces24h using rawUTC at1193-1197; this proposal does not silently waive/rewrite that HUMAN switch policy.",
+    "CoreStatusCurrentProducer.check_completed_startup explicitly performs current stable lineage recheck, not an old retired status-window expiry grant."
+  ],
+  "minimal_new_fact": {
+    "name": "RecordedClockObservationV1 (proposed one closed DATA model in brain_records; no new clock, deadline, window, ledger or identity reader)",
+    "fields": {
+      "reading": "existing trader_domain.clock.ClockBracketRead",
+      "boot_id": "actual existing publisher measured boot id",
+      "time_namespace": "actual existing publisher measured namespace",
+      "prefix_hash": "actual same BrainJournal prefix observed BEFORE this point, not a new cursor"
+    },
+    "capture": "SAME CoreInvocationProducer -> AccountContextPublisher.capture_completion_clock(), with its existing identity bracketing; reuse the actual journal entries already owned by the writer. No proc/key access by agent, no new native request.",
+    "validation": "strict integer nanoseconds, 0<=before<=after<=MAX, host UTC range, existing boot/ns grammar; no host/MONO drift test. Source owner must bind original scope/physical prefix/current domain separately.",
+    "optional_field": "clock_observation: RecordedClockObservationV1 | None = Field(default=None, exclude_if=none)",
+    "subjects_required": "future AI_DISPATCH v1/v2/v3/v4 as factual annotation only; HUMAN provider enable/activation at BrainAdmin._write_request/_activate; ProviderState at Runtime._set_state and its existing PROBE transition. Old None bytes/versions remain exact; no new record pair or native wire field.",
+    "ordinary_mandatory": "For a NEW owned ordinary V3 reserve require actual same-source scope validation plus current captured point before charge. Missing observation never invokes legacy UTC quota admission.",
+    "legacy_capture": "Other native families may capture this DATA after their existing admission logic succeeds; their admission/deadline behavior is not changed by adding the fact. If owner port absent keep None, never fabricate boot/MONO.",
+    "why_needed": "Without a persisted actual reservation point, dispatched mono-before-UTC may precede the later debit time, so using it as exact charge age can expire a rolling quota early.",
+    "timestamp_relation": "The recorded observation must be the actual logical event observation or an explicitly later observation bound. Never treat a pre-UTC dispatch sample as an exact later debit. Preserve the original raw at_utc_ns; no synthetic/effective UTC. If capture supplies the timestamp, use reading.host_utc_ns itself."
+  },
+  "budget_api": {
+    "runtime_callback": "observe_ordinary_reservation(debit: AiDispatchRecordV3, entries: tuple[JournalEntry,...]) -> RecordedClockObservationV1 | None; resolves actual Plan+START/Opening hashes and exact role cap, current same publisher BOOT/ns, existing dispatched observation/common kernel.",
+    "annotation_reader": "same original Core clock observation reader for existing HUMAN/ProviderState/native legacy writers; optional port changes require explicit leases, not dynamic imports/default success.",
+    "pure_projection": "one quota-duration projection over the SAME BrainJournal entries/_debits result, plus current actual point. No new persisted ledger or per-request mirror.",
+    "retry": "extend existing BudgetRefusedError/_Queued with optional same-domain retry_mono_ns derived from actual charged points+existing window/gap. SAME existing pump/timeout waits; original role cap still limits wait. No UTC retry for native unknown/owned delay, no new worker/queue/timer policy."
+  },
+  "budget_algorithm": [
+    "Keep legacy _now/_ledger behavior and their original anchors unchanged for unowned/legacy admission. Native ordinary does NOT merely skip _now: it resolves its actual saved scope/current domain, takes the existing measured bracket once and runs every K18 constraint on factual duration bounds.",
+    "New debit.at_utc_ns is the raw captured reading.host_utc_ns. No synthesized effective UTC, translated wall coordinate, renewed deadline or reminted anchor. Persist the factual observation in that same debit before send; every uncertain debit still counts.",
+    "Rebuild original charges exactly as _calls/_debits: every dispatch and unmatched old AI_CALL once; no refund, and no loss on reopen. Same-domain observed charge age lower bound = current.before - charge.after. Use this conservative bound for hour/5h/day/week and min-gap, so no charge can expire early across either wall movement.",
+    "A missing/other-boot timestamp is UNKNOWN, not current-boot zero. It counts as possibly active in every finite window. If that upper count is below all caps, unknown age need not veto an otherwise safe call. If min-gap/ramp/parking or a cap verdict depends on that unknown age, hold rather than grant.",
+    "An earlier unclocked event may acquire only a conservative age lower bound from the EARLIEST later factual same-domain observation whose recorded prefix_hash contains that event. This is an ordering bound, not an assigned event timestamp or boot. No persisted backfill. Reopen reuses the same earliest witness; it never resets on each query.",
+    "Provider enable is a physical HUMAN fact. A clockless enable can authorize the provider but cannot accelerate ramp: stage0 until an original/later prefix-bound observation proves enough real MONO duration. QUOTA stage regression remains physical and exactly once; an unknown QUOTA time cannot be skipped to speed the ramp.",
+    "QUOTA/ERROR parking remains set until an actual non-QUOTA transition or a proved original reset duration. A legacy or externally reported until-UTC without an established original axis is not cleared by a corrected host wall. Use existing relative-policy reset equations only when the original writer captured that exact point; otherwise hold. No guessed reset conversion.",
+    "Keep _occupied/native_completion matching exactly 259a/148f. Logical cap/rolling-window expiry never proves physical retirement; UNKNOWN native occupation remains across cap and reopen. Account switching does not reset provider charges.",
+    "Clock evidence itself must stay current/native: same BOOT/ns, nonregressing MONO, original per-role cap and selected-source proof. Source unavailable/changed/lifetime mismatch is HOLD; raw labels alone never reject a proved owned duration."
+  ],
+  "account_api": {
+    "historical_unchanged": "AccountBook.current(provider, now) / _at remain byte/AST unchanged as historical-as-of readers.",
+    "new_pure_view": "AccountBook.live_current(provider: ProviderId, point: RecordedClockObservationV1) -> Activation | None, reading only this SAME immutable native prefix. Returns original Activation record_hash/generation; no new account registry.",
+    "runtime_owned_route": "BrainRuntime.decision_routes_for_opening(role: Role, opening_record_hash: str) -> tuple[DecisionRoute,...]; resolve actual saved START/Opening/window/current measured domain and current prefix before calling live_current. No caller readiness flag.",
+    "predebit": "_prepare uses the SAME live-prefix method only for actual queued ordinary Plan/window, then repeats current session/STATUS/model/canary/account-operation checks after Charter as today. Legacy/MGT/PROBE paths keep existing current/as-of behavior.",
+    "engine": "Actual call site DiscussionEngine._run1135 already has opening JournalEntry; add only opening_record_hash=opening.record_hash into _routes1137 and use decision_routes_for_opening for the timed-window branch. Legacy route path stays original.",
+    "live_current_nullable_point": "For an immediate physical activation without deferred QUOTA, live_current needs no clock to retain the durable selection; it is DATA, not readiness. A missing timing point cannot mature a deferred switch.",
+    "current_native_status": "CurrentAccount selection used by CoreStatusCurrentProducer._startup_selection must use the SAME live-prefix view with the existing concrete contexts owner/current measurement. Its real installed snapshot, session, actual BOOT/ns and current lineage checks remain mandatory. This is a named extra shared lease, not a fake status."
+  },
+  "account_algorithm": [
+    "Replay one physical prefix in order. An immediate actual HUMAN ACCOUNT_ACTIVATE is current once committed even if its UTC label is later than corrected host now. Ignore wall-time-as-of cut only in this explicit live view.",
+    "Preserve C13: BLOCKED stays immediate. An ordinary switch while current account is QUOTA remains pending until actual non-QUOTA transition or proved original reset time. A later HUMAN switch supersedes waiting as today. Unknown legacy reset time keeps pending, not a promoted new account.",
+    "Use original account add/remove tombstones, activation hashes/generation and terms/plan records; no reselect/always-ready substitute. Every current session, current-status owner and model/canary check remains actual and is repeated before debit.",
+    "Do not reinterpret old UTC-inferred effective_utc_ns as fresh authority. The live fold uses physical states and the same duration projection; historical _at retains its original semantics.",
+    "Pure DATA fields do not grant an account or canary. The concrete Runtime caller must have the same actual owner/prefix/window/domain. Missing original window or changed owner/domain means no new timed call."
+  ],
+  "downstream_static_trace": {
+    "already_owned_on_148f": [
+      "AccountContextPublisher._ordinary_export_context1475-1534 derives expires=min(original role cap, actual before+existing300s), independently checks current measured BOOT/ns; ordinary no longer enters legacy _window696.",
+      "brain_wire._metadata_consistent928-935 permits a reversed raw issued/deadline label only when the existing actual ordinary window/work declaration is present. No metadata field grants admission.",
+      "InvocationSession._work508-529 and BrainRunner._admit178/_environment_refusal209/_response_time255 use current native domain/original MONO expiry when ordinary_window exists; legacy raw UTC checks remain in else.",
+      "Runtime.receive3932 uses _ordinary_checked_result for actual ordinary proof. That calls OutputCheck.check_ordinary_completion246, common kernel and exact actual cap. It bypasses legacy _time_refusal150 and _timed_answer6073 only after original native/payload/INV/session matching."
+    ],
+    "remaining_explicitly_open": [
+      "New probe and current-status completion use original raw UTC guards at Runtime._probe4005/_probe_current5601 and current-status observed UTC intervals1635/4497. The measured pre-FINAL fault had already completed them; do not broaden this repair silently.",
+      "Unowned/legacy budget paths still have raw UTC guard; the optional clock annotation is not a waiver. Any broader mono admission for them needs their actual native scope/producer contract.",
+      "Finite provider reset axis must be verified at its actual writer before conversion; UNKNOWN legacy/native reset is preserved as parked.",
+      "Native physical terminal/cancel retention contract remains Root bridge scope, unchanged by quota time facts."
+    ],
+    "additional_same_cause": [
+      "CoreStatusCurrentProducer._startup_selection272-281 calls AccountBook.current(provider, nowUTC), and check_completed_startup482-503 re-runs _observe_startup -> _startup_selection. This is the same rollback cause in the real V2-status production recheck, not exercised by the legacy V1 unit status branch. Must consume the same live-prefix source, not invent a second status/readiness path.",
+      "Runtime.receive3932-3937 selects ordinary checker before _timed_answer; the legacy exchange-label veto6085 is unreachable for actual ordinary native completion. Do not patch it merely from grep.",
+      "BrainRunner ordinary branch returns before its legacy raw response gate266; preserve native monotonic progress/result completion checks."
+    ]
+  },
+  "needed_release_before_code": [
+    "Domain brain_records exact new optional factual observation on native dispatches and the named HUMAN/ProviderState subjects; old None omission, pairs/versions/native wire unchanged; paired registered file rows only.",
+    "CallBudget/Runtime source: current actual recorded-clock capture, ordinary saved-scope callback, complete duration projection for caps/min-gap/ramp/parking, same queue mono retry if needed, exact native physical occupation unchanged. No _now single-if waiver.",
+    "Accounts/Runtime/DiscussionEngine: explicit live-prefix view and actual opening-hash route branch; historical current/_at bodies unchanged, live account/status/canary still concrete owner-checked.",
+    "BrainAdmin named _write_request/_activate metadata capture only, preserving HUMAN24h authorization semantics. ProviderState clock annotation stays solely in Runtime._set_state/originalPROBE path; NO ProviderBook writer/constructor/factory fork.",
+    "CoreStatusCurrentProducer._startup_selection actual same-cause live-prefix consumption and original measurement order/lineage checks; coordinate this named shared lease with Root/P7 before edits.",
+    "Controls must use actual capture/writers, not injected positive boot/MONO into history; original4arms/43asserts/postsubmit controls keep their oracles."
+  ],
+  "checks_to_build_after_release": [
+    "Actual pre-FINAL 4arm cohort+postsubmit original oracles; no weakening missing-native/boot/cap negatives.",
+    "Rolling caps/min-gap/ramp/parking across forward/rollback and same-boot reopen; no charge refunds; UNKNOWN facts conservative; account switch does not reset quota.",
+    "Historical current(asof) remains original; immediate live activation survives rollback; removed/revoked accounts and C13 deferred QUOTA switches still deny.",
+    "Native logical expiry/late terminal remains proof-aware, no slot release from timeout/future absence. No additional paid/native/sign-in calls."
+  ],
+  "unverified_before_implementation": [
+    "Vendor reset untilUTC has no original MONO/axis proof in148f. Do not convert it as if host-labeled relative duration; preserve parking until actual clear/proved native reset source. Any richer reset transport is outside this proposal and requires explicit original-owner contract.",
+    "Shared BrainAdmin/CurrentStatus annotation/selector hunks and the new optional DATA fact require Root/P7 release before source writes.",
+    "Legacy unknown-age conservative bounds are not exact event timestamps, do not grant a new boot, and cannot claim full phase closure."
+  ],
+  "activity": {
+    "source_writes": 0,
+    "new_linux": 0,
+    "native": 0,
+    "new_review_stream": 0,
+    "sync_competitor": 0
+  },
+  "revision": 2
+}

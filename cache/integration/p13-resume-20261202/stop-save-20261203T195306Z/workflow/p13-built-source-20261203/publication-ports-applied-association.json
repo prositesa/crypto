@@ -1,0 +1,55 @@
+{
+  "status": "APPLIED_SAME_REVIEW_C0_STATIC_PENDING",
+  "source_baseline": "e0408e76672adbe88349354d9f8ebc47257a6bdd",
+  "actual_parent_head": "2dd4229204736405aff0041849489ba45c21ca8f",
+  "manifest_sha256": "f941c8e7be418ca6f587ec0fbe6d733e895b47bc1bb27a88fd692bb5e2031fad",
+  "compile": "9 PASS",
+  "runtime": "UNRUN",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/first_live.py",
+      "before_sha256": "8fc1bc0f65e8c0cfca8f2a55248d884b8de90fbe613f0701561b273dbae25fdf",
+      "after_sha256": "44f383206d14c59397a75794df6a4a1143784671314c56dfe8c8091c518d73d0"
+    },
+    {
+      "path": "src/trader/adapters/paper/runtime.py",
+      "before_sha256": "b5569d4098127fde618a09bf43f876bbba2790705d9404589bf7ae5b883f55a7",
+      "after_sha256": "2949c6a5531f13f1b9fe1f83a8ecd42483a8d38a845e8127861b19ec9c1cd8df"
+    },
+    {
+      "path": "src/trader/store/repos/paper_reports.py",
+      "before_sha256": null,
+      "after_sha256": "b7eee099f46c1842aee5f35306d4f56f64aaca00bb9e6d70eefd043dfc5cbfeb"
+    },
+    {
+      "path": "src/trader/sys/service/paper_reports.py",
+      "before_sha256": null,
+      "after_sha256": "97069d32f5f3ebce976c55087fbf31007c07335e634a5e7a6b1be95b43db0491"
+    },
+    {
+      "path": "src/trader_domain/paper_publication.py",
+      "before_sha256": null,
+      "after_sha256": "4da15d0614a1055bcc02e7a163a74f00c8ed7c8003dbffa1c2cd39fc8b6b390a"
+    },
+    {
+      "path": "tests/unit/paper/test_first_live_publication.py",
+      "before_sha256": "5277805b3a01ddbba86bb812f506abf9961d1263ec6e0523767d176520d55188",
+      "after_sha256": "a74f8cd10ba4b45b6da5e46ac8387d612deba019e1b781a6673f16bcd1b7d1db"
+    },
+    {
+      "path": "tests/unit/paper/test_phase13_session.py",
+      "before_sha256": "339a28d69aa8059edae7a158783aba9299cac97f8c4dd46781a361689220c096",
+      "after_sha256": "13e0269b91edda03f0f763609d924225634ee3ba73105f26b8f2b072f0b52f1d"
+    },
+    {
+      "path": "tests/unit/paper/test_report_publication.py",
+      "before_sha256": "326f63a7e947d4e02af280a47ce6d6bb4b1e193a92360df61e4dd80bb76484a6",
+      "after_sha256": "382e8efdeb718642f82f9a725a1e9a82e7fa543a134b4d819e7cbfca16c6c117"
+    },
+    {
+      "path": "tests/unit/store/test_paper_reports.py",
+      "before_sha256": null,
+      "after_sha256": "e97425e87d8b67d4761eced5fa3469a04513bab415541fff7ad28b2a012a8dd3"
+    }
+  ]
+}

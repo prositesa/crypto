@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P18-POLICY-CLOSE-606E-XB-20261203",
+ "head": "606e3423ba41e3d50eade30a67528e99882d63a0",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T16:13:16.745813+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 115.4,
+   "tail": "{\"files\": 3193, \"directories\": 220, \"skipped\": 0}",
+   "files": 3193,
+   "directories": 220,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 57
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

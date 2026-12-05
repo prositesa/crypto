@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "label": "ruff4",
+      "exit_code": 1,
+      "stdout": "boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\n   --> src\\trader\\adapters\\paper\\transport_spy.py:541:63\n    |\n540 |     def _finish_component(\n541 |         self, session: NativeSpySession, scope: _NativeScope, completed: bool\n    |                                                               ^^^^^^^^^\n542 |     ) -> tuple[HttpObservationError | None, bool]:\n543 |         session._active -= 1  # noqa: SLF001 -- Same original component lifetime.\n    |\nhelp: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle\n\nboolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\n   --> src\\trader\\adapters\\paper\\transport_spy.py:553:36\n    |\n552 |     def _finish_lifetime(\n553 |         self, scope: _NativeScope, completed: bool\n    |                                    ^^^^^^^^^\n554 |     ) -> tuple[HttpObservationError | None, bool]:\n555 |         spy = self._spy\n    |\nhelp: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle\n\ntyping-only-third-party-import: Move third-party import `pytest` into a type-checking block\n  --> tests\\unit\\service\\test_phase13_native_parent_full_path.py:12:8\n   |\n10 | from typing import TYPE_CHECKING\n11 |\n12 | import pytest\n   |        ^^^^^^\n13 |\n14 | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\n   |\nhelp: Move into type-checking block\n\ntoo-many-statements: Too many statements (71 > 50)\n  --> tests\\unit\\service\\test_phase13_native_parent_full_path.py:43:5\n   |\n43 | def test_original_default_paper_ioc_full_reopens_with_pre_factory_observation(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n44 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n45 | ) -> None:\n   |\n\ntoo-many-statements: Too many statements (69 > 50)\n  --> tests\\unit\\service\\test_phase13_native_parent_full_path.py:46:15\n   |\n44 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n45 | ) -> None:\n46 |     async def scenario() -> None:\n   |               ^^^^^^^^\n47 |         with loopback_rig() as rig, peer.LoopbackStreams() as streams:\n48 |             peer.serve_rest(rig)\n   |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:483:28\n    |\n481 |                     try:\n482 |                         await original_close()\n483 |                     except BaseException as error:\n    |                            ^^^^^^^^^^^^^\n484 |                         failures.append(error)\n485 |                 for capture in captures:\n    |\n\nFound 6 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "label": "format4",
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n  --> tests\\unit\\service\\test_phase13_native_parent_full_path.py:70:45\n   |\n69 |                     assert clock is rig.clock is store.clock\n   -                     return original_runtime(\n   -                         owner, clock, coinm_host=coinm_host, transport_spy=spy\n   -                     )\n70 +                     return original_runtime(owner, clock, coinm_host=coinm_host, transport_spy=spy)\n71 |\n   |\n\nunformatted: File would be reformatted\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:86:41\n    |\n85  |                 assert clock is rig.clock is store.clock\n    -                 return original_runtime(\n    -                     owner, clock, coinm_host=coinm_host, transport_spy=spy\n    -                 )\n86  +                 return original_runtime(owner, clock, coinm_host=coinm_host, transport_spy=spy)\n87  |\n--------------------------------------------------------------------------------\n99  |\n    - async def _settle_owned[T](\n    -     task: asyncio.Task[T], *, primary: BaseException | None = None\n    - ) -> None:\n100 + async def _settle_owned[T](task: asyncio.Task[T], *, primary: BaseException | None = None) -> None:\n101 |     cancelled_here = not task.done()\n    |\n\n2 files would be reformatted, 2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy4",
+      "exit_code": 1,
+      "stdout": "tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:70: error: Argument 2 to \"_offloop_actual_core\" has incompatible type \"Clock\"; expected \"SystemClock\"  [arg-type]\ntests\\unit\\service\\test_phase13_native_parent_lifetimes.py:372: error: Statement is unreachable  [unreachable]\ntests\\unit\\service\\test_phase13_native_parent_full_path.py:49: error: Argument 2 to \"_offloop_actual_core\" has incompatible type \"Clock\"; expected \"SystemClock\"  [arg-type]\ntests\\unit\\service\\test_phase13_native_parent_full_path.py:111: error: Argument 1 to \"_actual_ioc_terminal\" has incompatible type \"Clock\"; expected \"SystemClock\"  [arg-type]\nFound 4 errors in 2 files (checked 4 source files)\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    "src\\trader\\adapters\\paper\\transport_spy.py": "41488680b029564dbc76f6567bdd94502c557d15b809bcf9f012d5e03781998f",
+    "src\\trader\\sys\\service\\execution_bootstrap.py": "f516dda70d4a6cb515e6c84b5b0370604b1277a45c72f1502f9781760dd20e3d",
+    "tests\\unit\\service\\test_phase13_native_parent_full_path.py": "8e017043171833c2932e58116354055ee1acb4624ed585a12b41037c37201331",
+    "tests\\unit\\service\\test_phase13_native_parent_lifetimes.py": "91aa549c012e0042a76a6b42eab47ec65f805f4bca5253af0cafa5c933ef3bb5"
+  },
+  "runtime_pytest_sql": "UNRUN"
+}

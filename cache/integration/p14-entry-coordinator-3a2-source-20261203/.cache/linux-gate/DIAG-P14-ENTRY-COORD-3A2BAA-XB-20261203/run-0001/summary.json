@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P14-ENTRY-COORD-3A2BAA-XB-20261203",
+ "head": "3a2baa129aee65235abf458655e55934291edf05",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T17:49:15.202030+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 207380,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 92.8,
+   "tail": "{\"files\": 3032, \"directories\": 224, \"skipped\": 0}",
+   "files": 3032,
+   "directories": 224,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 18.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

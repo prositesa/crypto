@@ -1,0 +1,21 @@
+{
+ "label": "DIAG-P14-ENTRY-HORIZON-5DA2BB-XB-20261203",
+ "terminal": true,
+ "exit": 0,
+ "source_before_after_clean": true,
+ "source_head": "5da2bb7441779d1558d52dfac45a28ff7cf0c619",
+ "owned_docker_query": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P14-ENTRY-HORIZON-5DA2BB-XB-20261203",
+  "--format",
+  "{{.ID}} {{.Names}} {{.Status}}"
+ ],
+ "query_exit": 0,
+ "query_stdout": "",
+ "owned_docker_containers": 0,
+ "native_or_ssh_dispatch": false,
+ "frozen_worktree": "not created by original diagnostic mode"
+}

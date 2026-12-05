@@ -1,0 +1,33 @@
+all slots are busy (other gates are running); waiting
+Looking in links: /run/si5-e18-tool-fixture/inputs/wheels
+Processing /run/si5-e18-tool-fixture/inputs/wheels/alembic-1.20.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 12))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/annotated_types-0.8.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 15))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/anyio-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 18))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 22))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 27))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/h11-0.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 31))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpcore2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 34))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpx2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 37))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/idna-3.20-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 40))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/mako-1.4.3-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 43))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 47))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pycparser-3.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 51))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic-2.13.5-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 54))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 58))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/sqlalchemy-2.1.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 63))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/truststore-0.10.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 67))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_extensions-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 70))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_inspection-0.4.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 73))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 77))
+Installing collected packages: websockets, typing-inspection, typing-extensions, truststore, sqlalchemy, pydantic-core, pydantic, pycparser, markupsafe, mako, idna, httpx2, httpcore2, h11, cryptography, cffi, anyio, annotated-types, alembic
+
+Successfully installed alembic-1.20.0 annotated-types-0.8.0 anyio-4.16.0 cffi-2.1.1 cryptography-50.0.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 mako-1.4.3 markupsafe-3.0.4 pycparser-3.0 pydantic-2.13.5 pydantic-core-2.46.5 sqlalchemy-2.1.3 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 websockets-17.2
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/consent/test_key_entry_native.py tests/safebox/consent/test_key_entry_recovery.py tests/safebox/consent/test_binance_uid_identity.py tests/unit/scaffold/test_fn16_sbox_link_child.py
+........................................................................ [ 88%]
+.........                                                                [100%]
+81 passed in 75.25s (0:01:15)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T18:48:18.926148+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 131780, "steps": {"snapshot": {"exit": 0, "seconds": 109.9, "tail": "{\"files\": 3206, \"directories\": 220, \"skipped\": 0}", "files": 3206, "directories": 220, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 78.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 81}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P18-REAL-KEY-FIX-49E-XB-20261203: pytest-B

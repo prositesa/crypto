@@ -1,0 +1,40 @@
+diff --git a/tests/unit/config/test_brain_keys.py b/tests/unit/config/test_brain_keys.py
+index d6aaa9c831a3..b04f39e3dace 100644
+--- a/tests/unit/config/test_brain_keys.py
++++ b/tests/unit/config/test_brain_keys.py
+@@ -98,6 +98,10 @@
+     "episode.timeout_s.final": 210,
+     "routing.mode": "CONFIG",
+     "ensemble.weights.half_life_days": 30,
++    "ensemble.pool.w_clim_initial": Decimal("0.25"),
++    "ensemble.weights.min_n_eff": 150,
++    "ensemble.weights.shrink_n0": 300,
++    "ensemble.weights.step_cap": Decimal("0.10"),
+ }
+ # PLAN5.4: models have no default (set before enable); the local weekly cap is "none".
+ BRAIN_UNSET: frozenset[str] = frozenset(
+@@ -128,6 +132,8 @@
+     "episode.timeout_s.advisor": (30, 300),
+     "episode.timeout_s.final": (30, 300),
+     "ensemble.weights.half_life_days": (7, 365),
++    "ensemble.weights.min_n_eff": (50, 2000),
++    "ensemble.weights.shrink_n0": (50, 5000),
+     **{
+         f"budget.{provider.value}.{period}": (
+             0,
+diff --git a/config/settings/defaults.export.toml b/config/settings/defaults.export.toml
+index 7cd0b344f291..ae60d97e4dbb 100644
+--- a/config/settings/defaults.export.toml
++++ b/config/settings/defaults.export.toml
+@@ -895,3 +895,11 @@
+ 
+ # ensemble.weights.half_life_days: class H, AI reach NEVER; brain PLAN5.4 B4/B6/B9; proposed defaults to be calibrated; HUMAN-owned ensemble settings
+ "ensemble.weights.half_life_days" = 30
++# ensemble.pool.w_clim_initial: class H, AI reach NEVER; brain PLAN5.4 B4/B6/B9; proposed defaults to be calibrated; HUMAN-owned ensemble settings
++"ensemble.pool.w_clim_initial" = "0.25"
++# ensemble.weights.min_n_eff: class H, AI reach NEVER; brain PLAN5.4 B4/B6/B9; proposed defaults to be calibrated; HUMAN-owned ensemble settings
++"ensemble.weights.min_n_eff" = 150
++# ensemble.weights.shrink_n0: class H, AI reach NEVER; brain PLAN5.4 B4/B6/B9; proposed defaults to be calibrated; HUMAN-owned ensemble settings
++"ensemble.weights.shrink_n0" = 300
++# ensemble.weights.step_cap: class H, AI reach NEVER; brain PLAN5.4 B4/B6/B9; proposed defaults to be calibrated; HUMAN-owned ensemble settings
++"ensemble.weights.step_cap" = "0.10"

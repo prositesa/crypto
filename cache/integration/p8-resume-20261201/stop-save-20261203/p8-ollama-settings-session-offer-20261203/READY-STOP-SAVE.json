@@ -1,0 +1,36 @@
+{
+  "status": "READY_FOR_PARENT_SAVE_SYNC_EXISTING_ARTIFACTS_ONLY",
+  "successor": "NOT_WRITTEN",
+  "finding": "OPEN1_UNFIXED: shared revocations.close terminal PromotionDrainHeldError can prevent later owned cleanup in the historical offer",
+  "limits": "No new source reads, static, review, source application, Git or sync. Hashes below are previously delivered pins, not a fresh rehash.",
+  "existing_artifacts": {
+    "complete-settings.offer.patch": {
+      "bytes": 76034,
+      "sha256": "9b1dac996d7737ee3117bcfd9c222022c4d1d7a43979100028b104d91a192e0f"
+    },
+    "SOURCE_OFFER.json": {
+      "bytes": 11547,
+      "sha256": "0c43905584b4b2087435d834bfbebfe1a7022f3be525245679d3f7ddaecfe1e6"
+    },
+    "core-registration.offer.patch": {
+      "bytes": 20525,
+      "sha256": "ce71a97d918cb274c8cfe0748f173f45d32619f0f4097563a22a30d019f175f0"
+    },
+    "portal-child/portal-settings-offer.patch": {
+      "bytes": 17764,
+      "sha256": "ecd0d0bde1a2b15cc287a2068a4eb226541194fe93a72166f3c5a1d9eeaa4bfc"
+    },
+    "portal-child/settings_pairing.py.txt": {
+      "sha256": "72ccb088e09bcf86b5a3511768f18eebc159e8bd003d9d1bda70ed62090ac55d"
+    },
+    "portal-child/test_settings_pairing.py.txt": {
+      "sha256": "10ec0fff40392680491dd5153dbe403fa25576fd18187367eaae7b8345c7c73f"
+    },
+    "portal-child/portal-offer-metadata.json": {
+      "sha256": "a2ee0703643f39c2910676bdf2322ed7aad8199f591b6b581fcac4e785a8caa8"
+    }
+  },
+  "historical_static": "Existing22 controls remain UNRUN; compile/Ruff/mypy PASS remains associated only with historical9b1dac offer, not an OPEN1 repair.",
+  "processes": "No runtime/static/sync job launched in this resumed task. Last actual agent inventory contained no active child owned by this agent.",
+  "authority": "UNAPPLIED/UNBOUND/HOLD; no accepted H source or runtime/phase claim"
+}

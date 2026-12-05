@@ -1,0 +1,56 @@
+{
+  "base": "b33b7c34cce3ef647670a5e3194d564adaba794f",
+  "sources": {
+    "src/trader/risk/native_paper.py": "677849a41bcb7a92780a734acf4661e606c29388a7770806354fab8fb257e868",
+    "src/trader/sys/service/paper_financial_source.py": "2531d17a2f56bddc14b0664815fbcd1d15ec947eadac391b451e228b35be7731",
+    "src/trader/sys/service/paper_runtime.py": "d591daf6cf7ce00f5e027e745d60136b89df019484f78b56930786580815786e"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_runtime.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format_check": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_runtime.py"
+      ],
+      "exit_code": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_runtime.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  },
+  "compile": "PASS3 static only",
+  "format_ast_identical": true,
+  "runtime": "UNRUN"
+}

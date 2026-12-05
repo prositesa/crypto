@@ -1,0 +1,42 @@
+{
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_profiles.py",
+      "sha256": "dc05377b0ae64c05640ae864b724cdbb499ff033cdd63bfae4bb5d646b5ea045",
+      "ruff": {
+        "exit": 0,
+        "output": "All checks passed!\n"
+      },
+      "format": {
+        "exit": 0,
+        "output": ""
+      }
+    },
+    {
+      "path": "src/trader/sys/service/native_paper_v2.py",
+      "sha256": "9911d2fde67c09c8fea8826304ddd72a2d12d56772f805ffe8f568d1dea1f5e6",
+      "ruff": {
+        "exit": 1,
+        "output": "ng-block: Move import `trader.admin.ctl.market_source.BinanceMarketSource` out of type-checking block. Import is used for more than type hinting.\n  --> src\\trader\\sys\\service\\native_paper_v2.py:15:48\n   |\n14 | if TYPE_CHECKING:\n15 |     from trader.admin.ctl.market_source import BinanceMarketSource\n   |                                                ^^^^^^^^^^^^^^^^^^^\n16 |     from trader.sys.service.paper_profiles import NativePaperProfileInputs\n17 |     from trader_domain.paper_queue import QueuePolicy\n   |\n  ::: src\\trader\\sys\\service\\native_paper_v2.py:23:13\n   |\n21 | def native_usdm_paper_profile_v2(\n22 |     inputs: NativePaperProfileInputs,\n23 |     market: BinanceMarketSource,\n   |             ------------------- Used at runtime here\n24 |     key: InstrumentKey,\n25 |     *,\n   |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader.sys.service.paper_profiles.NativePaperProfileInputs` out of type-checking block. Import is used for more than type hinting.\n  --> src\\trader\\sys\\service\\native_paper_v2.py:16:51\n   |\n14 | if TYPE_CHECKING:\n15 |     from trader.admin.ctl.market_source import BinanceMarketSource\n16 |     from trader.sys.service.paper_profiles import NativePaperProfileInputs\n   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^\n17 |     from trader_domain.paper_queue import QueuePolicy\n18 |     from trader_domain.venues import InstrumentKey\n   |\n  ::: src\\trader\\sys\\service\\native_paper_v2.py:22:13\n   |\n21 | def native_usdm_paper_profile_v2(\n22 |     inputs: NativePaperProfileInputs,\n   |             ------------------------ Used at runtime here\n23 |     market: BinanceMarketSource,\n24 |     key: InstrumentKey,\n   |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader_domain.paper_queue.QueuePolicy` out of type-checking block. Import is used for more than type hinting.\n  --> src\\trader\\sys\\service\\native_paper_v2.py:17:43\n   |\n15 |     from trader.admin.ctl.market_source import BinanceMarketSource\n16 |     from trader.sys.service.paper_profiles import NativePaperProfileInputs\n17 |     from trader_domain.paper_queue import QueuePolicy\n   |                                           ^^^^^^^^^^^\n18 |     from trader_domain.venues import InstrumentKey\n   |\n  ::: src\\trader\\sys\\service\\native_paper_v2.py:26:19\n   |\n24 |     key: InstrumentKey,\n25 |     *,\n26 |     queue_policy: QueuePolicy,\n   |                   ----------- Used at runtime here\n27 |     rtt_max_age_ns: int,\n28 |     deadline_ns: int,\n   |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader_domain.venues.InstrumentKey` out of type-checking block. Import is used for more than type hinting.\n  --> src\\trader\\sys\\service\\native_paper_v2.py:18:38\n   |\n16 |     from trader.sys.service.paper_profiles import NativePaperProfileInputs\n17 |     from trader_domain.paper_queue import QueuePolicy\n18 |     from trader_domain.venues import InstrumentKey\n   |                                      ^^^^^^^^^^^^^\n   |\n  ::: src\\trader\\sys\\service\\native_paper_v2.py:24:10\n   |\n22 |     inputs: NativePaperProfileInputs,\n23 |     market: BinanceMarketSource,\n24 |     key: InstrumentKey,\n   |          ------------- Used at runtime here\n25 |     *,\n26 |     queue_policy: QueuePolicy,\n   |\nhelp: Move out of type-checking block\n\nFound 4 errors.\nNo fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+      },
+      "format": {
+        "exit": 1,
+        "output": ""
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_v2.py",
+      "sha256": "152143bc0a6e4e9e46c9a5337ce6e899ba9c4d3b608d45a6fab30101bdf9eea7",
+      "ruff": {
+        "exit": 1,
+        "output": "runtime-import-in-type-checking-block: Move import `pathlib.Path` out of type-checking block. Import is used for more than type hinting.\n  --> tests\\unit\\service\\test_native_paper_v2.py:30:25\n   |\n29 | if TYPE_CHECKING:\n30 |     from pathlib import Path\n   |                         ^^^^\n31 |\n32 |     from trader_domain.paper_queue import QueueProfile\n   |\n  ::: tests\\unit\\service\\test_native_paper_v2.py:37:15\n   |\n35 | @pytest.mark.parametrize(\"profile\", [\"BASE\", \"STRESS\"])\n36 | def test_actual_original_inputs_select_queue_v2_and_preserve_native_profile(\n37 |     tmp_path: Path, profile: QueueProfile\n   |               ---- Used at runtime here\n38 | ) -> None:\n39 |     world = native_world()\n   |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader_domain.paper_queue.QueueProfile` out of type-checking block. Import is used for more than type hinting.\n  --> tests\\unit\\service\\test_native_paper_v2.py:32:43\n   |\n30 |     from pathlib import Path\n31 |\n32 |     from trader_domain.paper_queue import QueueProfile\n   |                                           ^^^^^^^^^^^^\n   |\n  ::: tests\\unit\\service\\test_native_paper_v2.py:37:30\n   |\n35 | @pytest.mark.parametrize(\"profile\", [\"BASE\", \"STRESS\"])\n36 | def test_actual_original_inputs_select_queue_v2_and_preserve_native_profile(\n37 |     tmp_path: Path, profile: QueueProfile\n   |                              ------------ Used at runtime here\n38 | ) -> None:\n39 |     world = native_world()\n   |\nhelp: Move out of type-checking block\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+      },
+      "format": {
+        "exit": 0,
+        "output": ""
+      }
+    }
+  ],
+  "mypy": "PENDING",
+  "runtime": "UNRUN"
+}

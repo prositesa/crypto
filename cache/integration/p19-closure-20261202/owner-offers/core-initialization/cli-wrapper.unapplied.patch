@@ -1,0 +1,61 @@
+--- a/src/trader/admin/ctl/entry.py
++++ b/src/trader/admin/ctl/entry.py
+@@ -86,6 +86,21 @@
+     return run_commands(context, wiring, arguments)
+ 
+ 
++def _main_core_init() -> int:
++    """Harden before loading the original Core commissioning composition."""
++    from trader.admin.vault.process_guard import ProcessGuardError  # noqa: PLC0415
++
++    try:
++        guard_process()
++    except ProcessGuardError:
++        sys.stderr.write("error: process hardening refused; nothing was changed\n")
++        return EXIT_NOT_RUN
++
++    from trader.admin.ctl.core_init import main as initialize  # noqa: PLC0415
++
++    return initialize()
++
++
+ def _main_private(arguments: Sequence[str]) -> int:
+     """Guard before every key intake/derivation/generation and vault operation."""
+     from trader.admin.vault.process_guard import ProcessGuardError  # noqa: PLC0415
+@@ -122,11 +137,20 @@
+ def main(argv: Sequence[str] | None = None) -> int:
+     """Return the existing CLI exit code, never echoing an unvalidated word."""
+     arguments = list(sys.argv[1:] if argv is None else argv)
++    if arguments[:1] == ["init"]:
++        if arguments != ["init"]:
++            sys.stderr.write("error: init accepts no arguments; nothing was changed\n")
++            return EXIT_USAGE
++        return _main_core_init()
+     if arguments[:1] == [market.GROUP]:
+         return _main_market(arguments)
+     if arguments[:1] == [risk.GROUP]:
+         return risk.main(arguments)
+-    if arguments[:1] == ["--vault-key-fd"] and arguments[2:3] in ([market.GROUP], [risk.GROUP]):
++    if arguments[:1] == ["--vault-key-fd"] and arguments[2:3] in (
++        [market.GROUP],
++        [risk.GROUP],
++        ["init"],
++    ):
+         # Public routes never consume even a supplied key descriptor.
+         sys.stderr.write("error: vault key descriptors apply only to local vault commands\n")
+         return EXIT_USAGE
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -496,7 +496,11 @@
+     """Explicit trusted L10 caller supplies the already selected release, not a new manifest."""
+     if kind not in {"vault", "ctl"} or any(word.startswith("--vault-key-fd") for word in arguments):
+         raise ImageError("IMAGE wrapper arguments refused")
+-    needs_key = kind == "vault" or tuple(arguments[:1]) not in {("market",), ("risk",)}
++    if kind == "ctl" and tuple(arguments[:1]) == ("init",) and tuple(arguments) != ("init",):
++        raise ImageError("IMAGE wrapper arguments refused")
++    needs_key = kind == "vault" or (
++        tuple(arguments[:1]) not in {("market",), ("risk",)} and tuple(arguments) != ("init",)
++    )
+     fd_option = ("--vault-key-fd", "3") if needs_key else ()
+     return k.ServiceSpec(
+         "core",

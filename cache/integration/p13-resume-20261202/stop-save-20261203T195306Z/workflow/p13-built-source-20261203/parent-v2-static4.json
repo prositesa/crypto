@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "label": "ruff4",
+      "exit_code": 1,
+      "stdout": "unused-variable: Local variable `rig` is assigned to but never used\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:134:13\n    |\n132 |     async def scenario() -> None:\n133 |         async with _public_case(tmp_path, monkeypatch) as case:\n134 |             rig = case.initial[0]\n    |             ^^^\n135 |             release = asyncio.Event()\n136 |             public_slot: list[MarketRuntime] = []\n    |\nhelp: Remove assignment to unused variable `rig`\n\nunused-variable: Local variable `rig` is assigned to but never used\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:199:13\n    |\n197 |     async def scenario() -> None:\n198 |         async with _public_case(tmp_path, monkeypatch) as case:\n199 |             rig = case.initial[0]\n    |             ^^^\n200 |\n201 |             async def actual_lifetime(original_deadline: int) -> InstrumentRiskListing:\n    |\nhelp: Remove assignment to unused variable `rig`\n\nunused-variable: Local variable `rig` is assigned to but never used\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:283:13\n    |\n281 |     async def scenario() -> None:\n282 |         async with _public_case(tmp_path, monkeypatch) as case:\n283 |             rig = case.initial[0]\n    |             ^^^\n284 |             failure = (\n285 |                 asyncio.CancelledError(\"declared original body cancellation\")\n    |\nhelp: Remove assignment to unused variable `rig`\n\nunused-variable: Local variable `rig` is assigned to but never used\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:325:13\n    |\n323 |     async def scenario() -> None:\n324 |         async with _public_case(tmp_path, monkeypatch) as case:\n325 |             rig = case.initial[0]\n    |             ^^^\n326 |             context = full_path._default_runtime(case.initial, case.patch)\n327 |             opened = False\n    |\nhelp: Remove assignment to unused variable `rig`\n\nunused-variable: Local variable `rig` is assigned to but never used\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:387:13\n    |\n385 |     async def scenario() -> None:\n386 |         async with _public_case(tmp_path, monkeypatch) as case:\n387 |             rig = case.initial[0]\n    |             ^^^\n388 |             captures: list[NativeSpySession] = []\n389 |             observed: list[InstrumentRiskListing] = []\n    |\nhelp: Remove assignment to unused variable `rig`\n\nFound 5 errors.\nNo fixes available (5 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "label": "format4",
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\service\\test_phase13_native_parent_full_path.py:78:37\n    |\n77  |             assert clock is rig.clock is store.clock\n    -             return original_runtime(\n    -                 owner, clock, coinm_host=coinm_host, transport_spy=self.spy\n    -             )\n78  +             return original_runtime(owner, clock, coinm_host=coinm_host, transport_spy=self.spy)\n79  |\n--------------------------------------------------------------------------------\n92  |     ) -> ExecutionReport:\n    -         settings_result = await owner.prepare_paper_settings(\n    -             intent, deadline_ns=original_deadline\n    -         )\n93  +         settings_result = await owner.prepare_paper_settings(intent, deadline_ns=original_deadline)\n94  |         assert settings_result.verdict is SettingsVerdict.READY\n--------------------------------------------------------------------------------\n144 |                 assert selector(owner) is None\n    -                 with full_path._startup_primary_peer(\n    -                     owner, self.initial, exchange=self.exchange\n    -                 ):\n145 +                 with full_path._startup_primary_peer(owner, self.initial, exchange=self.exchange):\n146 |                     saved = await self.enter_and_save(owner, selector, original_deadline)\n    |\n\nunformatted: File would be reformatted\n   --> tests\\unit\\service\\test_phase13_native_parent_lifetimes.py:89:41\n    |\n88  |                 assert clock is rig.clock is store.clock\n    -                 return original_runtime(\n    -                     owner, clock, coinm_host=coinm_host, transport_spy=spy\n    -                 )\n89  +                 return original_runtime(owner, clock, coinm_host=coinm_host, transport_spy=spy)\n90  |\n--------------------------------------------------------------------------------\n102 |\n    - async def _settle_owned[T](\n    -     task: asyncio.Task[T], *, primary: BaseException | None = None\n    - ) -> None:\n103 + async def _settle_owned[T](task: asyncio.Task[T], *, primary: BaseException | None = None) -> None:\n104 |     cancelled_here = not task.done()\n    |\n\n2 files would be reformatted, 2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy4",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    "src\\trader\\adapters\\paper\\transport_spy.py": "3921bf95ace1ca5af4461973e76b080b99e886968d4f408f2f86ed2de4e8f3bc",
+    "src\\trader\\sys\\service\\execution_bootstrap.py": "f516dda70d4a6cb515e6c84b5b0370604b1277a45c72f1502f9781760dd20e3d",
+    "tests\\unit\\service\\test_phase13_native_parent_full_path.py": "5c148eb76599313e028691931582baf3693d7913206eafad8d7fc29cc3ffcf68",
+    "tests\\unit\\service\\test_phase13_native_parent_lifetimes.py": "d09f81cad9093aacfff719f50719f4e3bc41d84fb572a5eebaaac4c9e1e536fc"
+  },
+  "runtime": "UNRUN"
+}

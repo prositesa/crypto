@@ -1,0 +1,261 @@
+{
+  "scope": "CACHE_ONLY two ordered paired consumer patches, source UNAPPLIED, runtime UNRUN.",
+  "artifacts": {
+    "registered-brain-defaults.patch": {
+      "sha256": "ac7a5f530793b9927a388d3491e1d63f2bf94a089b3656e3631ba5a9718e08da",
+      "base": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+      "result_blobs": {
+        "tests/unit/config/test_brain_keys.py": "d6aaa9c831a30065a548c24009318a6fa2d6e90d",
+        "config/settings/defaults.export.toml": "7cd0b344f2917af24eed083b12307439c5d64698"
+      }
+    },
+    "daily-brain-defaults-after-registered.patch": {
+      "sha256": "eb7facdab9fc0014aff984edd027ba58568d8347741f4e08058e506ccaa2f9ec",
+      "base_blobs": {
+        "tests/unit/config/test_brain_keys.py": "d6aaa9c831a30065a548c24009318a6fa2d6e90d",
+        "config/settings/defaults.export.toml": "7cd0b344f2917af24eed083b12307439c5d64698"
+      },
+      "result_blobs": {
+        "tests/unit/config/test_brain_keys.py": "b04f39e3dace37c4e911960656c3e62c4c9ea47b",
+        "config/settings/defaults.export.toml": "ae60d97e4dbb75a9507a3ddeb5b7086879f29dd8"
+      },
+      "additional_source_pins": {
+        "src/trader/config/brain_keys.py": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+        "src/trader/sys/service/brain_snapshots.py": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6"
+      }
+    }
+  },
+  "pinned_subject": {
+    "git_head": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+    "working_head_before": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+    "working_head_after": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+    "git_blobs": {
+      "tests/unit/config/test_brain_keys.py": "50c4c0c46ea812e111ec742685950304ed701501",
+      "config/settings/defaults.export.toml": "82f89505d3a561d50c8e86293b1658f48ca210c2",
+      "src/trader/config/brain_keys.py": "db1dc3e8c2ee55114fc3dcab29350ed25ae571ae",
+      "src/trader/sys/service/brain_admin.py": "21a468b5480b903fc901f6b5598995d91b72380e",
+      "src/trader/config/export.py": "8f57e4323921911077dba227246f0c191c950de6",
+      "src/trader/config/keys.py": "572097fff8410ebfdd3baa6b5707283ca80a9314",
+      "src/trader/config/registry.py": "40b9ab799d1c2f8414bfbbcb36e7450171272a03",
+      "tests/unit/config/test_export_and_scan.py": "4354517c599bee0a8a442ce2ca02d49e563985c4",
+      "tests/unit/config/test_defaults.py": "76cc8ed8b7434c2ac9e9a486660d173c6a1cb7e3",
+      "pyproject.toml": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb"
+    }
+  },
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+    "sha256": "6baee418db042d2d43f8e5150b403814d165b415cbacb0383c87fbcc8f39f3f5",
+    "section": "5.4",
+    "rows": [
+      {
+        "constant": "AI_BOOK",
+        "name": "ai.book",
+        "kind": "enum",
+        "value": "PREDICT_ONLY",
+        "low": null,
+        "high": null,
+        "plan": 473,
+        "enum_type": "AiBook"
+      },
+      {
+        "constant": "ENSEMBLE_MODE",
+        "name": "ensemble.mode",
+        "kind": "enum",
+        "value": "DISCUSSION",
+        "low": null,
+        "high": null,
+        "plan": 483,
+        "enum_type": "EnsembleMode"
+      },
+      {
+        "constant": "ENSEMBLE_LOCAL_WEIGHT_CAP",
+        "name": "ensemble.local.weight_cap",
+        "kind": "decimal",
+        "value": "0.15",
+        "low": "0",
+        "high": "0.3",
+        "plan": 490,
+        "enum_type": null
+      },
+      {
+        "constant": "ENSEMBLE_CANDIDATE_MIN_EDGE",
+        "name": "ensemble.candidate.min_edge",
+        "kind": "decimal",
+        "value": "0.15",
+        "low": "0.05",
+        "high": "0.5",
+        "plan": 491,
+        "enum_type": null
+      },
+      {
+        "constant": "DEBATE_ROUNDS",
+        "name": "debate.rounds",
+        "kind": "int",
+        "value": 2,
+        "low": 1,
+        "high": 2,
+        "plan": 492,
+        "enum_type": null
+      },
+      {
+        "constant": "DEBATE_MAX_PER_DAY",
+        "name": "debate.max_per_day",
+        "kind": "int",
+        "value": 12,
+        "low": 0,
+        "high": 48,
+        "plan": 493,
+        "enum_type": null
+      },
+      {
+        "constant": "DEBATE_DEDUPE_S",
+        "name": "debate.dedupe_s",
+        "kind": "int",
+        "value": 3600,
+        "low": 0,
+        "high": 86400,
+        "plan": 494,
+        "enum_type": null
+      },
+      {
+        "constant": "DEBATE_DRIFT_SIGMA",
+        "name": "debate.drift_sigma",
+        "kind": "decimal",
+        "value": "0.25",
+        "low": "0.05",
+        "high": "2",
+        "plan": 495,
+        "enum_type": null
+      },
+      {
+        "constant": "EPISODE_ADVISOR_TIMEOUT_S",
+        "name": "episode.timeout_s.advisor",
+        "kind": "int",
+        "value": 150,
+        "low": 30,
+        "high": 300,
+        "plan": 481,
+        "enum_type": null
+      },
+      {
+        "constant": "EPISODE_FINAL_TIMEOUT_S",
+        "name": "episode.timeout_s.final",
+        "kind": "int",
+        "value": 210,
+        "low": 30,
+        "high": 300,
+        "plan": 481,
+        "enum_type": null
+      },
+      {
+        "constant": "ROUTING_MODE",
+        "name": "routing.mode",
+        "kind": "enum",
+        "value": "CONFIG",
+        "low": null,
+        "high": null,
+        "plan": 497,
+        "enum_type": "RoutingMode"
+      },
+      {
+        "constant": "ENSEMBLE_WEIGHTS_HALF_LIFE_DAYS",
+        "name": "ensemble.weights.half_life_days",
+        "kind": "int",
+        "value": 30,
+        "low": 7,
+        "high": 365,
+        "plan": 488,
+        "enum_type": null
+      },
+      {
+        "constant": "ENSEMBLE_POOL_W_CLIM_INITIAL",
+        "name": "ensemble.pool.w_clim_initial",
+        "kind": "decimal",
+        "value": "0.25",
+        "low": "0",
+        "high": "0.5",
+        "plan": 485,
+        "enum_type": null
+      },
+      {
+        "constant": "ENSEMBLE_WEIGHTS_MIN_N_EFF",
+        "name": "ensemble.weights.min_n_eff",
+        "kind": "int",
+        "value": 150,
+        "low": 50,
+        "high": 2000,
+        "plan": 486,
+        "enum_type": null
+      },
+      {
+        "constant": "ENSEMBLE_WEIGHTS_SHRINK_N0",
+        "name": "ensemble.weights.shrink_n0",
+        "kind": "int",
+        "value": 300,
+        "low": 50,
+        "high": 5000,
+        "plan": 487,
+        "enum_type": null
+      },
+      {
+        "constant": "ENSEMBLE_WEIGHTS_STEP_CAP",
+        "name": "ensemble.weights.step_cap",
+        "kind": "decimal",
+        "value": "0.10",
+        "low": "0.01",
+        "high": "0.5",
+        "plan": 489,
+        "enum_type": null
+      }
+    ]
+  },
+  "daily_owner": {
+    "existing_staged_packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-deferred-13643-20261203",
+    "source_patch_sha256": "a212d0f25b5c564b2ebbfbf8ea3ef595d942616873b0ff48061f4508e890e278",
+    "manifest_sha256": "4b9916f11987544513d61091aa37a2d8e7ded191993eee1f79ffa47ef92f0869",
+    "bound_source": "src/trader/sys/service/brain_snapshots.py",
+    "additional_scope": "Four H keys already owned by the staged producer. The consumer patch contains two files, with no source registration changes.",
+    "fallback": "_setting parses present wire DATA through the original registry. An absent older row uses current SettingsFile/base merged defaults, without reseeding a stored document."
+  },
+  "preconditions_for_application": "Owner coordination for the two shared consumers. The Daily successor goes with adoption of the exact four-key producer, after the registered12 pair.",
+  "evidence_reuse_and_limits": {
+    "actual_test_importer": "tests/unit/config/test_defaults.py imports BRAIN_DEFAULTS for its existing reviewed-key name coverage.",
+    "global_renderer_guard": "tests/unit/config/test_export_and_scan.py independently compares all rendered bytes. The candidate verifies owned row additions and ordering only; unrelated registry drift and Linux are UNRUN.",
+    "persisted_settings": "src/trader/sys/service/brain_admin.py owns stored settings. The patched TOML is a documentation export; neither patch edits a codec, persisted bytes, digest, or live/default authority."
+  },
+  "static": {
+    "registered12": {
+      "compile": "PASS",
+      "toml_scope": "PASS",
+      "ruff_lint": {
+        "status": "PASS",
+        "output": "All checks passed!"
+      },
+      "ruff_format": {
+        "status": "PASS",
+        "output": ""
+      },
+      "dry_apply": "PASS"
+    },
+    "with_daily4": {
+      "compile": "PASS",
+      "toml_scope": "PASS",
+      "ruff_lint": {
+        "status": "PASS",
+        "output": "All checks passed!"
+      },
+      "ruff_format": {
+        "status": "PASS",
+        "output": ""
+      },
+      "patch_shape": "PASS (parses as Git patch; before blobs are the exact registered12 candidate)"
+    },
+    "ruff_version": "ruff 0.16.10",
+    "python_version": "3.14.6",
+    "exact_patch_chain": {
+      "status": "PASS",
+      "checks": "Both patches apply in order to exact pinned public test/export bytes, produce both recorded Git blob pairs, and reverse to both original blobs. No Git worktree or index was used.",
+      "scope": "Owned cache scratch removed after verification. Scratch uses LF without automatic CRLF conversion, matching the actual repository eol=lf attributes on both paths."
+    }
+  }
+}

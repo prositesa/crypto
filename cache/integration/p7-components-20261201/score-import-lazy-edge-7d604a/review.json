@@ -1,0 +1,31 @@
+{
+  "scope": "Integrated independent source review extension for the scores import cycle only",
+  "source_c0": "ACCEPTED",
+  "base_commit": "7d604a22200ec23e07fca02beab7ddc49b07d2c2",
+  "donor_commit": "841a6e846d2195d8e624601604376abc5e370083",
+  "source_path": "src/trader/agent/brain/scores.py",
+  "before_source_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+  "applied_source_sha256": "00342bb4b903aeefe7ffe6d9e59f5419c5ed3447faaefe52a9a678e13e246db5",
+  "patch_sha256": "578713c85e058699d3be32fa56c9738c52078c5028e8f4410954d88904f17770",
+  "candidate_manifest_sha256": "330bfe58fc64a9a3d063f9673d1db7bac70eb35458d7cb984bf7bc25f546136b",
+  "source_findings": {
+    "original_cycle": "scores imports final_labels at module level; final_labels imports scores._major at module level",
+    "remedy": "The identical donor import runs inside score_books immediately after the SCORE_KINDS_REQUIRED guard",
+    "whole_file_ast": "Reversing that single import move reproduces the entire base AST",
+    "guard": "The supplied donor and base kind guards are AST identical",
+    "callers": [
+      "_JournalBook.publish",
+      "WeightBook.prepare_daily"
+    ],
+    "initialization": "No eager module-initialization call to score_books was found",
+    "other_body_changes": []
+  },
+  "static_evidence": {
+    "manifest_sha256": "330bfe58fc64a9a3d063f9673d1db7bac70eb35458d7cb984bf7bc25f546136b",
+    "compile": "PASS",
+    "ruff_lint": "PASS",
+    "ruff_format": "PASS",
+    "strict_normal_mypy": "PASS"
+  },
+  "runtime_credit": "NONE"
+}

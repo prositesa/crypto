@@ -1,0 +1,136 @@
+{
+  "base": "f6a256d3cf",
+  "source_refs": {
+    "shared_models_and_parser": "605ab3b860274014c049d278a79f37de6ea9d2c8",
+    "bounded_assembler": "95d0360ef7e4d7ff84b9c1ff63a27dfd94db6826"
+  },
+  "manifest": [
+    {
+      "path": "src/trader/learn/retune.py",
+      "bytes": 6807,
+      "sha256": "4c9017af3e61ff2f780acb38ec97e65b485614a4d157abf6152abec66f302fd8",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader/store/repos/lab.py",
+      "bytes": 54414,
+      "sha256": "6392ac8e7f16600c28bc1a651390b9b159422082821d0bc06e8c30fabe206181",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_domain/lab_batch.py",
+      "bytes": 1247,
+      "sha256": "0da66df88518850fdab446afd66c8ecfd2fcb3e499dcb79225baa10eaef5c4c6",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_domain/lab_retune_source.py",
+      "bytes": 3093,
+      "sha256": "870563c44f3695a64b090088c935eb3b3bd3fa763f626f1b6f40760dc600e132",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_domain/lab_study_measurements.py",
+      "bytes": 16063,
+      "sha256": "e698cb74086f57e8f2e7869ff3981770c184133117fa2c705e569e17a64dd816",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_domain/lab_worker.py",
+      "bytes": 7177,
+      "sha256": "6cd12c71e52e55865306166f25e9947db4d29455daf7cd203c0a5a90d2834d0c",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_lab/retune_measurements.py",
+      "bytes": 27315,
+      "sha256": "37273298b7ab40ddedbf1a78a2f06c2c98cd828e233a20632b81d5f132904dc1",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_lab/retune_measurement_wire.py",
+      "bytes": 19426,
+      "sha256": "71ce68e387a0c6a20b08f0e4b6708fec4e53c6702ab532cc72d4ae3f2c406c30",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_lab/study_worker.py",
+      "bytes": 9228,
+      "sha256": "ddb1c15303ba96c724bbbbebad59d597966bd547c7afa901a30e159f179489dc",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_lab/worker.py",
+      "bytes": 13304,
+      "sha256": "769444593f268114ea3c1fed28ba415c7c147dcedecd5a6601376a0048499a18",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader_lab/__main__.py",
+      "bytes": 3894,
+      "sha256": "19e83e8fd5cebc26cc8c6b7c6d8c2282cb195b3251ea9033dec2c5636b0d5f56",
+      "test_defs": []
+    },
+    {
+      "path": "src/trader/learn/lab/process.py",
+      "bytes": 51316,
+      "sha256": "5348d94851eff3300f88283f03be46679ef248b72266470ae80c288c80a02ba2",
+      "test_defs": []
+    },
+    {
+      "path": "tests/unit/lab/test_study_worker.py",
+      "bytes": 11950,
+      "sha256": "30025655c368ff7a0e1857080c600b853da3136c2ffc5d8ecf13ac1c2c5402e8",
+      "test_defs": [
+        "test_fixed_study_dispatch_reaches_original_assembler_and_same_pipe_consumer",
+        "test_declared_projection_and_exact_outer_encoding_budget_precede_work",
+        "test_original_processing_stops_never_run_study_computation",
+        "test_pending_actual_projection_remains_unpublished_and_not_a_measured_ack",
+        "test_selected_study_output_cannot_bind_an_original_trial_request",
+        "test_changed_subject_binding_is_refused_before_original_study_work"
+      ]
+    }
+  ],
+  "all_legacy_worker_functions_restored_after_selected_dispatch_removal": true,
+  "other_repo_top_level_bodies_unchanged": 28,
+  "other_process_bodies_unchanged": 37,
+  "protected": [
+    {
+      "path": "src/trader/sys/service/model_channel.py",
+      "sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader/learn/lab/runtime.py",
+      "sha256": "7cbde913856df9c9f9b5f861d19192ba00d0b13fc35bf0e4e5b49abbc562c884",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader/learn/lab/model_channel.py",
+      "sha256": "ae3bf4bd2a65a3c3470dd0abd6c37ca25fa453783fd81f687526a319c456b757",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader/learn/lab/spool.py",
+      "sha256": "834e365c464c6d82523564aeb28ff501320113bd3633daab0ca74a5fa1e17b3a",
+      "unchanged": true
+    }
+  ],
+  "tests_runtime": "UNRUN",
+  "limitations": [
+    "Original Root subject/admission/journal/spool/runtime success variant not yet implemented",
+    "Pending oversized completed projection remains UNKNOWN/unpublished; metadata does not retain its bytes",
+    "SourceNone failed-roster controls are unavailable DATA, not genuine native RETUNE numeric/PAPER proof"
+  ],
+  "head": "748110f71bc935accd3e288a6f845e0584ff96f3",
+  "source_commit": "8065c7f0ad8c724948a7ff5ac2a5d17e11f0b2ab",
+  "tests_declared_cases": 8,
+  "static": {
+    "compile": 13,
+    "ruff": 13,
+    "format": 13,
+    "strict_source": 12,
+    "strict_new_test": 1,
+    "windows_product_execution": false
+  }
+}

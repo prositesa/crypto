@@ -1,0 +1,146 @@
+{
+  "label": "QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203",
+  "head": "888b1fe3eb42b9511ddbea32980b22f4803527ae",
+  "tree": "8668c3d17da9300e7291c3a8f6253028a3c1622c",
+  "base": "4dab992ac8d7890b74afb485d4910ad549ff271f",
+  "status": "RED",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "failed": 12,
+    "passed": 4013
+  },
+  "deselected": 0,
+  "seconds": 7176.0,
+  "failures": [
+    {
+      "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "kind": "failed",
+      "fingerprint": "6f2ed3b4f0d1126eb30ce5578963db1dc9602811653e13a6b1db8cbd01d3dd0e"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "d3491d3eaaf1ac657e346ef982ecbce18d73b0ccdfdea34db2b4899c67f2ec23"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "1c933b1ab3651dc494cd5591fefa0e9a3647bd7803edf678624ad779a49bebdd"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "kind": "failed",
+      "fingerprint": "60994442296ca117279dfe6538b21875acf56b13196aabf87628448d30613a95"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+      "kind": "failed",
+      "fingerprint": "e04259f59f34ee6665bad024b16c04bc06a2b56dc977afeb2eb5da44e728bdb6"
+    },
+    {
+      "id": "tests/hardening/h3/test_gate_adversary.py::test_h3_g06_a_pa2_hello_from_an_unpinned_key_is_refused[core]",
+      "kind": "failed",
+      "fingerprint": "b586a990b10b4c0cf9bd024e6737ba9a13fd93d8e1dbca3d0e929dae8eb37633"
+    },
+    {
+      "id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+      "kind": "failed",
+      "fingerprint": "1c933b1ab3651dc494cd5591fefa0e9a3647bd7803edf678624ad779a49bebdd"
+    },
+    {
+      "id": "tests/hardening/h5/test_hsuites_kills.py::test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin",
+      "kind": "failed",
+      "fingerprint": "cf7e9d46d25e437803315f911c8b3df311cf7fed1a4b30b59d9a4efd5b6bed6f"
+    },
+    {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]",
+      "kind": "failed",
+      "fingerprint": "0fa0113149860540f1c262fd8d7b61e57792ed874a95edea72cf4e58b037143d"
+    },
+    {
+      "id": "tests/safebox/attestd/test_call_fault.py::test_cancellation_waits_for_owner_then_releases_lease_without_a_reply",
+      "kind": "failed",
+      "fingerprint": "28ae75c506308e32f7b863b53dd596a6206de256a8a4df7bd1193e071e765d3b"
+    },
+    {
+      "id": "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+      "kind": "failed",
+      "fingerprint": "f40bd49f75378a10fe90596b844a03be63b60f2690550225fc3525923363d740"
+    },
+    {
+      "id": "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+      "kind": "failed",
+      "fingerprint": "707a075f5f08bc4214660052bf35ff33652b718b7a747011e1e816bef403afa8"
+    }
+  ],
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203.zip",
+  "archive_sha256": "ca534fb34849134d97e85d1f1474856821cf0f7329885cbac3237defd9316b7f",
+  "archive_members": [
+    {
+      "name": "workflow/pregate.process.json",
+      "bytes": 48,
+      "sha256": "8a1100d4744399938181e23d3acdbe8a08eaa3f3c7b147cc8bcbf271bb252bbf"
+    },
+    {
+      "name": "workflow/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "workflow/pregate.stdout.txt",
+      "bytes": 4361,
+      "sha256": "a55d2de496b9dc75e728f008cf8e0109fb8452873d9aa594de73132de017455c"
+    },
+    {
+      "name": "workflow/source.json",
+      "bytes": 4415,
+      "sha256": "5959b226bcfe33431c46c5a544467635d23da1d797da61b3bd4107e24f9cef6a"
+    },
+    {
+      "name": "linux-gate/receipt.json",
+      "bytes": 5317,
+      "sha256": "f9e02ec1b061c7cb9985bf960f98a6e1e6b856706b87870fc92a665ecaaa73cc"
+    },
+    {
+      "name": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 77660,
+      "sha256": "ad2ddba75b5a35f086c7a93a91c85aeefa68613a5ef3b0b761af0c63f94e16bc"
+    },
+    {
+      "name": "linux-gate/run-0001/summary.json",
+      "bytes": 32195,
+      "sha256": "51781a0efde2d8c1db00e27a8fe500b9bb4268d4aa1cb4dbdc8f6dccb41536a0"
+    },
+    {
+      "name": "receipts/QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203.json",
+      "bytes": 5317,
+      "sha256": "f9e02ec1b061c7cb9985bf960f98a6e1e6b856706b87870fc92a665ecaaa73cc"
+    },
+    {
+      "name": "receipts/QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203.pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "receipts/QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203.pregate.stdout.txt",
+      "bytes": 4361,
+      "sha256": "a55d2de496b9dc75e728f008cf8e0109fb8452873d9aa594de73132de017455c"
+    },
+    {
+      "name": "receipts/QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "receipts/QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203.stdout.txt",
+      "bytes": 79198,
+      "sha256": "7cbb937cedec007e01ee003c450f9bd824a7e15682ddf456c6b9c7104b1547f8"
+    }
+  ],
+  "verified_crc": true,
+  "frozen_absent": true,
+  "owned_docker_filter": "trader.linux-gate.label=QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203",
+  "owned_docker_ids": [],
+  "verified_at": "2026-12-03T18:03:32.997215+00:00",
+  "limit": "Original B is RED; no A/new-head/individual node pass/phase/native/financial credit inferred."
+}

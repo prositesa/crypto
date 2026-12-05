@@ -1,0 +1,59 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -920,7 +920,7 @@
+                 module_name, name = ref.rsplit(".", 1)
+                 tree = parsed_module(module_name)
+             if tree is None:
+-                return False, True, False
++                return False, True, ref.split(".", 1)[0] in PROJECT_ROOTS
+             seen = seen | {key}
+             found, stable, unknown = False, True, False
+             # This includes actually executed conditional/class-body imports,
+@@ -949,7 +949,46 @@
+                     found |= hit
+                     stable &= safe
+                     unknown |= unproved
+-                elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
++                elif isinstance(entry, ast.ClassDef):
++                    # Only actual class-creation values can capture an Enum member.
++                    # Annotation-only fields and ordinary future bodies are not
++                    # treated as executed mutation or as captured member values.
++                    values = []
++                    for active in source_executed(entry):
++                        if isinstance(active, (ast.Assign, ast.AnnAssign)) and active.value is not None:
++                            values.append(active.value)
++                        elif isinstance(active, ast.Expr):
++                            values.append(active.value)
++                        elif isinstance(active, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                            values.extend([*active.decorator_list, *active.args.defaults,
++                                           *(value for value in active.args.kw_defaults if value is not None)])
++                        elif isinstance(active, ast.ClassDef):
++                            values.extend([*active.decorator_list, *active.bases,
++                                           *(value.value for value in active.keywords)])
++                    for value in values:
++                        for reference in ast.walk(value):
++                            if isinstance(reference, ast.Name) and isinstance(reference.ctx, ast.Load):
++                                hit, safe, unproved = forwarded(module_name + "." + reference.id, False, seen)
++                                unavailable, captured_class = False, False
++                                if unproved and not hit:
++                                    target = source_reference(reference, module_name)
++                                    if target and "." in target:
++                                        target_module = target.rsplit(".", 1)[0]
++                                        unavailable = (target.split(".", 1)[0] in PROJECT_ROOTS
++                                                       and target_module in module_cache
++                                                       and module_cache[target_module] is None)
++                                        captured_class = declaration(target) is not None
++                                    else:
++                                        binding = sole_binding(tree, reference.id)
++                                        if isinstance(binding, ast.ImportFrom):
++                                            unavailable = (binding.level or not binding.module
++                                                           or binding.module.split(".", 1)[0] in PROJECT_ROOTS
++                                                           and binding.module in module_cache
++                                                           and module_cache[binding.module] is None)
++                                found |= hit
++                                unknown |= hit or bool(unavailable) or captured_class
++                                stable &= safe
++                elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef)):
+                     # An opaque source value/producer is not an independent class
+                     # declaration. Its importing alias still needs the full proof.
+                     unknown = True

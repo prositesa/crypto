@@ -1,0 +1,313 @@
+def grok_need(value, reason):
+    if not value:
+        raise InfraError("GROK_ORIGINAL_DATA_" + reason)
+
+
+def grok_validate_mountinfo(raw):
+    grok_need(type(raw) is bytes and len(raw) <= 1048576, "MOUNTINFO_OVERSIZED")
+    target = (ROOT_ROLE_RUNS + "/" + run).encode("ascii")
+    for line in raw.splitlines():
+        words = line.split(maxsplit=5)
+        grok_need(len(words) >= 6, "MOUNTINFO_MALFORMED")
+        grok_need(words[4] != target and not words[4].startswith(target + b"/"), "MOUNT_RETAINED")
+
+
+def grok_no_mounts():
+    active()
+    with Path("/proc/self/mountinfo").open("rb") as stream:
+        raw = stream.read(1048577)
+    grok_validate_mountinfo(raw)
+    active()
+
+
+def grok_owner_fields(body):
+    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
+            "boot_id", "namespaces"}
+    grok_need(type(body) is dict and set(body) == keys, "OWNER_SCHEMA")
+    grok_need(body["format"] == "linux-gate.role-bootstrap-owner.v1" and body["run"] == run,
+              "OWNER_RUN")
+    for name in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
+        grok_need(type(body[name]) is int and body[name] >= (0 if name == "dev" else 1),
+                  "OWNER_INTEGER")
+    grok_need((body["dev"], body["ino"]) == expected_root, "OWNER_CREATION")
+    grok_need(body["pid"] == body["pgid"] == body["session"], "OWNER_GROUP")
+    grok_need(body["boot_id"] == ORIGINAL_BOOT and canonical(body["namespaces"]) == canonical(ORIGINAL_NAMESPACES),
+              "OWNER_NATIVE_DOMAIN_CHANGED")
+
+
+def grok_scope_evidence(scope):
+    active()
+    grok_need(scope.run == run and scope.directory is not None, "SCOPE_UNAVAILABLE")
+    scope.verify()
+    meta = os.fstat(scope.directory)
+    grok_need((meta.st_dev, meta.st_ino) == expected_root, "CREATION_CHANGED")
+    before = identity(os.stat("bootstrap-owner.json", dir_fd=scope.directory,
+                              follow_symlinks=False))
+    raw = read_file(scope.directory, "bootstrap-owner.json", 4096)
+    body = json.loads(raw, object_pairs_hook=pairs)
+    grok_owner_fields(body)
+    grok_need(raw == canonical(body), "OWNER_CANONICAL")
+    require_retired_owner(scope.directory)  # Original actual boot/ns/pidfd refusal; never signals.
+    grok_need(identity(os.stat("bootstrap-owner.json", dir_fd=scope.directory,
+                               follow_symlinks=False)) == before, "OWNER_CHANGED")
+    for name in ("uncertainty.json", "namespace-census.json"):
+        try:
+            os.stat(name, dir_fd=scope.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise InfraError("GROK_ORIGINAL_DATA_MARKER_RETAINED")
+    scope.verify()
+    active()
+    return raw, before, body
+
+
+def grok_require_same_owner(before_raw, before_identity, after_raw, after_identity):
+    grok_need(before_raw == after_raw and before_identity == after_identity, "OWNER_CHANGED")
+
+
+def grok_lock_check(lock, runs, before, raw):
+    active()
+    current = os.fstat(lock.fd)
+    named = (runs / ROUTER_LOCK_NAME).stat(follow_symlinks=False)
+    grok_need(identity(current) == before and identity(named) == before, "LOCK_CHANGED")
+    grok_need(os.pread(lock.fd, 4097, 0) == raw, "LOCK_RECORD_CHANGED")
+
+
+@dataclass(frozen=True, slots=True)
+class RouterLock:
+    fd: int
+    stale: str = ""
+
+    @classmethod
+    def acquire_grok_original_recovery(cls, runs, containment_timer):
+        import fcntl
+
+        fd = os.open(runs / ROUTER_LOCK_NAME, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+        scope = None
+        admitted = False
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RouterBusyError({}) from None
+            active()
+            before = os.fstat(fd)
+            grok_need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                      and (before.st_uid, before.st_gid) == (0, 0)
+                      and not before.st_mode & 0o022 and 0 < before.st_size <= 4096,
+                      "LOCK_CUSTODY")
+            raw = os.pread(fd, 4097, 0)
+            previous = json.loads(raw, object_pairs_hook=pairs)
+            grok_need(type(previous) is dict and set(previous) == {"run", "pid", "pgid", "leader_start"},
+                      "LOCK_RECORD_SCHEMA")
+            grok_need(previous["run"] == run, "LOCK_FOREIGN_RECORD")
+            grok_need(all(type(previous[key]) is int and previous[key] > 0
+                          for key in ("pid", "pgid", "leader_start")), "LOCK_RECORD_INTEGER")
+            if group_alive(previous):
+                raise RouterBusyError(previous)
+            active()
+            scope = _RootRoleScope(run)
+            admitted_owner_raw, admitted_owner_identity, _admitted_owner = grok_scope_evidence(scope)
+            grok_no_mounts()
+            active()
+            grok_need(containment_timer == timer, "ORIGINAL_TIMER_REQUIRED")
+            temporary = cls(fd)
+            grok_lock_check(temporary, runs, identity(before), raw)
+            scope.close()
+            scope = None
+            admitted = True
+            return temporary, identity(before), raw, admitted_owner_raw, admitted_owner_identity
+        finally:
+            primary = sys.exception()
+            failures = []
+            if scope is not None:
+                try:
+                    scope.close()
+                except BaseException as failure:
+                    failures.append(failure)
+            if not admitted:
+                try:
+                    os.close(fd)
+                except BaseException as failure:
+                    failures.append(failure)
+            if failures:
+                raise BaseExceptionGroup("Grok original lease admission",
+                                         ([primary] if primary is not None else []) + failures) from None
+
+    # ORIGINAL_P6_PRESERVE_METHOD
+
+
+def grok_allowed_paths(binding):
+    grok_need(type(binding) is dict
+              and set(binding) == {"format", "pack_sha256", "payload", "payload_sha256", "role_manifest_sha256", "source"}
+              and binding.get("format") == "linux-gate.role-bootstrap-binding.v1", "BINDING_SCHEMA")
+    allowed = {"bootstrap-owner.json", "binding.json", "role-payload.json",
+               "snapshot.tar.gz", "payload.tar.gz", "source", "payload"}
+    for field in ("source", "payload"):
+        rows = binding.get(field)
+        grok_need(type(rows) is dict and 0 < len(rows) <= 20000, "BINDING_ROWS")
+        for relative in rows:
+            grok_need(type(relative) is str and relative.isascii() and "\\" not in relative
+                      and all(part not in ("", ".", "..") for part in relative.split("/")),
+                      "BINDING_PATH")
+            parts = (field + "/" + relative).split("/")
+            for end in range(1, len(parts) + 1):
+                allowed.add("/".join(parts[:end]))
+    return allowed
+
+
+def grok_validate_snapshot(entries, allowed):
+    grok_need(type(entries) is dict and 0 < len(entries) <= 20000, "SNAPSHOT_BOUND")
+    grok_need(set(entries) <= allowed, "FOREIGN_ENTRY")
+    for relative, row in entries.items():
+        grok_need(type(relative) is str and "\\" not in relative
+                  and all(part not in ("", ".", "..") for part in relative.split("/")), "SNAPSHOT_PATH")
+        grok_need(type(row) is dict and set(row) == {"stat", "link"}, "SNAPSHOT_ROW")
+        fields = row["stat"]
+        grok_need(type(fields) is list and len(fields) == 9
+                  and all(type(value) is int for value in fields), "SNAPSHOT_STAT")
+        grok_need(fields[0] == expected_root[0] and fields[3:5] == [0, 0], "FOREIGN_DEVICE_OR_OWNER")
+        grok_need(row["link"] is None and not fields[2] & 0o022, "UNSAFE_ENTRY")
+        grok_need((stat.S_ISDIR(fields[2]) and stat.S_IMODE(fields[2]) == 0o700)
+                  or (stat.S_ISREG(fields[2]) and fields[5] == 1), "NATIVE_ENTRY_KIND")
+
+
+def grok_remove_original_entries(base, entries):
+    # The original CLEAN identity/openat/unlink loop; bootstrap proof is retired last.
+    for relative in sorted(entries, key=lambda value: (value == "bootstrap-owner.json",
+                                                       -value.count("/"), value)):
+        active()
+        parts = relative.split("/")
+        directory = base
+        intermediate = []
+        try:
+            for part in parts[:-1]:
+                directory = os.open(part, flags, dir_fd=directory)
+                owned.append(directory)
+                intermediate.append(directory)
+            before = entries[relative]["stat"]
+            after = identity(os.stat(parts[-1], dir_fd=directory, follow_symlinks=False))
+            if stat.S_ISDIR(before[2]):
+                if tuple(before[:5]) != after[:5]:
+                    refuse()
+                os.rmdir(parts[-1], dir_fd=directory)
+            else:
+                if tuple(before) != after:
+                    refuse()
+                os.unlink(parts[-1], dir_fd=directory)
+            report["completed"]["removed_entries"] += 1
+        finally:
+            for fd in reversed(intermediate):
+                close_owned(fd)
+
+
+def grok_original_data_main():
+    global timer
+    grok_need(os.getresuid() == os.getresgid() == (0, 0, 0)
+              and sys.version_info[:3] == (3, 14, 8) and socket.gethostname() == "trader-test3",
+              "TARGET_OWNER")
+    if os.getpgrp() != os.getpid():
+        os.setsid()
+    grok_need(os.getpgrp() == os.getpid() and os.getsid(0) == os.getpid(), "RECOVERY_SESSION")
+    started = process_start(os.getpid())
+    group = owner_record()
+    grok_need(started is not None and group == {"pgid": os.getpid(), "leader_start": started},
+              "RECOVERY_BIRTH")
+    report["recovery_owner"] = {"pid": os.getpid(), "start_ticks": started, **group}
+    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    owned.append(timer)
+    os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
+    lease = scope = None
+    primary = None
+    try:
+        lease, lock_identity, lock_raw, admitted_owner_raw, admitted_owner_identity = RouterLock.acquire_grok_original_recovery(Path(ROUTER_RUNS), timer)
+        report["completed"]["target_flock_owned"] = True
+        scope = _RootRoleScope(run)
+        owner_raw, owner_identity, owner = grok_scope_evidence(scope)
+        grok_require_same_owner(admitted_owner_raw, admitted_owner_identity, owner_raw, owner_identity)
+        base = scope.directory
+        binding_raw = grok_read_binding(base)
+        grok_need(hashlib.sha256(binding_raw).hexdigest() == ORIGINAL_BINDING_SHA, "BINDING_CHANGED")
+        binding = json.loads(binding_raw, object_pairs_hook=pairs)
+        allowed = grok_allowed_paths(binding)
+        grok_no_mounts()
+        snapshot = capture(base)
+        grok_validate_snapshot(snapshot, allowed)
+        report["collection"] = {"owner": owner, "owner_identity": list(owner_identity),
+            "owner_sha256": hashlib.sha256(owner_raw).hexdigest(), "entries": len(snapshot),
+            "metadata_sha256": hashlib.sha256(canonical(snapshot)).hexdigest(),
+            "namespace_census": "NOT_READ_CREATED_OR_CLAIMED", "nested_mounts": "ABSENT"}
+        print("GROK-ORIGINAL-DATA-COLLECTED " + canonical(report["collection"]).decode("ascii"), flush=True)
+        grok_lock_check(lease, Path(ROUTER_RUNS), lock_identity, lock_raw)
+        grok_no_mounts()
+        fresh_raw, fresh_identity, _owner = grok_scope_evidence(scope)
+        grok_require_same_owner(owner_raw, owner_identity, fresh_raw, fresh_identity)
+        grok_need(capture(base) == snapshot, "NAMESPACE_CHANGED")
+        scope.verify()
+        active()
+        report["completed"]["preflight_before_unlink"] = True
+        grok_remove_original_entries(base, snapshot)
+        os.fsync(base)
+        parent, name, held = scope.edges[-1]
+        grok_need(name == run and held == base, "ORIGINAL_PARENT_EDGE")
+        named = os.stat(run, dir_fd=parent, follow_symlinks=False)
+        grok_need((named.st_dev, named.st_ino) == expected_root, "CREATION_CHANGED")
+        active()
+        os.rmdir(run, dir_fd=parent)
+        os.fsync(parent)
+        closing, scope = scope, None
+        closing.close()
+        scope = _RootRoleScope(run)
+        grok_need(scope.directory is None, "DIRECTORY_REMAINS")
+        scope.verify()
+        report["completed"]["role_directory_removed"] = True
+        grok_lock_check(lease, Path(ROUTER_RUNS), lock_identity, lock_raw)
+        report["completed"]["lock_record_preserved"] = True
+    except BaseException as failure:
+        primary = failure
+    finally:
+        failures = []
+        if scope is not None:
+            closing, scope = scope, None
+            try:
+                closing.close()
+            except BaseException as failure:
+                failures.append(failure)
+        if lease is not None:
+            closing, lease = lease, None
+            try:
+                closing.preserve()
+            except BaseException as failure:
+                failures.append(failure)
+        for fd in reversed(tuple(owned)):
+            try:
+                close_owned(fd)
+            except BaseException as failure:
+                failures.append(failure)
+        if failures:
+            raise BaseExceptionGroup("Grok original DATA retirement",
+                                     ([primary] if primary is not None else []) + failures) from None
+        if primary is not None:
+            raise primary
+    report["completed"]["owned_fds_retired"] = True
+    report["status"] = "RECOVERED_ORIGINAL_NATIVE_CASE_DATA_ONLY"
+    return report
+
+
+if __name__ == "__main__":
+    report = {"format": "linux-gate.grok-original-data-recovery.v1", "qualification": "DATA_ONLY",
+              "run": run, "creation": list(expected_root), "status": "UNPROVEN",
+              "source_preexec_disposition_sha256": ORIGINAL_DISPOSITION_SHA,
+              "pytest_leg_accepted": False, "native_execution_accepted": False,
+              "phase_accepted": False, "new_runtime_period": False,
+              "completed": {"target_flock_owned": False, "removed_entries": 0,
+                            "preflight_before_unlink": False, "role_directory_removed": None,
+                            "lock_record_preserved": None, "owned_fds_retired": None}}
+    try:
+        grok_original_data_main()
+    except BaseException as failure:
+        report["error"] = grok_recovery_error(failure)
+        print("GROK-ORIGINAL-DATA-RESULT " + canonical(report).decode("ascii"), flush=True)
+        raise
+    print("GROK-ORIGINAL-DATA-RESULT " + canonical(report).decode("ascii"), flush=True)

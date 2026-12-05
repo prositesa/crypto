@@ -1,0 +1,34 @@
+{
+  "classification": "HOST_STATIC_NONQUALIFYING",
+  "changed_targets": [
+    "src/trader/sys/service/brain.py",
+    "tests/unit/service/test_p7_daily_tail_controls.py"
+  ],
+  "initial_compile": {
+    "actual_targets": 13,
+    "reason": "static flag originally selected after compile; no runtime/import execution"
+  },
+  "affected_two": {
+    "compile": "PASS2",
+    "ruff": "PASS2",
+    "strict_normal_mypy": "PASS2",
+    "session": 81080,
+    "exit": 0
+  },
+  "refined_test_only": {
+    "compile": "PASS1",
+    "ruff": "PASS1",
+    "strict_normal_mypy": "PASS1",
+    "session": 15393,
+    "exit": 0
+  },
+  "final_freeze_compile": {
+    "targets": 13,
+    "exit": 0
+  },
+  "unaffected": "eleven byte-identical parent files reuse their recorded static/source association",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-join-13643-20261203\\mypy-cache",
+  "functional": "ALL_UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN"
+}

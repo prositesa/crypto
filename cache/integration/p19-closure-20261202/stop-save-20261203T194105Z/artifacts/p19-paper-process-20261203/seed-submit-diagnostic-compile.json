@@ -1,0 +1,20 @@
+{
+  "base": "2dbc45f1197f233534b27437ff139b51c9f2c9ee",
+  "source_sha256": "05062152d09379f0df0673f5664f536e09c7ded2847106025a4ae27d93573dd6",
+  "formatter_AST": "UNCHANGED",
+  "module_compile": "PASS",
+  "embedded_child": {
+    "compile": "PASS",
+    "unchanged_sha256": "aed4fcc1d330d2fd43e9d19680b83002ef99b4b7da139fa4589f643061111646"
+  },
+  "all_original_module_AST_after_removing_diagnostic_context_helper_imports": "UNCHANGED",
+  "borrowed_helper_and_production_source_blobs_unchanged": {
+    "tests/integration/service/test_p5_recorded_outage_recovery.py": "cdbd855b21333e3cf9f3a63fc1c8e7234ea1f468",
+    "src/trader/sys/service/execution_bootstrap.py": "547a8aaf0d3b767e7265a68043295cddea91bfe9",
+    "src/trader/execution/engine.py": "78c1e458135894ff5822bb84b8f5ecc9351dd80d"
+  },
+  "observer_contract": "Exact original ProductionExecutionBootstrap.submit_paper PY_RETURN captures only final ExecutionReport.code.value and order_state.value or None as local scalar DATA. On original seed AssertionError attach bounded note before outer cleanup. No argument/frame/locals/result repr, replacement, retry, new model field or budget.",
+  "prior_actual_diagnostic": "DIAG-P19-PAPER-PROCESS-2DBC45F1-X86-B-20261203: 1FAIL/93.64s at original seed result.code-is-None assertion; actual scalar code not recorded. New watermark comparison UNREACHED/UNPROVEN, not failed.",
+  "product_delta": [],
+  "behavior": "UNRUN_SUCCESSOR"
+}

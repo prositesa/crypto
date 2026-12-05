@@ -1,0 +1,704 @@
+diff --git a/tests/integration/service/test_p19_paper_process_recovery.py b/tests/integration/service/test_p19_paper_process_recovery.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d634cff172ae7d689f6a26adcc40082ae4581d9a
+--- /dev/null
++++ b/tests/integration/service/test_p19_paper_process_recovery.py
+@@ -0,0 +1,698 @@
++"""One original filled/protected PAPER position, backend SIGKILL and same-file restart.
++
++Only existing public HTTP/WS/brain peers supply scenario DATA. Both backend lifetimes
++construct the original Core/Service/Risk/PaperVenue graph. Ordinary Linux UID evidence
++here does not qualify S11, S12 publication, PID1, IMAGE, TLS or explicit CLI commissioning.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import json
++import os
++import select
++import signal
++import socket
++import struct
++import sys
++from contextlib import contextmanager
++from pathlib import Path
++from types import CodeType
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.integration.service import test_p5_recorded_outage_recovery as filled
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.support.owned_subprocess import DescendantOwner, run_owned
++from tests.unit.binance_read.rig import loopback_rig
++from tests.unit.config.support import row
++from tests.unit.ctl import test_market_loopback_hub as peer
++from tests.unit.service import test_default_paper_full_path as original
++from tests.unit.service import test_native_paper_order_records as actors
++from tests.unit.service.test_native_paper_financial_source import actual_core
++from tests.unit.service.test_native_paper_inputs import _join_actual_core_worker
++from trader.adapters.paper.venue import PaperVenue
++from trader.config import load_settings
++from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
++from trader.execution.protection import ProtectionStatus
++from trader.store import core_database_settings
++from trader.store.audit_db import AuditLog
++from trader.store.journal_db import key_text
++from trader.store.repos.paper import _NativeFlatHistory
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.sys.service import paper_financial_source
++from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
++from trader_domain.exec_ids import DispatchPurpose
++from trader_domain.exec_machine import OrderState
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_state import StateStatus
++from trader_domain.venue_models import AlgoStatus, AlgoType
++
++if TYPE_CHECKING:
++    import subprocess
++    from collections.abc import Iterator
++
++    from tests.unit.binance_read.rig import LoopbackRig
++    from trader.config.settings import Settings
++    from trader.store.connection import WriterConnection
++    from trader.store.writer_thread import WriterThread
++    from trader_domain.exec_ids import DispatchKey
++
++_ROOT = Path(__file__).resolve().parents[3]
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++_FRAME_BYTES = 262_144
++_TEST_CLOCK = SystemClock()
++_RETAINED_BACKENDS: list[_Backend] = []
++_CHILD = """import socket,sys
++from pathlib import Path
++root,directory,control,mode,horizon=sys.argv[1:]
++sys.path[:0]=[root,str(Path(root)/'src')]
++from trader_domain.clock import SystemClock
++clock=SystemClock()
++channel=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
++primary=None
++try:
++    remaining=(int(horizon)-clock.monotonic_ns())/1_000_000_000
++    assert remaining>0
++    channel.settimeout(remaining)
++    channel.connect(control.encode('utf-8'))
++    from tests.integration.service.test_p19_paper_process_recovery import _backend_main
++    _backend_main(Path(directory),mode,channel,int(horizon))
++except BaseException as error:
++    primary=error
++    raise
++finally:
++    try:
++        channel.close()
++    except BaseException as cleanup:
++        if primary is not None:
++            raise BaseExceptionGroup(
++                'backend and control retirement failed',[primary,cleanup]
++            ) from None
++        raise
++"""
++
++
++def _remaining(horizon_ns: int) -> float:
++    remaining = (horizon_ns - _TEST_CLOCK.monotonic_ns()) / NS_PER_S
++    if remaining <= 0:
++        raise TimeoutError("original backend horizon expired")
++    return remaining
++
++
++def _read_exact(channel: socket.socket, size: int, horizon_ns: int) -> bytes:
++    pieces = bytearray()
++    while len(pieces) < size:
++        channel.settimeout(_remaining(horizon_ns))
++        piece = channel.recv(size - len(pieces))
++        if not piece:
++            raise EOFError("owned backend closed before its observation")
++        pieces.extend(piece)
++    return bytes(pieces)
++
++
++def _receive(channel: socket.socket, horizon_ns: int) -> dict[str, object]:
++    size = int.from_bytes(_read_exact(channel, 4, horizon_ns), "big")
++    assert 0 < size <= _FRAME_BYTES
++    value = json.loads(_read_exact(channel, size, horizon_ns))
++    assert isinstance(value, dict)
++    return value
++
++
++def _send(channel: socket.socket, value: dict[str, object], horizon_ns: int) -> None:
++    data = json.dumps(value, ensure_ascii=True, separators=(",", ":")).encode("ascii")
++    assert 0 < len(data) <= _FRAME_BYTES
++    channel.settimeout(_remaining(horizon_ns))
++    channel.sendall(len(data).to_bytes(4, "big") + data)
++
++
++@contextmanager
++def _submissions(code: CodeType, label: str) -> Iterator[list[int]]:
++    """Observe actual original PaperVenue calls; replace no method or outcome."""
++    monitor = sys.monitoring
++    before = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, name in enumerate(before) if name is None)
++    calls: list[int] = []
++
++    def entered(actual: CodeType, _offset: int) -> None:
++        if actual is code:
++            calls.append(1)
++
++    monitor.use_tool_id(tool, label)
++    callback = monitor.register_callback(tool, monitor.events.PY_START, entered)
++    events = monitor.get_local_events(tool, code)
++    try:
++        monitor.set_local_events(tool, code, monitor.events.PY_START)
++        yield calls
++    finally:
++        monitor.set_local_events(tool, code, events)
++        monitor.register_callback(tool, monitor.events.PY_START, callback)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == before
++
++
++def _crossed_levels(value: object) -> dict[str, tuple[tuple[str, str], ...]]:
++    assert isinstance(value, dict)
++    result: dict[str, tuple[tuple[str, str], ...]] = {}
++    for side in ("bids", "asks"):
++        rows = value[side]
++        assert isinstance(rows, list)
++        levels: list[tuple[str, str]] = []
++        for level in rows:
++            assert isinstance(level, list)
++            assert len(level) == 2
++            price, quantity = level
++            assert isinstance(price, str)
++            assert isinstance(quantity, str)
++            levels.append((price, quantity))
++        result[side] = tuple(levels)
++    return result
++
++
++def _machine_rows(rows: tuple[tuple[DispatchKey, str], ...]) -> list[list[str]]:
++    return [[key_text(key), raw] for key, raw in rows]
++
++
++def _database_identities(settings: Settings) -> dict[str, list[int]]:
++    directory = settings.bootstrap.data_path()
++    return {
++        name: [status.st_dev, status.st_ino]
++        for name in ("core.db", "paper.db")
++        for status in [(directory / name).stat()]
++    }
++
++
++def _audit_cut(
++    writer: WriterConnection, clock: SystemClock, previous: object = None
++) -> dict[str, object]:
++    head = AuditLog(writer, clock).verify()
++    assert writer.lock_still_held()
++    assert writer.query("PRAGMA synchronous") == [(2,)]
++    assert writer.query("PRAGMA quick_check") == [("ok",)]
++    if previous is not None:
++        assert isinstance(previous, dict)
++        assert writer.query(
++            "SELECT row_hash FROM audit_log WHERE seq=?", (previous["sequence"],)
++        ) == [(previous["row_hash"],)]
++        assert head.sequence >= previous["sequence"]
++    return {"database": head.database_name, "sequence": head.sequence, "row_hash": head.row_hash}
++
++
++async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct original owners, immutable horizon and private control stay explicit.
++    settings: Settings,
++    store: ExecutionStoreRuntime,
++    core: WriterThread,
++    rig: LoopbackRig,
++    streams: peer.LoopbackStreams,
++    mode: str,
++    expected: dict[str, object],
++    channel: socket.socket,
++    horizon_ns: int,
++) -> dict[str, object]:
++    initial = (rig, streams, settings, store)
++    exchange = actors._declared_native_exchange(rig.futures.server_time_ms())
++    clock = rig.clock
++    assert isinstance(clock, SystemClock)
++    with (
++        pytest.MonkeyPatch.context() as patch,
++        original._one_listed_contract(rig),
++        filled._external_crossing(patch) as controlled,
++        _submissions(PaperVenue.submit_order.__code__, "p19-paper-primary") as submissions,
++        _submissions(PaperVenue.submit_algo.__code__, "p19-paper-protection") as protective,
++    ):
++        if mode == "restore":
++            controlled.crossed = _crossed_levels(expected["peer_crossed"])
++        async with original._default_runtime(initial, patch) as (owner, _public):
++            with original._startup_primary_peer(owner, initial, exchange=exchange):
++                runtime = await owner.start_paper()
++                assert runtime is not None
++                service = owner.paper_service_for_admin()
++                assert service is not None
++                assert service.runtime is runtime
++                paper = runtime._paper
++                assert paper is not None
++                if mode == "seed":
++                    assert (
++                        await filled._seed_protected_position(owner, service, controlled, clock)
++                        is paper
++                    )
++                    execution = service._execution
++                    assert execution is not None
++                    machine = runtime.require_started_repository().machine_snapshot()
++                    machine_rows = {
++                        "orders": _machine_rows(machine.orders),
++                        "dispatches": _machine_rows(machine.dispatches),
++                        "dispatch_states": _machine_rows(machine.dispatch_states),
++                    }
++                    assert machine_rows["orders"]
++                    assert machine_rows["dispatches"]
++                    primaries = [
++                        key
++                        for key, _raw in machine.orders
++                        if key.purpose is DispatchPurpose.PRIMARY
++                    ]
++                    assert len(primaries) == 1
++                    terminal = execution._records.order(primaries[0])
++                    assert terminal is not None
++                    assert terminal.state is OrderState.FILLED
++                    assert terminal.cumulative_quantity > 0
++                    core_handle, core_cut = await core.run(
++                        lambda writer: (writer, _audit_cut(writer, clock))
++                    )
++                    read_code = next(
++                        value
++                        for value in type(paper).native_flat_history.__code__.co_consts
++                        if isinstance(value, CodeType) and value.co_name == "read"
++                    )
++                    monitor = sys.monitoring
++                    before = tuple(monitor.get_tool(index) for index in range(6))
++                    tool = next(index for index, name in enumerate(before) if name is None)
++
++                    def hold_completed_census(
++                        actual: CodeType, _offset: int, value: object
++                    ) -> None:
++                        if actual is not read_code:
++                            return
++                        assert isinstance(value, _NativeFlatHistory)
++                        assert value.writer is not None
++                        writer = value.writer()
++                        assert writer is not None
++                        assert value.financial is not None
++                        (saved,) = value.latest
++                        assert saved is not None
++                        (engine,) = saved.transition.state.engines
++                        assert engine.quantity > 0
++                        assert engine.fills
++                        assert value.financial.fill_ids
++                        retained = [
++                            row
++                            for row in engine.orders
++                            if row.request.client_id == terminal.client_id
++                        ]
++                        assert len(retained) == 1
++                        assert retained[0].order_id == terminal.order_id
++                        assert retained[0].status.value == "FILLED"
++                        stops = [
++                            row.request.client_id
++                            for row in engine.algos
++                            if row.request.algo_type is AlgoType.STOP_MARKET
++                            and row.status is AlgoStatus.NEW
++                        ]
++                        assert stops
++                        covers = runtime.require_native_protection()._owner.desk.covers()
++                        assert len(covers) == 1
++                        assert covers[0].status is ProtectionStatus.VERIFIED
++                        assert len(submissions) == 1
++                        assert protective
++                        assert controlled.crossed is not None
++                        paper_cut = _audit_cut(writer, clock)
++                        # Re-probe the original kernel lock without waiting on another
++                        # Writer queue while this physical PAPER read is held.
++                        assert core_handle.lock_still_held()
++                        assert core_handle.file_problems() == []
++                        (saved,) = value.latest
++                        assert saved is not None
++                        result: dict[str, object] = {
++                            "identity": {
++                                "intent_id": primaries[0].intent_id,
++                                "client_id": terminal.client_id,
++                                "order_id": terminal.order_id,
++                            },
++                            "financial": value.financial.model_dump_json(),
++                            "fill_ids": list(value.financial.fill_ids),
++                            "filled_quantity": str(terminal.cumulative_quantity),
++                            "position_quantity": str(engine.quantity),
++                            "protection_clients": stops,
++                            "protection_status": covers[0].status.value,
++                            "peer_crossed": controlled.crossed,
++                            "protective_submissions": len(protective),
++                            "identities": _database_identities(settings),
++                            "saved_event_id": saved.event_id,
++                            "saved_sequence": saved.sequence,
++                            "core": core_cut,
++                            "paper": paper_cut,
++                            "submissions": len(submissions),
++                            **machine_rows,
++                        }
++                        _send(channel, result, horizon_ns)
++                        # This original PAPER read/Writer remains active until actual SIGKILL.
++                        # No quiesce, Service.close, Runtime.close or Store.close precedes it.
++                        _read_exact(channel, 1, horizon_ns)
++                        raise AssertionError("seed must terminate by the parent's held pidfd")
++
++                    monitor.use_tool_id(tool, "p19-paper-durable-census-kill")
++                    callback = monitor.register_callback(
++                        tool, monitor.events.PY_RETURN, hold_completed_census
++                    )
++                    events = monitor.get_local_events(tool, read_code)
++                    try:
++                        monitor.set_local_events(tool, read_code, monitor.events.PY_RETURN)
++                        await paper.native_flat_history(deadline_ns=horizon_ns)
++                        raise AssertionError("seed native census returned without the actual kill")
++                    finally:
++                        monitor.set_local_events(tool, read_code, events)
++                        monitor.register_callback(tool, monitor.events.PY_RETURN, callback)
++                        monitor.free_tool_id(tool)
++                        assert tuple(monitor.get_tool(index) for index in range(6)) == before
++                assert mode == "restore"
++                financial = service._financial
++                assert financial is not None
++                source = paper_financial_source._CHECK_SOURCE(financial)
++                restored = source.bound[0].restored_history
++                assert restored is not None
++                assert restored.financial is not None
++                assert restored.financial.model_dump_json() == expected["financial"]
++                state = runtime.require_started_repository().read(RiskBook.PAPER)
++                assert state is not None
++                assert all(row.status is StateStatus.RESTORED for row in state.states)
++                protection_deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++                while True:
++                    covers = runtime.require_native_protection()._owner.desk.covers()
++                    if len(covers) == 1 and covers[0].status is ProtectionStatus.VERIFIED:
++                        break
++                    assert clock.monotonic_ns() < protection_deadline
++                    await asyncio.sleep(filled._POLL_SECONDS)
++                history = await paper.native_flat_history(deadline_ns=protection_deadline)
++                assert history.financial is not None
++                assert list(history.financial.fill_ids) == expected["fill_ids"]
++                (saved,) = history.latest
++                assert saved is not None
++                (engine,) = saved.transition.state.engines
++                assert str(engine.quantity) == expected["position_quantity"]
++                stops = [
++                    row.request.client_id
++                    for row in engine.algos
++                    if row.request.algo_type is AlgoType.STOP_MARKET
++                    and row.status is AlgoStatus.NEW
++                ]
++                assert stops == expected["protection_clients"]
++                machine = runtime.require_started_repository().machine_snapshot()
++                machine_rows = {
++                    "orders": _machine_rows(machine.orders),
++                    "dispatches": _machine_rows(machine.dispatches),
++                    "dispatch_states": _machine_rows(machine.dispatch_states),
++                }
++                assert machine_rows == {name: expected[name] for name in machine_rows}
++                assert submissions == []
++                assert protective == []
++                assert _database_identities(settings) == expected["identities"]
++                core_cut = await core.run(
++                    lambda writer: _audit_cut(writer, clock, expected.get("core"))
++                )
++                paper_cut = await paper.owner.run(
++                    lambda writer: _audit_cut(writer, clock, expected.get("paper"))
++                )
++                result = {
++                    "identity": expected["identity"],
++                    "identities": _database_identities(settings),
++                    "core": core_cut,
++                    "paper": paper_cut,
++                    "submissions": len(submissions),
++                    "protective_submissions": len(protective),
++                    "fill_ids": list(history.financial.fill_ids),
++                    "position_quantity": str(engine.quantity),
++                    "protection_clients": stops,
++                    "protection_status": covers[0].status.value,
++                    **machine_rows,
++                }
++    result["submissions"] = len(submissions)
++    result["protective_submissions"] = len(protective)
++    assert submissions == []
++    assert protective == []
++    return result
++
++
++def _backend_main(directory: Path, mode: str, channel: socket.socket, horizon_ns: int) -> None:
++    expected = _receive(channel, horizon_ns)
++    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
++        assert isinstance(rig.clock, SystemClock)
++        peer.serve_rest(rig)
++        if mode == "seed":
++            # Explicit fixture creation before boot, never CLI commissioning evidence.
++            with actual_core(directory, rig.clock) as (settings, store, core):
++                asyncio.run(
++                    _paper_lifetime(
++                        settings, store, core, rig, streams, mode, expected, channel, horizon_ns
++                    )
++                )
++        else:
++            assert mode == "restore"
++            key = next(
++                key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"
++            )
++            rows = (
++                row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
++                row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
++            )
++            # This bootstrap was created above by the synthetic fixture; no product file is read.
++            settings = load_settings(directory / "bootstrap.toml", rows)
++            store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++            deadline = rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            primary: BaseException | None = None
++
++            def check() -> None:
++                _remaining(horizon_ns)
++
++            try:
++                store.open_existing_core(
++                    core_database_settings(
++                        settings.bootstrap.data_path(), busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++                    ),
++                    wait_for_dead_holder=True,
++                    check=check,
++                    deadline_ns=deadline,
++                )
++                core = store.core_writer
++                result = asyncio.run(
++                    _paper_lifetime(
++                        settings, store, core, rig, streams, mode, expected, channel, horizon_ns
++                    )
++                )
++            except BaseException as error:
++                primary = error
++                raise
++            finally:
++                try:
++                    store.close()
++                except BaseException as cleanup:
++                    if primary is not None:
++                        raise BaseExceptionGroup(
++                            "restore backend and Store retirement failed", [primary, cleanup]
++                        ) from None
++                    raise
++            _send(channel, result, horizon_ns)
++
++
++class _Backend:
++    def __init__(self) -> None:
++        self.owner = DescendantOwner()
++        self.job: asyncio.Task[subprocess.CompletedProcess[str]] | None = None
++        self.retirement: asyncio.Task[None] | None = None
++        self.server: asyncio.AbstractServer | None = None
++        self.streams: list[asyncio.StreamWriter] = []
++        self.reader: asyncio.StreamReader | None = None
++        self.writer: asyncio.StreamWriter | None = None
++        self.pidfd = -1
++        self.killed = False
++        self.joined = False
++        self.horizon_ns = 0
++
++    async def start(
++        self, directory: Path, path: Path, mode: str, expected: dict[str, object]
++    ) -> dict[str, object]:
++        self.horizon_ns = _TEST_CLOCK.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        connected: asyncio.Future[None] = asyncio.get_running_loop().create_future()
++
++        def accepted(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++            self.streams.append(writer)
++            if not connected.done():
++                self.reader, self.writer = reader, writer
++                connected.set_result(None)
++
++        self.server = await asyncio.start_unix_server(accepted, str(path))
++        self.job = asyncio.create_task(
++            asyncio.to_thread(
++                run_owned,
++                [
++                    sys.executable,
++                    "-I",
++                    "-c",
++                    _CHILD,
++                    str(_ROOT),
++                    str(directory),
++                    str(path),
++                    mode,
++                    str(self.horizon_ns),
++                ],
++                timeout_s=_remaining(self.horizon_ns),
++                owner=self.owner,
++            )
++        )
++        async with asyncio.timeout(_remaining(self.horizon_ns)):
++            await connected
++            assert self.reader is not None
++            assert self.writer is not None
++            native = self.writer.get_extra_info("socket")
++            assert native is not None
++            pid, uid, _gid = struct.unpack(
++                "3i",
++                native.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")),
++            )
++            assert uid == os.geteuid()
++            assert pid in await asyncio.to_thread(_owned_pids, self.owner)
++            self.pidfd = os.pidfd_open(pid)
++            assert not select.select([self.pidfd], [], [], 0)[0]
++            payload = json.dumps(expected, ensure_ascii=True, separators=(",", ":")).encode("ascii")
++            assert len(payload) <= _FRAME_BYTES
++            self.writer.write(len(payload).to_bytes(4, "big") + payload)
++            await self.writer.drain()
++            header = await self.reader.readexactly(4)
++            size = int.from_bytes(header, "big")
++            assert 0 < size <= _FRAME_BYTES
++            result = json.loads(await self.reader.readexactly(size))
++            assert isinstance(result, dict)
++            return result
++
++    async def finish(self, *, kill: bool) -> None:
++        assert self.pidfd >= 0
++        assert self.job is not None
++        assert self.reader is not None
++        if kill:
++            assert not select.select([self.pidfd], [], [], 0)[0]
++            signal.pidfd_send_signal(self.pidfd, signal.SIGKILL)
++            self.killed = True
++        async with asyncio.timeout(_remaining(self.horizon_ns)):
++            assert await self.reader.read() == b""
++        result = await asyncio.shield(self.job)
++        assert result.returncode == (-signal.SIGKILL if kill else 0), result.stderr
++        assert select.select([self.pidfd], [], [], 0)[0] == [self.pidfd]
++        self.joined = True
++
++    async def retire(self) -> None:
++        if self.retirement is None:
++            self.retirement = asyncio.create_task(self._retire())
++        cancellations: list[asyncio.CancelledError] = []
++        await _join_actual_core_worker(self.retirement, cancellations)
++        if cancellations:
++            raise cancellations[0]
++
++    async def _retire(self) -> None:  # noqa: C901, PLR0912 -- Preserve every independent original child/owner/channel outcome.
++        failures: list[BaseException] = []
++        if self.server is not None:
++            self.server.close()
++        if self.job is not None:
++            if not self.job.done():
++                try:
++                    await asyncio.to_thread(self.owner.stop)
++                except BaseException as error:  # noqa: BLE001 -- Still join the original retained worker.
++                    failures.append(error)
++            try:
++                cancellations: list[asyncio.CancelledError] = []
++                result = await _join_actual_core_worker(self.job, cancellations)
++                failures.extend(cancellations)
++                assert result.returncode == (-signal.SIGKILL if self.killed else 0), result.stderr
++                if self.pidfd >= 0:
++                    assert select.select([self.pidfd], [], [], 0)[0] == [self.pidfd]
++                self.joined = True
++            except BaseException as error:  # noqa: BLE001 -- Preserve child output and actual cleanup failures.
++                failures.append(error)
++        try:
++            await asyncio.to_thread(self.owner.close)
++        except BaseException as error:  # noqa: BLE001 -- No claim that original descendants retired on refusal.
++            failures.append(error)
++        if self.owner.closed and (self.job is None or self.job.done()):
++            for writer in self.streams:
++                try:
++                    writer.close()
++                    async with asyncio.timeout(_WAIT_S):
++                        await writer.wait_closed()
++                except BaseException as error:  # noqa: BLE001 -- Attempt every owned channel, preserving its error.
++                    failures.append(error)
++            if self.server is not None:
++                try:
++                    async with asyncio.timeout(_WAIT_S):
++                        await self.server.wait_closed()
++                except BaseException as error:  # noqa: BLE001 -- A listener failure remains visible after child and stream cleanup.
++                    failures.append(error)
++            if self.pidfd >= 0:
++                descriptor, self.pidfd = self.pidfd, -1
++                try:
++                    os.close(descriptor)
++                except OSError as error:
++                    failures.append(error)
++        else:
++            _RETAINED_BACKENDS.append(self)
++        if failures:
++            raise BaseExceptionGroup("owned PAPER backend retirement failed", failures)
++
++
++def _owned_pids(owner: DescendantOwner) -> set[int]:
++    handles = owner.handles()
++    try:
++        return {
++            int(line.split()[1])
++            for descriptor in handles
++            for line in Path(f"/proc/self/fdinfo/{descriptor}")
++            .read_text(encoding="ascii")
++            .splitlines()
++            if line.startswith("Pid:\t")
++        }
++    finally:
++        for descriptor in handles:
++            os.close(descriptor)
++
++
++def test_filled_protected_paper_survives_actual_backend_kill_without_resend(tmp_path: Path) -> None:
++    compile(_CHILD, "<p19-original-paper-backend>", "exec")
++
++    async def scenario() -> None:
++        backends: list[_Backend] = []
++        primary: BaseException | None = None
++        failures: list[BaseException] = []
++        try:
++            first = _Backend()
++            backends.append(first)
++            seed = await first.start(tmp_path / "program", tmp_path / "seed.sock", "seed", {})
++            assert seed["submissions"] == 1
++            await first.finish(kill=True)
++            await first.retire()
++            assert first.joined
++            assert first.owner.closed
++            second = _Backend()
++            backends.append(second)
++            restored = await second.start(
++                tmp_path / "program", tmp_path / "restore.sock", "restore", seed
++            )
++            assert restored["identity"] == seed["identity"]
++            assert restored["identities"] == seed["identities"]
++            assert restored["submissions"] == 0
++            assert restored["protective_submissions"] == 0
++            assert restored["fill_ids"] == seed["fill_ids"]
++            assert restored["position_quantity"] == seed["position_quantity"]
++            assert restored["protection_clients"] == seed["protection_clients"]
++            assert restored["protection_status"] == "VERIFIED"
++            for name in ("orders", "dispatches", "dispatch_states"):
++                assert restored[name] == seed[name]
++            await second.finish(kill=False)
++            await second.retire()
++            assert second.joined
++            assert second.owner.closed
++        except BaseException as error:  # noqa: BLE001 -- Preserve the test and every actual retirement error.
++            primary = error
++        finally:
++            for backend in reversed(backends):
++                try:
++                    await backend.retire()
++                except BaseException as error:  # noqa: BLE001 -- A failure cannot skip the other owned backend.
++                    failures.append(error)
++        if primary is not None:
++            if failures:
++                raise BaseExceptionGroup(
++                    "PAPER restart and retirement failures", [primary, *failures]
++                )
++            raise primary
++        if failures:
++            raise BaseExceptionGroup("PAPER restart retirement failures", failures)
++
++    asyncio.run(scenario())

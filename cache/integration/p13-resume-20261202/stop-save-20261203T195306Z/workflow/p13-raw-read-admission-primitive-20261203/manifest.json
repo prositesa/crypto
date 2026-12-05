@@ -1,0 +1,26 @@
+{
+  "account_packet": "existing 6-file account packet remains FROZEN CHANGES_REQUIRED; not adopted",
+  "base": "e0408e76672adbe88349354d9f8ebc47257a6bdd",
+  "cli_statics": "NOT_RUN_CHILD_FORBIDDEN",
+  "compile_units": 2,
+  "files": [
+    {
+      "after_sha256": "8aab42aad78f218bf715c458e25c790852710bf1e0cbbdc1cb7fb8a259b60e55",
+      "bytes": 4166,
+      "path": "src/trader/store/raw_read_admission.py"
+    },
+    {
+      "after_sha256": "9dab78cd148e8fc2d192286c01a90cf7948e369d1f89a8d5e156c3eeabcfe7a5",
+      "bytes": 11062,
+      "path": "tests/unit/store/test_raw_read_admission.py"
+    }
+  ],
+  "notifications": "NO_WRITES",
+  "primitive_patch_sha256": "79282aee242269569acb27434aaefe2d4c5813f2c3e37504cbea84ca8f0ba0da",
+  "review": "PENDING_ROOT_ONE_INTEGRATED_REVIEW",
+  "scope": "NEW primitive+direct tests only; no shared source hooks or AUTHOR writes",
+  "status": "ISOLATED_PRIMITIVE_READY_FOR_ROOT_STATIC_REVIEW",
+  "test_cases": 15,
+  "test_functions": 9,
+  "tests": "UNRUN"
+}

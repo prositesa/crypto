@@ -1,0 +1,1458 @@
+{
+  "archive_sha256": "094973e9524014404b3367039e3727f9ed58877aa95c05689c1536aad5a3b933",
+  "failures": [
+    {
+      "id": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "kind": "failed",
+      "fingerprint": "eb75fd3d3fb1c9bfbe73a7920f9387e6e742a69f752c2bc71bb731041fe217ba",
+      "lines": [
+        "E   AssertionError: src/trader/adapters/paper/feed.py:N [EXC-1] except BaseException swallows a crash",
+        "E     src/trader/adapters/paper/transport_spy.py:N [EXC-1] except BaseException swallows a crash",
+        "E     src/trader/adapters/paper/transport_spy.py:N [EXC-1] except BaseException swallows a crash",
+        "E     src/trader/adapters/paper/transport_spy.py:N [EXC-1] except BaseException swallows a crash",
+        "E     src/trader/adapters/paper/transport_spy.py:N [EXC-1] except BaseException swallows a crash",
+        "E     src/trader/adapters/paper/transport_spy.py:N [EXC-1] except BaseException swallows a crash",
+        "E     src/trader/adapters/paper/transport_spy.py:N [EXC-1] except BaseException swallows a crash",
+        "E     src/trader/adapters/paper/transport_spy.py:N [EXC-1] except BaseException swallows a crash",
+        "E   assert [Violation(path='src/trader/adapters/paper/feed.py', line=134, rule='EXC-1', detail='except BaseException swallows a crash'), Violation(path='src/trader/adapters/paper/transport_spy.py', line=241, rule='EXC-1', detail='except BaseException swallows a crash'), Violation(path='src/trader/adapters/paper/transport_spy.py', line=267, rule='EXC-1', detail='except BaseException swallows a cras",
+        "E",
+        "E     Left contains 8 more items, first extra item: Violation(path='src/trader/adapters/paper/feed.py', line=134, rule='EXC-1', detail='except BaseException swallows a crash')",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/feed.py',",
+        "E     +         line=134,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/transport_spy.py',",
+        "E     +         line=241,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/transport_spy.py',",
+        "E     +         line=267,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/transport_spy.py',",
+        "E     +         line=275,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/transport_spy.py',",
+        "E     +         line=307,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/transport_spy.py',",
+        "E     +         line=327,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/transport_spy.py',",
+        "E     +         line=340,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/paper/transport_spy.py',",
+        "E     +         line=508,",
+        "E     +         rule='EXC-1',",
+        "E     +         detail='except BaseException swallows a crash',",
+        "E     +     ),",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "kind": "failed",
+      "fingerprint": "5f067c8a99e314bd365929ac86e492ed3905f70130e577e3cd6a4500052be9b5",
+      "lines": [
+        "E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_",
+        "E",
+        "E     ---------",
+        "E     Contracts",
+        "E     ---------",
+        "E",
+        "E     Analyzed 889 files, 9482 dependencies.",
+        "E     --------------------------------------",
+        "E",
+        "E     AR-R-01: satellite processes never import the process core KEPT",
+        "E     AR-R-01: satellite processes do not import each other KEPT",
+        "E     AR-D-01: trader_domain (L0) imports no other project package KEPT",
+        "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+        "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+        "E     AR-R-01: engines never import adapters KEPT",
+        "E     AR-R-01: SQL lives in the store package only KEPT",
+        "E     AR-B-01: credential backends stay within the admin package KEPT",
+        "E     AR-D-01: core sub-packages form no import cycle BROKEN",
+        "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+        "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT",
+        "E     AR-D-06: only the transport package speaks WebSocket KEPT",
+        "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+        "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT",
+        "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+        "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+        "E     AR-MV: the four venue adapters do not import each other KEPT",
+        "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT",
+        "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT",
+        "E     AR-SB-01: the safe box imports no trader package KEPT",
+        "E     AR-SB-02: no trader package imports the safe box KEPT",
+        "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+        "E     AR-B-01: cipher and KDF primitives stay in admin KEPT",
+        "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT",
+        "E     AR-P-05: protection and reconciliation never call the risk engine KEPT",
+        "E     AR-P-05: only the service composes the private Binance faces KEPT",
+        "E     AR-P-05: simulation and paper never reach Binance or a database KEPT",
+        "E     AR-P-13: PAPER including its Store publishers never reaches Binance KEPT",
+        "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT",
+        "E     AR-B-10: the Core brain stays within its declared import boundary KEPT",
+        "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT",
+        "E     AR-P-10: plans import only their own package and L0 ports KEPT",
+        "E     AR-P-10: only the service composes intelligence and plans KEPT",
+        "E",
+        "E     Contracts: 32 kept, 1 broken.",
+        "E",
+        "E",
+        "E     ----------------",
+        "E     Broken contracts",
+        "E     ----------------",
+        "E",
+        "E     AR-D-01: core sub-packages form no import cycle",
+        "E     -----------------------------------------------",
+        "E",
+        "E     No cycles are allowed in trader.",
+        "E     It could be made acyclic by removing 1 dependency:",
+        "E",
+        "E     - .store -> .learn (1 import)",
+        "E",
+        "E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+        "E",
+        "E     LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"1c2eefbd95f3026029d257feff362c605015edec5562a080449718c091742ff1\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_ctl\":",
+        "E",
+        "E   assert 1 == 0",
+        "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout",
+      "kind": "failed",
+      "fingerprint": "496753713a0cb743bd7aa102e84ea90f399ce88bbce5857c3a0724a06b454564",
+      "lines": [
+        "E   AssertionError: assert frozenset({'trader.agent', 'trader.tools', 'trader.plans', 'trader_ctl', 'trader.intel', 'trader.admin', 'trader.bus', 'trader.execution', 'trader.marketdata', 'trader_dash', 'trader.learn', 'trader.shadow', 'trader.sys', 'trader.adapters', 'trader_harness', 'trader_shim', 'trader.store', 'trader.config', 'trader.recon', 'trader.obs', 'trader_lab'}) == frozenset({'trader",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'trader.shadow'",
+        "E",
+        "E     Full diff:",
+        "E       frozenset({",
+        "E           'trader.adapters',",
+        "E           'trader.admin',",
+        "E           'trader.agent',",
+        "E           'trader.bus',",
+        "E           'trader.config',",
+        "E           'trader.execution',",
+        "E           'trader.intel',",
+        "E           'trader.learn',",
+        "E           'trader.marketdata',",
+        "E           'trader.obs',",
+        "E           'trader.plans',",
+        "E           'trader.recon',",
+        "E     +     'trader.shadow',",
+        "E           'trader.store',",
+        "E           'trader.sys',",
+        "E           'trader.tools',",
+        "E           'trader_ctl',",
+        "E           'trader_dash',",
+        "E           'trader_harness',",
+        "E           'trader_lab',",
+        "E           'trader_shim',",
+        "E       })"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+      "kind": "failed",
+      "fingerprint": "1b5f946d26d95ea6220ccb05bcccde8310c7375d737b4b7acd8cdf9d7a1fcb8c",
+      "lines": [
+        "E   AssertionError: assert {'trader.agent', 'trader.execution', 'trader.risk', 'trader.learn', 'trader.tools', 'trader.shadow', 'trader.sys', 'trader.adapters', 'trader.plans', 'trader.store', 'trader.config', 'trader.recon', 'trader.intel', 'trader.obs', 'trader.bus', 'trader.marketdata'} == {'trader.agent', 'trader.execution', 'trader.risk', 'trader.learn', 'trader.tools', 'trader.sys', 'trader.",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'trader.shadow'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E           'trader.adapters',",
+        "E           'trader.agent',",
+        "E           'trader.bus',",
+        "E           'trader.config',",
+        "E           'trader.execution',",
+        "E           'trader.intel',",
+        "E           'trader.learn',",
+        "E           'trader.marketdata',",
+        "E           'trader.obs',",
+        "E           'trader.plans',",
+        "E           'trader.recon',",
+        "E           'trader.risk',",
+        "E     +     'trader.shadow',",
+        "E           'trader.store',",
+        "E           'trader.sys',",
+        "E           'trader.tools',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+      "kind": "failed",
+      "fingerprint": "d637bc7405d8a9b63c388313b5e42d65e0da0482a02aa72af5303b37874ecfda",
+      "lines": [
+        "E   AssertionError: assert ['trader/learn/adapt/calibration.py:N [SCOPE-EMPTY] module in an empty package', 'trader/learn/promote/models.py:N [SCOPE-EMPTY] module in an empty package', 'trader/learn/record/observations.py:N [SCOPE-EMPTY] module in an empty package', 'trader/learn/record/recorder.py:N [SCOPE-EMPTY] module in an empty package', 'trader_lab/finance.py:N [SCOPE-EMPTY] module in an emp",
+        "E",
+        "E     Left contains 5 more items, first extra item: 'trader/learn/adapt/calibration.py:N [SCOPE-EMPTY] module in an empty package'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'trader/learn/adapt/calibration.py:N [SCOPE-EMPTY] module in an empty '",
+        "E     +     'package',",
+        "E     +     'trader/learn/promote/models.py:N [SCOPE-EMPTY] module in an empty package',",
+        "E     +     'trader/learn/record/observations.py:N [SCOPE-EMPTY] module in an empty '",
+        "E     +     'package',",
+        "E     +     'trader/learn/record/recorder.py:N [SCOPE-EMPTY] module in an empty '",
+        "E     +     'package',",
+        "E     +     'trader_lab/finance.py:N [SCOPE-EMPTY] module in an empty package',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "d4ef7387210f92f7e1673b5b53461b78c05889467e371b7378f9c7babb87fcc6",
+      "lines": [
+        "E   AssertionError: assert ['src/trader_lab/finance.py:N [VEN-1] unlisted branch in ReferenceFinanceInput.__post_init__'] == []",
+        "E",
+        "E     Left contains one more item: 'src/trader_lab/finance.py:N [VEN-1] unlisted branch in ReferenceFinanceInput.__post_init__'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader_lab/finance.py:N [VEN-1] unlisted branch in '",
+        "E     +     'ReferenceFinanceInput.__post_init__',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]",
+      "kind": "failed",
+      "fingerprint": "65458db12ec3f70a7289cc7a954ddae7b0eb6baa169fe83f24ed7303afcc71da",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate'), Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', deta",
+        "E",
+        "E     At index 0 diff: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate') != Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+        "E     Left contains one more item: Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E           Violation(",
+        "E               path='src/trader/tools/gateway.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/tools/gateway.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/tools/gateway.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]",
+      "kind": "failed",
+      "fingerprint": "d135a74678ee149ea8213d55d33f7589270ca644479c205ac1b941288ed2ba49",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade: nam",
+        "E",
+        "E     Left contains one more item: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E           Violation(",
+        "E               path='src/trader/agent/scheduler.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/agent/scheduler.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/agent/scheduler.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]",
+      "kind": "failed",
+      "fingerprint": "7e06982290660448163d5c3ad88913432b7a51cc887515c4107f053f4c2c69ae",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate'), Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tool",
+        "E",
+        "E     At index 0 diff: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate') != Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+        "E     Left contains one more item: Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E           Violation(",
+        "E               path='src/trader_harness/providers/claude/tools.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_harness/providers/claude/tools.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_harness/providers/claude/tools.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]",
+      "kind": "failed",
+      "fingerprint": "afb2800c2e9e69b9df896d15156eb4d7d7de9d14338a08de9a2b800a9b24e587",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate'), Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='",
+        "E",
+        "E     At index 0 diff: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate') != Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+        "E     Left contains one more item: Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E           Violation(",
+        "E               path='src/trader_shim/server.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_shim/server.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_shim/server.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]",
+      "kind": "failed",
+      "fingerprint": "4c5c9e0c7a173e24315bdf6ab73d63e804b1c804faf422e3dd2c6566da65bab2",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names wor",
+        "E",
+        "E     Left contains one more item: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E           Violation(",
+        "E               path='src/trader/config/loader.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/config/loader.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/config/loader.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]",
+      "kind": "failed",
+      "fingerprint": "b8acb548388c8c3c0b85894a16709e7e5a3b7eac66dbe29c3e959488cf89f0b6",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate'), Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='se",
+        "E",
+        "E     At index 0 diff: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate') != Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+        "E     Left contains one more item: Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E           Violation(",
+        "E               path='src/trader_ctl/limits.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_ctl/limits.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_ctl/limits.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]",
+      "kind": "failed",
+      "fingerprint": "20ff678016077793fc6c790d0bc324cbf3316ad07cc128ef59f53d1e82a19d5a",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working a",
+        "E",
+        "E     Left contains one more item: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E           Violation(",
+        "E               path='src/trader/risk/engine.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/risk/engine.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/risk/engine.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]",
+      "kind": "failed",
+      "fingerprint": "5d786b62038acf585d5fac7210c1b038434e512817d3952305fbd65ed57ad03e",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_trade: ",
+        "E",
+        "E     Left contains one more item: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E           Violation(",
+        "E               path='src/trader/learn/governance.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/learn/governance.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader/learn/governance.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]",
+      "kind": "failed",
+      "fingerprint": "417ba971d60537747302077d967a588f3d697cfff70c219a50a4e90a9b8e539d",
+      "lines": [
+        "E   AssertionError: assert [Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate'), Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule",
+        "E",
+        "E     At index 0 diff: Violation(path='src/trader/store/repos/risk_publication.py', line=557, rule='WLW-3', detail='RiskPublicationRepository._capital_state: reaches RiskState.model_validate') != Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+        "E     Left contains one more item: Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/store/repos/risk_publication.py',",
+        "E     +         line=557,",
+        "E     +         rule='WLW-3',",
+        "E     +         detail='RiskPublicationRepository._capital_state: reaches '",
+        "E     +                'RiskState.model_validate',",
+        "E     +     ),",
+        "E           Violation(",
+        "E               path='src/trader_domain/risk_evaluate.py',",
+        "E               line=9,",
+        "E               rule='WLW-1',",
+        "E               detail='set_risk_per_trade: copies working by model_copy',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_domain/risk_evaluate.py',",
+        "E               line=10,",
+        "E               rule='WLW-3',",
+        "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+        "E           ),",
+        "E           Violation(",
+        "E               path='src/trader_domain/risk_evaluate.py',",
+        "E               line=11,",
+        "E               rule='WLW-2',",
+        "E               detail='set_risk_per_trade: names working as a string',",
+        "E           ),",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits",
+      "kind": "failed",
+      "fingerprint": "f7c24ccdae829d6cec88c5d22b3876fb2d819d0f1d696eae93305d40cc378f93",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/store/repos/risk_publication.py:N [WLW-3] RiskPublicationRepository._capital_state: reaches RiskState.model_validate'] == []",
+        "E",
+        "E     Left contains one more item: 'src/trader/store/repos/risk_publication.py:N [WLW-3] RiskPublicationRepository._capital_state: reaches RiskState.model_validate'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/store/repos/risk_publication.py:N [WLW-3] '",
+        "E     +     'RiskPublicationRepository._capital_state: reaches '",
+        "E     +     'RiskState.model_validate',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_task_local_roles_and_unattributed_peer_on_same_original_resource",
+      "kind": "error",
+      "fingerprint": "1d85cceae322733ea885763fadc480f8a23c342c10674deab5342d026b94c9f4",
+      "lines": [
+        "E   ResourceWarning: unclosed <socket.socket fd=17, family=2, type=1, proto=0, laddr=('127.0.0.1', 35087), raddr=('127.0.0.1', 44498)>",
+        "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=17, family=2, type=1, proto=0, laddr=('127.0.0.1', 35087), raddr=('127.0.0.1', 44498)>: None"
+      ]
+    },
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_busy_and_closed_session_refusals_are_not_fabricated_policy_denials",
+      "kind": "error",
+      "fingerprint": "8ce1b7767dced15c424cae114271c2ddd63b6aea8e726c23bdc62a4019433c26",
+      "lines": [
+        "E   ResourceWarning: unclosed <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 42659), raddr=('127.0.0.1', 36142)>",
+        "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 42659), raddr=('127.0.0.1', 36142)>: None"
+      ]
+    },
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_late_native_capture_keeps_actual_local_shadow_unknown_after_existing_send_finishes[False]",
+      "kind": "error",
+      "fingerprint": "0f18c4767c411e48aa7a2e3ec7af9c4e216caad7fa10b5676528e1593cc15ef1",
+      "lines": [
+        "E   ResourceWarning: unclosed <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 35573), raddr=('127.0.0.1', 48038)>",
+        "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 35573), raddr=('127.0.0.1', 48038)>: None"
+      ]
+    },
+    {
+      "id": "tests/contract/transport/test_attempt_observation.py::test_late_native_capture_keeps_actual_local_shadow_unknown_after_existing_send_finishes[True]",
+      "kind": "error",
+      "fingerprint": "e13c26dfc3192db5a9add5a4c9b630ec4339ab5e9d906127f6a723814daf6bf1",
+      "lines": [
+        "E   ResourceWarning: unclosed <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 58955), raddr=('127.0.0.1', 56408)>",
+        "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 58955), raddr=('127.0.0.1', 56408)>: None"
+      ]
+    },
+    {
+      "id": "tests/integration/paper/test_ladder_activation.py::test_real_collector_evaluation_and_independent_verifier_consume_the_full_cut",
+      "kind": "failed",
+      "fingerprint": "4458756aff133d72311640cb262def854a4706014c5b8d5367282d0ea89fb815",
+      "lines": [
+        "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+        "E   assert None is not None",
+        "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approve"
+      ]
+    },
+    {
+      "id": "tests/unit/boundary/test_support.py::test_the_fixture_project_mirrors_every_package_as_an_empty_file",
+      "kind": "failed",
+      "fingerprint": "cdd8626eb327dfeeee3872227a71bc2379c169f42d0da3f62610d792a1e2e9cc",
+      "lines": [
+        "E   AssertionError: assert {'trader_shim/leak.py', 'trader/sys/control/__init__.py', 'trader/adapters/base/transport/__init__.py', 'trader_safebox/attestd/data/__init__.py', 'trader/store/migrations/__init__.py', 'trader/admin/vault/__init__.py', 'trader/learn/adapt/__init__.py', 'trader/adapters/bybit/__init__.py', 'trader/sys/preflight/__init__.py', 'trader/admin/__init__.py', 'trader_safebox/si",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'trader/adapters/paper/first_live.py'",
+        "E     'trader/adapters/paper/state.py'",
+        "E     'trader/adapters/paper/calibration.py'",
+        "E     'trader/adapters/paper/market.py'",
+        "E     'trader/adapters/paper/transport_spy.py'",
+        "E     'trader/adapters/paper/evidence.py'",
+        "E     'trader/adapters/paper/feed.py'",
+        "E     'trader/adapters/paper/runtime.py'",
+        "E     'trader/adapters/paper/ladder.py'",
+        "E     'trader/adapters/paper/settings.py'",
+        "E     'trader/adapters/paper/wire.py'",
+        "E     'trader/adapters/paper/gap_replay.py'",
+        "E     'trader/adapters/paper/venue.py'",
+        "E     'trader/adapters/paper/ladder_store.py'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E           'trader/__init__.py',",
+        "E           'trader/adapters/__init__.py',",
+        "E           'trader/adapters/base/__init__.py',",
+        "E           'trader/adapters/base/transport/__init__.py',",
+        "E           'trader/adapters/binance/__init__.py',",
+        "E           'trader/adapters/bybit/__init__.py',",
+        "E           'trader/adapters/kraken/__init__.py',",
+        "E           'trader/adapters/okx/__init__.py',",
+        "E           'trader/adapters/paper/__init__.py',",
+        "E     +     'trader/adapters/paper/calibration.py',",
+        "E     +     'trader/adapters/paper/evidence.py',",
+        "E     +     'trader/adapters/paper/feed.py',",
+        "E     +     'trader/adapters/paper/first_live.py',",
+        "E     +     'trader/adapters/paper/gap_replay.py',",
+        "E     +     'trader/adapters/paper/ladder.py',",
+        "E     +     'trader/adapters/paper/ladder_store.py',",
+        "E     +     'trader/adapters/paper/market.py',",
+        "E     +     'trader/adapters/paper/runtime.py',",
+        "E     +     'trader/adapters/paper/settings.py',",
+        "E     +     'trader/adapters/paper/state.py',",
+        "E     +     'trader/adapters/paper/transport_spy.py',",
+        "E     +     'trader/adapters/paper/venue.py',",
+        "E     +     'trader/adapters/paper/wire.py',",
+        "E           'trader/adapters/sim/__init__.py',",
+        "E           'trader/admin/__init__.py',",
+        "E           'trader/admin/api/__init__.py',",
+        "E           'trader/admin/audit/__init__.py',",
+        "E           'trader/admin/ctl/__init__.py',",
+        "E           'trader/admin/ctl/marketcheck/__init__.py',",
+        "E           'trader/admin/ctl/preflight/__init__.py',",
+        "E           'trader/admin/vault/__init__.py',",
+        "E           'trader/agent/__init__.py',",
+        "E           'trader/agent/brain/__init__.py',",
+        "E           'trader/bus/__init__.py',",
+        "E           'trader/config/__init__.py',",
+        "E           'trader/execution/__init__.py',",
+        "E           'trader/intel/__init__.py',",
+        "E           'trader/learn/__init__.py',",
+        "E           'trader/learn/adapt/__init__.py',",
+        "E           'trader/learn/promote/__init__.py',",
+        "E           'trader/learn/record/__init__.py',",
+        "E           'trader/marketdata/__init__.py',",
+        "E           'trader/obs/__init__.py',",
+        "E           'trader/plans/__init__.py',",
+        "E           'trader/recon/__init__.py',",
+        "E           'trader/risk/__init__.py',",
+        "E           'trader/shadow/__init__.py',",
+        "E           'trader/store/__init__.py',",
+        "E           'trader/store/migrations/__init__.py',",
+        "E           'trader/store/repos/__init__.py',",
+        "E           'trader/sys/__init__.py',",
+        "E           'trader/sys/control/__init__.py',",
+        "E           'trader/sys/marketcheck/__init__.py',",
+        "E           'trader/sys/power/__init__.py',",
+        "E           'trader/sys/preflight/__init__.py',",
+        "E           'trader/sys/service/__init__.py',",
+        "E           'trader/sys/venues/__init__.py',",
+        "E           'trader/tools/__init__.py',",
+        "E           'trader_ctl/__init__.py',",
+        "E           'trader_dash/__init__.py',"
+      ]
+    },
+    {
+      "id": "tests/unit/domain/test_core_fast_projection.py::test_funding_prefix_is_captured_before_its_actual_liquidation_close",
+      "kind": "failed",
+      "fingerprint": "70ed812b1a68ddbd30072721f7726ad0c41001d18e5fdbf7b34d46cde3e62f5c",
+      "lines": [
+        "E   AssertionError: assert Fraction(-450202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020",
+        "E    +  where Fraction(-4502020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
+        "E    +    where fraction = PaperCashAmount(version=1, book=<RiskBook.PAPER: 'PAPER'>, unit='USD', dimensions=(('USD', 1),), root_sha256='1111111111111111111111111111111111111111111111111111111111111111', utc_ns=1800000000000000000, nodes=(_Value(kind='VALUE', part=PaperCashPart(component_id='FAST_REALIZED:PAPERF-USD_M:BTCUSDT-1', native_amount=Decimal('0'), sign=1, unit='USDT', dimensions=(('asset",
+        "E    +  and   Fraction(-53, 4) = Fraction(-53, 4)"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_api.py::test_a_subscriber_hears_verdicts_the_global_state_prices_marks_and_health",
+      "kind": "failed",
+      "fingerprint": "f7739b54f0a480a915f83cc0be67bc6c57369396d32d224275f6479c0f6c11c6",
+      "lines": [
+        "E   ValueError: native subscriptions require a finite explicit symbol set"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_api.py::test_end_subscriptions_closes_them_all",
+      "kind": "failed",
+      "fingerprint": "f7739b54f0a480a915f83cc0be67bc6c57369396d32d224275f6479c0f6c11c6",
+      "lines": [
+        "E   ValueError: native subscriptions require a finite explicit symbol set"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_static_rules.py::test_every_module_names_its_owner_document_and_its_phase[native_events]",
+      "kind": "failed",
+      "fingerprint": "1a289c3e17e26df9de1e2fbbb4e8d3aed07b03f995bcc53cec82fac1715b194e",
+      "lines": [
+        "E   AssertionError: assert 'Owner document:' in 'Original serving-frame observations and continuity on the existing EventBroker.\\n\\nNo queue, tape, clock estimator, subscription planner or trading authority is created here.\\nPer-series state is pruned to the finite current native subscriber symbols and four data kinds.\\nThe snapshot is captured before the original keeper runs; publication follows "
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+      "kind": "failed",
+      "fingerprint": "5f1831c3d1aa0b8c2e61b94db94d65e97842a5ac9e2caf854e1835ff41c05f59",
+      "lines": [
+        "E   AssertionError: assert ['events.__post_init__', 'events.__post_init__', 'events.__post_init__', 'events.__post_init__', 'native_events.__init__'] == []",
+        "E",
+        "E     Left contains 5 more items, first extra item: 'events.__post_init__'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'events.__post_init__',",
+        "E     +     'events.__post_init__',",
+        "E     +     'events.__post_init__',",
+        "E     +     'events.__post_init__',",
+        "E     +     'native_events.__init__',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_decoder_preserves_aggregate_id_trade_t_live_nq_and_aggressor[True-SELL]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_decoder_preserves_aggregate_id_trade_t_live_nq_and_aggressor[False-BUY]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_unknown_or_wrong_host_preserves_data_but_never_projects_trade[None]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_unknown_or_wrong_host_preserves_data_but_never_projects_trade[dstream]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_missing_invalidated_and_stale_original_clock_stay_unavailable[missing]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_missing_invalidated_and_stale_original_clock_stay_unavailable[invalidated]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_missing_invalidated_and_stale_original_clock_stay_unavailable[expired]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_receipt_age_uses_original_mono_at_the_explicit_bound[1000000000-True]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_receipt_age_uses_original_mono_at_the_explicit_bound[1000000001-False]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_future_original_receipt_is_not_replaced_with_reader_time",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_actual_producer_gap_precedes_data_and_remains_sticky_after_good_frames[44-2-AGGREGATE_ID]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_actual_producer_gap_precedes_data_and_remains_sticky_after_good_frames[41-3-FRAME_SEQUENCE]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_bounded_subscriber_loss_blocks_retained_data_under_each_policy[CONFLATE_BY_KEY]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_bounded_subscriber_loss_blocks_retained_data_under_each_policy[DROP_OLDEST_COUNTED]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_bounded_subscriber_loss_blocks_retained_data_under_each_policy[NEVER_DROP_MARK_INCOMPLETE]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_source_loss_has_no_invented_receipt_and_never_implicitly_clears",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_other_original_raw_kind_is_not_a_trade_projection",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_expired_absolute_deadline_does_not_dequeue_an_already_waiting_record",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_original_absolute_deadline_loss_is_sticky_before_later_data_and_local_to_reader",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_cancelled_read_keeps_subscription_and_next_original_record_available",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_close_wakes_pending_reader_and_retires_only_its_original_subscription",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_requires_real_positive_freshness_bound[0]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_requires_real_positive_freshness_bound[-1]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_requires_real_positive_freshness_bound[True]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_refuses_invalid_absolute_deadline[-1]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_refuses_invalid_absolute_deadline[True]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_binds_explicit_original_paper_scope_symbols_and_segment[SIMULATION-keys0-PAPER scope]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_binds_explicit_original_paper_scope_symbols_and_segment[PAPER-keys1-PAPER scope]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_binds_explicit_original_paper_scope_symbols_and_segment[PAPER-keys2-each PAPER symbol]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_binds_explicit_original_paper_scope_symbols_and_segment[PAPER-keys3-each PAPER symbol]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_reader_binds_explicit_original_paper_scope_symbols_and_segment[PAPER-keys4-finite subscription]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_other_original_series_gap_is_not_aggregate_continuity_or_implicit_backfill[BOOK_TOP]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_other_original_series_gap_is_not_aggregate_continuity_or_implicit_backfill[MARK]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_other_original_series_gap_is_not_aggregate_continuity_or_implicit_backfill[BAR]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_other_original_symbol_is_filtered_and_never_projected_into_selected_book",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_live_normal_volume_is_exact_without_quantization_or_full_q_fallback[0.125]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_live_normal_volume_is_exact_without_quantization_or_full_q_fallback[0.123456789]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_live_normal_volume_is_exact_without_quantization_or_full_q_fallback[2.500]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_missing_live_nq_is_explicit_unknown_without_using_audited_full_q",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_zero_nq_is_known_rpi_only_data_without_trade_or_fabricated_gap",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_zero_normal_volume_never_clears_an_actual_preexisting_aggregate_gap",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_decoder_admitted_nq_above_full_q_is_input_error_and_sticky_consumer_loss",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_projection_refuses_invalid_normal_volume_on_the_original_numeric_input_port[normal0]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_projection_refuses_invalid_normal_volume_on_the_original_numeric_input_port[normal1]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_projection_refuses_invalid_normal_volume_on_the_original_numeric_input_port[normal2]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_feed.py::test_projection_refuses_invalid_normal_volume_on_the_original_numeric_input_port[normal3]",
+      "kind": "failed",
+      "fingerprint": "9706b175e5c0aac2ddb11bd820a8154e47b3d20679bed479278cd83ad2fbd8cf",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ClockOffsetPolicy",
+        "E     Value error, max_sample_age_s must not be below resync_interval_s [type=value_error, input_value={'max_sample_age_s': 1}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_wrapper_parity.py::test_recorded_reference_finance_and_full_paper_wrappers_reopen_with_zero_faults",
+      "kind": "failed",
+      "fingerprint": "d1452e6fe76ddc5bfad5f2f2aab6782ccfd9e1507f30b1b1be6eb027a94b7ca2",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent",
+        "E   entry_price",
+        "E     Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+        "E   invalidation_price",
+        "E     Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+      "kind": "failed",
+      "fingerprint": "6c8a9f0e4bda1d09ceeae0b72807ade12daee26d7b7e8f7c3bc262c4cfca68a9",
+      "lines": [
+        "E   AssertionError: RiskInputs.live_capital_allocations",
+        "E   assert False",
+        "E    +  where False = is_required()",
+        "E    +    where is_required = FieldInfo(annotation=tuple[LiveCapitalAllocation, ...], required=False, default=(), exclude_if=<function RiskInputs.<lambda> at 0x?>).is_required"
+      ]
+    },
+    {
+      "id": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+      "kind": "failed",
+      "fingerprint": "53ffaeeef5d3dcd3a4dc150af687a9f216a1c13162c0faa372b9d4ebdc1cf4da",
+      "lines": [
+        "E   AssertionError: assert {'brackets', 'now_utc_ns', 'venue_activations', 'markets', 'coin_mappings', 'global_quality', 'operating', 'reservations', 'live_authorization', 'accounts', 'instruments', 'venue_authorizations', 'fees', 'venue_operating', 'book', 'outcomes'} == {'brackets', 'live_capital_allocations', 'now_utc_ns', 'venue_activations', 'markets', 'global_quality', 'coin_mappings', 'oper",
+        "E",
+        "E     Extra items in the right set:",
+        "E     'live_capital_allocations'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E           'accounts',",
+        "E           'book',",
+        "E           'brackets',",
+        "E           'coin_mappings',",
+        "E           'fees',",
+        "E           'global_quality',",
+        "E           'instruments',",
+        "E           'live_authorization',",
+        "E     -     'live_capital_allocations',",
+        "E           'markets',",
+        "E           'now_utc_ns',",
+        "E           'operating',",
+        "E           'outcomes',",
+        "E           'reservations',",
+        "E           'venue_activations',",
+        "E           'venue_authorizations',",
+        "E           'venue_operating',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+      "kind": "failed",
+      "fingerprint": "261d16ff82c1f4823bdea233793f6f490d533274c5114c63fd7ab5d744258268",
+      "lines": [
+        "E   AssertionError: assert {'verdict_max_age_ns', 'funding', 'entry_slippage_bps', 'ceiling', 'max_guard_age_ns', 'paper_fee_effective_at_utc_ns', 'paper_fee_selection', 'funding_intervals', 'live_stage', 'gate_codes', 'venue_terms', 'guard', 'intent_ttl_ns', 'reference_equity', 'fence_margin', 'swing_price', 'book_terms', 'guard_origin', 'method', 'engine_version', 'gate_policy', 'downward_multip",
+        "E",
+        "E     Extra items in the right set:",
+        "E     'live_ladder'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E           'authority_margin_ns',",
+        "E           'book_terms',",
+        "E           'ceiling',",
+        "E           'downward_multipliers',",
+        "E           'dry_run',",
+        "E           'engine_version',",
+        "E           'entry_slippage_bps',",
+        "E           'fast',",
+        "E           'fence_margin',",
+        "E           'funding',",
+        "E           'funding_intervals',",
+        "E           'gate_codes',",
+        "E           'gate_policy',",
+        "E           'guard',",
+        "E           'guard_leverage',",
+        "E           'guard_origin',",
+        "E           'intent_ttl_ns',",
+        "E     -     'live_ladder',",
+        "E           'live_stage',",
+        "E           'max_guard_age_ns',",
+        "E           'method',",
+        "E           'open_move',",
+        "E           'paper_fee_effective_at_utc_ns',",
+        "E           'paper_fee_selection',",
+        "E           'reference_equity',",
+        "E           'reservation_id',",
+        "E           'settlement_limits',",
+        "E           'settlement_total_loss_fraction',",
+        "E           'stop_slippage_bps',",
+        "E           'swing_price',",
+        "E           'venue_terms',",
+        "E           'verdict_max_age_ns',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/risk/test_records.py::test_every_event_kind_has_a_payload_that_chains",
+      "kind": "failed",
+      "fingerprint": "22ad02aa78bd1b09d4726b09c47009175ff2833103d792c8ab72b603c9829cca",
+      "lines": [
+        "E   AssertionError: assert {<EventKind.LIMITS_CHANGED: 'LIMITS_CHANGED'>, <EventKind.LIMIT_BREACHED: 'LIMIT_BREACHED'>, <EventKind.KILL_SWITCH_ENGAGED: 'KILL_SWITCH_ENGAGED'>, <EventKind.TRADE_REJECTED: 'TRADE_REJECTED'>, <EventKind.KILL_SWITCH_RELEASED: 'KILL_SWITCH_RELEASED'>, <EventKind.TRADE_APPROVED: 'TRADE_APPROVED'>} == {<EventKind.LIMITS_CHANGED: 'LIMITS_CHANGED'>, <EventKind.LIMIT_BREACHE",
+        "E",
+        "E     Extra items in the right set:",
+        "E     <EventKind.CAPITAL_ALLOCATION_CHANGED: 'CAPITAL_ALLOCATION_CHANGED'>",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E     -     <EventKind.CAPITAL_ALLOCATION_CHANGED: 'CAPITAL_ALLOCATION_CHANGED'>,",
+        "E           <EventKind.KILL_SWITCH_ENGAGED: 'KILL_SWITCH_ENGAGED'>,",
+        "E           <EventKind.KILL_SWITCH_RELEASED: 'KILL_SWITCH_RELEASED'>,",
+        "E           <EventKind.LIMITS_CHANGED: 'LIMITS_CHANGED'>,",
+        "E           <EventKind.LIMIT_BREACHED: 'LIMIT_BREACHED'>,",
+        "E           <EventKind.TRADE_APPROVED: 'TRADE_APPROVED'>,",
+        "E           <EventKind.TRADE_REJECTED: 'TRADE_REJECTED'>,",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports",
+      "kind": "failed",
+      "fingerprint": "92b28afe07102d0145fb6beb62b4d9f465a6aaea093d11eaaac8c1dfa5a8b7ec",
+      "lines": [
+        "E   KeyError: 'risk_book'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "kind": "failed",
+      "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3",
+      "lines": [
+        "E   Failed: DID NOT RAISE CancelledError"
+      ]
+    },
+    {
+      "id": "tests/unit/shadow/test_store.py::test_cancellation_collects_actual_full_ack_and_retains_completed_batch",
+      "kind": "failed",
+      "fingerprint": "ed09aa2311455a09e3aad85c3f338fbcd4a278e81ef8e35b7188c90dd3fd3647",
+      "lines": [
+        "E   trader.store.audit_db.AuditIntegrityError: AUDIT_NATIVE_PREFIX_OWNER_REQUIRED"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+      "lines": [
+        "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_risk_publication.py::test_forward_core3_keeps_original_migration_and_audit_bytes",
+      "kind": "failed",
+      "fingerprint": "d402e5bf85dbe1bf3afd56f860b499222870199ae5241c6529b29b8ca1689010",
+      "lines": [
+        "E   AssertionError: assert 12 == 5",
+        "E    +  where 12 = SchemaFact(database_name='core.db', version=12, migration_name='0012_learn_realism.sql', checksum='cc762f5fd7baa903c67b7547c20dccdcd49666fe2c0dcc487b8436ecd637f2fd', schema_sha256='51060b0270abd1bdc78b7c1f6d9bc9a5d583780a8f58400f847d9f50a6dfe195', observed_utc_ns=0).version"
+      ]
+    }
+  ],
+  "outcomes": {
+    "error": 4,
+    "failed": 80,
+    "passed": 44576
+  }
+}

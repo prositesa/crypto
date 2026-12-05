@@ -1,0 +1,229 @@
+--- a/src/trader/store/audit_db.py
++++ b/src/trader/store/audit_db.py
+@@ -14,6 +14,7 @@
+ from weakref import WeakKeyDictionary
+ 
+ from trader.store.connection import ReaderConnection, WriterConnection
++from trader.store.raw_read_admission import admit_raw_read
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json, plain_object
+@@ -260,6 +261,41 @@
+         while True:
+             if self._abort_check is not None:
+                 self._abort_check()
++            if writer is not None:
++                admit_raw_read(
++                    writer,
++                    lambda: (
++                        size
++                        for row in writer.query(
++                            (
++                                "SELECT "
++                                'COALESCE(length(CAST("seq" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("database_name" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("book" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("ts_utc_ns" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("ts_ns" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("actor" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("component" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("user" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("ai_provider" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("ai_model" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("action" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("input_ref" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("decision" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("risk_result" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("execution_result" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("payload_json" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("payload_hash" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("prev_hash" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("row_hash" AS BLOB)),0)'
++                                ',COALESCE(length(CAST("risk_record_hash" AS BLOB)),0)'
++                                ' FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?'
++                            ),
++                            (expected.sequence, BATCH),
++                        )
++                        for size in row
++                    ),
++                )
+             rows = self.handle.query(
+                 "SELECT " + _FIELDS + " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?",  # noqa: S608 - identifiers are fixed source constants; values are bound
+                 (expected.sequence, BATCH),
+@@ -327,6 +363,23 @@
+         return tuple(found)
+ 
+     def payload(self, sequence: int) -> JsonObject:
++        handle = self.handle
++        if isinstance(handle, WriterConnection):
++            admit_raw_read(
++                handle,
++                lambda: (
++                    size
++                    for row in handle.query(
++                        (
++                            "SELECT "
++                            'COALESCE(length(CAST("payload_json" AS BLOB)),0)'
++                            ' FROM audit_log WHERE seq=?'
++                        ),
++                        (sequence,),
++                    )
++                    for size in row
++                ),
++            )
+         rows = self.handle.query("SELECT payload_json FROM audit_log WHERE seq=?", (sequence,))
+         if not rows or type(rows[0][0]) is not str:
+             raise AuditIntegrityError("AUDIT_EFFECT_REFERENCE_MISSING")
+--- a/src/trader/store/repos/events.py
++++ b/src/trader/store/repos/events.py
+@@ -8,6 +8,7 @@
+ from typing import TYPE_CHECKING
+ 
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, now
++from trader.store.raw_read_admission import admit_raw_read
+ from trader.store.audit_db import AuditLog as Audit
+ from trader.store.repos.base import RepositoryConflictError
+ from trader_domain.canonical_json import loads_strict
+@@ -54,6 +55,27 @@
+         or not 1 <= limit <= MAX_EVENT_BATCH
+     ):
+         raise ValueError("outbox read bounds refused")
++    if isinstance(handle, WriterConnection):
++        admit_raw_read(
++            handle,
++            lambda: (
++                size
++                for row in handle.query(
++                    (
++                        "SELECT "
++                        'COALESCE(length(CAST("seq" AS BLOB)),0)'
++                        ',COALESCE(length(CAST("event_id" AS BLOB)),0)'
++                        ',COALESCE(length(CAST("kind" AS BLOB)),0)'
++                        ',COALESCE(length(CAST("payload_json" AS BLOB)),0)'
++                        ',COALESCE(length(CAST("payload_hash" AS BLOB)),0)'
++                        ',COALESCE(length(CAST("audit_seq" AS BLOB)),0)'
++                        ' FROM event_outbox WHERE seq>? ORDER BY seq LIMIT ?'
++                    ),
++                    (after, limit),
++                )
++                for size in row
++            ),
++        )
+     rows = handle.query(
+         (
+             "SELECT seq,event_id,kind,payload_json,payload_hash,audit_seq FROM"
+@@ -83,6 +105,22 @@
+             != event_id
+         ):
+             raise AuditIntegrityError("OUTBOX_ID_CHANGED")
++        if isinstance(handle, WriterConnection):
++            admit_raw_read(
++                handle,
++                lambda: (
++                    size
++                    for row in handle.query(
++                        (
++                            "SELECT "
++                            'COALESCE(length(CAST("payload_json" AS BLOB)),0)'
++                            ' FROM audit_log WHERE seq=?'
++                        ),
++                        (audit_seq,),
++                    )
++                    for size in row
++                ),
++            )
+         audited = handle.query("SELECT payload_json FROM audit_log WHERE seq=?", (audit_seq,))
+         if len(audited) != 1 or audited[0][0] != body:
+             raise AuditIntegrityError("OUTBOX_AUDIT_BINDING_CHANGED")
+--- a/src/trader/store/repos/base.py
++++ b/src/trader/store/repos/base.py
+@@ -8,6 +8,7 @@
+ from typing import TYPE_CHECKING, Final
+ 
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, now
++from trader.store.raw_read_admission import admit_raw_read
+ from trader.store.audit_db import AuditLog as Audit
+ from trader.store.migrate import require_full
+ from trader.store.repos.models import ROW_TABLES, PaperFillRow, PaperOrderRow, Record
+@@ -263,6 +264,24 @@
+         + '" WHERE '
+         + " AND ".join('"' + name + '"=?' for name in primary)
+     )
++    if isinstance(handle, WriterConnection):
++        admit_raw_read(
++            handle,
++            lambda: (
++                size
++                for row in handle.query(
++                    "SELECT "  # noqa: S608 -- Original model/table constants; bound key values.
++                    + ",".join(
++                        'COALESCE(length(CAST("' + name + '" AS BLOB)),0)'
++                        for name in (*columns, "audit_seq")
++                    )
++                    + ' FROM "' + table + '" WHERE '
++                    + " AND ".join('"' + name + '"=?' for name in primary),
++                    key,
++                )
++                for size in row
++            ),
++        )
+     rows = handle.query(sql, key)
+     if not rows:
+         return None
+--- a/src/trader/store/repos/paper_protection.py
++++ b/src/trader/store/repos/paper_protection.py
+@@ -20,6 +20,7 @@
+ from pydantic import TypeAdapter
+ 
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
++from trader.store.raw_read_admission import admit_raw_read
+ from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
+ from trader.store.repos.base import RepositoryConflictError, outbox_pending
+ from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
+@@ -1442,6 +1443,22 @@
+     trade_id = event.payload["trade_id"]
+     if type(trade_id) is not str:
+         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_TRADE_REQUIRED")
++    admit_raw_read(
++        writer,
++        lambda: (
++            size
++            for row in writer.query(
++                (
++                    "SELECT "
++                    'COALESCE(length(CAST("payload_json" AS BLOB)),0)'
++                    ' FROM event_outbox WHERE kind=? AND seq<? AND '
++                    "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1"
++                ),
++                (PROTECTION_CHECKPOINT_KIND, event.sequence, trade_id),
++            )
++            for size in row
++        ),
++    )
+     rows = writer.query(
+         "SELECT payload_json FROM event_outbox WHERE kind=? AND seq<? AND "
+         "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+@@ -1986,6 +2003,23 @@
+     from trader.store.repos.paper import _scope  # noqa: PLC0415 -- Exact original durable cursor grammar.
+ 
+     consumer = "paper-events:" + _scope(saved.transition.scope)
++    admit_raw_read(
++        writer,
++        lambda: (
++            size
++            for row in writer.query(
++                (
++                    "SELECT "
++                    'COALESCE(length(CAST("seq" AS BLOB)),0)'
++                    ',COALESCE(length(CAST("payload_json" AS BLOB)),0)'
++                    " FROM audit_log WHERE action='OUTBOX_ACK' AND seq<? AND "
++                    "json_extract(payload_json,'$.consumer')=? ORDER BY seq DESC LIMIT 1"
++                ),
++                (row.audit_sequence, consumer),
++            )
++            for size in row
++        ),
++    )
+     cursors = writer.query(
+         "SELECT seq,payload_json FROM audit_log WHERE action='OUTBOX_ACK' AND seq<? AND "
+         "json_extract(payload_json,'$.consumer')=? ORDER BY seq DESC LIMIT 1",

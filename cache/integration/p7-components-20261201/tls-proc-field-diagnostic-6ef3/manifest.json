@@ -1,0 +1,70 @@
+{
+  "scope": "CACHE_ONLY test-only diagnostic proposal. Original B subject UNAPPLIED. Runtime UNRUN.",
+  "source_head": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "pinned_git_blobs": {
+    "tests/unit/dash/test_inherited_tls_process_lifetime.py": "52bb23558a83abcde8737e72e1fe26f9ce80304b",
+    "tests/unit/dash/test_server_inherited_tls.py": "6c76f781f082641fd8750dad095fe24be83645e2",
+    "deploy/router/supervisor.py": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+    "pyproject.toml": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb"
+  },
+  "candidate_git_blob": "f13ab76fb3afef8d18d5be73ca3f47d5b7f8e9f2",
+  "candidate_sha256": "12b9ebb086ff3746ad880987984adee6765c4f3b8f58f0e5dc4af7e189fb269e",
+  "patch_sha256": "5b689b6914ed515a230b6d050b2272d9122b3bc72dd61944bd446ce1fad38b25",
+  "original_red": {
+    "run": "B14201",
+    "fingerprint_prefix": "794d0dc",
+    "node": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_timeout_retires_stdout_holding_descendant_before_external_release"
+  },
+  "predicates": {
+    "subject_ast_sha256": "f41b73cad67181d032eb016f33d0cabf4138a8267bd7d76f9f969fc05fc30cf5",
+    "original_assertion_expressions": "PASS; each original predicate and capture-worker AST retained.",
+    "observation_wrapper_ast_sha256": "3d52d4f9094604842851a91d7a72a078de9f680073f85c832b30ec9eed4a321f",
+    "comparison_helper_ast_sha256": "5c38507804723052ae272eb543a07df13e732553280ba3a06aa3289129c8e434",
+    "observation": "Wrap the original test retirement function only in the existing first timeout test, after retirement returns. Keep the exact same list object, exception instances and order. Original primary and generic facts unchanged.",
+    "attribution": "Match the original proc reader traceback frame and immediate caller. Same process leader with _proc_group_record -> LEADER_RECORD. The _quiet_group census -> NUMERIC_SCAN_LEADER/NUMERIC_SCAN_OTHER from existing pid equality only. Unexpected frames/shape -> UNKNOWN.",
+    "fields": [
+      "dev",
+      "ino",
+      "mode",
+      "uid",
+      "gid"
+    ],
+    "held_regular": "S_ISREG on the existing opened stat result. No new filesystem or process I/O and no raw frame values in the emitted fields.",
+    "output": "Original leader-exists assertion message retains generated fixed metadata, optionally followed by fixed facts. No primary/start/group/wait/debt/output-drain or protected producer change."
+  },
+  "static": {
+    "compile": "PASS",
+    "python": "3.14.6",
+    "git_apply_check": "PASS",
+    "ruff": {
+      "version": "ruff 0.16.10",
+      "lint": {
+        "status": "PASS",
+        "output": "All checks passed!"
+      },
+      "format": {
+        "status": "PASS",
+        "output": ""
+      }
+    },
+    "mypy": {
+      "status": "PASS",
+      "version": "mypy 2.4.0 (compiled: yes)",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file",
+      "stderr": "",
+      "source_head_before": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+      "source_head_after": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+      "pin_equivalent_paths": [
+        "deploy",
+        "src",
+        "tests",
+        "pyproject.toml",
+        "scripts",
+        "tools"
+      ],
+      "target_count": 1,
+      "runtime": "UNRUN"
+    }
+  }
+}

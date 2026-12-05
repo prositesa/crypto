@@ -1,0 +1,300 @@
+diff --git a/src/trader/agent/brain/discussion_engine.py b/src/trader/agent/brain/discussion_engine.py
+index 9dfa6e0197..1953527e18 100644
+--- a/src/trader/agent/brain/discussion_engine.py
++++ b/src/trader/agent/brain/discussion_engine.py
+@@ -907,6 +907,14 @@ class DiscussionEngine:
+                 issued.original_deadline = deadline_within(
+                     opening.record.deadline, order.call.deadline_ms
+                 )
++            if opening.record.original_call_window is not None:
++                try:
++                    self._original_call_remaining(issued, episode)
++                except RuntimeRefusedError as error:
++                    if attempt == 0:
++                        raise DiscussionRefusedError(error.code) from error
++                    return None
++                return issued.original_deadline.deadline_utc_ns
+             observed = self.runtime.observe_timing()
+             if observed.exchange_ms is None:
+                 raise DiscussionRefusedError("DISCUSSION_EXCHANGE_TIME_UNAVAILABLE")
+@@ -924,6 +932,31 @@ class DiscussionEngine:
+             deadline if deadline is not None else _integer(self._utc() + remaining_ms * _NS_PER_MS)
+         )
+ 
++    def _original_call_remaining(self, issued: _Issued, episode: Episode) -> int | None:
++        opening = self._opened(self._entries(), episode.episode_id)
++        if (
++            opening is None
++            or not isinstance(opening.record, EpisodeOpenedRecord)
++            or opening.record.original_call_window is None
++        ):
++            return None
++        if issued.original_deadline is None:
++            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
++        return self.runtime.original_opening_remaining(
++            opening.record_hash, issued.original_deadline
++        )
++
++    async def _cancel_unfinished_attempt[T](
++        self, request_id: str, future: asyncio.Future[T]
++    ) -> None:
++        if future.done():
++            return
++        try:
++            await self._cancel(request_id, future)
++        except Exception as cleanup:
++            self._debt(request_id)
++            raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED") from cleanup
++
+     async def _attempt(
+         self,
+         issued: _Issued,
+@@ -966,9 +999,13 @@ class DiscussionEngine:
+             self._submission_holds.add(order.call.request_id)
+             raise
+         try:
+-            async with asyncio.timeout(max(0, deadline - self._utc()) / NS_PER_S):
++            remaining = self._original_call_remaining(issued, episode)
++            if remaining is None:
++                remaining = max(0, deadline - self._utc())
++            async with asyncio.timeout(remaining / NS_PER_S):
+                 receipt = await asyncio.shield(future)
+         except RuntimeRefusedError as error:
++            await self._cancel_unfinished_attempt(request.request_id, future)
+             raise DiscussionRefusedError(error.code) from error
+         except TimeoutError:
+             try:
+diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
+index a6a3e55984..67e205cf07 100644
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -5822,6 +5822,80 @@ class BrainRuntime:
+             raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
+         return opened[0].final_origin
+ 
++    def original_opening_remaining(
++        self, opening_record_hash: str, original: OriginalDeadlineV1
++    ) -> int:
++        """Read the existing physical scope/current owner; grant no admission or retirement."""
++        entries = self.journal.replay()
++        openings = [
++            (index, entry.record)
++            for index, entry in enumerate(entries)
++            if entry.record_hash == opening_record_hash
++            and isinstance(entry.record, EpisodeOpenedRecord)
++        ]
++        if len(openings) != 1:
++            raise RuntimeRefusedError("ORIGINAL_OPENING_SCOPE_REFUSED")
++        opened_index, opened = openings[0]
++        starts = [
++            (index, entry.record)
++            for index, entry in enumerate(entries[:opened_index])
++            if entry.record_hash == opened.started_record_hash
++            and isinstance(entry.record, CycleStartedRecordV3)
++        ]
++        candidates = [
++            (index, entry.record)
++            for index, entry in enumerate(entries[:opened_index])
++            if entry.record_hash == opened.candidate_record_hash
++            and isinstance(entry.record, CandidateRecord)
++        ]
++        if len(starts) != 1 or len(candidates) != 1:
++            raise RuntimeRefusedError("ORIGINAL_OPENING_SCOPE_REFUSED")
++        start_index, started = starts[0]
++        candidate_index, candidate = candidates[0]
++        if (
++            not start_index < candidate_index < opened_index
++            or (started.cycle_id, started.pack_sha256, started.pack_ref)
++            != (opened.cycle_id, opened.pack_sha256, opened.pack_ref)
++            or (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
++            != (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
++            or candidate.verdict is not GateVerdict.CANDIDATE
++            or original.origin != opened.deadline.origin
++            or original.deadline_utc_ns > opened.deadline.deadline_utc_ns
++            or original.deadline_exch_ms > opened.deadline.deadline_exch_ms
++        ):
++            raise RuntimeRefusedError("ORIGINAL_OPENING_SCOPE_REFUSED")
++        parent, window = started.original_call_window, opened.original_call_window
++        if (
++            parent is None
++            or window is None
++            or (window.issued_mono_ns, window.boot_id, window.time_namespace)
++            != (parent.issued_mono_ns, parent.boot_id, parent.time_namespace)
++            or (window.expires_mono_ns > parent.expires_mono_ns)
++        ):
++            raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_UNAVAILABLE")
++        origin = original.origin.observation
++        if origin is None or origin.monotonic_ns != window.issued_mono_ns:
++            raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_BINDING_REFUSED")
++        current = self._original_clock(window)
++        observed = self.observe_timing()
++        timing = assess_owned_call_timing(
++            original, observed, after=opened.opened, original_window=window
++        )
++        point = observed.observation
++        now = self.clock.monotonic_ns()
++        if (
++            timing.deadline_mono_ns is None
++            or point is None
++            or not current.monotonic_after_ns <= point.monotonic_ns <= now
++        ):
++            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
++        cap = min(timing.deadline_mono_ns, window.expires_mono_ns)
++        if now >= cap or timing.state is CallTimingState.LATE:
++            raise RuntimeRefusedError("DEADLINE_ELAPSED")
++        if timing.state is not CallTimingState.IN_WINDOW:
++            raise RuntimeRefusedError("ORIGINAL_DISPATCH_TIMING_UNAVAILABLE")
++        return cap - now
++
+     def _plan_window(self, plan: AiCallPlannedRecord) -> OriginalCallWindowV1:
+         return _saved_plan_window(self.journal.replay(), plan)
+ 
+diff --git a/tests/unit/brain/test_pre_final_clock.py b/tests/unit/brain/test_pre_final_clock.py
+index ebf0057e36..936d8f3e6e 100644
+--- a/tests/unit/brain/test_pre_final_clock.py
++++ b/tests/unit/brain/test_pre_final_clock.py
+@@ -33,6 +33,7 @@ from trader_domain.brain_records import (
+     AiCallPlannedRecord,
+     AiCallRecordV3,
+     AiDispatchRecordV3,
++    AiInvocationRecordV3,
+     CheckStatus,
+     DecisionRecordV3,
+     EpisodeOpenedRecord,
+@@ -129,6 +130,69 @@ def _step_after_durable_advisors(
+     return opening, risk
+ 
+ 
++def _safe_handoff_diagnostic(
++    given: ProducerWorld, frames: tuple[tuple[str, str, str, str], ...]
++) -> dict[str, object]:
++    """Only public call ids, physical positions and verdicts; no output/context bytes."""
++    rows: list[dict[str, object]] = []
++    for index, entry in enumerate(given.journal.replay()):
++        record = entry.record
++        if isinstance(record, AiCallPlannedRecord):
++            rows.append(
++                {
++                    "position": index,
++                    "kind": "PLAN",
++                    "role": record.request.role.value,
++                    "request_id": record.request.request_id,
++                }
++            )
++        elif isinstance(record, AiDispatchRecordV3):
++            rows.append(
++                {
++                    "position": index,
++                    "kind": "DISPATCH",
++                    "role": record.role.value,
++                    "request_id": record.request_id,
++                    "plan": record.planned_record_hash,
++                }
++            )
++        elif isinstance(record, AiInvocationRecordV3):
++            rows.append(
++                {
++                    "position": index,
++                    "kind": "INV",
++                    "role": record.context.kind.value,
++                    "request_id": record.request_id,
++                    "call_id": record.context.call_id,
++                    "dispatch": record.context.dispatch_record_hash,
++                }
++            )
++        elif isinstance(record, AiCallRecordV3):
++            rows.append(
++                {
++                    "position": index,
++                    "kind": "CALL",
++                    "role": record.role.value,
++                    "request_id": record.request_id,
++                    "check": record.check.value,
++                    "reason": None if record.check_reason is None else record.check_reason.value,
++                }
++            )
++        elif isinstance(record, DecisionRecordV3):
++            rows.append(
++                {
++                    "position": index,
++                    "kind": "DECISION",
++                    "outcome": record.outcome.kind.value,
++                    "reason": None
++                    if record.outcome.reason is None
++                    else record.outcome.reason.value,
++                    "final_call": record.final_call_record_hash,
++                }
++            )
++    return {"received_frames": frames, "physical_records": rows}
++
++
+ async def _drive_before_final(
+     given: ProducerWorld,
+     cycle: BrainCycleEngine,
+@@ -136,13 +200,19 @@ async def _drive_before_final(
+     pack: EvidencePack,
+     boundary: int,
+     move: Move,
+-) -> tuple[CycleRun, tuple[CallReceipt, ...], tuple[JournalEntry, JournalEntry] | None]:
++) -> tuple[
++    CycleRun,
++    tuple[CallReceipt, ...],
++    tuple[JournalEntry, JournalEntry] | None,
++    tuple[tuple[str, str, str, str], ...],
++]:
+     task = asyncio.create_task(cycle.run_boundary(boundary))
+     waiting = {
+         asyncio.create_task(channel.sent.get()): provider
+         for provider, channel in given.channels.items()
+     }
+     finals: list[CallReceipt] = []
++    frames: list[tuple[str, str, str, str]] = []
+     moved: tuple[JournalEntry, JournalEntry] | None = None
+     try:
+         while True:
+@@ -159,6 +229,14 @@ async def _drive_before_final(
+                 assert isinstance(frame.body, BrainInvocationV2)
+                 assert frame.body.context.provider_id is provider
+                 request, _invocation = _original_native_request(given, frame, root, pack)
++                frames.append(
++                    (
++                        frame.body.context.call_id,
++                        request.request_id,
++                        frame.body.context.kind.value,
++                        request.role.value,
++                    )
++                )
+                 document = (
+                     final_v2_answer(pack, "entry")
+                     if request.role is Role.FINAL
+@@ -183,7 +261,7 @@ async def _drive_before_final(
+                         moved = _step_after_durable_advisors(given, move)
+                 waiting[asyncio.create_task(given.channels[provider].sent.get())] = provider
+             if task in done:
+-                return task.result(), tuple(finals), moved
++                return task.result(), tuple(finals), moved, tuple(frames)
+     finally:
+         for owned in (*waiting, task):
+             if not owned.done():
+@@ -204,7 +282,7 @@ def test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_co
+             clock=BracketClock(old.AT_NS),
+             native_invocations=True,
+         ) as (given, cycle, pack, boundary):
+-            result, finals, moved = await _drive_before_final(
++            result, finals, moved, frames = await _drive_before_final(
+                 given, cycle, owned_status_files, pack, boundary, move
+             )
+             assert moved is not None, ("actual advisor/RISK handoff did not occur", result)
+@@ -225,7 +303,11 @@ def test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_co
+                     for entry in entries
+                 ), "expired original scope must hold before a new FINAL debit"
+                 return
+-            assert finals, ("live original scope lost FINAL before issuance", result)
++            assert finals, (
++                "live original scope lost FINAL before issuance",
++                result,
++                _safe_handoff_diagnostic(given, frames),
++            )
+             (final,) = finals
+             assert isinstance(final.parsed, Parsed), final.parsed
+             final_entry = by_hash[final.journal_hash]

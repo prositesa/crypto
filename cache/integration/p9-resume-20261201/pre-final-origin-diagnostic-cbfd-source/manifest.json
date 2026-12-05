@@ -1,0 +1,110 @@
+{
+  "kind": "P9 pre-FINAL TEST-only diagnostic offer; no behavior repair",
+  "base": "cbfd74b77158c60692247f99c97e17f7e02e8a1a",
+  "head": "f1faf6d9761546c235b4134d804f6cd6c9837194",
+  "tree": "f13352710760d3ae78c8b9f4971c2d9484b31601",
+  "remote_tracking": "f1faf6d9761546c235b4134d804f6cd6c9837194",
+  "branch": "codex/p9-pre-final-origin-diagnostic-cbfd",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-pre-final-origin-diagnostic-cbfd",
+  "clean": true,
+  "source_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\pre-final-origin-diagnostic-cbfd-source\\source.patch",
+    "bytes": 14047,
+    "sha256": "436604329cb63d8f31124816cdd59d90d208285d87d526da5b7223a824ad9f9c",
+    "scope": [
+      "tests/unit/brain/test_pre_final_clock.py"
+    ]
+  },
+  "file": {
+    "path": "tests/unit/brain/test_pre_final_clock.py",
+    "before_blob": "936d8f3e6e3d5d2f3950eab31505d953ce3d7185",
+    "after_blob": "f72d1a385048d7a7978207b80cf7089be1b55aed",
+    "before_bytes": 14468,
+    "before_sha256": "87cdb534598c3ed227121c970e1b0ead291d4ec07749459b1ba145e27dae212f",
+    "after_bytes": 22884,
+    "after_sha256": "3e04345c99bb228d681bec57db2a58301ab31c3a1b6cdf37ada4601a1fc61755"
+  },
+  "preserved": {
+    "all_src_bytes": true,
+    "post_submit_negative_bytes": true,
+    "all_43_assertion_ast": true,
+    "fault_function_ast": true,
+    "four_parameter_arms_ast": true,
+    "provider_inputs_and_actual_native_owner": true
+  },
+  "actual_before": {
+    "label": "DIAG-P9-PRE-FINAL-OWNED-CAP-CBFD74B7-AFTER-XB",
+    "source": "cbfd74b77158c60692247f99c97e17f7e02e8a1a",
+    "passed": 3,
+    "failed": 2,
+    "forward": "Missing FINAL; PROV.STALE_RESPONSE; no Decision",
+    "rollback": "Missing FINAL; Decision3 hash exists but exact outcome/refusal unmeasured",
+    "frame_roles": [
+      "FORECASTER",
+      "FORECASTER",
+      "FORECASTER",
+      "BEAR",
+      "BULL",
+      "RISK"
+    ],
+    "stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P9-PRE-FINAL-OWNED-CAP-CBFD74B7-AFTER-XB\\diagnostic.stdout.txt",
+    "stdout_sha256": "676e73ad69fdb9a1fa2cfc3dbeb1ad5b716853b5662831c2a2cd90640621922f",
+    "archive_sha256": "3c909c57b9d096614200849b15c5ee08865eeb26b605260527888e1e580d20ce"
+  },
+  "source_trace": {
+    "enum": "brain_wire.py:202 BrainReason.STALE_RESPONSE='PROV.STALE_RESPONSE'",
+    "mapping": [
+      "runtime.py:3358 budget.reserve",
+      "runtime.py:3362-3367 BudgetRefusedError.reason.value -> original future RuntimeRefusedError",
+      "discussion_engine.py:1007-1009 -> DiscussionRefusedError -> handoff"
+    ],
+    "inner_stale_candidates": [
+      "budget.py:323-326 UTC/MONO regression",
+      "budget.py:332-336 anchored wall/MONO drift",
+      "budget.py:347-348 physical ledger label later than host now",
+      "budget.py:560-561 ordinary scope UNKNOWN"
+    ],
+    "not_measured": "No actual reserve traceback was captured yet; do not choose a branch as measured",
+    "rollback_source_hypothesis_only": "AccountBook._at accounts.py:522 stops before activation recorded after current host UTC; not an observed rollback verdict"
+  },
+  "diagnostic": {
+    "activation": "Only after original advisor/RISK clock fault; no extra route/status/budget calls",
+    "delegated_methods": [
+      "CallBudget.reserve",
+      "AccountBook.current",
+      "BrainRuntime.decision_routes",
+      "BrainRuntime._completed_status",
+      "BrainRuntime._eligible_state"
+    ],
+    "preservation": "original exactly once; same return or same exception; no input/result replacement",
+    "output": "P9_PRE_FINAL_DIAGNOSTIC JSON stdout before existing assertions; no pytest repr dependence",
+    "bounds": {
+      "admission_events": 128,
+      "physical_records": 64,
+      "received_frames": 16,
+      "decisions_separately": 4,
+      "exception_sites": 8
+    },
+    "omitted_counts_explicit": true,
+    "safe_fields": "closed Decision/status/refusal enums, final presence/ref/hash, physical positions/refs, actual account/route IDs and status booleans, numeric axes, exception function/line only",
+    "excluded": "raw model output, private context, nonce, free exception text, protected reads"
+  },
+  "checks": {
+    "compile": true,
+    "ruff": 0,
+    "format": 0,
+    "strict_normal_mypy": 0,
+    "functional": "UNRUN",
+    "linux_jobs": 0,
+    "native_jobs": 0,
+    "retry": false,
+    "source_review": "TEST-only; no new review stream",
+    "sync": "Root owner only; no competitor"
+  },
+  "remaining_open": [
+    "exact inner forward stale predicate",
+    "rollback Decision outcome and first actual route/admission gate",
+    "Actor/PUB UTC/AAL/OutputCheck/native time acceptance",
+    "all physical retirement and phase acceptance unchanged"
+  ]
+}

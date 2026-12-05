@@ -1,0 +1,127 @@
+{
+  "status": "CANDIDATE_STATIC_GREEN_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_1d547_356_sha256": "1d547535510fc8297c61b227772d2390365df7e5a8fe77659180253f81fd1446",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "1192a6e2adc0cc08f2fee489282c62f3bcada5680c060db868d23fa3a2998f88",
+      "bytes": 158437
+    },
+    "candidate.patch": {
+      "sha256": "1aaa4a3735e8ef1d9ffd08bbdab086221809cef39df636befcf5f543190c5bd9",
+      "bytes": 37748
+    },
+    "namespace-projection-fix.patch": {
+      "sha256": "86845a285ac004826eeac8be1f5c7cfe45d2c2f2c223d52dfcf6352ec691c10e",
+      "bytes": 3093
+    },
+    "reexport_controls.json": {
+      "sha256": "d91136ff9abb0f46a30734ff8142b2016c165399752d80fb4eecff0a1e68eb37",
+      "bytes": 2065423
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "71dafe6043365dac41b360b7899fd7cfc791a0621d5c8c57d0ef01ba562838ca",
+      "bytes": 2966
+    },
+    "workflow-static.json": {
+      "sha256": "49f37971f62efd23e68b5841ddc728b6cafb93c8af3e94aee0d4cfaee217cfa9",
+      "bytes": 2345
+    }
+  },
+  "measured_review_cause": "Existing namespace dependency analysis already marks factory as namespace-capable, but source_root stops at Call in factory().exec. The known reflective Attribute therefore lost its already-computed base capability.",
+  "repair": {
+    "typed_query": "source_local_escapes always returns the original escaped-name set. A named optional expression_query tuple carries an AST plus list[bool] output; it appends the direct/dependency result using the existing expression_refs, lookup and unsafe graph only. A new source_expression_escapes(...)->bool wrapper creates and reads that typed result. No bool/set union is returned to old consumers.",
+    "projection": "Only a known reflective Attribute with existing namespace roots queries its base expression. Function-call results, wrapper arguments and lexical lambda dependencies are carried by the existing expression grammar; no body/return value is interpreted.",
+    "nonreflection": "factory().len, len callbacks, unused factories and stored namespace values do not become reflection refusal roots. The query uses lexical lookup, preserving shadowed lambda parameters.",
+    "default_none_preservation": "Remove only the added optional keyword parameter and guarded expression-query block: the entire original source_local_escapes AST is identical. Its return statements and set-producing path are unchanged, and all old callers omit the optional query."
+  },
+  "ast_scope": {
+    "changed_existing_findings_helpers": [
+      "enum_values",
+      "source_local_escapes"
+    ],
+    "new_helper": "source_expression_escapes",
+    "default_source_local_escapes_AST_normalized_exact_equality": "PASS",
+    "query_return_annotation": "bool",
+    "query_output_carrier_annotation": "list[bool]",
+    "original_set_return_statement_count_unchanged": "PASS",
+    "source_binding_source_reference_source_reexport_safe_owner_cache_and_other_module_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "all_old356_case_objects_and_expectations_unchanged": true,
+    "all_prior_controls_and_strict905_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_return_value_or_body_interpreter": true,
+    "no_synthetic_owner_trust_member_proof_or_cache_resurrection": true,
+    "no_bare_namespace_or_blanket_call_refusal": true,
+    "no_live_root_or_P12_source_edits_or_jobs": true
+  },
+  "controls": {
+    "total": 366,
+    "preserved_prior": 356,
+    "added": 10,
+    "added_names": [
+      "nominal_known_namespace_call_result_exec_rebinding_is_refused",
+      "nominal_known_namespace_factory_unused_is_valid",
+      "nominal_known_namespace_call_result_len_is_valid",
+      "nominal_known_namespace_call_result_reflective_callback_is_refused",
+      "nominal_known_namespace_call_result_len_callback_is_valid",
+      "nominal_known_namespace_call_argument_projection_exec_is_refused",
+      "nominal_known_namespace_inline_lambda_call_projection_exec_is_refused",
+      "nominal_expression_query_respects_shadowed_lambda_namespace",
+      "nominal_known_namespace_factory_result_stored_without_reflection_is_valid",
+      "nominal_known_namespace_call_argument_projection_len_is_valid"
+    ],
+    "expected_positive_count": 149,
+    "expected_negative_count": 217,
+    "expectations": "Old356 literal objects unchanged; new causal source expectations UNRUN. No Windows guard/control/product behavior."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 1363,
+    "old356_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "default_none_normalized_AST": "PASS",
+    "typed_query_interface": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "1aaa4a3735e8ef1d9ffd08bbdab086221809cef39df636befcf5f543190c5bd9",
+        "bytes": 37748,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "namespace-projection-fix.patch",
+        "sha256": "86845a285ac004826eeac8be1f5c7cfe45d2c2f2c223d52dfcf6352ec691c10e",
+        "bytes": 3093,
+        "apply_check": "PASS"
+      }
+    ],
+    "workflow_static": {
+      "status": "PASS",
+      "profiles": {
+        "helper_binding_F": "PASS",
+        "controller_full_ruff": "PASS",
+        "controller_actual_file_format": "PASS",
+        "controller_strict_mypy": "PASS"
+      },
+      "full_output": "workflow-static.json"
+    },
+    "guard_controls": "UNRUN on successor",
+    "Linux_B_A": "UNRUN on successor"
+  },
+  "history": {
+    "frozen_1d547_sourceproof_sha256": "707ac7380254d0e7de3c18ca25dc81bd6eca0ad90cff8b29b87d50a70a8d9e76",
+    "reported_review": "Same integrated reviewer closed the prior namespace/argument forms and reported the one known namespace Call-result projection. Root released this named optional query only if the default set path is preserved and the new result explicitly typed. No prior pass is relabelled successor GREEN."
+  },
+  "remaining": {
+    "review": "Same integrated independent reviewer must review exact default-preserving query and projection. No C0 claim.",
+    "static": "Complete on exact pins with helper-F and controller full Ruff/actual-file-format/strict-mypy; no profile changes.",
+    "qualification": "P12 sole one composer supplies combined B then A only after B GREEN; no P19 dispatch/adoption rights."
+  }
+}

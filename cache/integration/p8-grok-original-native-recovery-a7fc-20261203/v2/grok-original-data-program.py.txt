@@ -1,0 +1,778 @@
+from __future__ import annotations
+import hashlib, json, os, re, select, socket, stat, sys, time
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Self, cast
+run='DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE--role-9b93e278f943cc04c952091c2add2abd'
+expected_root=(27,27674307)
+owned=[]
+timer=-1
+flags=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC
+_ROOT_ROLE_RUN_RE=re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}')
+ORIGINAL_DISPOSITION_SHA='5e111eca8309e091b9278d8d34b9aeae3297e3a629f206b2a29382fe8eaf3430'
+ORIGINAL_BINDING_SHA='6ba4d66b95bc9432f4378bd6ebec961ab2182cdda9c07530a762ece91eb5f9b7'
+ORIGINAL_BOOT='bce3ce40-2c07-43b7-8cee-07c8474e0adf'
+ORIGINAL_NAMESPACES={'format': 'linux-gate.native-namespace-view.v1', 'mandatory': {'mnt': {'dev': 4, 'ino': 4026533715}, 'pid': {'dev': 4, 'ino': 4026533717}, 'user': {'dev': 4, 'ino': 4026533628}}, 'time_interface': {'paths': ['ns/time', 'ns/time_for_children', 'timens_offsets'], 'state': 'LSTAT_ABSENT'}}
+STAT_PGRP=2
+STAT_STARTTIME=19
+ROOT_ROLE_MODE=448
+ROOT_ROLE_RUNS='/scratch/linux-gate-installed-role'
+ROUTER_RUNS='/data/test-runs'
+ROUTER_LOCK_NAME='.runner.lock'
+class InfraError(Exception):
+    """Docker, the image or a container failed; the gate cannot judge the tree."""
+
+class UsageError(Exception):
+    """The command line asks for something the gate cannot do."""
+
+class RouterBusyError(Exception):
+    """Another router run holds the lock under ROUTER_RUNS (one run at a time)."""
+
+    def __init__(self, holder: Mapping[str, Any]) -> None:
+        """Remember the record of the holder (its run name and process id)."""
+        super().__init__(f"another router test run holds the lock: {holder.get('run', '?')}")
+        self.holder = dict(holder)
+
+def validate_root_role_run(run: str) -> str:
+    """Only the closed installed-role courier uses a nonce-named protected directory."""
+    if _ROOT_ROLE_RUN_RE.fullmatch(run) is None:
+        raise UsageError("invalid installed-role run name")
+    return run
+
+def _lock_record(fd: int) -> dict[str, Any]:
+    try:
+        loaded = json.loads(os.pread(fd, 4096, 0) or b"{}")
+    except ValueError:
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+def _stat_fields(pid: int) -> list[str] | None:
+    """The fields of /proc/<pid>/stat after the command name; None when there is no such process
+    or it has ended (a zombie)."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    fields = text[text.rfind(")") + 2 :].split()
+    return fields if len(fields) > STAT_STARTTIME and fields[0] not in {"Z", "X"} else None
+
+def process_start(pid: int) -> int | None:
+    """The start time of a live process (clock ticks since boot; no clock is read), or None."""
+    fields = _stat_fields(pid)
+    return int(fields[STAT_STARTTIME]) if fields else None
+
+def owner_record() -> dict[str, int]:
+    """The process group of this run: its id and its leader's start time (on the router the
+    coreutils ``timeout`` of the start command leads the group of the whole run)."""
+    pgid = os.getpgrp()
+    return {"pgid": pgid, "leader_start": process_start(pgid) or 0}
+
+def group_members(pgid: int) -> list[int]:
+    """The live processes of the process group ``pgid``."""
+    members: list[int] = []
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            fields = _stat_fields(int(entry.name))
+            if fields and fields[STAT_PGRP] == str(pgid):
+                members.append(int(entry.name))
+    return members
+
+def group_alive(record: Mapping[str, Any]) -> bool:
+    """Whether the process group a record names still has a live process. A leader with another
+    start time means the id went to a new process after the whole group had ended (an id stays
+    taken while any process of its group lives)."""
+    pgid, start = record.get("pgid"), record.get("leader_start")
+    if type(pgid) is not int or pgid <= 1 or type(start) is not int:
+        return False
+    leader = process_start(pgid)
+    if leader is not None and leader != start:
+        return False
+    return bool(group_members(pgid))
+
+class _RootRoleScope:
+    """Read-only native custody of the fixed protected nonce namespace."""
+
+    def __init__(self, run: str) -> None:
+        validate_root_role_run(run)
+        self.run = run
+        self.fds: list[int] = []
+        self.edges: list[tuple[int, str, int]] = []
+        self.directory: int | None = None
+        try:
+            current = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            self.fds.append(current)
+            for name in (None, "scratch", "linux-gate-installed-role", run):
+                if name is not None:
+                    try:
+                        child = os.open(
+                            name,
+                            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                            dir_fd=current,
+                        )
+                    except FileNotFoundError:
+                        if name == "scratch":
+                            raise InfraError("installed-role native ancestor is absent") from None
+                        self.verify()
+                        return  # Genuine absence under already verified, held Root ancestors.
+                    self.fds.append(child)
+                    self.edges.append((current, name, child))
+                    current = child
+                self.check_directory(current, private=name in ("linux-gate-installed-role", run))
+            self.directory = current
+            self.verify()
+        except BaseException:
+            self.close()
+            raise
+
+    @staticmethod
+    def check_directory(fd: int, *, private: bool) -> None:
+        meta = os.fstat(fd)
+        if (
+            not stat.S_ISDIR(meta.st_mode)
+            or (meta.st_uid, meta.st_gid) != (0, 0)
+            or meta.st_mode & 0o022
+        ):
+            raise InfraError("installed-role native ancestor is unsafe")
+        if private and stat.S_IMODE(meta.st_mode) != ROOT_ROLE_MODE:
+            raise InfraError("installed-role private ancestor mode is unsafe")
+
+    def verify(self) -> None:
+        if not self.fds:
+            raise InfraError("installed-role ancestor scope is retired")
+        self.check_directory(self.fds[0], private=False)
+        for parent, name, child in self.edges:
+            self.check_directory(child, private=name in ("linux-gate-installed-role", self.run))
+            before = os.fstat(child)
+            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid")
+            if any(getattr(before, key) != getattr(after, key) for key in fields):
+                raise InfraError("installed-role native ancestor changed")
+
+    def close(self) -> None:
+        closing, self.fds = self.fds, []
+        self.directory = None
+        failure: OSError | None = None
+        for fd in reversed(closing):
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+        if failure is not None:
+            raise InfraError("installed-role ancestor retirement is unconfirmed") from failure
+
+def _native_namespace_view():
+    """Fixed native self view. Metadata only; outer Root/birth/boot checks remain mandatory."""
+    import ctypes
+    import errno
+    import os
+    import re
+    import stat
+
+    held = []
+    directories = []
+    proc_magic, ns_magic = 0x9FA0, 0x6E736673
+
+    def refuse():
+        raise ValueError("NATIVE_NAMESPACE_VIEW_REFUSED")
+
+    def identity(meta):
+        return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)
+
+    def filesystem(fd, expected):
+        library = ctypes.CDLL(None, use_errno=True)
+        storage = ctypes.create_string_buffer(256)
+        if (ctypes.sizeof(ctypes.c_long) != 8
+                or library.fstatfs(fd, ctypes.byref(storage)) != 0
+                or ctypes.c_long.from_buffer(storage).value != expected):
+            refuse()
+
+    def directory(name, parent=None):
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(name, flags) if parent is None else os.open(name, flags, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, proc_magic)
+        before = os.fstat(fd)
+        named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(
+            name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISDIR(before.st_mode) or identity(before) != identity(named):
+            refuse()
+        directories.append((fd, name, parent, identity(before)))
+        return fd
+
+    def check_directories():
+        for fd, name, parent, expected in directories:
+            named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(
+                name, dir_fd=parent, follow_symlinks=False)
+            if identity(os.fstat(fd)) != expected or identity(named) != expected:
+                refuse()
+
+    def link_identity(parent, name):
+        before = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISLNK(before.st_mode):
+            refuse()
+        fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, ns_magic)
+        native = os.fstat(fd)
+        if not stat.S_ISREG(native.st_mode) or native.st_dev < 0 or native.st_ino <= 0:
+            refuse()
+        named = os.stat(name, dir_fd=parent)
+        if ((native.st_dev, native.st_ino) != (named.st_dev, named.st_ino)
+                or identity(before) != identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                or identity(native) != identity(os.fstat(fd))):
+            refuse()
+        return {"dev": native.st_dev, "ino": native.st_ino}
+
+    def missing(parent, name):
+        try:
+            os.stat(name, dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError as error:
+            if error.errno != errno.ENOENT:
+                raise
+            return True
+        return False
+
+    def offsets(parent):
+        fd = os.open("timens_offsets", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC |
+                     os.O_NONBLOCK, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, proc_magic)
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            refuse()
+        raw = bytearray()
+        while len(raw) <= 4096:
+            piece = os.read(fd, min(4097 - len(raw), 4096))
+            if not piece:
+                break
+            raw.extend(piece)
+        if (len(raw) > 4096 or identity(before) != identity(os.fstat(fd))
+                or identity(before) != identity(os.stat("timens_offsets", dir_fd=parent,
+                                                        follow_symlinks=False))):
+            refuse()
+        result = {}
+        for line in raw.decode("ascii").splitlines():
+            parts = line.split()
+            if (len(parts) != 3 or parts[0] not in {"monotonic", "boottime"}
+                    or parts[0] in result or re.fullmatch(r"-?(?:0|[1-9][0-9]*)", parts[1]) is None
+                    or re.fullmatch(r"(?:0|[1-9][0-9]*)", parts[2]) is None):
+                refuse()
+            seconds, nanoseconds = int(parts[1]), int(parts[2])
+            if not 0 <= nanoseconds < 1000000000:
+                refuse()
+            result[parts[0]] = {"seconds": seconds, "nanoseconds": nanoseconds}
+        if set(result) != {"monotonic", "boottime"}:
+            refuse()
+        return result
+
+    try:
+        proc = directory("/proc")
+        process = directory(str(os.getpid()), proc)
+        ns = directory("ns", process)
+        mandatory = {name: link_identity(ns, name) for name in ("pid", "user", "mnt")}
+        absent = (missing(ns, "time"), missing(ns, "time_for_children"),
+                  missing(process, "timens_offsets"))
+        if all(absent):
+            time_view = {"state": "LSTAT_ABSENT", "paths": ["ns/time", "ns/time_for_children",
+                                                            "timens_offsets"]}
+        elif any(absent):
+            refuse()
+        else:
+            current, children = link_identity(ns, "time"), link_identity(ns, "time_for_children")
+            if current != children:
+                refuse()
+            time_view = {"state": "OBSERVED", "time": current, "time_for_children": children,
+                         "offsets": offsets(process)}
+        check_directories()
+        if mandatory != {name: link_identity(ns, name) for name in ("pid", "user", "mnt")}:
+            refuse()
+        final_absent = (missing(ns, "time"), missing(ns, "time_for_children"),
+                        missing(process, "timens_offsets"))
+        if final_absent != absent:
+            refuse()
+        if not any(absent):
+            if (time_view["time"] != link_identity(ns, "time")
+                    or time_view["time_for_children"] != link_identity(ns, "time_for_children")
+                    or time_view["offsets"] != offsets(process)):
+                refuse()
+        check_directories()
+        result = {"format": "linux-gate.native-namespace-view.v1", "mandatory": mandatory,
+                  "time_interface": time_view}
+    finally:
+        failure = None
+        for fd in reversed(held):
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+        if failure is not None:
+            raise ValueError("NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED") from failure
+    return result
+
+def refuse():
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+
+def identity(meta):
+    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
+            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
+
+def pairs(items):
+    result = {}
+    for name, value in items:
+        if name in result:
+            refuse()
+        result[name] = value
+    return result
+
+def canonical(body):
+    return json.dumps(body, sort_keys=True, separators=(",", ":")).encode("ascii")
+
+def close_owned(fd):
+    owned.remove(fd)
+    os.close(fd)
+
+def active():
+    if select.select([timer], [], [], 0)[0]:
+        refuse()
+
+def read_file(parent, name, limit):
+    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                 dir_fd=parent)
+    owned.append(fd)
+    before = os.fstat(fd)
+    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
+            or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444
+            or not 0 < before.st_size <= limit):
+        refuse()
+    data = bytearray()
+    while chunk := os.read(fd, min(65536, limit + 1 - len(data))):
+        active()
+        data.extend(chunk)
+        if len(data) > before.st_size:
+            refuse()
+    if len(data) != before.st_size or identity(os.fstat(fd)) != identity(before):
+        refuse()
+    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
+        refuse()
+    close_owned(fd)
+    return bytes(data)
+
+def require_retired_owner(parent):
+    # Candidate owner.json absence says NOTHING about the trusted initial process.
+    raw = read_file(parent, "bootstrap-owner.json", 4096)
+    body = json.loads(raw, object_pairs_hook=pairs)
+    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
+            "boot_id", "namespaces"}
+    if type(body) is not dict or set(body) != keys or raw != canonical(body):
+        refuse()
+    if body["format"] != "linux-gate.role-bootstrap-owner.v1" or body["run"] != run:
+        refuse()
+    for key in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
+        if type(body[key]) is not int or body[key] < (0 if key == "dev" else 1):
+            refuse()
+    if (body["dev"], body["ino"]) != expected_root:
+        refuse()
+    if not body["pid"] == body["pgid"] == body["session"] or body["pid"] == os.getpid():
+        refuse()
+    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:
+        boot = stream.read(128).strip()
+    if body["boot_id"] != boot:
+        refuse()
+    namespaces = _native_namespace_view()
+    if (type(body["namespaces"]) is not dict
+            or canonical(body["namespaces"]) != canonical(namespaces)):
+        refuse()
+    try:
+        pidfd = os.pidfd_open(body["pid"])
+    except ProcessLookupError:
+        return  # No old process can be signalled. Success census is still mandatory.
+    owned.append(pidfd)
+    if not select.select([pidfd], [], [], 0)[0]:
+        refuse()  # Metadata-only retirement must NEVER stop a live/unknown owner.
+    close_owned(pidfd)
+
+def capture(directory, prefix=""):
+    result = {}
+    for name in sorted(os.listdir(directory)):
+        active()
+        if not prefix and name == "namespace-census.json":
+            continue
+        relative = prefix + name
+        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if (meta.st_uid, meta.st_gid) != (0, 0):
+            refuse()
+        link = None
+        if stat.S_ISDIR(meta.st_mode):
+            fd = os.open(name, flags, dir_fd=directory)
+            owned.append(fd)
+            if identity(os.fstat(fd)) != identity(meta):
+                refuse()
+            result.update(capture(fd, relative + "/"))
+            close_owned(fd)
+        elif stat.S_ISLNK(meta.st_mode):
+            if meta.st_nlink != 1:
+                refuse()
+            link = os.readlink(name, dir_fd=directory)
+        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
+            refuse()
+        if identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != identity(meta):
+            refuse()
+        result[relative] = {"stat": list(identity(meta)), "link": link}
+    return result
+
+def grok_read_binding(parent):
+    fd = os.open('binding.json', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent)
+    owned.append(fd)
+    before = os.fstat(fd)
+    if not stat.S_ISREG(before.st_mode) or before.st_uid != 0 or before.st_gid != 0:
+        refuse()
+    if before.st_nlink != 1 or before.st_mode & 18 or (not 0 < before.st_size <= 4194304):
+        refuse()
+    chunks = []
+    size = 0
+    while (chunk := os.read(fd, 65536)):
+        active()
+        size += len(chunk)
+        if size > before.st_size:
+            refuse()
+        chunks.append(chunk)
+    if size != before.st_size or identity(os.fstat(fd)) != identity(before):
+        refuse()
+    if identity(os.stat('binding.json', dir_fd=parent, follow_symlinks=False)) != identity(before):
+        refuse()
+    close_owned(fd)
+    return b''.join(chunks)
+
+def grok_recovery_error(error):
+    result = {'type': type(error).__name__, 'message': str(error)[:256]}
+    if isinstance(error, OSError):
+        result['errno'] = error.errno
+    if isinstance(error, BaseExceptionGroup):
+        result['errors'] = [grok_recovery_error(child) for child in error.exceptions]
+    if error.__cause__ is not None:
+        result['cause'] = grok_recovery_error(error.__cause__)
+    return result
+
+def grok_need(value, reason):
+    if not value:
+        raise InfraError("GROK_ORIGINAL_DATA_" + reason)
+
+
+def grok_validate_mountinfo(raw):
+    grok_need(type(raw) is bytes and len(raw) <= 1048576, "MOUNTINFO_OVERSIZED")
+    target = (ROOT_ROLE_RUNS + "/" + run).encode("ascii")
+    for line in raw.splitlines():
+        words = line.split(maxsplit=5)
+        grok_need(len(words) >= 6, "MOUNTINFO_MALFORMED")
+        grok_need(words[4] != target and not words[4].startswith(target + b"/"), "MOUNT_RETAINED")
+
+
+def grok_no_mounts():
+    active()
+    with Path("/proc/self/mountinfo").open("rb") as stream:
+        raw = stream.read(1048577)
+    grok_validate_mountinfo(raw)
+    active()
+
+
+def grok_owner_fields(body):
+    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
+            "boot_id", "namespaces"}
+    grok_need(type(body) is dict and set(body) == keys, "OWNER_SCHEMA")
+    grok_need(body["format"] == "linux-gate.role-bootstrap-owner.v1" and body["run"] == run,
+              "OWNER_RUN")
+    for name in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
+        grok_need(type(body[name]) is int and body[name] >= (0 if name == "dev" else 1),
+                  "OWNER_INTEGER")
+    grok_need((body["dev"], body["ino"]) == expected_root, "OWNER_CREATION")
+    grok_need(body["pid"] == body["pgid"] == body["session"], "OWNER_GROUP")
+    grok_need(body["boot_id"] == ORIGINAL_BOOT and canonical(body["namespaces"]) == canonical(ORIGINAL_NAMESPACES),
+              "OWNER_NATIVE_DOMAIN_CHANGED")
+
+
+def grok_scope_evidence(scope):
+    active()
+    grok_need(scope.run == run and scope.directory is not None, "SCOPE_UNAVAILABLE")
+    scope.verify()
+    meta = os.fstat(scope.directory)
+    grok_need((meta.st_dev, meta.st_ino) == expected_root, "CREATION_CHANGED")
+    before = identity(os.stat("bootstrap-owner.json", dir_fd=scope.directory,
+                              follow_symlinks=False))
+    raw = read_file(scope.directory, "bootstrap-owner.json", 4096)
+    body = json.loads(raw, object_pairs_hook=pairs)
+    grok_owner_fields(body)
+    grok_need(raw == canonical(body), "OWNER_CANONICAL")
+    require_retired_owner(scope.directory)  # Original actual boot/ns/pidfd refusal; never signals.
+    grok_need(identity(os.stat("bootstrap-owner.json", dir_fd=scope.directory,
+                               follow_symlinks=False)) == before, "OWNER_CHANGED")
+    for name in ("uncertainty.json", "namespace-census.json"):
+        try:
+            os.stat(name, dir_fd=scope.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise InfraError("GROK_ORIGINAL_DATA_MARKER_RETAINED")
+    scope.verify()
+    active()
+    return raw, before, body
+
+
+def grok_lock_check(lock, runs, before, raw):
+    active()
+    current = os.fstat(lock.fd)
+    named = (runs / ROUTER_LOCK_NAME).stat(follow_symlinks=False)
+    grok_need(identity(current) == before and identity(named) == before, "LOCK_CHANGED")
+    grok_need(os.pread(lock.fd, 4097, 0) == raw, "LOCK_RECORD_CHANGED")
+
+
+@dataclass(frozen=True, slots=True)
+class RouterLock:
+    fd: int
+    stale: str = ""
+
+    @classmethod
+    def acquire_grok_original_recovery(cls, runs, containment_timer):
+        import fcntl
+
+        fd = os.open(runs / ROUTER_LOCK_NAME, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+        scope = None
+        admitted = False
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RouterBusyError({}) from None
+            active()
+            before = os.fstat(fd)
+            grok_need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                      and (before.st_uid, before.st_gid) == (0, 0)
+                      and not before.st_mode & 0o022 and 0 < before.st_size <= 4096,
+                      "LOCK_CUSTODY")
+            raw = os.pread(fd, 4097, 0)
+            previous = json.loads(raw, object_pairs_hook=pairs)
+            grok_need(type(previous) is dict and set(previous) == {"run", "pid", "pgid", "leader_start"},
+                      "LOCK_RECORD_SCHEMA")
+            grok_need(previous["run"] == run, "LOCK_FOREIGN_RECORD")
+            grok_need(all(type(previous[key]) is int and previous[key] > 0
+                          for key in ("pid", "pgid", "leader_start")), "LOCK_RECORD_INTEGER")
+            if group_alive(previous):
+                raise RouterBusyError(previous)
+            active()
+            scope = _RootRoleScope(run)
+            grok_scope_evidence(scope)
+            grok_no_mounts()
+            active()
+            grok_need(containment_timer == timer, "ORIGINAL_TIMER_REQUIRED")
+            temporary = cls(fd)
+            grok_lock_check(temporary, runs, identity(before), raw)
+            scope.close()
+            scope = None
+            admitted = True
+            return temporary, identity(before), raw
+        finally:
+            primary = sys.exception()
+            failures = []
+            if scope is not None:
+                try:
+                    scope.close()
+                except BaseException as failure:
+                    failures.append(failure)
+            if not admitted:
+                try:
+                    os.close(fd)
+                except BaseException as failure:
+                    failures.append(failure)
+            if failures:
+                raise BaseExceptionGroup("Grok original lease admission",
+                                         ([primary] if primary is not None else []) + failures) from None
+
+    def preserve(self) -> None:
+        """Drop the lease once without changing the original durable lock record."""
+        import fcntl  # noqa: PLC0415 -- The original native RouterLock primitive.
+
+        failures: list[BaseException] = []
+        try:
+            fcntl.flock(self.fd, fcntl.LOCK_UN)
+        except BaseException as error:  # noqa: BLE001 -- Still close the owned descriptor once.
+            failures.append(error)
+        try:
+            os.close(self.fd)
+        except BaseException as error:  # noqa: BLE001 -- Retain actual lease retirement debt.
+            failures.append(error)
+        if failures:
+            raise BaseExceptionGroup("P6 recovery lease retirement", failures) from None
+
+
+def grok_allowed_paths(binding):
+    grok_need(type(binding) is dict
+              and set(binding) == {"format", "pack_sha256", "payload", "payload_sha256", "role_manifest_sha256", "source"}
+              and binding.get("format") == "linux-gate.role-bootstrap-binding.v1", "BINDING_SCHEMA")
+    allowed = {"bootstrap-owner.json", "binding.json", "role-payload.json",
+               "snapshot.tar.gz", "payload.tar.gz", "source", "payload"}
+    for field in ("source", "payload"):
+        rows = binding.get(field)
+        grok_need(type(rows) is dict and 0 < len(rows) <= 20000, "BINDING_ROWS")
+        for relative in rows:
+            grok_need(type(relative) is str and relative.isascii() and "\\" not in relative
+                      and all(part not in ("", ".", "..") for part in relative.split("/")),
+                      "BINDING_PATH")
+            parts = (field + "/" + relative).split("/")
+            for end in range(1, len(parts) + 1):
+                allowed.add("/".join(parts[:end]))
+    return allowed
+
+
+def grok_validate_snapshot(entries, allowed):
+    grok_need(type(entries) is dict and 0 < len(entries) <= 20000, "SNAPSHOT_BOUND")
+    grok_need(set(entries) <= allowed, "FOREIGN_ENTRY")
+    for relative, row in entries.items():
+        grok_need(type(relative) is str and "\\" not in relative
+                  and all(part not in ("", ".", "..") for part in relative.split("/")), "SNAPSHOT_PATH")
+        grok_need(type(row) is dict and set(row) == {"stat", "link"}, "SNAPSHOT_ROW")
+        fields = row["stat"]
+        grok_need(type(fields) is list and len(fields) == 9
+                  and all(type(value) is int for value in fields), "SNAPSHOT_STAT")
+        grok_need(fields[0] == expected_root[0] and fields[3:5] == [0, 0], "FOREIGN_DEVICE_OR_OWNER")
+        grok_need(row["link"] is None and not fields[2] & 0o022, "UNSAFE_ENTRY")
+        grok_need((stat.S_ISDIR(fields[2]) and stat.S_IMODE(fields[2]) == 0o700)
+                  or (stat.S_ISREG(fields[2]) and fields[5] == 1), "NATIVE_ENTRY_KIND")
+
+
+def grok_remove_original_entries(base, entries):
+    # The original CLEAN identity/openat/unlink loop; bootstrap proof is retired last.
+    for relative in sorted(entries, key=lambda value: (value == "bootstrap-owner.json",
+                                                       -value.count("/"), value)):
+        active()
+        parts = relative.split("/")
+        directory = base
+        intermediate = []
+        try:
+            for part in parts[:-1]:
+                directory = os.open(part, flags, dir_fd=directory)
+                owned.append(directory)
+                intermediate.append(directory)
+            before = entries[relative]["stat"]
+            after = identity(os.stat(parts[-1], dir_fd=directory, follow_symlinks=False))
+            if stat.S_ISDIR(before[2]):
+                if tuple(before[:5]) != after[:5]:
+                    refuse()
+                os.rmdir(parts[-1], dir_fd=directory)
+            else:
+                if tuple(before) != after:
+                    refuse()
+                os.unlink(parts[-1], dir_fd=directory)
+            report["completed"]["removed_entries"] += 1
+        finally:
+            for fd in reversed(intermediate):
+                close_owned(fd)
+
+
+def grok_original_data_main():
+    global timer
+    grok_need(os.getresuid() == os.getresgid() == (0, 0, 0)
+              and sys.version_info[:3] == (3, 14, 8) and socket.gethostname() == "trader-test3",
+              "TARGET_OWNER")
+    if os.getpgrp() != os.getpid():
+        os.setsid()
+    grok_need(os.getpgrp() == os.getpid() and os.getsid(0) == os.getpid(), "RECOVERY_SESSION")
+    started = process_start(os.getpid())
+    group = owner_record()
+    grok_need(started is not None and group == {"pgid": os.getpid(), "leader_start": started},
+              "RECOVERY_BIRTH")
+    report["recovery_owner"] = {"pid": os.getpid(), "start_ticks": started, **group}
+    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    owned.append(timer)
+    os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
+    lease = scope = None
+    primary = None
+    try:
+        lease, lock_identity, lock_raw = RouterLock.acquire_grok_original_recovery(Path(ROUTER_RUNS), timer)
+        report["completed"]["target_flock_owned"] = True
+        scope = _RootRoleScope(run)
+        owner_raw, owner_identity, owner = grok_scope_evidence(scope)
+        base = scope.directory
+        binding_raw = grok_read_binding(base)
+        grok_need(hashlib.sha256(binding_raw).hexdigest() == ORIGINAL_BINDING_SHA, "BINDING_CHANGED")
+        binding = json.loads(binding_raw, object_pairs_hook=pairs)
+        allowed = grok_allowed_paths(binding)
+        grok_no_mounts()
+        snapshot = capture(base)
+        grok_validate_snapshot(snapshot, allowed)
+        report["collection"] = {"owner": owner, "owner_identity": list(owner_identity),
+            "owner_sha256": hashlib.sha256(owner_raw).hexdigest(), "entries": len(snapshot),
+            "metadata_sha256": hashlib.sha256(canonical(snapshot)).hexdigest(),
+            "namespace_census": "NOT_READ_CREATED_OR_CLAIMED", "nested_mounts": "ABSENT"}
+        print("GROK-ORIGINAL-DATA-COLLECTED " + canonical(report["collection"]).decode("ascii"), flush=True)
+        grok_lock_check(lease, Path(ROUTER_RUNS), lock_identity, lock_raw)
+        grok_no_mounts()
+        fresh_raw, fresh_identity, _owner = grok_scope_evidence(scope)
+        grok_need(fresh_raw == owner_raw and fresh_identity == owner_identity, "OWNER_CHANGED")
+        grok_need(capture(base) == snapshot, "NAMESPACE_CHANGED")
+        scope.verify()
+        active()
+        report["completed"]["preflight_before_unlink"] = True
+        grok_remove_original_entries(base, snapshot)
+        os.fsync(base)
+        parent, name, held = scope.edges[-1]
+        grok_need(name == run and held == base, "ORIGINAL_PARENT_EDGE")
+        named = os.stat(run, dir_fd=parent, follow_symlinks=False)
+        grok_need((named.st_dev, named.st_ino) == expected_root, "CREATION_CHANGED")
+        active()
+        os.rmdir(run, dir_fd=parent)
+        os.fsync(parent)
+        closing, scope = scope, None
+        closing.close()
+        scope = _RootRoleScope(run)
+        grok_need(scope.directory is None, "DIRECTORY_REMAINS")
+        scope.verify()
+        report["completed"]["role_directory_removed"] = True
+        grok_lock_check(lease, Path(ROUTER_RUNS), lock_identity, lock_raw)
+        report["completed"]["lock_record_preserved"] = True
+    except BaseException as failure:
+        primary = failure
+    finally:
+        failures = []
+        if scope is not None:
+            closing, scope = scope, None
+            try:
+                closing.close()
+            except BaseException as failure:
+                failures.append(failure)
+        if lease is not None:
+            closing, lease = lease, None
+            try:
+                closing.preserve()
+            except BaseException as failure:
+                failures.append(failure)
+        for fd in reversed(tuple(owned)):
+            try:
+                close_owned(fd)
+            except BaseException as failure:
+                failures.append(failure)
+        if failures:
+            raise BaseExceptionGroup("Grok original DATA retirement",
+                                     ([primary] if primary is not None else []) + failures) from None
+        if primary is not None:
+            raise primary
+    report["completed"]["owned_fds_retired"] = True
+    report["status"] = "RECOVERED_ORIGINAL_NATIVE_CASE_DATA_ONLY"
+    return report
+
+
+if __name__ == "__main__":
+    report = {"format": "linux-gate.grok-original-data-recovery.v1", "qualification": "DATA_ONLY",
+              "run": run, "creation": list(expected_root), "status": "UNPROVEN",
+              "source_preexec_disposition_sha256": ORIGINAL_DISPOSITION_SHA,
+              "pytest_leg_accepted": False, "native_execution_accepted": False,
+              "phase_accepted": False, "new_runtime_period": False,
+              "completed": {"target_flock_owned": False, "removed_entries": 0,
+                            "preflight_before_unlink": False, "role_directory_removed": None,
+                            "lock_record_preserved": None, "owned_fds_retired": None}}
+    try:
+        grok_original_data_main()
+    except BaseException as failure:
+        report["error"] = grok_recovery_error(failure)
+        print("GROK-ORIGINAL-DATA-RESULT " + canonical(report).decode("ascii"), flush=True)
+        raise
+    print("GROK-ORIGINAL-DATA-RESULT " + canonical(report).decode("ascii"), flush=True)

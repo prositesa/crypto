@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_same_original_episode_after_declared_horizon_stays_unresolved ______
+tests/unit/brain/test_prospective_expectancy_horizon.py:22: in test_same_original_episode_after_declared_horizon_stays_unresolved
+    record = filled_record(original)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_prospective_expectancy.py:186: in filled_record
+    risk = OriginalRiskUnitCandidate.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for OriginalRiskUnitCandidate
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved
+1 failed in 1.75s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T12:33:48.719310+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96024, "steps": {"snapshot": {"exit": 0, "seconds": 101.5, "tail": "{\"files\": 3025, \"directories\": 217, \"skipped\": 0}", "files": 3025, "directories": 217, "skipped": 0}, "install": {"exit": 0, "seconds": 4.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved", "kind": "failed", "fingerprint": "b9fb7d8e1ffb2f229ed151599e6d5dfc6c5094a5dda9afd02754ed1853e66143", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for OriginalRiskUnitCandidate", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved
+RED DIAG-P9-EV-HORIZON-1C9-BEFORE-XB: pytest-B: 3 finding(s)

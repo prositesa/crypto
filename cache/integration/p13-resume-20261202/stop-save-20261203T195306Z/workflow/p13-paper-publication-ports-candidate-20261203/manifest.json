@@ -1,0 +1,109 @@
+{
+  "status": "CANDIDATE_FROZEN_PENDING_SAME_REVIEW_AND_ROOT_CLI",
+  "base_head": "e0408e76672adbe88349354d9f8ebc47257a6bdd",
+  "author_untouched": true,
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/first_live.py",
+      "before_sha256": "8fc1bc0f65e8c0cfca8f2a55248d884b8de90fbe613f0701561b273dbae25fdf",
+      "after_sha256": "44f383206d14c59397a75794df6a4a1143784671314c56dfe8c8091c518d73d0",
+      "after_blob": "2f3f83b6f67a79916e5fc41b355f1e370482bfb0"
+    },
+    {
+      "path": "src/trader/adapters/paper/runtime.py",
+      "before_sha256": "b5569d4098127fde618a09bf43f876bbba2790705d9404589bf7ae5b883f55a7",
+      "after_sha256": "2949c6a5531f13f1b9fe1f83a8ecd42483a8d38a845e8127861b19ec9c1cd8df",
+      "after_blob": "f4c80cd412e78abe79db64a9748666e9e2272c99"
+    },
+    {
+      "path": "src/trader/store/repos/paper_reports.py",
+      "before_sha256": null,
+      "after_sha256": "b7eee099f46c1842aee5f35306d4f56f64aaca00bb9e6d70eefd043dfc5cbfeb",
+      "after_blob": "784f8074e67cf4df900a8f7da1d5e1c7fcd5936a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_reports.py",
+      "before_sha256": null,
+      "after_sha256": "97069d32f5f3ebce976c55087fbf31007c07335e634a5e7a6b1be95b43db0491",
+      "after_blob": "3016684f9c525aa832f795edf21606c41765a25c"
+    },
+    {
+      "path": "src/trader_domain/paper_publication.py",
+      "before_sha256": null,
+      "after_sha256": "4da15d0614a1055bcc02e7a163a74f00c8ed7c8003dbffa1c2cd39fc8b6b390a",
+      "after_blob": "db1516e73b0a3ba74ad9a5260570f7a44dedfaa1"
+    },
+    {
+      "path": "tests/unit/paper/test_first_live_publication.py",
+      "before_sha256": "5277805b3a01ddbba86bb812f506abf9961d1263ec6e0523767d176520d55188",
+      "after_sha256": "a74f8cd10ba4b45b6da5e46ac8387d612deba019e1b781a6673f16bcd1b7d1db",
+      "after_blob": "4b9675871e801332ef41fe2ed19a091f45c4c00f"
+    },
+    {
+      "path": "tests/unit/paper/test_phase13_session.py",
+      "before_sha256": "339a28d69aa8059edae7a158783aba9299cac97f8c4dd46781a361689220c096",
+      "after_sha256": "13e0269b91edda03f0f763609d924225634ee3ba73105f26b8f2b072f0b52f1d",
+      "after_blob": "e5c08e155b67517999f2f1b43d53735b23112874"
+    },
+    {
+      "path": "tests/unit/paper/test_report_publication.py",
+      "before_sha256": "326f63a7e947d4e02af280a47ce6d6bb4b1e193a92360df61e4dd80bb76484a6",
+      "after_sha256": "382e8efdeb718642f82f9a725a1e9a82e7fa543a134b4d819e7cbfca16c6c117",
+      "after_blob": "9bd4352b23278711ea688921e53eff2cc26944af"
+    },
+    {
+      "path": "tests/unit/store/test_paper_reports.py",
+      "before_sha256": null,
+      "after_sha256": "e97425e87d8b67d4761eced5fa3469a04513bab415541fff7ad28b2a012a8dd3",
+      "after_blob": "cd1a7e039832f12bdaaeff34422f140aa65e51cc"
+    }
+  ],
+  "patch_sha256": "5b772a199e5a892ac6ffeb402edde9f46696850ef2e8d5e6aa4ae9d95ff4dc00",
+  "proofs": {
+    "src/trader/adapters/paper/first_live.py": {
+      "Store_or_service_imports": "ABSENT includingTYPE_CHECKING",
+      "SQL_queries": "ABSENT",
+      "Core_factory_reexport": "ABSENT"
+    },
+    "src/trader/adapters/paper/runtime.py": {
+      "Store_or_service_imports": "ABSENT includingTYPE_CHECKING",
+      "SQL_queries": "ABSENT",
+      "Core_factory_reexport": "ABSENT"
+    },
+    "_sources": "AST_EXACT",
+    "PaperGatePublication": "AST_EXACT",
+    "PaperGatePublisher.build": "AST_EXACT",
+    "OriginalStageAssignment": "AST_EXACT",
+    "OriginalStageAssignmentSource": "AST_EXACT",
+    "OriginalModeEvidenceSource": "AST_EXACT",
+    "OriginalFirstLiveGate": "AST_EXACT",
+    "OriginalP16Gate": "AST_EXACT",
+    "FirstLivePublication": "AST_EXACT",
+    "FirstLiveEvidencePublisher.build": "AST_EXACT",
+    "FirstLiveEvidencePublisher.publish": "AST_EXACT",
+    "FirstLiveEvidencePublisher.pending": "AST_EXACT"
+  },
+  "public_abi": {
+    "paper_gate_publisher": "(view,owner,*,actor)->PaperGatePublisher; Core service only",
+    "first_live_evidence_publisher": "(owner,source,kernel,*,stage_source,actor)->FirstLiveEvidencePublisher; old direct ctor inputs preserved at Core factory",
+    "original_first_live_publisher": "(owner,source,*,actor)->FirstLiveEvidencePublisher; exact old public factory args at new Core service path; ORIGINAL PromotionRepository(owner)+OriginalP16Gate",
+    "pure_adapters": "PaperGatePublisher(view,writer_port); FirstLiveEvidencePublisher(writer_port,source,kernel,*,stage_source). Existingbuild/publish/result/status API retained. No adapter Core reexport."
+  },
+  "behavior": [
+    "Same existing Core FULL WriterThread/Clock/AuditLog/tables, no new ledger/engine/thread/financial authority.",
+    "Same original artifact payload/action/hash SELECT and receipt fields. PAPER_GATE book PAPER; first-LIVE SHADOW book PAPER, OBSERVE book None.",
+    "Same immutable caller H through builder and actual original Writer transaction(check) admission/SQL/final adjacent pre-COMMIT. No new guessed timer/key.",
+    "Actual FULL receipt retained before original interruption propagation; cancellation+writerfailure grouped, no future.done proof or late-H veto after admitted COMMIT.",
+    "FirstLive publishing guard remains across original asynchronous build and append; no lock held over I/O.",
+    "Three existing P13 test paths/nine constructor/factory sites migrated; predicates retained; new actual Core FULL direct controls use original functional wait."
+  ],
+  "checks": {
+    "ast_compile9": "PASS",
+    "pure_build_kernels": "AST_EXACT",
+    "new_Store_test_cases": 8,
+    "new_Store_test_execution": "UNRUN",
+    "ruff_format_mypy_importlinter_pytest": "ROOT_ONLY_PENDING",
+    "runtime_SQL_network_native": "UNRUN"
+  },
+  "architecture": "No contract/config/ignore/source-exception edits. Move physical Store import/query/ACK to Core Store; service composes; adapter has only neutral injected ports."
+}

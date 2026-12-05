@@ -1,0 +1,567 @@
+--- a/tests/architecture/rules/exec_static.py
++++ b/tests/architecture/rules/exec_static.py
+@@ -300,10 +300,12 @@
+             statement, caught, resolver, aliases, active_original=active_original
+         )
+     if isinstance(statement, ast.Return | ast.Break | ast.Continue):
+-        return {"stopped"}
+-    if isinstance(statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass):
+-        return {"fallthrough"}
+-    return {"unknown"}
++        exits = {"stopped"}
++    elif isinstance(statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass):
++        exits = {"fallthrough"}
++    else:
++        exits = {"unknown"}
++    return exits
+ 
+ 
+ def _catches_every_crash(
+@@ -325,7 +327,7 @@
+ ) -> set[str]:
+     active = {True} if "original" in body_exits else set()
+     if body_exits.intersection({"fallthrough", "raised", "unknown"}) or not active:
+-        active.add(False)
++        active |= {False}
+     result: set[str] = set()
+     for handler in handlers:
+         bound = None if handler.name == caught else caught
+--- a/tests/architecture/test_exec_static.py
++++ b/tests/architecture/test_exec_static.py
+@@ -3,8 +3,10 @@
+ import ast
+ import hashlib
+ from contextlib import nullcontext
+-from inspect import getsourcefile
++from inspect import getsource, getsourcefile
+ from pathlib import Path
++from textwrap import dedent
++from typing import TYPE_CHECKING
+ 
+ import pytest
+ 
+@@ -31,6 +33,10 @@
+     scan_text,
+ )
+ from trader.config.phase_gate import live_lock_open as native_live_lock_open
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from contextlib import AbstractContextManager
+ 
+ ENGINE = "src/trader/execution/engine.py"
+ 
+@@ -1115,11 +1121,23 @@
+ @pytest.mark.parametrize(
+     "source",
+     [
+-        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except BaseException as closing: raise BaseExceptionGroup('both', [original, closing])\n    raise\n",
+-        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except ValueError: note()\n    else: note()\n    finally: release()\n    raise\n",
++        (
++            'try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e'
++            "xcept BaseException as closing: raise BaseExceptionGroup('both', [orig"
++            'inal, closing])\n    raise\n'
++        ),
++        (
++            'try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e'
++            'xcept ValueError: note()\n    else: note()\n    finally: release()\n    r'
++            'aise\n'
++        ),
+         "try: work()\nexcept BaseException:\n    try: cleanup()\n    finally: release()\n    raise\n",
+         "try: work()\nexcept BaseException:\n    try: return\n    finally: raise\n",
+-        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except BaseException as closing:\n        try: record()\n        finally: raise BaseExceptionGroup('both', [original, closing])\n    raise\n",
++        (
++            'try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e'
++            'xcept BaseException as closing:\n        try: record()\n        finally:'
++            " raise BaseExceptionGroup('both', [original, closing])\n    raise\n"
++        ),
+     ],
+ )
+ def test_original_crash_survives_cleanup_try_else_and_finally(source: str) -> None:
+@@ -1136,10 +1154,20 @@
+         "try: work()\nexcept BaseException:\n    try: cleanup()\n    except ValueError: return\n    raise\n",
+         "try: work()\nexcept BaseException:\n    try: cleanup()\n    finally: return\n    raise\n",
+         "try: work()\nexcept BaseException:\n    try: raise\n    except BaseException: pass\n",
+-        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except BaseException as closing: raise BaseExceptionGroup('lost', [closing])\n    raise\n",
+-        "try: work()\nexcept BaseException:\n    try: cleanup()\n    except ValueError: pass\n    else: return\n    raise\n",
++        (
++            'try: work()\nexcept BaseException as original:\n    try: cleanup()\n    e'
++            "xcept BaseException as closing: raise BaseExceptionGroup('lost', [clos"
++            'ing])\n    raise\n'
++        ),
++        (
++            'try: work()\nexcept BaseException:\n    try: cleanup()\n    except ValueE'
++            'rror: pass\n    else: return\n    raise\n'
++        ),
+         "try: work()\nexcept BaseException:\n    try: raise\n    finally: raise ValueError('replacement')\n",
+-        "try: work()\nexcept BaseException: raise\nfinally:\n    try: cleanup()\n    except ValueError: return\n",
++        (
++            'try: work()\nexcept BaseException: raise\nfinally:\n    try: cleanup()\n  '
++            '  except ValueError: return\n'
++        ),
+     ],
+ )
+ def test_cleanup_flow_cannot_hide_a_crash_behind_try_or_an_unreachable_tail(source: str) -> None:
+@@ -1150,31 +1178,80 @@
+ 
+ 
+ 
+-_SHADOWED_CLEANUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise cleanup_error\n        except BaseException as error:\n            raise BaseExceptionGroup('cleanup only', [error, error])\n"
+-
+-_OUTER_BARE_SHADOW_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            cleanup()\n        except ValueError as error:\n            recorded.append(error)\n        raise\n'
+-
+-_FILTERED_GROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise BaseExceptionGroup('both', [error, cleanup_error])\n        except* ValueError:\n            pass\n"
+-
+-_RERAISED_SUBGROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise BaseExceptionGroup('both', [error, cleanup_error])\n        except* ValueError:\n            raise\n"
+-
+-
+-def _crash_from_fixture(source: str, namespace: dict[str, object]) -> BaseException:
+-    compiled = compile(source, "<causal-crash-fixture>", "exec")
+-    exec(compiled, namespace)
+-    operation = namespace["consume"]
+-    assert callable(operation)
+-    with pytest.raises(BaseException) as failure:
++def _shadowed_cleanup_fixture(
++    work_error: BaseException,
++    cleanup_error: BaseException,
++) -> None:
++    try:
++        raise work_error
++    except BaseException as error:
++        try:
++            raise cleanup_error
++        except BaseException as error:
++            raise BaseExceptionGroup('cleanup only', [error, error])
++
++
++_SHADOWED_CLEANUP_SOURCE = dedent(getsource(_shadowed_cleanup_fixture))
++
++def _outer_bare_shadow_fixture(
++    work_error: BaseException,
++    cleanup: "Callable[[], None]",
++    recorded: list[BaseException],
++) -> None:
++    try:
++        raise work_error
++    except BaseException as error:
++        try:
++            cleanup()
++        except ValueError as error:
++            recorded.append(error)
++        raise
++
++
++_OUTER_BARE_SHADOW_SOURCE = dedent(getsource(_outer_bare_shadow_fixture))
++
++def _filtered_group_fixture(
++    work_error: BaseException,
++    cleanup_error: BaseException,
++) -> None:
++    try:
++        raise work_error
++    except BaseException as error:
++        try:
++            raise BaseExceptionGroup('both', [error, cleanup_error])
++        except* ValueError:
++            pass
++
++
++_FILTERED_GROUP_SOURCE = dedent(getsource(_filtered_group_fixture))
++
++def _reraised_subgroup_fixture(
++    work_error: BaseException,
++    cleanup_error: BaseException,
++) -> None:
++    try:
++        raise work_error
++    except BaseException as error:
++        try:
++            raise BaseExceptionGroup('both', [error, cleanup_error])
++        except* ValueError:
++            raise
++
++
++_RERAISED_SUBGROUP_SOURCE = dedent(getsource(_reraised_subgroup_fixture))
++
++
++def _crash_from_fixture(operation: "Callable[[], None]") -> BaseException:
++    with pytest.raises((ValueError, RuntimeError, BaseExceptionGroup)) as failure:
+         operation()
+     return failure.value
+ 
+ 
+ def test_a_shadowed_cleanup_name_cannot_stand_for_the_original_work_error() -> None:
+-    work_error = ValueError("work")
+-    cleanup_error = RuntimeError("cleanup")
++    work_error: BaseException = ValueError("work")
++    cleanup_error: BaseException = RuntimeError("cleanup")
+     failure = _crash_from_fixture(
+-        _SHADOWED_CLEANUP_SOURCE,
+-        {"work_error": work_error, "cleanup_error": cleanup_error},
++        lambda: _shadowed_cleanup_fixture(work_error, cleanup_error),
+     )
+     assert isinstance(failure, BaseExceptionGroup)
+     assert failure.exceptions == (cleanup_error, cleanup_error)
+@@ -1186,16 +1263,15 @@
+ 
+ 
+ def test_outer_bare_raise_keeps_its_actual_error_after_a_shadowed_cleanup_binding() -> None:
+-    work_error = RuntimeError("work")
+-    cleanup_error = ValueError("reported cleanup")
++    work_error: BaseException = RuntimeError("work")
++    cleanup_error: BaseException = ValueError("reported cleanup")
+     recorded: list[BaseException] = []
+ 
+     def cleanup() -> None:
+         raise cleanup_error
+ 
+     failure = _crash_from_fixture(
+-        _OUTER_BARE_SHADOW_SOURCE,
+-        {"work_error": work_error, "cleanup": cleanup, "recorded": recorded},
++        lambda: _outer_bare_shadow_fixture(work_error, cleanup, recorded),
+     )
+     assert failure is work_error
+     assert recorded == [cleanup_error]
+@@ -1203,11 +1279,10 @@
+ 
+ 
+ def test_except_star_cannot_hide_a_removed_original_leaf_behind_a_remaining_error() -> None:
+-    work_error = ValueError("work")
+-    cleanup_error = RuntimeError("cleanup")
++    work_error: BaseException = ValueError("work")
++    cleanup_error: BaseException = RuntimeError("cleanup")
+     failure = _crash_from_fixture(
+-        _FILTERED_GROUP_SOURCE,
+-        {"work_error": work_error, "cleanup_error": cleanup_error},
++        lambda: _filtered_group_fixture(work_error, cleanup_error),
+     )
+     assert isinstance(failure, BaseExceptionGroup)
+     assert failure.exceptions == (cleanup_error,)
+@@ -1219,11 +1294,10 @@
+ 
+ 
+ def test_except_star_that_reraises_every_selected_subgroup_keeps_both_errors() -> None:
+-    work_error = ValueError("work")
+-    cleanup_error = RuntimeError("cleanup")
++    work_error: BaseException = ValueError("work")
++    cleanup_error: BaseException = RuntimeError("cleanup")
+     failure = _crash_from_fixture(
+-        _RERAISED_SUBGROUP_SOURCE,
+-        {"work_error": work_error, "cleanup_error": cleanup_error},
++        lambda: _reraised_subgroup_fixture(work_error, cleanup_error),
+     )
+     assert isinstance(failure, BaseExceptionGroup)
+     assert failure.subgroup(ValueError) is not None
+@@ -1231,21 +1305,80 @@
+     assert scan_text(scan_exec_controls, _RERAISED_SUBGROUP_SOURCE, ENGINE) == []
+ 
+ 
+-_FILTERED_FINALLY_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            try:\n                raise BaseExceptionGroup('both', [error, cleanup_error])\n            except* ValueError:\n                pass\n        finally:\n            raise\n"
+-
+-_FOR_NEW_ERROR_FINALLY_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException:\n        try:\n            for _ in (None,):\n                raise cleanup_error\n        finally:\n            raise\n'
+-
+-_WITH_NEW_ERROR_FINALLY_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException:\n        try:\n            with original_context:\n                raise cleanup_error\n        finally:\n            raise\n'
+-
+-_UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            for _ in (None,):\n                raise cleanup_error\n        finally:\n            raise BaseExceptionGroup('kept', [error, cleanup_error])\n"
++def _filtered_finally_fixture(
++    work_error: BaseException,
++    cleanup_error: BaseException,
++) -> None:
++    try:
++        raise work_error
++    except BaseException as error:
++        try:
++            try:
++                raise BaseExceptionGroup('both', [error, cleanup_error])
++            except* ValueError:
++                pass
++        finally:
++            raise
++
++
++_FILTERED_FINALLY_SOURCE = dedent(getsource(_filtered_finally_fixture))
++
++def _for_new_error_finally_fixture(
++    work_error: BaseException,
++    cleanup_error: BaseException,
++    _original_context: "AbstractContextManager[None]",
++) -> None:
++    try:
++        raise work_error
++    except BaseException:
++        try:
++            for _ in (None,):
++                raise cleanup_error
++        finally:
++            raise
++
++
++_FOR_NEW_ERROR_FINALLY_SOURCE = dedent(getsource(_for_new_error_finally_fixture))
++
++def _with_new_error_finally_fixture(
++    work_error: BaseException,
++    cleanup_error: BaseException,
++    original_context: "AbstractContextManager[None]",
++) -> None:
++    try:
++        raise work_error
++    except BaseException:
++        try:
++            with original_context:
++                raise cleanup_error
++        finally:
++            raise
++
++
++_WITH_NEW_ERROR_FINALLY_SOURCE = dedent(getsource(_with_new_error_finally_fixture))
++
++def _unknown_finally_original_group_fixture(
++    work_error: BaseException,
++    cleanup_error: BaseException,
++) -> None:
++    try:
++        raise work_error
++    except BaseException as error:
++        try:
++            for _ in (None,):
++                raise cleanup_error
++        finally:
++            raise BaseExceptionGroup('kept', [error, cleanup_error])
++
++
++_UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE = dedent(getsource(_unknown_finally_original_group_fixture))
+ 
+ 
+ def test_bare_finally_cannot_restore_an_original_leaf_removed_by_except_star() -> None:
+-    work_error = ValueError("work")
+-    cleanup_error = RuntimeError("cleanup")
++    work_error: BaseException = ValueError("work")
++    cleanup_error: BaseException = RuntimeError("cleanup")
+     failure = _crash_from_fixture(
+-        _FILTERED_FINALLY_SOURCE,
+-        {"work_error": work_error, "cleanup_error": cleanup_error},
++        lambda: _filtered_finally_fixture(work_error, cleanup_error),
+     )
+     assert isinstance(failure, BaseExceptionGroup)
+     assert failure.exceptions == (cleanup_error,)
+@@ -1257,18 +1390,20 @@
+ 
+ 
+ @pytest.mark.parametrize(
+-    "source", [_FOR_NEW_ERROR_FINALLY_SOURCE, _WITH_NEW_ERROR_FINALLY_SOURCE]
+-)
+-def test_bare_finally_cannot_relabel_a_new_error_inside_an_unmodeled_compound(source: str) -> None:
+-    work_error = ValueError("work")
+-    cleanup_error = RuntimeError("cleanup")
++    ("source", "operation"),
++    [
++        (_FOR_NEW_ERROR_FINALLY_SOURCE, _for_new_error_finally_fixture),
++        (_WITH_NEW_ERROR_FINALLY_SOURCE, _with_new_error_finally_fixture),
++    ],
++)
++def test_bare_finally_cannot_relabel_a_new_error_inside_an_unmodeled_compound(
++    source: str,
++    operation: "Callable[[BaseException, BaseException, AbstractContextManager[None]], None]",
++) -> None:
++    work_error: BaseException = ValueError("work")
++    cleanup_error: BaseException = RuntimeError("cleanup")
+     failure = _crash_from_fixture(
+-        source,
+-        {
+-            "work_error": work_error,
+-            "cleanup_error": cleanup_error,
+-            "original_context": nullcontext(),
+-        },
++        lambda: operation(work_error, cleanup_error, nullcontext()),
+     )
+     assert failure is cleanup_error
+     assert failure is not work_error
+@@ -1276,11 +1411,10 @@
+ 
+ 
+ def test_explicit_final_group_can_keep_the_original_after_an_unmodeled_compound() -> None:
+-    work_error = ValueError("work")
+-    cleanup_error = RuntimeError("cleanup")
++    work_error: BaseException = ValueError("work")
++    cleanup_error: BaseException = RuntimeError("cleanup")
+     failure = _crash_from_fixture(
+-        _UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE,
+-        {"work_error": work_error, "cleanup_error": cleanup_error},
++        lambda: _unknown_finally_original_group_fixture(work_error, cleanup_error),
+     )
+     assert isinstance(failure, BaseExceptionGroup)
+     assert failure.exceptions == (work_error, cleanup_error)
+--- a/tests/architecture/test_venue_static.py
++++ b/tests/architecture/test_venue_static.py
+@@ -52,10 +52,12 @@
+ import tokenize
+ from collections.abc import Iterator, Mapping
+ from dataclasses import dataclass
++from inspect import getsource
+ from itertools import pairwise
+ from pathlib import Path
+ from types import MappingProxyType
+-from typing import Final
++from textwrap import dedent
++from typing import TYPE_CHECKING, Final
+ 
+ import pytest
+ 
+@@ -81,6 +83,9 @@
+     quantity_unit_of,
+     venue_of,
+ )
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
+ 
+ ENUM_NAME: Final = "ContractVenue"
+ GUARD: Final = "require_binance_segment"
+@@ -1700,17 +1705,51 @@
+ @pytest.mark.parametrize(
+     "source",
+     [
+-        "def inputs(scope, other):\n    if scope.segment is not ContractVenue.USD_M and other:\n        raise ValueError('partial refusal')\n",
+-        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        return 'fallback-route'\n",
++        (
++            'def inputs(scope, other):\n    if scope.segment is not ContractVenue.US'
++            "D_M and other:\n        raise ValueError('partial refusal')\n"
++        ),
++        (
++            'def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  '
++            "      return 'fallback-route'\n"
++        ),
+         "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        pass\n",
+-        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        execute_financial_write()\n        raise ValueError('too late')\n",
+-        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        scope.route = 'fallback'\n        raise ValueError('too late')\n",
+-        "def inputs(scope):\n    if scope.segment not in (ContractVenue.USD_M, unknown):\n        raise ValueError('open fallback')\n",
+-        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        try: raise ValueError('swallowed')\n        except ValueError: pass\n",
+-        "def inputs(scope):\n    try:\n        if scope.segment is not ContractVenue.USD_M:\n            raise ValueError('unsupported')\n    except ValueError: pass\n    return 'fallback'\n",
+-        "def inputs(scope):\n    try:\n        if scope.segment is not ContractVenue.USD_M:\n            raise ValueError('unsupported')\n    finally: return 'fallback'\n",
+-        "def inputs(scope):\n    with suppress(ValueError):\n        if scope.segment is not ContractVenue.USD_M:\n            raise ValueError('unsupported')\n    return 'fallback'\n",
+-        "def inputs(scope):\n    if execute_financial_write() or scope.segment is not ContractVenue.USD_M:\n        raise ValueError('too late')\n",
++        (
++            'def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  '
++            "      execute_financial_write()\n        raise ValueError('too late')\n"
++        ),
++        (
++            'def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  '
++            "      scope.route = 'fallback'\n        raise ValueError('too late')\n"
++        ),
++        (
++            'def inputs(scope):\n    if scope.segment not in (ContractVenue.USD_M, u'
++            "nknown):\n        raise ValueError('open fallback')\n"
++        ),
++        (
++            'def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n  '
++            "      try: raise ValueError('swallowed')\n        except ValueError: pa"
++            'ss\n'
++        ),
++        (
++            'def inputs(scope):\n    try:\n        if scope.segment is not ContractVe'
++            "nue.USD_M:\n            raise ValueError('unsupported')\n    except Valu"
++            "eError: pass\n    return 'fallback'\n"
++        ),
++        (
++            'def inputs(scope):\n    try:\n        if scope.segment is not ContractVe'
++            "nue.USD_M:\n            raise ValueError('unsupported')\n    finally: re"
++            "turn 'fallback'\n"
++        ),
++        (
++            'def inputs(scope):\n    with suppress(ValueError):\n        if scope.seg'
++            "ment is not ContractVenue.USD_M:\n            raise ValueError('unsuppo"
++            "rted')\n    return 'fallback'\n"
++        ),
++        (
++            'def inputs(scope):\n    if execute_financial_write() or scope.segment i'
++            "s not ContractVenue.USD_M:\n        raise ValueError('too late')\n"
++        ),
+     ],
+ )
+ def test_refusal_exemption_cannot_admit_unsupported_fallback_or_execution(source: str) -> None:
+@@ -1718,13 +1757,38 @@
+ 
+ 
+ 
+-_NESTED_WRITE_REFUSAL_SOURCE = 'def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError(execute_financial_write())\n'
+-
+-_PLAIN_CUSTOM_REFUSAL_SOURCE = "def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise PolicyRefusal('unsupported')\n"
+-
+-_AWAITED_WRITE_REFUSAL_SOURCE = 'async def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError(await execute_financial_write())\n'
+-
+-_CHAINED_WRITE_REFUSAL_SOURCE = "def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError('unsupported') from execute_financial_write()\n"
++def _nested_write_refusal_fixture(
++    segment: ContractVenue,
++    execute_financial_write: "Callable[[], str]",
++) -> None:
++    if segment is not ContractVenue.USD_M:
++        raise ValueError(execute_financial_write())
++
++
++_NESTED_WRITE_REFUSAL_SOURCE = dedent(getsource(_nested_write_refusal_fixture))
++
++class PolicyRefusalError(Exception):
++    pass
++
++
++def _plain_custom_refusal_fixture(
++    segment: ContractVenue,
++) -> None:
++    if segment is not ContractVenue.USD_M:
++        raise PolicyRefusalError('unsupported')
++
++
++_PLAIN_CUSTOM_REFUSAL_SOURCE = dedent(getsource(_plain_custom_refusal_fixture))
++
++_AWAITED_WRITE_REFUSAL_SOURCE = (
++    'async def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n'
++    '        raise ValueError(await execute_financial_write())\n'
++)
++
++_CHAINED_WRITE_REFUSAL_SOURCE = (
++    'def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n      '
++    "  raise ValueError('unsupported') from execute_financial_write()\n"
++)
+ 
+ 
+ def test_a_raise_expression_that_executes_a_write_is_not_a_preflight_refusal() -> None:
+@@ -1734,16 +1798,8 @@
+         writes.append("executed")
+         return "after write"
+ 
+-    namespace: dict[str, object] = {
+-        "ContractVenue": ContractVenue,
+-        "execute_financial_write": execute_financial_write,
+-    }
+-    compiled = compile(_NESTED_WRITE_REFUSAL_SOURCE, "<causal-venue-fixture>", "exec")
+-    exec(compiled, namespace)
+-    operation = namespace["inputs"]
+-    assert callable(operation)
+     with pytest.raises(ValueError, match="after write"):
+-        operation(ContractVenue.BYBIT_LINEAR)
++        _nested_write_refusal_fixture(ContractVenue.BYBIT_LINEAR, execute_financial_write)
+     assert writes == ["executed"]
+     assert rules_of(
+         scan_branches(ast.parse(_NESTED_WRITE_REFUSAL_SOURCE), "src/unregistered_finance.py")
+@@ -1751,19 +1807,8 @@
+ 
+ 
+ def test_a_plain_custom_exception_constructor_remains_a_real_refusal() -> None:
+-    class PolicyRefusal(Exception):
+-        pass
+-
+-    namespace: dict[str, object] = {
+-        "ContractVenue": ContractVenue,
+-        "PolicyRefusal": PolicyRefusal,
+-    }
+-    compiled = compile(_PLAIN_CUSTOM_REFUSAL_SOURCE, "<causal-venue-fixture>", "exec")
+-    exec(compiled, namespace)
+-    operation = namespace["inputs"]
+-    assert callable(operation)
+-    with pytest.raises(PolicyRefusal, match="unsupported"):
+-        operation(ContractVenue.BYBIT_LINEAR)
++    with pytest.raises(PolicyRefusalError, match="unsupported"):
++        _plain_custom_refusal_fixture(ContractVenue.BYBIT_LINEAR)
+     assert scan_branches(
+         ast.parse(_PLAIN_CUSTOM_REFUSAL_SOURCE), "src/unregistered_finance.py"
+     ) == []

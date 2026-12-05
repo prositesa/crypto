@@ -1,0 +1,918 @@
+--- a/tests/architecture/rules/exec_static.py
++++ b/tests/architecture/rules/exec_static.py
+@@ -248,43 +248,172 @@
+     )
+ 
+ 
++def _block_exits(
++    body: list[ast.stmt],
++    caught: str | None,
++    resolver: Resolver,
++    aliases: dict[str, str],
++    *,
++    active_original: bool = True,
++) -> set[str]:
++    """Keep terminal paths while only fallthrough reaches the following statement."""
++    exits = {"fallthrough"}
++    for statement in body:
++        if "fallthrough" not in exits:
++            break
++        exits.remove("fallthrough")
++        exits.update(
++            _statement_exits(
++                statement, caught, resolver, aliases, active_original=active_original
++            )
++        )
++    return exits
++
++
++def _statement_exits(
++    statement: ast.stmt,
++    caught: str | None,
++    resolver: Resolver,
++    aliases: dict[str, str],
++    *,
++    active_original: bool,
++) -> set[str]:
++    if isinstance(statement, ast.Raise):
++        original = _raises_original(statement, caught, resolver, aliases)
++        if statement.exc is None and not active_original:
++            original = False
++        return {"original" if original else "raised"}
++    if isinstance(statement, ast.If):
++        return _block_exits(
++            statement.body, caught, resolver, aliases, active_original=active_original
++        ) | _block_exits(
++            statement.orelse, caught, resolver, aliases, active_original=active_original
++        )
++    if isinstance(statement, ast.TryStar) and any(
++        _block_exits(handler.body, None, resolver, aliases) != {"original"}
++        for handler in statement.handlers
++    ):
++        # A filtering handler can remove the original leaf while another leaf propagates.
++        return {"unknown"}
++    if isinstance(statement, ast.Try | ast.TryStar):
++        return _try_exits(
++            statement, caught, resolver, aliases, active_original=active_original
++        )
++    if isinstance(statement, ast.Return | ast.Break | ast.Continue):
++        return {"stopped"}
++    if isinstance(statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass):
++        return {"fallthrough"}
++    return {"unknown"}
++
++
++def _catches_every_crash(
++    handler: ast.ExceptHandler, resolver: Resolver, aliases: dict[str, str]
++) -> bool:
++    return handler.type is None or any(
++        isinstance(part, ast.Name | ast.Attribute)
++        and _qualified(part, resolver, aliases) in _BROAD_EXCEPTIONS
++        for part in ast.walk(handler.type)
++    )
++
++
++def _handler_exits(
++    handlers: list[ast.ExceptHandler],
++    body_exits: set[str],
++    caught: str | None,
++    resolver: Resolver,
++    aliases: dict[str, str],
++) -> set[str]:
++    active = {True} if "original" in body_exits else set()
++    if body_exits.intersection({"fallthrough", "raised", "unknown"}) or not active:
++        active.add(False)
++    result: set[str] = set()
++    for handler in handlers:
++        bound = None if handler.name == caught else caught
++        for original in active:
++            result.update(
++                _block_exits(
++                    handler.body, bound, resolver, aliases, active_original=original
++                )
++            )
++    return result
++
++
++def _try_exits(
++    statement: ast.Try | ast.TryStar,
++    caught: str | None,
++    resolver: Resolver,
++    aliases: dict[str, str],
++    *,
++    active_original: bool,
++) -> set[str]:
++    body = _block_exits(
++        statement.body, caught, resolver, aliases, active_original=active_original
++    )
++    raised = body.intersection({"original", "raised"})
++    if any(_catches_every_crash(handler, resolver, aliases) for handler in statement.handlers):
++        raised = set()
++    exits = body.difference({"fallthrough", "original", "raised"}) | raised
++    if "fallthrough" in body:
++        exits.update(
++            _block_exits(
++                statement.orelse, caught, resolver, aliases, active_original=active_original
++            )
++        )
++    exits.update(_handler_exits(statement.handlers, body, caught, resolver, aliases))
++    return _final_exits(
++        statement.finalbody, exits, caught, resolver, aliases, active_original=active_original
++    )
++
++
++def _final_exits(
++    finalbody: list[ast.stmt],
++    exits: set[str],
++    caught: str | None,
++    resolver: Resolver,
++    aliases: dict[str, str],
++    *,
++    active_original: bool,
++) -> set[str]:
++    if not finalbody:
++        return exits
++    result: set[str] = set()
++    for previous in exits:
++        final = _block_exits(
++            finalbody,
++            caught,
++            resolver,
++            aliases,
++            active_original=previous == "original"
++            or (previous in {"fallthrough", "stopped"} and active_original),
++        )
++        result.update(final - {"fallthrough"})
++        if "fallthrough" in final:
++            result.add(previous)
++    return result
++
++
+ def _all_paths_reraise(
+     body: list[ast.stmt], caught: str | None, resolver: Resolver, aliases: dict[str, str]
+ ) -> bool:
+-    for index, statement in enumerate(body):
+-        if isinstance(statement, ast.Raise):
+-            return _raises_original(statement, caught, resolver, aliases)
+-        if isinstance(statement, ast.If):
+-            tail = body[index + 1 :]
+-            return _all_paths_reraise(statement.body + tail, caught, resolver, aliases) and (
+-                _all_paths_reraise(statement.orelse + tail, caught, resolver, aliases)
+-            )
+-        if not isinstance(
+-            statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass
+-        ):
+-            return False
+-    return False
+-
+-
+-def _finally_overrides(node: ast.ExceptHandler, parents: dict[ast.AST, ast.AST]) -> bool:
++    return _block_exits(body, caught, resolver, aliases) == {"original"}
++
++
++def _finally_overrides(
++    node: ast.ExceptHandler,
++    parents: dict[ast.AST, ast.AST],
++    caught: str | None,
++    resolver: Resolver,
++    aliases: dict[str, str],
++) -> bool:
+     current: ast.AST = node
+     while current in parents:
+         parent = parents[current]
+         if isinstance(parent, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda):
+             break
+         if isinstance(parent, ast.Try | ast.TryStar) and current not in parent.finalbody:
+-            pending: list[ast.AST] = list(parent.finalbody)
+-            while pending:
+-                part = pending.pop()
+-                if isinstance(
+-                    part, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda
+-                ):
+-                    continue
+-                if isinstance(part, ast.Return | ast.Break | ast.Continue) or (
+-                    isinstance(part, ast.Raise) and part.exc is not None
+-                ):
+-                    return True
+-                pending.extend(ast.iter_child_nodes(part))
++            final = _block_exits(parent.finalbody, caught, resolver, aliases)
++            if final - {"fallthrough", "original"}:
++                return True
+         current = parent
+     return False
+ 
+@@ -305,14 +434,17 @@
+     ):
+         caught = node.name
+         if caught is not None and any(
+-            isinstance(part, ast.Name)
+-            and part.id == caught
+-            and isinstance(part.ctx, ast.Store | ast.Del)
++            (
++                isinstance(part, ast.Name)
++                and part.id == caught
++                and isinstance(part.ctx, ast.Store | ast.Del)
++            )
++            or (isinstance(part, ast.ExceptHandler) and part.name == caught)
+             for statement in node.body
+             for part in ast.walk(statement)
+         ):
+-            caught = None  # A rebound name cannot prove the original error is grouped.
+-        if not _finally_overrides(node, parents) and _all_paths_reraise(
++            caught = None  # A rebound or shadowed name cannot identify the original error.
++        if not _finally_overrides(node, parents, caught, resolver, aliases) and _all_paths_reraise(
+             node.body, caught, resolver, aliases
+         ):
+             return []
+--- a/tests/architecture/test_exec_static.py
++++ b/tests/architecture/test_exec_static.py
+@@ -2,6 +2,7 @@
+ 
+ import ast
+ import hashlib
++from contextlib import nullcontext
+ from inspect import getsourcefile
+ from pathlib import Path
+ 
+@@ -1110,3 +1111,177 @@
+             counts[name] += count
+     assert findings == []
+     assert counts == dict.fromkeys(_ORDER_OUTCOME_CONSTRUCTION, 1)
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except BaseException as closing: raise BaseExceptionGroup('both', [original, closing])\n    raise\n",
++        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except ValueError: note()\n    else: note()\n    finally: release()\n    raise\n",
++        "try: work()\nexcept BaseException:\n    try: cleanup()\n    finally: release()\n    raise\n",
++        "try: work()\nexcept BaseException:\n    try: return\n    finally: raise\n",
++        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except BaseException as closing:\n        try: record()\n        finally: raise BaseExceptionGroup('both', [original, closing])\n    raise\n",
++    ],
++)
++def test_original_crash_survives_cleanup_try_else_and_finally(source: str) -> None:
++    wrapped = "def consume():\n" + "".join(
++        "    " + line for line in source.splitlines(keepends=True)
++    )
++    assert scan_text(scan_exec_controls, wrapped, ENGINE) == []
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "try: work()\nexcept BaseException:\n    try: cleanup()\n    finally: pass\n",
++        "try: work()\nexcept BaseException:\n    try: cleanup()\n    except ValueError: return\n    raise\n",
++        "try: work()\nexcept BaseException:\n    try: cleanup()\n    finally: return\n    raise\n",
++        "try: work()\nexcept BaseException:\n    try: raise\n    except BaseException: pass\n",
++        "try: work()\nexcept BaseException as original:\n    try: cleanup()\n    except BaseException as closing: raise BaseExceptionGroup('lost', [closing])\n    raise\n",
++        "try: work()\nexcept BaseException:\n    try: cleanup()\n    except ValueError: pass\n    else: return\n    raise\n",
++        "try: work()\nexcept BaseException:\n    try: raise\n    finally: raise ValueError('replacement')\n",
++        "try: work()\nexcept BaseException: raise\nfinally:\n    try: cleanup()\n    except ValueError: return\n",
++    ],
++)
++def test_cleanup_flow_cannot_hide_a_crash_behind_try_or_an_unreachable_tail(source: str) -> None:
++    wrapped = "def consume():\n" + "".join(
++        "    " + line for line in source.splitlines(keepends=True)
++    )
++    assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, wrapped, ENGINE))
++
++
++
++_SHADOWED_CLEANUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise cleanup_error\n        except BaseException as error:\n            raise BaseExceptionGroup('cleanup only', [error, error])\n"
++
++_OUTER_BARE_SHADOW_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            cleanup()\n        except ValueError as error:\n            recorded.append(error)\n        raise\n'
++
++_FILTERED_GROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise BaseExceptionGroup('both', [error, cleanup_error])\n        except* ValueError:\n            pass\n"
++
++_RERAISED_SUBGROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise BaseExceptionGroup('both', [error, cleanup_error])\n        except* ValueError:\n            raise\n"
++
++
++def _crash_from_fixture(source: str, namespace: dict[str, object]) -> BaseException:
++    compiled = compile(source, "<causal-crash-fixture>", "exec")
++    exec(compiled, namespace)
++    operation = namespace["consume"]
++    assert callable(operation)
++    with pytest.raises(BaseException) as failure:
++        operation()
++    return failure.value
++
++
++def test_a_shadowed_cleanup_name_cannot_stand_for_the_original_work_error() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _SHADOWED_CLEANUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (cleanup_error, cleanup_error)
++    assert work_error not in failure.exceptions
++    assert any(
++        row.rule == "EXC-1"
++        for row in scan_text(scan_exec_controls, _SHADOWED_CLEANUP_SOURCE, ENGINE)
++    )
++
++
++def test_outer_bare_raise_keeps_its_actual_error_after_a_shadowed_cleanup_binding() -> None:
++    work_error = RuntimeError("work")
++    cleanup_error = ValueError("reported cleanup")
++    recorded: list[BaseException] = []
++
++    def cleanup() -> None:
++        raise cleanup_error
++
++    failure = _crash_from_fixture(
++        _OUTER_BARE_SHADOW_SOURCE,
++        {"work_error": work_error, "cleanup": cleanup, "recorded": recorded},
++    )
++    assert failure is work_error
++    assert recorded == [cleanup_error]
++    assert scan_text(scan_exec_controls, _OUTER_BARE_SHADOW_SOURCE, ENGINE) == []
++
++
++def test_except_star_cannot_hide_a_removed_original_leaf_behind_a_remaining_error() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _FILTERED_GROUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (cleanup_error,)
++    assert failure.subgroup(ValueError) is None
++    assert any(
++        row.rule == "EXC-1"
++        for row in scan_text(scan_exec_controls, _FILTERED_GROUP_SOURCE, ENGINE)
++    )
++
++
++def test_except_star_that_reraises_every_selected_subgroup_keeps_both_errors() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _RERAISED_SUBGROUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.subgroup(ValueError) is not None
++    assert failure.subgroup(RuntimeError) is not None
++    assert scan_text(scan_exec_controls, _RERAISED_SUBGROUP_SOURCE, ENGINE) == []
++
++
++_FILTERED_FINALLY_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            try:\n                raise BaseExceptionGroup('both', [error, cleanup_error])\n            except* ValueError:\n                pass\n        finally:\n            raise\n"
++
++_FOR_NEW_ERROR_FINALLY_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException:\n        try:\n            for _ in (None,):\n                raise cleanup_error\n        finally:\n            raise\n'
++
++_WITH_NEW_ERROR_FINALLY_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException:\n        try:\n            with original_context:\n                raise cleanup_error\n        finally:\n            raise\n'
++
++_UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            for _ in (None,):\n                raise cleanup_error\n        finally:\n            raise BaseExceptionGroup('kept', [error, cleanup_error])\n"
++
++
++def test_bare_finally_cannot_restore_an_original_leaf_removed_by_except_star() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _FILTERED_FINALLY_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (cleanup_error,)
++    assert failure.subgroup(ValueError) is None
++    assert any(
++        row.rule == "EXC-1"
++        for row in scan_text(scan_exec_controls, _FILTERED_FINALLY_SOURCE, ENGINE)
++    )
++
++
++@pytest.mark.parametrize(
++    "source", [_FOR_NEW_ERROR_FINALLY_SOURCE, _WITH_NEW_ERROR_FINALLY_SOURCE]
++)
++def test_bare_finally_cannot_relabel_a_new_error_inside_an_unmodeled_compound(source: str) -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        source,
++        {
++            "work_error": work_error,
++            "cleanup_error": cleanup_error,
++            "original_context": nullcontext(),
++        },
++    )
++    assert failure is cleanup_error
++    assert failure is not work_error
++    assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
++
++
++def test_explicit_final_group_can_keep_the_original_after_an_unmodeled_compound() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (work_error, cleanup_error)
++    assert scan_text(scan_exec_controls, _UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE, ENGINE) == []
+--- a/tests/architecture/test_venue_static.py
++++ b/tests/architecture/test_venue_static.py
+@@ -8,8 +8,8 @@
+ 
+     VEN-1  a binary branch over ``ContractVenue`` (a comparison ``is``, ``is not``, ``==``, ``!=``,
+            ``in`` or ``not in`` with a member, or a ``case`` pattern of a member) outside
+-           ``GUARDED_BRANCHES``, or inside it without a ``require_binance_segment`` call on the
+-           compared value on an earlier line of the same function. (Task MV1 replaced the two
++           a preceding ``require_binance_segment`` call on the same operand, unless the
++           comparison itself guarantees an unconditional unsupported-input refusal. (Task MV1 replaced the two
+            branches of the Phase 4 risk inputs by the total per-segment table
+            ``risk_inputs._SEGMENT_RULES``; no branch is pending any more.)
+     VEN-2  an iteration over ``ContractVenue`` itself (``for x in ContractVenue``, a comprehension
+@@ -105,68 +105,9 @@
+     }
+ )
+ 
+-# VEN-1: original14 K1 sites and E1 write rejection remain after retiring funding-history.
+-
+-# R17: exact native Binance/PAPER owners and statistics DATA; each has its real early guard.
+-NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
+-    {
+-        ("src/trader/risk/native_paper.py", "NativeMarketQuotes.refresh"),
+-        (
+-            "src/trader/sys/service/paper_financial_source.py",
+-            "_native_quote_refresh_adapter.refresh",
+-        ),
+-        ("src/trader/sys/service/paper_financial_source.py", "_native_quote_quote_adapter.quote"),
+-        ("src/trader/sys/service/binance_capabilities.py", "NativeBinanceCapabilities.snapshot"),
+-        ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
+-        ("src/trader/sys/service/paper_financial_source.py", "NativePaperFinancialSource.__init__"),
+-        ("src/trader/sys/service/paper_funding.py", "_snapshot"),
+-        ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
+-        ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
+-        ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
+-        ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
+-        ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
+-        ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
+-        ("src/trader_domain/usdm_funding_history.py", "_instrument"),
+-        (
+-            "src/trader/sys/service/paper_financial_source.py",
+-            "NativePaperFinancialSource._check_unexposed_market_source",
+-        ),
+-        ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
+-        ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
+-    }
+-)
+-
+-TRADE_DISPLAY_GUARDED_BRANCHES: Final = frozenset(
+-    {("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")}
+-)
+-
+-GUARDED_BRANCHES: Final = (
+-    frozenset(
+-        {
+-            (_MARKET_ENDPOINTS, "_host_of"),
+-            (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
+-            (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
+-            (_MARKET_ENDPOINTS, "premium_index_endpoint"),
+-            ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
+-            ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
+-            ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
+-            ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
+-            (_RESTMETER, "MeteredRest.fetch_book_tickers"),
+-            (_RESTMETER, "MeteredRest.fetch_mark_prices"),
+-            ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
+-            (_FACTS, "MarketFacts.listing_of"),
+-            (_FACTS, "MarketFacts.book_of"),
+-            ("src/trader_domain/market_models.py", "stream_host_for"),
+-            (_OUTCOMES, "_write_rejection"),
+-            (_EXEC_MACHINE, "_algo_binance_queries"),
+-            ("src/trader_domain/binance_write.py", "_number"),
+-            ("src/trader_domain/binance_write.py", "_amend_params"),
+-            ("src/trader_domain/binance_write.py", "_gate_shape"),
+-        }
+-    )
+-    | NATIVE_PAPER_GUARDED_BRANCHES
+-    | TRADE_DISPLAY_GUARDED_BRANCHES
+-)
++# VEN-1 checks real operand guards and refusal semantics, without a closed source-site census.
++
++
+ # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
+ ITERATION_FILES: Final = frozenset(
+     {"src/trader_domain/contract_family.py", "src/trader_domain/venues.py"}
+@@ -566,19 +507,110 @@
+     return found
+ 
+ 
++def _refusal_members(node: ast.expr, names: EnumNames) -> bool:
++    """A closed literal member set, with no unknown element that could admit a fallback."""
++    if isinstance(node, ast.Tuple | ast.List | ast.Set):
++        return bool(node.elts) and all(_member(item, names) is not None for item in node.elts)
++    if (
++        isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Name)
++        and node.func.id in _COLLECTION_CALLS
++        and len(node.args) == 1
++    ):
++        return _refusal_members(node.args[0], names)
++    return False
++
++
++def _refusal_operands(test: ast.expr, names: EnumNames) -> set[ast.Compare]:
++    if any(
++        isinstance(item, ast.Call | ast.Await | ast.Yield | ast.YieldFrom | ast.NamedExpr)
++        for item in ast.walk(test)
++    ):
++        return set()
++    if isinstance(test, ast.BoolOp) and isinstance(test.op, ast.Or):
++        return set().union(*(_refusal_operands(value, names) for value in test.values))
++    if not isinstance(test, ast.Compare) or len(test.ops) != 1 or _members_of(test.left, names):
++        return set()
++    right, operator = test.comparators[0], test.ops[0]
++    single = isinstance(operator, ast.IsNot | ast.NotEq) and _member(right, names) is not None
++    members = isinstance(operator, ast.NotIn) and _refusal_members(right, names)
++    return {test} if single or members else set()
++
++
++def _refusal_reaches_caller(node: ast.If, parents: dict[ast.AST, ast.AST]) -> bool:
++    """An enclosing handler or final control transfer cannot turn refusal into a route."""
++    current: ast.AST = node
++    while current in parents:
++        parent = parents[current]
++        if isinstance(parent, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda):
++            break
++        if isinstance(parent, ast.With | ast.AsyncWith):
++            return False
++        if isinstance(parent, ast.Try | ast.TryStar):
++            if current in parent.body and any(
++                len(handler.body) != 1
++                or not isinstance(handler.body[0], ast.Raise)
++                or handler.body[0].exc is not None
++                for handler in parent.handlers
++            ):
++                return False
++            if current not in parent.finalbody and any(
++                isinstance(item, ast.Return | ast.Break | ast.Continue)
++                for statement in parent.finalbody
++                for item in ast.walk(statement)
++            ):
++                return False
++        current = parent
++    return True
++
++
++def _passive_refusal_raise(node: ast.Raise) -> bool:
++    """A plain exception construction cannot hide another executed operation."""
++    if node.exc is None:
++        return False
++    expressions = (
++        [node.exc.func, *node.exc.args, *(item.value for item in node.exc.keywords)]
++        if isinstance(node.exc, ast.Call)
++        else [node.exc]
++    )
++    if node.cause is not None:
++        expressions.append(node.cause)
++    return not any(
++        isinstance(item, ast.Call | ast.Await | ast.Yield | ast.YieldFrom | ast.NamedExpr)
++        for expression in expressions
++        for item in ast.walk(expression)
++    )
++
++
++def _refusal_branches(tree: ast.Module) -> set[ast.Compare]:
++    """Unsupported alone must enter a non-routing, unconditional refusal body."""
++    names = enum_names(tree)
++    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
++    found: set[ast.Compare] = set()
++    for node in ast.walk(tree):
++        if (
++            isinstance(node, ast.If)
++            and not node.orelse
++            and len(node.body) == 1
++            and isinstance(node.body[0], ast.Raise)
++            and _passive_refusal_raise(node.body[0])
++            and _refusal_reaches_caller(node, parents)
++        ):
++            found.update(_refusal_operands(node.test, names))
++    return found
++
++
+ def scan_branches(tree: ast.Module, label: str) -> list[Violation]:
+     """VEN-1 over one module."""
+     guards = _guards(tree)
+     typed_models = _typed_margin_branches(tree, label)
++    refusals = _refusal_branches(tree)
+     findings: list[Violation] = []
+     for scope, node, value in _branch_nodes(tree):
+-        if node in typed_models:
++        if node in typed_models or node in refusals:
+             continue
+         line = node.lineno
+-        site = (label, scope)
+-        if site not in GUARDED_BRANCHES:
+-            findings.append(Violation(label, line, "VEN-1", f"unlisted branch in {scope or '-'}"))
+-        elif not _guarded(guards.get(scope, []), line, value):
++        if not _guarded(guards.get(scope, []), line, value):
+             findings.append(Violation(label, line, "VEN-1", f"unguarded branch in {scope}"))
+     return findings
+ 
+@@ -1133,9 +1165,6 @@
+     found = _typed_margin_branches(tree, _RISK_VERIFY)
+     assert len(found) == 1
+     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
+-    assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+-    )
+ 
+ 
+ def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
+@@ -1276,31 +1305,6 @@
+ 
+ 
+ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
+-    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) - {
+-        (_OUTCOMES, "_write_rejection"),
+-        (_EXEC_MACHINE, "_algo_binance_queries"),
+-        ("src/trader_domain/binance_write.py", "_number"),
+-        ("src/trader_domain/binance_write.py", "_amend_params"),
+-        ("src/trader_domain/binance_write.py", "_gate_shape"),
+-    } == {
+-        (_MARKET_ENDPOINTS, "_host_of"),
+-        (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
+-        (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
+-        (_MARKET_ENDPOINTS, "premium_index_endpoint"),
+-        ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
+-        ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
+-        ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
+-        ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
+-        (_RESTMETER, "MeteredRest.fetch_book_tickers"),
+-        (_RESTMETER, "MeteredRest.fetch_mark_prices"),
+-        ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
+-        (_FACTS, "MarketFacts.listing_of"),
+-        (_FACTS, "MarketFacts.book_of"),
+-        ("src/trader_domain/market_models.py", "stream_host_for"),
+-    }
+-    assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+-    )
+     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
+         "WRITE_REJECTED_EXTRA",
+         "WRITE_INDETERMINATE_EXTRA",
+@@ -1332,18 +1336,8 @@
+             + "    require_binance_segment(segment)\n",
+             "unguarded branch in _write_rejection",
+         ),
+-        (
+-            "src/trader_domain/copied_outcomes.py",
+-            _WRITE_BRANCH_SOURCE,
+-            "unlisted branch in _write_rejection",
+-        ),
+-        (
+-            _OUTCOMES,
+-            _WRITE_BRANCH_SOURCE.replace("def _write_rejection", "def copied_write_rejection"),
+-            "unlisted branch in copied_write_rejection",
+-        ),
+     ],
+-    ids=["missing-guard", "wrong-operand", "late-guard", "copied-file", "copied-function"],
++    ids=["missing-guard", "wrong-operand", "late-guard"],
+ )
+ def test_e1_write_branch_registration_still_requires_the_native_guard(
+     label: str, source: str, detail: str
+@@ -1392,19 +1386,6 @@
+         outcomes._write_rejection(segment, -2010)
+ 
+ 
+-def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
+-    seen: set[tuple[str, str]] = set()
+-    for path in SRC_CODE:
+-        label = label_of(path)
+-        tree = ast.parse(path.read_bytes())
+-        seen.update((label, scope) for scope, _, _ in _branches(tree))
+-    assert GUARDED_BRANCHES - seen == set()
+-    assert {
+-        ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
+-    } == TRADE_DISPLAY_GUARDED_BRANCHES
+-    assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+-    )  # 15 retained original sites + E2 algo query + three native write helpers
+ 
+ 
+ def test_the_risk_inputs_branch_on_no_segment() -> None:
+@@ -1545,26 +1526,10 @@
+ 
+ 
+ def test_e2_query_registration_preserves_all_remaining_prior_guarded_sites() -> None:
+-    assert (_EXEC_MACHINE, "_algo_binance_queries") in GUARDED_BRANCHES
+-    assert (
+-        len(
+-            GUARDED_BRANCHES
+-            - NATIVE_PAPER_GUARDED_BRANCHES
+-            - TRADE_DISPLAY_GUARDED_BRANCHES
+-            - {
+-                (_EXEC_MACHINE, "_algo_binance_queries"),
+-                ("src/trader_domain/binance_write.py", "_number"),
+-                ("src/trader_domain/binance_write.py", "_amend_params"),
+-                ("src/trader_domain/binance_write.py", "_gate_shape"),
+-            }
+-        )
+-        == 15
+-    )
+-    assert (_OUTCOMES, "_write_rejection") in GUARDED_BRANCHES
+     assert scan_branches(ast.parse(_E2_QUERY_SOURCE), _EXEC_MACHINE) == []
+ 
+ 
+-@pytest.mark.parametrize("fault", ["missing", "wrong", "late", "file", "name"])
++@pytest.mark.parametrize("fault", ["missing", "wrong", "late"])
+ def test_e2_query_row_still_requires_its_native_guard(fault: str) -> None:
+     source = _E2_QUERY_SOURCE
+     label = _EXEC_MACHINE
+@@ -1577,10 +1542,6 @@
+     elif fault == "late":
+         source = source.replace("    require_binance_segment(segment)\n", "")
+         source += "    require_binance_segment(segment)\n"
+-    elif fault == "file":
+-        label = "src/trader_domain/copied_machine.py"
+-    else:
+-        source = source.replace("def _algo_binance_queries", "def copied_queries")
+     findings = scan_branches(ast.parse(source), label)
+     assert len(findings) == 1
+     assert findings[0].rule == "VEN-1"
+@@ -1688,69 +1649,128 @@
+     return source
+ 
+ 
+-def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() -> None:
+-    expected = frozenset(
+-        {
+-            ("src/trader/risk/native_paper.py", "NativeMarketQuotes.refresh"),
+-            (
+-                "src/trader/sys/service/paper_financial_source.py",
+-                "_native_quote_refresh_adapter.refresh",
+-            ),
+-            (
+-                "src/trader/sys/service/paper_financial_source.py",
+-                "_native_quote_quote_adapter.quote",
+-            ),
+-            (
+-                "src/trader/sys/service/binance_capabilities.py",
+-                "NativeBinanceCapabilities.snapshot",
+-            ),
+-            ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
+-            (
+-                "src/trader/sys/service/paper_financial_source.py",
+-                "NativePaperFinancialSource.__init__",
+-            ),
+-            ("src/trader/sys/service/paper_funding.py", "_snapshot"),
+-            ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
+-            ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
+-            ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
+-            ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
+-            ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
+-            ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
+-            ("src/trader_domain/usdm_funding_history.py", "_instrument"),
+-            (
+-                "src/trader/sys/service/paper_financial_source.py",
+-                "NativePaperFinancialSource._check_unexposed_market_source",
+-            ),
+-            ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
+-            ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
+-        }
+-    )
+-    assert expected == NATIVE_PAPER_GUARDED_BRANCHES
+-    assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
+-    assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+-    )
+-    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
+-    assert not any(
+-        label.endswith("recon_model.py") for label, _name in NATIVE_PAPER_GUARDED_BRANCHES
+-    )
+-
+-
+-@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
++
++
++@pytest.mark.parametrize("site", sorted(_NATIVE_PAPER_GUARD_OPERANDS))
+ def test_native_paper_guard_model_is_clean_only_at_its_actual_site(site: tuple[str, str]) -> None:
+     assert scan_branches(ast.parse(_native_guard_model(site, "healthy")), site[0]) == []
+ 
+ 
+ @pytest.mark.parametrize(
+     "fault",
+-    ["missing", "late", "wrong_operand", "copied_function", "foreign_file", "second_operand"],
+-)
+-@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
++    ["missing", "late", "wrong_operand", "second_operand"],
++)
++@pytest.mark.parametrize("site", sorted(_NATIVE_PAPER_GUARD_OPERANDS))
+ def test_native_paper_guard_model_refuses_missing_foreign_or_non_dominating_calls(
+     site: tuple[str, str], fault: str
+ ) -> None:
+     source = _native_guard_model(site, fault)
+-    label = "src/not_the_owner.py" if fault == "foreign_file" else site[0]
++    label = site[0]
+     findings = scan_branches(ast.parse(source), label)
+     assert len(findings) == 1
+     assert findings[0].rule == "VEN-1"
++
++@pytest.mark.parametrize("copied", [False, True])
++def test_valid_early_venue_guard_does_not_require_a_registered_source_site(copied: bool) -> None:
++    source = _WRITE_BRANCH_SOURCE
++    if copied:
++        source = source.replace("def _write_rejection", "def another_function")
++    assert scan_branches(ast.parse(source), "src/unregistered_component.py") == []
++
++
++@pytest.mark.parametrize(
++    "guard",
++    [
++        "scope.segment is not ContractVenue.USD_M",
++        "scope.segment != ContractVenue.USD_M",
++        "scope.segment not in (ContractVenue.USD_M,)",
++    ],
++)
++def test_explicit_profile_refusal_preserves_the_actual_backtest_usdm_usdt_shape(guard: str) -> None:
++    source = (
++        "def inputs(profile):\n"
++        "    scope = profile.capabilities.scope\n"
++        f"    if scope.book != 'BACKTEST' or {guard} or profile.margin_asset != 'USDT':\n"
++        "        raise ValueError('original supported profile required')\n"
++        "    return profile\n"
++    )
++    assert scan_branches(ast.parse(source), "src/unregistered_finance.py") == []
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "def inputs(scope, other):\n    if scope.segment is not ContractVenue.USD_M and other:\n        raise ValueError('partial refusal')\n",
++        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        return 'fallback-route'\n",
++        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        pass\n",
++        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        execute_financial_write()\n        raise ValueError('too late')\n",
++        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        scope.route = 'fallback'\n        raise ValueError('too late')\n",
++        "def inputs(scope):\n    if scope.segment not in (ContractVenue.USD_M, unknown):\n        raise ValueError('open fallback')\n",
++        "def inputs(scope):\n    if scope.segment is not ContractVenue.USD_M:\n        try: raise ValueError('swallowed')\n        except ValueError: pass\n",
++        "def inputs(scope):\n    try:\n        if scope.segment is not ContractVenue.USD_M:\n            raise ValueError('unsupported')\n    except ValueError: pass\n    return 'fallback'\n",
++        "def inputs(scope):\n    try:\n        if scope.segment is not ContractVenue.USD_M:\n            raise ValueError('unsupported')\n    finally: return 'fallback'\n",
++        "def inputs(scope):\n    with suppress(ValueError):\n        if scope.segment is not ContractVenue.USD_M:\n            raise ValueError('unsupported')\n    return 'fallback'\n",
++        "def inputs(scope):\n    if execute_financial_write() or scope.segment is not ContractVenue.USD_M:\n        raise ValueError('too late')\n",
++    ],
++)
++def test_refusal_exemption_cannot_admit_unsupported_fallback_or_execution(source: str) -> None:
++    assert rules_of(scan_branches(ast.parse(source), "src/unregistered_finance.py")) == {"VEN-1"}
++
++
++
++_NESTED_WRITE_REFUSAL_SOURCE = 'def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError(execute_financial_write())\n'
++
++_PLAIN_CUSTOM_REFUSAL_SOURCE = "def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise PolicyRefusal('unsupported')\n"
++
++_AWAITED_WRITE_REFUSAL_SOURCE = 'async def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError(await execute_financial_write())\n'
++
++_CHAINED_WRITE_REFUSAL_SOURCE = "def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError('unsupported') from execute_financial_write()\n"
++
++
++def test_a_raise_expression_that_executes_a_write_is_not_a_preflight_refusal() -> None:
++    writes: list[str] = []
++
++    def execute_financial_write() -> str:
++        writes.append("executed")
++        return "after write"
++
++    namespace: dict[str, object] = {
++        "ContractVenue": ContractVenue,
++        "execute_financial_write": execute_financial_write,
++    }
++    compiled = compile(_NESTED_WRITE_REFUSAL_SOURCE, "<causal-venue-fixture>", "exec")
++    exec(compiled, namespace)
++    operation = namespace["inputs"]
++    assert callable(operation)
++    with pytest.raises(ValueError, match="after write"):
++        operation(ContractVenue.BYBIT_LINEAR)
++    assert writes == ["executed"]
++    assert rules_of(
++        scan_branches(ast.parse(_NESTED_WRITE_REFUSAL_SOURCE), "src/unregistered_finance.py")
++    ) == {"VEN-1"}
++
++
++def test_a_plain_custom_exception_constructor_remains_a_real_refusal() -> None:
++    class PolicyRefusal(Exception):
++        pass
++
++    namespace: dict[str, object] = {
++        "ContractVenue": ContractVenue,
++        "PolicyRefusal": PolicyRefusal,
++    }
++    compiled = compile(_PLAIN_CUSTOM_REFUSAL_SOURCE, "<causal-venue-fixture>", "exec")
++    exec(compiled, namespace)
++    operation = namespace["inputs"]
++    assert callable(operation)
++    with pytest.raises(PolicyRefusal, match="unsupported"):
++        operation(ContractVenue.BYBIT_LINEAR)
++    assert scan_branches(
++        ast.parse(_PLAIN_CUSTOM_REFUSAL_SOURCE), "src/unregistered_finance.py"
++    ) == []
++
++
++@pytest.mark.parametrize(
++    "source", [_AWAITED_WRITE_REFUSAL_SOURCE, _CHAINED_WRITE_REFUSAL_SOURCE]
++)
++def test_awaited_or_chained_execution_cannot_be_hidden_inside_a_refusal(source: str) -> None:
++    assert rules_of(scan_branches(ast.parse(source), "src/unregistered_finance.py")) == {"VEN-1"}

@@ -1,0 +1,32 @@
+{
+  "state": "SOURCE_C0_STATIC_ONLY_BEHAVIOR_UNRUN",
+  "source": "P7 named release; same original client/paired GET, no backend registration or issuer",
+  "review": "SAME integrated2source C0;7pure leaves previous C0 retained",
+  "static": "AST/compile/Ruff/format +strictmypy10 shared/driver and strictmypy2 newtests PASS",
+  "files": [
+    {
+      "path": "src/trader_dash/core.py",
+      "sha256": "56d8e496c5e81480d6bb03f5b4bebb19cafc1ff91afb811be2e593f9fdc1455c",
+      "bytes": 46182,
+      "test_functions": 0
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "sha256": "76709caf9a3f878bbb1045eff2085424861053f4489a47a2641c689af51c2b2e",
+      "bytes": 58369,
+      "test_functions": 0
+    },
+    {
+      "path": "tests/unit/dash/test_core_promotion.py",
+      "sha256": "cfb2451c8f3d6d9aa92b76beba31e7751a8a61c0460300b4748cef6892db6c39",
+      "bytes": 11474,
+      "test_functions": 3
+    },
+    {
+      "path": "tests/unit/dash/test_http_promotion.py",
+      "sha256": "77863c73380cc2cd501218dd98d342d80d98386c93bcb5285c3f2305e744cb5b",
+      "bytes": 9517,
+      "test_functions": 4
+    }
+  ]
+}

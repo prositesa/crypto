@@ -1,0 +1,21 @@
+{
+  "status": "UNAPPLIED_TYPE_ONLY_PROPOSAL",
+  "path": "tests/unit/service/test_default_paper_execution.py",
+  "before": "821f523c746fe507e5049cc1161c1b5c3e50854bbf4ce6a45547e6b41414034c",
+  "after": "5e64cb6cd29c8544ab35145d7e533de80d1c4bab82dfd7880442b327c83f750a",
+  "measured_cause": "NativePaperExecution._requests intentionally stores Task[object]; service.evaluate returns IntakeResult, but the second retained task observation erased that type",
+  "runtime": "UNRUN",
+  "assertions": "unchanged actual FIFO/replayed/answer assertions",
+  "core11": "unchanged",
+  "ruff": {
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "mypy14_shadow": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 14 source files\r\n",
+    "stderr": ""
+  },
+  "patch_sha256": "6c82c0e8ee27b5165c46c8d9c2d37fa2f1183a136095d9f9f22fdf76d5ce6a6d"
+}

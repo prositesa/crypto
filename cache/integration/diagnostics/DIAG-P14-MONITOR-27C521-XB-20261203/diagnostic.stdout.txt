@@ -1,0 +1,517 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_learn_monitor_policy.py tests/unit/learn/runtime/test_monitor_policy_owner.py
+FFFFF.F.F..FFF.                                                          [100%]
+=================================== FAILURES ===================================
+_______ test_actual_default_sources_publish_in_same_core_full_and_replay _______
+tests/unit/store/test_learn_monitor_policy.py:138: in test_actual_default_sources_publish_in_same_core_full_and_replay
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:95: in case
+    saved = await publish(runtime, repo, policy, member)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:81: in publish
+    return await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+____ test_actual_h8_change_requires_new_publication_preserving_old_receipt _____
+tests/unit/store/test_learn_monitor_policy.py:161: in test_actual_h8_change_requires_new_publication_preserving_old_receipt
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:146: in case
+    original = await publish(runtime, repo, policy, member)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:81: in publish
+    return await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+____ test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash ____
+tests/unit/store/test_learn_monitor_policy.py:184: in test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:169: in case
+    original = await publish(runtime, repo, policy, member)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:81: in publish
+    return await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+___ test_original_full_receipt_reopens_and_same_request_replays_after_expiry ___
+tests/unit/store/test_learn_monitor_policy.py:213: in test_original_full_receipt_reopens_and_same_request_replays_after_expiry
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:192: in case
+    saved = await publish(runtime, repo, policy, member)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:81: in publish
+    return await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+________ test_changed_same_request_is_refused_before_expired_admission _________
+tests/unit/store/test_learn_monitor_policy.py:231: in test_changed_same_request_is_refused_before_expired_admission
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:221: in case
+    saved = await publish(runtime, repo, policy, member)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:81: in publish
+    return await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+______ test_cancelled_observer_retains_actual_commit_and_completed_replay ______
+tests/unit/store/test_learn_monitor_policy.py:304: in test_cancelled_observer_retains_actual_commit_and_completed_replay
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:287: in case
+    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+E   assert False
+_____ test_expiry_after_actual_packet_insert_rolls_back_both_publications ______
+tests/unit/store/test_learn_monitor_policy.py:389: in test_expiry_after_actual_packet_insert_rolls_back_both_publications
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:380: in case
+    await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+____ test_current_checks_original_horizon_after_actual_full_commit_cleanup _____
+tests/unit/store/test_learn_monitor_policy.py:508: in test_current_checks_original_horizon_after_actual_full_commit_cleanup
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:480: in case
+    saved = await publish(runtime, repo, policy, member)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:81: in publish
+    return await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+_ test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound _
+tests/unit/store/test_learn_monitor_policy.py:569: in test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:516: in case
+    saved = await publish(runtime, repo, policy, member)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:81: in publish
+    return await repo.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 Task exception was never retrieved
+future: <Task finished name='Task-39' coro=<publish() done, defined at /work/tests/unit/store/test_learn_monitor_policy.py:74> exception=ValueError('SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days')>
+Traceback (most recent call last):
+  File "/work/tests/unit/store/test_learn_monitor_policy.py", line 81, in publish
+    return await repo.publish(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/work/src/trader/store/repos/learn_monitor_policy.py", line 551, in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/learn_monitor_policy.py", line 543, in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 328, in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    return self._work(operation)
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    return operation(self._writer)
+  File "/work/src/trader/store/repos/learn_monitor_policy.py", line 533, in operation
+    result = self.publish_pending(
+        writer,
+    ...<3 lines>...
+        deadline_ns=deadline_ns,
+    )
+  File "/work/src/trader/store/repos/learn_monitor_policy.py", line 441, in publish_pending
+    packet = self._packet(selected, retained[1], current)
+  File "/work/src/trader/store/repos/learn_monitor_policy.py", line 362, in _packet
+    major = major_policy_from_values(
+        {entry.key: entry.native() for entry in current.producer_values},
+        policy_hash=placeholder,
+    )
+  File "/work/src/trader/learn/gate/major.py", line 109, in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+__ test_original_promote_requires_real_packet_then_joins_fresh_current_policy __
+tests/unit/learn/runtime/test_monitor_policy_owner.py:91: in test_original_promote_requires_real_packet_then_joins_fresh_current_policy
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/learn/runtime/test_monitor_policy_owner.py:58: in case
+    published = await native.publish(
+src/trader/store/repos/learn_monitor_policy.py:551: in publish
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:543: in install
+    result = await self.owner.run(operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:533: in operation
+    result = self.publish_pending(
+src/trader/store/repos/learn_monitor_policy.py:441: in publish_pending
+    packet = self._packet(selected, retained[1], current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/learn_monitor_policy.py:362: in _packet
+    major = major_policy_from_values(
+src/trader/learn/gate/major.py:109: in major_policy_from_values
+    raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_actual_default_sources_publish_in_same_core_full_and_replay
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_actual_h8_change_requires_new_publication_preserving_old_receipt
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_original_full_receipt_reopens_and_same_request_replays_after_expiry
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_changed_same_request_is_refused_before_expired_admission
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_cancelled_observer_retains_actual_commit_and_completed_replay
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_expiry_after_actual_packet_insert_rolls_back_both_publications
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_current_checks_original_horizon_after_actual_full_commit_cleanup
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound
+FAILED tests/unit/learn/runtime/test_monitor_policy_owner.py::test_original_promote_requires_real_packet_then_joins_fresh_current_policy
+10 failed, 5 passed in 117.16s (0:01:57)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T12:49:55.876862+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 188040, "steps": {"snapshot": {"exit": 0, "seconds": 98.6, "tail": "{\"files\": 3130, \"directories\": 227, \"skipped\": 0}", "files": 3130, "directories": 227, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 120.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_default_sources_publish_in_same_core_full_and_replay", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_h8_change_requires_new_publication_preserving_old_receipt", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_original_full_receipt_reopens_and_same_request_replays_after_expiry", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_changed_same_request_is_refused_before_expired_admission", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_cancelled_observer_retains_actual_commit_and_completed_replay", "kind": "failed", "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37", "lines": ["E   assert False"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_expiry_after_actual_packet_insert_rolls_back_both_publications", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_current_checks_original_horizon_after_actual_full_commit_cleanup", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/store/test_learn_monitor_policy.py::test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}, {"id": "tests/unit/learn/runtime/test_monitor_policy_owner.py::test_original_promote_requires_real_packet_then_joins_fresh_current_policy", "kind": "failed", "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76", "lines": ["E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_default_sources_publish_in_same_core_full_and_replay
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_h8_change_requires_new_publication_preserving_old_receipt
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_original_full_receipt_reopens_and_same_request_replays_after_expiry
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_changed_same_request_is_refused_before_expired_admission
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_cancelled_observer_retains_actual_commit_and_completed_replay
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_expiry_after_actual_packet_insert_rolls_back_both_publications
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_current_checks_original_horizon_after_actual_full_commit_cleanup
+  - failed: tests/unit/store/test_learn_monitor_policy.py::test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound
+  - failed: tests/unit/learn/runtime/test_monitor_policy_owner.py::test_original_promote_requires_real_packet_then_joins_fresh_current_policy
+RED DIAG-P14-MONITOR-27C521-XB-20261203: pytest-B: 11 finding(s)

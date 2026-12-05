@@ -1,0 +1,21 @@
+{
+ "label": "DIAG-P14-MONITOR-C37A25-XB-20261203",
+ "terminal": true,
+ "exit": 1,
+ "source_before_after_clean": true,
+ "source_head": "c37a250dc7439474f2c544e38e4f44f62dc27faf",
+ "owned_docker_query": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P14-MONITOR-C37A25-XB-20261203",
+  "--format",
+  "{{.ID}} {{.Names}} {{.Status}}"
+ ],
+ "query_exit": 0,
+ "query_stdout": "",
+ "owned_docker_containers": 0,
+ "native_or_ssh_dispatch": false,
+ "frozen_worktree": "not created by original diagnostic mode"
+}

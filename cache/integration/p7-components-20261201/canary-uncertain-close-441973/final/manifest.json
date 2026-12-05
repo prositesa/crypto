@@ -1,0 +1,131 @@
+{
+  "actual_contract_inputs": {
+    "src/trader/agent/brain/runtime.py": {
+      "bytes": 174404,
+      "git_blob": "49a864624b5cf55ccabcf766668f4336784da87c",
+      "sha256": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c"
+    },
+    "tests/unit/brain/test_runtime.py": {
+      "bytes": 20898,
+      "git_blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+      "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33"
+    },
+    "tests/unit/service/canary_status_fixture.py": {
+      "bytes": 10989,
+      "git_blob": "6c48e7fffc6f3e9b3f68db77720e3acddae51a9d",
+      "sha256": "6719d3f4aab2b02cca05bd27ab4e107a9ffc595ec47c24d3dce91b0e20f96071"
+    }
+  },
+  "dry_apply_scope": "Standalone exact Git raw recipient preimage outside repository discovery; no index writes.",
+  "failure_source": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "first_failure": "Runtime.cancel's CALL_CANCEL attempts the still-failed Channel during fixture __aexit__; Channel.send raises the actual new OSError('synthetic uncertain delivery').",
+  "first_static_attempt": {
+    "lint": "Two inherited test assertions needed wrapping after adding four spaces of nesting; both now carry the same AST.",
+    "manifest_sha256": "c39d327a6edf1ea6026068fed40cb7bc31b69ccfa5168deebf69e400ca26f6e3",
+    "mypy": "Initial projection imported 6ef canary_status_fixture without the already-current start_owners argument. Current normal imports use the verified 441973 worktree."
+  },
+  "invariants": [
+    "Original rig async body and every debt/no-CALL/automatic or HUMAN admission assertion retained exactly by AST.",
+    "Final body-completed witness gates accepting only exact OSError type and fixed args from cleanup; all earlier or other errors re-raise unchanged.",
+    "Returning from teardown without the expected error fails the test. No fixture/global helper, runtime, timeout, transport/funds/debt, or case-count change."
+  ],
+  "normal_import_worktree": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-normal-final-production",
+  "patch": {
+    "bytes": 6766,
+    "path": "source.patch",
+    "sha256": "b9aca5bc60021471121b0f55b85468f6e6aef09531d21505df0f996555bddedf"
+  },
+  "receipt": "QUAL-P7-GUARD-PUBLISHER-6EF3-B-XB-20261203",
+  "recipient": "441973f4be408631ca7d1dc9f0dc39c21b49ed62",
+  "same_preimages_as": "3266ee58b94d099367d23908d226bf24a1c220d7",
+  "scope": {
+    "tests/unit/service/test_brain_canary_schedule.py": {
+      "after": {
+        "bytes": 46287,
+        "git_blob": "5dbc4ae404dd73448ce2cfe9cd6e25cef9d9cc15",
+        "sha256": "d085f3844f94a527973a2abcc030a0118c6e81cde81936b9b2830ff6f0f76421"
+      },
+      "before": {
+        "bytes": 45774,
+        "git_blob": "2b1d88cd590d6d63d72f78016ae3f2b43f94641d",
+        "sha256": "96d26da5c66e1afa2b977c0286beee4eaaf2626c1bcb15b09684cd534bcfdd0b"
+      },
+      "node": "test_failed_human_future_keeps_original_debt_ahead_of_automatic_work"
+    },
+    "tests/unit/service/test_brain_human_canary.py": {
+      "after": {
+        "bytes": 10369,
+        "git_blob": "08a116a9c4b1e3ccc328b0c1a3b55acdc2767e3b",
+        "sha256": "f9586b51cc7ce19ad16711bea239b16ebbd38d68995485d8f8d0c224a58ddc47"
+      },
+      "before": {
+        "bytes": 9772,
+        "git_blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+        "sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815"
+      },
+      "node": "test_failed_future_does_not_retire_original_uncertain_delivery_debt"
+    }
+  },
+  "state": "UNAPPLIED_RUNTIME_UNRUN",
+  "static": {
+    "actual_recipient_apply_check": 0,
+    "apply_check": 0,
+    "compile": 0,
+    "format": 0,
+    "mypy_strict_normal": 0,
+    "ruff": 0
+  },
+  "static_reports": {
+    "actual-recipient-apply-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual-recipient-apply-check.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apply-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apply-check.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stdout.txt": {
+      "bytes": 44,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "ruff-format.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-format.stdout.txt": {
+      "bytes": 26,
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    "ruff.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "static_scratch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\canary-uncertain-close-441973-final",
+  "trace_lines": [
+    [
+      1138,
+      1171
+    ],
+    [
+      1375,
+      1408
+    ]
+  ]
+}

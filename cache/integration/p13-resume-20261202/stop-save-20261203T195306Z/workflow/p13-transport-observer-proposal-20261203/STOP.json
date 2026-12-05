@@ -1,0 +1,19 @@
+{
+  "status": "STOPPED_WIP",
+  "date": "2026-12-03",
+  "reason": "Explicit user STOP/SAVE-SYNC; resume only on explicit user request",
+  "owner": "/root/p13_runtime",
+  "proposal_status": "PROPOSAL_UNAPPLIED; NOT CLOSED0",
+  "source_afterimages_changed_since_last_packet": false,
+  "late_attach_fix_written": false,
+  "unresolved_review_finding": "P2: attaching observation while original Httpx2Transport._in_flight is positive does not mark sticky coverage loss; the pre-existing request captured no new observation. The proposed repair was not started.",
+  "preserved_patch_sha256": "25dd65db108b23ae4bf4f51877d319b056d9700ffc116cf1ab13f02df632c676",
+  "preserved_manifest_sha256": "027e5d8c4cca2bf43fcb6308c2cfec8e5dc733415cb4edb224dafb8f4e573ec2",
+  "patch_manifest_consistency": "Consistent frozen packet; source review still has the stated P2",
+  "prior_static_results": "compile/Ruff/format/mypy-shadow/git-apply-check PASS for the preserved packet only; tests/runtime/import execution UNRUN",
+  "author_or_qualification_carrier_writes": false,
+  "owned_known_running_tool_sessions": [],
+  "owned_child": "observer_fixture completed; no active owned child known",
+  "save_only_delta": ["STOP.json"],
+  "sync_owner": "Root; no child sync instance or watcher"
+}

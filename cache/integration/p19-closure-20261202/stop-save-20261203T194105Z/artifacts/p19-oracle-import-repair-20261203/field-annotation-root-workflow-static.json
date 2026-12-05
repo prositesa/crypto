@@ -1,0 +1,67 @@
+{
+  "helper": "aa23855dfeb906bdad48462f9ea8f1d6bfeafd95a5cabc4b4c7521f26d325253",
+  "controller": "ac47ddd77d425b44bf2573a7862225aa5bc090a1db733f30493aa6a339d3fece",
+  "checks": [
+    {
+      "name": "helper_binding_lint",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--isolated",
+        "--select",
+        "F",
+        "--no-cache",
+        ".cache\\p19-oracle-import-repair-20261203\\field-annotation-fix\\candidate.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "controller_ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_p19_oracle_reexports.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "controller_format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_p19_oracle_reexports.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "controller_mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        ".cache\\p19-oracle-import-repair-20261203\\field-annotation-fix\\test_p19_oracle_reexports.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "behavior": "UNRUN",
+  "review": "PENDING_SAME_REVIEW"
+}

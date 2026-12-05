@@ -1,0 +1,251 @@
+{
+  "state": "FROZEN_CACHE_CANDIDATE",
+  "base": "13643cf6a4b48c385b9c7435a46064ab1414154a",
+  "source_origin": "same prositesa/crypto repository; no third-party code/dependency added",
+  "parent_frozen": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-join-13643-20261203",
+    "patch_sha256": "678af4c79c9c903321c37bea71b6eb57225f6b17a075b75a1a1c04b69ed9b17c",
+    "preserved": true
+  },
+  "corrected_parent_regression": "678 awaited the raising helper in an inner finally; a canary-close primary could be replaced before market_error assignment. This candidate captures only that owned join outcome verbatim and uses the original outer canary/component cleanup/error paths.",
+  "source_patch_sha256": "a212d0f25b5c564b2ebbfbf8ea3ef595d942616873b0ff48061f4508e890e278",
+  "source_patch_bytes": 123626,
+  "from_parent_patch_sha256": "d23c5a86b00bdeeeb10f957b7260bacd391ff90ea973478e39c59418e78a0239",
+  "from_parent_patch_bytes": 8047,
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "before_git_blob": "989b8b0f3dc09e948be0d1e721684fa9f7161285",
+      "before_sha256": "5c6d6d651ede29c1c96bcff6a96acd65497b2e4cb2b5d00ef9aba59dc7ae6b6b",
+      "parent_lf_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+      "after_candidate_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+      "after_candidate_bytes": 38726,
+      "after_lf_git_blob": "ba2d54a8d8bb03110d72a2e35e71b3c2442d0abf",
+      "after_lf_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63"
+    },
+    {
+      "path": "src/trader/agent/brain/daily_snapshots.py",
+      "before_git_blob": "d311ab1d51f3d1d147e40fc4cd83477ddd8f2589",
+      "before_sha256": "2e64e3746095fee55b3f8d7ffae31433676c55d4db87ee4f8d924e81316fdd73",
+      "parent_lf_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b",
+      "after_candidate_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b",
+      "after_candidate_bytes": 14159,
+      "after_lf_git_blob": "0b1af0de7f55d6f4902216a44d577b0502c06564",
+      "after_lf_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b"
+    },
+    {
+      "path": "src/trader/sys/service/brain_snapshots.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6",
+      "after_candidate_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6",
+      "after_candidate_bytes": 3978,
+      "after_lf_git_blob": "d6ed48f9c8d73cd07fa2cd597c3da2e7a61ccee8",
+      "after_lf_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6"
+    },
+    {
+      "path": "src/trader/config/brain_keys.py",
+      "before_git_blob": "db1dc3e8c2ee55114fc3dcab29350ed25ae571ae",
+      "before_sha256": "20d248fd061a943807c5fe86a4fd478919cb6287ef44432bf093df029e066915",
+      "parent_lf_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "after_candidate_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "after_candidate_bytes": 10766,
+      "after_lf_git_blob": "b87cdf86a3c1f94e1340164d4ee6aadf870f64f5",
+      "after_lf_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d"
+    },
+    {
+      "path": "src/trader/agent/brain/final_labels.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "after_candidate_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "after_candidate_bytes": 20836,
+      "after_lf_git_blob": "d34eaa99b60710f60097260451995c8db3d22148",
+      "after_lf_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0"
+    },
+    {
+      "path": "src/trader/agent/brain/labels.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "after_candidate_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "after_candidate_bytes": 437,
+      "after_lf_git_blob": "9fa455cfdd0f57d82374a0e0d88fdaaabd8093ba",
+      "after_lf_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f"
+    },
+    {
+      "path": "src/trader_domain/brain_final_label_state.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "after_candidate_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "after_candidate_bytes": 7366,
+      "after_lf_git_blob": "6f3e42d144275ed7bbcddea0526ec2d6e8f5f7bd",
+      "after_lf_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92"
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "before_git_blob": "f8e76101b5d55245f6a270ab01148df5ae796043",
+      "before_sha256": "e904d0a6731d7ecd7881845c9a7e9552c1f9ac6be0e202c162a4c4f1f96bbf6c",
+      "parent_lf_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "after_candidate_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "after_candidate_bytes": 17230,
+      "after_lf_git_blob": "f5a610b37bbf8a79a8e721a27aa98c049f94dbd6",
+      "after_lf_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_git_blob": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+      "before_sha256": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+      "parent_lf_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "after_candidate_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "after_candidate_bytes": 144942,
+      "after_lf_git_blob": "1931168aa5604650e730b065eff83fc4154f3344",
+      "after_lf_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780"
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "before_git_blob": "21a468b5480b903fc901f6b5598995d91b72380e",
+      "before_sha256": "e5d13a5037b5dab3fc9205f70384bf670606e09526244ae3e49c46a1644da94e",
+      "parent_lf_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "after_candidate_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "after_candidate_bytes": 64431,
+      "after_lf_git_blob": "bd661e77b54a39cf4d1be4dd6bf7b6075502d37d",
+      "after_lf_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "before_git_blob": "799cca9650f9a250ced8b626f3d4e7e06f1dacd0",
+      "before_sha256": "b2d13643767e02d3f4544ad76c44b98b4fcd4351a13b5d9c355ffdb71ee7a1a5",
+      "parent_lf_sha256": "168d24e4b21037e8c975fdceb17574dc6f2ac546304e8a60f917952b9106d563",
+      "after_candidate_sha256": "d658a8d049c3334d2cf3d2c93cb7a6d7edcdc63d9eeb39a9bb7add6f668f77ee",
+      "after_candidate_bytes": 42742,
+      "after_lf_git_blob": "9e678ad1ad5b951645d4886ea096855280533c65",
+      "after_lf_sha256": "d658a8d049c3334d2cf3d2c93cb7a6d7edcdc63d9eeb39a9bb7add6f668f77ee"
+    },
+    {
+      "path": "tests/unit/service/test_p7_daily_production.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e",
+      "after_candidate_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e",
+      "after_candidate_bytes": 19510,
+      "after_lf_git_blob": "cf240c63d1a1903c807b490d0ff677e4ab00cc54",
+      "after_lf_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e"
+    },
+    {
+      "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "eaf254ff47e2859a5fd6a02a8fed8177fd0971b4584a584f9c94b0c4b404b728",
+      "after_candidate_sha256": "a9edac5f39b4af931acadc6542391a288188a856ba3b24629dd34763824cb058",
+      "after_candidate_bytes": 20627,
+      "after_lf_git_blob": "97eac49015ce733ff03004949ba989bcb2b9da09",
+      "after_lf_sha256": "a9edac5f39b4af931acadc6542391a288188a856ba3b24629dd34763824cb058"
+    }
+  ],
+  "affected_from_parent": [
+    "src/trader/sys/service/brain.py",
+    "tests/unit/service/test_p7_daily_tail_controls.py"
+  ],
+  "verified_actual_contract": {
+    "source_sha256": "d658a8d049c3334d2cf3d2c93cb7a6d7edcdc63d9eeb39a9bb7add6f668f77ee",
+    "owned_join_call_count": 1,
+    "join": "BrainRuntime._join_cleanup(task, allow_cancelled=True)",
+    "catch_type": "BaseException",
+    "catch_scope": "ONLY the owned join await",
+    "capture": "market_error = original caught object/group",
+    "capture_verbatim_verified_ast": true,
+    "gather_calls_in_method": 0,
+    "task_exception_inspections_after_join": 0,
+    "all_other_canary_cleanup_ast_equal_f153": true,
+    "existing_runtime_changed": false,
+    "scoped_style_annotation": "BLE001 only at the necessary deferred owned-join capture; no global config, typing ignore, raw logging or new worker"
+  },
+  "causal_controls": {
+    "new": "test_actual_canary_market_and_component_failures_all_survive_original_cleanup",
+    "constructor_closure": "actual Runtime/SettingsFile/AccountContextPublisher/CoreInvocationProducer/HumanCanaryOwner/AutomaticCanaryOwner, all same journal/clock; context identity explicitly unavailable, no native facts/approval supplied",
+    "actual_fault_boundaries": [
+      "original market subscription retirement task",
+      "actual AutomaticCanaryOwner.close after its original close returns",
+      "actual Runtime.close after its original close returns"
+    ],
+    "expected_objects": "BRAIN_CLOSE_FAILURES retains exact canary + market objects and exact subsequent component object as cause, with original owners closed",
+    "prior_caller_cancel_node_and_helpers_ast_unchanged": true,
+    "all_behavior": "UNRUN"
+  },
+  "preserved": [
+    "incremental/config/physical-journal I/O fixes and eleven other files byte-identical",
+    "all outer canary/component branches remain original f153 AST",
+    "caller cancellation group retained verbatim",
+    "Runtime/Budget/native completion/account publisher untouched",
+    "MF/permission/schema/policy/window/mode/Hbook/authority associations unchanged"
+  ],
+  "controls": {
+    "declared_nodes": [
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_cold_or_insufficient_history_publishes_only_computed_rows",
+        "declared_cases": 2
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_due_unknown_cutoff_and_restart_once_per_day",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_partial_restart_retains_original_policy_prefix_and_output",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_new_weight_settings_use_original_human_writer_and_preserve_unset_legacy_scope",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_refuses_another_settings_journal",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_complete_day_reads_only_verified_tail_and_reuses_the_one_index",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_local_settings_refusal_is_typed_hold_with_its_original_cause",
+        "declared_cases": 2
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_pack_store_debt_is_fatal_and_never_a_local_settings_hold",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_completed_market_fault_surfaces_after_all_original_cleanup",
+        "declared_cases": 2
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_caller_cancel_at_market_terminal_delivery_retains_fault_and_full_cleanup",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_actual_canary_market_and_component_failures_all_survive_original_cleanup",
+        "declared_cases": 1
+      }
+    ],
+    "declared_case_count": 14,
+    "status": "ALL_UNRUN"
+  },
+  "static_result_sha256": "432889b6818d06e58164f7b19157767b22ca9c6d3d531fde4f1ec3aeec1e08d2",
+  "product_git_writes": false,
+  "functional": "UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN",
+  "phase_acceptance": false
+}

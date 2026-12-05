@@ -1,0 +1,128 @@
+{
+  "status": "CANDIDATE_ONLY_NOT_APPLIED",
+  "owner": "/root/p13_resume_runtime/wlw_retirement",
+  "author_root": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202",
+  "author_head_from_parent": "2dd4229204736405aff0041849489ba45c21ca8f",
+  "path": "tests/architecture/test_working_limits_writers.py",
+  "before": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-wlw3-retirement-candidate-20261203\\before\\tests\\architecture\\test_working_limits_writers.py",
+    "bytes": 53786,
+    "sha256": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5"
+  },
+  "after": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-wlw3-retirement-candidate-20261203\\after\\tests\\architecture\\test_working_limits_writers.py",
+    "bytes": 49459,
+    "sha256": "3adda48db905508b4466e6593ce0c719d2ed63f0612fd58d0fd7ccef962c0b58"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-wlw3-retirement-candidate-20261203\\wlw3-retirement.patch",
+    "sha256": "a4e576f72ab1345d25f86efb6ed4ad7d57f89aa0bc2aaede3ddfd5ddb0aa497b"
+  },
+  "removed": {
+    "rule": "WLW-3 whole-state DATA/restore-origin fence",
+    "maker_entries": [
+      "RiskState",
+      "restore_state",
+      "risk_state.from_record"
+    ],
+    "reserved_strings": [
+      "RiskState",
+      "restore_state"
+    ],
+    "restore_grants": 7,
+    "dedicated_seed_cases": 7,
+    "restore_only_mixed_cases": [
+      "SQL validate-again",
+      "durable copy-again",
+      "durable from-data"
+    ],
+    "restore_allowlist_census": "RESTORE_ROWS paths/rules/count and RiskState.start exemption",
+    "obsolete_symbols": [
+      "STATE",
+      "ENGINE",
+      "R8_ENTRIES",
+      "_RESTORE",
+      "RESTORE_ROWS"
+    ]
+  },
+  "preserved": {
+    "rules": [
+      "WLW-1",
+      "WLW-2"
+    ],
+    "write_seed_cases": 66,
+    "writer_grants": 13,
+    "unchanged_ast_names": [
+      "WRITE_RULES",
+      "WRITER_ROWS",
+      "R8_WRITERS",
+      "NEVER_WRITER_ROOTS",
+      "TYPE_CHECKS",
+      "TYPE_TESTS",
+      "CONSTRUCTORS",
+      "DERIVING",
+      "COPY_CALLS",
+      "MUTATING",
+      "MUTATING_CALLS",
+      "_working_names",
+      "_named",
+      "_annotations",
+      "_module",
+      "_string",
+      "_class_of_working",
+      "_names_a_type",
+      "_working_attribute",
+      "_call_write",
+      "_attribute_write",
+      "_string_write",
+      "_write",
+      "scan_working_writers",
+      "_r8",
+      "admit",
+      "LOOSENING",
+      "INSERTED_LOOSENINGS",
+      "SEEDED_WRITER",
+      "test_a_loosening_appended_to_risk_state_is_caught",
+      "test_a_loosening_inside_a_granted_function_is_caught",
+      "test_a_row_admits_its_own_finding_only",
+      "test_a_named_row_admits_the_learning_writer_and_nothing_else",
+      "test_every_row_admits_exactly_its_count"
+    ],
+    "mixed_controls_retained": [
+      "SQL working-copy WLW-1",
+      "durable working-copy WLW-1"
+    ],
+    "maker_and_string_subset_ast_exact": true,
+    "all_WLW1_WLW2_seed_cases_ast_exact": true,
+    "aliases_and_real_loosening_controls_ast_exact": true
+  },
+  "changed_or_removed_top_level_names": [
+    "RULES",
+    "ENGINE",
+    "STATE",
+    "MAKERS",
+    "R8_ENTRIES",
+    "STRING_RULES",
+    "_maker_use",
+    "_RESTORE",
+    "RESTORE_ROWS",
+    "ROWS",
+    "VIOLATING",
+    "_MAKERS",
+    "_STRINGS",
+    "test_the_writer_rows_are_the_r8_resets_and_tightenings",
+    "test_a_writer_row_names_r8_or_the_learning_path_and_never_a_tool",
+    "test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutation",
+    "test_durable_copy_registration_admits_only_its_one_verbatim_copy"
+  ],
+  "checks": {
+    "before_pin": "MATCH",
+    "ast_parse": "PASS",
+    "compile_only": "PASS",
+    "production_imports_executed": false,
+    "tests_executed": false,
+    "source_unchanged": "MATCH"
+  },
+  "runtime": "UNRUN",
+  "handoff": "No competing writer for this path found; parent checked remote P6/P19 no path delta. No Git/sync/SQL/runtime/checker/pytest writes."
+}

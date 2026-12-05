@@ -1,0 +1,48 @@
+{
+  "formatted_via": "Ruff binary stdin + normal authorized in-place write; no ACL/attribute changes",
+  "files": [
+    {
+      "path": "src/trader/store/snapshot_cycle.py",
+      "file_attributes": 32,
+      "before": "86df68e32aea2e194b0c452d0e01f23a462853be3a30c776faa62e5087ca36ed",
+      "after": "b1b09bb10e12893421148ab1e9206300efbe4f3ece5c98bfd28a7edb548e0fdb",
+      "format_ast_unchanged": true
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_cycle.py",
+      "file_attributes": 32,
+      "before": "156a65a137ad29928e5b01ee6191640c4b0dfe1ee8b00bd4d83d1b738210b5f0",
+      "after": "0804937bb19ef0e19e834ceda3c98ce792543f574c0050a2271900d360b6b503",
+      "format_ast_unchanged": true
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "strict_mypy3": "REUSED_PRE_FORMAT_PASS_AST_UNCHANGED",
+  "behavior": "UNRUN"
+}

@@ -1,0 +1,469 @@
+{
+  "base": "5451d906c599f073063705701a2a990573b58ad9",
+  "claim": "ffbabc3c262f2577da0dc8b99974096076c2e670",
+  "head": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "tree": "344023d071f3f92454ef92d6464a5c9652b4d7cd",
+  "branch": "codex/p9-native-time-cohort-5451",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-native-time-cohort-5451",
+  "grade": "SOURCE_PROPOSAL_HOST_STATIC_GREEN_FUNCTIONAL_OPEN",
+  "cohort_source_review": "PENDING_SAME_INTEGRATED_REVIEW_NOT_INHERITED",
+  "linux_native_tests": "UNRUN_ON_THIS_COHORT",
+  "runtime_paid_private_calls": 0,
+  "layers": [
+    {
+      "name": "bridge",
+      "before": "259a9acdf38794e79dcab26df0ba3e899db1c421^",
+      "after": "259a9acdf38794e79dcab26df0ba3e899db1c421",
+      "patch_sha256": "500a2572b52050bf7718f5922fbabf5e265a9bcd389aee261456bcf97c29d612",
+      "patch_bytes": 86303,
+      "apply_check": 0,
+      "apply": 0
+    },
+    {
+      "name": "lifetime",
+      "before": "259a9acdf38794e79dcab26df0ba3e899db1c421",
+      "after": "76073295456f870cbfe1a73986ae290b85b6b284",
+      "patch_sha256": "c5fe20d1b4dc80fffcf06f6a3847e9f09ba24bc313758fb16c35eb2e3c57a1d6",
+      "patch_bytes": 41981,
+      "apply_check": 0,
+      "apply": 0
+    },
+    {
+      "name": "ordinary_time",
+      "before": "3354acddf87528a6eec41a44a1a119b96975d6c5",
+      "after": "bd6ae8c14503a1fc9e5cac437d148732d5d8df8f",
+      "patch_sha256": "0e85c89a1c4e27934aacae2d30a7915038725d73c8ca8a02f9b874e7fbcc7a5e",
+      "patch_bytes": 72686,
+      "apply_check": 0,
+      "apply": 0
+    },
+    {
+      "name": "owned_role_cap",
+      "before": "8afd616ea9fbc387c47354cc98a6c42af9ab2e61",
+      "after": "c922aaeec9349a1a5c9fadafa9613ee60c9cea18",
+      "patch_sha256": "4977e0b26ed22a979bfc794aabc84d19ca3846edabcf6e998db6c832bc654dc9",
+      "patch_bytes": 7262,
+      "apply_check": 0,
+      "apply": 0,
+      "new_original_test": {
+        "path": "tests/unit/brain/test_pre_final_clock.py",
+        "source": "c922aaeec9349a1a5c9fadafa9613ee60c9cea18",
+        "sha256": "87cdb534598c3ed227121c970e1b0ead291d4ec07749459b1ba145e27dae212f"
+      }
+    },
+    {
+      "name": "post_submit_test",
+      "before": "17cf0f1aab720fb2f3c0b5325c507777c6faef96^",
+      "after": "17cf0f1aab720fb2f3c0b5325c507777c6faef96",
+      "patch_sha256": "68ff9fcd168edf0c00e62b7037910159c6c910096b70a743dde7561731691f87",
+      "patch_bytes": 7090,
+      "apply_check": 0,
+      "apply": 0
+    }
+  ],
+  "files": {
+    "src/trader/agent/brain/budget.py": {
+      "before_blob": "570cbb7dcc7117863e0980a9514c0a8524040402",
+      "after_blob": "4234f215d7ba6d9ef24a345e63661eea9afb44a7",
+      "before_sha256": "7531df45c6814c8b070ee89a258929200f8ff83c50ed760ad9bfcffde3882522",
+      "after_sha256": "a2ce6f54fb808893e2d74cf6ade21070a230f8e4157d0f98ff52c1bae5589898",
+      "bytes": 26699
+    },
+    "src/trader/agent/brain/check.py": {
+      "before_blob": "98c45d9e9aa8a5f5786fdb731a323edf6c28a07a",
+      "after_blob": "ee17c9d6f99554199cdd1e94fc89a1a3cb06993d",
+      "before_sha256": "45db507fbd52d1deeb133ce4fbe2e6619df468464972c99a582bcc587738beab",
+      "after_sha256": "54a4d5c97c7eb8bbf825d9bb4acbcdc0412af83eca209213ab304eff73b364c1",
+      "bytes": 13469
+    },
+    "src/trader/agent/brain/completion.py": {
+      "before_blob": null,
+      "after_blob": "5ac5f90fc44009f49bfc015b7ccc2dda02be2cab",
+      "before_sha256": null,
+      "after_sha256": "4128571cda412d63966aefb03e9a0b00cb7c25fdb73da2755af4f4c2a107f8e4",
+      "bytes": 5660
+    },
+    "src/trader/agent/brain/discussion_engine.py": {
+      "before_blob": "9dfa6e019749e240fd2c9577db6274ac8d3e2dd2",
+      "after_blob": "1953527e1868c5095678aa20ad9a78ea40da667f",
+      "before_sha256": "af7dcbc329205eda22f0da0a90e0666e43d081ca1b09b3c19f72cac1f6bbe9a6",
+      "after_sha256": "cb1e02c5c70ba24dd0403e8b8f44b24e76c0f544c8d57715b3a0aa2a18bd1e1f",
+      "bytes": 64939
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "before_blob": "b47cf8c2a746f517ce712453485c8ef1bff0a517",
+      "after_blob": "67e205cf076e5677f06f8ec1d39f952012afc101",
+      "before_sha256": "03f9dc8d66f24fd89f8bdeb50a7534b221f3eb59098644c8823e0e75a85c1d31",
+      "after_sha256": "f459bf6729d76e3397bcbd3078f84bf8c12ec3c9090f9031e7a34b91e120a1fa",
+      "bytes": 266845
+    },
+    "src/trader_domain/brain_records.py": {
+      "before_blob": "743474781cda060f745fb7acf37c23fe7d1492ef",
+      "after_blob": "c110bde19f9c13cbfcc68bcdee1874d2da00274f",
+      "before_sha256": "910f480a5f39fdafa9590dad21aa6898aeeb960214db9e67c1b42bb4741f7068",
+      "after_sha256": "24aaea6e6ab778f7fd0813c158418a6a2ad4bb92cbf661d7f3b684a480e85e72",
+      "bytes": 168685
+    },
+    "src/trader_domain/brain_wire.py": {
+      "before_blob": "7463c6cc4f4abdd7bf23cc6ca61b525ebe7a5818",
+      "after_blob": "56ee1c9b6b04719671348ba5e14e7c60fc016940",
+      "before_sha256": "cda3c93ef9ca86a010b91b7c1bc239e96bbddc7c629b08ba3f2062b8cc2b22fd",
+      "after_sha256": "63b399ae7c125ef4dc0f0e463cb63cbb3e9433c5ffb1b5fc26fb1ef2072f583b",
+      "bytes": 79170
+    },
+    "src/trader_harness/supervisor/attest_client.py": {
+      "before_blob": "c601e02dfa322b36786fd44fb44707de4bf9cfe0",
+      "after_blob": "e5d5f896bd53d860ebfb0a2d11b73d6f668e7265",
+      "before_sha256": "0a9cb80cb4dfb57e6e145c9275d510691cc0b42e5623eb6c5d9e78711c5ae4a9",
+      "after_sha256": "88c40f957679c58a26fa868b16e9d234964c7ccdaf50d601c61a2a9344ff25ed",
+      "bytes": 49138
+    },
+    "src/trader_harness/supervisor/attest_result.py": {
+      "before_blob": "2f6d13ee5b1ac10c644c4a0a2931609b803ed79a",
+      "after_blob": "f5a3e00737ea2504938425c9429863671f918e81",
+      "before_sha256": "b7af5e9b9cf86cb58a7044b8dd9d598bcb4c8376790868370a67428668e4cdc0",
+      "after_sha256": "b1efd9945ebeb1e3c7de72799f03f12fc8081b9dca8b99921b94c4b9b5137115",
+      "bytes": 12206
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "before_blob": "19d8b41e85e96d28ce15d983ab5c6932b50b370a",
+      "after_blob": "79d57957dd5d8f897fe5dd0abb4fba2a21872eda",
+      "before_sha256": "8bc28dc58d4322c2147b696913bb8ca134689de868938cb03973bfd0bac11785",
+      "after_sha256": "326d5d52be245ec5a0dee344f699c2d3cd49f933af018f8d2363db2392913731",
+      "bytes": 33338
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "before_blob": "c2389dd000c7c9a15b4e05ae4d55ab0916bf9a3a",
+      "after_blob": "e9fe817ae8565b076ada72f8b6a1287b249af57a",
+      "before_sha256": "6295d899646c26afa590fd7474b3a3d990859f2b9d20db26fd99adce315d6e01",
+      "after_sha256": "598e33565af90576bcca5a45136c14cea6267ca2fabc5e426376816385075e4d",
+      "bytes": 17319
+    },
+    "src/trader_safebox/attestd/accounts.py": {
+      "before_blob": "48a4946f76a659441477ca6c42c69ee776317d0f",
+      "after_blob": "f56bffcac1023df48d64e0550a098383bcbbcd39",
+      "before_sha256": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec",
+      "after_sha256": "29c5d7d3bad03b778f3b347044efa6372a8dc08d84b353300b0e45dcaafff912",
+      "bytes": 29457
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "before_blob": "e71730bac56018fb5ea8241233b6442eaa05ef92",
+      "after_blob": "75ab19805d37d743e7ad9ec5c0e9ede090ce57f2",
+      "before_sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd",
+      "after_sha256": "448f6dea7acf299034d50e310990d5f636141c1ebf6161a02b57298b0e32cc42",
+      "bytes": 16389
+    },
+    "src/trader_safebox/attestd/native_terminal_contract_proposal.py": {
+      "before_blob": null,
+      "after_blob": "ae3df4a5c3bad07dd5b69f824e495c0237e9142d",
+      "before_sha256": null,
+      "after_sha256": "2e4951027a9a07d549218af2fb8ef06bc9af06645fbdfcff0dd251144d2ceec5",
+      "bytes": 2718
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "before_blob": "785964af4c7bad13e3cadb8dfcd8e877f220fb7c",
+      "after_blob": "8bea10825f3227dc39e984d07096fad93d4758d2",
+      "before_sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63",
+      "after_sha256": "9c62781d33dbc88a1fdf911c794ee9174694fbaf119082d0b26e06c4c0fe89a6",
+      "bytes": 49119
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "before_blob": "3fb06730f1bd8b6736575dd055973b904e3aff7d",
+      "after_blob": "359837fd9d998a5753451184430d73e96285cda6",
+      "before_sha256": "24191f37c56762f72a856cb83e500b1181bb8cb86a8953f991f18ede430e4bfe",
+      "after_sha256": "1fe6cc1bf4cd492f8f8fb030599c89a62a3fd8eeeb24f57295e8cbf548913335",
+      "bytes": 52159
+    },
+    "tests/safebox/attestd/test_native_completion.py": {
+      "before_blob": null,
+      "after_blob": "cc7d393fbd93e5d032ad3171c13029c00ee1125a",
+      "before_sha256": null,
+      "after_sha256": "5168a522648667c7c8f126eccf587a74c2d43d9074518e5f0966a18cdab068ff",
+      "bytes": 5739
+    },
+    "tests/safebox/attestd/test_native_completion_cancellation.py": {
+      "before_blob": null,
+      "after_blob": "1eb9e6ae1b9d6aeaf3173ffa9b625eb2a8d8d27b",
+      "before_sha256": null,
+      "after_sha256": "3ed6789e43663f30b88eabf5769881ae2f211982fa55aa4e8a084d5bfeb94c12",
+      "bytes": 6979
+    },
+    "tests/safebox/attestd/test_native_completion_lifecycle.py": {
+      "before_blob": null,
+      "after_blob": "b5868c708b2820024c140e5428cec97a27974740",
+      "before_sha256": null,
+      "after_sha256": "815c7b3d73f93cf7e70286a9e0b263cfe906bd03c3cb88a834b00a5d26d47f73",
+      "bytes": 12693
+    },
+    "tests/unit/brain/test_native_completion_bridge.py": {
+      "before_blob": null,
+      "after_blob": "ec2546528312100b2e80b759d8a3d688078c2c9e",
+      "before_sha256": null,
+      "after_sha256": "425bf9bea6c45dbb40b1d2201ac2bd7980bb7d4bdfcbb8c26409858dbef7cd53",
+      "bytes": 11218
+    },
+    "tests/unit/brain/test_native_completion_exchange.py": {
+      "before_blob": null,
+      "after_blob": "8601582ed75532b5db544b819c6428a8f9c8ac55",
+      "before_sha256": null,
+      "after_sha256": "0892281bdfff65013c6c872c6ddf5c13bd5bf80a1470d0cc7f383d23a130998d",
+      "bytes": 10308
+    },
+    "tests/unit/brain/test_native_completion_lifetime.py": {
+      "before_blob": null,
+      "after_blob": "84e4f8e97347c4b2678b8c2becf512662720d98f",
+      "before_sha256": null,
+      "after_sha256": "a926f05925102d6478573ddcabf629f127a84128433aceef8af2f6a28327373d",
+      "bytes": 7031
+    },
+    "tests/unit/brain/test_ordinary_time_consumers.py": {
+      "before_blob": null,
+      "after_blob": "ae4363f1a7768af9209cc3e3458b9bbd3c97a8fb",
+      "before_sha256": null,
+      "after_sha256": "7095df6b9deacef47efaddcd0372a72502100c12fa30e92c0ef1bb8ad4bb98cc",
+      "bytes": 21242
+    },
+    "tests/unit/brain/test_original_window_consumers.py": {
+      "before_blob": "1e5b73e90bd4a64c12b37b92c823f05531e1f603",
+      "after_blob": "57710c96e41870c27919a38d7c52fcfe3b371769",
+      "before_sha256": "3a54abdf96e07f729b90bf29e40e81fc13aabaec983cb35aa40193543a9a9dad",
+      "after_sha256": "dfc90b91849d4d1641ba9d3e214a69d57277c05829066ba716ef495d0c6cd86a",
+      "bytes": 8515
+    },
+    "tests/unit/brain/test_post_submit_scope_cleanup.py": {
+      "before_blob": null,
+      "after_blob": "5f236a007c000d1a8dc9548669eb17d93844db7b",
+      "before_sha256": null,
+      "after_sha256": "652cb99c4feb3a10e78ef55557cf0e8f22d54af1c135b6afeab751dfe20f8b05",
+      "bytes": 6688
+    },
+    "tests/unit/brain/test_pre_final_clock.py": {
+      "before_blob": null,
+      "after_blob": "936d8f3e6e3d5d2f3950eab31505d953ce3d7185",
+      "before_sha256": null,
+      "after_sha256": "87cdb534598c3ed227121c970e1b0ead291d4ec07749459b1ba145e27dae212f",
+      "bytes": 14468
+    }
+  },
+  "interfaces": {
+    "src/trader_domain/brain_wire.py:NativeCallCompletionV1": {
+      "line": 466,
+      "fields": {
+        "call_payload_sha256": "call_payload_sha256: Sha256Hex",
+        "reason": "reason: Literal['EXITED', 'RSS_LIMIT', 'TIMEOUT', 'CANCELLED', 'DISCONNECTED', 'INVALID_CONTROL']",
+        "wait_status": "wait_status: Annotated[StrictInt, Field(ge=0, le=65535)]",
+        "peak_rss_bytes": "peak_rss_bytes: Count",
+        "exit_code": "exit_code: ExitCode | None",
+        "signal": "signal: SignalNumber | None"
+      }
+    },
+    "src/trader_domain/brain_wire.py:NativeCallOutputCompletionV1": {
+      "line": 498,
+      "fields": {
+        "type": "type: Literal['call.output'] = 'call.output'",
+        "version": "version: Literal['1'] = '1'",
+        "native_completion": "native_completion: NativeCallCompletionV1",
+        "output_document": "output_document: Annotated[StrictStr, Field(max_length=MAX_FRAME_BYTES)] | None",
+        "output_sha256": "output_sha256: Sha256Hex | None",
+        "unavailable_reason": "unavailable_reason: Literal[BrainReason.SANDBOX_UNAVAILABLE, BrainReason.CLI_ERROR, BrainReason.CANCELLED] | None",
+        "unavailable_code": "unavailable_code: Literal['native_output_unavailable', 'attestation_unacknowledged'] | None"
+      }
+    },
+    "src/trader_domain/brain_wire.py:BrainCallResult": {
+      "line": 530,
+      "fields": {
+        "request_id": "request_id: RequestId",
+        "outcome": "outcome: CallOutcome",
+        "reason": "reason: BrainReason | None",
+        "detail_code": "detail_code: WireCode | None",
+        "provider_id": "provider_id: ProviderId",
+        "account_id": "account_id: AccountId",
+        "model": "model: ModelId",
+        "model_reported": "model_reported: ModelId | None",
+        "cli_version": "cli_version: VersionText",
+        "output_json": "output_json: OutputJson | None",
+        "output_sha256": "output_sha256: Sha256Hex | None",
+        "started_utc_ns": "started_utc_ns: UtcNs",
+        "received_utc_ns": "received_utc_ns: UtcNs",
+        "latency_ms": "latency_ms: Count",
+        "usage": "usage: CallUsage",
+        "exit_code": "exit_code: ExitCode | None",
+        "signal": "signal: SignalNumber | None",
+        "stderr_sha256": "stderr_sha256: Sha256Hex | None",
+        "quota_until_utc_ns": "quota_until_utc_ns: UtcNs | None",
+        "lockdown_ok": "lockdown_ok: StrictBool",
+        "native_completion": "native_completion: NativeCallCompletionV1 | None = Field(default=None, exclude_if=lambda value: value is None)"
+      }
+    },
+    "src/trader_domain/brain_wire.py:InvocationMetadataV2": {
+      "line": 844,
+      "fields": {
+        "v": "v: Literal[2]",
+        "provider_id": "provider_id: ProviderId",
+        "runner_uid": "runner_uid: Annotated[StrictInt, Field(ge=0, le=2 ** 32 - 1)]",
+        "start_nonce": "start_nonce: StartNonce",
+        "call_id": "call_id: InvocationCallId",
+        "episode_id": "episode_id: EpisodeId | None",
+        "kind": "kind: InvocationKind",
+        "probe_only": "probe_only: StrictBool",
+        "request_sha256": "request_sha256: Sha256Hex",
+        "dispatch_record_hash": "dispatch_record_hash: Sha256Hex",
+        "scope_record_hash": "scope_record_hash: Sha256Hex | None",
+        "issued_utc_ns": "issued_utc_ns: UtcNs",
+        "deadline_utc_ns": "deadline_utc_ns: UtcNs",
+        "output_schema_id": "output_schema_id: SchemaId",
+        "schema_sha256": "schema_sha256: Sha256Hex | None",
+        "expected_charter_sha256": "expected_charter_sha256: Sha256Hex",
+        "original_call_window": "original_call_window: OriginalCallWindowV1 | None = Field(default=None, exclude_if=lambda value: value is None)",
+        "work_declared_record_hash": "work_declared_record_hash: Sha256Hex | None = Field(default=None, exclude_if=lambda value: value is None)",
+        "coordinator_declared_record_hash": "coordinator_declared_record_hash: Sha256Hex | None = Field(default=None, exclude_if=lambda value: value is None)"
+      }
+    },
+    "src/trader_safebox/attestd/native_terminal_contract_proposal.py:NativeCallTerminalV1": {
+      "line": 27,
+      "fields": {
+        "call_payload_sha256": "call_payload_sha256: str",
+        "terminal": "terminal: TerminalReceipt",
+        "call_output_document": "call_output_document: bytes | None = None"
+      }
+    }
+  },
+  "preservation": {
+    "protected_paths": {
+      "src/trader/sys/service/brain_account_context.py": "79d6cd1e28d6aa27b178b5cf9909efca9568125654387e212f00c811a75c1268",
+      "src/trader/sys/service/brain.py": "18cc81e24222f288ba9527ca7fa0cc7580ad2bba2ef0c87af29dd08f01ba92e9",
+      "src/trader/sys/service/brain_entry.py": "3db9a0290ea00bf0f60b388fb8be50e3973bc59e86d899425d45df2f4cc09cc6",
+      "src/trader/sys/service/brain_orders.py": "9fd8a385c98f2bd976a9360d52a8279b8ba83e130186ecc9271b24c7b8cfc516",
+      "src/trader_domain/brain_entry_terms.py": "ed769e87f8ece341d87258eaf402bc03ed3a538c5093cc7419af3b4e8117f8ca",
+      "src/trader_domain/brain_used_weights.py": "a4b8ed51b444e2b979ea655ac7ffcaab9ef6884d87a3ed588c6ac2ef60d14c60",
+      "src/trader/agent/brain/used_weights.py": "eb5b57063eaafa2d10c19555e7f754629b93ce8246b1361d0b13f5eb1d6322da",
+      "src/trader/sys/service/brain_admin.py": "161c3fc2f144aa3ff41e6592a044c06db54c2091e8fbd1e62bba193bec1ff587",
+      "src/trader/config/brain_keys.py": "d6e1de29268b3d6fe440566be2113687e432f4ab37a0930fa6a3083dd59b3744",
+      "src/trader/config/ollama_settings.py": "a14bf32c83c0674697490ee589a4b15b22c61b7f775f2af059930ea26211e6ac",
+      "src/trader_harness/providers/local/backend.py": "10cd43fb8d386706fc2edcf4eb2594e50b59930f9a1509fbbe8d06e695d71124",
+      "src/trader_harness/providers/local/ollama.py": "83b0ace92e3c0482af3a32f80d3501cedb8346309a555ef8108c9fa70438dc58",
+      "src/trader_harness/supervisor/startup.py": "00bb5e0c948c300ba45b4c512933e79cbd41be3d8d7a8e71dc172fb82b2f08cd",
+      "src/trader/agent/brain/scores.py": "4646a69124ac652783086a4dfe7030ad16e4247fa4e8e6596feefaa30e7a4394",
+      "src/trader/agent/brain/readviews.py": "08f488b79c44e597cf149b3d2d11d934e6e8e227caf64d0eca4b063a3221885e",
+      "src/trader/sys/service/management_entry_capture.py": "3672009946b399394ea7b13ea085cc3d44570027aefd4ac80355f24916865d49",
+      "src/trader/sys/service/paper_plans.py": "b853460e00a15995d48f6ce46d7d282fb2580da1f3da7049e9e8ab25377f4467",
+      "src/trader_domain/manage_params.py": "397bb7d2477986655c9dba5e6dc91d062bda82750a9849607ed68b2ed0747c2d",
+      "src/trader_domain/brain_catalog.py": "337790f3cf3a0ae72065761ed8dbae630abfae3861e6a0ecb4466112636f3e29",
+      "src/trader/agent/brain/daily_snapshots.py": "f414bc97ed721ce3938287a55683b17dcacbb9710b4e80e606ca01f2d1710dbd",
+      "deploy/router/brain_account_homes.py": "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2",
+      "deploy/router/brain_root_policy.py": "22fb8815364fcb6b498f588c480a32679b3429650a3495a60ba173203b5d37ab",
+      "deploy/router/brain_spawn_helper.py": "3d5c6ba5ad25f9943608cb8c27d7771dc4d2d23470c3273011f0275f7d25b247",
+      "deploy/router/supervisor_image.py": "0ed7b484cc54e31c558276473ba1d92cb3446d2ac311eb92ad80145d758eafd4",
+      "deploy/router/supervisor.py": "3ce97117879e3a3e4409dac0453c3429127949af122587a721948734bd1105f4",
+      "src/trader_domain/brain_invocation.py": "0f521cf893f28bd88e3d58eb6cad3fea582e303f761b09f044dc1c01d11bee29",
+      "config/settings/defaults.export.toml": "4bab65da606a6c427ddebce8f6f4f3d6106de261a6cd31f4cf53379ad82b3da0",
+      "src/trader/store/runtime.py": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "src/trader/sys/service/brain_cycle.py": "1a50f99622145ae696cc9279deaf8b313af48c41221b4ca992889b95e2052185"
+    },
+    "old_annotated_fields": 1308,
+    "old_annotated_fields_preserved": 1308,
+    "unmodified_old_functions_outside_owned_deltas": 651,
+    "manifest_foreign_rows_exact": 330,
+    "manifest_lock_records_exact": true,
+    "manifest_subjects": [
+      {
+        "path": "src/trader_safebox/attestd/accounts.py",
+        "old": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec",
+        "new": "29c5d7d3bad03b778f3b347044efa6372a8dc08d84b353300b0e45dcaafff912",
+        "kind": "existing_FILE_row"
+      },
+      {
+        "path": "src/trader_safebox/attestd/execution.py",
+        "old": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd",
+        "new": "448f6dea7acf299034d50e310990d5f636141c1ebf6161a02b57298b0e32cc42",
+        "kind": "existing_FILE_row"
+      },
+      {
+        "path": "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+        "old": null,
+        "new": "2e4951027a9a07d549218af2fb8ef06bc9af06645fbdfcff0dd251144d2ceec5",
+        "kind": "new_FILE_row"
+      },
+      {
+        "path": "src/trader_safebox/attestd/server.py",
+        "old": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63",
+        "new": "9c62781d33dbc88a1fdf911c794ee9174694fbaf119082d0b26e06c4c0fe89a6",
+        "kind": "existing_FILE_row"
+      },
+      {
+        "path": "tests/safebox/attestd/test_charter_binding.py",
+        "old": null,
+        "new": "fc1a9c7e48745e2c7aaec7d44a5bc450c2d9388253bf532dd23047aa3100c7a8",
+        "kind": "new_FILE_row"
+      },
+      {
+        "path": "tests/safebox/attestd/test_native_completion.py",
+        "old": null,
+        "new": "5168a522648667c7c8f126eccf587a74c2d43d9074518e5f0966a18cdab068ff",
+        "kind": "new_FILE_row"
+      },
+      {
+        "path": "tests/safebox/attestd/test_native_completion_cancellation.py",
+        "old": null,
+        "new": "3ed6789e43663f30b88eabf5769881ae2f211982fa55aa4e8a084d5bfeb94c12",
+        "kind": "new_FILE_row"
+      },
+      {
+        "path": "tests/safebox/attestd/test_native_completion_lifecycle.py",
+        "old": null,
+        "new": "815c7b3d73f93cf7e70286a9e0b263cfe906bd03c3cb88a834b00a5d26d47f73",
+        "kind": "new_FILE_row"
+      }
+    ]
+  },
+  "known_functional_open": {
+    "time_after_source_abbrev": "cbfd74b7",
+    "time_after_counts": {
+      "passed": 3,
+      "failed": 2,
+      "skipped": 0
+    },
+    "time_after_archive_sha256": "3c909c57b9d096614200849b15c5ee08865eeb26b605260527888e1e580d20ce",
+    "forward_first_cause": "PROV.STALE_RESPONSE before FINAL frame",
+    "rollback_first_cause": "UNMEASURED diagnostic representation truncated",
+    "cohort_after_run": "UNRUN",
+    "physical_retirement": "parent-owned qualification and actual retirement evidence not inherited by source composition",
+    "financial": "PAPER/FULL/bundle custody/EV/RR/app binding remain OPEN",
+    "time_after_source": "cbfd74b77158c60692247f99c97e17f7e02e8a1a"
+  },
+  "sync": "No sync/watch started; canonical packet waits for original sole coordinator. Code by candidate commit/push; no archive/deploy/PR merge.",
+  "artifacts": {
+    "composition.json": {
+      "bytes": 20588,
+      "sha256": "7a7899e3914c98a6e7dab7ebb5cfc68e5c5a7b5171f777016d7e05a04c139be2"
+    },
+    "format.log": {
+      "bytes": 27,
+      "sha256": "7715b02781372f8741fb309aee97a6483e689c9039f0d78081dd910f70b0256e"
+    },
+    "function-index.json": {
+      "bytes": 44030,
+      "sha256": "a82dab1403abd495690a983799bc6c1f5d8a7270b639642c295389ca150a21ab"
+    },
+    "mypy.log": {
+      "bytes": 44,
+      "sha256": "521e53066a363ec69a3862127d20de642114463485e6923ba593c38250537f8d"
+    },
+    "ruff.log": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "source.patch": {
+      "bytes": 223562,
+      "sha256": "cde50cf334256719d954a61c3606d89903cd9dd63566d3fc0c36a6468e116ddb"
+    },
+    "statics.json": {
+      "bytes": 6599,
+      "sha256": "60ba554d42a0625787c105e354ac3f50732d6ffc0080dbd4988c7c3abac96c2a"
+    }
+  },
+  "root_PR31_changed_by_this_task": false,
+  "remote_ref": "refs/heads/codex/p9-native-time-cohort-5451",
+  "remote_head_verified": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "tracked_and_untracked_status_verified_clean": true
+}

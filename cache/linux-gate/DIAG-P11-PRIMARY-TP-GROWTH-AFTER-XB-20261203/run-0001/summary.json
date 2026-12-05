@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P11-PRIMARY-TP-GROWTH-AFTER-XB-20261203",
+ "head": "46ef9ed4bee0bf0d2b1f840b4fcd5e8d2b7fd236",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[completed-target]"
+ ],
+ "started_utc": "2026-12-03T18:23:22.145256+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 205444,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 82.3,
+   "tail": "{\"files\": 2926, \"directories\": 212, \"skipped\": 0}",
+   "files": 2926,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 15.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[completed-target]",
+      "kind": "failed",
+      "fingerprint": "79fc9c6b03fa3d08289bd77f256043403d02a34afca3c5795fa39032bb903425",
+      "lines": [
+       "E   AssertionError: assert 0 == 1",
+       "E    +  where 0 = ManageState(quantity=Decimal('0.004'), stop=Decimal('81518.6'), best_mark=Decimal('82760'), best_at_ns=1760000000000000000, worst_mark=Decimal('82760'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=True, state_ver=0, tp_allocation=TpAllocation(prices=(Decimal('84001.4'), Decimal('85242.8')),"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

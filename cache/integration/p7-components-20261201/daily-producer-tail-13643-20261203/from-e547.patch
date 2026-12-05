@@ -1,0 +1,633 @@
+--- a/src/trader/agent/brain/scores.py
++++ b/src/trader/agent/brain/scores.py
+@@ -12,8 +12,8 @@
+ from typing import TYPE_CHECKING, Final
+ 
+ from trader.agent.brain.daily_snapshots import (
++    DailySnapshotIndex,
+     DailySnapshotRefusedError,
+-    daily_batches,
+     eligible_snapshot_entries,
+     expected_weights,
+     weight_identity,
+@@ -36,6 +36,7 @@
+     SymbolStats,
+ )
+ from trader_domain.brain_records import (
++    GENESIS_HASH,
+     AiCallRecord,
+     AiCallRecordV3,
+     AiDispatchRecordV3,
+@@ -947,6 +948,26 @@
+ 
+     _kinds = (WeightSnapshotRecord, CalibrationSnapshotRecord)
+ 
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        load_pack: Callable[[str], EvidencePack | None],
++        policy: Callable[[], ScorePolicy],
++    ) -> None:
++        super().__init__(journal, clock, load_pack=load_pack, policy=policy)
++        self._daily_entries: list[JournalEntry] = []
++        self._daily_index = DailySnapshotIndex()
++
++    def daily_source(self) -> tuple[Sequence[JournalEntry], DailySnapshotIndex]:
++        """Extend this same owner's verified prefix; never replay a held prefix."""
++        tip = self._daily_entries[-1].record_hash if self._daily_entries else GENESIS_HASH
++        tail, _count, _current_tip = self.journal.tail_from(len(self._daily_entries), tip)
++        self._daily_entries.extend(tail)
++        self._daily_index.extend(tail)
++        return self._daily_entries, self._daily_index
++
+     def prepare_daily(
+         self,
+         entries: Sequence[JournalEntry],
+@@ -984,10 +1005,13 @@
+         self, planned: JournalEntry, *, observe: Callable[[], OwnedExchangeObservation]
+     ) -> BookRun:
+         """Recompute only the original plan, verify its hashes, append only missing outputs."""
+-        entries = self.journal.replay()
+-        batches = daily_batches(entries)
+-        selected = next((batch for batch in batches if batch.entry == planned), None)
+-        if selected is None or not isinstance(planned.record, DailySnapshotPlannedRecord):
++        entries, index = self.daily_source()
++        selected = index.planned_batch(planned.record_hash)
++        if (
++            selected is None
++            or selected.entry != planned
++            or not isinstance(planned.record, DailySnapshotPlannedRecord)
++        ):
+             raise DailySnapshotRefusedError("DAILY_PLAN_REQUIRED")
+         plan = planned.record
+         computed = self.prepare_daily(
+--- a/src/trader/agent/brain/daily_snapshots.py
++++ b/src/trader/agent/brain/daily_snapshots.py
+@@ -126,7 +126,8 @@
+ 
+     def __init__(self, entries: Sequence[JournalEntry] = ()) -> None:
+         self._positions: dict[str, int] = {}
+-        self._days: set[int] = set()
++        self._days: dict[int, str] = {}
++        self._pending: dict[str, None] = {}
+         self._plans: dict[str, tuple[int, JournalEntry, int]] = {}
+         self._outputs: dict[str, list[tuple[int, JournalEntry]]] = {}
+         self._legacy_snapshots: list[tuple[int, JournalEntry]] = []
+@@ -151,7 +152,7 @@
+             )
+             if source_end is None or source_end >= position:
+                 raise DailySnapshotRefusedError("DAILY_SOURCE_PREFIX_REQUIRED")
+-            self._days.add(row.utc_day)
++            self._days[row.utc_day] = entry.record_hash
+             plan_hash = entry.record_hash
+             self._previous[plan_hash] = self._previous_weights(source_end + 1, row.as_of_ms)
+             self._plans[plan_hash] = position, entry, source_end + 1
+@@ -163,13 +164,18 @@
+             self._outputs[plan_hash].append((position, entry))
+         if plan_hash is not None:
+             planned_position, planned, count = self._plans[plan_hash]
+-            self._batches[plan_hash] = _batch(
++            batch = _batch(
+                 planned_position,
+                 planned,
+                 count,
+                 self._previous[plan_hash],
+                 self._outputs[plan_hash],
+             )
++            self._batches[plan_hash] = batch
++            if batch.complete:
++                self._pending.pop(plan_hash, None)
++            else:
++                self._pending[plan_hash] = None
+ 
+     def extend(self, entries: Sequence[JournalEntry]) -> None:
+         for entry in entries:
+@@ -180,6 +186,29 @@
+                 self._error = error.code
+             self._positions[entry.record_hash] = self._count
+             self._count += 1
++
++    def incomplete_batch(self) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        first = next(iter(self._pending), None)
++        return None if first is None else self._batches[first]
++
++    def day_batch(self, utc_day: int) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        plan_hash = self._days.get(utc_day)
++        return None if plan_hash is None else self._batches[plan_hash]
++
++    def planned_batch(self, plan_hash: str) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return self._batches.get(plan_hash)
++
++    def published_batch(self, plan_hash: str) -> DailyBatch:
++        """Read this original owner's actual published plan; unknown hashes stay errors."""
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return self._batches[plan_hash]
+ 
+     def batches(self) -> tuple[DailyBatch, ...]:
+         if self._error is not None:
+@@ -261,6 +290,7 @@
+         if books.journal is not journal or books.clock is not clock or not callable(observe):
+             raise DailySnapshotRefusedError("DAILY_OWNER_REQUIRED")
+         self.journal, self.clock, self.books, self._observe = journal, clock, books, observe
++        self.last_refusal: DailySnapshotRefusedError | None = None
+ 
+     @staticmethod
+     def _result(batch: DailyBatch, observed: ExchangeTimingV1) -> DailySnapshotRun:
+@@ -280,11 +310,11 @@
+         host = captured.point.host_utc_ns
+         day = host // DAILY_UTC_DAY_NS
+         try:
+-            entries = self.journal.replay()
+-            batches = daily_batches(entries)
+-            existing = next((batch for batch in batches if not batch.complete), None)
++            self.last_refusal = None
++            entries, index = self.books.daily_source()
++            existing = index.incomplete_batch()
+             if existing is None:
+-                existing = next((batch for batch in batches if batch.plan.utc_day == day), None)
++                existing = index.day_batch(day)
+             if existing is not None and existing.complete:
+                 return self._result(existing, observed)
+             if observed.exchange_ms is None:
+@@ -311,13 +341,11 @@
+             else:
+                 planned = existing.entry
+             self.books.publish_daily(planned, observe=self._observe)
+-            actual = next(
+-                batch
+-                for batch in daily_batches(self.journal.replay())
+-                if batch.entry.record_hash == planned.record_hash
+-            )
++            _, index = self.books.daily_source()
++            actual = index.published_batch(planned.record_hash)
+             return self._result(actual, observed)
+         except DailySnapshotRefusedError as error:
++            self.last_refusal = error
+             return DailySnapshotRun(
+                 "HOLD", day, observed.exchange_ms, None, (), observed, error.code
+             )
+--- a/src/trader/sys/service/brain_snapshots.py
++++ b/src/trader/sys/service/brain_snapshots.py
+@@ -15,7 +15,7 @@
+     ENSEMBLE_WEIGHTS_SHRINK_N0,
+     ENSEMBLE_WEIGHTS_STEP_CAP,
+ )
+-from trader.sys.service.brain_admin import _merged
++from trader.sys.service.brain_admin import SettingsRefusedError, _merged
+ from trader_domain.brain_weights import DEFAULT_PARENT, WeightPolicy
+ from trader_domain.canonical_json import canonical_bytes
+ 
+@@ -46,7 +46,12 @@
+ 
+ def daily_score_policy(files: SettingsFile) -> ScorePolicy:
+     """Read every configurable policy field from current validated HUMAN settings."""
+-    files.check()
++    try:
++        files.check()
++    except (SettingsRefusedError, OSError) as error:
++        # Only this actual read-only settings owner's local read/closed failure.
++        # JournalBrokenError and pack/journal I/O never enter this adapter.
++        raise DailySnapshotRefusedError("DAILY_SETTINGS_UNAVAILABLE") from error
+     values = files.effective_values(files.values)
+     return ScorePolicy(
+         cadence_s=_setting(files, values, AI_EARLY_CADENCE_S),
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -724,6 +724,7 @@
+         await self._close_after_admission(task)
+ 
+     async def _close_after_admission(self, task: asyncio.Task[None] | None) -> None:
++        market_error: BaseException | None = None
+         try:
+             try:
+                 if self._canary_schedule is not None:
+@@ -731,15 +732,28 @@
+             finally:
+                 if task is not None:
+                     task.cancel()
+-                    await asyncio.gather(task, return_exceptions=True)
++                    (retired,) = await asyncio.gather(task, return_exceptions=True)
++                    if isinstance(retired, BaseException) and not isinstance(
++                        retired, asyncio.CancelledError
++                    ):
++                        market_error = retired
+         except BaseException as primary:
++            if market_error is not None and market_error is not primary:
++                primary = BaseExceptionGroup("BRAIN_CLOSE_FAILURES", [primary, market_error])
+             try:
+                 await self._close_admission_components()
+             except BaseException as cleanup:
+                 raise primary from cleanup
+-            raise
++            raise primary  # noqa: TRY201 -- It can now retain both original owner failures.
+         else:
+-            await self._close_admission_components()
++            try:
++                await self._close_admission_components()
++            except BaseException as cleanup:
++                if market_error is not None:
++                    raise market_error from cleanup
++                raise
++            if market_error is not None:
++                raise market_error
+ 
+     async def _close_admission_components(self) -> None:
+         """Close active STATUS and installation owners before their shared owners."""
+--- a/tests/unit/service/test_p7_daily_production.py
++++ b/tests/unit/service/test_p7_daily_production.py
+@@ -21,8 +21,9 @@
+ )
+ from tests.unit.brain.test_admin import request
+ from tests.unit.config.support import valid_bootstrap
++from trader.agent.brain import journal as journal_module
+ from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError
+-from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainRuntime
+ from trader.config.brain_keys import AI_BOOK, DAILY_WEIGHT_H_KEYS
+@@ -69,6 +70,7 @@
+ if TYPE_CHECKING:
+     from pathlib import Path
+ 
++    from trader.agent.brain.daily_snapshots import DailySnapshots
+     from trader_domain.brain_records import JournalEntry
+ 
+ 
+@@ -306,6 +308,49 @@
+             packs.close()
+ 
+ 
++def interrupt_actual_second_output_write(
++    journal: BrainJournal, daily: DailySnapshots, monkeypatch: pytest.MonkeyPatch
++) -> dict[str, JournalEntry]:
++    saved: dict[str, JournalEntry] = {}
++    append, write = journal.append, journal_module._write
++    outputs = 0
++    failing_write = False
++
++    def actual_write(fd: int, data: bytes) -> int:
++        if failing_write:
++            raise OSError("declared second daily output write failure")
++        return write(fd, data)
++
++    def tracked_append(record: JournalRecord) -> JournalEntry:
++        nonlocal outputs, failing_write
++        output = isinstance(record, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2))
++        if output:
++            outputs += 1
++        failing_write = output and outputs == 2
++        try:
++            entry = append(record)
++        finally:
++            failing_write = False
++        if isinstance(record, DailySnapshotPlannedRecord):
++            saved["plan"] = entry
++        elif output and "first" not in saved:
++            saved["first"] = entry
++        return entry
++
++    with monkeypatch.context() as patch:
++        patch.setattr(journal_module, "_write", actual_write)
++        patch.setattr(journal, "append", tracked_append)
++        with pytest.raises(JournalBrokenError):
++            daily.tick()
++    assert journal.broken
++    with pytest.raises(JournalBrokenError):
++        journal.replay()
++    with pytest.raises(JournalBrokenError):
++        daily.tick()
++    assert set(saved) == {"plan", "first"}
++    return saved
++
++
+ def test_actual_factory_partial_restart_retains_original_policy_prefix_and_output(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+@@ -313,8 +358,7 @@
+     clock = ManualClock(source.AT_NS)
+     base = build_settings(valid_bootstrap())
+     policy, models = snapshot(base)
+-    first_hash: str
+-    plan_hash: str
++    saved: dict[str, JournalEntry]
+     with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
+         runtime = BrainRuntime(
+             journal,
+@@ -330,27 +374,7 @@
+             seed_forecast(journal, clock, packs)
+             clock.advance_ns(DUE_NS - clock.now_utc_ns())
+             daily = production_daily_snapshots(runtime, files, packs, ClockData(clock))
+-            append = journal.append
+-            outputs = 0
+-
+-            def interrupted(record: JournalRecord) -> JournalEntry:
+-                nonlocal outputs
+-                if isinstance(record, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2)):
+-                    outputs += 1
+-                    if outputs == 2:
+-                        raise OSError("declared second daily output failure")
+-                return append(record)
+-
+-            with monkeypatch.context() as patch:
+-                patch.setattr(journal, "append", interrupted)
+-                with pytest.raises(OSError, match="declared second daily output failure"):
+-                    daily.tick()
+-            (plan,) = [
+-                e for e in journal.replay() if isinstance(e.record, DailySnapshotPlannedRecord)
+-            ]
+-            (first,) = [e for e in journal.replay() if isinstance(e.record, WeightSnapshotRecordV2)]
+-            first_hash, plan_hash = first.record_hash, plan.record_hash
+-            append_later_forecast(journal, clock, packs)
++            saved = interrupt_actual_second_output_write(journal, daily, monkeypatch)
+         finally:
+             files.close()
+             packs.close()
+@@ -367,11 +391,12 @@
+         )
+         packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
+         try:
++            append_later_forecast(journal, clock, packs)
+             result = production_daily_snapshots(runtime, files, packs, ClockData(clock)).tick()
+             assert result.state == "COMPLETE"
+-            assert result.plan_record_hash == plan_hash
++            assert result.plan_record_hash == saved["plan"].record_hash
+             assert len(result.record_hashes) == 3
+-            assert result.record_hashes.count(first_hash) == 1
++            assert result.record_hashes.count(saved["first"].record_hash) == 1
+             assert all(
+                 member.provider is ProviderId.CLAUDE_CLI
+                 for entry in journal.replay()
+@@ -416,6 +441,9 @@
+                 expected = {name: base.get_optional(key) for name, key in legacy_keys.items()}
+                 assert all(key.name not in effective for key in DAILY_WEIGHT_H_KEYS)
+                 assert canonical_bytes(effective) == canonical_bytes(expected)
++                unset_models = [name for name in legacy_keys if ".models." in name]
++                assert unset_models
++                assert all(name in effective and effective[name] is None for name in unset_models)
+             with pytest.raises(SettingsRefusedError):
+                 _scope(3)
+             old_digest = files.current_digest
+--- /dev/null
++++ b/tests/unit/service/test_p7_daily_tail_controls.py
+@@ -0,0 +1,251 @@
++"""Actual Daily prefix/config/fatal-task controls; no native authority or runtime claim."""
++
++from __future__ import annotations
++
++import asyncio
++import os
++from contextlib import contextmanager
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.brain import record_builders as source
++from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Original short Unix-socket fixture.
++from tests.unit.brain.test_pack_builder import COUNTS
++from tests.unit.config.support import valid_bootstrap
++from tests.unit.marketdata.hubrig import make_hub
++from tests.unit.service.test_p7_daily_production import (
++    DUE_NS,
++    ClockData,
++    append_later_forecast,
++    directories,
++    seed_forecast,
++)
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.pack import PackPolicy
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import BrainRuntime
++from trader.config.secret_scan import looks_like_prompt_secret
++from trader.config.settings import build_settings
++from trader.marketdata.events import MarketEvent, MarketEventKind
++from trader.sys.service.brain import BrainService
++from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError, snapshot
++from trader.sys.service.brain_packs import PackStore, PackStoreError
++from trader.sys.service.brain_snapshots import production_daily_snapshots
++from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
++from trader_domain.clock import ManualClock
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++    from pathlib import Path
++
++    from trader.agent.brain.daily_snapshots import DailySnapshots
++    from trader_domain.brain_records import JournalEntry
++
++
++@dataclass
++class DailyWorld:
++    journal: BrainJournal
++    clock: ManualClock
++    packs: PackStore
++    files: SettingsFile
++    daily: DailySnapshots
++
++
++@contextmanager
++def daily_world(tmp_path: Path, *, forecast: bool = False) -> Iterator[DailyWorld]:
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    clock = ManualClock(source.AT_NS)
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        try:
++            if forecast:
++                seed_forecast(journal, clock, packs)
++            clock.advance_ns(DUE_NS - clock.now_utc_ns())
++            yield DailyWorld(
++                journal,
++                clock,
++                packs,
++                files,
++                production_daily_snapshots(runtime, files, packs, ClockData(clock)),
++            )
++        finally:
++            files.close()
++            packs.close()
++
++
++def test_complete_day_reads_only_verified_tail_and_reuses_the_one_index(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with daily_world(tmp_path, forecast=True) as given:
++        completed = given.daily.tick()
++        assert completed.state == "COMPLETE"
++        entries, index = given.daily.books.daily_source()
++        initial_count = len(entries)
++        initial_tip = entries[-1].record_hash
++        tail = given.journal.tail_from
++        observed: list[tuple[int, str, int]] = []
++
++        def traced_tail(count: int, tip: str) -> tuple[tuple[JournalEntry, ...], int, str]:
++            result = tail(count, tip)
++            observed.append((count, tip, len(result[0])))
++            return result
++
++        def no_whole_history() -> None:
++            raise AssertionError("completed Daily repeated whole-history work")
++
++        monkeypatch.setattr(given.journal, "replay", no_whole_history)
++        monkeypatch.setattr(index, "batches", no_whole_history)
++        monkeypatch.setattr(given.journal, "tail_from", traced_tail)
++        assert given.daily.tick() == completed
++        assert observed == [(initial_count, initial_tip, 0)]
++        append_later_forecast(given.journal, given.clock, given.packs)
++        assert given.daily.tick().plan_record_hash == completed.plan_record_hash
++        assert observed[-1][0] == initial_count
++        assert observed[-1][2] == len(entries) - initial_count
++        assert observed[-1][2] > 0
++        same_entries, same_index = given.daily.books.daily_source()
++        assert same_entries is entries
++        assert same_index is index
++
++
++@pytest.mark.parametrize("fault", ["closed", "read"])
++def test_local_settings_refusal_is_typed_hold_with_its_original_cause(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    with daily_world(tmp_path) as given:
++        failure = OSError("declared local settings read failure")
++        if fault == "closed":
++            given.files.close()
++        else:
++
++            def unreadable() -> None:
++                raise failure
++
++            monkeypatch.setattr(given.files, "_read", unreadable)
++        result = given.daily.tick()
++        assert result.state == "HOLD"
++        assert result.reason == "DAILY_SETTINGS_UNAVAILABLE"
++        refused = given.daily.last_refusal
++        assert refused is not None
++        if fault == "closed":
++            assert isinstance(refused.__cause__, SettingsRefusedError)
++        else:
++            assert refused.__cause__ is failure
++        assert not given.journal.broken
++        assert given.journal.replay() == ()
++
++
++def test_pack_store_debt_is_fatal_and_never_a_local_settings_hold(tmp_path: Path) -> None:
++    with daily_world(tmp_path, forecast=True) as given:
++        before = given.journal.replay()
++        given.packs.close()
++        with pytest.raises(PackStoreError):
++            given.daily.tick()
++        assert given.daily.last_refusal is None
++        assert not given.journal.broken
++        assert given.journal.replay() == before
++
++
++class ServiceLog:
++    def emit(self, event: str, **fields: str | int | None) -> None:
++        del event, fields
++
++
++@pytest.mark.parametrize("cleanup_failure", [False, True])
++def test_completed_market_fault_surfaces_after_all_original_cleanup(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cleanup_failure: bool
++) -> None:
++    async def run() -> None:
++        hub = make_hub()
++        base = build_settings(valid_bootstrap())
++        policy, models = snapshot(base)
++        journal_dir, settings_dir, packs_dir = directories(tmp_path)
++        endpoint = tmp_path / "endpoint"
++        endpoint.mkdir(mode=BRAIN_PARENT_MODE)
++        endpoint.chmod(BRAIN_PARENT_MODE)
++        with BrainJournal.open(
++            journal_dir, hub.clock, state_digest=provider_state_digest
++        ) as journal:
++            runtime = BrainRuntime(
++                journal,
++                hub.clock,
++                policy,
++                {},
++                models,
++                prompt_guard=looks_like_prompt_secret,
++                charter_hash=None,
++            )
++            packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++            service = BrainService(
++                runtime,
++                BrainServer(runtime, path=endpoint / "brain.sock", socket_gid=os.getegid()),
++                journal,
++                ServiceLog(),
++                packs=packs,
++                settings_file=files,
++            )
++            try:
++                service.bind_market(
++                    hub.hub, PackPolicy(COUNTS), hub.parts.clock_service.exchange_time
++                )
++                await service.start()
++                cycle, task = service._cycle, service._event_task
++                assert cycle is not None
++                assert task is not None
++                failure = OSError("declared original market notification failure")
++                cleanup = OSError("declared completed Runtime cleanup failure")
++
++                def failed_wake() -> None:
++                    raise failure
++
++                monkeypatch.setattr(cycle, "wake", failed_wake)
++                if cleanup_failure:
++                    original_close = runtime.close
++
++                    async def completed_then_failed() -> None:
++                        await original_close()
++                        raise cleanup
++
++                    monkeypatch.setattr(runtime, "close", completed_then_failed)
++                hub.hub._broker.publish(
++                    MarketEvent(
++                        kind=MarketEventKind.INVALIDATED,
++                        as_of_mono_ns=hub.clock.monotonic_ns(),
++                        detail="public-daily-fault-control",
++                    )
++                )
++                with pytest.raises(
++                    OSError, match="declared original market notification failure"
++                ) as observed:
++                    await asyncio.wait_for(asyncio.shield(task), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                assert observed.value is failure
++                with pytest.raises(
++                    OSError, match="declared original market notification failure"
++                ) as retired:
++                    await service.close()
++                assert retired.value is failure
++                if cleanup_failure:
++                    assert retired.value.__cause__ is cleanup
++                assert runtime._closed
++                assert service.server.closing
++                with pytest.raises(PackStoreError):
++                    packs.get("f" * 64)
++            finally:
++                await service.close()
++                files.close()
++
++    asyncio.run(run())

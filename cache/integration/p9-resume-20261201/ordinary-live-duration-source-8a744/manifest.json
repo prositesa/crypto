@@ -1,0 +1,270 @@
+{
+  "status": "FROZEN_SOURCE_STATIC_ONLY_REVIEW_PENDING",
+  "head": "8a744dee620f00f8476701808014631f7811a9a5",
+  "tree": "a11ce0a81d95aad97a436cd247611c54df395e9e",
+  "base": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "claim": "75a4b36a1bc7b10080c9bdd2b2a81041120972ce",
+  "branch": "codex/p9-live-budget-account-148f",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-live-budget-account-148f",
+  "remote": "https://github.com/prositesa/crypto.git",
+  "clean": true,
+  "source_patch": {
+    "path": "source.patch",
+    "bytes": 91067,
+    "sha256": "a946a9b8d32c5c230e69a178722f48c1f27efe1b4f624f8bd71fc939a4a4fcbe",
+    "subjects": 12,
+    "excludes": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  "subjects": [
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "before_blob": "99c207f0de314e762fc0efe0169c77356ebd6b2c",
+      "after_blob": "237547e64059d660695ff9298ceb54f76d750cb8",
+      "before_sha256": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+      "after_sha256": "fe25a5fb8cb15c965589a8f28188b0e367f8f38332ede5f030634095e7583057",
+      "bytes": 26403,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader/agent/brain/budget.py",
+      "before_blob": "4234f215d7ba6d9ef24a345e63661eea9afb44a7",
+      "after_blob": "581fd3b2034b4c8d3771bd487c0743e1ad458ceb",
+      "before_sha256": "a2ce6f54fb808893e2d74cf6ade21070a230f8e4157d0f98ff52c1bae5589898",
+      "after_sha256": "ad0dce62a5a05941bebdbd3b1a3c62a66b3bf81c79fd9d362260b7b83451866a",
+      "bytes": 39721,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader/agent/brain/discussion_engine.py",
+      "before_blob": "1953527e1868c5095678aa20ad9a78ea40da667f",
+      "after_blob": "60522228eac7876a451888096ee5d6b971239c03",
+      "before_sha256": "cb1e02c5c70ba24dd0403e8b8f44b24e76c0f544c8d57715b3a0aa2a18bd1e1f",
+      "after_sha256": "e9e1e9a2891540af260d54a543e0dce21473fa89072b5ca97c4754c490ab6ee4",
+      "bytes": 66522,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader/agent/brain/routing.py",
+      "before_blob": "8e236f9cc98147487a1c08634721babe31eed9d4",
+      "after_blob": "202868c8a09a9056e9c1d9514a2d7dc374e8bae9",
+      "before_sha256": "84621afc0203cd259c73c5d32dba129f795ded3a4d3c1cc6b01029680899a243",
+      "after_sha256": "0d56704dccf68e43420aa7f604a644cb9caadddbc056150170942710e9c5526d",
+      "bytes": 5027,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "before_blob": "67e205cf076e5677f06f8ec1d39f952012afc101",
+      "after_blob": "149e6d810ef5137076f80a42d8b5b9c7dcf63e83",
+      "before_sha256": "f459bf6729d76e3397bcbd3078f84bf8c12ec3c9090f9031e7a34b91e120a1fa",
+      "after_sha256": "1efcd732d84fd97b233dd06c5483b1ed6af98fcbcc84fd0ea4241b4988f2bddf",
+      "bytes": 276519,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "before_blob": "70c8126b6366cded07969097b525fa82be4cdee3",
+      "after_blob": "bb3d754cdd1f6f489335a1f96864bf5897d84274",
+      "before_sha256": "161c3fc2f144aa3ff41e6592a044c06db54c2091e8fbd1e62bba193bec1ff587",
+      "after_sha256": "e6e27b7173f02a4d486f202a59d2591574d4aa36693898ace2584d3dcb0352bd",
+      "bytes": 56411,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "before_blob": "6c364345a681b9d4bfb3e3162491edab1fea9574",
+      "after_blob": "30efbdcf5910788304004e2627e8f06c0b1a18fa",
+      "before_sha256": "44fa50089cb9cb3949adad8754522ad1661593621cf4820c7e11e42b83ea8967",
+      "after_sha256": "3a5d4f79bd756ffc0f08dc17c04480734e31eb1e32a78c0f7549d6546fb00c3e",
+      "bytes": 22371,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_blob": "c110bde19f9c13cbfcc68bcdee1874d2da00274f",
+      "after_blob": "48d8d3c78476ba24aa0be1e4ac8ec9925d180581",
+      "before_sha256": "24aaea6e6ab778f7fd0813c158418a6a2ad4bb92cbf661d7f3b684a480e85e72",
+      "after_sha256": "7966575da4736a99bb7827f56357852f384ccf0dbdeb2816069d07e30a2a7a21",
+      "bytes": 171179,
+      "status": "BOUNDED_HUNKS"
+    },
+    {
+      "path": "src/trader/agent/brain/duration_projection.py",
+      "before_blob": null,
+      "after_blob": "39e6d18ef402fa967d1b12919cad2ea4138ce832",
+      "before_sha256": null,
+      "after_sha256": "066d0a5a9b2b4aacf750ad12f045bec240b9eb5a1a9b10513160810b90951893",
+      "bytes": 6366,
+      "status": "NEW"
+    },
+    {
+      "path": "tests/unit/brain/test_owned_budget_clock.py",
+      "before_blob": null,
+      "after_blob": "545a6454f9e533badb949ba5bf5c481e8d72d49c",
+      "before_sha256": null,
+      "after_sha256": "ff41e81208b10c781c50f0c0e14ea67bd4e994f9da80bf9ec9af0ce3487b1131",
+      "bytes": 16454,
+      "status": "NEW"
+    },
+    {
+      "path": "tests/unit/brain/test_live_account_prefix.py",
+      "before_blob": null,
+      "after_blob": "f53648a5b04985eaf265d0170e24f02099687839",
+      "before_sha256": null,
+      "after_sha256": "527c87e33909f032baa919f867f8e7db52401df684d8b4e6d220af90d1af955f",
+      "bytes": 4094,
+      "status": "NEW"
+    },
+    {
+      "path": "src/trader/sys/service/brain_cycle.py",
+      "before_blob": "9c07dbf9ee861fbe4a1ebf3d7d332dd80cb49d55",
+      "after_blob": "61556c5038d56836dc8803fa61ac2375e2ee7f9a",
+      "before_sha256": "1a50f99622145ae696cc9279deaf8b313af48c41221b4ca992889b95e2052185",
+      "after_sha256": "e9a115f2f0e12af9332b039670463f5d38002c2f651cb638e9019c3a067f8696",
+      "bytes": 16515,
+      "status": "BOUNDED_HUNKS"
+    }
+  ],
+  "measured_before": {
+    "source": "7552b2b5d0e01faaab088966f247101f21e9e767",
+    "archive_sha256": "8a2cf3b7123d8cbe6aec2e11a1861394c9751cafa5b0f8572d7e0597e21a0365",
+    "forward": "FINAL Plan exists; CallBudget._now anchored wall/MONO rejection before original debit/INV/frame",
+    "rollback": "AccountBook.current raw at_utc_ns future filter hides actual durable activation; route lists empty; actual Decision3 NO_DECISION/AI_UNAVAILABLE, no FINAL Plan/debit/frame"
+  },
+  "implementation": [
+    "Optional RecordedClockObservationV1 stores the original actual ClockBracketRead + existing current boot/ns + SAME captured ancestor prefix on exactly10 named records; None omitted, no new pair/version/Native wire/window/anchor/clock authority.",
+    "Existing unchanged AccountContextPublisher.capture_completion_clock1870 measures the SAME current identity before/after actual bracket. Existing CoreInvocationProducer.capture_completion_clock1082 delegates it. BrainRuntime captures prefix before that same synchronous read; no agent native/protected reads.",
+    "Owned ordinary reserve requires actual saved Plan/START/Opening original per-role Window, original dispatched common-kernel proof and fresh SAME publisher boot/ns/prefix before debit. Coordinator/MGT/WORK/legacy use their original admissions.",
+    "All K18 original durable charges retained once. New owned durations use actual current-before minus original-event-after. Unknown history stays potentially active when a verdict depends on it. A later real prefix observation only proves a conservative upper bound on an earlier event, never assigns a historical timestamp/boot.",
+    "Quota ramp uses quota-before minus enable-after for inter-event promotion; an unknown earliest event cannot accelerate a stage. Current promotion uses current-before minus original-start-after; original stage/degradation equations retained. Legacy cadence AST exact.",
+    "All unfinished original debits remain occupied UNKNOWN for owned admission/view regardless of wall label, logical cap or reopen; original _debits completed/native physical proof map unchanged. No refund/second ledger/graveyard/result-as-retirement.",
+    "QUOTA external untilUTC remains parked without proved reset axis; actual original clear is required. ERROR uses SAME original received fact and existing relative equation, no append-time TTL renewal. Missing original fact with precomputed expiry gets no later substituted bracket.",
+    "AccountBook.live_current folds actual same-owner physical sequence separately from unchanged historical current/_at; account/activation hashes/generation/tombstone and C13 deferred switches retained. Finite published reset cannot clear from early nonQUOTA or wall step; unknown reset may clear only on actual original nonQUOTA.",
+    "Engine consumes explicit optional original_routes(Role,OpeningHash)->(actual DecisionRoutes,SAME observation). None HOLD for timed scope. Existing separately supplied seats remains mandatory; no self.runtime/__self__/getattr bypass. Production brain_cycle adds ONE keyword on SAME existing Runtime before tasks.",
+    "Runtime activation/route/eligible rechecks and live_decision_seat_state use SAME observed point+prefix; fresh actual installation/status/session/models/canary/current-owner rechecks remain. CurrentStatus startup selection reads SAME native-observed account prefix; not saved-canary or readiness grant.",
+    "retry_mono only reuses SAME existing queue and original role cap with actual derived ready bound; no UTC retry for unknown lifetime, new timer/worker or scope renewal.",
+    "Legacy _now defaults/guards/anchor progress and _ledger, _occupied, view, _admit, _windows, _parked, _calls, _cadence, _work_plan AST retained. Optional legacy captured read uses raw hostUTC and actual bracket-after only for old guard; not an exact duration timestamp. Nonzero bracket duration arithmetic is separate and conservative."
+  ],
+  "functional": {
+    "new_declared_cases": 12,
+    "existing_pre_final_four_arms": "BYTE_EXACT_148F_ALL_UNRUN_ON_THIS_SOURCE",
+    "existing_post_submit_negative": "BYTE_EXACT_148F_ALL_UNRUN_ON_THIS_SOURCE",
+    "all": "ALL_UNRUN",
+    "no_windows_pytest": true,
+    "linux_jobs": 0,
+    "native_jobs": 0
+  },
+  "static": {
+    "compile": {
+      "exit_code": 0,
+      "paths": [
+        "src/trader/agent/brain/accounts.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader/agent/brain/discussion_engine.py",
+        "src/trader/agent/brain/routing.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader_domain/brain_records.py",
+        "src/trader/agent/brain/duration_projection.py",
+        "tests/unit/brain/test_owned_budget_clock.py",
+        "tests/unit/brain/test_live_account_prefix.py",
+        "src/trader/sys/service/brain_cycle.py"
+      ]
+    },
+    "functional": "ALL_UNRUN",
+    "linux_jobs": 0,
+    "ruff": {
+      "exit_code": 0,
+      "seconds": 1.1,
+      "paths": [
+        "src/trader/agent/brain/accounts.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader/agent/brain/discussion_engine.py",
+        "src/trader/agent/brain/routing.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader_domain/brain_records.py",
+        "src/trader/agent/brain/duration_projection.py",
+        "tests/unit/brain/test_owned_budget_clock.py",
+        "tests/unit/brain/test_live_account_prefix.py",
+        "src/trader/sys/service/brain_cycle.py"
+      ]
+    },
+    "format": {
+      "exit_code": 0,
+      "seconds": 1.068,
+      "paths": [
+        "src/trader/agent/brain/accounts.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader/agent/brain/discussion_engine.py",
+        "src/trader/agent/brain/routing.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader_domain/brain_records.py",
+        "src/trader/agent/brain/duration_projection.py",
+        "tests/unit/brain/test_owned_budget_clock.py",
+        "tests/unit/brain/test_live_account_prefix.py",
+        "src/trader/sys/service/brain_cycle.py"
+      ]
+    },
+    "mypy": {
+      "exit_code": 0,
+      "seconds": 54.446,
+      "paths": [
+        "src/trader/agent/brain/accounts.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader/agent/brain/discussion_engine.py",
+        "src/trader/agent/brain/routing.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader_domain/brain_records.py",
+        "src/trader/agent/brain/duration_projection.py",
+        "tests/unit/brain/test_owned_budget_clock.py",
+        "tests/unit/brain/test_live_account_prefix.py",
+        "src/trader/sys/service/brain_cycle.py"
+      ]
+    }
+  },
+  "preservation": {
+    "ast_count": 21,
+    "raw_file_count": 12,
+    "all_exact": true,
+    "details": "protected-proof.json",
+    "manifest": "UNCHANGED; no registered rows for these Core subjects; different SafeBox basename rows untouched",
+    "native_wire_pub_actor_harness_completion": "BYTE_EXACT_148F"
+  },
+  "remaining_limits": [
+    "SAME integrated source review pending. No qualification/adoption/native/financial/PAPER/phase/ClockComplete credit.",
+    "Actual existing four-arm positive/expired/post-submit oracles must run unchanged plus new affected safety; no functional pass transferred from historical7552/cbfd.",
+    "Wider raw PROBE acceptance, current-status incoming raw-time checks, MGT/WORK and legacy _now/_ledger remain outside ordinary owned-duration repair and OPEN.",
+    "External finite vendor UTC resets have no proven original reset axis here; they remain pending/HOLD, never guessed MONO.",
+    "Native physical retirement still requires the unchanged original completion proof; logical cap/clamp/AI_CALL/future absence never grants it.",
+    "New fields are DATA. Their mere presence, a hash or a caller-created current point does not authorize actual reserve/status/native effects.",
+    "No runtime source after freeze; no Root live edit, native/protected/key/provider calls, RootPolicy/profile grants or sync competitor."
+  ],
+  "review_owner": "/root/p9_integrated_review_successor",
+  "parent_consolidator": "/root",
+  "schema_source": "actual148f only; P10/P11/usedweights/daily fields preserved",
+  "dependencies": "No external project/library added. Original project modules only; original preFINAL production fixture is included at exact148f base.",
+  "event_point_semantics": {
+    "charge": "Native dispatch fact is captured at original reserve before original durable debit. Raw atUTC is that bracket's actual hostUTC; no later append-time restamp.",
+    "receipt_canary": "FIRST original pending receive captures SAME publisher bracket/prefix before semantic audit. The SAME fact propagates from AI_CALL to PROBE/canary-derived ProviderState; no resample renews its age.",
+    "error_pause": "Original received point propagates to the original Core relative ERROR equation. If a precomputed expiry has no original point, state append does not attach a later bracket; unknown remains HOLD.",
+    "human": "_write_request/_activate capture actual original HUMAN event with same raw atUTC, before append. Existing original HUMAN24h policy remains; no new account/activation or switch grant.",
+    "unmatched_legacy_call": "Legacy AI_CALL without original debit remains a charge. Its completion observation or later physical ancestor witness provides only an upper bound on the earlier charge event, never a minted charge timestamp.",
+    "uncertainty": "Quota window age is current-before minus event-after. Event-to-event ramp promotion is quota-before minus enable-after. Bracket widths never become exact MONO UTC timestamps; missing lower bounds cannot accelerate."
+  },
+  "coverage_association": {
+    "new_declared_only": "12 new parameter cases listed in controls.json, all functional UNRUN; covers actual preFINAL quota/gap, missing/other BOOT, all4rolling windows/nonzero bracket/readonly view/reopen, oldNone lines, legacy unknown/ramp and mixed unfinished PROBE+ordinary occupation/reopen; physical HUMAN rollback/C13finite/unknown reset and24h refusal.",
+    "original_unchanged": "Existing actual preFINAL baseline/forward/rollback/expired and postsubmit cancellation/retained debt files byte-exact148f, all UNRUN on this new source. No transfer of earlier PASS.",
+    "canary": "New actual production controls use original production_world startup STATUS/canary before fault. Propagated receipt-point semantics are source-built; no new authenticated canary transport/physical native credit.",
+    "error_pause": "Source capture/parking equation is implemented; no dedicated new end-to-end ERROR cooldown test was executed or claimed. Include original affected provider-state/runtime/error/budget controls under official path.",
+    "scope_review": "Parent must derive full failed/affected/importer/safety scope from exact12-source diff and preserve current ColdScore/DailyPlan/ac8B/MF changes by named-content composition."
+  }
+}

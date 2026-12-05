@@ -1,0 +1,123 @@
+{
+  "status": "SOURCE_STATIC_READY_ALL_BEHAVIOR_UNRUN",
+  "capture": {
+    "capture_commit": "5a86f8c152480e5c27e92e9a51b045c9cf3a0cb4",
+    "capture_tree": "ae723247ab96f2d35539a0788972de210f279cea",
+    "included_main_ancestor": "cc344b3f3c5e1b7543f67765118720b268b244f7",
+    "observed_origin_main": "28f8db0a5d041188ecb85744afe0defe29697260",
+    "observed_origin_main_is_ancestor": false,
+    "capture_role": "INPUT_PROVENANCE_ONLY_NOT_PERMANENT_RECEIPT_HEAD_GATE"
+  },
+  "parents": {
+    "portal-workflow-composed-20261203": {
+      "sha256": "8d979b556bf118a8f53568321fb30c36a8f146e848f1782c98cb5de309d2237b",
+      "members": 113
+    },
+    "portal-84d-inputs": {
+      "sha256": "f4c4552b7316c66de7843b8361ae87d58cfdc5772f670ff4024d3841a930e157",
+      "members": 17
+    },
+    "portal-recovery-browser-94d-inputs": {
+      "sha256": "6cccae9a66847a7f55ac2fdcc70fced1a82121c11dcbbb256e85a54390a18cff",
+      "members": 14
+    },
+    "portal-status-browser-59bc-inputs": {
+      "sha256": "a32ced40d783562b37b477e51bb3cf717cc579eef6be4834d8f30d2defe38fb6",
+      "members": 16
+    }
+  },
+  "parent_effective_proposal_sha256": "bc300e775ba0eb19cd29a751c3b5f7a57029426ca183214086e6360a626d2130",
+  "replacement_effective_proposal_sha256": "95552a4195c776a30e9f4710f95077ecd23b461c216b4c365bf4dbe167362a9f",
+  "proposal_data_json_patch": [
+    {
+      "op": "test",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_text_sha256",
+      "value": "d3474f2822cdff105c39787cc53c0370f85d77b8da6504c00924ff31be45904d"
+    },
+    {
+      "op": "replace",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_text_sha256",
+      "value": "a31358039d7fa189dee08ea93fba826c05715ea37849673a9d689f7b0dfe2954"
+    },
+    {
+      "op": "test",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_bytes",
+      "value": 33183
+    },
+    {
+      "op": "replace",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_bytes",
+      "value": 33623
+    },
+    {
+      "op": "test",
+      "path": "/inputs/capture_head",
+      "value": "59bc69d966b87423e4309b12adab32f5f13cad97"
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/capture_head",
+      "value": "5a86f8c152480e5c27e92e9a51b045c9cf3a0cb4"
+    },
+    {
+      "op": "test",
+      "path": "/inputs/node_product",
+      "value": 90
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/node_product",
+      "value": 94
+    },
+    {
+      "op": "test",
+      "path": "/inputs/browser",
+      "value": 88
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/browser",
+      "value": 92
+    },
+    {
+      "op": "test",
+      "path": "/inputs/fixture_record",
+      "value": 93
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/fixture_record",
+      "value": 97
+    },
+    {
+      "op": "test",
+      "path": "/inputs/exported_controller_union",
+      "value": 97
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/exported_controller_union",
+      "value": 101
+    },
+    {
+      "op": "test",
+      "path": "/inputs/unique_capture_git_inputs",
+      "value": 98
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/unique_capture_git_inputs",
+      "value": 102
+    }
+  ],
+  "controller_before_sha256": "8ae36b2e2bbaff821dab83da37e93cd3e34283d8540cd1bafcbcff7deb9ecee3",
+  "controller_after_sha256": "39af4c0b0e46723b4abd84b9673e11d8546f997aa62d6ef0700235f471284dee",
+  "controller_fixture_constants_only": {
+    "INPUT_RECORD_SHA256": "f8bd6e461b565143da4fd88fef88d859f53bf34e0bc93d6ef9b2ea75b3543369",
+    "SOURCE_HEAD": "5a86f8c152480e5c27e92e9a51b045c9cf3a0cb4",
+    "MANIFEST_SHA256": "9aa82c5e11aa97fdad0e0689734b68c40326b85b181063b45411d7cf307b223d"
+  },
+  "new_node_profile_sha256": "a31358039d7fa189dee08ea93fba826c05715ea37849673a9d689f7b0dfe2954",
+  "workflow_function_code_changes": false,
+  "assembly": "NEW assembly: sealed8d then84d then94d thena32 data then this child; never reseal parents or overwrite live canonical tools."
+}

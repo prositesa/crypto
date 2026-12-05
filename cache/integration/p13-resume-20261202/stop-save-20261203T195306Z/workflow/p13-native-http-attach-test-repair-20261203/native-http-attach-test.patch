@@ -1,0 +1,247 @@
+--- a/tests/unit/service/test_phase13_native_http_attach.py
++++ b/tests/unit/service/test_phase13_native_http_attach.py
+@@ -38,6 +38,131 @@
+     other.close()
+ 
+ 
++class _AttachCase:
++    """Original factory resources and their unchanged close/observation checks."""
++
++    def __init__(
++        self,
++        owner: ProductionExecutionBootstrap,
++        clock: SystemClock,
++        enabled: bool,
++        close_fails: bool,
++        monkeypatch: pytest.MonkeyPatch,
++    ) -> None:
++        self.owner, self.clock = owner, clock
++        self.enabled, self.close_fails = enabled, close_fails
++        self.monkeypatch = monkeypatch
++        self.spy = TransportSpy(max_requests=1) if enabled else None
++        self.created: list[HttpTransport] = []
++        self.original_closes: list[Callable[[], Awaitable[None]]] = []
++        self.events: list[str] = []
++        self.close_failure = OSError("declared original HTTP close failure")
++        self.original_factory = create_transport
++
++    def install(self) -> None:
++        self.monkeypatch.setattr(bootstrap_module, "create_transport", self.http_factory)
++        self.monkeypatch.setattr(
++            bootstrap_module, "create_stream_transport", self.before_first_worker
++        )
++
++    def http_factory(
++        self,
++        kind: TransportKind,
++        transport_settings: TransportSettings,
++        original_clock: Clock,
++        scrubber: Scrubber | None = None,
++    ) -> HttpTransport:
++        assert original_clock is self.clock
++        http = self.original_factory(kind, transport_settings, original_clock, scrubber)
++        self.created.append(http)
++        original_close = http.aclose
++        self.original_closes.append(original_close)
++
++        async def close() -> None:
++            self.events.append("http.close")
++            if self.enabled:
++                with pytest.raises(RuntimeError, match="observation is already active"):
++                    _try_add_observer(http)
++            if self.close_fails:
++                raise self.close_failure
++            await original_close()
++            self.events.append("http.closed")
++            if self.enabled:
++                # The original close has not returned to its owner yet.
++                with pytest.raises(RuntimeError, match="observation is already active"):
++                    _try_add_observer(http)
++
++        self.monkeypatch.setattr(http, "aclose", close)
++        return http
++
++    def before_first_worker(
++        self,
++        _settings: StreamSettings,
++        original_clock: Clock,
++        _scrubber: Scrubber | None = None,
++    ) -> StreamTransport:
++        assert original_clock is self.clock
++        assert len(self.created) == 1
++        capture = self.owner.native_http_observation()
++        assert (capture is not None) is self.enabled
++        if self.enabled:
++            with pytest.raises(RuntimeError, match="observation is already active"):
++                _try_add_observer(self.created[0])
++        self.events.append("before.first.worker")
++        raise RuntimeError("declared cutoff before first stream worker")
++
++    async def observe_cutoff(self) -> None:
++        spy = self.spy
++        context = (
++            self.owner.runtime(self.clock)
++            if spy is None
++            else self.owner.runtime(self.clock, transport_spy=spy)
++        )
++        if self.close_fails:
++            with pytest.raises(BaseExceptionGroup) as failure:
++                async with context:
++                    pytest.fail("the declared worker cutoff cannot yield a market")
++            errors = failure.value.subgroup(lambda error: error is self.close_failure)
++            assert errors is not None
++            assert self.events == ["before.first.worker", "http.close"]
++        else:
++            with pytest.raises(RuntimeError, match="declared cutoff before first stream worker"):
++                async with context:
++                    pytest.fail("the declared worker cutoff cannot yield a market")
++            assert self.events == ["before.first.worker", "http.close", "http.closed"]
++
++    def assert_after_cutoff(self) -> None:
++        capture = self.owner.native_http_observation()
++        assert (capture is not None) is self.enabled
++        if self.enabled and self.close_fails:
++            with pytest.raises(RuntimeError, match="observation is already active"):
++                _try_add_observer(self.created[0])
++        elif self.enabled:
++            _try_add_observer(self.created[0])
++        assert self.owner.inputs is None
++        assert self.owner.paper_service_for_admin() is None
++        if self.spy is not None:
++            assert self.spy.requests == ()
++            assert all(row.completed_operations == 0 for row in self.spy.coverage)
++
++    async def cleanup(self) -> None:
++        # Retire these original resources without marking a failed runtime disposed.
++        for original_close in self.original_closes:
++            await original_close()
++        capture = self.owner.native_http_observation()
++        if capture is not None:
++            capture.close()
++        await self.owner.reap()
++
++    async def scenario(self) -> None:
++        assert self.owner.native_http_observation() is None
++        try:
++            await self.observe_cutoff()
++            self.assert_after_cutoff()
++        finally:
++            await self.cleanup()
++
++
+ @pytest.mark.parametrize(
+     ("enabled", "close_fails"),
+     [(False, False), (True, False), (True, True)],
+@@ -53,109 +178,12 @@
+     clock = SystemClock()
+     store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+     owner = ProductionExecutionBootstrap(settings, store)
+-    spy = TransportSpy(max_requests=1) if enabled else None
+-    created: list[HttpTransport] = []
+-    original_closes: list[Callable[[], Awaitable[None]]] = []
+-    events: list[str] = []
+-    close_failure = OSError("declared original HTTP close failure")
+-    original_factory = create_transport
+-
+-    def http_factory(
+-        kind: TransportKind,
+-        transport_settings: TransportSettings,
+-        original_clock: Clock,
+-        scrubber: Scrubber | None = None,
+-    ) -> HttpTransport:
+-        assert original_clock is clock
+-        http = original_factory(kind, transport_settings, original_clock, scrubber)
+-        created.append(http)
+-        original_close = http.aclose
+-        original_closes.append(original_close)
+-
+-        async def close() -> None:
+-            events.append("http.close")
+-            if enabled:
+-                with pytest.raises(RuntimeError, match="observation is already active"):
+-                    _try_add_observer(http)
+-            if close_fails:
+-                raise close_failure
+-            await original_close()
+-            events.append("http.closed")
+-            if enabled:
+-                # This is still inside the original aclose call. Observation must remain
+-                # installed until the resource owner has actually returned from it.
+-                with pytest.raises(RuntimeError, match="observation is already active"):
+-                    _try_add_observer(http)
+-
+-        monkeypatch.setattr(http, "aclose", close)
+-        return http
+-
+-    def before_first_worker(
+-        _settings: StreamSettings,
+-        original_clock: Clock,
+-        _scrubber: Scrubber | None = None,
+-    ) -> StreamTransport:
+-        assert original_clock is clock
+-        assert len(created) == 1
+-        capture = owner.native_http_observation()
+-        assert (capture is not None) is enabled
+-        if enabled:
+-            # Uses the public observation port of the SAME actual factory transport.
+-            with pytest.raises(RuntimeError, match="observation is already active"):
+-                _try_add_observer(created[0])
+-        events.append("before.first.worker")
+-        raise RuntimeError("declared cutoff before first stream worker")
+-
+-    monkeypatch.setattr(bootstrap_module, "create_transport", http_factory)
+-    monkeypatch.setattr(bootstrap_module, "create_stream_transport", before_first_worker)
+-
+-    async def scenario() -> None:
+-        assert owner.native_http_observation() is None
+-        try:
+-            context = (
+-                owner.runtime(clock)
+-                if spy is None
+-                else owner.runtime(clock, transport_spy=spy)
+-            )
+-            if close_fails:
+-                with pytest.raises(BaseExceptionGroup) as failure:
+-                    async with context:
+-                        pytest.fail("the declared worker cutoff cannot yield a market")
+-                errors = failure.value.subgroup(lambda error: error is close_failure)
+-                assert errors is not None
+-                assert events == ["before.first.worker", "http.close"]
+-            else:
+-                with pytest.raises(
+-                    RuntimeError, match="declared cutoff before first stream worker"
+-                ):
+-                    async with context:
+-                        pytest.fail("the declared worker cutoff cannot yield a market")
+-                assert events == ["before.first.worker", "http.close", "http.closed"]
+-            capture = owner.native_http_observation()
+-            assert (capture is not None) is enabled
+-            if enabled and close_fails:
+-                with pytest.raises(RuntimeError, match="observation is already active"):
+-                    _try_add_observer(created[0])
+-            elif enabled:
+-                _try_add_observer(created[0])
+-            assert owner.inputs is None
+-            assert owner.paper_service_for_admin() is None
+-            if spy is not None:
+-                assert spy.requests == ()
+-                assert all(row.completed_operations == 0 for row in spy.coverage)
+-        finally:
+-            # The fixture owns these exact resources. Retire them even after the
+-            # deliberately failed public close; do not mark the failed runtime disposed.
+-            for original_close in original_closes:
+-                await original_close()
+-            capture = owner.native_http_observation()
+-            if capture is not None:
+-                capture.close()
+-            await owner.reap()
++    actual = _AttachCase(owner, clock, enabled, close_fails, monkeypatch)
++    actual.install()
+ 
+     async def bounded() -> None:
+         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+-            await scenario()
++            await actual.scenario()
+ 
+     try:
+         asyncio.run(bounded())

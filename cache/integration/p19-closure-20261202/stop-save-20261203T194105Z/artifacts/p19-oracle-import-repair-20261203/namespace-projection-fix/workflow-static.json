@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "scope": "Exact authorized Windows static profiles via prior working launcher; no guard/control/product behavior executed.",
+  "candidate_sha256": "1192a6e2adc0cc08f2fee489282c62f3bcada5680c060db868d23fa3a2998f88",
+  "controller_sha256": "71dafe6043365dac41b360b7899fd7cfc791a0621d5c8c57d0ef01ba562838ca",
+  "controls_sha256": "d91136ff9abb0f46a30734ff8142b2016c165399752d80fb4eecff0a1e68eb37",
+  "profiles": [
+    {
+      "profile": "helper_binding_F",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--isolated",
+        "--select",
+        "F",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\namespace-projection-fix\\candidate.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "status": "PASS"
+    },
+    {
+      "profile": "controller_full_ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_p19_oracle_reexports.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "status": "PASS"
+    },
+    {
+      "profile": "controller_actual_file_format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\namespace-projection-fix\\test_p19_oracle_reexports.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": "",
+      "status": "PASS"
+    },
+    {
+      "profile": "controller_strict_mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\namespace-projection-fix\\test_p19_oracle_reexports.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": "",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

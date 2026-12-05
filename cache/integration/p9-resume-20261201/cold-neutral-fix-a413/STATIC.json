@@ -1,0 +1,55 @@
+{
+  "compile": {
+    "exit_code": 0,
+    "scope": [
+      "src/trader/agent/brain/scores.py",
+      "tests/unit/brain/test_cold_snapshot_generation_order.py"
+    ]
+  },
+  "ruff": {
+    "exit_code": 0,
+    "scope": [
+      "src/trader/agent/brain/scores.py",
+      "tests/unit/brain/test_cold_snapshot_generation_order.py"
+    ],
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader/agent/brain/scores.py",
+      "tests/unit/brain/test_cold_snapshot_generation_order.py"
+    ]
+  },
+  "format": {
+    "exit_code": 0,
+    "scope": [
+      "src/trader/agent/brain/scores.py",
+      "tests/unit/brain/test_cold_snapshot_generation_order.py"
+    ],
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader/agent/brain/scores.py",
+      "tests/unit/brain/test_cold_snapshot_generation_order.py"
+    ]
+  },
+  "mypy": {
+    "exit_code": 0,
+    "scope": [
+      "src/trader/agent/brain/scores.py",
+      "tests/unit/brain/test_cold_snapshot_generation_order.py"
+    ],
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--follow-imports=normal",
+      "--no-incremental",
+      "--no-sqlite-cache",
+      "--cache-dir=NUL",
+      "src/trader/agent/brain/scores.py",
+      "tests/unit/brain/test_cold_snapshot_generation_order.py"
+    ]
+  }
+}

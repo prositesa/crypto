@@ -1,0 +1,241 @@
+{
+  "state": "FROZEN_CACHE_CANDIDATE",
+  "base": "13643cf6a4b48c385b9c7435a46064ab1414154a",
+  "donor": "841a6e846d2195d8e624601604376abc5e370083",
+  "source_origin": "same prositesa/crypto repository; no third-party code/dependency added",
+  "parent_frozen": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-tail-13643-20261203",
+    "patch_sha256": "f153714a7e8af7fc0120db221daf78f1a7045ff5614f9b50f5d5a5e08176b941",
+    "preserved": true
+  },
+  "corrected_parent_claim": "The f153/c419 manifest claimed _join_cleanup reuse, but its actual source had zero calls. That statement is retracted; both old packets remain unchanged. This packet verifies actual AST/bytes before making its scoped claim.",
+  "source_patch_sha256": "678af4c79c9c903321c37bea71b6eb57225f6b17a075b75a1a1c04b69ed9b17c",
+  "source_patch_bytes": 118253,
+  "from_parent_patch_sha256": "d5de2880f4a0177087e37790b21c86d3e776d6c5ee60087df1a7170bf16b3f0d",
+  "from_parent_patch_bytes": 7584,
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "before_git_blob": "989b8b0f3dc09e948be0d1e721684fa9f7161285",
+      "before_sha256": "5c6d6d651ede29c1c96bcff6a96acd65497b2e4cb2b5d00ef9aba59dc7ae6b6b",
+      "parent_lf_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+      "after_candidate_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+      "after_candidate_bytes": 38726,
+      "after_lf_git_blob": "ba2d54a8d8bb03110d72a2e35e71b3c2442d0abf",
+      "after_lf_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63"
+    },
+    {
+      "path": "src/trader/agent/brain/daily_snapshots.py",
+      "before_git_blob": "d311ab1d51f3d1d147e40fc4cd83477ddd8f2589",
+      "before_sha256": "2e64e3746095fee55b3f8d7ffae31433676c55d4db87ee4f8d924e81316fdd73",
+      "parent_lf_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b",
+      "after_candidate_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b",
+      "after_candidate_bytes": 14159,
+      "after_lf_git_blob": "0b1af0de7f55d6f4902216a44d577b0502c06564",
+      "after_lf_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b"
+    },
+    {
+      "path": "src/trader/sys/service/brain_snapshots.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6",
+      "after_candidate_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6",
+      "after_candidate_bytes": 3978,
+      "after_lf_git_blob": "d6ed48f9c8d73cd07fa2cd597c3da2e7a61ccee8",
+      "after_lf_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6"
+    },
+    {
+      "path": "src/trader/config/brain_keys.py",
+      "before_git_blob": "db1dc3e8c2ee55114fc3dcab29350ed25ae571ae",
+      "before_sha256": "20d248fd061a943807c5fe86a4fd478919cb6287ef44432bf093df029e066915",
+      "parent_lf_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "after_candidate_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "after_candidate_bytes": 10766,
+      "after_lf_git_blob": "b87cdf86a3c1f94e1340164d4ee6aadf870f64f5",
+      "after_lf_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d"
+    },
+    {
+      "path": "src/trader/agent/brain/final_labels.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "after_candidate_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "after_candidate_bytes": 20836,
+      "after_lf_git_blob": "d34eaa99b60710f60097260451995c8db3d22148",
+      "after_lf_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0"
+    },
+    {
+      "path": "src/trader/agent/brain/labels.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "after_candidate_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "after_candidate_bytes": 437,
+      "after_lf_git_blob": "9fa455cfdd0f57d82374a0e0d88fdaaabd8093ba",
+      "after_lf_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f"
+    },
+    {
+      "path": "src/trader_domain/brain_final_label_state.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "after_candidate_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "after_candidate_bytes": 7366,
+      "after_lf_git_blob": "6f3e42d144275ed7bbcddea0526ec2d6e8f5f7bd",
+      "after_lf_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92"
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "before_git_blob": "f8e76101b5d55245f6a270ab01148df5ae796043",
+      "before_sha256": "e904d0a6731d7ecd7881845c9a7e9552c1f9ac6be0e202c162a4c4f1f96bbf6c",
+      "parent_lf_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "after_candidate_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "after_candidate_bytes": 17230,
+      "after_lf_git_blob": "f5a610b37bbf8a79a8e721a27aa98c049f94dbd6",
+      "after_lf_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_git_blob": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+      "before_sha256": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+      "parent_lf_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "after_candidate_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "after_candidate_bytes": 144942,
+      "after_lf_git_blob": "1931168aa5604650e730b065eff83fc4154f3344",
+      "after_lf_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780"
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "before_git_blob": "21a468b5480b903fc901f6b5598995d91b72380e",
+      "before_sha256": "e5d13a5037b5dab3fc9205f70384bf670606e09526244ae3e49c46a1644da94e",
+      "parent_lf_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "after_candidate_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "after_candidate_bytes": 64431,
+      "after_lf_git_blob": "bd661e77b54a39cf4d1be4dd6bf7b6075502d37d",
+      "after_lf_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "before_git_blob": "799cca9650f9a250ced8b626f3d4e7e06f1dacd0",
+      "before_sha256": "b2d13643767e02d3f4544ad76c44b98b4fcd4351a13b5d9c355ffdb71ee7a1a5",
+      "parent_lf_sha256": "16c9546293ff979f08e4cda4063bc06d5c29aeda9262e31c5b88eb3011d69f4c",
+      "after_candidate_sha256": "168d24e4b21037e8c975fdceb17574dc6f2ac546304e8a60f917952b9106d563",
+      "after_candidate_bytes": 42741,
+      "after_lf_git_blob": "0186805a3ed28b9ef918aeca31173ebc6e0441f7",
+      "after_lf_sha256": "168d24e4b21037e8c975fdceb17574dc6f2ac546304e8a60f917952b9106d563"
+    },
+    {
+      "path": "tests/unit/service/test_p7_daily_production.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e",
+      "after_candidate_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e",
+      "after_candidate_bytes": 19510,
+      "after_lf_git_blob": "cf240c63d1a1903c807b490d0ff677e4ab00cc54",
+      "after_lf_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e"
+    },
+    {
+      "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "parent_lf_sha256": "16cac115a8a55f3022ada91da4f2fc01c669ee0d6fdc910c039fd5e064311825",
+      "after_candidate_sha256": "eaf254ff47e2859a5fd6a02a8fed8177fd0971b4584a584f9c94b0c4b404b728",
+      "after_candidate_bytes": 15374,
+      "after_lf_git_blob": "4a644c94192b833d3f4790f75e09b0bd7d563809",
+      "after_lf_sha256": "eaf254ff47e2859a5fd6a02a8fed8177fd0971b4584a584f9c94b0c4b404b728"
+    }
+  ],
+  "affected_from_parent": [
+    "src/trader/sys/service/brain.py",
+    "tests/unit/service/test_p7_daily_tail_controls.py"
+  ],
+  "actual_join_contract": {
+    "method": "BrainService._close_after_admission",
+    "actual_source_sha256": "168d24e4b21037e8c975fdceb17574dc6f2ac546304e8a60f917952b9106d563",
+    "actual_join_call_count": 1,
+    "call_target": "BrainRuntime._join_cleanup",
+    "task_argument": "task",
+    "allow_cancelled": true,
+    "actual_asyncio_gather_calls_in_method": 0,
+    "all_canary_and_cleanup_ast_outside_join_operations_equal_parent": true,
+    "existing_helper_ast_sha256": "38b02b7ca97457e1d5a17cd4d4b1fcf89e9439b819dbf2fde42c0991d3ae48ef",
+    "existing_runtime_source_changed": false,
+    "scope": "existing helper raises real terminal fault/cancellation group into the unchanged outer cleanup path; all original owners close before public rethrow. No broader concurrent close lifetime claim."
+  },
+  "new_control": {
+    "node": "test_caller_cancel_at_market_terminal_delivery_retains_fault_and_full_cleanup",
+    "classification": "ACTUAL_ORIGINAL_OWNER_CAUSAL_SOURCE_UNRUN",
+    "mechanism": "real original subscription get retirement (FeedClosed/Cancelled), retained cleanup gate, done callback registered before the join result callback cancels the original service.close waiter after its market task has failed but before result delivery; expected original failure + caller cancellation group and completed original cleanup",
+    "normal_market_event_returns": "unchanged by gate",
+    "oracle": "existing Runtime._join_cleanup CLEANUP_AND_CANCELLATION contract; original exception identity and actual owner/store retirement checks"
+  },
+  "preserved": [
+    "incremental/config/real-journal-IO fixes byte-identical to f153",
+    "all service methods except the scoped join operations unchanged",
+    "Runtime/Budget/account publisher/native completion unchanged",
+    "original task cancellation, canary and original cleanup branches unchanged",
+    "all prior source MF/license/policy/window/mode/Hbook/authority associations retained"
+  ],
+  "static_result_sha256": "ccbb415f6d56794f0e44535121feff0d7edf559503b6799cd8f77588e514b290",
+  "controls": {
+    "declared_nodes": [
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_cold_or_insufficient_history_publishes_only_computed_rows",
+        "declared_cases": 2
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_due_unknown_cutoff_and_restart_once_per_day",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_partial_restart_retains_original_policy_prefix_and_output",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_new_weight_settings_use_original_human_writer_and_preserve_unset_legacy_scope",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_production.py",
+        "node": "test_actual_factory_refuses_another_settings_journal",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_complete_day_reads_only_verified_tail_and_reuses_the_one_index",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_local_settings_refusal_is_typed_hold_with_its_original_cause",
+        "declared_cases": 2
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_pack_store_debt_is_fatal_and_never_a_local_settings_hold",
+        "declared_cases": 1
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_completed_market_fault_surfaces_after_all_original_cleanup",
+        "declared_cases": 2
+      },
+      {
+        "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+        "node": "test_caller_cancel_at_market_terminal_delivery_retains_fault_and_full_cleanup",
+        "declared_cases": 1
+      }
+    ],
+    "declared_case_count": 13,
+    "status": "ALL_UNRUN"
+  },
+  "product_git_writes": false,
+  "functional": "UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN",
+  "phase_acceptance": false
+}

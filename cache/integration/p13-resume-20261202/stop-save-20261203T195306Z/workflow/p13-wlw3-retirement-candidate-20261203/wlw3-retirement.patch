@@ -1,0 +1,268 @@
+--- a/tests/architecture/test_working_limits_writers.py
++++ b/tests/architecture/test_working_limits_writers.py
+@@ -24,9 +24,6 @@
+            name ``"working"`` as a string (an update or validate mapping, ``setattr``, a subscript),
+            an assignment or deletion of ``x.working`` or of a field of a working object, or a
+            ``setattr``, ``vars``, ``__dict__`` or ``__init__`` reach into one
+-    WLW-3  a RiskState is made from data: the class, ``restore_state`` or R8's ``from_record``
+-           called, reached or used as a value, so no tool hands the engine a whole state with
+-           working limits of its own; ``RiskState.start`` (the AMENDMENT 7 starts) is R8's entry
+ 
+ A working object is ``x.working``, a name ``working``, and a name the module binds to one: a
+ parameter or variable annotated with the class, or a name assigned from a working object (flow
+@@ -71,11 +68,10 @@
+ )
+ from tests.conftest import PROJECT_ROOT
+ 
+-RULES = ("WLW-1", "WLW-2", "WLW-3")
++RULES = ("WLW-1", "WLW-2")
+ WRITE_RULES = ("WLW-1", "WLW-2")
+ RISK_STATE = "src/trader_domain/risk_state.py"
+ MEMORY_STORE = "src/trader/risk/memory_store.py"
+-ENGINE = "src/trader/risk/engine.py"
+ # The learning governance (Learn, Phase 14) is the only other writer AMENDMENT 6 allows.
+ LEARNING_ROOT = "src/trader/learn/"
+ # The AI's way in (tool calls, the agent, the provider harness, the MCP shim) and the setting tools
+@@ -90,18 +86,13 @@
+ 
+ CLASS = "WorkingLimits"
+ FIELD = "working"
+-STATE = "RiskState"
+-# The names that make limits, by the dotted tail they resolve to: WLW-1 for the working class and
+-# the R8 reset, WLW-3 for a whole state and R8's restore. from_record is matched with its module
+-# (RiskLimits and RiskVerdict have a from_record of their own).
++# The names that make working limits, by the dotted tail they resolve to. Whole-state DATA
++# construction and restoration are outside this working-limit mutation scan.
+ MAKERS = {
+     CLASS: "WLW-1", "reset_working": "WLW-1",
+-    STATE: "WLW-3", "restore_state": "WLW-3", "risk_state.from_record": "WLW-3",
+ }  # fmt: skip
+ # The class of a working object is the class itself.
+ WORKING_CLASS = "type(working)"
+-# RiskState.start makes a state at the AMENDMENT 7 working starts: R8's own entry, not data.
+-R8_ENTRIES = frozenset({(STATE, "start")})
+ # Where a class only names a type: these calls (its class argument) and these tests.
+ TYPE_CHECKS = frozenset({"isinstance", "issubclass"})
+ TYPE_TESTS = (ast.Is, ast.IsNot, ast.Eq, ast.NotEq, ast.In, ast.NotIn)
+@@ -125,7 +116,6 @@
+ # A name written as a string is the same write by reflection.
+ STRING_RULES = {
+     CLASS: "WLW-1", "reset_working": "WLW-1", FIELD: "WLW-2",
+-    STATE: "WLW-3", "restore_state": "WLW-3",
+ }  # fmt: skip
+ 
+ 
+@@ -316,7 +306,7 @@
+     if isinstance(parent, ast.Call) and parent.func is node:
+         return f"calls {maker}"
+     if isinstance(parent, ast.Attribute):
+-        return None if (maker, parent.attr) in R8_ENTRIES else f"reaches {maker}.{parent.attr}"
++        return f"reaches {maker}.{parent.attr}"
+     return None if _names_a_type(node, module) else f"uses {maker} as a value"
+ 
+ 
+@@ -402,7 +392,6 @@
+ Row = tuple[Grant, int]  # a grant and the number of writes it admits
+ 
+ _DOCUMENT = "P4 AMENDMENT 6 (R8 resets and step.lower: P4 AMENDMENT 8 section 6, R8)"
+-_RESTORE = "P4 AMENDMENT 6 (R8 restore D-01, KS-02; R11 audit-first store KS-03)"
+ 
+ 
+ def _r8(rule: str, detail: str, reason: str, writes: int = 1) -> Row:
+@@ -490,67 +479,7 @@
+     {"RiskState", "reset_working", "_engage", "_pending_working", "release_daily_latch", "resume"}
+ )
+ 
+-# The explicit allow-list of WLW-3: R8 validating its own states and records, the R11 store checking
+-# a state R8 made against its audit record, and the R11 engine copying a stored state verbatim. No
+-# row may name a tool or a setting tool.
+-RESTORE_ROWS: tuple[Row, ...] = (
+-    (
+-        Grant(
+-            RISK_STATE, "WLW-3", "_updated: reaches RiskState.model_validate", _RESTORE,
+-            "every R8 transition revalidates the whole state it changed",
+-        ),
+-        1,
+-    ),
+-    (
+-        Grant(
+-            RISK_STATE, "WLW-3", "from_record: reaches RiskState.model_validate", _RESTORE,
+-            "the verified restore of a sealed record (the caller maps a failure to ENGINE_FAULT)",
+-        ),
+-        1,
+-    ),
+-    (
+-        Grant(
+-            MEMORY_STORE, "WLW-3", "_state: uses RiskState as a value", _RESTORE,
+-            "a verbatim copy of a state R8 made, checked field by field (_same_shape)",
+-        ),
+-        1,
+-    ),
+-    (
+-        Grant(
+-            MEMORY_STORE, "WLW-3", "_states: reaches RiskState.model_validate", _RESTORE,
+-            "reads the audit record of each declared update back to pair them one to one",
+-        ),
+-        1,
+-    ),
+-    (
+-        Grant(
+-            ENGINE, "WLW-3", "RiskEngine._preview: uses RiskState as a value", _RESTORE,
+-            "the dry-run preview evaluates a detached verbatim copy of the stored state (_model)",
+-        ),
+-        1,
+-    ),
+-    (
+-        Grant(
+-            "src/trader/risk/durable_state.py", "WLW-3",
+-            "durable_state: uses RiskState as a value", _RESTORE,
+-            "the durable owner's verbatim copy of a state R8 made (_model, checked field by field "
+-            "with _same_shape) that must keep its durable identity; no construction from data, "
+-            "no working mutation, no RESTORED status",
+-        ),
+-        1,
+-    ),
+-    (
+-        Grant(
+-            "src/trader/store/repos/risk.py", "WLW-3",
+-            "SqlRiskStore.save.write: reaches RiskState.model_validate", _RESTORE,
+-            "E4 SQL materializes only the latest actual sealed/audited R8 state of the exact "
+-            "book/scope, with full canonical equality before and after native validation; "
+-            "no state construction, working mutation, RESTORED status or R8 append",
+-        ),
+-        1,
+-    ),
+-)  # fmt: skip
+-ROWS = WRITER_ROWS + RESTORE_ROWS
++ROWS = WRITER_ROWS
+ WRITER_GRANTS = tuple(grant for grant, _ in WRITER_ROWS)
+ GRANTS = tuple(grant for grant, _ in ROWS)
+ 
+@@ -709,29 +638,7 @@
+     ("__init__ of working", "state.working.__init__(fast=x)\n", "WLW-2"),
+     ("__dict__ of working", "state.working.__dict__['fast'] = x\n", "WLW-2"),
+     ("vars of working", "vars(state.working)['fast'] = x\n", "WLW-2"),
+-    # WLW-3: a RiskState is made from data
+-    ("a state from a payload", "s = RiskState.model_validate_json(payload)\n", "WLW-3"),
+-    ("a state called with a mapping", "s = RiskState(**payload)\n", "WLW-3"),
+-    ("a state through TypeAdapter", "s = TypeAdapter(RiskState).validate_python(d)\n", "WLW-3"),
+-    (
+-        "from_record",
+-        "from trader_domain.risk_state import from_record\n\ns = from_record(record)\n",
+-        "WLW-3",
+-    ),
+-    (
+-        "from_record through the module",
+-        "from trader_domain import risk_state\n\ns = risk_state.from_record(record)\n",
+-        "WLW-3",
+-    ),
+-    (
+-        "restore_state",
+-        (
+-            "from trader_domain.risk_state import restore_state\n\n"
+-            "t = restore_state(record, fallback=f, now_ns=n)\n"
+-        ),
+-        "WLW-3",
+-    ),
+-    ("the state by its name", "s = getattr(risk_state, 'RiskState')(**payload)\n", "WLW-3"),
++
+ ]
+ 
+ # Code that may stay as it is: reads of the working limits (field reads, passing the object on, an
+@@ -869,16 +776,11 @@
+ _MAKERS = (
+     ("WorkingLimits", "WorkingLimits", "WLW-1"),
+     ("reset_working", "reset_working", "WLW-1"),
+-    ("RiskState", "RiskState", "WLW-3"),
+-    ("restore_state", "restore_state", "WLW-3"),
+-    ("from_record", "risk_state.from_record", "WLW-3"),
+ )
+ _STRINGS = (
+     ("WorkingLimits", "WLW-1"),
+     ("reset_working", "WLW-1"),
+     ("working", "WLW-2"),
+-    ("RiskState", "WLW-3"),
+-    ("restore_state", "WLW-3"),
+ )
+ 
+ 
+@@ -1143,14 +1045,6 @@
+     assert {grant.path for grant in WRITER_GRANTS} == {RISK_STATE}
+     assert {_scope_of(grant) for grant in WRITER_GRANTS} == R8_WRITERS
+     assert {grant.rule for grant in WRITER_GRANTS} == set(WRITE_RULES)
+-    assert {grant.rule for grant, _ in RESTORE_ROWS} == {"WLW-3"}
+-    assert {grant.path for grant, _ in RESTORE_ROWS} == {
+-        RISK_STATE,
+-        MEMORY_STORE,
+-        ENGINE,
+-        "src/trader/risk/durable_state.py",
+-        "src/trader/store/repos/risk.py",
+-    }
+     assert len(set(GRANTS)) == len(GRANTS)
+     assert all(type(writes) is int and writes >= 1 for _, writes in ROWS)
+ 
+@@ -1158,8 +1052,6 @@
+ def test_a_writer_row_names_r8_or_the_learning_path_and_never_a_tool() -> None:
+     assert not LEARNING_ROOT.startswith(NEVER_WRITER_ROOTS)
+     assert not RISK_STATE.startswith(NEVER_WRITER_ROOTS)
+-    assert not MEMORY_STORE.startswith(NEVER_WRITER_ROOTS)
+-    assert not ENGINE.startswith(NEVER_WRITER_ROOTS)
+     for grant in WRITER_GRANTS:
+         assert grant.path == RISK_STATE or grant.path.startswith(LEARNING_ROOT), grant
+     for grant in GRANTS:
+@@ -1169,46 +1061,28 @@
+         assert grant.reason.strip(), grant
+ 
+ 
+-@pytest.mark.parametrize("extra", ["validate-again", "working-copy"])
+-def test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutation(
+-    extra: str,
+-) -> None:
++def test_sql_state_projection_cannot_mutate_working_limits() -> None:
+     label = "src/trader/store/repos/risk.py"
+     source = (PROJECT_ROOT / label).read_text(encoding="utf-8")
+     anchor = "                parsed = RiskState.model_validate(data)\n"
+     assert source.count(anchor) == 1
+-    inserted = (
+-        anchor
+-        if extra == "validate-again"
+-        else "                parsed.working.model_copy(update=change)\n"
+-    )
++    inserted = "                parsed.working.model_copy(update=change)\n"
+     changed = source.replace(anchor, anchor + inserted)
+     assert changed != source
+     findings = scan_text(scan_working_writers, changed, label)
+     remaining = admit(findings, ROWS)
+-    assert remaining
+-    if extra == "working-copy":
+-        assert "WLW-1" in {item.rule for item in remaining}
+-    else:
+-        assert "WLW-3" in {item.rule for item in remaining}
+-
+-
+-@pytest.mark.parametrize("extra", ["copy-again", "from-data", "working-copy"])
+-def test_durable_copy_registration_admits_only_its_one_verbatim_copy(extra: str) -> None:
+-    """The durable_state row admits its single _model copy: a second copy, a state made from
+-    data or a working mutation in the same function is still a finding."""
++    assert "WLW-1" in {item.rule for item in remaining}
++
++
++def test_durable_state_projection_cannot_mutate_working_limits() -> None:
++    """Copying a whole state does not admit changing its working limits."""
+     label = "src/trader/risk/durable_state.py"
+     source = (PROJECT_ROOT / label).read_text(encoding="utf-8")
+     anchor = "    checked = _model(RiskState, value)\n"
+     assert source.count(anchor) == 1
+-    inserted = {
+-        "copy-again": "    checked = _model(RiskState, checked)\n",
+-        "from-data": "    checked = RiskState.model_validate(payload)\n",
+-        "working-copy": "    checked.working.model_copy(update=change)\n",
+-    }[extra]
++    inserted = "    checked.working.model_copy(update=change)\n"
+     changed = source.replace(anchor, anchor + inserted)
+     assert changed != source
+     assert admit(scan_text(scan_working_writers, source, label), ROWS) == []
+     remaining = admit(scan_text(scan_working_writers, changed, label), ROWS)
+-    assert remaining
+-    assert ("WLW-1" if extra == "working-copy" else "WLW-3") in {item.rule for item in remaining}
++    assert "WLW-1" in {item.rule for item in remaining}

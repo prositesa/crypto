@@ -1,0 +1,182 @@
+diff --git a/src/trader/agent/brain/scores.py b/src/trader/agent/brain/scores.py
+index b017c1caa8..99b217a5db 100644
+--- a/src/trader/agent/brain/scores.py
++++ b/src/trader/agent/brain/scores.py
+@@ -144,7 +144,7 @@ type _Book = (
+     | WeightSnapshotRecordV2
+     | CalibrationSnapshotRecordV2
+ )
+-type _Seen = dict[_CellKey, tuple[ScoreCell, int]]
++type _Seen = dict[_CellKey, tuple[ScoreCell, int | None]]
+ type _SubjectKey = tuple[str, str, int]
+ 
+ _KINDS: Final = (ScoreRecord, WeightSnapshotRecord, CalibrationSnapshotRecord)
+@@ -566,17 +566,21 @@ def _seen(
+ ) -> _Seen:
+     """Every cell known at ``as_of_ms`` with its newest cycle: the labelled cells, and for both
+     horizons the cell of every FORECAST journaled by then (the pool looks up the member and the
+-    map of the brain that forecasts now, labelled or not)."""
++    map of the brain that forecasts now, labelled or not). A retained publication
++    or current route proves membership, not a forecast time: its age stays unknown
++    until an original scored row or received FORECAST supplies it."""
+     seen: _Seen = {}
+ 
+     def note(cell: ScoreCell, cycle_ms: int) -> None:
+         key = _cell_key(cell)
+-        seen[key] = (cell, max(cycle_ms, seen.get(key, (cell, cycle_ms))[1]))
++        previous = seen.get(key)
++        newest = None if previous is None else previous[1]
++        seen[key] = (cell, cycle_ms if newest is None else max(cycle_ms, newest))
+ 
+     for cell in known_cells:
+         if cell.role is not Role.FORECASTER or cell.target_version != TARGET_VERSION:
+             raise ScoreRefusedError("SCORE_FORECAST_ROSTER_REFUSED")
+-        note(cell, as_of_ms)
++        seen.setdefault(_cell_key(cell), (cell, None))
+ 
+     roster_keys: set[_CellKey] = set()
+     roster_slots: set[tuple[str, int, int]] = set()
+@@ -593,7 +597,7 @@ def _seen(
+             raise ScoreRefusedError("SCORE_FORECAST_ROSTER_AMBIGUOUS")
+         roster_keys.add(key)
+         roster_slots.add(slot)
+-        note(cell, as_of_ms)
++        seen.setdefault(_cell_key(cell), (cell, None))
+ 
+     for rows in by_cell.values():
+         for item in rows:
+@@ -634,10 +638,14 @@ def _chains(
+         for cell in (*retained_roster, *roster)
+     }
+ 
+-    def age(key: _CellKey) -> tuple[bool, int, int, str]:
+-        cell = seen[key][0]
++    def age(key: _CellKey) -> tuple[bool, bool, int, int, str]:
++        cell, newest = seen[key]
+         current = selected.get((cell.provider.value, _pool_key(cell)))
+-        return key == current, seen[key][1], key[3], key[2]
++        # Unobserved retained cells have no own rows and remain neutral before
++        # observed generations. Their canonical order never supplies a timestamp
++        # or displaces a real predecessor. Equal observed times keep the original
++        # CLI/model tie convention; the actual captured current route remains last.
++        return key == current, newest is not None, 0 if newest is None else newest, key[3], key[2]
+ 
+     return [
+         sorted(slots[slot], key=age)
+@@ -1039,7 +1047,11 @@ def scored_join(
+     return ScoredJoin(
+         rows=tuple(item for key in sorted(by_cell) for item in by_cell[key]),
+         calls=tuple(journal.calls[request_id] for request_id in sorted(journal.calls)),
+-        seen=tuple(known[key] for key in sorted(known)),
++        seen=tuple(
++            (cell, newest)
++            for cell, newest in (known[key] for key in sorted(known))
++            if newest is not None
++        ),
+     )
+ 
+ 
+diff --git a/tests/unit/brain/test_cold_snapshot_generation_order.py b/tests/unit/brain/test_cold_snapshot_generation_order.py
+index eb1ed0590d..b1ff52595c 100644
+--- a/tests/unit/brain/test_cold_snapshot_generation_order.py
++++ b/tests/unit/brain/test_cold_snapshot_generation_order.py
+@@ -18,9 +18,17 @@ from trader.agent.brain.daily_snapshots import DailySnapshotIndex, DailySnapshot
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.labels import LabelSubject, label_subjects
+ from trader.agent.brain.providers_state import provider_state_digest
+-from trader.agent.brain.scores import ScorePolicy, WeightBook, forecast_roster_cells, score_books
++from trader.agent.brain.scores import (
++    ForecastCells,
++    ScorePolicy,
++    WeightBook,
++    forecast_roster_cells,
++    score_books,
++    scored_join,
++)
+ from trader.sys.service.brain_labels import published_label
+ from trader_domain.brain_baseline_state import BaselineLabelEvidenceV1, BaselinePageV1
++from trader_domain.brain_calibration import CalibrationSource
+ from trader_domain.brain_catalog import Role
+ from trader_domain.brain_ids import cycle_id_of
+ from trader_domain.brain_pack import PackSession
+@@ -425,3 +433,80 @@ def test_next_daily_successor_keeps_real_generation_order_not_model_name_order(
+             actual_ages,
+         )
+         assert actual_successor.skill == immediate_predecessor_oracle.skill
++
++
++def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
++    tmp_path: Path,
++) -> None:
++    """A never-forecast membership cannot become an invented generation or vote."""
++    packs: dict[str, EvidencePack] = {}
++    clock = ManualClock(inputs.boundary(0) * NS_PER_MS)
++    observations = Observations(clock)
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        for index, model in enumerate((OPUS, HAIKU, SONNET)):
++            _append_generation(
++                journal,
++                clock,
++                packs,
++                index,
++                inputs.Answer(
++                    inputs.A,
++                    model=model,
++                    cli_version=CLI,
++                    h1=(90, 5, 5) if model == OPUS else (60, 20, 20),
++                    horizons=(),
++                ),
++            )
++        ready = inputs.ready_ms(2, inputs.HOUR_S)
++        clock.advance_ns(ready * NS_PER_MS - clock.now_utc_ns())
++        labels = _publish_observed_labels(journal, clock, packs, observations, (OPUS, HAIKU))
++        assert len(labels) == 4
++        prefix = journal.replay()
++        as_of_ms = clock.now_utc_ns() // NS_PER_MS
++        expected = score_books(
++            prefix,
++            load_pack=packs.get,
++            as_of_ms=as_of_ms,
++            at_utc_ns=clock.now_utc_ns(),
++            policy=POLICY,
++        )
++        never_forecast = forecast_roster_cells(inputs.A, "zz-never-forecast", CLI)
++        actual = score_books(
++            prefix,
++            load_pack=packs.get,
++            as_of_ms=as_of_ms,
++            at_utc_ns=clock.now_utc_ns(),
++            policy=POLICY,
++            forecasts=ForecastCells(
++                current=forecast_roster_cells(inputs.A, SONNET, CLI),
++                known=never_forecast,
++                retained=never_forecast,
++            ),
++        )
++        # The current Sonnet has a real received FORECAST but no outcome. Its
++        # immediate predecessor's real evidence remains the only inherited prior.
++        for observed, original in zip(actual.weights, expected.weights, strict=True):
++            assert observed.snapshot == original.snapshot
++            assert len(observed.snapshot.members) == 1
++            assert observed.snapshot.members[0].model_id == SONNET
++        assert actual.calibration is not None
++        neutral = tuple(
++            cell
++            for cell in actual.calibration.snapshot.cells
++            if cell.cell.model_id == "zz-never-forecast"
++        )
++        assert {cell.cell for cell in neutral} == set(never_forecast)
++        assert all(
++            cell.source is CalibrationSource.IDENTITY
++            and cell.a == 1
++            and cell.n_eff == 0
++            and cell.rows == 0
++            and cell.eval_rows == 0
++            and cell.gain_nats is None
++            for cell in neutral
++        )
++        assert not any(row.score.cell.model_id == "zz-never-forecast" for row in actual.scores)
++        joined = scored_join(prefix, load_pack=packs.get, as_of_ms=as_of_ms)
++        assert all(isinstance(age, int) for _, age in joined.seen)
++        assert not any(cell.model_id == "zz-never-forecast" for cell, _ in joined.seen)
++        assert journal.replay() == prefix

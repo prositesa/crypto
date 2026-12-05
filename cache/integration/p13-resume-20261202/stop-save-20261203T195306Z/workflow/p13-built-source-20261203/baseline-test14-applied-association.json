@@ -1,0 +1,108 @@
+{
+  "status": "APPLIED_TEST_TEXT_ONLY_STATIC_PENDING",
+  "manifest_sha256": "ca0346e24a9ab5fe4d7aaa9a768b726e71591c6528f78add17755a7317b90525",
+  "source_parent": "308c799058a39d7d0798181988ba3ce18f92ff56",
+  "compile": "14 PASS",
+  "production_docless_AST": "3 EXACT",
+  "runtime": "UNRUN",
+  "guards": "No production validator, contract, algorithm or physical ownership change",
+  "removed_census": [
+    {
+      "path": "tests/unit/risk/test_inputs.py",
+      "clause": "minimum model count; blanket required/default rule; exact current field equality",
+      "reason": "approved optional empty-omitted live allocation DATA is not a favorable default or source grant"
+    },
+    {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "clause": "stored_policy_fields union old V2 list equals every current EvaluationPolicy field",
+      "reason": "closed schema enumeration fails on approved live_ladder extension; actual reconstruction and omission remain tested"
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "clause": "len(core)==13 and exact source/layout sets",
+      "reason": "new approved shadow scope strengthens existing bans; required roots remain tested"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "test": "test_packages_that_a_later_phase_owns_are_empty",
+      "reason": "old phase-milestone emptiness contradicts explicitly released original Learn/Lab implementations; no real capability/OS/SQL rule removed"
+    },
+    {
+      "path": "tests/unit/boundary/test_support.py",
+      "clause": "generated fixture files equal only package __init__ files plus leak",
+      "reason": "original fixture intentionally adds required empty PAPER module stubs; required package/leak/isolation checks remain"
+    }
+  ],
+  "files": [
+    {
+      "path": "tests/unit/marketdata/test_hub_api.py",
+      "before_sha256": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "after_sha256": "5a7d564cd29548b1bc4e5827b15cbb94cc03362d1a408007d7ae346bf86f18aa"
+    },
+    {
+      "path": "tests/unit/marketdata/test_static_rules.py",
+      "before_sha256": "0e41dd858b148c72e508be490c26088bcc68a95e64443a10a69ad596c21c2db8",
+      "after_sha256": "e40a080b2265782c26c3f63433977679eae17eda7b986b09d73232a66b8bb115"
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "before_sha256": "5dc8aa605e1ef5cb97657ee27c01c656af47d92d95c07c9161c15583e3d610e8",
+      "after_sha256": "71f628b2293d7fa3fa8e9ef9f3fe7670756d712aad7573abf3181cea9e02cd34"
+    },
+    {
+      "path": "src/trader/marketdata/native_events.py",
+      "before_sha256": "9c67cf3d973735c9245320f703b25253e3398cdbbc25502506eba338adc8ada3",
+      "after_sha256": "a0a185f9b3d7e9940a54ce7be3c234dd051cc413e9849ca1fe956714fc395653"
+    },
+    {
+      "path": "src/trader/marketdata/paper_capture.py",
+      "before_sha256": "3a0818f794fde127b88a6d3b3785691d3557b3e3f681c02c5076c3ae5f81e252",
+      "after_sha256": "29435741c4715df6fede13d15bd51d12a6c737cddb991321881671875a70f0c4"
+    },
+    {
+      "path": "tests/unit/paper/test_wrapper_parity.py",
+      "before_sha256": "22e07b51f7270750f53fadbed8a7e8dbe4660dcfe0a1b40e55d49ec5a4b77a6b",
+      "after_sha256": "eacc64708f8e5167fe2d5632e13c39142e3ddcdd8461cb28f56192d47c1f6d53"
+    },
+    {
+      "path": "tests/unit/risk/test_inputs.py",
+      "before_sha256": "7b7723856aaa9d1abbe375d94f368a9325946196c25afa4ed9b2efb2cfc71c21",
+      "after_sha256": "1ba7a9f2d847cb6f05239d4478bda72b9508d4d52a4883a6395c7403fe92ac2c"
+    },
+    {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "before_sha256": "cae8219ceba69fbaac7c80230fe90f434a55eddb8987b9225c0f579905833a76",
+      "after_sha256": "1472d3b4170bc36603683d8346cb9de742d5fb798e80e8a72b80d06cb3b1b33c"
+    },
+    {
+      "path": "tests/unit/risk/test_records.py",
+      "before_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+      "after_sha256": "7d9bd95420931a51c241315f2296e61ecb4c792702d5482bbec644c9410887e7"
+    },
+    {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "before_sha256": "7c46a19d3b28500b4c94c05d3755b5fc8efe46901e238625119cd545c1d6a523",
+      "after_sha256": "c19df04d2751373281f66f40d979cab0cf704b2f58270c7a27904f81c093eadd"
+    },
+    {
+      "path": "tests/unit/store/test_risk_publication.py",
+      "before_sha256": "8227b762c8d750616bf47da8459f2e12d5e5e33926df1e45456d9ab73a84a94e",
+      "after_sha256": "83d4732b20153207c6e69e08ca7f2d9211b9b76bf897385fc05f36f5b0f82682"
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "before_sha256": "0e7786da82b122ea938809d3c36b4dfbebccf94197bbc408f097333734358a49",
+      "after_sha256": "989dc8832ec8444dc2aed072e96e1a77c8f96e1778f81362a9cb3aadf9bc146e"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "before_sha256": "12eb9596e63428619c1bea5c634c258cb213d31c4c5ac7b01c283466db05d69a",
+      "after_sha256": "a4337d0c4d8debd1fa58b5b901bc506c154fe539085faaf1a8fd8da3dd67867c"
+    },
+    {
+      "path": "tests/unit/boundary/test_support.py",
+      "before_sha256": "6b41d35522ec91285364dd6fe3d7282134154503c9800475ce450bc26f2d924b",
+      "after_sha256": "59e51d745fdff52b76a692ad1f08e6bacacb02672ddb5f22cd6e82b2c3915ebb"
+    }
+  ]
+}

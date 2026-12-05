@@ -1,0 +1,14 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -1023,6 +1023,11 @@
+             if entry is None:
+                 return None
+             aliases = class_aliases(tree, name)
++            # A destructured dependency can be the real use root even when the
++            # original imported/lazy name proof has no simple assignment alias.
++            for alias in aliases:
++                if class_used(tree, alias) and source_binding(tree, alias) is None:
++                    return None
+             for value in source_executed(tree):
+                 if (isinstance(value, ast.TypeAlias) and isinstance(value.name, ast.Name)
+                         and value.name.id in aliases and source_binding(tree, value.name.id) is not value):

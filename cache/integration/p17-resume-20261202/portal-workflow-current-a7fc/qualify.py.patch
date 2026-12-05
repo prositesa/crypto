@@ -1,0 +1,180 @@
+--- a/_wf/claude-85437152/qualify.py
++++ b/_wf/claude-85437152/qualify.py
+@@ -68,6 +68,7 @@
+             args.diagnostic,
+             args.native_case,
+             args.browser_case,
++            getattr(args, "node_case", None),
+             args.native_batch,
+             args.join_native_batch,
+             args.focused_proof,
+@@ -93,7 +94,7 @@
+         parser.error("resolver inputs belong only to --dependency-resolve")
+ 
+ 
+-def options(argv: list[str] | None = None) -> argparse.Namespace:
++def options(argv: list[str] | None = None) -> argparse.Namespace:  # noqa: C901, PLR0912, PLR0915 -- Original closed-mode parser.
+     parser = dependency_options(argparse.ArgumentParser(description=__doc__))
+     parser.add_argument("source", type=Path)
+     parser.add_argument("label")
+@@ -121,14 +122,24 @@
+     )
+     parser.add_argument("--focused-proof", action="append", default=[], metavar="LABEL", help="same-head x86 focused qualification for the approved vendor install")
+     parser.add_argument(
+-        "--browser-case", choices=(receipt.BROWSER_CASE,),
++        "--browser-case", choices=tuple(receipt.BROWSER_CASES),
+         help="one exact Linux x86 B browser callback component after the full pre-gate",
+     )
++    parser.add_argument("--node-case", choices=(receipt.NODE_CASE,), default=argparse.SUPPRESS,
++                        help="closed offline x86 development Node component only")
+     values = list(sys.argv[1:] if argv is None else argv)
+     split = values.index("--") if "--" in values else len(values)
+     args = parser.parse_args(values[:split])
+     args.selectors = values[split + 1 :]
+     validate_dependency_options(parser, args)
++    if getattr(args, "node_case", None) is not None and (
++        args.leg != "B" or args.target != "x86" or split != len(values)
++        or args.diagnostic or args.show_passing_output or args.router_reason or args.browser_case
++        or args.native_case or args.native_batch or args.join_native_batch or args.focused_proof
++        or args.final_delta or args.join_final_delta
++        or args.recover_native or args.admit_native_recovery
++    ):
++        parser.error("Node case requires isolated x86 B, full pre-gate and no manual selectors")
+     if args.browser_case is not None and (
+         args.leg != "B" or args.target != "x86" or split != len(values)
+         or args.diagnostic or args.show_passing_output or args.router_reason
+@@ -141,6 +152,8 @@
+         )
+     if receipt.BROWSER_NODE in args.selectors:
+         parser.error("the browser node requires --browser-case portal-claude")
++    if any(receipt.browser_selector(argument) for argument in args.selectors):
++        parser.error("the browser node requires its exact explicit --browser-case")
+     if args.admit_native_recovery:
+         receipt.valid_label(args.admit_native_recovery)
+         if (
+@@ -286,6 +299,7 @@
+     browser_summary: tuple[str, str] | None = None,
+     dependency_summary: tuple[str, str] | None = None,
+     dependency_resolution: tuple[str, str] | None = None,
++    node_summary: tuple[str, str] | None = None,
+ ) -> tuple[Path, str]:
+     """Reuse the finish_run/consolidation byte-readback and source-recheck discipline."""
+     files = collected_logs(output, "workflow")
+@@ -318,6 +332,8 @@
+     for binding in (dependency_summary, dependency_resolution):
+         if binding is not None and before.get(binding[0]) != binding[1]:
+             raise RuntimeError("dependency build output changed after terminal validation")
++    if node_summary is not None and before.get(node_summary[0]) != node_summary[1]:
++        raise RuntimeError("Node summary changed after terminal validation")
+     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as saved:
+         for name, path in files.items():
+             saved.write(path, name)
+@@ -1599,7 +1615,7 @@
+         )
+     ):
+         raise receipt.ReceiptRefusedError("LABEL_USED: preserve previous native case evidence")
+-    if args.browser_case is not None:
++    if args.browser_case is not None or getattr(args, "node_case", None) is not None:
+         require_unused_browser_label(output, args.label)
+     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
+     diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build", "p6-native-activation-calibration"}
+@@ -1651,6 +1667,9 @@
+             pytest_leg_accepted=False,
+             phase_accepted=False,
+         )
++    if getattr(args, "node_case", None) is not None:
++        data.update(node_case=getattr(args, "node_case", None), qualification="UNQUALIFIED",
++                    pytest_leg_accepted=False, phase_accepted=False)
+     receipt.write_json(output / "source.json", data)
+     created, can_remove, code = False, False, 3
+     try:
+@@ -1696,6 +1715,8 @@
+                     if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+                         raise RuntimeError("missing official pre-gate GREEN marker")
+                     code, can_remove = native_case(frozen, args, before, pre, base, output, native_logs, data)
++                elif getattr(args, "node_case", None) is not None:
++                    code, can_remove = node_case(frozen, args, before, pre, base, output, data)
+                 elif args.browser_case is not None:
+                     code, can_remove = browser_case(frozen, args, before, pre, base, output, data)
+                 else:
+@@ -1729,6 +1750,7 @@
+             can_remove = False
+     receipt.write_json(output / "source.json", data)
+     browser_proof = data.get("browser_child_result", {})
++    node_proof = data.get("node_child_result", {})
+     try:
+         labels = [args.label + "-" + p["name"] for p in data.get("native_batch_plan", {}).get("parts", []) if receipt.present(frozen / ".cache/linux-gate" / (args.label + "-" + p["name"]) / "receipt.json")]
+         if data.get("final_delta_tools"):
+@@ -1758,6 +1780,8 @@
+             ),
+             **({"browser_summary": browser_summary} if browser_summary is not None else {}),
+             **build_bindings,
++            **({"node_summary": (node_proof["summary_member"], node_proof["summary_sha256"])}
++               if node_proof.get("proven") else {}),
+         )
+         data.update(archive=str(archive), archive_sha256=digest)
+         if created and can_remove:
+@@ -1779,9 +1803,24 @@
+             data["status"] = "DIAGNOSTIC_PRESERVATION_UNPROVEN"
+         elif native_logs is not None:
+             data["status"] = "NATIVE_CASE_PRESERVATION_UNPROVEN"
++        elif getattr(args, "node_case", None) is not None:
++            data["status"] = "NODE_CASE_PRESERVATION_UNPROVEN"
+         elif args.browser_case is not None:
+             data["status"] = "BROWSER_CASE_PRESERVATION_UNPROVEN"
+         code = 3
++    if node_proof:
++        if data["status"] == "NODE_CASE_PRESERVING" and data.get("worktree_removed") is True:
++            data.update(
++                status={
++                    "GREEN": "GREEN", "RED": "RED", "INFRA": "UNQUALIFIED",
++                }[node_proof["verdict"]],
++                qualification=node_proof["qualification"], node_case_result=node_proof,
++            )
++        else:
++            data["node_case_result"] = {
++                "verdict": "UNKNOWN", "proven": False, "qualification": "UNQUALIFIED",
++            }
++            code = 3
+     if browser_proof:
+         if data["status"] == "BROWSER_CASE_PRESERVING" and data.get("worktree_removed") is True:
+             data.update(
+@@ -1855,6 +1894,38 @@
+     return code, proof["proven"] is True
+ 
+ 
++def node_case(
++    frozen: Path,
++    args: argparse.Namespace,
++    before: dict[str, Any],
++    pre: subprocess.CompletedProcess[str],
++    base: str,
++    output: Path,
++    data: dict[str, Any],
++) -> tuple[int, bool]:
++    """Reuse the original frozen/pre-gate/receipt/lock/archive owner, no second runner."""
++    data.update(status="NODE_CASE_RUNNING", leg_launched="POSSIBLE_UNTIL_RECEIPT")
++    receipt.write_json(output / "source.json", data)
++    code, run = receipt.run_receipted(
++        frozen,
++        args.label,
++        receipt.node_case_args(args.label, getattr(args, "node_case", None)),
++        delta=base,
++        pre=pre,
++        expected=before,
++        node_case=getattr(args, "node_case", None),
++    )
++    proof = run["node_case_result"]
++    data.update(
++        status="NODE_CASE_PRESERVING"
++        if proof["proven"]
++        else "NODE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN",
++        node_child_result=proof,
++        receipt=str(CANON / ".cache/integration/receipts" / f"{args.label}.json"),
++        gate_exit=run["exit"],
++        leg_launched=run["child_pid"] is not None,
++    )
++    return code, proof["proven"] is True
+ def focused_leg(frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str], base: str, output: Path, data: dict[str, Any]) -> tuple[int, bool]:
+     """Existing focused-leg flow, unchanged; batch is an explicit final-train alternative."""
+     code, can_remove = 3, False

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P18-TEXT-CLI-950-XB-20261203",
+ "head": "950f1325355ae8fe27fefdcad49f6737e5b340a5",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T19:05:48.032707+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86608,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 103.6,
+   "tail": "{\"files\": 3206, \"directories\": 220, \"skipped\": 0}",
+   "files": 3206,
+   "directories": 220,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 8.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 467
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,97 @@
+{
+  "base": "cbe2a1c9a583dd7f884fa87e9ea75388e33a0469",
+  "branch": "codex/p10-container-capture-e4de",
+  "changed_existing_gate_definitions": [
+    "_ContainerCapture",
+    "_container_note",
+    "_container_finish",
+    "_container_read_result",
+    "run_container",
+    "dependency_x86_main"
+  ],
+  "claim": "ee992077a1c140830b7ac46726e19c78cfecc6e3",
+  "clean": true,
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-container-capture-e4de",
+  "delta": {
+    "bytes": 33025,
+    "paths": [
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_container_ownership.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "sha256": "b197f5f13d76c688e10c39688a5cbc100d722449105482859d0f2e3015590c69"
+  },
+  "finding_repairs": {
+    "P1_capture": "Actual ID retirement precedes result interpretation. Bounded65536-byte IO scan over actual fstat-sized closed spool; only last marker span allocated. Full spool retained, no total-log/result cap. Same original H before/after decode; actual completed result saved before expired-H check. Physical retired may be true while capture debt forbids normal success.",
+    "P2_CLK1": "Existing named per-file/per-helper allowance includes only linux_gate._container_now native monotonic read. Removing that one map entry restores original function AST; clock scanner is byte unchanged.",
+    "P2_original_error": "Same original exception object carries actual capture handle and is rethrown after final consumer receipt; original errors and capture/retirement debt remain distinct. Same owned input path published to original summary before materialization/create, so unknown/prebirth failure retains pointer without name probing."
+  },
+  "head": "0d1047acb775b8f314c1b8458537570b4104f993",
+  "limitations": {
+    "generic_json_decode": "Old arbitrary-dict ABI; no fixed-memory or hard-preemption claim. Selected measured span only, after actual retirement, with original-H recheck; late completion retained and reported as capture debt.",
+    "phase_accepted": false,
+    "runtime": "UNRUN; no tests/product imports/inference/Linux/SSH/containers launched by this repair"
+  },
+  "model_controls": {
+    "execution": "UNRUN",
+    "functions": 21,
+    "new_causes": [
+      "large unbroken log and large legitimate JSON result",
+      "post-retirement scan deadline/read-error/short-read",
+      "completed stdlib decode crosses original H but actual result remains",
+      "consumer same KeyboardInterrupt/OSError with retired versus UNKNOWN facts",
+      "prebirth create failure keeps prepublished actual input pointer"
+    ],
+    "static_cases": 27
+  },
+  "new_private_helpers": [
+    "_container_result_span",
+    "_container_load_result",
+    "_container_error_capture",
+    "_container_echo_pointer",
+    "_dependency_x86_document",
+    "_dependency_x86_resolution"
+  ],
+  "preserved": {
+    "clock_rule_sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "cpu3": "BYTE_EXACT",
+    "old40801": "RED/UNPROVEN/HELD; physical cleanup UNKNOWN; no probe/action/relabel",
+    "original_gate_router_serial_dependency_tests": "BYTE_EXACT",
+    "other_gate_definitions_imports_constants": "AST_EQUAL"
+  },
+  "remote_head_verified": "0d1047acb775b8f314c1b8458537570b4104f993",
+  "required_next": "SAME integrated receiving review; then official affected Gate B/A/importers/ARCH on maintained-lock controller before BUILD retry, no pre-gate waiver",
+  "schema": "P10_CONTAINER_CAPTURE_RECEIVING_REPAIR_V1",
+  "source": [
+    {
+      "blob": "6c842223926faf4b37a2098190bab4da02b5d60e",
+      "bytes": 355527,
+      "path": "scripts/linux_gate.py",
+      "sha256": "bd1ce08031fe985cdd0fbecfd1467ea7eadbe9cffb083dc3b1ec970ae432ffac"
+    },
+    {
+      "blob": "a5a457f347eede25162d053085adba2e35273ed7",
+      "bytes": 32558,
+      "path": "tests/unit/scaffold/test_container_ownership.py",
+      "sha256": "d120e9e08a07e9deb4215307092667cd8348e9401dfc343e2ce7b64129a7937d"
+    },
+    {
+      "blob": "0ec77924d5417f29336de4848a7b07c063fbbbcf",
+      "bytes": 165831,
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "b59423dcb7a874be157b087ea6dd6c51df8a4765e7371d4db2c9cb208a42ba0a"
+    }
+  ],
+  "static": {
+    "AST_compile8": "EXIT0",
+    "embedded_compile": "EXIT0",
+    "embedded_sha256": "0f0c80d49c8f26b21950746bf26d398ab89a4c2647dd7e098da0c952dae7f895",
+    "final_changed_test_mypy": "EXIT0",
+    "format3": "EXIT0",
+    "ruff3": "EXIT0",
+    "strict_mypy7_actual_callers": "EXIT0"
+  },
+  "status": "SOURCE_FROZEN_SAME_REVIEW_PENDING",
+  "sync": "Root owns official state synchronization; no helper attempt",
+  "tree": "931bd49f33ab25a29ad1e69348976fe8a1a851d6"
+}

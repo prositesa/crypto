@@ -1,0 +1,1261 @@
+{
+  "kind": "integrated_review_append_proposal",
+  "reviewer": "/root/p8_cross_delta_review",
+  "status": "PAUSED_UNFINISHED_USER_STOP_EXISTING_C0_PRESERVED_GROK_OPEN2_WORK_UNREVIEWED",
+  "target_existing_review": "C:/Users/NSDAA/CRYPTO/.cache/integration/p8-resume-20261201/integrated-review-97df4d0d08.json",
+  "expected_canonical_before": {
+    "bytes": 230548,
+    "sha256": "d5bd2a0a7d6ede5d25a188159b49d422145e6339e531d0a03fece5a7408b0afb",
+    "checked_read_only": true
+  },
+  "prior_pending_append": {
+    "name": "CAS32 Grok ad77",
+    "sha256": "1a08881e67d85cf28614ee910d0f2b8a7cfd2e47d8dab23baae5c88161801e60",
+    "not_re_reviewed": true
+  },
+  "prior_stop_note_sha256": "87ccdf90d86187a8e88a2bed32d09985136a9b66a9d577634d3589e979924d1e",
+  "source_basis_verified": {
+    "persistence": {
+      "bytes": 28346,
+      "sha256": "e417b9d7c6fc38972a18b095374adf10a12daa3e3d2bcf2df836046a0b98917a"
+    },
+    "settings_session": {
+      "base": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+      "bytes": 76034,
+      "sha256": "9b1dac996d7737ee3117bcfd9c222022c4d1d7a43979100028b104d91a192e0f"
+    },
+    "root_fork_closed_parts": {
+      "base": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+      "bytes": 18758,
+      "sha256": "210ab6cf32e643d87f1de9210d5a85ba2fb7480731c04eb0293d36bb79bc6c07"
+    },
+    "current_capture": {
+      "base": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+      "bytes": 25254,
+      "sha256": "8b31190c8168193d45f76873cf20b427289bb28bc2196644ee8eda483220bd7f"
+    }
+  },
+  "source_findings": [
+    {
+      "id": "OPEN1_SETTINGS_CORE_CLOSE_CHAIN",
+      "status": "CLOSED_SOURCE_ONLY_BY_PINNED_V2_REPAIR_NOT_RUNTIME_OR_RECEIVER",
+      "path": "src/trader/sys/service/server.py",
+      "core_patch_sha256": "ce71a97d918cb274c8cfe0748f173f45d32619f0f4097563a22a30d019f175f0",
+      "patch_line": 226,
+      "hunk": "@@ -502,6 +600,9 @@",
+      "predicate": "New await shared revocations.close() after _close_owned and before dependent cleanup.",
+      "cause": "A retained terminal fence error prevents before_disposal, owned_shutdown and after_quiescence callbacks.",
+      "physical_contract": "Exact c5e fence.close gathers every shielded collector; exact _quiesce joins all actual effect outcomes before PromotionDrainHeldError. This is not a generic error or cancelled-Future retirement rule.",
+      "required_fix": "Retain the original terminal failure after all allowed later cleanup. Run dependent physical barrier before disposing safety/outer stack. Unknown cancellation/other faults stay HELD; preserve callbacks and debt on unconfirmed retirement. One cleanup task must retain the identical final failure for all joiners; no complete flag on error.",
+      "historical_status": "OPEN_IN_9B1_SUCCESSOR_NOT_REVIEWED"
+    },
+    {
+      "id": "OPEN2_SETTINGS_UTC_OBSERVATION_MOVEMENT",
+      "status": "CLOSED_SOURCE_ONLY_BY_PINNED_V2_REPAIR_NOT_RUNTIME_OR_RECEIVER",
+      "path": "src/trader/sys/service/ollama_settings_session.py",
+      "method": "_BoundSettingsDeviceLifetime.require_current",
+      "predicate": "now_ms < original.observed_ms",
+      "cause": "This additional condition refuses solely on a small UTC backstep although original device_status remains ACTIVE and the same immutable monotonic deadline/session/fence remains current.",
+      "data_counterexample": {
+        "paired_ms": 100,
+        "last_seen_ms": 100,
+        "observed_ms": 1000,
+        "current_utc_ms": 999,
+        "revoked": false,
+        "original_policy_status": "ACTIVE",
+        "monotonic_deadline": "unchanged and unexpired"
+      },
+      "required_fix": "Remove only the UTC-observation comparison; keep original current-device TTL, monotonic deadline, session, fence, peer and revision checks. Root released a production-used pure predicate extraction for honest DATA controls, not a fake exchange or H source.",
+      "historical_status": "OPEN_IN_9B1_SUCCESSOR_NOT_REVIEWED"
+    }
+  ],
+  "reviewed_mechanisms_without_new_findings": [
+    "Private persistence uses original Core Writer/FULL; audit-before-effect complete ConfigRow documents and materialized readback; expected versions never infer a new job success from matching values; retained actual task/result/error after cancellation.",
+    "SETTINGS start/challenge/confirmation binds all ten explicit intent inputs and one original connection/session/nonce/deadline; uses separate purpose and original shared reducing owner without promotion approval as authority. Actual trusted runtime binding remains absent.",
+    "Current capture is always UNBOUND DATA. Original startup_call captures native generation, verified complete original rows and build_settings on the same owner job; original observe_configuration and no-I/O current-owner check protect later DATA reads; no financial owner, SQL, DB, thread or auth factory is introduced.",
+    "Root fork closed parts were independently reconstructed in memory on exact56b, before/after SHA verified and all three source modules compiled. Native parent birth/pidfd and retained graph, NO_REPLACE protected birth and held original bytes add no Kernel acceptance, profile, UID, model or execution grant. Original v1/non-Ollama source paths remain the review boundary."
+  ],
+  "actual_constructor_inventory": {
+    "portal": {
+      "source": "c5e6bf02c007459d0468bf992b328eef0b6c87e0:src/trader_dash/app.py",
+      "owner": "_Runtime",
+      "seam": "lifespan1002-1008: open original custody(SystemClock), security, pair server, client, HTTP, seal, pair.start",
+      "missing": "No PromotionDeviceRevoker or OriginalSettingsPairingIssuer is constructed. Reuse original custody/client; the existing client already retains bound revoker/issuer, so no second custody/client/queue is needed.",
+      "current_mode_gap": "settings_pairing requires promotion_fencing and promotion_current_source. Revoker binding enables original fencing; only old promotion issuer binding enables current-source/rotation mode. SETTINGS needs an owner-reviewed SETTINGS-purpose initializer of the same existing mode at trusted Runtime composition, never an HTTP flag, copied snapshot, dropped guard or requirement for promotion approval."
+    },
+    "core": {
+      "source": "c5e6bf02c007459d0468bf992b328eef0b6c87e0:src/trader/sys/service/app.py:233",
+      "seam": "production_ports creates AdminServerFactory(store,settings,bootstrap).",
+      "missing": "No actual shared reducing-owner/native SETTINGS factory producer exists on this pinned source. Offer bind_ollama_settings(pairing,same_fence) and CoreServer.bind_promotion_revocations(same_fence) must both be bound before core.sock starts; a clock/UID/row/actor marker is not that composition. Consume any newer actual owner instead of creating a second fence."
+    },
+    "h5_to_root": {
+      "missing": "No accepted current-H5 authenticated writer registration or original Root metadata/projection reader is implemented by these offers. Capture remains DATA; original Core/Root owner must bind the actual producer and original same-lifetime metadata path before the first protected policy publication. The actual P9 OLLAMA_KEYS module and two import/membership hunks are explicit dependencies, not a Registry fork or operational default."
+    },
+    "kernel": {
+      "source": "56b20c6f55621372c17736506fe6142ebcdd0ffa:deploy/router/supervisor.py",
+      "methods": {
+        "_child_exec": "930-979",
+        "_fork_exec": "1847-1930",
+        "_installation_begin": "3455-3486",
+        "_installation_finish": "3500-3544",
+        "_installation_poll": "3564-3586",
+        "_terminate": "3842-3845",
+        "request_restart": "3847-3865",
+        "stop": "3867-3883",
+        "_stop_tick": "3885-3901",
+        "_consume_child": "3903-3931",
+        "_reap": "3995-4022",
+        "_exited": "4062-4086"
+      },
+      "missing": "Current owner.start returns Child before Kernel creates _InstallationRun; exec drops the required inherited graph. Need a closed original fork with Root birth retained before fallible startup, same original run/server Runtime.child/retiring_io binding, sole-reaper wait_status/descendants/EOF/IO barriers before acceptance, and original stop/deadline cancellation/withdraw ordering. No CallerBool, generic Callable/path/argv selector, pidfd readability alone or complete flag supplies this proof. Preserve old v1 start/accept ABI."
+    }
+  },
+  "validation": {
+    "independent": "Read-only source/dependency inspection, exact patch SHA checks and memory-only reconstruction/compile of fork3.",
+    "not_repeated": "No old Grok CAS32 or historical suite replay.",
+    "reported_only": "Author Ruff/format/mypy results remain author evidence, not an independent runtime result; fork Ruff26818 terminal is unproven.",
+    "all_runtime_tests": "UNRUN",
+    "Linux": 0,
+    "SSH": 0,
+    "paid": 0,
+    "source_mutations": 0,
+    "canonical_writes": 0
+  },
+  "limits": [
+    "The two findings are closed only on the exact reviewed successor source pins. The historical old9b1 findings remain in the record.",
+    "Whole four-package/current-receiver composition is still HELD, not accepted: required original components/imports, active owner releases, trusted Runtime/H5/Kernel wiring and actual Linux/native evidence are missing.",
+    "No canonical write or CAS adoption, source mutation, product execution, Linux/SSH job, HUMAN/profile/UID/model/installation/runtime/cleanup/phase grant."
+  ],
+  "previous_proposal_sha256": "483d1f3e42f84942c2e689a1243bd91b1ad42c421471be16d717dab11f8dfc34",
+  "successor_review": {
+    "delta_patch_sha256": "e9e295f18142196912fe175e3dc91bb49c71dd770d7b995593929aaeeea3200f",
+    "metadata_sha256": "3701aa4a9f091d5aebd27d791c1150e3965084142142a9b012e67d8c535c7014",
+    "source_pins": {
+      "server": "bf9c009341eaa05183a3b1d7ef75bac68292dc1bde3c3cc08ac92770c07aebbe",
+      "session": "af2aa0fa3b4967b48a80ddfbaf5a868389eca51fb7a4036118080d5bf4da39a0",
+      "close_controls": "d79d5509d7f1b6c08c414974317c10bdbb0d82b0814308583c611ee4a4f626e0",
+      "lifetime_data_controls": "62e14508c10978f6da8cf63b354d8c22ea6dd389d0e7c915ce44c22551faf27f"
+    },
+    "independent_compile": "PASS4_MEMORY_ONLY_NO_EXECUTION",
+    "source_review": "CLOSED0_FOR_THE_TWO_BOUNDED_REPAIRS_ON_C5E_ONLY",
+    "runtime": "UNRUN",
+    "not_inherited": "No receiver1406 composition or lint/mypy/runtime/phase acceptance from this review. Author Ruff failed before formatting with 0xC0000142; broker static results remain pending."
+  },
+  "receiver_association": {
+    "source": "1406de59619c93e0e165d27a6e9b964acc89e603",
+    "method": "Git cat-file --batch public source blobs plus AST comparison only; no outside checkout, safe.directory, edits or imports.",
+    "raw_equal_reuse": [
+      {
+        "path": "src/trader/sys/service/admin_composition.py",
+        "basis": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+        "blob": "08a5a4a4ab8c6b97cbc6a50916949a26f571c5f4",
+        "sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a"
+      },
+      {
+        "path": "src/trader/sys/service/app.py",
+        "basis": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+        "blob": "bf86397352b3da8ce561001030e37b0df812b233",
+        "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3"
+      },
+      {
+        "path": "src/trader/store/runtime.py",
+        "basis": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+        "blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
+        "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5"
+      },
+      {
+        "path": "src/trader/store/writer_thread.py",
+        "basis": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+        "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+      },
+      {
+        "path": "src/trader/store/repos/configuration.py",
+        "basis": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+        "blob": "f864be086fb2175c42c1414d96ea98e919a9ebf6",
+        "sha256": "2dd978bd74f37c65571b7c8ea4e4e522f07a9b9cd511b28e99d9f0716c7ea2b1"
+      },
+      {
+        "path": "src/trader/config/settings.py",
+        "basis": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+        "blob": "a9d5e1e6de47d003a251feccd459e250b048a029",
+        "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+      },
+      {
+        "path": "src/trader/config/brain_keys.py",
+        "basis": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+        "blob": "29e2c96b7e34ac981daff765417fce080df63f7c",
+        "sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+      },
+      {
+        "path": "deploy/router/brain_startup.py",
+        "basis": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+        "blob": "8069cf9312e68ac1089e8db0a8a1142887eebfca",
+        "sha256": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68"
+      }
+    ],
+    "core_server": {
+      "blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+      "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4",
+      "finish_close_AST_exact_to_c5e": true,
+      "changed_from_c5e": [
+        "CoreServer.__init__",
+        "CoreServer._serve",
+        "CoreServer._close_owned"
+      ],
+      "absent_in_receiver": [
+        "CoreServer.bind_promotion_approval",
+        "CoreServer._promotion_revocation_frame",
+        "src/trader/sys/service/promotion_revocation.py"
+      ],
+      "required_join": "Consume only the needed original shared reducing component and H5 dispatch. The old c5e dispatcher calls _promotion_frame, which is absent here; do not import a promotion approval feature as an accidental H5 prerequisite or overwrite current generic/P17 READ."
+    },
+    "kernel": {
+      "path": "deploy/router/supervisor.py",
+      "blob": "9e55101a2706834ec96195bfdc2fbfa8d25cddc1",
+      "sha256": "1d2aeb11283d3c15cbfbff4fac856af382e2e8fc5738cde7980d558e224d9e77",
+      "whole_file_equal": false,
+      "target_AST_exact_to_56b": {
+        "_child_exec": 906,
+        "_fork_exec": 1823,
+        "Supervisor._installation_begin": 3401,
+        "Supervisor._installation_finish": 3446,
+        "Supervisor._installation_poll": 3510,
+        "Supervisor._terminate": 3788,
+        "Supervisor.request_restart": 3793,
+        "Supervisor.stop": 3813,
+        "Supervisor._stop_tick": 3831,
+        "Supervisor._exited": 4008
+      }
+    },
+    "image": {
+      "path": "deploy/router/supervisor_image.py",
+      "blob": "b3406e55512f6860a65af4df9b5128ee50fbafb3",
+      "sha256": "56842077af46855012a62aa80d2010ddbf686f3148f0b081caae75c8e58e3c49",
+      "whole_file_equal": false,
+      "target_AST_exact_to_56b": {
+        "BrainInstallationOwner.start": 1229,
+        "BrainInstallationOwner.accept": 1274,
+        "_brain_transport": 1815,
+        "_brain_configuration": 1860,
+        "_release_cli_job": 4684
+      }
+    },
+    "root_policy": {
+      "path": "deploy/router/brain_root_policy.py",
+      "blob": "3670617b1d17faf8d407943c06ce78d85da5b0a0",
+      "sha256": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
+      "whole_file_equal": false,
+      "RootPolicy.render_AST_exact_to_56b": true,
+      "render_line": 1393
+    },
+    "additional_absent": [
+      "src/trader/config/ollama_settings.py",
+      "deploy/router/brain_ollama_server.py"
+    ],
+    "portal_inventory": "Owned disjoint 1406 read by /p8_evidence_audit: actual original Runtime custody/security/pair/client/http at1003-1009; client/devices lack reducing/current/settings hooks and promotion_revocation.py is absent. No Portal1406 reread by this reviewer."
+  },
+  "fork_v4_successor_review": {
+    "status": "CLOSED0_BOUNDED_SOURCE_DELTA_ONLY",
+    "reviewer": "/root/p8_cross_delta_review",
+    "base": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+    "superseded_patch_sha256": "210ab6cf32e643d87f1de9210d5a85ba2fb7480731c04eb0293d36bb79bc6c07",
+    "patch": {
+      "bytes": 20312,
+      "sha256": "e29c8cc2e043cbede46ee500491cf26d57496777b1fd8a6df334f28300fbbfd6"
+    },
+    "frozen_inputs": {
+      "bytes": 1691,
+      "sha256": "6151a8e14d9c93e0f65efafa297ef51b5a5da82da9fc2063df3fd4f8e2736195"
+    },
+    "subjects": [
+      {
+        "path": "deploy/router/brain_startup.py",
+        "bytes": 37693,
+        "sha256": "a48ea4747d6fa23ad5869508137d3a25d613a7da57ad203d17ec53ecc13be461"
+      },
+      {
+        "path": "deploy/router/brain_root_policy.py",
+        "bytes": 89016,
+        "sha256": "b96ee124824db2ad73439569d309606f520ea4cac2da7302cac3388726969ae8"
+      },
+      {
+        "path": "deploy/router/brain_ollama_server.py",
+        "bytes": 31562,
+        "sha256": "6bab24e52f3ee87c6881d498cabf38a34468f8d0144d0644b0c0ae7bc0b73926"
+      }
+    ],
+    "independent_checks": [
+      "Verified exact patch and INPUTS_V4 SHA, reconstructed all three changed modules in memory from the pinned public56b Git blobs, verified all resulting subject SHA and compiled3 without importing/executing product code.",
+      "brain_root_policy and brain_ollama_server entire module AST remain exact to reviewed V3 after formatting.",
+      "Inlined only _OllamaPublicationBirth._initial_directory, _written_temporary and _written_bytes into their actual call sites, with descriptor/expected parameter substitution. Removing these three extracted helper definitions restores the entire startup module AST exactly to reviewed V3.",
+      "Validation order, exact error classes/args, native Root-parent/pidfd/descriptor ownership, previous-owner HOLD, atomic NO_REPLACE, ctime-aware owned rollback, sameFD close/debt retention and non-Ollama/v1 behavior remain the previously reviewed mechanisms.",
+      "Exactly two new BLE001 comments annotate constructor cleanup aggregation and all-FD close collection; neither changes BaseException handling, cancellation/error identities, group/cause retention or attempts of independent closes."
+    ],
+    "static_evidence": {
+      "format_check_exit": 0,
+      "ruff_check_exit": 0,
+      "strict_mypy_exit": 0,
+      "subjects": 3,
+      "artifact_logs_verified_by_sha_and_bytes": 6,
+      "provenance": "Actual saved STATIC_V4 author/broker evidence verified; no duplicate lint/typecheck execution by reviewer. Independent compile3 performed."
+    },
+    "source_findings": [],
+    "Kernel_binding": "UNAPPLIED_UNBOUND",
+    "runtime": "UNRUN",
+    "limits": [
+      "This closes only the V3-to-V4 source repair delta; old failed static results retain their original identity.",
+      "No actual Kernel fixed fork/run binding, group/EOF/retiring-I/O acceptance, withdrawal, public approval/profile/UID/model/HUMAN grant or cold/exclusive-DATA proof exists in this patch.",
+      "No current combined receiver source/tree association has been supplied or reviewed. The saved1406 inventory is not replayed or upgraded by this review.",
+      "No canonical write/CAS adoption, source edit, tests, Linux/SSH, paid action, installation or phase acceptance."
+    ]
+  },
+  "committed_foundation_composition_review": {
+    "proposal_before_sha256": "d295dc2e9af0ce94675b8a93304c4da3eeb215b54c6a61a616aea62a25b8879d",
+    "status": "CLOSED0_BOUNDED_SOURCE_COMPOSITION_ONLY",
+    "head": "9db7d87cc13f38850da417e1ccddbdfd4b732a22",
+    "tree": "3e61fc98b33e0a1a01b75b5dd9bfa4d899a0626f",
+    "base": "d190822c7f646aafebdb3957325cea16454ea285",
+    "changed_paths": 14,
+    "source_sha256": {
+      "deploy/router/brain_cli_install.py": "58893c81cb6eb009550379f5075e2e0b194aa6c40ed4b47461845dadab88a5da",
+      "deploy/router/brain_ollama_server.py": "6bab24e52f3ee87c6881d498cabf38a34468f8d0144d0644b0c0ae7bc0b73926",
+      "deploy/router/brain_root_policy.py": "7db039018c7f02eced24ba9fef4b2b23f360a32ca71ef8e1a3d281461333cf34",
+      "deploy/router/brain_runtime_policy.py": "dc42c6b2b146dff781c1c8048d44d6668a8857deaa27c08a7c26c987d3e0507b",
+      "deploy/router/brain_spawn_helper.py": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "deploy/router/brain_startup.py": "a48ea4747d6fa23ad5869508137d3a25d613a7da57ad203d17ec53ecc13be461",
+      "deploy/router/supervisor.py": "24cbf69b8fb01a58ee83a0585bbdff03c4448b64d6beca0ce2d8c1ad9731983e",
+      "deploy/router/supervisor_image.py": "19d1f6676b57f018a92ef32ffa5fe8b9053797947d8d0c61db0b09cd39ba81bc",
+      "src/trader_safebox/attestd/transport_policy.py": "683013b2cf6cddf2f6e48e5135796c77ac5af40ebbf6e9bf5b88c42e591165c4"
+    },
+    "basis": {
+      "foundation_before": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+      "foundation_after": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+      "V4_patch_sha256": "e29c8cc2e043cbede46ee500491cf26d57496777b1fd8a6df334f28300fbbfd6",
+      "reuse": "Prior SAME closed source findings and V4 bounded delta; no repeat of Grok CAS32 or actual1406 matrices."
+    },
+    "inverse_byte_proof": {
+      "method": "Read public Git blobs only. Map the exact old-to-foundation line edits onto unchanged old-to-base spans in memory; reject unmapped edits. Apply V4 exact unique context replacements in memory; no merge or source writes. Recompute the sole shared IMAGE KERNEL_SHA from actual combined Kernel bytes.",
+      "foundation_hunks": {
+        "brain_cli_install.py": 28,
+        "brain_ollama_server.py": "NEW_EXACT_DONOR",
+        "brain_root_policy.py": 6,
+        "brain_runtime_policy.py": 10,
+        "brain_spawn_helper.py": 9,
+        "brain_startup.py": 0,
+        "supervisor.py": 14,
+        "supervisor_image.py": 3,
+        "transport_policy.py": 3
+      },
+      "V4_hunks": {
+        "brain_startup.py": 7,
+        "brain_root_policy.py": 1,
+        "brain_ollama_server.py": 3
+      },
+      "shared_conflict": "supervisor_image.py old line48 KERNEL_SHA only; derived from actual combined supervisor.py24cbf69b, not inherited from donor.",
+      "result": "9/9 entire reconstructed source files equal actual9db7 raw Git bytes. No unmatched source edits; no function deletion. This preserves baseline top-level statements/imports as well as methods."
+    },
+    "root_preservation": {
+      "Kernel_AST_exact": [
+        "RetainedBorrower.require_retired:384",
+        "KeyPayload.__init__:390",
+        "KeyPayload.retain_until_retired:398",
+        "KeyPayload.close:486",
+        "SboxCalibrationLifetime.started_ns:4904",
+        "SboxCalibrationLifetime.deadline_ns:4906",
+        "SboxCalibrationLifetime.completed:4907",
+        "run_sbox_bootstrap:4910"
+      ],
+      "IMAGE_AST_exact": [
+        "_RoleLease.close:3814",
+        "_role_live:3821",
+        "CalibrationObserver.source_reference:3976",
+        "CalibrationObserver.run_reference:3978",
+        "CalibrationObserver.boot_reference:3980",
+        "CalibrationObserver.load_reference:3982",
+        "CalibrationObserver.public_report:3983",
+        "CalibrationKeyPort.require_retired:4002",
+        "_calibration_report:4011",
+        "_calibration_start:4070",
+        "_close_sbox_keys:4094",
+        "_serve_sbox:4107"
+      ],
+      "RootPolicy_AST_exact": [
+        "RootPolicy.__init__:1181"
+      ],
+      "scope": "All old-to-base changed functions are byte/AST preserved; no whole older file adoption. The new UID service name refers only to existing PROVIDER_UIDS[ollama], not a new UID declaration or permission."
+    },
+    "current_pins": {
+      "input_literals": 10,
+      "paired_Kernel_literal": 1,
+      "all_equal_actual_raw_Git_source_sha256": true,
+      "locations": {
+        "scripts/linux_cli_install_control.py": [
+          43,
+          46,
+          49
+        ],
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py": [
+          50,
+          52,
+          58
+        ],
+        "tests/unit/deploy/test_brain_status_cancel_native.py": [
+          46,
+          48
+        ],
+        "tests/unit/scaffold/test_linux_cli_install_control.py": [
+          320,
+          323,
+          326
+        ]
+      },
+      "MF": "Only the transport_policy FILE row at MANIFEST.toml:1609 changes; parsed unique row SHA683013b2 equals actual transport_policy.py bytes. No other manifest row or historical pin changes."
+    },
+    "default_v1_and_authority": [
+      "RuntimePolicy.defaults and legacy runner_arguments remain unchanged. Added optional OllamaLocalLimits defaults to None; encode removes that key in the absent branch. The old canonical field set, values, and LF therefore remain byte-identical. decode accepts the old set with None and the same old integer validation; optional presence requires all five exact bounded integer fields.",
+      "attestd RuntimePolicyData retains its original fields; optional limits are validated DATA only, not returned as authority. Root clock-budget reader validates the same optional shape without changing original budget fields.",
+      "Startup non-Ollama observation/publication remains the original branch. parse_version adds only the closed Ollama parser and an equivalent early bytes/size guard. Ollama public _observe:931 and _publish:747 explicitly HOLD for original inherited publication.",
+      "Installer _APPROVED assignment is unchanged; private Ollama retained row is deliberately not a public approved member. install_tree:1954 retains INSTALL_TRANSITION_HELD for Ollama. Default v1 tree format and old provider measurement/launch remain selected for every non-closed Ollama row.",
+      "V4 original-parent PID/birth/pidfd, same child graph and descriptor, immutable rootborn bytes, NO_REPLACE/ctime/foreign-target guards and retained cleanup are exactly the already reviewed V4 code. No Kernel accept/withdraw binding appears in this composition.",
+      "No H5 writer/issuer/current-device registration, HUMAN marker, PREPARED/SPECS/MODELS/deciders activation, credential source or actual server launch is added by these14paths."
+    ],
+    "actual_dynamic_import_and_consumer_closure": {
+      "existing_reachable_siblings": [
+        "startup fixed brain_spawn_helper + brain_root_policy names:61-64",
+        "startup inherited-publication installer fixed brain_cli_install name:526-530",
+        "installer helper then policy same sys.modules handles:106-116",
+        "IMAGE _image_module holds fixed protected root sibling bytes:833-852"
+      ],
+      "new_server": "Committed newserver exists and equals pinned V4 bytes. Its package imports or fixed protected helper/policy siblings are present; startup references server_module only under TYPE_CHECKING:53-54. No new caller-selected module/path or unconditional runtime import is introduced.",
+      "known_UNBOUND_dependencies": [
+        "newserver is not in build_image_context.ROUTER_FILES:50-63; context_files:317 emits only that list. Dockerfile:105/107 and .dockerignore:15/19 retain the existing startup/installer but do not package newserver. container_checks SOURCE_FILES/BAKED_FILES likewise lack it.",
+        "Actual9db7 src/trader_harness contains no local-num-thread/local_num_thread/SettingsLocalLimits/OwnedLocalBackend symbols. P9 local parser/backend consumer must be joined before any Ollama runtime claim.",
+        "brain_services:1699-1782 retains helper/attestd/runners; local limits may be read for an approved Ollama provider, but no OwnedOllamaServer original Kernel producer/accept/withdraw wiring is constructed here."
+      ],
+      "classification": "Explicit unbound runtime/packaging/caller dependencies, not a new failure on the existing v1 import path. They prevent any runtime or whole-phase C0 claim; the reviewed library-only composition remains bounded."
+    },
+    "validation": "Independent source-only Git/raw-byte reconstruction, AST preservation, strict manifest/literal association and static import/consumer reads. Parent owns current combined Ruff/mypy/compile results; none are guessed here. No product import/execution, pytest, Linux, SSH, probe or provider call.",
+    "exclusions": [
+      "Unstaged/uncommitted H5 materialized paths",
+      "Grok CAS32 unchanged review",
+      "Kernel fixedfork/accept/withdraw and physical cleanup proof",
+      "actual H5 registration/HUMAN authority/cold-exclusive DATA",
+      "installed tree, image build, runtime admission, phase acceptance"
+    ],
+    "new_findings": [],
+    "canonical_mutation": false,
+    "source_mutation": false,
+    "runtime_jobs": 0
+  },
+  "original_installation_handoff_review": {
+    "proposal_before_sha256": "b70797f7dc34ea95961f19ce82d74a1345f47a639bc56951402457d4cf845cb1",
+    "status": "SOURCE_OPEN4_CODE_OFFER_NOT_APPLIED",
+    "base": "9db7d87cc13f38850da417e1ccddbdfd4b732a22",
+    "SOURCE_RETURN_FINAL_sha256": "f447302d9be6bbeac68496d458d7a172b40a268ecd4b1f681e4668d32e159359",
+    "patch_sha256": "2afab040e74066abec239474b208c09d6e28a334e7201bef163bda315e5ad4b5",
+    "patch_bytes": 65278,
+    "source_pins_sha256": "cd376b8a4c0725021872cdc7bfc2a431b73aee229dc612cf075402562deb352b",
+    "afterimages": [
+      {
+        "path": "deploy/router/supervisor.py",
+        "before_bytes": 226193,
+        "before_sha256": "24cbf69b8fb01a58ee83a0585bbdff03c4448b64d6beca0ce2d8c1ad9731983e",
+        "after_bytes": 241099,
+        "after_sha256": "57245e8e3fc5a421ffdfd389a2ba7416a037448e39ce546981e82966c7a1c1b1"
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "before_bytes": 203662,
+        "before_sha256": "19d1f6676b57f018a92ef32ffa5fe8b9053797947d8d0c61db0b09cd39ba81bc",
+        "after_bytes": 204875,
+        "after_sha256": "cb81ee3b8c5af44459bbda59a03aa507101a69a46cd66b91c814187cae316c75"
+      },
+      {
+        "path": "deploy/router/brain_startup.py",
+        "before_bytes": 37693,
+        "before_sha256": "a48ea4747d6fa23ad5869508137d3a25d613a7da57ad203d17ec53ecc13be461",
+        "after_bytes": 39459,
+        "after_sha256": "ae3083564a8b32569da91ae2297c50748f42afeddab1906f8a4b4ae8a66abfe2"
+      },
+      {
+        "path": "deploy/router/brain_installation_ollama.py",
+        "before_bytes": 0,
+        "before_sha256": null,
+        "after_bytes": 23479,
+        "after_sha256": "dddc6e355183db188e8778c7c834d89a14dc9b55ff5308125e63ffe3db63f06b"
+      },
+      {
+        "path": "tests/unit/deploy/test_ollama_installation_handoff.py",
+        "before_bytes": 0,
+        "before_sha256": null,
+        "after_bytes": 4399,
+        "after_sha256": "26c41d765bc5e818d6276765c90fd37746410f23bdcbae3e04c3a89722a53a49"
+      }
+    ],
+    "source_association": "All5 before blobs match actual9db7 size/SHA. Independent in-memory application of every patch hunk reconstructs all5 pinned afterimages exactly. No product import/execution or source writes.",
+    "findings": [
+      {
+        "id": "P8_INSTALL_HANDOFF_OPEN1_COMPLETED_DEADLINE",
+        "status": "OPEN",
+        "priority": 2,
+        "path": "deploy/router/brain_installation_ollama.py",
+        "lines": [
+          335,
+          421,
+          424,
+          445
+        ],
+        "first_predicate": "check_accepted calls _read_completed, which reuses run.deadline in server._process even though require_retired proves that worker has completed. Original server._budget:195 invokes _remaining and refuses now>=that immutable completed-worker deadline.",
+        "causal_counterexample": "Let run.deadline=started+age and worker measured=started+d with d>0; the actual producer emits expiry=min(measured,after.measured)+age, which can be greater than run.deadline. For now=run.deadline<expiry, the explicit publication expiry predicate passes but _process rejects only because a completed operation deadline was reused. This is source analysis, not an executed runtime result.",
+        "bounded_fix_contract": "Keep the original worker deadline immutable for its work/acceptance. A later current recheck must use a current bounded budget derived from existing source limits and publication expiry, with original process/tree/listener/current-Root/expiry checks retained. Do not extend either published expiry or worker deadline; do not fabricate the parent server._last observation copied only in the child."
+      },
+      {
+        "id": "P8_INSTALL_HANDOFF_OPEN2_ABORT_REAP_INTERRUPTION",
+        "status": "OPEN",
+        "priority": 1,
+        "path": "deploy/router/supervisor.py",
+        "lines": [
+          4205,
+          4211,
+          4213,
+          4831,
+          4832,
+          4843
+        ],
+        "first_predicate": "New _abort call _ollama_consumed immediately after waitpid may raise from independent descendant pidfd os.close. The new method pops that descriptor then closes it without a local collector. OSError exits to the outer abort exception handler, ending the original remaining waitpid loop.",
+        "effect": "Original KILL/waitpid call AST/text being present does not preserve attempt-all control flow: remaining already-owned children need not receive their remaining reap attempts after an independent FD close fault. Reap status must be recorded before any fallible close; FD cleanup uncertainty must remain visible and retained.",
+        "bounded_fix_contract": "Contain only the newly-added Ollama metadata/FD outcome in the original abort collector; retain the same failure/debt and continue the original KILL/reaper body. No blanket suppression, no signal/close error-as-retirement credit, no global early HOLD, no change to original critical KILL calls."
+      },
+      {
+        "id": "P8_INSTALL_HANDOFF_OPEN3_UNSHARED_BIND_CUSTODY",
+        "status": "OPEN",
+        "priority": 2,
+        "paths": [
+          "deploy/router/brain_installation_ollama.py",
+          "deploy/router/supervisor.py",
+          "deploy/router/supervisor_image.py"
+        ],
+        "lines": {
+          "leaf": [
+            185,
+            198,
+            204
+          ],
+          "Kernel": [
+            3047,
+            3053
+          ],
+          "IMAGE": [
+            1211,
+            1212,
+            1956,
+            1963
+          ]
+        },
+        "first_predicate": "IMAGE creates OllamaInstallation, which opens the actual installed descriptor; Root.bind_ollama_installation invokes publication.bind before storing publication on Root. bind->_parent performs fallible native reads. On that failure neither Root nor the IMAGE owner explicitly retains the new publication or closes its unshared installed graph.",
+        "effect": "run_brain_services finally calls instance.close, but that instance still has _ollama_installation=None and cannot dispose or retain the new graph through its actual owner. An exception traceback is not an explicit ownership/cleanup contract.",
+        "bounded_fix_contract": "Establish explicit same-owner custody before the fallible handoff, or roll back the still-unshared installed graph with retained original/cleanup errors. No child/process-retirement claim, no caller boolean or new public facade; later physical barriers remain mandatory."
+      },
+      {
+        "id": "P8_INSTALL_HANDOFF_OPEN4_RETRY_BOUNDARY_BYPASS",
+        "status": "OPEN",
+        "priority": 2,
+        "path": "deploy/router/supervisor.py",
+        "lines": [
+          3800,
+          3849,
+          3868,
+          3870,
+          3873,
+          3899,
+          3911,
+          3917
+        ],
+        "first_predicate": "The new _installation_due OR arm for publication.needs_observation is outside the existing now<_installation_retry_at guard located in _installation_legacy_due. The v2 failure/retirement path sets the original retry boundary at3800, but leaves accepted=None, so needs_observation returnsTrue.",
+        "causal_effect": "After a real nonzero worker is retired and withdrawn, _installation_poll may clear the active run. The same _installation_tick then calls _installation_due and can begin another worker immediately despite now<retry_at. Repeated short failures can fork every tick, bypassing the existing original backoff. This is a source control-flow finding, not an executed timing benchmark.",
+        "bounded_fix_contract": "Respect the same existing retry boundary for the new publication arm, with current cancellation/cleanup/ownership barriers retained. Do not invent or increase any timer, cap or deadline; no busy spin or launch granted by this review."
+      }
+    ],
+    "preservation_verified": {
+      "other_Kernel_classes": 28,
+      "changed_unrelated_classes": [],
+      "raw_text_exact_native_functions": [
+        "_child_exec",
+        "_fork_exec",
+        "_rollback_spawn",
+        "_close_spawn_owned",
+        "Supervisor._terminate"
+      ],
+      "v1": "Existing IMAGE owner.start/check/accept and startup v1 observe/publication functions are outside the patch edits. Original rollback return does not prove raw wait status or descendant-group cleanup; the failed graph correctly remains HELD.",
+      "birth": "Same prebirth run is retained before preparation/fork; post-fork failure retains failed_child/spawn_pid/error and revokes active numeric Child authority before the original rollback. No claim that parent pidfd, Child absence, generic signal or rollback return proves physical retirement.",
+      "fixed_worker": "Literal _installation_child->same publication.worker_entry; inherited original FD graph, bounded canonical receipt, same original Root/Clock/server and sole Kernel waitpid. No callback/argv/module/path/FD selector.",
+      "acceptance": "Actual wait status + captured descendants empty + EOF + original child IO closure precede DATA acceptance. Failed/cancelled worker is withdrawn without a success lease.",
+      "withdrawal": "New withdrawal uses held original dirfd/file inode, NO_REPLACE quarantine and continuity checks, preserves foreign arrivals on refusal and fsyncs the directory before close. It adds no acceptance/retirement token."
+    },
+    "narrow_private_style_review": {
+      "sites": 30,
+      "manifest_sha256": "5fa544ea7e43e82c07e870ea3cf7fab5c3fe93af2912ffbcc5eb83f67f321ea7",
+      "every_site_matches_pinned_actual_line": true,
+      "judgment": "Narrow SLF001 annotations describe the same existing private Root/IMAGE owner composition and reused custody primitives. No blanket lint waiver, new public facade, capability, profile or runtime grant. This style judgment does not close the4 source findings."
+    },
+    "static_and_controls": {
+      "compile5": "Author/parent reported PASS; not rerun",
+      "saved_final_logs": "Independently verified exact size/SHA for all6 final stdout/stderr logs; format reports3 already formatted, Ruff all checks passed, strict mypy no issues in3 source files. These static results do not override source findings.",
+      "direct_cases": 24,
+      "direct_execution": "UNRUN",
+      "Linux": "UNRUN",
+      "native": "UNRUN"
+    },
+    "limits": [
+      "OFFER_UNAPPLIED: no actual receiver or canonical changes",
+      "Original v1 Ollama producer/_SUPPORTED/UID table remains missing and HELD",
+      "Private original MNT/cold/exclusive-DATA/H5/profile/adoption remain UNBOUND",
+      "No accepted Kernel/runtime/installed/native/phase claim",
+      "No product import/execution, pytest, Linux/SSH, paid call, protected credential read or source mutation"
+    ],
+    "review_proposal_before_fourth_finding_sha256": "3e8b356364e1fd03d9801a276eb94a8fd2dcc4d3fbf161f78a3a1300c6ebac38"
+  },
+  "packaging_delta_review": {
+    "status": "CLOSED0_BOUNDED_SOURCE_PACKAGING_DELTA_ONLY",
+    "before": "4c7ae81bd305fd455a99fd28423f856825d06a3f",
+    "after": "2d2b24187a464d99e262ffe35ed4d953f3574468",
+    "unfiltered_changed_paths": [
+      "deploy/router/.dockerignore",
+      "deploy/router/Dockerfile",
+      "docs/HANDOFF.md",
+      "scripts/container_checks.py",
+      "scripts/deploy/build_image_context.py",
+      "tests/unit/deploy/test_image_context.py"
+    ],
+    "inverse": "All5 code/test files return byte-exact to before after removing only the6 fixed brain_ollama_server.py member lines; restoring only the existing P8 owner row returns HANDOFF byte-exact too. The initial filtered count omitted tests; the unfiltered verified6path result is authoritative.",
+    "fixed_member_lines": 6,
+    "same_server_source": {
+      "equals_reviewed_9db7_raw_bytes": true,
+      "sha256": "6bab24e52f3ee87c6881d498cabf38a34468f8d0144d0644b0c0ae7bc0b73926"
+    },
+    "source_judgment": "One fixed existing source member joins the closed context whitelist, .dockerignore allow line, original Docker COPY0644 destination, SOURCE_FILES/BAKED_FILES and original context oracle. Existing paths, modes, OPS legacy table and every other byte remain preserved. No new service/profile/approval/launch grant.",
+    "static": "Saved result.json187B SHA2a35ad91782ff56278bfe9e26d0724917d6f93b04f5847d7feb9a7db64da0740 records Ruff-check0, format0, strict-mypy3/0. Parent reported compile3; none rerun by this reviewer.",
+    "limits": "This closes only packaging of reviewed newserver. New original-installation leaf is not packaged here; critical Kernel offer remains SOURCE_OPEN3, H5/private MNT/cold/runtime/admission/phase remain held. No actual image build or installation claimed.",
+    "canonical_mutation": false,
+    "source_mutation": false,
+    "runtime_jobs": 0
+  },
+  "local_consumer_root4c7_review": {
+    "proposal_before_sha256": "b5c267cc407957494de130ffe22478bea1e07c0a09f4d9cb145396481885baf0",
+    "status": "SOURCE_OPEN2_ORIGINAL_DEPENDENCY_CLOSURE_REQUIRED",
+    "base": "4c7ae81bd305fd455a99fd28423f856825d06a3f",
+    "published_p9": "f6e479655bcb27f796c9106ab8b53f217322cf66",
+    "source_return_sha256": "0d143395f17f1e3e4224f2113a95b62907c1f22fc7e66ec219425b208dca27f3",
+    "local_patch_sha256": "996a546e5c71ab3eb62430feb254b1e1c82166d28deaf1d80fcccecb1348970e",
+    "local_patch_bytes": 173901,
+    "prerequisite_patch_sha256": "8b683d0312695cec56ba3ceb26689d5cda532c87677bc2ab9b4faa57360ae585",
+    "prerequisite_patch_bytes": 29632,
+    "raw_source_proof": "Independently verified all22 local before blobs against actual4c7 and aftertexts against offered hashes; replayed every unified hunk in memory and reconstructed all22 outputs exactly. Four separate prerequisite before/after pins and patch replay are exact after the local layer. No receiver writes.",
+    "findings": [
+      {
+        "id": "P8_LOCAL_OPEN1_STABLE_ORIGINAL_IMPORT_CLOSURE",
+        "status": "OPEN",
+        "priority": 2,
+        "path": "src/trader_domain/brain_wire.py",
+        "lines": [
+          81,
+          96,
+          97,
+          98
+        ],
+        "predicate": "The prerequisite imports CallPurpose from brain_catalog, SchemaId/UtcNs from brain_ids, and CALL_EXPORT_MAX_LIFETIME_NS/OriginalCallWindowV1 from brain_invocation. All5 are absent from actual4c7 modules with no dynamic __getattr__. PEP695 type aliases were included in the check. These are runtime from-imports, so compile-only does not establish import closure.",
+        "bounded_contract": "Consume only necessary released original DATA/API hunks and importer closure from stableP9, preserving existing Root ordinary codec. No stub, invented legacy normalizer, active timing-cohort copy, default values or whole unrelated file replacement.",
+        "provenance": "The offered prerequisite brain_wire raw bytes equal61e264b20171c63b742a0ad9da55e6a18014dc2a,62b3b040782e635b467945284dddea3f5645d30d,andf6e4796 exactly. All5 definitions already exist in61e/62b: CallPurpose catalog:42;UtcNs/SchemaId ids:74/76; lifetime limit/window invocation:29/33. This is a missing stable foundation dependency, not incidental current-f6 timing code."
+      },
+      {
+        "id": "P8_LOCAL_OPEN2_DOMAIN_READER_NAME",
+        "status": "OPEN",
+        "priority": 2,
+        "path": "src/trader_harness/supervisor/invocation.py",
+        "lines": [
+          248
+        ],
+        "predicate": "_LocalPort.execute calls unqualified AccountOperationClient._native_domain after authenticated rendering, but the local aftertext has exactly that one occurrence and no import/definition. The separate prerequisite does not supply the name either. A successful render reaches NameError before HTTP.",
+        "bounded_contract": "Bind the existing original account_control.AccountOperationClient reader in the actual module import closure. Do not add a domain stub, caller flag, readiness producer, profile or authority."
+      }
+    ],
+    "original_normalizer_association": {
+      "source": "62b3b040782e635b467945284dddea3f5645d30d",
+      "AST_exact": [
+        "AttestCallClient.execute",
+        "AttestCallClient._exchange",
+        "result_from_output",
+        "_work_output_fields"
+      ],
+      "ordinary_scope": "executed_metadata remains Work-only in context_of; ordinary BrainInvocationV2 is the actual Root caller. The prerequisite is not a completed current WORK/ordinary-window caller integration.",
+      "brain_work": "Root and61e DispatchBindingV2/DispatchId AST match; whole brain_work raw bytes do not. WorkModel differs only its docstring. Root _tree materially retains the cancelled own-DATA __dict__/fields-set envelope fence and lacks stable61e list recursion/model_dump. DispatchBinding inherits WorkModel, so the exact original bounded _tree dependency must be considered under the existing cancelled-fence decision; do not claim whole-module equality or copy a WORK caller."
+    },
+    "Root_preservation": {
+      "attest_client": "44existing methods AST exact; only render_local sibling added before the separate prerequisite.",
+      "invocation": "18existing methods exact; changed only constructor/local _work selection/_stop/aclose plus named local ports and retained close helpers. _frame authentication, replay guard and CALL_INVOKE1/2 routing preserved.",
+      "accounts": "30existing methods exact, including CurrentStatus4 and Native9 decode/reader methods. The only old changed method is AccountBindings._load; inverse-normalizing only the _load_context name/return annotation/final (result,raw) to original result restores the entire original _load AST exactly. The wrapper forwards every original parameter and returns only original binding.",
+      "execution": "12old methods including SAME _render preserved; constructor gains only optional local_context.",
+      "protocol": "34old methods exact; decode_request adds a deferred strict local.render discriminator on the original transport. No cycle/stub/fallback to call.run for local frames.",
+      "runtime": "20old methods exact; _production_composition supplies SAME actual accounts as local_context; _OwnedServer retains one HelperExecution for both execution and render_local.",
+      "server": "33old methods exact; only constructor/closed authenticated dispatch extended. No new IPC, queue, process or independent renderer.",
+      "manifest": "Only8target rows differ, each matching actual aftertext SHA:5existing safe-box files +newlocal_render_protocol+2safe-box tests. All other source rows preserved by exact patch replay."
+    },
+    "mechanisms_read_without_additional_findings": [
+      "V1 DECISION is held in InvocationSession before any backend HTTP, with charter_binding_refused/SANDBOX_UNAVAILABLE; original PROBE/status/version handling is retained. Exact BrainCallRequest/FORECASTER checks prevent Work2 relabelling.",
+      "HelperExecution.render_local calls original protected Core binding read, SAME _render twice and the binding read again under original frame/window bound. Before/after equality and original Charter SHA/call payload/model/schema/nonce/domain/correlation remain required. No helper spawn/Parsed/CallOutput/retirement proof is generated.",
+      "Runtime passes the same actual AccountBindings to local_context in its production constructor, not a fake context factory. Optional None remains held in generic/library composition.",
+      "Client render_local uses original fixed authenticated attestd endpoint/peer stamp, one frame/EOF, no received FDs, canonical payload and strict reply projection. Its returned DTO grants no readiness/profile/HUMAN authority.",
+      "Original render_prompt:99-122 keeps system_file Boolean. FILE consumes separate rendered system/prompt; INLINE keeps the exact combined prompt and sends empty HTTP system. No double SYSTEM projection or caller-supplied file path.",
+      "Backend retains actual request_id/answer SHA/actual UTC+monotonic timing and unknown process facts as None. HTTP is a single owned operation; close debt disables reuse. No req2->req1 adapter or manufactured native result.",
+      "Invocation e25 closure retains completed receive/work failures and cancellation ownership, joins independent cleanup, and exposes the same retained failure to close joiners; work is not retired from absence of a Future.",
+      "Bootstrap requires explicit5limits and an explicit local_factory. Missing actual Root readiness/version/lifetime, H5 values or approved profile stays configuration HOLD. Declared model names do not create READY.",
+      "httpx2 dependency already exists as pinned2.13.1 in actual Root pyproject and harness/core locks. Existing local package __init__ is present. No package installation or installed-image claim was made."
+    ],
+    "validation": "Source-only hash/AST/symbol/provenance and patch replay. Compiler-generated Python3.14 __conditional_annotations__ names were not treated as missing product globals. Local-only InvocationMetadataV2/request_sha256 names require the declared prerequisite and are supplied by that overlay; AccountOperationClient remains the actual unresolved lexical name.",
+    "static": "Author compile-only reported; Ruff/format/mypy/tests/Linux/native are UNRUN for this composition. No product imports/execution by reviewer.",
+    "limits": [
+      "Source offer only; neither layer is adoptable alone",
+      "Actual local WORK and current P9 ordinary-window caller integration remain held",
+      "No RootProfile/UID/SPECS/MODELS/HUMAN/admission or retirement grant",
+      "No current protected Root readiness/installed/version/lifetime producer or H5 authority fabricated",
+      "No canonical/old64/receiver/source/runtime writes"
+    ]
+  },
+  "adjacent_constructor_contract_read": {
+    "source": "9db7d87cc13f38850da417e1ccddbdfd4b732a22/deploy/router/brain_ollama_server.py",
+    "facts": "Original OwnedServer ctor:555 catches its owned-resource phase through _rollback:178. _close_fds:163 attempts every FD and removes only successful closes; failed cleanup group explicitly retains retained_descriptors. _rollback preserves original+cleanup in one group. Success closes all members of that owned list; this does not itself retire the actual server child or prove nested transient-read cleanup.",
+    "consumer_contract": "Retain the SAME actual constructor error/group under the manager. Installed descriptor remains a separately owned resource. No attempted/serverNone or raw descriptor tuple grants physical retirement or fresh numeric close authority.",
+    "repair403_remaining_source_gap": "_parent:298 and before_server_stop:591 do not consume attach_error; close_retired_server:615 returns at serverNone before a failed-attach cleanup branch. before_root_stop:607 only handles binding_error. Successful bind before listen/serve can likewise hold an installed descriptor without ever creating a server group. Parent owns a NEW isolated actualRoot-barrier consumer fix; no reviewer production edits.",
+    "separation": "Actual native process/global-runtime retirement may be proved separately. The remaining finding concerns manager resource/error disposal; it does not impose a fake global runtime hold solely for FD debt."
+  },
+  "kernel_four_finding_successor_review": {
+    "proposal_before_sha256": "e98f632bf842c54eaef50bb7cb4c0e13362b72c212a8d1f885028054672efd70",
+    "status": "FOUR_FINDING_MECHANISMS_RESOLVED_SOURCE_ONLY_ADJACENT_CONSUMER_OPEN",
+    "source_return_sha256": "f2e64d104130eecd66cf9f876bb7ff08cbca976203c7bdd115486df8a9d00337",
+    "delta_sha256": "f5f945da903465075d1ce4c49864fcf392003a7cb0efa7d8a7b0f7ee9b32e92f",
+    "aggregate_sha256": "ac7f9d944659d18c313360b7252a62f6d3a78be9cafc9a0cd39d323e201064de",
+    "source_association": "All5 repair before/after pins verified; independent delta replay reconstructs all5 actual afterimages exactly against immutable originalFINAL. OldFINAL unchanged.",
+    "four_source_findings": {
+      "OPEN1": "Resolved in bounded source: current native recheck budget is min(stored expiry,SAME clock+existing version_timeout_ms), with original installed/tree/process/current LISTEN inode and final Root/domain/immutable-budget rechecks. Worker deadline/expiry not extended; no parent _last fabricated.",
+      "OPEN2": "Resolved in bounded source: raw leader/descendant wait truth precedes fallible FD cleanup; retirement record and same error are retained before revoking signal-FD use; one close attempt only, no rawFD retry. Original abort collector catches new hook fault and continues original waitpid body.",
+      "OPEN3": "Resolved in bounded source: pure resource-free construction, Root retains SAME publication before fallible bind IO; actual installed custody retained before final native checks; failed unshared binding attempts its actual owner close and preserves original/error debt.",
+      "OPEN4": "Resolved in bounded source: _installation_due first respects SAME existing retry_at for both branches. No new timer/limit/cap."
+    },
+    "controls_read": "One new unit control uses original Supervisor fixture, two actual own children/pidfds, a physically closed-then-faulted reused FD sentinel and actual waitpid assertions; no fake native admission. Four native source controls explicitly require currently UNBOUND real producer fixtures and have not run. They do not synthesize Root/descriptor/_last or READY.",
+    "static": "Verified saved final format/Ruff/mypy logs match metadata and report source3PASS. Compile7 is author-reported. Tests/Linux/native allUNRUN.",
+    "remaining_adjacent_contracts": [
+      "Same constructor exception/group must have an actual manager cleanup/failure consumer after a failed attach, including separate installed descriptor; serverNone/attempted cannot close or retire an unknown native graph.",
+      "A successful descriptor bind may precede listen/serve and any server prebirth; Root close must consume that actual unshared installed graph at its genuine retirement boundary.",
+      "New group leader wait_status must be write-once after actual original reap, so later PID reuse cannot overwrite original raw status."
+    ],
+    "parent_partial_checkpoint": {
+      "leaf_sha256": "e3cb8f8b32f88b59a9dfb7ef80a24668d634fbb3edca7cf7e35d3791bc4d3336",
+      "Kernel_sha256": "43d217f9e38f6238c15ab80a8756a16267e6be54492930389c501d7ea0b650e8",
+      "IMAGE_sha256": "16e66d5cec2fcf6da0ad49b3eb538290dc68b4a8b35adc9a0ad3732885585d1d",
+      "observation": "Leaf adjacent methods and write-once status exist, but this read still had original Supervisor.close with no close_retired_root/_close_original_resources and an old IMAGEKernel pin. Parent confirmed overlapping pending tool writes caused a partial, non-frozen checkpoint. KeepOPEN, no repaired-Root/static/runtime credit; await sequential final freeze/pins."
+    },
+    "verdict_limit": "No overall Kernel C0 until actual adjacent consumer/current pins are independently reviewed. No source/canonical changes, no product imports/execution, no tests/runtime/Linux/SSH/workflow calls."
+  },
+  "local_consumer_original_dependency_successor_review": {
+    "proposal_before_sha256": "66fef553eab06013416c963e66e0903ecb274464cd983c294d57db901efedffd",
+    "status": "BOUNDED_SOURCE_C0_UNAPPLIED_RUNTIME_UNRUN",
+    "base": "4c7ae81bd305fd455a99fd28423f856825d06a3f",
+    "source_return_sha256": "1c73076a3e221bab2a7cbe2199a69add1caeadf8e25a1b031a24fc98ae2b9745",
+    "patch_sha256": "26bf8e740ed942548048b08e82755b157fd8f8efe34bbd3a37b84b8af80a0ed8",
+    "patch_bytes": 202639,
+    "scope": "26 changed Python paths plus exactly8 MANIFEST rows; unchanged settings test is a checked context subject, not a changed path.",
+    "independent_exact_source_proof": {
+      "actual_before_and_after_pins": 28,
+      "unified_patch_replays_exact": 27,
+      "unchanged_context_subjects": 1,
+      "actual_manifest_row_hashes_exact": 8
+    },
+    "resolved_findings": [
+      {
+        "id": "P8_LOCAL_OPEN1_STABLE_ORIGINAL_IMPORT_CLOSURE",
+        "resolution": "All5 missing symbols are supplied by original DATA definitions from stable61e264b20171c63b742a0ad9da55e6a18014dc2a, also present62b3b040782e635b467945284dddea3f5645d30d. Not an incidental active-f6 timing cohort or invented compatibility variant. Final brain_wire equals original61e bytes; original normalizer bodies equal62b. Ordinary req1/result/HELLO/V1 remain AST-exact; intentional optional Work/Coordinator V2 DATA extension gives no local WORK execution grant."
+      },
+      {
+        "id": "P8_LOCAL_OPEN2_DOMAIN_READER_NAME",
+        "resolution": "Invocation imports the existing account_control.AccountOperationClient used by the post-render native-domain recheck; no stub/domain default or authority flag."
+      }
+    ],
+    "preserved_source_mechanisms": [
+      "V1 DECISION without protected render refuses before HTTP; existing PROBE/STATUS/VERSION semantics preserved.",
+      "SAME authenticated original transport and SAME HelperExecution renderer/protected account binding; request/window/Charter/hash/model/schema/nonce correlation before-after preserved.",
+      "FILE versus INLINE system_file boolean projection reuses rendered prompt; INLINE HTTP system is empty, so SYSTEM is not doubled.",
+      "Local req1 never relabels WORK req2; local WORK remains HOLD; no Parsed result, Core slot retirement or profile/UID/SPECS authority from render reply.",
+      "e25 close retains completed errors and attempts owned cleanup before making the same failure visible to close joiners; no Future-absence retirement proof.",
+      "Readiness/installed/version/typed limits must originate from actual owned producers; no declared-model default READY."
+    ],
+    "root_test_preservation": {
+      "original_top_level_function_nodes": 14,
+      "original_test_functions": 11,
+      "missing": [],
+      "changed_existing": [
+        "test_receiver_exposes_no_link_peer_ack_or_execution_injection"
+      ],
+      "change_contract": "Expected constructor parameter set adds only local_backend; no original control removed. Donor-only unadopted local WORK fixture control excluded; no actual Root test retired."
+    },
+    "saved_static_association": {
+      "compile": "27 PASS reported with pinned sources",
+      "strict_mypy": "27 PASS, zero errors, immutable33cc context unchanged; independently verified report SHA6a27038a270fdd34718e582081643447ddb094e0ccccefc2e7956cf3a54ac143",
+      "ruff_format": "26 unaffected results reused plus changed test check exit0; no static or product execution by reviewer"
+    },
+    "remaining_authority_and_runtime_limits": [
+      "Actual Root composition/rechecks still require integration on the actual successor; this is an unapplied source offer.",
+      "No authenticated HUMAN settings producer/profile/RootPolicy/UID/SPECS/MODELS approval or cold/exclusiveDATA fact is supplied by this review.",
+      "Runtime controls/Linux/native/PAPER/restart are UNRUN for this new LOCAL source; no phase or financial acceptance.",
+      "Kernel restart source finding is separate and remains OPEN on285 pending its bounded successor review."
+    ]
+  },
+  "kernel_adjacent_actual285_and_restart_successor_review": {
+    "proposal_before_sha256": "a859c70d965b696e0ba82d23d1fc6c00da670317ea68f842fb82d4ec12c906c6",
+    "status": "BOUNDED_SOURCE_C0_ACTUAL285_PLUS_UNAPPLIED_RESTART_OFFER_RUNTIME_UNRUN",
+    "actual_receiver_commit": "285b1763cf593f7a93a4e04f8f0c34d607b6c0c9",
+    "actual_kernel_sha256": "80b16768e5298dc5d094afedf6d7cfc7074b100c6408bca2a10b45865451dbeb",
+    "actual_leaf_sha256": "d86beb5c4148e9f63830f537bb7170ccb7ec29ffe656dceaf76011a4d2ea9fe9",
+    "actual_image_sha256": "35d0b514b38fa2a1ad25b8babb6b5d14152c45c7c65039ddb5d5b776159e724b",
+    "earlier_four_findings": "The same-review f5f945da repair mechanisms remain source-closed on285: current-purpose bounded post-worker recheck; original abort/reaper continues across owned pidfd close fault; retained binding/constructor graph before fallible IO; original retry_at applies to new observation arm. Historical FINAL/partial checkpoints remain unchanged and are not assigned the new verdict.",
+    "adjacent_source_resolutions_on_actual285": [
+      {
+        "cause": "A successful descriptor bind can precede any server child, then original bind_release/listen failure enters Root.close; disposal cannot depend on having had a server group.",
+        "resolution": "Actual close_retired_root disposes the never-shared installed owner through its actual owner close; attempted handoff without an actual group remains HELD."
+      },
+      {
+        "cause": "OwnedOllamaServer constructor rollback failure can leave server=None with the same attach_error/FD debt and retained installed owner.",
+        "resolution": "Actual same native child/group/wait/descendant/pidfd/IO barriers precede cleanup; constructor error identity survives, independent installed owner cleanup is attempted, no raw retained-descriptor tuple becomes numeric-close authority."
+      },
+      {
+        "cause": "Publication close failure must not skip independent original Root disposal after the original physical guards.",
+        "resolution": "Actual Supervisor.close retains primary, attempts _close_original_resources and preserves secondary failure. Earlier independent SAME-review AST check proves original guards and extracted full suffix exact. Original critical KILL/reaper and all physical guards remain unchanged."
+      },
+      {
+        "cause": "Later PID reuse must not overwrite the retained original group leader wait status.",
+        "resolution": "Actual _ollama_consumed writes native.wait_status only while it is None for the original native child PID; later calls cannot replace that status."
+      }
+    ],
+    "restart_finding_on_actual285": {
+      "status": "RESOLVED_IN_UNAPPLIED_PINNED_SUCCESSOR_NOT_IN285",
+      "path": "deploy/router/brain_installation_ollama.py",
+      "predicate": "Original ServiceSpec has no one-shot/terminal flag and RestartPolicy/_exited automatically schedules the SAME Runtime, but285 close_retired_server closed installed and marked manager closed on each server reap. The next prepare_server_birth would refuse a valid restart.",
+      "bounded_resolution": "Separate per-server graph retirement from final Root installed-owner disposal; retain the same verified installed descriptor and actual retired group across successful cycles. No policy relaxation, fresh fake generation or cleared debt."
+    },
+    "restart_offer": {
+      "base": "285b1763cf593f7a93a4e04f8f0c34d607b6c0c9",
+      "source_return_sha256": "4b506aa0e93e051cc030f91851d963a231bd59b0f41c948b70157edc078319c0",
+      "patch_sha256": "4b121208dbdd2b2067e1203b36840450d922e41b6cede2c8390ceafc2ecc3cab",
+      "patch_bytes": 16682,
+      "after_sha256": {
+        "deploy/router/brain_installation_ollama.py": "985e9ff3037868f6f192c5cb4bfff7472242c5a742a74ca7e0d08e6c0e5879d1",
+        "deploy/router/brain_ollama_server.py": "2ac2d8a4d08f27e369005a0123231106c4b5fe78bd3af8910c1de44fea6257d5",
+        "tests/support/ollama_installation_restart_native_controls.py": "1df7c69191f0686c044fb46d28093c933071425cbacbde2954d9872b437c21d3"
+      },
+      "independent_exact_proof": {
+        "actual_before_after_pins": 3,
+        "unified_patch_replays_exact": 3,
+        "server_AST_and_raw_unchanged_methods": 54,
+        "installation_AST_and_raw_unchanged_methods": 23,
+        "unchanged_context_pins_match_actual285": 14
+      },
+      "mechanisms_reviewed": [
+        "OwnedOllamaServer.retire_process_graph retains original actual pidfd terminal/probe preconditions and one-attempt FD retirement/error retention, and does not close installed. Its external close separately preserves one final installed cleanup attempt after those same physical barriers.",
+        "close_retired_server retains the SAME actual native group before withdrawal/FD IO, requires original worker retirement and child/group/IO cleanup barriers, then retires only server graph. Attach fields clear only after success; manager remains open and installed.check remains required before the next real child.",
+        "Actual Kernel callsites3925/4538 clear row.installation_group only after close_retired_server returns. Retired actual group remains with the manager for final Root disposal when no new child was born.",
+        "close_retired_root requires original Root slot/worker/runtime barriers and validates current or retained actual group. It attempts independent installed-owner cleanup despite retained metadata/server cleanup faults, keeps exact original errors identity-deduplicated, and never marks closed on debt.",
+        "Failed attach retains actual constructor rollback exception/group, not a boolean/None retirement proof; raw descriptor numbers are not retried. Unshared descriptor disposal still requires no server/birth/run handoff.",
+        "Kernel restart/backoff/deadlines/critical kill/reaper, ABI/UID/table/RootPolicy/source protocol, current-version budget/retry and original accept/withdraw checks are unchanged."
+      ],
+      "saved_static_association": "Independently pinned final saved logs: Ruff All checks passed; format3 already formatted; strict mypy3 no issues. No execution or static rerun by reviewer.",
+      "native_controls": "Four genuine-producer control functions are source-only UNBOUND/UNRUN; no positive Root/descriptor/policy/_last/clock/profile shim and no inherited B25/A credit for this new delta."
+    },
+    "remaining_limits": [
+      "All review verdicts are bounded source verdicts, not runtime or phase acceptance.",
+      "Restart offer must be composed by content onto the actual receiver and pins/packaging/affected checks follow that actual source; reviewer makes no receiver edits.",
+      "Actual original public v1 Ollama producer, private MNT/Root binding, H5 authority, approved profile/SPECS/UID/cold-exclusiveDATA/admission and physical native proof remain missing or unbound as separately recorded; absent facts HOLD.",
+      "No Linux/Docker/native/SSH/Git mutation/sync/paid/protected configuration access by reviewer."
+    ]
+  },
+  "private_witness_original_foundation_review": {
+    "proposal_before_sha256": "ed6aa7007664c350cb6a4ba9eb022ad1a778317cf061911fbc79d24f67375afb",
+    "status": "SOURCE_OPEN_CURRENT_RECEIVER_ORIGINAL_CPU_CASE_FOUNDATION_ABSENT",
+    "source_return_sha256": "73e9ae4ac3bb1706d93374dcdb04b103e20a33570d424b50fe77788b9a9f4a8e",
+    "patch_sha256": "f0a76dceaea91e4b57de769126148683a2102037f460193e7932e916f7ee798c",
+    "patch_bytes": 23434,
+    "caller_base": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+    "static_sibling_context_leaf_sha256": "403d105bf5cb1192539aefb4db026ee8a838ef05b545edab2fc1694e6bc9fc52",
+    "source_basis_clarification": "56b is the caller-tool base, not a complete Git commit of the new Kernel handoff: brain_installation_ollama.py is absent at56b. The authored static sibling overlay explicitly pins403d; actual285 andde629 provide the independently reviewed successor. No old virtual file is adopted wholesale.",
+    "independent_source_proof": {
+      "original_caller_before_pin_match": true,
+      "after_pin_and_unified_patch_replay_exact": 3,
+      "changed_existing_caller_methods": [
+        "_ollama_worker_retire",
+        "_ollama_worker"
+      ],
+      "other_existing_callable_AST_exact_including_class_methods": 67,
+      "actual285_required_API_AST_equal_to_pinned_static_context": {
+        "installer": [
+          "_Run",
+          "_private_ollama_bundle",
+          "_private_ollama_publish",
+          "_private_ollama_descriptor",
+          "_private_ollama_retire"
+        ],
+        "Kernel": [
+          "ServiceSpec",
+          "Child",
+          "NativeClock",
+          "_fork_exec"
+        ],
+        "source_binding": [
+          "_check_current_server"
+        ],
+        "runtime_policy": [
+          "RuntimePolicy",
+          "defaults"
+        ]
+      }
+    },
+    "current_first_causal_finding": {
+      "id": "P8_PRIVATE_WITNESS_OPEN_ORIGINAL_CPU_CASE_FOUNDATION",
+      "priority": 2,
+      "path": "scripts/linux_cli_install_control.py",
+      "current_receiver": "285b1763cf593f7a93a4e04f8f0c34d607b6c0c9 and verified unchanged atde62950a9ffd8bf362f24eb90493f146a78aa069",
+      "actual_bytes": 34507,
+      "actual_sha256": "e1ad4b4d278e12c2e4ef4e9e7344e075457254dfd19a282773f8390755149240",
+      "missing_original_symbols": [
+        "OLLAMA_SERVER_BUNDLE_BYTES",
+        "OLLAMA_SERVER_BUNDLE_NAME",
+        "OLLAMA_SERVER_BUNDLE_SHA256",
+        "OLLAMA_SERVER_TREE_SHA256",
+        "_CliVersionRun",
+        "_VersionWitnessLimits",
+        "_ollama_cli_version",
+        "_ollama_namespace",
+        "_ollama_private_data",
+        "_ollama_readonly_cpu",
+        "_ollama_wait_observation"
+      ],
+      "missing_original_caller_seams": [
+        "_ollama_worker",
+        "_ollama_worker_retire",
+        "_OllamaProjectImports",
+        "run_ollama_private_server"
+      ],
+      "predicate": "The new leaf imports the original caller and reaches original._CliVersionRun at construction, then needs the11 original APIs. All11 and the worker/retirement/finder/entry seams are absent on the actual current Root; the two existing-function hunks cannot apply there as an isolated offer. This is an actual import/constructor and caller-composition dependency gap, not a formal phase-order wait.",
+      "original_dispatch_sources": {
+        "scripts/linux_gate.py": "56b case literal497; payload codec5329; existing protocol6991 and dispatch8687",
+        "scripts/linux_si9_root_control.py": "56b existing closed-case row324 and original entry4862-4873"
+      },
+      "actual_current_dispatch": "Targeted Git grep for the exact Ollama private-case literal/entry in actual285 linux_gate.py and linux_si9_root_control.py has no matches; it cannot inherit runtime rights from the old source.",
+      "bounded_next_contract": "Offer only the required original fixed CPU-case helpers/constants, original governed entry/retirement/frozen-source importer and exact existing case dispatch/payload/courier plumbing by content on current Root. Reuse actual current _ProjectImports/_Run/verifier/publisher/descriptor/_fork_exec/OwnedServer/RoleChildren/timers; preserve current source pins/Gitbatch/P6 and every other case. Do not copy the older1500-line caller or whole Gate, create a second cleanup engine, broaden selectors or mutate canonical workflows from this offer."
+    },
+    "mechanisms_reviewed_without_additional_source_findings": [
+      "Factory retained before fallible namespace/publish/fork work; actual _Run/VerifiedBundle/private descriptor/Child/OwnedServer/Clock retained and finally transferred to the same original worker retirement.",
+      "Two actual kernel mount namespace anchors retain identity before and after original unshare/MS_PRIVATE; fixed private tmpfs/read-only CPU tree and native parent/lifetime remain checked. No namespace marker becomes exclusiveDATA or public admission.",
+      "Original server listener/HTTP version and separate HOST0 CLI version/pidfd/wait-status producers, followed by the SAME production current-purpose source recheck/min expiry and final namespace/budget check.",
+      "Original physical RoleChildren retirement and immutable two-second allowance remain before descriptor/tree/unmount disposal; namespace anchors attempt their own close once and retain errors. No raw numeric FD retry or absent-Future/process retirement proof.",
+      "Closed additional modules come from the same already verified frozen source pack. Existing scripts namespace is already pinned; package imports use the original source finder. No free module/path/argv/UID/pin selector."
+    ],
+    "saved_static": "Pinned saved compile3/format3/Ruff3/strict3 pass belongs to the stated old caller plus explicit403d sibling context; it does not prove actual current receiver imports. Direct4 controls/native original case UNRUN.",
+    "limits": [
+      "PRIVATE witness only; no original public v1 Ollama producer/H5/currentRoot binding/profile/SPECS/UID/cold-exclusiveDATA/model/LIVE/admission authority.",
+      "No C0 for actual current Root witness composition until the missing original foundation and actual imports are composed and reviewed; old source/metadata remain immutable."
+    ]
+  },
+  "store2_retained_close_source_review": {
+    "status": "BOUNDED_SOURCE_C0_UNAPPLIED_RUNTIME_CONTROLS_UNRUN",
+    "source_sha256": "b14c53852783fc97026fa77ad411802629e51ca45814f489b841530a1dd6c733",
+    "production_patch_sha256": "ed1857d030ca6bae82eceb79196fbae666a92246e0b47654b2a1b0554df6efb1",
+    "production_patch_bytes": 582,
+    "separate_test_patch_sha256": "c57b20f4323a7a79f10569cd04ff8866c61fd6de3f3c24ab9e54afdbbce02ef9",
+    "test_patch_bytes": 10807,
+    "actual_source_root": "2d2b24187a464d99e262ffe35ed4d953f3574468",
+    "public_p6_source": "9f7b3fb0e9a5a24be3bb2a9835834f583d19cdbd",
+    "test_source": "158424d44bcf6c56eda0935b23446f70a2d019a9",
+    "independent_proof": {
+      "seven_current_public_P6_Root_files_raw_equal": true,
+      "before_after_subject_pins": 3,
+      "unified_patch_replays_exact": 3,
+      "production_only_changed": "NativePaperEntryAdmission.close",
+      "original_test_functions_missing": [],
+      "first_original_control_assertions_preserved": 25,
+      "second_original_control_assertions_preserved": 31,
+      "original_pytest_raises_AST_preserved": [
+        3,
+        2
+      ]
+    },
+    "measured_causal_source": "Original close calls operational _owner which re-enters the runtime/configuration path after the actual runtime has been withdrawn. Cleanup needs to seal the same retained admission, not reacquire operational readiness. Original1580P3F remains RED and supplies no claim that earlier test bodies passed.",
+    "reviewed_contract": [
+      "The same immutable _AdmissionOwner is captured only after the original constructor repository/config/runtime/risk/publication/loop checks; close now uses that reference and preserves the exact original closed-owner and foreign-loop InvalidCommit refusals.",
+      "Production change is limited to close; __init__/admit/commit_async/_owner/_venue_handoff_owner/_lease and all runtime/config/financial operational guards are AST-exact. No new admission or economic effect.",
+      "Actual unchanged NativePaperExecution._close joins all owned Tasks and requires financial.quiesce_economic before admission.close; physical cleanup failure still retains borrowed state and raises. Original NativePaperService retains its one retirement Task and errors.",
+      "Test wrapper consumes the same actual _factory_case; the actual original factory has a yield/finally service.close and no body-exception suppression. Distinct body/cleanup errors are identity-retained in BaseExceptionGroup after cleanup, repeated same error is not duplicated or turned into success. Original cause/args/expected raises and56 assertions remain.",
+      "Three direct controls use the real factory and actual original service/runtime retirement; runtime withdrawal cannot admit new work, foreign loop remains refused, and post-join cleanup fault plus body fault remain the same objects. These controls are source-only UNRUN."
+    ],
+    "saved_static_association": "Source reports compile3 PASS; independently read six saved Ruff/format exit0 records and strict3 exit0. No reviewer test execution or inferred runtime result.",
+    "limits": [
+      "Actual Claude/P6 owner source coordination and bounded adoption still required; reviewer did not write live/current source.",
+      "No weakening of operational readiness, money/risk/freshness/deadline/InvalidCommit/FULL/commit guards and no financial/phase acceptance from the cleanup offer."
+    ]
+  },
+  "receiver_composed_local_restart_association": {
+    "status": "SOURCE_ASSOCIATION_ONLY_REUSES_THE_SAME_REVIEW",
+    "composed_source_commit": "7a6b6727a4106857fd568cc34f84dfb0565309c8",
+    "after_main_merge_commit": "de62950a9ffd8bf362f24eb90493f146a78aa069",
+    "reported_tree": "c4eb9748ac80ae562fc5dca4e79760eb12e814e7",
+    "independent_actual_Git_bytes": "All28 LOCAL subjects match the pinned final offer, and both restart production files match4b121 afterimages. The restart native control matches all bytes after removal of its first-line unused INP001 noqa; actual SHA8f881c17036464d077208f5d1ac5162cbfd94964bb18239b344348478e023e77. No new production source delta or second review.",
+    "limits": "Parent static29 and subsequent full pre-gate/qualification are separate evidence. This association grants no currentRoot private witness/public v1/H5/profile/activation/native or phase acceptance."
+  },
+  "h5_local_registration_component_review": {
+    "proposal_before_sha256": "69f8d24eb5fb21931013ccbd6cfabf0ab5f462f66e69198f2c50b3b6840bb647",
+    "status": "SOURCE_OPEN_PORTAL_REDUCING_COMPOSITION_NOT_HUMAN_OR_RUNTIME_ACCEPTANCE",
+    "base": "a62b360203a96ddbae6df600e735e8849bad0f00",
+    "local_source": "76e2c02c3f36542c9ddf8b6e543c2c39d3c3a771",
+    "actual_tree": "81a3258b31351736d1d4f328d8853877a78ae064",
+    "scope": "Actual own delta:9 Python source/control paths plus own HANDOFF row. Necessary original P16 fence/current-source/Portal dependencies inspected as separately unaccepted prerequisites; no whole older app adoption.",
+    "actual_source_sha256": {
+      "src/trader/sys/service/ollama_settings_registration.py": "502d7c2b69dd0150903385093025c93b091a076a552069f4ddad4c22f36cb262",
+      "src/trader/sys/service/ollama_settings_session.py": "6540c9f129735e8d5f3e22d52b6f38ba68adba630e6a4423e3ff04a76d06bcd4",
+      "src/trader/sys/service/server.py": "5e8c5b1ad4c5b9498503b0de6bd223062f5f2b7b38303b2295dc50907d2ef309",
+      "src/trader_dash/app.py": "0420d50f9bfd394f7f2ae38d8c8a92d657a116c48bfd2dcb153e1c2e45401433",
+      "src/trader_dash/core.py": "aacb85a3339d6d135e29cfdf2c00d534598a8c5b27f044558fbb3288dfc59ef9",
+      "src/trader_dash/devices.py": "2aee08645056b3ec22ff96fc1ba48f564fe01f1c59f777673c36835a3fc3008d",
+      "src/trader_dash/ollama_settings.py": "bfa65c979e8493af927be9d93eb3a34c9e3a776214ad2f9a5fb5922f61b0508a",
+      "tests/unit/dash/test_ollama_settings_registration.py": "b208fc6aba84529439444874180f51f22c6ad0a7519c6d99af9c80371e996111",
+      "tests/unit/store/test_ollama_settings_registration.py": "155dff54af68c3439b609c2fbd76c8b125d281f8db16563d748bb336ce94b40f"
+    },
+    "findings": [
+      {
+        "id": "P8_H5_OPEN_PORTAL_UNPAIR_SHARED_REVOKER_COMPOSITION",
+        "priority": 2,
+        "status": "OPEN_ON76E2",
+        "primary_path": "src/trader_dash/app.py",
+        "primary_lines": [
+          1030,
+          1036
+        ],
+        "dependent_path": "src/trader_dash/pairing.py",
+        "dependent_sha256": "72d18e3558136676854ec238c3197dba9e3e7c683c8f2a14b61087ed05ee53e6",
+        "dependent_lines": [
+          409,
+          422
+        ],
+        "predicate": "New Runtime constructs PromotionDeviceRevoker and OriginalSettingsPairingIssuer before pair.start. The existing client binder255 persists promotion_fencing (and the settings binder enables promotion_current_source). But actual PortalPairingServer has no reducing-owner field/binder and _perform(UnpairRequest) still calls synchronous custody.revoke in its Unpair branch. Actual DeviceCustody.revoke482-499 in fenced mode creates a pending revocation ticket then raises PROMOTION_REVOCATION_DRAIN_REQUIRED. The actual operator path never awaits the SAME revoker/Core drain and cannot complete the original Unpair operation under this new composition.",
+        "safety_distinction": "The durable pending block/refusal remains protective and is not converted into success. This finding is the missing real reducing consumer and preserved existing feature contract, not permission to bypass the debt, mint authority or infer an accepted revocation.",
+        "bounded_next_contract": "Consume only the original owner-frozen P16 PairingServer field/bind-beforelisten and async Unpair-to-SAME-revoker hunks with its actual original immutable deadline and physical lifetime. Then Runtime uses pair.bind_promotion_revoker(the SAME revoker) before pair.start. Never create a second fence/client/Writer or hold a mutation lock across drain I/O; preserve native UID1003 pair-socket checks and all original Core/Portal boundaries.",
+        "owner_coordination": "Parent confirmed active sole P16 Portal14 writer on actual PR204441973 / claimdc48c91ef8e5ff3fb38b71548282335e40ea2003 already wrote the required original hooks. No parallel source fix by reviewer or H5 author; wait for its frozen reviewed content. This does not close76e2."
+      }
+    ],
+    "mechanisms_source_reviewed_without_additional_findings": [
+      "SETTINGS-only POST path enters original paired_write method/CSRF/host/device checks. Confirmation is produced by the same actual custody/client/revoker owner; intent SHA/session/nonce/immutable deadline are bound to the authenticated Core challenge. No PROMO DTO or actor string becomes SETTINGS authority.",
+      "DeviceCustody.settings_pairing reads actual current record/policy/custody revision under the short original guard, requires existing fencing/current-source mode and no pending rotation, and projects literal SETTINGS/POST only. Original security.paired_write releases its internal guards before yielding across transport IO and rechecks at exit.",
+      "Core ingress is closed settings.ollama.start, actual native UID1002 with peer recheck; UID1003 cannot fall through as a SETTINGS caller. Optional registration absent returns unavailable. Original current-Core and Store-generation callbacks are no-I/O RAM checks.",
+      "NativeSettingsPairingFactory uses the SAME exchange/Clock/revocation fence, original confirmation correlation, actual device lifetime and custody revision; same effect lease is rechecked before/after pairing and inside FULL. The pure device predicate preserves original MONO deadline equality/expiry and device_status without an observed-UTC-only movement refusal.",
+      "Registration.open runs off-loop in original Store.startup_call on the SAME Writer/connection. It borrows configuration_generation.lifetime and _generation_current rather than a new Store/Writer/queue, financial owner, snapshot permission or boolean HUMAN marker. The actual Store startup wait holds no Store metadata lock across Writer IO; registration current checks are short metadata only.",
+      "Authenticated write consumes the actual session source inside original FULL, appends the authenticated audit plus five pending H rows, verifies versions/readback and performs the same current-device/session/fence/deadline RAM recheck before COMMIT. No actor/audit label alone grants authority; conflicts are rolled back and exposed as VERSION_CONFLICT.",
+      "Original _OwnedFullTask retains one Writer.run task; observer cancellation shields and physically joins it, retains the same completed error/result, and surfaces actual Writer failure rather than replacing it with cancellation. Actual generation change/closing prevents pending effects before COMMIT.",
+      "Core registration stops admission before original channel close. _close_owned cancels/joins actual channel tasks, closes writers/listener and unlinks via original ownership; registration quiescence is checked after that physical join. Every Core.close caller awaits the SAME retained cleanup Task, including after _close_complete becomes true. Therefore no speculative early-return/error-loss finding is made from that flag. Retained SETTINGS faults are raised after disposal and remain visible; registration does not close its borrowed fence."
+    ],
+    "own_delta_preservation": {
+      "old_definitions_missing": [],
+      "session": {
+        "unchanged_existing_AST": 42,
+        "changed": [
+          "NativeOllamaSettingsSession.serve"
+        ]
+      },
+      "CoreServer_module": {
+        "unchanged_existing_AST": 72,
+        "changed": [
+          "CoreServer.__init__",
+          "CoreServer._finish_close",
+          "CoreServer._serve"
+        ]
+      },
+      "Portal_app": {
+        "unchanged_existing_AST": 55,
+        "changed": [
+          "_Input.of",
+          "_HTTP._request",
+          "_Runtime.__init__",
+          "_Runtime.lifespan"
+        ]
+      },
+      "Portal_client": {
+        "unchanged_existing_AST": 32,
+        "changed": [
+          "PortalCoreClient.__init__"
+        ]
+      },
+      "DeviceCustody_module": {
+        "unchanged_existing_AST": 37,
+        "changed": []
+      },
+      "scope_limit": "This proves preservation against actuala62 own delta, not blanket adoption over newer Root/Library/READ/P17/P16 code. Eventual composition must preserve those current owners by content."
+    },
+    "controls_and_static": {
+      "new_control_functions": 10,
+      "Portal_controls": "Five paired/security/purpose mechanics DATA cases; not native/HUMAN acceptance.",
+      "Store_controls": "Five original Store/Writer/lifetime/off-loop/borrowed-fence controls; no fabricated native peer or HUMAN source.",
+      "runtime": "ALL_UNRUN; no Windows product/test execution by reviewer.",
+      "static": "Author reports final compile/Ruff/format/strict9 PASS. Independent review reads source/AST/Git bytes, not a new static/test campaign."
+    },
+    "remaining_actual_composition_limits": [
+      "P16 b3c/62d/a62 fence0a3 and Portal98 prerequisites remain separately unaccepted; this review grants them no public authority.",
+      "Actual current P6 app has no retained shared-fence field/getter needed to pass the SAME fence to registration; its original Root/app wire and OllamaCurrentSettingsCapture remain UNBOUND/HOLD. No second fence, snapshot or default registration may fill that gap.",
+      "No completeH5/HUMAN acceptance, current Root registration, profile/SPECS/UID/MODELS grant, public installation/cold-exclusiveDATA proof, native run or financial/phase acceptance.",
+      "Original push was initially auto-review rejected. Parent later reported the same exact normal push admitted after authorization/destination proof and remoteMATCH. Reviewer performed no publication attempt, alternative branch/proxy copy, Git mutation, sync or canonical write."
+    ]
+  },
+  "private_witness_actual_root_foundation_successor_review": {
+    "proposal_before_sha256": "e2ec425478edfd899e23bcd3ac44dad159704347e8d33c21684f5a0ec9c20853",
+    "status": "BOUNDED_SOURCE_C0_CONDITIONAL_UNCHANGED_TYPING_DEPENDENCY_RED1_WORKFLOW_UNBOUND",
+    "base": "de62950a9ffd8bf362f24eb90493f146a78aa069",
+    "actual_source": "021643ec49e79e28272149dec38e64c09f4eff9f",
+    "actual_tree": "ef0c8e38e82ab41e7e17d9938f2dc096fedf2eb8",
+    "source_record_sha256": "0bbe250999fa92bc201b20c2d81c4c0b9e9ef628e59290cb2a12db2b8f8220f6",
+    "patch_sha256": "d507a47ad931985bc63a1c449bbbba09c81507c84b0114a945b5f67e17030f53",
+    "patch_bytes": 69458,
+    "scope": "Only four actual Root-relative paths: existing caller script plus new reviewed private-witness leaf, its four source controls, and six original parser/channel/retirement function controls. No actual base/frozen Root edits by reviewer.",
+    "actual_source_sha256": {
+      "scripts/linux_cli_install_control.py": "bb4059f168f949aa794f9b30c08b1a4e7389ce4933367754ca61184786c4dccc",
+      "deploy/router/brain_ollama_private_witness.py": "3a86653f798e921421c59e485244a8acfb4f6d5af7c20fb94db98bb6ea8fcfcc",
+      "tests/unit/deploy/test_brain_ollama_private_witness.py": "70939ad0ca5f0bef7541053ee42084faaa24f924a868f3bfa6759054d085036f",
+      "tests/unit/scaffold/test_ollama_private_witness_foundation.py": "c01195e3be2f7b5e81e4d19e7cc8e6068f0bda6ee75cc0393c6342b952cdb3e9"
+    },
+    "independent_proof": {
+      "four_actual_Git_source_pins_match": true,
+      "four_unified_patch_replays_exact": true,
+      "all39_existing_Root_symbols_raw_and_AST_exact": true,
+      "preserved_tables": [
+        "SOURCE_PINS",
+        "MODULES",
+        "WHEELS",
+        "CONTROLS"
+      ],
+      "new_top_level_symbols": 52,
+      "original56b_AST_exact_except": [
+        "OLLAMA_SERVER_MODULES",
+        "_ollama_worker",
+        "_ollama_worker_retire"
+      ],
+      "those3_reviewed_f0_AST_exact": true,
+      "new_runtime_global_name_references_unresolved": [],
+      "six_original_control_function_AST_exact": true,
+      "reviewed_private_witness_leaf_raw_exact_to_prior_f0": true
+    },
+    "prior_finding_association": {
+      "id": "P8_PRIVATE_WITNESS_OPEN_ORIGINAL_CPU_CASE_FOUNDATION",
+      "status": "CALLER_SYMBOL_PART_RESOLVED_IN021643; WORKFLOW_DISPATCH_PART_STILL_UNBOUND",
+      "resolution": "All11 previously missing original APIs and the original worker/finder/retirement/entry dependencies now exist on the actual de629-relative candidate. The52 statically reached original definitions/import closure are ported by content; the old1500-line caller or entire Gate is not replaced. The old source/OPEN review remains historical.",
+      "remaining": "Fresh artifact builder, judge, linux_gate/linux_si9 case selection/courier/workflow dispatch and canonical adoption are deliberately not composed. Source existence is not a native/runtime invocation grant."
+    },
+    "mechanisms_reviewed": [
+      "Actual installer _Run, SAME NativeClock and existing RuntimePolicy are retained by the factory before fallible namespace/install/fork work. Current caller receives actual descriptor/Child/OwnedServer even on preparation failure and uses the same original physical retirement engine.",
+      "Fixed verified CPU bundle/private publish/tree measurement/read-only bind/private descriptor remain the original installer owners and literal pins. No caller-selected module/path/argv/UID/pin, public approval, general cap or extra cleanup engine.",
+      "Actual before/after kernel mount namespace anchors, native Root creation identity, actual retained descriptor/tree, Child/pidfd/UID/executable/cgroup/listener/HTTP version are checked by the original producer; final freshness uses the same current-purpose native reader and immutable expiry/budget.",
+      "CLI VERSION is a separate actual fixed --version Child using HOST0, bounded pipe+timer, own pidfd/creation identity and actual wait status. Strict parsing derives only the validated client warning line. A server API version, expected pin, connection failure alone or unknown output cannot become client build proof.",
+      "Original RoleChildren exists before any vendor fork and uses original two-second containment timer. It retires actual processes before descriptor owner disposal, reverse unmount and channel cleanup; failures retain original owner/mount/exception debt without a second ambiguous FD close. Namespace anchors close once independently within original allowance.",
+      "Current39 Root definitions/tables, Kernel80b, installer/private policy/profile/approval/UID/v1 behavior, Grok/GitBatch/SI9/P6 and Source protocol selection are not changed by this four-path delta. Existing Root helpers are reused rather than copied over."
+    ],
+    "actual_static_status": {
+      "compile4_Ruff4_format4": "PASS author records; saved final Ruff/format outputs independently pinned/read.",
+      "strict4": "RED1; no whole static GREEN. No findings in own four subjects; inherited src/trader/agent/brain/runtime.py752 passes WorkCallRequestV2 in a BrainInvocationV2 request union.",
+      "unchanged_runtime_source_sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+      "actual_runtime_bytes_equal_de629": true,
+      "independent_reproduction": "Saved mypy-unchanged-runtime output reproduces the same RED1 on the unchanged runtime source.",
+      "binding_only_check": "Saved mypy-unchanged-binding is GREEN1. It is a separate check and did not reproduce the error.",
+      "bounded_next": "Parent/P9 are separately reading released original typed WORK discriminator and strictly necessary stable DTO closure. No cast, widening, ignore, entire Runtime/time-cohort copy or qualification may be inferred from this review."
+    },
+    "control_scope": "Four reviewed witness functions plus six exact original parser/channel/retirement functions are all FUNCTIONAL_UNRUN. Parameterized eventual pytest counts are not guessed; no Linux/Docker/native/SSH or Windows product execution by reviewer.",
+    "limits": [
+      "C0 is conditional only for this bounded source delta and original caller dependency closure; inherited typing RED1 must be resolved/associated before whole pre-gate/qualification can be GREEN.",
+      "Freshartifact/judge/workflow/native-case dispatch, actual image/keyless composition, public v1 Ollama producer, H5/Root/current capture, approvals/profile/SPECS/MODELS/UID/cold-exclusiveDATA/admission/readiness/model execution/phase acceptance remain unbound or separately missing.",
+      "The original push was initially auto-review rejected; parent later reported SAME exact normalpush terminal0 and remoteEXACT after trusted destination/owned-path/authorization proof. Reviewer performed no push/proxy/alternate branch, commit, sync, canonical write or receiver mutation.",
+      "Existing B7835 frozen job and other already-loaded sources/receipts are unchanged and receive no new-input credit from this source review."
+    ]
+  },
+  "grok_original_native_data_recovery_partial_review": {
+    "state": "PAUSED_UNFINISHED_USER_STOP_NO_C0_NO_DISPATCH",
+    "source_return_sha256": "c7f51c4e705411ce06cd8216047f5d47fbe71bc9744cd7d444b3bf9a21bd74c2",
+    "qualifier_before_sha256": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889",
+    "qualifier_candidate_sha256": "9874a1ee7afbac6d716949778cfb29b628ecb61275b7531aa942b7637ca0d230",
+    "tool_patch_sha256": "5359525f6941b3dffdba752195351cb472978b6d0d8f5afe84d7cd39cd6a6ec8",
+    "controls_patch_sha256": "e2be541d663c740eb693e7b95344ac38bd2739d285db71c1d074a1286a04b30c",
+    "remote_program_sha256": "96ea3dac7a3a81b4b551243686fc795623827bbd23ae2f6e130b92f05d95f14a",
+    "already_observed_findings": [
+      {
+        "id": "P8_GROK_RECOVERY_OPEN1_TIMER_ARM_OUTSIDE_RETIREMENT_REGION",
+        "status": "OPEN_UNFIXED_IN_REVIEWED96EA",
+        "path": "v3/grok-original-data-program.py.txt",
+        "lines": [
+          688,
+          693
+        ],
+        "observed_cause": "Timerfd is created/appended to owned, then fallible timerfd_settime_ns is invoked before the try/finally whose owned-FD retirement loop is753-757. An arming OSError bypasses explicit cleanup of this new FD. No deletion has begun; no process-exit retirement credit is inferred.",
+        "already_sent_bounded_contract": "Move the original create/append/arm under the existing ownership try/finally; keep the same error, one close, same two-second allowance and no new cleanup engine. Genuine local Linux arm-fault/actual-FD control, no fake Root/hostname positive."
+      },
+      {
+        "id": "P8_GROK_RECOVERY_OPEN2_ORIGINAL_LOCK_ANCESTRY_NOT_HELD",
+        "status": "OPEN_UNFIXED_IN_REVIEWED96EA",
+        "path": "v3/grok-original-data-program.py.txt",
+        "lines": [
+          525,
+          542,
+          555
+        ],
+        "observed_cause": "Full-path /data/test-runs/.runner.lock open has NOFOLLOW only on the final file; final fstat/named-path/raw-record checks do not retain or prove the data-path ancestor edges. _RootRoleScope protects /scratch only. A final Root-owned stale file does not establish protected original target-lock namespace through redirected/cross-owned parents.",
+        "observed_original_contract": "Original ff3cc check_target6638 checks target hostname only. cbadb acquire_p6_original_recovery supplies the same full-path/final-inode flock pattern and preserve, not held ancestry. Parent/author report actual original /data uid1000 mode0750; do not pretend Root ownership or impose a blanket Root-only ancestor rule.",
+        "already_sent_bounded_contract": "Reuse original permitted actual owner/native directory identity contract, held openat directory FDs and named edge rechecks for this ONE fixed lock path. Refuse foreign/unsafe/redirected identity; no chmod, permission raise, blanket UID allowlist, free selector or new census. Original author owns the one successor; reviewer writes no fix."
+      }
+    ],
+    "already_verified_preservation": {
+      "inverse_patch_reconstructs_exact_a7fc": true,
+      "old_functions_raw_and_AST_unchanged": 32,
+      "only_existing_hooks_changed": [
+        "validate_dependency_options",
+        "options",
+        "main"
+      ],
+      "support_packet_pins_verified": 4,
+      "embedded_program_raw_matches96ea": true,
+      "controller_source_functions": 18,
+      "expanded_parameter_cardinality": 67
+    },
+    "already_observed_boundaries": [
+      "Exclusive NEW B/test3 DATA_ONLY flag; no manual selectors or other operation. No original receipt/source/frozen rewrite or ordinary cleanup path entered by the new early branch.",
+      "Fixed original94773 nonce9b93/dev27/ino27674307, archived receipt/source/creation/precondition/CRC and accepted pre-exec/no-fork disposition are checked; generic SOURCE_REFUSED is not retired-owner authority.",
+      "Actual public owner/native boot/ns/pidfd, target flock, allowed binding paths, no mounts and fresh metadata race checks precede unlink. Fresh metadata gives no retrospective birth/success census.",
+      "Original identity/openat/no-follow/reverse-FD/unlink/rmdir order, bootstrap-owner last, raw-record preserve and partial-failure UNPROVEN remain the intended bounded flow; these observations do not close OPEN1/OPEN2."
+    ],
+    "unrun_and_incomplete": "All Linux controls/native positive/SSH/probe/cleanup remain UNRUN/NOT_DISPATCHED. No C0, adoption, target release, phase or runtime-period credit. Author successor pins were not received/reviewed before STOP. Original94773 remains HELD and old UNKNOWN/evidence are preserved."
+  },
+  "unsupported_work_queued_at_stop": {
+    "state": "NOT_REVIEWED_USER_STOP",
+    "candidate": "dc585423a0b0f2d02b92c60201b3f9b2c6bcb09b",
+    "reported_tree": "e1361f67409724dc6cec1b28d3adf7c79829d530",
+    "delivery_sha256_already_read": "24b5ed587e96c55b751f76d2794497b8bc84b747f1aefeb651f9edcfcda46d32",
+    "source_patch_sha256_reported": "cb6f27ceef91eda3aa678737c0c48f367186a2989247beb1056ccbc32e69f92c",
+    "limit": "Only DELIVERY metadata was read before STOP. No source delta/control review or C0; author-reported static/publication facts are not reviewer acceptance."
+  },
+  "user_stop_save": {
+    "status": "PAUSED_UNFINISHED",
+    "instruction": "User stopped all work and requested save/sync; parent owns sole official sync.",
+    "before_saved_append_sha256": "483d1f3e42f84942c2e689a1243bd91b1ad42c421471be16d717dab11f8dfc34",
+    "previous_unreturned_write": "After tool reset actual APPEND remained93535B/483d; recovery key absent and no .next file. The unreturned pre-reset append was not treated as saved.",
+    "preservation": "All earlier bounded C0 records remain unchanged and conditional; no phase or review completion upgrade.",
+    "reviewer_jobs": {
+      "Linux": 0,
+      "Docker": 0,
+      "SSH": 0,
+      "native": 0,
+      "tests": 0,
+      "sync_or_watch": 0
+    },
+    "frozen_after_this_single_save": true,
+    "next_action": "READY only; no further reads/review/source/tests/static/probes/Git/sync/canonical writes until explicit resume."
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-CLOCK-73763-XB",
+ "head": "73763af398350e042657132cad8f069e20fbdf25",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T17:16:33.232494+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 257596,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 128.1,
+   "tail": "{\"files\": 3141, \"directories\": 213, \"skipped\": 0}",
+   "files": 3141,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 107.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

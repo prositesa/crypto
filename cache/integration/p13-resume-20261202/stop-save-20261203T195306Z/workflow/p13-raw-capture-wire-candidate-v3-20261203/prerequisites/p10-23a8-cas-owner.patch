@@ -1,0 +1,86 @@
+diff --git a/src/trader/marketdata/native_events.py b/src/trader/marketdata/native_events.py
+index ab4847dca2..37d2b44030 100644
+--- a/src/trader/marketdata/native_events.py
++++ b/src/trader/marketdata/native_events.py
+@@ -71,6 +71,17 @@ class NativeEventPublisher:
+         """Attach or detach one synchronous original-owner capture before this same broker."""
+         self._paper_capture = capture
+ 
++    def compare_paper_capture(
++        self,
++        expected: "Callable[[NativeData], RawPaperCapture] | None",
++        replacement: "Callable[[NativeData], RawPaperCapture] | None",
++    ) -> bool:
++        """Replace only the retained binding owned on this hub event loop."""
++        if self._paper_capture is not expected:
++            return False
++        self._paper_capture = replacement
++        return True
++
+     def set_partial_sink(self, sink: "WarmBooks | None") -> None:
+         """Attach the original hub's bounded partial snapshot cache, no second source/queue."""
+         self._partial = sink
+diff --git a/src/trader/marketdata/session.py b/src/trader/marketdata/session.py
+index 46dda899d9..6632fe03a7 100644
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -1059,6 +1059,14 @@ class MarketHub:
+         """Attach/detach the caller-owned synchronous capture on this existing publisher."""
+         self._native_events.set_paper_capture(capture)
+ 
++    def compare_paper_capture(
++        self,
++        expected: "Callable[[NativeData], RawPaperCapture] | None",
++        replacement: "Callable[[NativeData], RawPaperCapture] | None",
++    ) -> bool:
++        """Attach or detach only the retained callback binding on this owner."""
++        return self._native_events.compare_paper_capture(expected, replacement)
++
+     def paper_book_origin(self, key: "InstrumentKey", book: "BookView") -> "BookOrigin | None":
+         """Borrow this hub's original keeper metadata; no read or timestamp is renewed."""
+         return self._sync.book_origin(key, book)
+diff --git a/tests/unit/marketdata/test_raw_capture_hooks.py b/tests/unit/marketdata/test_raw_capture_hooks.py
+index 021a72df94..47ef88ac0e 100644
+--- a/tests/unit/marketdata/test_raw_capture_hooks.py
++++ b/tests/unit/marketdata/test_raw_capture_hooks.py
+@@ -181,3 +181,40 @@ def test_auxiliary_capture_failure_retains_original_raw_and_visible_error_withou
+     assert next_event.native is not None
+     assert next_event.paper_capture is None
+     assert next_event.paper_capture_error is None
++
++
++def test_capture_compare_retains_foreign_binding_through_original_raw_delivery() -> None:
++    ingest, source, _, publisher, sub = native_world()
++    own_calls: list[int] = []
++    foreign_calls: list[int] = []
++
++    def own(raw: NativeData) -> RawPaperCapture:
++        own_calls.append(raw.origin.frame.sequence)
++        return RawPaperCapture(
++            raw=raw, inputs=MappingProxyType({}), origins=MappingProxyType({}), errors=()
++        )
++
++    def foreign(raw: NativeData) -> RawPaperCapture:
++        foreign_calls.append(raw.origin.frame.sequence)
++        return RawPaperCapture(
++            raw=raw, inputs=MappingProxyType({}), origins=MappingProxyType({}), errors=()
++        )
++
++    assert publisher.compare_paper_capture(None, own)
++    assert not publisher.compare_paper_capture(None, foreign)
++    assert not publisher.compare_paper_capture(foreign, None)
++    ingest.handle(frame(trade_text(77), 1), source)
++    assert sub.get_nowait().paper_capture is not None
++    assert own_calls == [1]
++    assert foreign_calls == []
++    publisher.set_paper_capture(foreign)
++    assert not publisher.compare_paper_capture(own, None)
++    ingest.handle(frame(trade_text(78), 2), source)
++    assert sub.get_nowait().paper_capture is not None
++    assert own_calls == [1]
++    assert foreign_calls == [2]
++    assert publisher.compare_paper_capture(foreign, None)
++    ingest.handle(frame(trade_text(79), 3), source)
++    assert sub.get_nowait().paper_capture is None
++    assert publisher.compare_paper_capture(None, own)
++    assert publisher.compare_paper_capture(own, None)

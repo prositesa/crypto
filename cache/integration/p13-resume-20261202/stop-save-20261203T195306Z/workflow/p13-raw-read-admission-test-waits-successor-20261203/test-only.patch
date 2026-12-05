@@ -1,0 +1,97 @@
+--- a/tests/unit/store/test_raw_read_admission.py
++++ b/tests/unit/store/test_raw_read_admission.py
+@@ -60,7 +60,8 @@
+         lambda writer: AuditLog(writer, owner.clock).append(
+             "RAW_READ_PRIMITIVE", {"original": "actual owned FULL payload"},
+             AuditContext("SYSTEM", "raw.read.control"),
+-        ).sequence
++        ).sequence,
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+     )
+ 
+ 
+@@ -84,7 +85,10 @@
+ 
+ 
+ def test_legacy_no_scope_does_not_measure_or_require_a_new_read_lease(owner: WriterThread) -> None:
+-    owner.call(lambda writer: admit_raw_read(writer, never_measure))
++    owner.call(
++        lambda writer: admit_raw_read(writer, never_measure),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
+ 
+ 
+ def test_actual_payload_is_admitted_and_each_real_repeated_read_is_charged(
+@@ -108,7 +112,7 @@
+             assert budget.used == size * 2
+             assert budget.charges == [size, size]
+             admit_raw_read(writer, never_measure)
+-    owner.call(scenario)
++    owner.call(scenario, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+ 
+ def test_same_counter_reentered_is_charged_once_and_equal_distinct_resources_both_charge(
+@@ -130,7 +134,7 @@
+                 admit_raw_read(writer, lambda: lengths(writer, sequence))
+                 assert raw(writer, sequence)
+             assert first.charges == second.charges == [size]
+-    owner.call(scenario)
++    owner.call(scenario, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+ 
+ def test_child_rejection_does_not_debit_parent_and_child_exit_restores_parent(
+@@ -152,7 +156,7 @@
+                 admit_raw_read(writer, lambda: lengths(writer, sequence))
+                 assert raw(writer, sequence)
+             assert parent.charges == [size] and child.charges == []
+-    owner.call(scenario)
++    owner.call(scenario, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+ 
+ @pytest.mark.parametrize("invalid", [True, False, -1, None, "4", 1.0])
+@@ -164,7 +168,7 @@
+                 admit_raw_read(writer, lambda: (3, invalid))
+         assert budget.used == 0 and budget.charges == []
+         admit_raw_read(writer, never_measure)
+-    owner.call(scenario)
++    owner.call(scenario, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -184,8 +188,11 @@
+             assert caught.value is marker
+             admit_raw_read(writer, never_measure)
+         assert budget.used == 0
+-    owner.call(scenario)
+-    owner.call(lambda writer: admit_raw_read(writer, never_measure))
++    owner.call(scenario, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    owner.call(
++        lambda writer: admit_raw_read(writer, never_measure),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
+ 
+ 
+ def test_original_h_bounds_lazy_metadata_and_no_counter_is_debited_on_expiry(
+@@ -202,8 +209,11 @@
+                 admit_raw_read(writer, expire_then_measure)
+         assert budget.used == 0 and budget.charges == []
+         admit_raw_read(writer, never_measure)
+-    owner.call(scenario)
+-    owner.call(lambda writer: admit_raw_read(writer, never_measure))
++    owner.call(scenario, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    owner.call(
++        lambda writer: admit_raw_read(writer, never_measure),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
+ 
+ 
+ def test_new_resource_scope_requires_the_existing_physical_read_lease(owner: WriterThread) -> None:
+@@ -212,7 +222,7 @@
+             with raw_read_admission(writer, Budget(100)):
+                 raise AssertionError("resource scope admitted without original H lease")
+         admit_raw_read(writer, never_measure)
+-    owner.call(scenario)
++    owner.call(scenario, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+ 
+ async def retained_read(job: asyncio.Task[str], waiting: asyncio.Event) -> str:

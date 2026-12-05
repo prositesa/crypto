@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/runtime/test_monitor_data_exports.py tests/unit/learn/runtime/test_monitor_actions.py
+............                                                             [100%]
+12 passed in 2.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T14:57:48.974074+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 107868, "steps": {"snapshot": {"exit": 0, "seconds": 93.6, "tail": "{\"files\": 3153, \"directories\": 227, \"skipped\": 0}", "files": 3153, "directories": 227, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 5.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 12}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P16-MONITOR-DATA-DF7-XB-20261203: pytest-B

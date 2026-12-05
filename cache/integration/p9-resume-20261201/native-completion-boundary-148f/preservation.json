@@ -1,0 +1,116 @@
+{
+  "base": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "manifest_subjects": [
+    {
+      "path": "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+      "before": "2e4951027a9a07d549218af2fb8ef06bc9af06645fbdfcff0dd251144d2ceec5",
+      "after": "dc45dfa9fbc161aa58374acc763c254d964c1a1cdc60dc963a591cf1bca92ecf"
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "before": "9c62781d33dbc88a1fdf911c794ee9174694fbaf119082d0b26e06c4c0fe89a6",
+      "after": "8ae60cf10667a9ffd7b8dd34eed86704491ee678dfd5df202f8ec3b4c19b928e"
+    },
+    {
+      "path": "src/trader_safebox/attestd/call_fault_execution.py",
+      "before": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+      "after": "dea5d2138289acf82b8ce6ec5a5128bb738a18ff58f7b295b6ced9c6ccc9a246"
+    },
+    {
+      "path": "tests/safebox/attestd/test_tool_fault_cancellation.py",
+      "before": null,
+      "after": "6c396aa1b5403b422282d19d77487f1c41117101a169e9fc24d971b102a0ffa0"
+    }
+  ],
+  "foreign_manifest_rows_exact": 335,
+  "lock_records_exact": true,
+  "server_filter_and_legacy_methods_exact": [
+    "_join_admitted",
+    "_admitted_error",
+    "AttestServer._executed",
+    "AttestServer._executed_reply",
+    "AttestServer._reply",
+    "AttestServer._send"
+  ],
+  "old_failed_test_byte_exact": {
+    "path": "tests/safebox/attestd/test_call_fault.py",
+    "sha256": "146de8e7e0fcce6b45f2d31ca88969c8268668c25a7f0ba7cc7484af8d2545aa"
+  },
+  "core_mirror_byte_exact": {
+    "path": "src/trader_domain/brain_wire.py",
+    "sha256": "63b399ae7c125ef4dc0f0e463cb63cbb3e9433c5ffb1b5fc26fb1ef2072f583b"
+  },
+  "call_fault_changed_functions": [
+    "_join_owner"
+  ],
+  "imports_within_existing_frozen_policy": [
+    {
+      "path": "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+      "modules": [
+        "__future__",
+        "hashlib",
+        "json",
+        "re",
+        "dataclasses",
+        "typing",
+        "trader_safebox.attestd.helper_client",
+        "trader_safebox.attestd.protocol",
+        "trader_safebox.attestd.server"
+      ]
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "modules": [
+        "asyncio",
+        "hashlib",
+        "math",
+        "os",
+        "re",
+        "socket",
+        "struct",
+        "collections.abc",
+        "dataclasses",
+        "typing",
+        "trader_safebox",
+        "trader_safebox.attestd",
+        "trader_safebox.attestd.account_protocol",
+        "trader_safebox.attestd.answer",
+        "trader_safebox.attestd.call_fault_execution",
+        "trader_safebox.attestd.drain",
+        "trader_safebox.attestd.helper_client",
+        "trader_safebox.attestd.live_watch",
+        "trader_safebox.attestd.local_render_protocol",
+        "trader_safebox.attestd.native_terminal_contract_proposal",
+        "trader_safebox.attestd.output",
+        "trader_safebox.attestd.output",
+        "trader_safebox.attestd.protocol",
+        "trader_safebox.attestd.render",
+        "trader_safebox.attestd.render",
+        "trader_safebox.attestd.reply",
+        "trader_safebox.attestd.signin",
+        "trader_safebox.attestd.slots",
+        "trader_safebox.attestd.spawn_profile",
+        "trader_safebox.attestd.status_protocol",
+        "trader_safebox.attestd.account_execution",
+        "trader_safebox.attestd.status_execution",
+        "trader_safebox.attestd.status_execution",
+        "trader_safebox.attestd.account_execution"
+      ]
+    },
+    {
+      "path": "src/trader_safebox/attestd/call_fault_execution.py",
+      "modules": [
+        "asyncio",
+        "os",
+        "socket",
+        "contextlib",
+        "dataclasses",
+        "typing",
+        "trader_safebox.attestd.protocol",
+        "trader_safebox.attestd.spawn_profile",
+        "trader_safebox.attestd.tool_watch"
+      ]
+    }
+  ],
+  "analysis_grade": "SOURCE_STATIC_ONLY_NOT_FROZEN_TEST_EXECUTION"
+}

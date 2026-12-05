@@ -1,0 +1,14 @@
+{
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-content-join\\CRYPTO",
+  "head": "7dc3058448269cf30ffd01a97eecc544fb1533ee",
+  "selectors": [
+    "tests/unit/service/test_existing_core_startup.py",
+    "tests/unit/store/test_existing_core_open.py",
+    "tests/unit/store/test_existing_core_terminal_io.py",
+    "tests/unit/store/test_existing_core_reader_retirement.py",
+    "tests/unit/service/test_default_paper_execution.py::test_actual_requests_keep_fifo_after_waiting_observer_is_cancelled",
+    "tests/unit/risk/test_reservation_factory.py::test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size",
+    "tests/unit/transport/test_rate_cancel_after_reply.py"
+  ],
+  "why": "first actual causal Core29 plus only changed FIFO typing/L5/rate tests; DIAGNOSTIC_NOT_QUALIFYING; not fulltrain"
+}

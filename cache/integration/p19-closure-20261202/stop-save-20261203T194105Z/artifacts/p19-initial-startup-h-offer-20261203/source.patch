@@ -1,0 +1,150 @@
+diff --git a/src/trader/risk/native_paper.py b/src/trader/risk/native_paper.py
+index b177f11bed..86094c04cb 100644
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -2812,6 +2812,7 @@ class _WorkCapture:
+     operating_state: object | None = None
+     operating_deadline_ns: int | None = None
+     operating_execution: tuple[object, ...] | None = None
++    initial_deadline_ns: int | None = None
+ 
+     @property
+     def registry(self) -> dict[NativePaperWork, _WorkCapture]:
+@@ -2990,6 +2991,15 @@ def _operating_runtime_operations() -> tuple[object, ...]:
+     return _RuntimeMetadata, _runtime_capture, _runtime_storage
+ 
+ 
++def _initial_work_horizon(initial_state: object | None, deadline_ns: int | None) -> int | None:
++    """Validate an optional restrictive INITIAL horizon without changing it."""
++    if deadline_ns is not None and (
++        initial_state is None or type(deadline_ns) is not int or deadline_ns < 0
++    ):
++        raise InvalidCommit("native PAPER restrictive INITIAL horizon required")
++    return deadline_ns
++
++
+ class NativePaperWork:
+     """One actual caller Task/root operation, strongly retained by its native job."""
+ 
+@@ -3008,6 +3018,7 @@ class NativePaperWork:
+         read_deadline_ns: int | None = None,
+         operating_state: object | None = None,
+         operating_deadline_ns: int | None = None,
++        initial_deadline_ns: int | None = None,
+     ) -> None:
+         del seal  # Temporary compatibility keyword; grants no authority.
+         task = asyncio.current_task()
+@@ -3128,6 +3139,7 @@ class NativePaperWork:
+             or read_deadline_ns < 0
+         ):
+             raise InvalidCommit("native PAPER restrictive READ horizon required")
++        initial_deadline_ns = _initial_work_horizon(initial_state, initial_deadline_ns)
+         self._read_deadline_ns = read_deadline_ns
+         self._machine_snapshot: NativePaperMachineSnapshot | None = None
+         self._expiry = expiry
+@@ -3185,6 +3197,7 @@ class NativePaperWork:
+             kind=self._kind,
+             expiry=expiry,
+             initial_state=initial_state,
++            initial_deadline_ns=initial_deadline_ns,
+             operating_state=operating_state,
+             operating_deadline_ns=operating_deadline_ns,
+             entry=entry,
+@@ -4358,7 +4371,9 @@ class NativePaperRiskRepository:
+         )
+         return cast("tuple[RiskState, ...]", result)
+ 
+-    async def _restore_initial_async(self, cut: object) -> StateEventsCommitted:
++    async def _restore_initial_async(
++        self, cut: object, *, deadline_ns: int | None = None
++    ) -> StateEventsCommitted:
+         """Only the actual Source-issued cut may pass the Store publication boundary."""
+         publisher = self._publisher
+         if self._closed or self._works or type(publisher) is not NativePaperPublisher:
+@@ -4369,6 +4384,7 @@ class NativePaperRiskRepository:
+             self._current(before, RiskBook.PAPER),
+             None,
+             initial_state=cut,
++            initial_deadline_ns=deadline_ns,
+         )
+         self._works[work] = work._capture  # noqa: SLF001 -- Actual registered physical work.
+         try:
+diff --git a/src/trader/sys/service/paper_financial_source.py b/src/trader/sys/service/paper_financial_source.py
+index a1e583540d..21c47d037e 100644
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -837,6 +837,7 @@ class _InitialStateCut:
+     venue_inputs: tuple[tuple[object, ...], ...]
+     unit_json: bytes
+     now_ns: int
++    deadline_ns: int | None = None
+ 
+ 
+ def _processing_read_wait_ms(settings: Settings) -> int:
+@@ -5037,10 +5038,18 @@ class NativePaperFinancialSource:
+                 del origin.bound[0].prepared[id(proposed)]
+ 
+     async def restore_initial_state(  # noqa: C901, PLR0912, PLR0915 -- One original actor/census/physical-custody scope.
+-        self, runtime: NativePaperRuntime
++        self, runtime: NativePaperRuntime, *, deadline_ns: int | None = None
+     ) -> tuple[RiskState, ...]:
+         """Derive initial S9 only from complete original local PAPER reconciliation."""
+         origin, binding = _bound(self)
++        if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
++            raise NativePaperFinancialUnavailableError(
++                "PAPER_INITIAL_STATE_ORIGINAL_HORIZON_REQUIRED"
++            )
++        if deadline_ns is not None and origin.clock.monotonic_ns() >= deadline_ns:
++            raise NativePaperFinancialUnavailableError(
++                "PAPER_INITIAL_STATE_ORIGINAL_HORIZON_EXPIRED"
++            )
+         if binding.runtime() is not runtime or binding.task is not None or binding.initial_cuts:
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_INITIAL_STATE_ORIGINAL_RUNTIME_REQUIRED"
+@@ -5198,6 +5207,7 @@ class NativePaperFinancialSource:
+                 tuple(_initial_venue_inputs(venue) for venue in binding.venues),
+                 raw,
+                 now,
++                deadline_ns=deadline_ns,
+             )
+             binding.initial_cuts[cut] = (
+                 self,
+@@ -5213,7 +5223,7 @@ class NativePaperFinancialSource:
+                 raw,
+                 now,
+             )
+-            result = await repository._restore_initial_async(cut)
++            result = await repository._restore_initial_async(cut, deadline_ns=cut.deadline_ns)
+             _task(self)
+             await _core_generation(origin)
+         except BaseException:
+@@ -5411,7 +5421,9 @@ class NativePaperFinancialSource:
+         # Selection carries no cut or permission. Each unchanged operation reads
+         # and validates its actual predecessor again; a race can only refuse.
+         if selected == "INITIAL":
+-            return await NativePaperFinancialSource.restore_initial_state(self, runtime)
++            return await NativePaperFinancialSource.restore_initial_state(
++                self, runtime, deadline_ns=deadline_ns
++            )
+         return await NativePaperFinancialSource.restore_operating_state(
+             self, runtime, deadline_ns=deadline_ns
+         )
+diff --git a/src/trader/sys/service/paper_runtime.py b/src/trader/sys/service/paper_runtime.py
+index 7c54f39ede..c93af8a994 100644
+--- a/src/trader/sys/service/paper_runtime.py
++++ b/src/trader/sys/service/paper_runtime.py
+@@ -456,6 +456,14 @@ class NativePaperRuntime:
+             bound = work._capture.read_deadline_ns  # noqa: SLF001
+             if bound is not None:
+                 deadline = min(deadline, bound)
++        elif (
++            type(work) is NativePaperWork
++            and work._kind is NativePaperWorkKind.STATE  # noqa: SLF001 -- Same original INITIAL work, carrying only its restrictive caller horizon.
++            and work._capture.initial_state is not None  # noqa: SLF001
++        ):
++            bound = work._capture.initial_deadline_ns  # noqa: SLF001 -- Captured once by the original Source before publication.
++            if bound is not None:
++                deadline = min(deadline, bound)
+         elif (
+             type(work) is NativePaperWork
+             and work._kind is NativePaperWorkKind.STATE  # noqa: SLF001 -- Same registered report window.

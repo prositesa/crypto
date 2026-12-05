@@ -1,0 +1,102 @@
+{
+  "format": "p8.exact-v3-static-terminal.v1",
+  "user_stop_save_only": true,
+  "source_patch_sha256": "210ab6cf32e643d87f1de9210d5a85ba2fb7480731c04eb0293d36bb79bc6c07",
+  "source_afterimages": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\virtual-root\\deploy\\router\\brain_startup.py",
+      "bytes": 37458,
+      "sha256": "16024360f2445fc9df22cb489805a1206215b7ab42b171665780d86befbc2fce"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\virtual-root\\deploy\\router\\brain_root_policy.py",
+      "bytes": 89032,
+      "sha256": "e8788565e190fd0883b1380185f44dd53fb75c25efb6ec3aaecc3f7536251508"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\virtual-root\\deploy\\router\\brain_ollama_server.py",
+      "bytes": 31379,
+      "sha256": "f9add56d89e2450c7409b0bfb78e1732999cd14d8da703f81b698aa3b470c9fe"
+    }
+  ],
+  "same_Root_pyproject": {
+    "bytes": 41425,
+    "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+    "byte_equal_base56": true
+  },
+  "compile": {
+    "status": "PASS3_IN_MEMORY_ONLY",
+    "input_record": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\INPUTS.json"
+  },
+  "ruff_format_check": {
+    "exit": 1,
+    "files_needing_format": 3,
+    "tool_chunk": "6e8fdb",
+    "status": "RED"
+  },
+  "ruff_check": {
+    "exit": 1,
+    "findings": 11,
+    "classes": {
+      "E501": 5,
+      "TRY301": 4,
+      "BLE001": 2
+    },
+    "tool_chunk": "e61290",
+    "status": "RED"
+  },
+  "mypy": {
+    "exit": 0,
+    "files": 3,
+    "status": "PASS",
+    "tool_chunk": "1e7e06",
+    "method": "Direct canonical venv python -I -B -m mypy --strict --no-incremental --cache-dir=nul;3native --shadow-file mappings; unchanged Root config and original56b dependencies; no product imports/execution"
+  },
+  "logs": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\ruff-format.stdout.txt",
+      "bytes": 5714,
+      "sha256": "b55f6f491b0765debb187c3d8686fd6a221d8cb5b550ee1c82e157a9d575fdb7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\ruff-format.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\ruff-check.stdout.txt",
+      "bytes": 5571,
+      "sha256": "913a4fc935b616db8af271f120dd4e28fc04b6af897d6c5bd2f088bb1fe7b3c7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\ruff-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\mypy.stdout.txt",
+      "bytes": 44,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-inherited-fork-offer-20261203\\static-v3-first-20261203\\mypy.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "old_attempt_26818": {
+    "same_context_last_poll": "Unknown process id",
+    "current_liveness": "UNKNOWN_NOT_INFERRED",
+    "terminal": "UNKNOWN_UNPROVEN",
+    "no_retry_or_lifecycle": true
+  },
+  "owned_current_static_jobs": "All V3 commands returned terminal before USER STOP. No owned call known pending; no process census/probe performed.",
+  "successor_fix": "NOT_STARTED_NO_NEW_SOURCE_HUNKS_AFTER_STOP",
+  "runtime_tests": "UNRUN",
+  "source_C0": "NOT_CLAIMED_AUTHOR_ONLY",
+  "Kernel_binding": "UNAPPLIED_UNBOUND",
+  "preserved_old_SOURCE_RETURN": {
+    "sha256": "e3e8025116074bbfbe64ae111ec91d8404146b510ddfc16b17f811faf4fbed7b",
+    "expected": "e3e8025116074bbfbe64ae111ec91d8404146b510ddfc16b17f811faf4fbed7b"
+  }
+}

@@ -1,0 +1,114 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -970,21 +970,32 @@
+             # the original binding/query proof must classify the actual call.
+             return True
+ 
+-        def annotation_values(definition):
+-            # One finite signature grammar covers class fields and every method
+-            # parameter/return slot. It retains AST dependencies, not values.
+-            if isinstance(definition, ast.AnnAssign):
+-                return [definition.annotation]
+-            if not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
+-                return []
+-            parameters = [*definition.args.posonlyargs, *definition.args.args, *definition.args.kwonlyargs]
+-            parameters += [value for value in (definition.args.vararg, definition.args.kwarg) if value is not None]
+-            return ([value.annotation for value in parameters if value.annotation is not None]
+-                    + ([definition.returns] if definition.returns is not None else []))
++        def annotation_values(definition, *, annotations=True, type_thunks=False):
++            # Finite deferred signature ASTs, never evaluated values. Ordinary
++            # annotations may be strings; PEP 695/696 thunks remain deferred
++            # expressions even under explicit future-annotation string semantics.
++            values = []
++            if annotations:
++                if isinstance(definition, ast.AnnAssign):
++                    values.append(definition.annotation)
++                elif isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                    parameters = [*definition.args.posonlyargs, *definition.args.args, *definition.args.kwonlyargs]
++                    parameters += [value for value in (definition.args.vararg, definition.args.kwarg) if value is not None]
++                    values.extend(value.annotation for value in parameters if value.annotation is not None)
++                    values.extend([definition.returns] if definition.returns is not None else [])
++            if type_thunks:
++                if isinstance(definition, ast.TypeAlias):
++                    values.append(definition.value)
++                if isinstance(definition, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.TypeAlias)):
++                    for parameter in definition.type_params:
++                        values.extend(value for value in (getattr(parameter, "bound", None),
++                                                          getattr(parameter, "default_value", None)) if value is not None)
++            return values
+ 
+         def class_used(tree, name):
+             # Reuse the original finite alias/escape flow, but distinguish an
+-            # actual call/store/escape from an unused type or future body.
++            # actual store/use (1) and possible annotation-evaluating callback
++            # (2) from an inert raw-string observation, type or future body.
+             nodes = tuple(source_executed(tree))
+             aliases = {name}
+             for _ in range(len(nodes)):
+@@ -997,14 +1008,15 @@
+                 if aliases == previous:
+                     break
+             aliases |= source_local_escapes(tree, aliases)
+-            annotations = {item for value in nodes for expression in annotation_values(value)
++            annotations = {item for value in nodes for expression in annotation_values(value, type_thunks=True)
+                            for item in ast.walk(expression)}
++            mode = 0
+             for value in nodes:
+                 if value in annotations:
+                     continue
+                 if (isinstance(value, (ast.Attribute, ast.Subscript))
+                         and isinstance(value.ctx, (ast.Store, ast.Del)) and source_root(value) in aliases):
+-                    return True
++                    mode |= 1
+                 if isinstance(value, ast.Call):
+                     parts = [value.func, *value.args, *(item.value for item in value.keywords)]
+                 elif isinstance(value, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+@@ -1014,10 +1026,10 @@
+                 else:
+                     continue
+                 if any(isinstance(item, ast.Name) and item.id in aliases for part in parts for item in ast.walk(part)):
+-                    return True
+-            return False
+-
+-        def forwarded(ref, namespace=False, seen=frozenset(), used=False):
++                    mode |= 2
++            return mode
++
++        def forwarded(ref, namespace=False, seen=frozenset(), used=0):
+             if ref is None:
+                 return False, True, True
+             if related(ref):
+@@ -1043,7 +1055,7 @@
+                 for alias, target, is_namespace in imported(entry):
+                     if name is not None and alias != name:
+                         continue
+-                    hit, safe, unproved = forwarded(target, is_namespace, seen, used or class_used(tree, alias))
++                    hit, safe, unproved = forwarded(target, is_namespace, seen, used | class_used(tree, alias))
+                     if hit or unproved:
+                         found |= hit
+                         unknown |= unproved
+@@ -1058,7 +1070,7 @@
+                     target = source_reference(entry.value, module_name)
+                     if target is None:
+                         return False, False, True
+-                    hit, safe, unproved = forwarded(target, False, seen, used or class_used(tree, name))
++                    hit, safe, unproved = forwarded(target, False, seen, used | class_used(tree, name))
+                     found |= hit
+                     stable &= safe
+                     unknown |= unproved
+@@ -1070,8 +1082,13 @@
+                                   and any(item.name == "annotations" for item in value.names) for value in tree.body)
+                     values, calls = [], []
+                     for active in source_executed(entry):
+-                        if not strings and (not isinstance(active, ast.AnnAssign) or used):
+-                            values.extend(annotation_values(active))
++                        ordinary = (not strings or bool(used & 2)) and (not isinstance(active, ast.AnnAssign) or bool(used))
++                        values.extend(annotation_values(active, annotations=ordinary, type_thunks=bool(used)))
++                        if used & 2 and any(isinstance(value, ast.Constant) and isinstance(value.value, str)
++                                            for expression in annotation_values(active) for value in ast.walk(expression)):
++                            # An actual unknown consumer may evaluate forward-ref
++                            # strings. Keep UNKNOWN; do not parse or run the text.
++                            unknown = True
+                         if isinstance(active, (ast.Assign, ast.AnnAssign)) and active.value is not None:
+                             values.append(active.value)
+                         elif isinstance(active, ast.Expr):

@@ -1,0 +1,236 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `INP001`)
+ --> tests\unit\scaffold\test_grok_original_data_recovery.py:1:1
+  |
+1 | # ruff: noqa: INP001 -- Same standalone workflow-controller carrier namespace.
+  | ^^^^^^^^^^^^^^^^^^^^
+2 | """Linux-only parser/DATA guards and actual FD/flock controls; no SSH or role cleanup.
+  |
+help: Remove unused `noqa` directive
+  |
+  - # ruff: noqa: INP001 -- Same standalone workflow-controller carrier namespace.
+1 +
+2 | """Linux-only parser/DATA guards and actual FD/flock controls; no SSH or role cleanup.
+  |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\scaffold\test_grok_original_data_recovery.py:34:101
+   |
+32 |     for name in ("qualify.py", "run_with_receipt.py"):
+33 |         (folder / name).write_bytes((FIXTURES / (name + ".txt")).read_bytes())
+34 |     spec = importlib.util.spec_from_file_location("grok_original_data_qualify", folder / "qualify.py")
+   |                                                                                                     ^^
+35 |     assert spec is not None
+36 |     assert spec.loader is not None
+   |
+
+exec-builtin: Use of `exec` detected
+  --> tests\unit\scaffold\test_grok_original_data_recovery.py:47:5
+   |
+45 |     module = types.ModuleType("grok_original_data_remote_controls")
+46 |     sys.modules[module.__name__] = module
+47 |     exec(compile(tools.GROK_ORIGINAL_PROGRAM, "<fixed-recovery-control>", "exec"), module.__dict__)
+   |     ^^^^
+48 |     return module
+   |
+
+unused-function-argument: Unused function argument: `tools`
+  --> tests\unit\scaffold\test_grok_original_data_recovery.py:62:11
+   |
+62 | def _args(tools: Any, tmp_path: Path) -> list[str]:
+   |           ^^^^^
+63 |     return [str(tmp_path), "NEW-GROK-DATA", "--leg", "B", "--target", "test3", "--recover-grok-original-data"]
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> tests\unit\scaffold\test_grok_original_data_recovery.py:63:101
+   |
+62 | def _args(tools: Any, tmp_path: Path) -> list[str]:
+63 |     return [str(tmp_path), "NEW-GROK-DATA", "--leg", "B", "--target", "test3", "--recover-grok-original-data"]
+   |                                                                                                     ^^^^^^^^^^
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\unit\scaffold\test_grok_original_data_recovery.py:76:26
+   |
+76 | @pytest.mark.parametrize("index,value", [(3, "A"), (5, "test"), (5, "test2"), (5, "x86")])
+   |                          ^^^^^^^^^^^^^
+77 | def test_wrong_leg_or_target_refused(tools: Any, tmp_path: Path, index: int, value: str) -> None:
+78 |     values = _args(tools, tmp_path)
+   |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\scaffold\test_grok_original_data_recovery.py:86:101
+   |
+84 | @pytest.mark.parametrize("extra", [
+85 |     ["--"], ["--", "tests/unit/test_other.py"], ["--diagnostic"], ["--show-passing-output"],
+86 |     ["--base", "a" * 40], ["--router-reason", "other"], ["--native-case", "grok-private-tree-1.0.52"],
+   |                                                                                                     ^^
+87 |     ["--focused-proof", "OLD"], ["--recover-native", "OLD"], ["--admit-native-recovery", "OLD"],
+88 |     ["--native-batch", "other.json"], ["--join-native-batch"], ["--browser-case", "portal-claude"],
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:114:26
+    |
+114 | @pytest.mark.parametrize("document,path,value", [
+    |                          ^^^^^^^^^^^^^^^^^^^^^
+115 |     (0, ("target",), "test2"), (0, ("native_case",), "ollama-model-store"), (0, ("exit",), 3.0),
+116 |     (1, ("exit",), True), (2, ("dev",), 27.0), (2, ("dev",), True), (2, ("ino",), 27674307.0),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:142:26
+    |
+142 | @pytest.mark.parametrize("field,value", [("dev", 27.0), ("ino", True), ("pid", 1.0),
+    |                          ^^^^^^^^^^^^^
+143 |     ("run", "foreign"), ("boot_id", "foreign"), ("pgid", 101), ("start_ticks", 0)])
+144 | def test_owner_data_schema_and_domain_refuse_changed_inputs(remote: Any, field: str, value: Any) -> None:
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:144:101
+    |
+142 | @pytest.mark.parametrize("field,value", [("dev", 27.0), ("ino", True), ("pid", 1.0),
+143 |     ("run", "foreign"), ("boot_id", "foreign"), ("pgid", 101), ("start_ticks", 0)])
+144 | def test_owner_data_schema_and_domain_refuse_changed_inputs(remote: Any, field: str, value: Any) -> None:
+    |                                                                                                     ^^^^^
+145 |     body = _owner(remote)
+146 |     body[field] = value
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:154:101
+    |
+152 |     # Pure DATA parser, not a mount/probe or patched OS/clock.
+153 |     for suffix in ("", "/source/work"):
+154 |         raw = ("1 2 0:1 / " + remote.ROOT_ROLE_RUNS + "/" + remote.run + suffix + " rw - tmpfs tmpfs rw\n").encode()
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+155 |         with pytest.raises(remote.InfraError, match="MOUNT_RETAINED"):
+156 |             remote.grok_validate_mountinfo(raw)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:161:101
+    |
+159 | def _snapshot() -> dict[str, Any]:
+160 |     # Synthetic protocol DATA only; never a physical creation or original birth census.
+161 |     return {"source/job.json": {"stat": [27, 10, stat.S_IFREG | 0o644, 0, 0, 1, 2, 3, 4], "link": None}}
+    |                                                                                                     ^^^^
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:164:101
+    |
+164 | @pytest.mark.parametrize("mutation", ["foreign_path", "device", "uid", "hardlink", "symlink", "writable", "float", "fifo"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+165 | def test_capture_boundary_rejects_foreign_or_unsafe_data(remote: Any, mutation: str) -> None:
+166 |     rows = _snapshot()
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:197:101
+    |
+197 | def test_actual_busy_flock_refuses_without_record_change(remote: Any, native_timer: Any, tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^
+198 |     path, descriptor, raw = _lock_file(tmp_path, remote)
+199 |     try:
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:208:101
+    |
+208 | def test_expired_original_timer_refuses_before_owner_or_cleanup(remote: Any, native_timer: Any, tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+209 |     path, descriptor, raw = _lock_file(tmp_path, remote)
+210 |     try:
+    |
+
+unused-function-argument: Unused function argument: `native_timer`
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:219:70
+    |
+219 | def test_changed_record_is_refused_by_actual_fd_recheck(remote: Any, native_timer: Any, tmp_path: Path) -> None:
+    |                                                                      ^^^^^^^^^^^^
+220 |     path, descriptor, raw = _lock_file(tmp_path, remote)
+221 |     try:
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:219:101
+    |
+219 | def test_changed_record_is_refused_by_actual_fd_recheck(remote: Any, native_timer: Any, tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^
+220 |     path, descriptor, raw = _lock_file(tmp_path, remote)
+221 |     try:
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:227:53
+    |
+225 |         os.pwrite(descriptor, b"CHANGED", 0)
+226 |         os.fsync(descriptor)
+227 |         with pytest.raises(remote.InfraError, match="LOCK_.*CHANGED"):
+    |                                                     ^^^^^^^^^^^^^^^^
+228 |             remote.grok_lock_check(lock, tmp_path, before, raw)
+229 |         assert path.read_bytes().startswith(b"CHANGED")
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:234:101
+    |
+234 | def test_original_preserve_unlocks_and_closes_without_truncating(remote: Any, tmp_path: Path) -> None:
+    |                                                                                                     ^^
+235 |     path, descriptor, raw = _lock_file(tmp_path, remote)
+236 |     fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:243:101
+    |
+243 | def test_actual_live_group_refuses_even_under_free_flock(remote: Any, native_timer: Any, tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^
+244 |     path, descriptor, raw = _lock_file(tmp_path, remote)
+245 |     try:
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:271:5
+    |
+270 | def test_fixed_program_has_no_signal_spawn_or_original_census_authority(tools: Any) -> None:
+271 |     import ast
+    |     ^^^^^^^^^^
+272 |
+273 |     tree = ast.parse(tools.GROK_ORIGINAL_PROGRAM)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:274:101
+    |
+273 |     tree = ast.parse(tools.GROK_ORIGINAL_PROGRAM)
+274 |     forbidden = {"os.kill", "os.killpg", "os.fork", "os.posix_spawn", "subprocess.Popen", "shutil.rmtree"}
+    |                                                                                                     ^^^^^^
+275 |     calls = {ast.unparse(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call)}
+276 |     assert not calls & forbidden
+    |
+
+os-replace: [*] `os.replace()` should be replaced by `Path.replace()`
+   --> tests\unit\scaffold\test_grok_original_data_recovery.py:319:9
+    |
+317 |         other = tmp_path / "replacement"
+318 |         other.write_bytes(before_raw)
+319 |         os.replace(other, owner)
+    |         ^^^^^^^^^^
+320 |     else:
+321 |         owner.write_bytes(b"changed public owner record")
+    |
+help: Replace with `Path(...).replace(...)`
+    |
+318 |         other.write_bytes(before_raw)
+    -         os.replace(other, owner)
+319 +         Path(other).replace(owner)
+320 |     else:
+    |
+
+Found 23 errors.
+[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

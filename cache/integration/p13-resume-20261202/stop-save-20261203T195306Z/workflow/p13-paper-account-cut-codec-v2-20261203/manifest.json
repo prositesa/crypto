@@ -1,0 +1,49 @@
+{
+  "Frame_payload_and_source_identity_AST_unchanged": true,
+  "all_files_consistent_LF": true,
+  "cli_statics": "NOT_RUN_CHILD_FORBIDDEN",
+  "compile_units": 2,
+  "definitions": {
+    "_cut_raw_bytes": {
+      "line": 241,
+      "source_sha256": "20851376632f7ec256c0f3677c2b7ab72c09e12f81f9252331a765f38c22b9c4"
+    },
+    "decode_paper_account_cut": {
+      "line": 265,
+      "source_sha256": "c0a2f65ed3f3aebd2d573de6b0574f1aba4f8c4287fffacce8f3e06078bbc884"
+    },
+    "paper_account_cut_sha256": {
+      "line": 186,
+      "source_sha256": "3ebb1b1df9d0025243bdb738f5ec8bf01d8985f4e2c8825345b8651a89b8c3e8"
+    }
+  },
+  "encoding_example_sha256": "368e9e07f3003e255afc37149878b6b3352633c9c9688b4da54a252361ad51a5",
+  "errors": "Envelope/body mismatch remains invalid transport ValueError; repository verified-current-cut vs requested remains separate typed CursorChanged409 AFTER native validation.",
+  "files": [
+    {
+      "after_sha256": "06402a1c681bf02128d698ea66eaaf46ec526be652233dc5bf4139ab446a5911",
+      "before_sha256": "3dba61c2887a97d9b8cac6dae3fe7a89cdaefd281072bb7f7a96da57a237575a",
+      "bytes": 11530,
+      "path": "src/trader_domain/paper_account_read.py"
+    },
+    {
+      "after_sha256": "ff7a3b01ebb47ad1852e4e6e89aac5b7a546f254e063c89e3d6650c4b1042db8",
+      "before_sha256": "cb121cbeb2dad34db6b68831fd689946a4d69daee02de00bc619d036a27e77d7",
+      "bytes": 11030,
+      "path": "tests/unit/domain/test_paper_account_cut_codec.py"
+    }
+  ],
+  "hash_function_AST_unchanged": true,
+  "independence": "No AUTHOR/shared code/CLI/runtime writes. Frozen335ed/9390/account6/primitive/fa8870 remain untouched.",
+  "old_classes_AST_equal": 10,
+  "patch_sha256": "14da0b9cf0326aae4b88bd2510ffe5a4873f6b452609ab73c34bc9b1b665ba83",
+  "predecessor_manifest_sha256": "9390914c70b453b3f42c2e52c946a29330843d34f9858aaff5f2eb82dafa937b",
+  "public_decoder": "decode_paper_account_cut(value,*,expected_sha256=None,max_bytes=None)",
+  "raw_bound": "bytes/str require explicit native positive max_bytes; missing/None/bool/non-int/<=0 reject before parser. Mapping path unchanged and relies on caller bounded wire parser. Actual Core caller must pass native frame admission, not derive cap from actual data length.",
+  "review": "PENDING_SAME_REVIEWER_RAW_BYTE_FINDING_CLOSURE",
+  "status": "FROZEN_ISOLATED_CODEC_V2_READY_FOR_ROOT_REVIEW_STATIC",
+  "test_cases": 57,
+  "test_functions": 14,
+  "tests": "UNRUN",
+  "utf8": "Reject char count >cap before encoder. Measure using original UTF-8 incremental support one character at a time, stop when total exceeds cap, then allocate combined UTF-8 bytes only after measurement <=cap. Preserve canonical Unicode and loads_strict errors."
+}

@@ -1,0 +1,333 @@
+{
+ "label": "DIAG-P15-STUDY-DELTA-XB-20261203",
+ "head": "147e51db0669cae0222ae9214ddc9d2776b37f5c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[seal]",
+  "failed: tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[record-reference]",
+  "failed: tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary",
+  "failed: tests/unit/learn/test_retune_execution.py::test_original_full_finishes_before_ready_recipes_and_any_admission",
+  "failed: tests/unit/learn/test_retune_execution.py::test_publication_failure_keeps_original_registration_and_exact_retry",
+  "failed: tests/unit/learn/test_retune_execution.py::test_missing_persisted_recipe_refuses_before_runtime_admission",
+  "failed: tests/unit/learn/test_retune_execution.py::test_expired_original_production_deadline_creates_no_registration_or_recipe",
+  "failed: tests/unit/learn/test_retune_execution.py::test_original_runtime_returns_durable_partial_and_preserves_unknown[False]",
+  "failed: tests/unit/learn/test_retune_execution.py::test_original_runtime_returns_durable_partial_and_preserves_unknown[True]",
+  "failed: tests/unit/learn/test_retune_execution.py::test_cancellation_settles_original_close_before_recipe_lifetime_ends",
+  "failed: tests/unit/learn/test_retune_execution.py::test_recovery_after_all_worker_deadlines_joins_before_actual_failure_ack",
+  "failed: tests/unit/learn/test_retune_execution.py::test_recovery_none_requires_an_observed_empty_lifecycle[False]",
+  "failed: tests/unit/learn/test_retune_execution.py::test_recovery_none_requires_an_observed_empty_lifecycle[True]",
+  "failed: tests/unit/learn/test_retune_execution.py::test_recovery_held_admission_remains_unknown_after_the_original_reader_joins",
+  "failed: tests/unit/learn/test_retune_execution.py::test_recovery_retains_original_data_when_the_supplied_recipe_binding_differs",
+  "failed: tests/unit/learn/test_retune_execution.py::test_recovery_retries_the_original_failure_directory_barrier_before_claiming_durability",
+  "failed: tests/unit/learn/test_retune_execution.py::test_repeated_cancellation_retains_the_late_completed_result_after_actual_join",
+  "failed: tests/unit/learn/test_retune_execution.py::test_recovery_keeps_independent_pool_cleanup_and_failure_publication_errors"
+ ],
+ "started_utc": "2026-12-03T17:51:20.869897+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 208836,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 95.7,
+   "tail": "{\"files\": 3171, \"directories\": 225, \"skipped\": 0}",
+   "files": 3171,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 267.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 18,
+     "passed": 398
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[seal]",
+      "kind": "failed",
+      "fingerprint": "ff4b54c4d28e4adac6395fa8540e9e228da6c3c6281fb9919ddcb299c51ff485",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 6 validation errors for StudyMeasurementInput",
+       "E   outcomes",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'SEALED_JOB_INP...inal-source-cancelled'}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   sources",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[{'job': '5c7939633362188... 6}]}], 'paired': None}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   cscv_windows",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[{'start_ns': 17359524000...': 1767488400000000000}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   bootstrap_policy",
+       "E     Input should be an instance of RetuneBootstrapPolicy [type=dataclass_exact_type, input_value={'draws': 64, 'alpha': '0...'max_observations': 256}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type",
+       "E   cost_policy.stress_multiple",
+       "E     Value error, native learning values require Decimal, never numeric text [type=value_error, input_value='2', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+       "E   cost_policy.impact_y",
+       "E     Value error, native learning values require Decimal, never numeric text [type=value_error, input_value='0.1', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurement_wire.py::test_external_changed_seal_or_record_reference_is_refused_before_compilation[record-reference]",
+      "kind": "failed",
+      "fingerprint": "ff4b54c4d28e4adac6395fa8540e9e228da6c3c6281fb9919ddcb299c51ff485",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 6 validation errors for StudyMeasurementInput",
+       "E   outcomes",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'SEALED_JOB_INP...inal-source-cancelled'}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   sources",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[{'job': '5c7939633362188... 6}]}], 'paired': None}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   cscv_windows",
+       "E     Input should be a valid tuple [type=tuple_type, input_value=[{'start_ns': 17359524000...': 1767488400000000000}], input_type=list]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+       "E   bootstrap_policy",
+       "E     Input should be an instance of RetuneBootstrapPolicy [type=dataclass_exact_type, input_value={'draws': 64, 'alpha': '0...'max_observations': 256}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type",
+       "E   cost_policy.stress_multiple",
+       "E     Value error, native learning values require Decimal, never numeric text [type=value_error, input_value='2', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+       "E   cost_policy.impact_y",
+       "E     Value error, native learning values require Decimal, never numeric text [type=value_error, input_value='0.1', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary",
+      "kind": "failed",
+      "fingerprint": "781d243ef2e0697bf1de4e14067c93d59c6d613e6fbd06c7333acb6c6af8582a",
+      "lines": [
+       "E   assert BootstrapEstimate(draws=64, block_length=3, mean_lcb=Decimal('0.3333333333333333333333333333333331'), nonpositive_mean_probability=Decimal('0E-12'), drawdown_p95=Decimal('0')) is None",
+       "E    +  where BootstrapEstimate(draws=64, block_length=3, mean_lcb=Decimal('0.3333333333333333333333333333333331'), nonpositive_mean_probability=Decimal('0E-12'), drawdown_p95=Decimal('0')) = RetuneCandidateMeasurements(bundle=JobBundle(job=JobSpec(experiment=ExperimentSpec(experiment_ref='rts_MF513FGHTZNHJSF02NTSTPW30P', hypothesis='closed-bar fixture only', rule_spec_sha256='aaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_original_full_finishes_before_ready_recipes_and_any_admission",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_publication_failure_keeps_original_registration_and_exact_retry",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_missing_persisted_recipe_refuses_before_runtime_admission",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_expired_original_production_deadline_creates_no_registration_or_recipe",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_original_runtime_returns_durable_partial_and_preserves_unknown[False]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_original_runtime_returns_durable_partial_and_preserves_unknown[True]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_cancellation_settles_original_close_before_recipe_lifetime_ends",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_recovery_after_all_worker_deadlines_joins_before_actual_failure_ack",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_recovery_none_requires_an_observed_empty_lifecycle[False]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_recovery_none_requires_an_observed_empty_lifecycle[True]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_recovery_held_admission_remains_unknown_after_the_original_reader_joins",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_recovery_retains_original_data_when_the_supplied_recipe_binding_differs",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_recovery_retries_the_original_failure_directory_barrier_before_claiming_durability",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_repeated_cancellation_retains_the_late_completed_result_after_actual_join",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_retune_execution.py::test_recovery_keeps_independent_pool_cleanup_and_failure_publication_errors",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

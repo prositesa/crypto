@@ -1,0 +1,135 @@
+{
+  "status": "CANDIDATE_UNAPPLIED_C0_PENDING_ROOT_CLI",
+  "scope": "Original observed exact ledger R survives P14 projection and is the sole net-R statistical input to P13 evidence. Decimal display remains legacy metadata. No new return series, stress data or coverage claim.",
+  "pins": {
+    "P14": "35873bdfe256089dad4b39b67dd090f5779da1fa",
+    "P14_named_change": "133b75591fad5a770e26af25128dbbfa7deb2f62",
+    "P14_whole_leaf_offer_sha256": "39f26d140d976e97e29e7e035a132a76b1b3258366b3a46b4f79df5be4f0bbd9",
+    "P12_bridge": "03517c1fd0c63b2f5ae67281ced392bba4946c17",
+    "bridge_sha256": "58e21975bf6b9406c3e074a45a28aacc52aba997c19641735a084190b23a841a"
+  },
+  "files": {
+    "src/trader/adapters/paper/evidence.py": {
+      "before_sha256": "09960a746acb8cb78d310d5c0d7ae2211411f8daaa7ef0971a8707dc7fa97596",
+      "before_blob": "7e587e06539c4775b371f39d4a7c20e4733c414b",
+      "after_sha256": "ed5e556ff5482297151bfc5a3df5036c1e33d0ded8f17f0e01a3a3fe78f184e8",
+      "after_blob": "b69eb48c1ba37df558d6774a6c5732f527dadc35"
+    },
+    "src/trader_domain/lab_report_numeric.py": {
+      "before_sha256": null,
+      "before_blob": null,
+      "after_sha256": "58e21975bf6b9406c3e074a45a28aacc52aba997c19641735a084190b23a841a",
+      "after_blob": "b21acdded7658fcb06b2e309eeecd0e633bf6e85"
+    },
+    "src/trader_domain/learn_observations.py": {
+      "before_sha256": "d60caa73ea9a73a8d935870de2fbec92d0f31359a5912ae09ef688926dcc8545",
+      "before_blob": "da8dbedfe918cbef2a6f2ae8696afc0b4e7822b9",
+      "after_sha256": "38e2322a777617c2694be878380e28a533b8b5854f9abf91afb3d735fb9984f9",
+      "after_blob": "5354da576cdadf1f77e43ff65e387bf55dd4364d"
+    },
+    "tests/unit/learn/runtime/test_paper_observations.py": {
+      "before_sha256": null,
+      "before_blob": null,
+      "after_sha256": "26db52838395421aa473d08b7468111175fb3f7db5541d147e6a1448df5401fd",
+      "after_blob": "dae2657f13d9ca78eb65ff6daec5b97bd2a2eea2"
+    },
+    "tests/unit/learn/runtime/test_training_runtime.py": {
+      "before_sha256": null,
+      "before_blob": null,
+      "after_sha256": "74577de78dd9a819466884965e1c41bb5814fe806dcf5a314447b062db1848a7",
+      "after_blob": "62ea160a6390305d44f64e15bf146a67940faf05"
+    },
+    "tests/unit/learn/test_records.py": {
+      "before_sha256": null,
+      "before_blob": null,
+      "after_sha256": "76d8e37028157bc67cdadae5e9b9cfd868296c3b65b4de98468fea007f5e989d",
+      "after_blob": "3ec95ce59e9ec1734015004d635ae7a59715fedf"
+    },
+    "tests/unit/paper/test_evidence_runtime.py": {
+      "before_sha256": "5b1b0777e3a1e07d2ea2e6934368a0b506df87801ac6b2734373088d060e7e82",
+      "before_blob": "8ff7919a37112c78c703cc5f43661d5c69cfedc1",
+      "after_sha256": "a1845d537dcd4086f0616249ef516aeb2cd96a390448327df6d87ecabb4a3a7f",
+      "after_blob": "06066856a601f4821e1ed01c4a7e68c9d37bfbfb"
+    },
+    "tests/unit/paper/test_report_publication.py": {
+      "before_sha256": "5db65dad6df5b89365cb9c33f0cafaf8bf38dff14531a023479fb6eb750c435d",
+      "before_blob": "c92ed3f01fa00c23069babb2e56aafd5282f3647",
+      "after_sha256": "326f63a7e947d4e02af280a47ce6d6bb4b1e193a92360df61e4dd80bb76484a6",
+      "after_blob": "8a1f998be7d42d109592cc9f95f2f73c43866352"
+    }
+  },
+  "patch_sha256": "ce272c17f1a1f8bd1bf7cdc9e1daf4ae143048b1832e74f97dbc8e13066ea61e",
+  "source_changes": [
+    "Optional net_r_exact:ExactRatio|None with original exclude_if None declaration; projector binds DIRECT original outcome.shortfall.observed_net_r",
+    "Existing current Root8c UTC/cut/quality fields and other functions preserved; newer P14 audit-cut APIs are NOT adopted",
+    "Evidence missing exact ratio -> MISSING_NET_R/UNKNOWN, never legacy-display/economic-R fallback",
+    "Original immutable statistical_values bridge under LEARN_CTX used before original winsor/episodes/design/HAC/n_eff; no new arithmetic or clipping default",
+    "Existing evidence/publication fixture exact values explicit typed DATA; no private nonce/origin requirement"
+  ],
+  "fixture_association": {
+    "original_pin": "35873bdfe256089dad4b39b67dd090f5779da1fa",
+    "fixture_helpers": {
+      "tests/unit/learn/test_records.py": [
+        "BODY",
+        "D",
+        "HASH",
+        "cash",
+        "execution",
+        "training_example"
+      ],
+      "tests/unit/learn/runtime/test_training_runtime.py": [
+        "CLOSED_NS",
+        "external_example",
+        "record"
+      ]
+    },
+    "paired_original_sha256": "2659290355c1802b32ad1a45249d4cb3910ef2972fecaa66a28deab468e96ebf",
+    "paired_functions_AST_exact": 16,
+    "cli": "NOT_RUN",
+    "author_written": false
+  },
+  "producer_tests": {
+    "original_file_sha256": "2659290355c1802b32ad1a45249d4cb3910ef2972fecaa66a28deab468e96ebf",
+    "original_functions_ast_exact": 16,
+    "test_function_names": [
+      "test_original_stored_recurring_observed_ratio_survives_projection_and_page",
+      "test_missing_observed_ledger_does_not_substitute_economic_net_r",
+      "test_legacy_observation_wire_omits_the_absent_exact_ratio",
+      "test_projection_keeps_original_identity_net_r_and_unavailable_stress",
+      "test_plan_family_projection_preserves_the_original_nullable_identity",
+      "test_exchange_trigger_time_is_not_rounded_or_compared_with_core_utc",
+      "test_projection_excludes_a_future_recording_and_a_future_original_utc_close",
+      "test_missing_or_noncomplete_original_quality_never_becomes_an_observation",
+      "test_original_exclusions_are_retained_in_store_and_never_projected",
+      "test_live_source_is_not_relabelled_as_paper",
+      "test_actual_gap_recheck_excludes_an_old_complete_snapshot",
+      "test_generic_paper_result_reader_accepts_original_deadline_without_financial_owner",
+      "test_actual_sqlite_result_read_stops_at_original_deadline_before_query_finishes",
+      "test_bounded_paper_result_read_does_not_replace_the_callers_budget"
+    ],
+    "owner_import_only": "Existing actual test_calibration_custody.owner replaces unavailable test_gate_runtime.owner",
+    "fixture_only_modules_no_unrelated_tests": {
+      "tests/unit/learn/test_records.py": [],
+      "tests/unit/learn/runtime/test_training_runtime.py": []
+    },
+    "historical_owner_DIAG17": "NONQUALIFYING upstream only; not current combined execution"
+  },
+  "new_consumer_controls": [
+    "test_statistics_use_original_exact_ratio_not_legacy_display",
+    "test_legacy_display_without_exact_r_never_enters_actual_statistics",
+    "test_original_exact_r_can_enter_without_a_legacy_display_value"
+  ],
+  "static": {
+    "Path_AST_compile": "PASS8",
+    "Ruff_format_mypy": "PENDING_ROOT_ONLY_NOT_RUN_BY_HELPER",
+    "tests_SQL_runtime_network_native": "UNRUN_NOT_EXECUTED",
+    "author_before_pins_unchanged": true
+  },
+  "preserved_unknowns": [
+    "Missing observed ledger/exact R is unknown/ineligible for actual statistics",
+    "stress_net_r_2x and stress_source_ref remain None",
+    "e_value remains None with original MISSING_STRESS_2X reason",
+    "training observation page exhaustion never attests complete PAPER history"
+  ],
+  "deferred_calibration_topic": "Original P12 cost_model/cost_table@035 located; CostEstimate is ESTIMATE/UNKNOWN, not observed reference cost. Actual paired native capture/filled-reference fact producer and original LE1 mean-bound policy source still await owner return; no cost/calibration code written by this task."
+}

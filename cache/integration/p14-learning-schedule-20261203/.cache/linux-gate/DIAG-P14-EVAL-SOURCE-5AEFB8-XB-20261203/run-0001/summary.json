@@ -1,0 +1,66 @@
+{
+ "label": "DIAG-P14-EVAL-SOURCE-5AEFB8-XB-20261203",
+ "head": "5aefb84327facea2dd7466039b8f27055cf9e18e",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/store/test_learn_schedule.py::test_actual_core_full_reopen_replays_the_same_original_publication"
+ ],
+ "started_utc": "2026-12-03T16:50:07.495725+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 173992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 103.7,
+   "tail": "{\"files\": 3160, \"directories\": 227, \"skipped\": 0}",
+   "files": 3160,
+   "directories": 227,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 28.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_learn_schedule.py::test_actual_core_full_reopen_replays_the_same_original_publication",
+      "kind": "failed",
+      "fingerprint": "ebbd7c9576a562f4b8ee4fae007d59a89842b2308f301e1c97bb838897e083e1",
+      "lines": [
+       "E   AssertionError: assert AuditHead(database_name='core.db', sequence=8, row_hash='a4e7067873b954f732a5c5021e2bd1ad684d33bc88e72301d5a14e30dd15685c') == AuditHead(database_name='core.db', sequence=7, row_hash='c3d52920f39c03c20b96099cc778293dcd38d6a45f76d0b290387b04eaa67f4d')",
+       "E",
+       "E     Matching attributes:",
+       "E     ['database_name']",
+       "E     Differing attributes:",
+       "E     ['sequence', 'row_hash']",
+       "E",
+       "E     Drill down into differing attribute sequence:",
+       "E       sequence: 8 != 7",
+       "E",
+       "E     Drill down into differing attribute row_hash:",
+       "E       row_hash: 'a4e7067873b954f732a5c5021e2bd1ad684d33bc88e72301d5a14e30dd15685c' != 'c3d52920f39c03c20b96099cc778293dcd38d6a45f76d0b290387b04eaa67f4d'",
+       "E       - c3d52920f39c03c20b96099cc778293dcd38d6a45f76d0b290387b04eaa67f4d",
+       "E       + a4e7067873b954f732a5c5021e2bd1ad684d33bc88e72301d5a14e30dd15685c"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

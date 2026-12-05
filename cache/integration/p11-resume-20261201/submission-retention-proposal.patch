@@ -1,0 +1,161 @@
+--- a/src/trader/sys/service/paper_plans.py
++++ b/src/trader/sys/service/paper_plans.py
+@@ -79,6 +79,7 @@
+         _SourceOrigin,
+     )
+     from trader.sys.service.paper_runtime import NativePaperRuntime
++    from trader.sys.service.tool_intake import ToolSubmission
+     from trader_domain.paper_config import NativePaperConfigView
+     from trader_domain.plan_records import PendingPlanFire
+     from trader_domain.venue_profile import VenueProfile
+@@ -145,6 +146,7 @@
+ class _RequestPlan:
+     capture: _EntryCapture
+     planned: _Planned | None = None
++    submission: ToolSubmission | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -300,10 +302,69 @@
+         task = asyncio.current_task()
+         request = None if task is None else owner.state.planned.get(task)
+         if task is not None and request is not None and request.capture is captured:
+-            owner.state.planned.pop(task)
++            if request.submission is None:
++                owner.state.planned.pop(task)
++            else:
++                # Financial authority is retired; only the actual producer's
++                # completed DATA remains with its original retained Task.
++                request.planned = None
+             final = owner.state.final.get(task)
+             if final is not None and final.planned.original_intent == captured.intent:
+                 owner.state.final.pop(task)
++
++    def record_submission(self, captured: _EntryCapture, result: ToolSubmission) -> None:
++        """Store only the SAME original producer's actual completed result."""
++        owner, task = self._owner, asyncio.current_task()
++        request = None if task is None else owner.state.planned.get(task)
++        if (
++            task is None
++            or owner.retained_requests is None
++            or task not in owner.retained_requests
++            or request is None
++            or request.capture is not captured
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_TASK_REQUIRED")
++        request.submission = result
++
++    def submission_for_task(self, task: asyncio.Task[object]) -> ToolSubmission | None:
++        """Original completed DATA only; no physical-retirement or send grant."""
++        request = self._owner.state.planned.get(task)
++        return None if request is None else request.submission
++
++    def completed_submission(self, intent: TradeIntent) -> ToolSubmission | None:
++        """Read the original result before a new admission/expiry check.
++
++        The Task and capture stay owned while its callback/physical cleanup may
++        still run. No collection here retires a Task or creates another request.
++        """
++        owner = self._owner
++        if type(intent) is not TradeIntent or owner.retained_requests is None:
++            return None
++        if asyncio.get_running_loop() is not owner.loop:
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_LOOP_REQUIRED")
++        encoded = _json(TradeIntent, intent)
++        matches = tuple(
++            request.submission
++            for task, request in owner.state.planned.items()
++            if task in owner.retained_requests
++            and request.submission is not None
++            and _json(TradeIntent, request.capture.intent) == encoded
++        )
++        if len(matches) > 1:
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_SUBMISSION_AMBIGUOUS")
++        return matches[0] if matches else None
++
++    def retire_submission(self, task: asyncio.Task[object]) -> None:
++        """After actual return collection, or failed-Task join AND Source quiescence.
++
++        Only those existing owner callsites retire this DATA; Task.done() alone
++        is never a physical cleanup proof.
++        """
++        owner = self._owner
++        request = owner.state.planned.get(task)
++        if request is not None and request.submission is not None:
++            owner.state.planned.pop(task)
++            owner.state.final.pop(task, None)
+ 
+     async def inputs(
+         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+@@ -654,6 +715,7 @@
+     request = owner.state.planned.get(task)
+     if (
+         request is None
++        or request.submission is not None
+         or request.capture.intent != intent
+         or request.capture.deadline_ns != deadline_ns
+         or (
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -702,20 +702,29 @@
+         except asyncio.CancelledError:
+             raise
+         except BaseException:
+-            if task.done():
++            if task.done() and self._plans.submission_for_task(task) is None:
+                 requests.discard(task)
+             raise
+         else:
++            self._plans.retire_submission(task)
+             requests.discard(task)
+             return result
+ 
+     async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
++        self._current(retiring=True)
++        completed = self._plans.completed_submission(intent)
++        if completed is not None:
++            return completed.report
+         self._admit(intent, deadline_ns)
+         if intent.action not in NEW_TRADE_ACTIONS:
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ENTRY_REQUIRED")
+         return await self._retain(self._submit(intent, deadline_ns))
+ 
+     async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
++        self._current(retiring=True)
++        completed = self._plans.completed_submission(intent)
++        if completed is not None and intent.origin is IntentOrigin.AI:
++            return completed
+         self._admit(intent, deadline_ns)
+         if intent.origin is not IntentOrigin.AI:
+             raise NativePaperExecutionUnavailable("PAPER_TOOL_AI_ORIGIN_REQUIRED")
+@@ -729,9 +738,16 @@
+         captured = await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
+         try:
+             result = await self._submit_captured_result(intent, deadline_ns)
+-            dirty = self._last_market_dirty
+-            await self._bind_management(deadline_ns)
+-            self._observed_dirty = max(self._observed_dirty, dirty)
++            self._plans.record_submission(captured, result)
++            try:
++                dirty = self._last_market_dirty
++                await self._bind_management(deadline_ns)
++                self._observed_dirty = max(self._observed_dirty, dirty)
++            except BaseException as failure:
++                # The original callback fault stays visible even if its public
++                # observer was cancelled. The real entry result remains DATA.
++                self._last_error = failure
++                raise
+             return result
+         finally:
+             self._plans.retire_entry(captured)
+@@ -864,6 +880,10 @@
+                     "PAPER execution physical retirement held", [*errors, failure]
+                 ) from None
+             raise
++        # Original Tasks were joined and the actual Source proved physical
++        # quiescence above. A completed failed callback is not that proof alone.
++        for task in tuple(requests):
++            self._plans.retire_submission(task)
+         requests.clear()
+         self._admission.close()
+         self._settings.close()

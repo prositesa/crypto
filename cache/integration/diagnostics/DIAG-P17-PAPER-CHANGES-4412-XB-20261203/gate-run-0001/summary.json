@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P17-PAPER-CHANGES-4412-XB-20261203",
+ "head": "4412e96c7b26df3f68076a22e919b6e34d531004",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T18:38:49.039953+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 273932,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 130.6,
+   "tail": "{\"files\": 3365, \"directories\": 239, \"skipped\": 0}",
+   "files": 3365,
+   "directories": 239,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 26.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

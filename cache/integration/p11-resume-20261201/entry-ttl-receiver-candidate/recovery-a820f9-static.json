@@ -1,0 +1,81 @@
+{
+  "source": "a820f9b6f691dec690eea7a7b783432de2e30d3b",
+  "tree": "e8cf2005444524b0a3a93d5b2aac88ebad14ce55",
+  "at": "2026-12-03T17:25:22.447468+00:00",
+  "files": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "72e1b40490de3f6a0606c77cc88da754c79b4ec5ad7cbbe50a2c8252d4833cf3"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "85c930b214b42466a5d781aad8453f2383a17a8d84a885ec1f676389924f461b"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "9a26d8177b856630a1ada1b91fa93e2c96cd28876e358f11109051d02417abef"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_cancel.py",
+      "sha256": "ba85ee5f5602ee0573d0f01a45fd2cd2b4b0c8181a4d073188bc8ac3fa07dea7"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "689415d06f4814d565d71eb90b83c455f34e5bc35d26681c1fa856c45be4c165"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "21f39299cf183c86255e3e0212dd111251cd37b7d96199e39cc4c30e66c22f5e"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "c92f7e4d7343c5566ee9006fa791838270a9942db7ec0f545ff0c7803d36d96b"
+    },
+    {
+      "path": "tests/unit/service/test_entry_ttl_lifetime.py",
+      "sha256": "54bfca7f21e238bbbd9d09c3b4238366737ee684187b1e4ef5575b8e98e7d257"
+    }
+  ],
+  "checks": [
+    {
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/risk/native_paper.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/sys/service/paper_entry_cancel.py",
+        "src/trader/sys/service/paper_execution.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_entry_ttl_lifetime.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/risk/native_paper.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/sys/service/paper_entry_cancel.py",
+        "src/trader/sys/service/paper_execution.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_entry_ttl_lifetime.py"
+      ],
+      "exit_code": 0,
+      "stdout": "8 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "strict_result": "Previous exact same eight Python files: mypy --strict --no-incremental --cache-dir=nul exit0, session96913; only HANDOFF changed afterward.",
+  "runtime": "UNRUN",
+  "review": "OPEN; same continuing record, no new packet"
+}

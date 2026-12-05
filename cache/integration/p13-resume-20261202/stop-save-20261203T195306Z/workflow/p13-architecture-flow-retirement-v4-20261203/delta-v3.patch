@@ -1,0 +1,82 @@
+--- a/tests/architecture/rules/exec_static.py
++++ b/tests/architecture/rules/exec_static.py
+@@ -383,7 +383,8 @@
+             caught,
+             resolver,
+             aliases,
+-            active_original=previous == "original" or (previous != "raised" and active_original),
++            active_original=previous == "original"
++            or (previous in {"fallthrough", "stopped"} and active_original),
+         )
+         result.update(final - {"fallthrough"})
+         if "fallthrough" in final:
+--- a/tests/architecture/test_exec_static.py
++++ b/tests/architecture/test_exec_static.py
+@@ -2,6 +2,7 @@
+ 
+ import ast
+ import hashlib
++from contextlib import nullcontext
+ from inspect import getsourcefile
+ from pathlib import Path
+ 
+@@ -1228,3 +1229,59 @@
+     assert failure.subgroup(ValueError) is not None
+     assert failure.subgroup(RuntimeError) is not None
+     assert scan_text(scan_exec_controls, _RERAISED_SUBGROUP_SOURCE, ENGINE) == []
++
++
++_FILTERED_FINALLY_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            try:\n                raise BaseExceptionGroup('both', [error, cleanup_error])\n            except* ValueError:\n                pass\n        finally:\n            raise\n"
++
++_FOR_NEW_ERROR_FINALLY_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException:\n        try:\n            for _ in (None,):\n                raise cleanup_error\n        finally:\n            raise\n'
++
++_WITH_NEW_ERROR_FINALLY_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException:\n        try:\n            with original_context:\n                raise cleanup_error\n        finally:\n            raise\n'
++
++_UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            for _ in (None,):\n                raise cleanup_error\n        finally:\n            raise BaseExceptionGroup('kept', [error, cleanup_error])\n"
++
++
++def test_bare_finally_cannot_restore_an_original_leaf_removed_by_except_star() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _FILTERED_FINALLY_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (cleanup_error,)
++    assert failure.subgroup(ValueError) is None
++    assert any(
++        row.rule == "EXC-1"
++        for row in scan_text(scan_exec_controls, _FILTERED_FINALLY_SOURCE, ENGINE)
++    )
++
++
++@pytest.mark.parametrize(
++    "source", [_FOR_NEW_ERROR_FINALLY_SOURCE, _WITH_NEW_ERROR_FINALLY_SOURCE]
++)
++def test_bare_finally_cannot_relabel_a_new_error_inside_an_unmodeled_compound(source: str) -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        source,
++        {
++            "work_error": work_error,
++            "cleanup_error": cleanup_error,
++            "original_context": nullcontext(),
++        },
++    )
++    assert failure is cleanup_error
++    assert failure is not work_error
++    assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
++
++
++def test_explicit_final_group_can_keep_the_original_after_an_unmodeled_compound() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (work_error, cleanup_error)
++    assert scan_text(scan_exec_controls, _UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE, ENGINE) == []

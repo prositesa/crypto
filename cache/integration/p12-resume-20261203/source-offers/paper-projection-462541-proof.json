@@ -1,0 +1,49 @@
+{
+  "base": "84303a5cbd055d6988728791dc746c87ebd0934a",
+  "old_changes_required": "cd63cc579a4b2d579f692c2004b7eac5c5025157",
+  "source_only": true,
+  "runtime": "UNRUN",
+  "opposite_actual_emergency_order_stage": "NOT_PROVEN; symmetric destination guard source-derived only",
+  "new_control": "real original delayed-fill stop stage/token; wrong order-port call; original correct stop projection and authoritative bytes retained; require not mocked",
+  "compile6": "PASS",
+  "ruff6": "PASS",
+  "format6": "PASS",
+  "strict6": "PASS",
+  "core_snapshot_and_all_core_bytes_exact": true,
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "bytes": 314045,
+      "sha256": "a02fac2e8feea98cb9ef32ca32c195777c70910f4fad314d17ffea8f982fbf03",
+      "outside_original_three_helper_and_import_bytes_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "bytes": 71203,
+      "sha256": "14b19543656603e72add40d501ab57afc9663dd9ffed044157f669b5f706c042",
+      "outside_original_three_helper_and_import_bytes_exact": true
+    },
+    {
+      "path": "src/trader_domain/venue_data.py",
+      "bytes": 658,
+      "sha256": "5f77a26a738bed39db8e4ec122fca034c32caa5caab3f1184f44975cf27671ae",
+      "immutable4d8_byte_exact": true
+    },
+    {
+      "path": "tests/unit/domain/test_venue_data.py",
+      "bytes": 5737,
+      "sha256": "87bc37c2defab3facd94e6d37db229b9836dce5790448816709149f481fbb3e2",
+      "immutable4d8_byte_exact": true
+    },
+    {
+      "path": "tests/unit/sys/service/__init__.py",
+      "bytes": 31,
+      "sha256": "980855818f69306c7abc50e2d407cafe921820813d7e0286d468dd285fa4bac6"
+    },
+    {
+      "path": "tests/unit/sys/service/test_paper_data_projection.py",
+      "bytes": 3335,
+      "sha256": "5dadc1f75c7b98abd76b2b3717049b06dc9791ef853b78be1cd9eb0cef59bb9d"
+    }
+  ]
+}

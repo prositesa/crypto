@@ -1,0 +1,91 @@
+{
+  "purpose": "Minimal measured prospective native cash horizon repair; diagnostic original-P12 carrier, no Root/native admission",
+  "base": "f2c46144dd7e808873a314384eacda5e37200d7b",
+  "source_head": "2e843c7ba98229afcdc5937b5bfe2d1ece1d0c76",
+  "tree": "d960f41a709484c7ac16d9a08870e83ebd841039",
+  "branch": "codex/p9-prospective-horizon-fix-f2c-20261203",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-prospective-horizon-fix-f2c",
+  "original_type_source": "3357b45fe66c92f0e6617aee80ef3390b2fee7e6",
+  "before": {
+    "label": "DIAG-P9-EV-TYPED-HORIZON-BEFORE-XB",
+    "exit": 1,
+    "failed": 4,
+    "passed": 4,
+    "pytest_seconds": "1.98",
+    "horizon_fingerprint": "1f5590e34a841ba4183e46bc581126031064656de09713b65b7f48b0b7191bb0",
+    "genuine_cause": "Predeclared H25 accepted unchanged episode exit30/nativecash1 as FILLED",
+    "other_three_causes": "Strict negative fixtures supplied schema_id instead of original schema alias through model_dump"
+  },
+  "change": {
+    "product": "Require original risk decision and every original posted fill/funding event within target_start_ns through target_end_ns; native terminal cash closes at original final exit fill. Preserve original artifact digest/source_ref on UNKNOWN. No finance recomputation.",
+    "fixture": "Original native fields using original aliases retain typed nested values; same strict validators and original seven test assertions unchanged.",
+    "positive": "Independently declare H40 before original same episode construction, preserving decision10/fills20,30/funding25/cash1 and original declared risk20; expect exact 1/20."
+  },
+  "original_trace": [
+    "src/trader_lab/lifecycle.py:211 final balancing exit freezes ending_wallet",
+    "src/trader_lab/lifecycle.py:349-361 native cash is original entry/exit posted cash plus funding and matches wallet delta",
+    "src/trader_domain/lab_financial_document.py:170-191 original native ledger-index exact fill/funding join"
+  ],
+  "protected": {
+    "H25_before_test_ast": "EXACT",
+    "original_seven_test_assertions": "EXACT",
+    "original_P12_finance_records_RunSeal_worker_ledger": "UNCHANGED",
+    "P9_declaration_and_math": "UNCHANGED",
+    "case_target_and_native_episode_constructor_data": "UNCHANGED",
+    "native_case_result_variant_and_publisher": "P12_OWNER_MISSING_UNCHANGED"
+  },
+  "static": {
+    "carrier": "2e843c7ba98229afcdc5937b5bfe2d1ece1d0c76",
+    "compile_3": "PASS",
+    "ruff_3": "PASS",
+    "format_3": "PASS",
+    "strict_normal_mypy_3": "PASS",
+    "windows_tests": "NOT_RUN"
+  },
+  "qualification": {
+    "source_review": "PENDING_SAME_INTEGRATED_REVIEW",
+    "linux_after": "UNRUN",
+    "native": "UNRUN",
+    "financial_source_custody": "UNPROVEN_UNCHANGED",
+    "phase": "OPEN"
+  },
+  "affected_scope": {
+    "selectors": [
+      "tests/unit/brain/test_prospective_expectancy.py",
+      "tests/unit/brain/test_prospective_expectancy_horizon.py"
+    ],
+    "tests": 9,
+    "reuse": "Root pure math44 unchanged; no broad replay requested"
+  },
+  "files": [
+    {
+      "path": "src/trader/agent/brain/prospective_expectancy.py",
+      "before_blob": "95fe02a346ab667b15576c98955fbdd328c73dcd",
+      "after_blob": "39413e7eb7e44fd3b67344639cef7460b5af85f3",
+      "before_sha256": "ff18c38fa1e38967580b3bb4b1e7f27711cb7e57d8c0f6da83ff1cba7413234f",
+      "after_sha256": "5c70c6d92739ba450ea782b12310689867ccad1397f4b46cf7fe99324f0e1e88",
+      "after_bytes": 14211
+    },
+    {
+      "path": "tests/unit/brain/test_prospective_expectancy.py",
+      "before_blob": "b75a81aca37817aab95d382094da9bb3267697be",
+      "after_blob": "eec619ca87731e2df18901f54f737d532320ff54",
+      "before_sha256": "814a197ffda776257602d240134869adbfa9f56273a55abfe77a19f67e962913",
+      "after_sha256": "4a3f0e0780841e6da5ccc20a2828aac016b56ffa15d7483c814ac18fe86cf2c8",
+      "after_bytes": 16443
+    },
+    {
+      "path": "tests/unit/brain/test_prospective_expectancy_horizon.py",
+      "before_blob": "90ddf82d31052b3060e6daeb3e7575719b8dfa66",
+      "after_blob": "031ebb31364eb671c1d6ce5b7708a4ba00226d18",
+      "before_sha256": "b2327feab7062bfaf079736d12c02366653f44fa0b36544d317b2791e321b29b",
+      "after_sha256": "7fef9f01ee99f333dd54f6d288eae0e0058d971179f06d54426c293e55f506d9",
+      "after_bytes": 3722
+    }
+  ],
+  "patch": {
+    "file": "source.patch",
+    "bytes": 7452,
+    "sha256": "d48d926bfd17d20c74809eaa85f2f9b2563534f2e5c1ef06875375e022a72a23"
+  }
+}

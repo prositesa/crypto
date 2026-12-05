@@ -1,0 +1,40 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/store/snapshots.py",
+      "tests/unit/store/test_snapshot_cycle.py"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-snapshot-cycle-e4de\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\e4de\\\\CRYPTO\\\\.cache\\\\p19-snapshot-cycle-e4de\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmpm9Uvc7\"\n"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/store/snapshots.py",
+      "tests/unit/store/test_snapshot_cycle.py"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-snapshot-cycle-e4de\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\e4de\\\\CRYPTO\\\\.cache\\\\p19-snapshot-cycle-e4de\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmpTBDuMl\"\n"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--follow-imports=silent",
+      "--no-incremental",
+      "--cache-dir",
+      "nul",
+      "src/trader/store/snapshots.py",
+      "tests/unit/store/test_snapshot_cycle.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

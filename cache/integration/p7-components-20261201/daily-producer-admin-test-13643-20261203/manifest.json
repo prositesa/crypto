@@ -1,0 +1,142 @@
+{
+  "state": "FROZEN_TEST_ONLY_SUCCESSOR",
+  "parent_source_packet": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-deferred-13643-20261203",
+    "source_patch_sha256": "a212d0f25b5c564b2ebbfbf8ea3ef595d942616873b0ff48061f4508e890e278",
+    "preserved": true
+  },
+  "bounded_patch": {
+    "path": "test-only.patch",
+    "sha256": "eb866761d089971b5ba0a074e03fffb00f54b63ac75d2429bc3feeff38a9cfbb",
+    "bytes": 1597,
+    "base": "exact a212 candidate test preimage"
+  },
+  "changed_paths": [
+    "tests/unit/service/test_p7_daily_tail_controls.py"
+  ],
+  "changed_test_definitions": [
+    "original_canary_service_world"
+  ],
+  "all_production_source_byte_identical_to_parent": true,
+  "all_other_12_paths_byte_identical_to_parent": true,
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "parent_candidate_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+      "candidate_sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63",
+      "candidate_bytes": 38726,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader/agent/brain/daily_snapshots.py",
+      "parent_candidate_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b",
+      "candidate_sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b",
+      "candidate_bytes": 14159,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_snapshots.py",
+      "parent_candidate_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6",
+      "candidate_sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6",
+      "candidate_bytes": 3978,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader/config/brain_keys.py",
+      "parent_candidate_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "candidate_sha256": "8055cf5b315fdc15e3f3316f05687a9700ea465cf856b2cbeeb9e665f8aaa49d",
+      "candidate_bytes": 10766,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader/agent/brain/final_labels.py",
+      "parent_candidate_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "candidate_sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0",
+      "candidate_bytes": 20836,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader/agent/brain/labels.py",
+      "parent_candidate_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "candidate_sha256": "161cc55e4fb8c96bb21e9a1dd3595dd8c66c3a7e09edfed6cf7c23133543564f",
+      "candidate_bytes": 437,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader_domain/brain_final_label_state.py",
+      "parent_candidate_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "candidate_sha256": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+      "candidate_bytes": 7366,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "parent_candidate_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "candidate_sha256": "184c97f8e257e919d452993f9e5862bc5bb62fb2f831eaab25e6fa7ba1115026",
+      "candidate_bytes": 17230,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "parent_candidate_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "candidate_sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780",
+      "candidate_bytes": 144942,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "parent_candidate_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "candidate_sha256": "07540a79a05e5ccfb3cde986011c75c3148a72035c67a227ffb978a73e1bb035",
+      "candidate_bytes": 64431,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "parent_candidate_sha256": "d658a8d049c3334d2cf3d2c93cb7a6d7edcdc63d9eeb39a9bb7add6f668f77ee",
+      "candidate_sha256": "d658a8d049c3334d2cf3d2c93cb7a6d7edcdc63d9eeb39a9bb7add6f668f77ee",
+      "candidate_bytes": 42742,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "tests/unit/service/test_p7_daily_production.py",
+      "parent_candidate_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e",
+      "candidate_sha256": "a73aa8d737e487d1a68fef08859e4afa76ff36eda3ed30261a2c1c1d16fd110e",
+      "candidate_bytes": 19510,
+      "byte_identical_to_parent": true
+    },
+    {
+      "path": "tests/unit/service/test_p7_daily_tail_controls.py",
+      "parent_candidate_sha256": "a9edac5f39b4af931acadc6542391a288188a856ba3b24629dd34763824cb058",
+      "candidate_sha256": "ba57080ae30f440f333ab50ad1a0897036a896e8f415202e1deb54a7ad72e0e3",
+      "candidate_bytes": 20814,
+      "byte_identical_to_parent": false
+    }
+  ],
+  "actual_constructor_closure": {
+    "api": "BrainAdmin(base, runtime, files, contexts=contexts)",
+    "bindings": [
+      "admin.bind_canary(human)",
+      "admin.bind_canary_event(automatic.event)"
+    ],
+    "receiver": "BrainService(..., admin=admin, ...)",
+    "scope": "same actual journal/runtime/settings/context producer; exact original automatic.event identity via public API, no canary_event constructor kwarg, private attribute patch, object.__new__, fake approval, or guard bypass",
+    "source_reference": "actual original production_brain factory and BrainService/BrainAdmin/check_binding constructors read before editing"
+  },
+  "preserved": [
+    "a212 production join capture",
+    "incremental/config/physical-journal I/O fixes",
+    "all existing causal test nodes and helper AST except constructor fixture",
+    "Runtime/Budget/publisher/permission/MF/window/mode/Hbook source unchanged"
+  ],
+  "controls": {
+    "declared_node_count": 11,
+    "declared_case_count": 14,
+    "status": "ALL_UNRUN"
+  },
+  "static_result_sha256": "1052087d0bc46068bcecc6492b62fe3ef15edcee21548bbb6549dd66fafa5119",
+  "product_git_writes": false,
+  "functional": "UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN",
+  "phase_acceptance": false
+}

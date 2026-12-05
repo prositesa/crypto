@@ -1,0 +1,134 @@
+{
+ "label": "DIAG-P14-MONITOR-27C521-XB-20261203",
+ "head": "27c5210636d847e4da885be2b0c9bdb26b2f57e5",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_default_sources_publish_in_same_core_full_and_replay",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_h8_change_requires_new_publication_preserving_old_receipt",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_original_full_receipt_reopens_and_same_request_replays_after_expiry",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_changed_same_request_is_refused_before_expired_admission",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_cancelled_observer_retains_actual_commit_and_completed_replay",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_expiry_after_actual_packet_insert_rolls_back_both_publications",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_current_checks_original_horizon_after_actual_full_commit_cleanup",
+  "failed: tests/unit/store/test_learn_monitor_policy.py::test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound",
+  "failed: tests/unit/learn/runtime/test_monitor_policy_owner.py::test_original_promote_requires_real_packet_then_joins_fresh_current_policy"
+ ],
+ "started_utc": "2026-12-03T12:49:55.876862+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 188040,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 98.6,
+   "tail": "{\"files\": 3130, \"directories\": 227, \"skipped\": 0}",
+   "files": 3130,
+   "directories": 227,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 120.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 10,
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_default_sources_publish_in_same_core_full_and_replay",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_h8_change_requires_new_publication_preserving_old_receipt",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_original_full_receipt_reopens_and_same_request_replays_after_expiry",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_changed_same_request_is_refused_before_expired_admission",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_cancelled_observer_retains_actual_commit_and_completed_replay",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "lines": [
+       "E   assert False"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_expiry_after_actual_packet_insert_rolls_back_both_publications",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_current_checks_original_horizon_after_actual_full_commit_cleanup",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_monitor_policy.py::test_expired_completed_replay_preserves_parent_callback_and_native_resource_bound",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_monitor_policy_owner.py::test_original_promote_requires_real_packet_then_joins_fresh_current_policy",
+      "kind": "failed",
+      "fingerprint": "1c7f771dc97538548e2461d10dd7d89134db93fd30627f0f160e57a077e02f76",
+      "lines": [
+       "E   ValueError: SYS.POLICY_INCOMPLETE: promo.demote.exec_incidents.window_days"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

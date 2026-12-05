@@ -1,0 +1,126 @@
+{
+  "after": {
+    "bytes": 10725,
+    "git_blob": "c2fd0ccb4ce41ebb916c5f94e62423566c767da5",
+    "raw_sha256": "b1fedc0f99df29e73aa37e2d285450d48cdb5eba017a6e27607fea08ba7d61b0"
+  },
+  "before": {
+    "bytes": 9490,
+    "git_blob": "be00bb15eac64afcec8cff421da814503920be84",
+    "raw_sha256": "4ee633ceaf72742aca4c5794159fd2f1b8c7cedb86158e45d8665c0845aa6690"
+  },
+  "current_unapplied": true,
+  "inputs": {
+    "src/trader/agent/brain/runtime.py": {
+      "bytes": 174404,
+      "git_blob": "49a864624b5cf55ccabcf766668f4336784da87c",
+      "raw_sha256": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c"
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "bytes": 83316,
+      "git_blob": "3f8fc68c17ca0cfafa3b4f647c46626460030310",
+      "raw_sha256": "1aac6aff98a1229e902f1d6294736f499510d879a54905fb576d704442b8100c"
+    },
+    "src/trader_domain/brain_records.py": {
+      "bytes": 141329,
+      "git_blob": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+      "raw_sha256": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517"
+    },
+    "tests/unit/brain/test_call_timing.py": {
+      "bytes": 7174,
+      "git_blob": "406f7832898909c734bf8fc3b27d1c18f1decf8a",
+      "raw_sha256": "dec94183de229857806085741adb4c6c7a8338c940b72954cfa08a7bd7647e2c"
+    },
+    "tests/unit/brain/test_invocation_runtime.py": {
+      "bytes": 12623,
+      "git_blob": "e497bea6c7b69b2f1fa57041433ad5826f21cff7",
+      "raw_sha256": "49a5275fb95cfef6cfb8fc2d982f69d9f01fc6bb3b5b5a797fcdb239abdea7c7"
+    },
+    "tests/unit/brain/test_original_window_p7_owner.py": {
+      "bytes": 13930,
+      "git_blob": "ea2deb7a8eeb10a35fc62285af12b28cd3f8a7c0",
+      "raw_sha256": "8fd950d84880355121dd467c9c4e5b0003bc378c29392cad3dfd80c318d70441"
+    },
+    "tests/unit/brain/test_p7_publisher_clamp.py": {
+      "bytes": 8697,
+      "git_blob": "87c882fff30d26841f12196b92aeade5f5ff334d",
+      "raw_sha256": "dce9cd8f9092282ce88c1d3b8a1a6020cbcda265699643a4c76f288009d38e11"
+    },
+    "tests/unit/service/test_brain_account_context_v3.py": {
+      "bytes": 9490,
+      "git_blob": "be00bb15eac64afcec8cff421da814503920be84",
+      "raw_sha256": "4ee633ceaf72742aca4c5794159fd2f1b8c7cedb86158e45d8665c0845aa6690"
+    }
+  },
+  "invariants": [
+    "Same publisher and BracketClock capture the original deadline/window once before START3, Plan, debit, or INV3.",
+    "The compiler uses that deadline UTC; the same original deadline enters START3 and Plan with the actual START journal hash.",
+    "The original nonce/debit/identity refusals, 150/300 second expiry, encoders, exact file meaning, duplicate refusal, and reopened journal assertions are retained.",
+    "Test names, parameters and assert ASTs are unchanged. Identity fails only after genuine original-window capture on the identity case."
+  ],
+  "isolated_static_scratch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\brain-account-context-v3-fixture-6ef3",
+  "measurements": {
+    "linux_failure": "ACCOUNT_CONTEXT_UNAVAILABLE (two positive parameter cases)",
+    "source_cause": "The positive fixture supplies a legacy START to the required timed V3 native publisher path; its original ManualClock also lacks read_bracket for owned identity/time capture.",
+    "test_nodes": {
+      "test_actual_v3_invocation_cannot_export_mismatched_or_unavailable_originals": [
+        "nonce",
+        "debit",
+        "identity"
+      ],
+      "test_actual_v3_producer_publishes_original_native_export_after_plan_and_debit": [
+        "150-150",
+        "600-300"
+      ]
+    }
+  },
+  "proposal": {
+    "bytes": 6158,
+    "path": "source.patch",
+    "sha256": "9901f2855fc6cbe886da1f3306b9b898f4aade5143670fa06cd14625e9b4d4a0"
+  },
+  "runtime": "UNRUN",
+  "scope": "tests/unit/service/test_brain_account_context_v3.py",
+  "source": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "static_outputs": {
+    "apply-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apply-check.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stdout.txt": {
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "ruff-format.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-format.stdout.txt": {
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "ruff.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "static_statuses": {
+    "apply_check": 0,
+    "compile": 0,
+    "mypy_strict_normal": 0,
+    "ruff": 0,
+    "ruff_format": 0
+  }
+}

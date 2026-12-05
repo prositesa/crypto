@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_prospective_expectancy.py tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved
+FF....FF                                                                 [100%]
+=================================== FAILURES ===================================
+__ test_original_registration_covers_all_jobs_without_replacing_the_grid_hash __
+tests/unit/brain/test_prospective_expectancy.py:261: in test_original_registration_covers_all_jobs_without_replacing_the_grid_hash
+    with pytest.raises(ValidationError, match="once"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'once'
+E     Actual message: "2 validation errors for ProspectiveCaseManifestV1\ntarget.schema_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value='brain.net_profit_target.v1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nschema_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value='brain.expectancy_case_manifest.v1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+_ test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_cash _
+tests/unit/brain/test_prospective_expectancy.py:279: in test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_cash
+    with pytest.raises(ValidationError, match="cash"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'cash'
+E     Actual message: "1 validation error for ProspectiveCaseClosureV1\nschema_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value='brain.expectancy_case_closure.v1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+____ test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal ____
+tests/unit/brain/test_prospective_expectancy.py:385: in test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal
+    incomplete = ProspectiveCaseClosureV1.model_validate({**native.model_dump(), "coverage": short})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ProspectiveCaseClosureV1
+E   schema_id
+E     Extra inputs are not permitted [type=extra_forbidden, input_value='brain.expectancy_case_closure.v1', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+______ test_same_original_episode_after_declared_horizon_stays_unresolved ______
+tests/unit/brain/test_prospective_expectancy_horizon.py:50: in test_same_original_episode_after_declared_horizon_stays_unresolved
+    assert outcome.status is OutcomeStatus.UNKNOWN
+E   AssertionError: assert <OutcomeStatus.FILLED: 'FILLED'> is <OutcomeStatus.UNKNOWN: 'UNKNOWN'>
+E    +  where <OutcomeStatus.FILLED: 'FILLED'> = NetProfitOutcomeV1(case_ref='case:0', target_sha256='544b122087870b9966efb09ebfca94c88f5bc8281fcb7146eed47c8ff40b6a02', source_scope_ref='scope:original-grid', source_ref='closure:original', status=<OutcomeStatus.FILLED: 'FILLED'>, basis=<OutcomeBasis.BACKTEST: 'BACKTEST_ESTIMATE'>, currency='USDT', net_pnl=Decimal('1'), initial_risk=Decimal('20'), component_refs=('policy:cost', 'policy:fx', 'cash:posted-original', '0c5b3bd73d9d3ff1360ae98643b1dc67b383fc572bfec86db0eec6f52600c167', 'source:native-cash', 'order:original', 'audit:original-terminal', 'source:horizon', 'fee:posted-original', 'funding:posted-original'), missing_facts=()).status
+E    +  and   <OutcomeStatus.UNKNOWN: 'UNKNOWN'> = OutcomeStatus.UNKNOWN
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_prospective_expectancy.py::test_original_registration_covers_all_jobs_without_replacing_the_grid_hash
+FAILED tests/unit/brain/test_prospective_expectancy.py::test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_cash
+FAILED tests/unit/brain/test_prospective_expectancy.py::test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal
+FAILED tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved
+4 failed, 4 passed in 1.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T12:43:57.656043+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96388, "steps": {"snapshot": {"exit": 0, "seconds": 42.8, "tail": "{\"files\": 3025, \"directories\": 217, \"skipped\": 0}", "files": 3025, "directories": 217, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_prospective_expectancy.py::test_original_registration_covers_all_jobs_without_replacing_the_grid_hash", "kind": "failed", "fingerprint": "682c3ab7f2d3cf1957ea1f23a3f27c62411f9a38827c1a86fd3a7b8689fdedb9", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'once'", "E     Actual message: \"2 validation errors for ProspectiveCaseManifestV1\\ntarget.schema_id\\n  Extra inputs are not permitted [type=extra_forbidden, input_value='brain.net_profit_target.v1', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\\nschema_id\\n  Extra inputs are not permitted [type=extra_forbidden, input_value='brain.expectancy_case_manif"]}, {"id": "tests/unit/brain/test_prospective_expectancy.py::test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_cash", "kind": "failed", "fingerprint": "8755a5fff6a8bf1f133d323ef314639f9209b17c394210101867a9ce96f7d47e", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'cash'", "E     Actual message: \"1 validation error for ProspectiveCaseClosureV1\\nschema_id\\n  Extra inputs are not permitted [type=extra_forbidden, input_value='brain.expectancy_case_closure.v1', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\""]}, {"id": "tests/unit/brain/test_prospective_expectancy.py::test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal", "kind": "failed", "fingerprint": "49c6c443c710a5ed87fc2bb2cacaf73adb0c351c545e08509313456e78c297cb", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ProspectiveCaseClosureV1", "E   schema_id", "E     Extra inputs are not permitted [type=extra_forbidden, input_value='brain.expectancy_case_closure.v1', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"]}, {"id": "tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved", "kind": "failed", "fingerprint": "1f5590e34a841ba4183e46bc581126031064656de09713b65b7f48b0b7191bb0", "lines": ["E   AssertionError: assert <OutcomeStatus.FILLED: 'FILLED'> is <OutcomeStatus.UNKNOWN: 'UNKNOWN'>", "E    +  where <OutcomeStatus.FILLED: 'FILLED'> = NetProfitOutcomeV1(case_ref='case:0', target_sha256='544b122087870b9966efb09ebfca94c88f5bc8281fcb7146eed47c8ff40b6a02', source_scope_ref='scope:original-grid', source_ref='closure:original', status=<OutcomeStatus.FILLED: 'FILLED'>, basis=<OutcomeBasis.BACKTEST: 'BACKTEST_ESTIMATE'>, currency='USDT', net_pnl=Decimal('1'), initial_risk=Decimal('20'), ", "E    +  and   <OutcomeStatus.UNKNOWN: 'UNKNOWN'> = OutcomeStatus.UNKNOWN"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_prospective_expectancy.py::test_original_registration_covers_all_jobs_without_replacing_the_grid_hash
+  - failed: tests/unit/brain/test_prospective_expectancy.py::test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_cash
+  - failed: tests/unit/brain/test_prospective_expectancy.py::test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal
+  - failed: tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved
+RED DIAG-P9-EV-TYPED-HORIZON-BEFORE-XB: pytest-B: 5 finding(s)

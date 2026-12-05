@@ -1,0 +1,99 @@
+diff --git a/tests/unit/brain/test_prospective_expectancy.py b/tests/unit/brain/test_prospective_expectancy.py
+index 28eae1fc97..642a1a972f 100644
+--- a/tests/unit/brain/test_prospective_expectancy.py
++++ b/tests/unit/brain/test_prospective_expectancy.py
+@@ -55,7 +55,9 @@ CANCEL_CASH = D(-2)
+ ZERO = D(0)
+ 
+ 
+-def registered_cases(count: int = 2) -> tuple[ProspectiveCaseSetV1, tuple[OriginalCaseJob, ...]]:
++def registered_cases(
++    count: int = 2, *, horizon_ns: int = 1000
++) -> tuple[ProspectiveCaseSetV1, tuple[OriginalCaseJob, ...]]:
+     target = NetProfitTargetV1(
+         protocol_ref="protocol:net-profit",
+         entry_policy_ref="policy:entry",
+@@ -63,7 +65,7 @@ def registered_cases(count: int = 2) -> tuple[ProspectiveCaseSetV1, tuple[Origin
+         exit_policy_ref="policy:exit",
+         cost_policy_ref="policy:cost",
+         conversion_policy_ref="policy:fx",
+-        horizon_ns=1000,
++        horizon_ns=horizon_ns,
+         currency="USDT",
+         basis=OutcomeBasis.BACKTEST,
+         not_filled_policy="NET_CASHFLOW_PER_DECLARED_RISK",
+@@ -135,6 +137,7 @@ def closure(
+     cash: Decimal | None = CANCEL_CASH,
+     quantity: Decimal = ZERO,
+     episode_sha256: str | None = None,
++    component_refs: tuple[str, ...] = ("policy:cost", "policy:fx", "cash:posted-original"),
+ ) -> ProspectiveCaseClosureV1:
+     return ProspectiveCaseClosureV1(
+         case_manifest_sha256=declaration.manifest.digest(),
+@@ -168,7 +171,7 @@ def closure(
+         native_net_cashflow=cash,
+         financial_episode_record_sha256=episode_sha256,
+         source_ref="closure:original",
+-        component_refs=("policy:cost", "policy:fx", "cash:posted-original"),
++        component_refs=component_refs,
+         void_reason_ref="protocol:void-window" if status is OutcomeStatus.VOID else None,
+         missing_facts=("CASE_ABORTED",)
+         if status is OutcomeStatus.UNKNOWN
+diff --git a/tests/unit/brain/test_prospective_expectancy_horizon.py b/tests/unit/brain/test_prospective_expectancy_horizon.py
+new file mode 100644
+index 0000000000..90ddf82d31
+--- /dev/null
++++ b/tests/unit/brain/test_prospective_expectancy_horizon.py
+@@ -0,0 +1,52 @@
++"""BEFORE: an unchanged closed episode cannot supply a cash cut after target H.
++
++Original P12 registration/job and financial document constructors are reused.
++This is declared DATA on the real interfaces, not native registration/custody.
++Venue REJECTED plus known zero fills/owned terminal/audit/horizon/cash may be
++NOT_FILLED under its declared policy; failed jobs are not that classification.
++"""
++
++from decimal import Decimal
++
++from tests.unit.brain.test_prospective_expectancy import closure, filled_record, registered_cases
++from trader.agent.brain.expectancy import expectancy_of
++from trader.agent.brain.prospective_expectancy import outcome_from_case_closure
++from trader_domain.brain_expectancy import OutcomeStatus
++
++
++def test_same_original_episode_after_declared_horizon_stays_unresolved() -> None:
++    # Freeze H and original experiment/job/manifest before observing its episode.
++    declaration, (original,) = registered_cases(1, horizon_ns=25)
++    case = original.case
++    assert (case.target_start_ns, case.target_end_ns) == (0, 25)
++    record = filled_record(original)
++    document = record.document
++    assert document.job == original.job
++    assert document.original_risk.original.job_sha256 == case.job_sha256
++    assert document.original_risk.original.decision_ns == 10
++    assert tuple(fill.exchange_ns for fill in document.fills) == (20, 30)
++    assert tuple(income.exchange_ns for income in document.funding) == (25,)
++    assert document.fills[-1].exchange_ns > case.target_end_ns
++    assert document.native_cash_change.fraction() == 1
++    artifact_refs = (record.digest(), document.source_ref)
++    assert artifact_refs[1] is not None
++    native = closure(
++        declaration,
++        case,
++        OutcomeStatus.FILLED,
++        cash=Decimal(1),
++        quantity=Decimal(1),
++        episode_sha256=record.digest(),
++        component_refs=(
++            "policy:cost",
++            "policy:fx",
++            "cash:posted-original",
++            record.digest(),
++            artifact_refs[1],
++        ),
++    )
++    outcome = outcome_from_case_closure(declaration, case, native, episode=record)
++    assert all(ref in outcome.component_refs for ref in artifact_refs)
++    assert outcome.status is OutcomeStatus.UNKNOWN
++    estimate = expectancy_of(declaration.manifest.target, declaration.cohort(), (outcome,))
++    assert estimate.expected_r is None

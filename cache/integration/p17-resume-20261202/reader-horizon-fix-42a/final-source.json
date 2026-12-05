@@ -1,0 +1,39 @@
+{
+  "state": "SOURCE_CLOSED_C0_STATIC5_PASS_BEHAVIOR_UNRUN",
+  "base": "cd38884278",
+  "saved_wip": "104e83df0341486f03e041716b670206db4258be",
+  "scope": "Original optional caller horizon enters existing reader admission before schema/prefix/SQL; defaultNone preserves old path.",
+  "files": [
+    {
+      "path": "src/trader/store/reader_thread.py",
+      "bytes": 7096,
+      "sha256": "ab7bc5294190b556861656d6b35517a1c8ab31d9dc56105fbf9c71f343c44504"
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "bytes": 15895,
+      "sha256": "dd5bffc103c6825d814a2e71265fbc1547bb290ba83b19061b1669104e1994a0"
+    },
+    {
+      "path": "src/trader/store/repos/portal_recovery.py",
+      "bytes": 13647,
+      "sha256": "3bbaa3ddcc260351f503efc1f095053b1db33477b4251c1d3af6ea42968cf0d8"
+    },
+    {
+      "path": "tests/unit/store/test_reader_horizon.py",
+      "bytes": 9441,
+      "sha256": "8c1a086c6067b42bfeece821f380944a6aff58dca7d1d6c7a5b40c38550c4127"
+    },
+    {
+      "path": "tests/unit/store/test_portal_recovery_horizon.py",
+      "bytes": 5235,
+      "sha256": "ac551ce410702dabccd7abf34121f7067295696b0dcfc851027ade6455bdfa60"
+    }
+  ],
+  "static": "AST/Ruff(no-cache)/format(no-cache)/strictmypy(no-incremental cache-dir nul)5 PASS",
+  "controls": "8 named functions/17 cases; all Linux behavior UNRUN",
+  "review": "SAME integrated independent reviewer C0; following two test-only type repairs preserve actual schema callable and closure observation.",
+  "limitations": "Reader open/configuration and SQLite busy waiting are not physically interrupted by this patch.",
+  "measured_static_repairs": "Two test-only explicit observe_schema imports from its original module, one idempotent bool observation avoids stale readonly-property narrowing across await; no production AST change from savedWIP.",
+  "cache_RCA": "Default Ruff and mypy cache directories denied; standard supported no-cache/devnull settings retain full checks. No ACL or tool-source change."
+}

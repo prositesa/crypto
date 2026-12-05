@@ -1,0 +1,25 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -884,8 +884,11 @@
+                                          or ref.startswith(owner + ".") for owner in owners)
+ 
+         def imported(entry):
+-            if isinstance(entry, ast.ImportFrom) and entry.module and not entry.level:
+-                return [(item.asname or item.name, entry.module + "." + item.name, False)
++            if isinstance(entry, ast.ImportFrom):
++                # Relative/unsupported imports still bind real local aliases.
++                # Keep their names UNKNOWN; never infer a relative target.
++                return [(item.asname or item.name,
++                         entry.module + "." + item.name if entry.module and not entry.level else None, False)
+                         for item in entry.names if item.name != "*"]
+             if isinstance(entry, ast.Import):
+                 return [(item.asname or item.name.split(".")[0],
+@@ -894,6 +897,8 @@
+             return []
+ 
+         def forwarded(ref, namespace=False, seen=frozenset()):
++            if ref is None:
++                return False, True
+             if related(ref):
+                 return True, True
+             key = ref, namespace

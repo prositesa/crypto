@@ -1,0 +1,19 @@
+{
+  "scope": "Measured Ruff16 style repairs only; no new guard/limits/physicalresource changes",
+  "production": "Only annotationimports move with existingfuture; allfunction/class AST unchanged",
+  "tests": "4 exact exception-body extractions insideoriginalpytestcoverage; all originalassertionpredicates and11FJMwaits retained; 6ANDassertssplit",
+  "format": "2ASTexact",
+  "runtime": "UNRUN",
+  "files": [
+    {
+      "path": "src/trader/store/raw_read_admission.py",
+      "before_sha256": "8aab42aad78f218bf715c458e25c790852710bf1e0cbbdc1cb7fb8a259b60e55",
+      "after_sha256": "a8a9068a13b11b94a698b74a2b9e0282cdd782aa38b34483a36be7a3ccc2d998"
+    },
+    {
+      "path": "tests/unit/store/test_raw_read_admission.py",
+      "before_sha256": "47644e7a5aa6758ec063f1e76d6324c2fa65d6d89f246c7367d663be58942b90",
+      "after_sha256": "7a2e46fafda849dc97e5686c4c868fda4331e27b84c4f372f1199ca64609187d"
+    }
+  ]
+}

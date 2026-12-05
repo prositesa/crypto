@@ -1,0 +1,127 @@
+unformatted: File would be reformatted
+   --> src\trader\adapters\paper\venue.py:955:57
+    |
+954 |                 if deadline_ns is None
+    -                 else await self._deadline_trade_receipt(
+    -                     identity, digest, deadline_ns=deadline_ns
+    -                 )
+955 +                 else await self._deadline_trade_receipt(identity, digest, deadline_ns=deadline_ns)
+956 |             )
+    |
+
+unformatted: File would be reformatted
+  --> src\trader\marketdata\native_events.py:67:1
+   |
+66 |
+   -
+67 |     def set_paper_capture(self, capture: "Callable[[NativeData], RawPaperCapture] | None") -> None:
+68 |         """Attach or detach one synchronous original-owner capture before this same broker."""
+69 |         self._paper_capture = capture
+   -
+70 |
+--------------------------------------------------------------------------------
+80 |         return True
+   -
+81 |
+   |
+
+unformatted: File would be reformatted
+   --> src\trader\marketdata\session.py:925:1
+    |
+924 |
+    -
+925 |     def set_paper_capture(self, capture: "Callable[[NativeData], RawPaperCapture] | None") -> None:
+926 |         """Attach/detach the caller-owned synchronous capture on this existing publisher."""
+927 |         self._native_events.set_paper_capture(capture)
+    -
+928 |
+--------------------------------------------------------------------------------
+935 |         return self._native_events.compare_paper_capture(expected, replacement)
+    -
+936 |
+    |
+
+unformatted: File would be reformatted
+    --> src\trader\store\repos\paper.py:3574:36
+     |
+3573 |         deadline()
+     -         task = asyncio.create_task(
+     -             owner.run(_in_job_scope(read)), name="paper-operation-read"
+     -         )
+3574 +         task = asyncio.create_task(owner.run(_in_job_scope(read)), name="paper-operation-read")
+3575 |         cancelled: asyncio.CancelledError | None = None
+     |
+
+unformatted: File would be reformatted
+    --> tests\unit\service\test_native_paper_trade_capture.py:69:59
+     |
+68   |     from trader.store.runtime import ExecutionStoreRuntime
+     -     from trader.sys.service.paper_financial_source import NativePaperFinancialSource, _EconomicOutcome
+69   +     from trader.sys.service.paper_financial_source import (
+70   +         NativePaperFinancialSource,
+71   +         _EconomicOutcome,
+72   +     )
+73   |
+--------------------------------------------------------------------------------
+265  |
+     - def test_existing_foreign_capture_is_preserved_and_failed_constructor_closes_only_its_queue() -> None:
+266  + def test_existing_foreign_capture_is_preserved_and_failed_constructor_closes_only_its_queue() -> (
+267  +     None
+268  + ):
+269  |     with native_rig() as native:
+--------------------------------------------------------------------------------
+305  |
+     - def test_resource_close_wakes_actual_pending_read_and_cancelling_a_read_does_not_retire_owner() -> None:
+306  + def test_resource_close_wakes_actual_pending_read_and_cancelling_a_read_does_not_retire_owner() -> (
+307  +     None
+308  + ):
+309  |     async def check() -> None:
+--------------------------------------------------------------------------------
+389  |
+     - def _observe_read_admission(
+     -     owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+     - ) -> asyncio.Event:
+390  + def _observe_read_admission(owner: WriterThread, monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:
+391  |     admitted = asyncio.Event()
+--------------------------------------------------------------------------------
+655  |             monkeypatch.setattr(r.owner, "run", original_run)
+     -             assert await r.repo.operation_with_deadline(
+     -                 r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
+     -             ) == saved
+656  +             assert (
+657  +                 await r.repo.operation_with_deadline(
+658  +                     r.settings.scope, saved.transition.operation_id, deadline_ns=horizon(r)
+659  +                 )
+660  +                 == saved
+661  +             )
+662  |
+--------------------------------------------------------------------------------
+673  |     """
+674  +
+675  |     async def check() -> None:
+--------------------------------------------------------------------------------
+742  |             assert current.transition.state.engines[0].fills == ()
+     -             assert current.transition.state.engines[0].wallet == saved.transition.state.engines[0].wallet
+743  +             assert (
+744  +                 current.transition.state.engines[0].wallet
+745  +                 == saved.transition.state.engines[0].wallet
+746  +             )
+747  |
+--------------------------------------------------------------------------------
+809  |             assert saved.transition.state.fill_model_version == 2
+     -             assert all(row.profile.maker_queue is not None for row in saved.transition.state.engines)
+810  +             assert all(
+811  +                 row.profile.maker_queue is not None for row in saved.transition.state.engines
+812  +             )
+813  |             native_hub = actual.original.plans._owned().hub
+--------------------------------------------------------------------------------
+1020 |     """
+1021 +
+1022 |     async def check() -> None:
+--------------------------------------------------------------------------------
+1086 |     """
+1087 +
+1088 |     async def check() -> None:
+     |
+
+5 files would be reformatted, 10 files already formatted

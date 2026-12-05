@@ -1,0 +1,33 @@
+{
+  "head": "bbdf5d1511a519eb3ff157c847dc5959bad0a452",
+  "tree": "f1d5724aa671ed2d8717ba79fb496c0cf700b03e",
+  "base": "fb8d7f0e9071d065849fa836e21d679d80af4d28",
+  "before": "81a37a77c9d97609b8a4303487140503d13be863",
+  "source_before": "a820f9b6f691dec690eea7a7b783432de2e30d3b",
+  "files": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "6dbb0b0d29e3dadb47e45cee0fa2683eccbc2a37ca24c5033d916fa76352a7d9"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "d1ce8b761ababa03d9e6366a087bc6a203c9ecafa02bc6abc820fd084018b02c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "7f0a0fe6847504a72a7bdfb77117a15034bb88b6df2ed3cb976e55d4f8545516"
+    },
+    {
+      "path": "tests/unit/service/test_entry_cancel_review_causals.py",
+      "sha256": "3951c7bdacd8f1993c31e06aec5b2a258df108d3677db7598b999e584dc23c07"
+    },
+    {
+      "path": "tests/unit/service/test_entry_cancel_recovery.py",
+      "sha256": "47c10044a702021963f0eb5bb7395dc7f1d1a2bfed9d92372d4da270173994d1"
+    }
+  ],
+  "strict": "source3 session75564 exit0, before2 session87215 exit0; prior source+controls5 session17991 exit0",
+  "ruff": "exact check5 + format5 exit0",
+  "review": "same continuing review OPEN2 pending actual BEFORE/AFTER and delta read",
+  "runtime": "UNRUN; BEFORE queued, no job allocated presently"
+}

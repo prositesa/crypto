@@ -1,0 +1,55 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_premigration_snapshot.py tests/unit/store/test_existing_core_open.py tests/unit/store/test_existing_core_terminal_io.py tests/unit/store/test_existing_core_reader_retirement.py tests/unit/service/test_existing_core_startup.py tests/unit/store/test_runtime_startup_loan.py tests/unit/store/test_execution_runtime.py tests/unit/store/test_e4_migrate.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[pending]", "kind": "failed", "fingerprint": "be30507309f371df6d89ceeefafc187757108045617c8f1a6f97816511494dff", "lines": ["E   AssertionError: Traceback (most recent call last):", "E       File \"/work/tests/unit/store/test_premigration_snapshot.py\", line N, in <module>", "E         _run_child(Path(sys.argv[3]), sys.argv[2])", "E         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/work/tests/unit/store/test_premigration_snapshot.py\", line N, in _run_child", "E         assert AuditLog(reader, clock).verify().sequence == 1", "E                ~~~~~~~~^^^^^^^^^^^^^^^", "E       File \"/work/src/trader/store/audit_db.py\", line N, in __init__", "E         raise AuditIntegrityError(\"AUDIT_DATABASE_REFUSED\")", "E     trader.store.audit_db.AuditIntegrityError: AUDIT_DATABASE_REFUSED", "E", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-X', 'utf8', '/work/tests/unit/store/test_premigration_snapshot.py', '--premigration', 'pending', '<tmp>'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"/work/tests/unit/store/test_premigration_snapshot.py\", line N, in <module>\\n    _run_child(Path(sys.argv[3]), sys.argv[2])\\n    ~~~~~~~~~~^^^^^^^^^^^"]}
+.....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[io]", "kind": "failed", "fingerprint": "e98b3d8b8722d3d15b3ecae934a4b632f6ec6d771a809e070267a24f79cebea0", "lines": ["E   subprocess.TimeoutExpired: Command '['/opt/venv/bin/python', '-X', 'utf8', '/work/tests/unit/store/test_premigration_snapshot.py', '--premigration', 'io', '<tmp>']' timed out after 90.0 seconds", "E   owned process terminal wait exceeded its bound; own-session cleanup completed"]}
+................................................................. [ 75%]
+..............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/store/test_e4_migrate.py::test_unknown_database_schema_is_not_assumed_zero", "kind": "failed", "fingerprint": "2f176eaf9e5a80e367a47876fd0314dd333273215c01884d9f600e4a2f27be4c", "lines": ["E   trader.store.migrate.MigrationError: NO_MIGRATION_FOR_DATABASE"]}
+........                                                  [100%]
+=================================== FAILURES ===================================
+_________________ test_original_premigration_snapshot[pending] _________________
+tests/unit/store/test_premigration_snapshot.py:294: in test_original_premigration_snapshot
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "/work/tests/unit/store/test_premigration_snapshot.py", line 302, in <module>
+E         _run_child(Path(sys.argv[3]), sys.argv[2])
+E         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/work/tests/unit/store/test_premigration_snapshot.py", line 220, in _run_child
+E         assert AuditLog(reader, clock).verify().sequence == 1
+E                ~~~~~~~~^^^^^^^^^^^^^^^
+E       File "/work/src/trader/store/audit_db.py", line 106, in __init__
+E         raise AuditIntegrityError("AUDIT_DATABASE_REFUSED")
+E     trader.store.audit_db.AuditIntegrityError: AUDIT_DATABASE_REFUSED
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-X', 'utf8', '/work/tests/unit/store/test_premigration_snapshot.py', '--premigration', 'pending', '/scratch/basetemp/test_original_premigration_sna0/data'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "/work/tests/unit/store/test_premigration_snapshot.py", line 302, in <module>\n    _run_child(Path(sys.argv[3]), sys.argv[2])\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/work/tests/unit/store/test_premigration_snapshot.py", line 220, in _run_child\n    assert AuditLog(reader, clock).verify().sequence == 1\n           ~~~~~~~~^^^^^^^^^^^^^^^\n  File "/work/src/trader/store/audit_db.py", line 106, in __init__\n    raise AuditIntegrityError("AUDIT_DATABASE_REFUSED")\ntrader.store.audit_db.AuditIntegrityError: AUDIT_DATABASE_REFUSED\n').returncode
+___________________ test_original_premigration_snapshot[io] ____________________
+tests/unit/store/test_premigration_snapshot.py:277: in test_original_premigration_snapshot
+    result = run_owned(
+tests/support/owned_subprocess.py:249: in run_owned
+    raise error
+E   subprocess.TimeoutExpired: Command '['/opt/venv/bin/python', '-X', 'utf8', '/work/tests/unit/store/test_premigration_snapshot.py', '--premigration', 'io', '/scratch/basetemp/test_original_premigration_sna6/data']' timed out after 90.0 seconds
+E   owned process terminal wait exceeded its bound; own-session cleanup completed
+_______________ test_unknown_database_schema_is_not_assumed_zero _______________
+tests/unit/store/test_e4_migrate.py:101: in test_unknown_database_schema_is_not_assumed_zero
+    actual = migrate(writer, clock)
+             ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/migrate.py:182: in migrate
+    raise MigrationError("NO_MIGRATION_FOR_DATABASE")
+E   trader.store.migrate.MigrationError: NO_MIGRATION_FOR_DATABASE
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[pending]
+FAILED tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[io]
+FAILED tests/unit/store/test_e4_migrate.py::test_unknown_database_schema_is_not_assumed_zero
+3 failed, 92 passed in 164.37s (0:02:44)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T15:52:45.487331+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 225192, "steps": {"snapshot": {"exit": 0, "seconds": 121.2, "tail": "{\"files\": 3139, \"directories\": 213, \"skipped\": 0}", "files": 3139, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 169.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 92}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[pending]", "kind": "failed", "fingerprint": "be30507309f371df6d89ceeefafc187757108045617c8f1a6f97816511494dff", "lines": ["E   AssertionError: Traceback (most recent call last):", "E       File \"/work/tests/unit/store/test_premigration_snapshot.py\", line N, in <module>", "E         _run_child(Path(sys.argv[3]), sys.argv[2])", "E         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/work/tests/unit/store/test_premigration_snapshot.py\", line N, in _run_child", "E         assert AuditLog(reader, clock).verify().sequence == 1", "E                ~~~~~~~~^^^^^^^^^^^^^^^", "E       File \"/work/src/trader/store/audit_db.py\", line N, in __init__", "E         raise AuditIntegrityError(\"AUDIT_DATABASE_REFUSED\")", "E     trader.store.audit_db.AuditIntegrityError: AUDIT_DATABASE_REFUSED", "E", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-X', 'utf8', '/work/tests/unit/store/test_premigration_snapshot.py', '--premigration', 'pending', '<tmp>'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"/work/tests/unit/store/test_premigration_snapshot.py\", line N, in <module>\\n    _run_child(Path(sys.argv[3]), sys.argv[2])\\n    ~~~~~~~~~~^^^^^^^^^^^"]}, {"id": "tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[io]", "kind": "failed", "fingerprint": "e98b3d8b8722d3d15b3ecae934a4b632f6ec6d771a809e070267a24f79cebea0", "lines": ["E   subprocess.TimeoutExpired: Command '['/opt/venv/bin/python', '-X', 'utf8', '/work/tests/unit/store/test_premigration_snapshot.py', '--premigration', 'io', '<tmp>']' timed out after 90.0 seconds", "E   owned process terminal wait exceeded its bound; own-session cleanup completed"]}, {"id": "tests/unit/store/test_e4_migrate.py::test_unknown_database_schema_is_not_assumed_zero", "kind": "failed", "fingerprint": "2f176eaf9e5a80e367a47876fd0314dd333273215c01884d9f600e4a2f27be4c", "lines": ["E   trader.store.migrate.MigrationError: NO_MIGRATION_FOR_DATABASE"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[pending]
+  - failed: tests/unit/store/test_premigration_snapshot.py::test_original_premigration_snapshot[io]
+  - failed: tests/unit/store/test_e4_migrate.py::test_unknown_database_schema_is_not_assumed_zero
+RED DIAG-P19-PREMIGRATION-4A82CE4E-X86-B-20261203: pytest-B: 4 finding(s)

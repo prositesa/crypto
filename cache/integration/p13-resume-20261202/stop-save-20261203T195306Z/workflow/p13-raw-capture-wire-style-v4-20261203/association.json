@@ -1,0 +1,26 @@
+{
+  "original_retirement_body_AST_exact": true,
+  "bootstrap_AST_exact": true,
+  "V1_profile_branch_AST_exact": true,
+  "original_venue_predicate_AST_exact": true,
+  "default_loader_AST_exact": true,
+  "parent_owns_operation_before_helper": true,
+  "helper_allocates_no_market_operation": true,
+  "receipt_deadline_callbacks_AST_exact": true,
+  "old_sync_operation_AST_exact": true,
+  "assertion_count_unchanged": 161,
+  "only_changed_assertions_are_four_mutable_closed_snapshots": {
+    "old": [
+      "Attribute(value=Name(id='resource', ctx=Load()), attr='closed', ctx=Load())",
+      "UnaryOp(op=Not(), operand=Attribute(value=Name(id='resource', ctx=Load()), attr='closed', ctx=Load()))",
+      "Attribute(value=Name(id='capture', ctx=Load()), attr='closed', ctx=Load())",
+      "UnaryOp(op=Not(), operand=Attribute(value=Name(id='capture', ctx=Load()), attr='closed', ctx=Load()))"
+    ],
+    "new": [
+      "Name(id='closed_after', ctx=Load())",
+      "Name(id='closed_after', ctx=Load())",
+      "UnaryOp(op=Not(), operand=Name(id='closed_before', ctx=Load()))",
+      "UnaryOp(op=Not(), operand=Name(id='closed_before', ctx=Load()))"
+    ]
+  }
+}

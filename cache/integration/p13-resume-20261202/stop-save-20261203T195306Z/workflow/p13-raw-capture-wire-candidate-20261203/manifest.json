@@ -1,0 +1,96 @@
+{
+  "status": "FROZEN_CANDIDATE_REVIEW_PENDING",
+  "author_unchanged": true,
+  "qualification_39740_untouched": true,
+  "source_base_head": "7da38294b9484d3c2494606e170fee78fd5436ca",
+  "venue_base": "actual gap V4 SHA3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+  "paths": [
+    {
+      "path": "src/trader/adapters/paper/feed.py",
+      "kind": "MODIFY",
+      "before_sha256": "b3bee1078e440e4695590f1f0eb29071770a19e62c7dc3c599508551ffc41834",
+      "after_sha256": "a1f584263a477ec0e13e955bbda67ec2ea6cc4e947cd232d5426003db72d78c6",
+      "after_bytes": 10645,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "kind": "MODIFY",
+      "before_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "after_sha256": "ce1a6a3a68e2a15a56b81220ef5125ae7dc0b3b68031d4d1ceb44493e4db7f11",
+      "after_bytes": 90996,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "kind": "MODIFY",
+      "before_sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0",
+      "after_sha256": "ef26c0c9174ce44ab11c4bfbcea44b1039c67f373ed4f89b3c196fe31fc37189",
+      "after_bytes": 321754,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_trade.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "dfe8840fe5ecc46a85533b82675bf2a682c9d8384870350faef2c0f6363d75d2",
+      "after_bytes": 5891,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/paper/test_feed_capture.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "dcce8f6be344d6789caf6ab3584c8c3043bcc87656d1f232faee749f74e13706",
+      "after_bytes": 6377,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_trade_capture.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "0d874cd727a2e3a6a2e7eb095a6176cbb3ba0e4defcbcfd81a160683ddc5f0ab",
+      "after_bytes": 13073,
+      "compile": "PASS"
+    }
+  ],
+  "patch_sha256": "dbd1d1146577b4ff5d96a7299546d4b5f5c59c6f5e2ec79622dbd8385081a407",
+  "direct_test_functions": 11,
+  "compile": "6 PASS",
+  "cli_statics": "UNRUN_ROOT_ONLY",
+  "runtime": "UNRUN_LINUX_ONLY",
+  "integrated_review": "PENDING_SAME_REVIEWER",
+  "prerequisites": {
+    "domain_alias": "37f9851 exact alias already author5250",
+    "collector_commit": "37f9851b159b70f36eb98d664f42c5506139626e",
+    "collector_sha256": "3a0818f794fde127b88a6d3b3785691d3557b3e3f681c02c5076c3ae5f81e252",
+    "hooks_commit": "4182f65974b95d09ed313f3ee6d37ddd41002d17",
+    "hook_paths": [
+      "src/trader/marketdata/book_sync.py",
+      "src/trader/marketdata/snapshots.py",
+      "src/trader/marketdata/events.py",
+      "src/trader/marketdata/native_events.py",
+      "src/trader/marketdata/session.py",
+      "tests/unit/marketdata/test_raw_capture_hooks.py"
+    ],
+    "hook_patch_sha256": "e971ff8fd5acf2d6f1128b63ee6cd78307a5937f2478826da590b1581eee336d",
+    "cas_original_public_api": "OPEN; P10 is building compare_paper_capture(expected,replacement)->bool on SAME publisher/Hub; no existing setter/private getter bypass"
+  },
+  "known_open": [
+    "Original native factory remains fill_model_version1 without maker_queue; new capture factory refuses before subscription/callback. No native FM2 positive acceptance.",
+    "CAS Protocol is not yet an actual frozen public owner API; construction/retirement cannot be admitted until P10 exact offer.",
+    "New public trade_receipt reuses original synchronous PaperStore.operation, whose concrete PaperRepository does owner.call/_sync rather than memory-only lookup. Caller-H propagation/loop lifetime needs explicit review before Source admission; no unbounded-read claim.",
+    "Native Source still uses its original current funding/read-time cut; full H6/STRESS2/cost/exposure policy remains owner dependency, no source/math substitution.",
+    "Collector37f/hooks4182 are delivered as original owner prerequisites only, not applied wholesale; preserve P6 COIN_M/session and other current hunks by content."
+  ],
+  "association": {
+    "original_other_PFS_methods_AST_unchanged": true,
+    "original_close_remaining_body_AST_exact_inside_cleanup_wrapper": true,
+    "original_venue_gapV4_and_persist_unchanged": true,
+    "original_economic_seven_operand_identity_only": true,
+    "global_capture_missing_error_explicit_empty": true,
+    "per_key_original_capture_inputs_and_errors_retained": true,
+    "nq_zero_keeps_raw_sequence_without_fake_gap": true,
+    "no_new_hub_queue_engine_ledger_or_clock": true
+  }
+}

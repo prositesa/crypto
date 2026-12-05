@@ -1,0 +1,50 @@
+{
+  "base": "70e01ecde796dbb0820104586448a4cc9ba8960f",
+  "compile": "PASS4",
+  "ruff_format_actual": [
+    {
+      "args": [
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "args": [
+        "format",
+        "--check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "4 files already formatted\n"
+    }
+  ],
+  "strict_mypy": "PASS4 before AST-identical pragma relocation",
+  "pragma_AST_same": true,
+  "behavior": "UNRUN",
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "files": [
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "bytes": 28219,
+      "sha256": "c6c64083a311abd64da033863fa0bba0ac0c5b2fb7738834a05aa7ced1114b48"
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "bytes": 35454,
+      "sha256": "e22ea12c966f395c64aaedd65cf98345eb6512655bb9fcc941b4e73df57a7e34"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "bytes": 53178,
+      "sha256": "4c07edcc534118fbae681825320970d58ae76e9f59f91cc2c5594cb85dd29217"
+    },
+    {
+      "path": "tests/unit/store/test_premigration_snapshot.py",
+      "bytes": 11671,
+      "sha256": "3133ebacdef5d75e74c94f0766a4265aff920da4874efb0c56adff511bc99b76"
+    }
+  ]
+}

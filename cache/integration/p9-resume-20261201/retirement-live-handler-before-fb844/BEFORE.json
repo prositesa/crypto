@@ -1,0 +1,92 @@
+{
+  "status": "BEFORE_FIRST_CAUSE_READY_LINUX_UNRUN",
+  "head": "fb844edce6f3c4268bbd78d18e3f9bd9333b8a4a",
+  "tree": "3c7502c8a2743a5aa55b0f3f874b3e17ae7a734d",
+  "branch": "codex/p9-retirement-bridge-841",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-retirement-bridge-841",
+  "product_source": "259a9acdf38794e79dcab26df0ba3e899db1c421",
+  "docs_merge": "9c0f910ff807b810880e44c19f3dcc0664e304eb",
+  "current_main_read": "74149991914976c4d6c159e4cb4657e921b80efa",
+  "all_product_python_bytes_exact_259a": true,
+  "all_prior_tests_exact_259a": true,
+  "old_manifest_rows_exact_259a": true,
+  "new_manifest_rows": [
+    "tests/safebox/attestd/test_native_completion_cancellation.py"
+  ],
+  "review_259a": {
+    "status": "NO_C0_OPEN1",
+    "cas": "eb7b6692",
+    "record_bytes": 899215,
+    "meaning": "source review finding, not runtime RED"
+  },
+  "patch_sha256": "3e68016412d96b97513bc1857f6dd4bd6ee59b3ee2156813887957e608c6547a",
+  "patch_bytes": 18911,
+  "paths": [
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "before_sha256": "30c5432cee3ca6f1138532e9d58957102624d5e0bf96add5b7ce4183d11f46cf",
+      "after_sha256": "2fd46ef34eb8a39fb5cbb680e62947f20d06f3b327d93ec2b2ced4a6882e643c",
+      "before_bytes": 51664,
+      "after_bytes": 51835,
+      "blob": "7c28ad8a534bf971e9736b33e8b8b60234b42437"
+    },
+    {
+      "path": "tests/safebox/attestd/test_native_completion_cancellation.py",
+      "before_sha256": null,
+      "after_sha256": "3ed6789e43663f30b88eabf5769881ae2f211982fa55aa4e8a084d5bfeb94c12",
+      "before_bytes": null,
+      "after_bytes": 6979,
+      "blob": "1eb9e6ae1b9d6aeaf3173ffa9b625eb2a8d8d27b"
+    },
+    {
+      "path": "tests/unit/brain/test_native_completion_exchange.py",
+      "before_sha256": null,
+      "after_sha256": "0892281bdfff65013c6c872c6ddf5c13bd5bf80a1470d0cc7f383d23a130998d",
+      "before_bytes": null,
+      "after_bytes": 10308,
+      "blob": "8601582ed75532b5db544b819c6428a8f9c8ac55"
+    }
+  ],
+  "B": [
+    "tests/safebox/attestd/test_native_completion_cancellation.py::test_live_handler_cancellation_retains_actual_post_close_terminal_for_zero_fd_reply",
+    "tests/unit/brain/test_native_completion_exchange.py::test_real_exchange_strict_completion_fds_binding_and_cancellation"
+  ],
+  "A_file_io_subset": [
+    "tests/safebox/attestd/test_native_completion_cancellation.py::test_live_handler_cancellation_retains_actual_post_close_terminal_for_zero_fd_reply",
+    "tests/unit/brain/test_native_completion_exchange.py::test_real_exchange_strict_completion_fds_binding_and_cancellation"
+  ],
+  "selected_cases": 9,
+  "static": {
+    "compile": "PASS2",
+    "Ruff": "PASS2",
+    "format": "PASS2",
+    "normal_strict_mypy": "PASS2, unchanged import closure, no-incremental/no-sqlite-cache/cache-dir=NUL",
+    "diff_check": "PASS"
+  },
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "owned_jobs": 0,
+  "sync_competitor": false,
+  "test_policy_seam": "Expected tester UID=os.geteuid() and actual owned temporary Unix pathname only; actual SO_PEERCRED/fstat/getpeername unchanged. No fake_peer_stamp/geteuid/credential substitution, no native1120/Root grant",
+  "hypothesis_not_runtime_observation": "Actual HelperExecution _collect+peerEOF+successful close precedes blocked original attestation.submit. External original admitted-handler cancellation with live peer loses completed terminal callback on259a. Test requires visible same cancellation plus original framed zero-FD CANCELLED completion after all owners retire. Expected assert data failure; actual first cause pending official Linux",
+  "client_coverage": [
+    "one sealed FD original CallOutput wrapped",
+    "zero-FD completion-only original refusal",
+    "wrong payload SHA",
+    "wrong original header",
+    "extra FD cleanup",
+    "real wrong expected UID",
+    "real wrong expected pathname",
+    "actual cancellation after original _read_reply receives FD, before real peerEOF"
+  ],
+  "measured_reference_only": {
+    "label": "DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB",
+    "session": 88091,
+    "pytest_seconds": 11.52,
+    "cases": 1,
+    "scope": "different prior permit/cap cause",
+    "new_scope_seconds": null,
+    "reason": "9 current cases UNRUN; no router increment, no guessed extrapolation or new timeout"
+  },
+  "next": "ONE official parent-managed x86 DIAG against exact clean source, first-cause/archive/owned-cleanup association before any product repair"
+}

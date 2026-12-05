@@ -1,0 +1,124 @@
+{
+  "status": "PROPOSAL_UNAPPLIED_PENDING_SAME_REVIEW",
+  "base_head": "d8d9e148866de74379064ddbd12b554c62be661e",
+  "owner_offer": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+  "claim": "Root authorized six absent paths; Root publishes main notice before AUTHOR application",
+  "scope": "Prospective P12 MODEL registration into original Core FULL AuditLog and exact native saved-fill association only",
+  "files": [
+    {
+      "path": "src/trader_domain/cost_model.py",
+      "before": "ABSENT",
+      "after_sha256": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0",
+      "after_blob": "62ae79f0f66ae5b31857184c43f0ae2e3c7d0b0b",
+      "source": {
+        "revision": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+        "disposition": "ORIGINAL_BYTE_EXACT_OWNER_OFFER"
+      },
+      "author_observed": "ABSENT",
+      "changed_from_v1": false
+    },
+    {
+      "path": "src/trader_domain/data_manifest.py",
+      "before": "ABSENT",
+      "after_sha256": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2",
+      "after_blob": "68b6e15d6e53068427abf28b6a2847623f5b9d7f",
+      "source": {
+        "revision": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+        "disposition": "ORIGINAL_BYTE_EXACT_OWNER_OFFER"
+      },
+      "author_observed": "ABSENT",
+      "changed_from_v1": false
+    },
+    {
+      "path": "src/trader_domain/calibration_reference.py",
+      "before": "ABSENT",
+      "after_sha256": "7e452bc3bde9e1bfff4c5b627ae228e063f221e8b9bd5a60ab5061e651a4981d",
+      "after_blob": "e0155f579fa3c0d3693c2a73830923cf4a12dbde",
+      "source": "P13_NEW_CANDIDATE",
+      "author_observed": "ABSENT",
+      "changed_from_v1": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_calibration_reference.py",
+      "before": "ABSENT",
+      "after_sha256": "4a1776b18df3a03238206deec53dae01f70af539ab44fa5d3bde9b0c725f0f68",
+      "after_blob": "a1957b126643610d78dcf6bfcb8a934502c0d990",
+      "source": "P13_NEW_CANDIDATE",
+      "author_observed": "ABSENT",
+      "changed_from_v1": true
+    },
+    {
+      "path": "tests/unit/domain/test_calibration_reference.py",
+      "before": "ABSENT",
+      "after_sha256": "344e3cee96fe036b04313815453e5c8329dbd5b030d95f0fbfff0c016d936dde",
+      "after_blob": "68a00a7118f4d536aea9815701015dcd9e681275",
+      "source": "P13_NEW_CANDIDATE",
+      "author_observed": "ABSENT",
+      "changed_from_v1": true
+    },
+    {
+      "path": "tests/unit/service/test_paper_calibration_reference.py",
+      "before": "ABSENT",
+      "after_sha256": "d275582fe36f2701b1e67d4d172c98672980e543f5af0ddbdd20f535305fe3c5",
+      "after_blob": "33e30d0af0ab2bba1bd9a59b0184c3e9c797f06b",
+      "source": "P13_NEW_CANDIDATE",
+      "author_observed": "ABSENT",
+      "changed_from_v1": true
+    }
+  ],
+  "patch_sha256": "1678befc5368a32546ec8c1d63b548104f36bd22ac10b7e005637d2079a0248e",
+  "static": {
+    "path_absence": "PASS all six absent AUTHOR at freeze",
+    "original2_bytes": "PASS exact frozen owner offer",
+    "ast_compile": "PASS all six current afterimages; no imports executed",
+    "ruff_format_mypy": "PENDING_ROOT_CLI",
+    "runtime_sql_pytest": "UNRUN",
+    "source_review": "PENDING_SAME_REVIEWER_DELTA"
+  },
+  "tests": {
+    "domain_functions": 13,
+    "domain_cases": 18,
+    "service_functions": 11,
+    "service_cases": 12,
+    "total_cases": 30,
+    "execution": "UNRUN"
+  },
+  "api": {
+    "prepare_cost_reference": "(reference_id,intent,dispatch,CalibrationCostInputs,*,source_cut,bucket)->ProspectiveCostReference",
+    "registration": "PaperCalibrationReferences(owner,*,actor,max_payload_bytes).register_before_dispatch(reference,*,deadline_ns)->StoredCostReference",
+    "reader": "read(reference_id,*,deadline_ns)->CostReferenceRead (Awaitable; .run() also available; .result/.completed/.error/.pending). One-shot bounded caller-owned handle, no map and no mixing with register receipt.",
+    "association": "join_cost_reference(reference,freshPaperResultBatch,*,fill_index)->CostReferenceJoin"
+  },
+  "source_hook_proposal": {
+    "before": "NativePaperOrderRecords.commit_async(admitted, record, *, deadline_ns) PRIMARY TX1 and original claim_sent_async",
+    "required": "Original caller passes actual pre-dispatch CostTableRow, CostRequest, CostPolicy, prior_consumptions, typed source cut and bucket; await SAME Core FULL reference receipt before original dispatch. No system reserve_async hook. Registration I/O must occur outside retained financial ownership/locks; original native caller rechecks its genuine facts at the original boundary. This packet modifies no shared hook.",
+    "applied": false
+  },
+  "boundaries": [
+    "CostEstimate ESTIMATE is MODEL only; original exact quote terms/notional retained. No Decimal display/rounding/bps conversion.",
+    "Source cut coordinates are DATA, no L2 reference or RAW receipt capture authority.",
+    "Join never invents reference_cost_bps; REFERENCE_COST_UNAVAILABLE and BPS_BOUNDARY_UNAVAILABLE remain explicit. No CalibrationObservation/LE1/UCB/activation/phase GREEN claim.",
+    "The caller must supply FRESH PaperResultBatch; no pooled quality snapshot fallback. MANUAL never reads fills; UNKNOWN/INCOMPLETE do not produce fill association.",
+    "Original native PFS/Venue/Core/Writer/SQL/schema/DTOs remain untouched. Owner borrowed, no new financial writer/ledger/hub.",
+    "New original Writer transaction(check=check) binds the SAME immutable owner-clock H to queue/admission/SQL/final pre-COMMIT. Actual admitted late FULL is retained before cancellation propagation."
+  ],
+  "references": {
+    "p13_plan": "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines1265-1273, closing1691",
+    "learning_plan": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md closing amendments; original LE4/LE6 custody"
+  },
+  "base_head_observed": "54d22d8bd36eef15fef6b42c2e43062b7dfa9267",
+  "supersedes": {
+    "directory": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/integration/p13-cost-reference-candidate-20261203",
+    "status": "CHANGES_REQUIRED_FOUR_P2",
+    "manifest_sha256": "de9afd00201005889d5cb7a55b0e96811265ee2b508f693d21a10dbb96c2ac5f",
+    "patch_sha256": "0e64ad8d739d6c4ab69b9887e635136436944e0a0a63ca3b415d7e2f807e883b",
+    "preserved_unchanged": true
+  },
+  "delta_sha256": "0d42773832f3fc31eb23624ed2efec0c1abd2edbbc82491ac3233c3d30470e71",
+  "repairs": {
+    "read_H": "Final SAME caller H check after awaited original worker completion/settlement; completed read value retained first. No late-H veto on register FULL ACK.",
+    "clock_domains": "Remove comparison of exchange T label with Core decision UTC. Keep original availability UTC and P12 CostRow PIT; retain original exchange label.",
+    "quality": "Selected cumulative fill must be inside the supplied original quality window. Later pooled COMPLETE cannot qualify an older fill; explicit FILL_OUTSIDE_QUALITY_WINDOW.",
+    "interruption": "_owned returns the actual original CancelledError instance, never bool/new exception. Register installs actual FULL receipt before propagating same interruption. Caller-owned CostReferenceRead retains one result/completed/error and propagates original cancellation; simultaneous final deadline preserved in BaseExceptionGroup."
+  }
+}

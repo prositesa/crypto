@@ -1,0 +1,233 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p19_paper_process_recovery.py::test_filled_protected_paper_survives_actual_backend_kill_without_resend
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/integration/service/test_p19_paper_process_recovery.py::test_filled_protected_paper_survives_actual_backend_kill_without_resend", "kind": "failed", "fingerprint": "d2e6e5d0eaade50c025922d203670699dba17064411fb4bb613e43783cceacae", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in test_filled_protected_paper_survives_actual_backend_kill_without_resend", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in scenario", "  |     raise BaseExceptionGroup(", "  |         \"PAPER restart and retirement failures\", [primary, *failures]", "  |     )", "  | ExceptionGroup: PAPER restart and retirement failures (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in scenario", "    |     restored = await second.start(", "    |                ^^^^^^^^^^^^^^^^^^^", "    |         tmp_path / \"program\", tmp_path / \"restore.sock\", \"restore\", seed", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in start", "    |     header = await self.reader.readexactly(4)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/asyncio/streams.py\", line N, in readexactly", "    |     raise exceptions.IncompleteReadError(incomplete, n)", "    | asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes", "    +---------------- 2 ----------------", "    | Exception Group Traceback (most recent call last):", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in scenario", "    |     await backend.retire()", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in retire", "    |     await _join_actual_core_worker(self.retirement, cancellations)", "    |   File \"/work/tests/unit/service/test_native_paper_inputs.py\", line N, in _join_actual_core_worker", "    |     await asyncio.shield(worker)", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _retire", "    |     raise BaseExceptionGroup(\"owned PAPER backend retirement failed\", failures)", "    | ExceptionGroup: owned PAPER backend retirement failed (1 sub-exception)", "    +-+---------------- 1 ----------------", "      | Traceback (most recent call last):", "      |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _retire", "      |     assert code == (-signal.SIGKILL if self.killed else 0), result.stderr", "      | AssertionError: P19_STAGE backend-enter mono_ns=19721505111649", "      |   P19_STAGE runtime-enter mono_ns=19721852832339", "      |   P19_STAGE paper-start mono_ns=19723327212399", "      |   Traceback (most recent call last):", "      |     File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _child_diagnostics", "      |       yield", "      |     File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _paper_lifetime", "      |       runtime = await owner.start_paper()", "      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in start_paper", "      |       return await asyncio.shield(task)", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _start_paper", "      |       return await self._observe_paper_service(service, deadline)", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _observe_paper_service", "      |       await service.start_execution()", "      |     File \"/work/src/trader/sys/service/paper_service.py\", line N, in start_execution", "      |       await owner.start()", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in start", "      |       await asyncio.shield(self._startup)", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start", "      |       await self._start_market(deadline)", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start_market", "      |       await self._observe_market(deadline)", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "      |       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "      |       return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_filled_protected_paper_survives_actual_backend_kill_without_resend ____
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 856, in test_filled_protected_paper_survives_actual_backend_kill_without_resend
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 849, in scenario
+  |     raise BaseExceptionGroup(
+  |         "PAPER restart and retirement failures", [primary, *failures]
+  |     )
+  | ExceptionGroup: PAPER restart and retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 822, in scenario
+    |     restored = await second.start(
+    |                ^^^^^^^^^^^^^^^^^^^
+    |         tmp_path / "program", tmp_path / "restore.sock", "restore", seed
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 695, in start
+    |     header = await self.reader.readexactly(4)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/asyncio/streams.py", line 784, in readexactly
+    |     raise exceptions.IncompleteReadError(incomplete, n)
+    | asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes
+    +---------------- 2 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 844, in scenario
+    |     await backend.retire()
+    |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 725, in retire
+    |     await _join_actual_core_worker(self.retirement, cancellations)
+    |   File "/work/tests/unit/service/test_native_paper_inputs.py", line 76, in _join_actual_core_worker
+    |     await asyncio.shield(worker)
+    |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 785, in _retire
+    |     raise BaseExceptionGroup("owned PAPER backend retirement failed", failures)
+    | ExceptionGroup: owned PAPER backend retirement failed (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 744, in _retire
+      |     assert code == (-signal.SIGKILL if self.killed else 0), result.stderr
+      | AssertionError: P19_STAGE backend-enter mono_ns=19721505111649
+      |   P19_STAGE runtime-enter mono_ns=19721852832339
+      |   P19_STAGE paper-start mono_ns=19723327212399
+      |   Traceback (most recent call last):
+      |     File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 121, in _child_diagnostics
+      |       yield
+      |     File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 323, in _paper_lifetime
+      |       runtime = await owner.start_paper()
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 400, in start_paper
+      |       return await asyncio.shield(task)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 608, in _start_paper
+      |       return await self._observe_paper_service(service, deadline)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 627, in _observe_paper_service
+      |       await service.start_execution()
+      |     File "/work/src/trader/sys/service/paper_service.py", line 432, in start_execution
+      |       await owner.start()
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 429, in start
+      |       await asyncio.shield(self._startup)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 446, in _start
+      |       await self._start_market(deadline)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 478, in _start_market
+      |       await self._observe_market(deadline)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 572, in _observe_market
+      |       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2196, in refresh_market
+      |       return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2288, in _observe_market
+      |       raise outcome.error
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2525, in _run_market
+      |       outcome.value = await operation.binding.venue.refresh()
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/adapters/paper/venue.py", line 743, in refresh
+      |       cores, records = self._prepare(before, clock, plan)
+      |                        ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/adapters/paper/venue.py", line 683, in _prepare
+      |       observation = self.market.observation(
+      |           core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
+      |       )
+      |     File "/work/src/trader/adapters/paper/market.py", line 119, in observation
+      |       raise ValueError("book identity regressed")
+      |   ValueError: book identity regressed
+      |   Traceback (most recent call last):
+      |     File "<string>", line 15, in <module>
+      |       _backend_main(Path(directory),mode,channel,int(horizon))
+      |       ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 610, in _backend_main
+      |       result = asyncio.run(
+      |           _paper_lifetime(
+      |               settings, store, core, rig, streams, mode, expected, channel, horizon_ns
+      |           )
+      |       )
+      |     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+      |       return runner.run(main)
+      |              ~~~~~~~~~~^^^^^^
+      |     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+      |       return self._loop.run_until_complete(task)
+      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+      |     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+      |       return future.result()
+      |              ~~~~~~~~~~~~~^^
+      |     File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 323, in _paper_lifetime
+      |       runtime = await owner.start_paper()
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 400, in start_paper
+      |       return await asyncio.shield(task)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 608, in _start_paper
+      |       return await self._observe_paper_service(service, deadline)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 627, in _observe_paper_service
+      |       await service.start_execution()
+      |     File "/work/src/trader/sys/service/paper_service.py", line 432, in start_execution
+      |       await owner.start()
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 429, in start
+      |       await asyncio.shield(self._startup)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 446, in _start
+      |       await self._start_market(deadline)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 478, in _start_market
+      |       await self._observe_market(deadline)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 572, in _observe_market
+      |       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2196, in refresh_market
+      |       return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2288, in _observe_market
+      |       raise outcome.error
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2525, in _run_market
+      |       outcome.value = await operation.binding.venue.refresh()
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/adapters/paper/venue.py", line 743, in refresh
+      |       cores, records = self._prepare(before, clock, plan)
+      |                        ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/adapters/paper/venue.py", line 683, in _prepare
+      |       observation = self.market.observation(
+      |           core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
+      |       )
+      |     File "/work/src/trader/adapters/paper/market.py", line 119, in observation
+      |       raise ValueError("book identity regressed")
+      |   ValueError: book identity regressed
+      |   Traceback (most recent call last):
+      |     File "<string>", line 15, in <module>
+      |       _backend_main(Path(directory),mode,channel,int(horizon))
+      |       ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 610, in _backend_main
+      |       result = asyncio.run(
+      |           _paper_lifetime(
+      |               settings, store, core, rig, streams, mode, expected, channel, horizon_ns
+      |           )
+      |       )
+      |     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+      |       return runner.run(main)
+      |              ~~~~~~~~~~^^^^^^
+      |     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+      |       return self._loop.run_until_complete(task)
+      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+      |     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+      |       return future.result()
+      |              ~~~~~~~~~~~~~^^
+      |     File "/work/tests/integration/service/test_p19_paper_process_recovery.py", line 323, in _paper_lifetime
+      |       runtime = await owner.start_paper()
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 400, in start_paper
+      |       return await asyncio.shield(task)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 608, in _start_paper
+      |       return await self._observe_paper_service(service, deadline)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/execution_bootstrap.py", line 627, in _observe_paper_service
+      |       await service.start_execution()
+      |     File "/work/src/trader/sys/service/paper_service.py", line 432, in start_execution
+      |       await owner.start()
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 429, in start
+      |       await asyncio.shield(self._startup)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 446, in _start
+      |       await self._start_market(deadline)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 478, in _start_market
+      |       await self._observe_market(deadline)
+      |     File "/work/src/trader/sys/service/paper_execution.py", line 572, in _observe_market
+      |       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2196, in refresh_market
+      |       return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2288, in _observe_market
+      |       raise outcome.error
+      |     File "/work/src/trader/sys/service/paper_financial_source.py", line 2525, in _run_market
+      |       outcome.value = await operation.binding.venue.refresh()
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/adapters/paper/venue.py", line 743, in refresh
+      |       cores, records = self._prepare(before, clock, plan)
+      |                        ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+      |     File "/work/src/trader/adapters/paper/venue.py", line 683, in _prepare
+      |       observation = self.market.observation(
+      |           core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
+      |       )
+      |     File "/work/src/trader/adapters/paper/market.py", line 119, in observation
+      |       raise ValueError("book identity regressed")
+      |   ValueError: book identity regressed
+      |   
+      | assert 1 == 0
+      +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p19_paper_process_recovery.py::test_filled_protected_paper_survives_actual_backend_kill_without_resend
+1 failed in 124.09s (0:02:04)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T15:17:56.235448+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 314720, "steps": {"snapshot": {"exit": 0, "seconds": 92.8, "tail": "{\"files\": 3131, \"directories\": 213, \"skipped\": 0}", "files": 3131, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 127.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p19_paper_process_recovery.py::test_filled_protected_paper_survives_actual_backend_kill_without_resend", "kind": "failed", "fingerprint": "d2e6e5d0eaade50c025922d203670699dba17064411fb4bb613e43783cceacae", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in test_filled_protected_paper_survives_actual_backend_kill_without_resend", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in scenario", "  |     raise BaseExceptionGroup(", "  |         \"PAPER restart and retirement failures\", [primary, *failures]", "  |     )", "  | ExceptionGroup: PAPER restart and retirement failures (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in scenario", "    |     restored = await second.start(", "    |                ^^^^^^^^^^^^^^^^^^^", "    |         tmp_path / \"program\", tmp_path / \"restore.sock\", \"restore\", seed", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in start", "    |     header = await self.reader.readexactly(4)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/asyncio/streams.py\", line N, in readexactly", "    |     raise exceptions.IncompleteReadError(incomplete, n)", "    | asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes", "    +---------------- 2 ----------------", "    | Exception Group Traceback (most recent call last):", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in scenario", "    |     await backend.retire()", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in retire", "    |     await _join_actual_core_worker(self.retirement, cancellations)", "    |   File \"/work/tests/unit/service/test_native_paper_inputs.py\", line N, in _join_actual_core_worker", "    |     await asyncio.shield(worker)", "    |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _retire", "    |     raise BaseExceptionGroup(\"owned PAPER backend retirement failed\", failures)", "    | ExceptionGroup: owned PAPER backend retirement failed (1 sub-exception)", "    +-+---------------- 1 ----------------", "      | Traceback (most recent call last):", "      |   File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _retire", "      |     assert code == (-signal.SIGKILL if self.killed else 0), result.stderr", "      | AssertionError: P19_STAGE backend-enter mono_ns=19721505111649", "      |   P19_STAGE runtime-enter mono_ns=19721852832339", "      |   P19_STAGE paper-start mono_ns=19723327212399", "      |   Traceback (most recent call last):", "      |     File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _child_diagnostics", "      |       yield", "      |     File \"/work/tests/integration/service/test_p19_paper_process_recovery.py\", line N, in _paper_lifetime", "      |       runtime = await owner.start_paper()", "      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in start_paper", "      |       return await asyncio.shield(task)", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _start_paper", "      |       return await self._observe_paper_service(service, deadline)", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _observe_paper_service", "      |       await service.start_execution()", "      |     File \"/work/src/trader/sys/service/paper_service.py\", line N, in start_execution", "      |       await owner.start()", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in start", "      |       await asyncio.shield(self._startup)", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start", "      |       await self._start_market(deadline)", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start_market", "      |       await self._observe_market(deadline)", "      |     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "      |       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "      |       return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p19_paper_process_recovery.py::test_filled_protected_paper_survives_actual_backend_kill_without_resend
+RED DIAG-P19-PAPER-PROCESS-B25CBC98-X86-B-20261203: pytest-B: 3 finding(s)

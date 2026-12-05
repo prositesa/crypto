@@ -1,0 +1,51 @@
+{
+  "root_head": "30c9032b84ff74b0d6408058276ecd6fb2f3b933",
+  "main_parent": "acd08d3f0b4d67492729e484028d149ee1f48863",
+  "coordination_commit": "041cd2388fc4f9a34962e891d0030c73cb180dd9",
+  "remote_main": "041cd2388fc4f9a34962e891d0030c73cb180dd9",
+  "foreign_bytes_unchanged": true,
+  "source_changes": 0,
+  "paper": {
+    "label": "DIAG-P19-PAPER-PROCESS-6ED86A18-X86-B-20261203",
+    "head": "6ed86a18cdac01354f9fe5129187d8a39efa1852",
+    "target": "x86",
+    "qualifying": false,
+    "passed": 1,
+    "pytest_seconds": 189.3,
+    "original_artifacts": [
+      {
+        "path": "diagnostics/DIAG-P19-PAPER-PROCESS-6ED86A18-X86-B-20261203/diagnostic.json",
+        "sha256": "0a9818944ad84ae1e246062098acdd653be2eb65617210dd6e48f11d0f6b4356"
+      },
+      {
+        "path": "diagnostics/DIAG-P19-PAPER-PROCESS-6ED86A18-X86-B-20261203/diagnostic.stdout.txt",
+        "sha256": "d699c96a99d6781813fd88ad50d4a1495c40bfb8d1375fc88a7bea9cfc1ddbef"
+      }
+    ],
+    "source_clean_unchanged": true,
+    "meaning": "Original filled/protected PAPER financial cut survives actual backend pidfd SIGKILL/physical join and same-file restart; no public or physical resend after restart/close.",
+    "limits": "Ordinary-UID component diagnostic; no app.main, S11, S12, PID1, IMAGE, installed role, TLS, native, physical-power, whole-phase or release acceptance.",
+    "preservation": "Historical RED records retained, including 2dbc seed refusal with uncaptured code. Current source adds safe scalar diagnostics only; no entry retry, wait increase or product change."
+  },
+  "premigration": {
+    "label": "DIAG-P19-PREMIG-FIX-F2BE77BD-X86-B-20261203",
+    "head": "f2be77bdc49cf0c2181027065778543c07b1431f",
+    "target": "x86",
+    "qualifying": false,
+    "passed": 9,
+    "pytest_seconds": 32.6,
+    "original_artifacts": [
+      {
+        "path": "diagnostics/DIAG-P19-PREMIG-FIX-F2BE77BD-X86-B-20261203/diagnostic.json",
+        "sha256": "54d336393707fd6a4a29b5f9635bc6eb31b0592b6ff3be0588d87ccd4aa468ce"
+      },
+      {
+        "path": "diagnostics/DIAG-P19-PREMIG-FIX-F2BE77BD-X86-B-20261203/diagnostic.stdout.txt",
+        "sha256": "d30010f945eff26802c4320b00c06f866c69845944832e4590f932316f3c1f26"
+      }
+    ],
+    "source_clean_unchanged": true,
+    "association": "Affected eight premigration modes plus inherited unknown-database negative repaired. Product exact 4a82; test-only 8894 fixture corrections and exact 610 E4 case. The other 86 original passing cases retain exact inputs; counts overlap and are not summed as a new run.",
+    "limits": "No native, production scheduling budget, CLI initialization budget, whole-phase, release or deployment acceptance."
+  }
+}

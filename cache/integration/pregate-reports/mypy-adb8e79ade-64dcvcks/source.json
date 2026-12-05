@@ -1,0 +1,24 @@
+{
+  "head": "adb8e79adee206e3e74ccd17b5efd8f2738d1987",
+  "base": "origin/claude/p6-closure-20261203",
+  "merge_base": "9f7b3fb0e9a5a24be3bb2a9835834f583d19cdbd",
+  "files": [
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/hardening/h1/test_gate_path.py",
+    "tests/hardening/h2/test_power_cut.py",
+    "tests/hardening/h4/test_drift_mutations.py",
+    "tests/integration/execution/child_core.py",
+    "tests/integration/execution/native_power_core.py",
+    "tests/unit/binance_market/test_market_client.py",
+    "tests/unit/binance_read/test_scope_law.py",
+    "tests/unit/domain/test_custody_inventory.py",
+    "tests/unit/execution/oms_property_inputs.py",
+    "tests/unit/execution/test_ids.py",
+    "tests/unit/service/test_fresh_facts_at_recheck.py",
+    "tests/unit/service/test_native_session_duplicate_generation.py",
+    "tests/unit/store/test_single_writer.py"
+  ],
+  "exit": 0,
+  "grade": "STATIC_MYPY_REPORT"
+}

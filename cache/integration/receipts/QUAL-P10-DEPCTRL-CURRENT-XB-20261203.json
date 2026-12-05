@@ -1,0 +1,93 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-DEPCTRL-CURRENT-XB-20261203",
+ "label": "QUAL-P10-DEPCTRL-CURRENT-XB-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P10-DEPCTRL-CURRENT-XB-20261203",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_dependency_resolve.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T10:56:12Z",
+  "head": "f3b43b4d213b6252fe316718e7f21b63a594fe0f",
+  "tree": "2f0555c594c392f2160b6fa47be9cb7f35982a50",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2769,
+  "tracked_index_sha256": "c1f91fe1532c1ab400185c143e69367dcc3266e5653bda791435d6d4caf99add"
+ },
+ "after": {
+  "utc": "2026-12-03T11:10:50Z",
+  "head": "f3b43b4d213b6252fe316718e7f21b63a594fe0f",
+  "tree": "2f0555c594c392f2160b6fa47be9cb7f35982a50",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2769,
+  "tracked_index_sha256": "c1f91fe1532c1ab400185c143e69367dcc3266e5653bda791435d6d4caf99add"
+ },
+ "scope": {
+  "base": "ad5bdbcfbf18fdc7dc62a50555588de2988d258a",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_dependency_resolve.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_dependency_resolve.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_dependency_resolve.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+   ],
+   "pregate_stdout_sha256": "adadfd8042452b8d52b74cdc231be3e72f4eb0372e3900ad2478ebd96abd2774",
+   "source_head": "f3b43b4d213b6252fe316718e7f21b63a594fe0f",
+   "source_tree": "2f0555c594c392f2160b6fa47be9cb7f35982a50",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P10-DEPCTRL-CURRENT-XB-20261203: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 28248
+}

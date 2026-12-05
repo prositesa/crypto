@@ -1,0 +1,103 @@
+{
+  "contracts": [
+    "The single exact donor import statement and local PLC0415 explanation move into score_books after its input validation.",
+    "The module AST is exactly identical after normalizing only that statement relocation; parser, refusal type, consumer and scoring math remain unchanged.",
+    "WeightBook.publish/prepare_daily are runtime callers; factory assembly does not call scoring during module initialization.",
+    "Existing courier source closure already includes scores.py and final_labels.py. No new files in product or export."
+  ],
+  "donor": "841a6e846d2195d8e624601604376abc5e370083",
+  "first_runtime_cause": {
+    "edge": "scores -> final_labels -> partially initialized scores._major",
+    "fingerprint": "c667d4097e33e1612b943cb06a3d4e5347233b1eb4f13ac22545171b131d2e24",
+    "observed": "DIAG76089, collection exit4, test bodies 0"
+  },
+  "patch": {
+    "bytes": 854,
+    "path": "source.patch",
+    "sha256": "578713c85e058699d3be32fa56c9738c52078c5028e8f4410954d88904f17770"
+  },
+  "recipient": "7d604a22200ec23e07fca02beab7ddc49b07d2c2",
+  "scope": {
+    "after": {
+      "bytes": 38830,
+      "git_blob": "a3401da984354fdb0d7856c276d6e1fbb27f2964",
+      "sha256": "00342bb4b903aeefe7ffe6d9e59f5419c5ed3447faaefe52a9a678e13e246db5"
+    },
+    "before": {
+      "bytes": 38726,
+      "git_blob": "ba2d54a8d8bb03110d72a2e35e71b3c2442d0abf",
+      "sha256": "5dd4a256241b5952ae26d3302f92a44ba4db5c007106074d6acdfca1be5ebf63"
+    },
+    "original_import_owner": {
+      "bytes": 41350,
+      "git_blob": "f6abca3cc6059bd1901fb4d60f5a27994617c1d3",
+      "sha256": "4646a69124ac652783086a4dfe7030ad16e4247fa4e8e6596feefaa30e7a4394"
+    },
+    "path": "src/trader/agent/brain/scores.py"
+  },
+  "state": "UNAPPLIED_RUNTIME_UNRUN",
+  "static": {
+    "actual_recipient_apply_check": 0,
+    "compile": 0,
+    "mypy_strict_normal": 0,
+    "ruff": 0,
+    "ruff_format": 0
+  },
+  "static_reports": {
+    "apply-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apply-check.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stdout.txt": {
+      "bytes": 44,
+      "sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76"
+    },
+    "ruff-format.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-format.stdout.txt": {
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "ruff.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "static_scratch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\score-import-lazy-edge-7d604a",
+  "unchanged_dependency_pins": {
+    "src/trader/agent/brain/daily_snapshots.py": {
+      "bytes": 14159,
+      "git_blob": "0b1af0de7f55d6f4902216a44d577b0502c06564",
+      "sha256": "039ceaa058558d1687636c2505c883cbcf2242a8e23362c972b9a0c342db291b"
+    },
+    "src/trader/agent/brain/final_labels.py": {
+      "bytes": 20836,
+      "git_blob": "d34eaa99b60710f60097260451995c8db3d22148",
+      "sha256": "40f05d9cb915884b3f34bc443f7da19fed1268794c48df28c54f80d9d8c21ec0"
+    },
+    "src/trader/sys/service/brain_snapshots.py": {
+      "bytes": 3978,
+      "git_blob": "d6ed48f9c8d73cd07fa2cd597c3da2e7a61ccee8",
+      "sha256": "dbb0a1cb50258511b63dcb4f9cfdde3ceee481460bd5b239937b29a214c664d6"
+    },
+    "src/trader_domain/brain_records.py": {
+      "bytes": 144942,
+      "git_blob": "1931168aa5604650e730b065eff83fc4154f3344",
+      "sha256": "768d5b41a67bc296ab5af2382b53aefdbb754d32d9bbb5b67cac619bdb65d780"
+    }
+  }
+}

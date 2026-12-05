@@ -1,0 +1,61 @@
+{
+  "source_head": "13643cf6a4b48c385b9c7435a46064ab1414154a",
+  "captured_utc": "2026-12-03T09:37:00.707598+00:00",
+  "source_review_sha256": "519f403137068cb70a745ae39c4781f6ac77c9f8e527b83c4f9fd4b1f59e3a93",
+  "files": [
+    {
+      "path": "src/trader_dash/process_guard.py",
+      "bytes": 2341,
+      "sha256": "fd9ef86ba01c6b63890555d8723986a920af85540b6f4d8b4d066197bff621f8"
+    },
+    {
+      "path": "src/trader_dash/__main__.py",
+      "bytes": 617,
+      "sha256": "eb861f7f4cbba3f483f0f346b3fc03d354a35239eb601b4f7fc2f2bf4d5aa628"
+    },
+    {
+      "path": "src/trader_dash/server.py",
+      "bytes": 13729,
+      "sha256": "d4f837c0fd5f2bda3bd075cee32ecbc8edb228a907057c98841237853cdee478"
+    },
+    {
+      "path": "tests/security/test_dash_process_guard.py",
+      "bytes": 6424,
+      "sha256": "c95d624863a1e80f5294fb7bf630e987947cf6075064332d6b4a0e4b8385f6be"
+    },
+    {
+      "path": "tests/unit/dash/test_server_inherited_tls.py",
+      "bytes": 20279,
+      "sha256": "48915a29f608970165ee7a8df8528c255fe8d1f741cf47d10525bf525045d0f8"
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "bytes": 75662,
+      "sha256": "b30df8912e66d9cf7fca5ddc0279b4f11d6d38c0af9a44894ab1fc2b587f8e3e"
+    }
+  ],
+  "host_ruff_check": {
+    "files": 6,
+    "exit": 0,
+    "result": "All checks passed"
+  },
+  "host_ruff_format": {
+    "files": 6,
+    "exit": 0,
+    "result": "6 files already formatted"
+  },
+  "courier_mypy": {
+    "files": 1,
+    "strict": true,
+    "follow_imports": "normal",
+    "incremental": false,
+    "exit": 0,
+    "result": "Success: no issues found in 1 source file",
+    "cache": "owned .cache/pt-tmp/p7-guard-mypy-13643-omkm0iko"
+  },
+  "preserved_prior_failures": [
+    "Prior sandbox _ctypes DLL import failure before source analysis",
+    "NUL cache target returned mypy2.4.0 internal error; real owned cache returned success; source unchanged"
+  ],
+  "linux_native": "UNRUN; capacity admission pending"
+}

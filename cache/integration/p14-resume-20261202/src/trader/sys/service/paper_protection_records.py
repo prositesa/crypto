@@ -12,6 +12,7 @@ import asyncio
 import weakref
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from hashlib import sha256
 from typing import TYPE_CHECKING, Never, cast
 
 from pydantic import TypeAdapter
@@ -28,7 +29,7 @@ from trader.risk.native_paper import (
     native_paper_system_input_type,
 )
 from trader.risk.paper_protection import complete_protection_actor
-from trader.store.repos.paper_protection import PaperProtectionOrigin
+from trader.store.repos.paper_protection import PaperProtectionOrigin, ProtectionCheckpointCut
 from trader_domain.binance_write import build_write_request, frame_sha256
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
@@ -38,7 +39,9 @@ from trader_domain.exec_machine import (
     LocalAction,
     LocalEvidence,
     OrderRecord,
+    TradeEffectKind,
     TradeFillEvidence,
+    TradeReconcileEvidence,
     TradeRecord,
     TradeState,
     trade_step,
@@ -167,7 +170,12 @@ def cover_bytes(cover: Cover) -> bytes:
 
 
 def decode_cover(
-    raw: bytes, origin: PaperProtectionOrigin, *, current_boot_id: str, verify_deadline_ms: int
+    raw: bytes,
+    origin: PaperProtectionOrigin,
+    *,
+    current_boot_id: str,
+    verify_deadline_ms: int,
+    checkpoint_cut: ProtectionCheckpointCut | None = None,
 ) -> Cover:
     """Replay original protection DATA without issuing a new verification window."""
     if type(raw) is not bytes:
@@ -179,6 +187,17 @@ def decode_cover(
     binding, fills = initial_binding(
         origin, current_boot_id=current_boot_id, verify_deadline_ms=verify_deadline_ms
     )
+    expected_ids, expected_reduced = binding.trade.fill_ids, binding.trade.reduced_quantity
+    if checkpoint_cut is not None:
+        if checkpoint_cut.image != raw or checkpoint_cut.cover_sha256 != sha256(raw).hexdigest():
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CHECKPOINT_IMAGE_CHANGED")
+        projection = checkpoint_cut.fill_projection
+        if projection is not None:
+            expected_ids, expected_reduced = projection.fill_ids, projection.reduced_quantity
+    if (checkpoint_cut is None or checkpoint_cut.fill_projection is None) and (
+        cover.trade.fill_ids != expected_ids or cover.trade.reduced_quantity != expected_reduced
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CHECKPOINT_LEDGER_REQUIRED")
     if (
         cover.binding != binding
         or cover.fills != fills
@@ -188,7 +207,8 @@ def decode_cover(
         or cover.trade.protection_deadline_mono_ns != binding.trade.protection_deadline_mono_ns
         or cover.deadline_mono_ns != binding.trade.protection_deadline_mono_ns
         or cover.trade.filled_quantity != binding.trade.filled_quantity
-        or cover.trade.fill_ids != binding.trade.fill_ids
+        or cover.trade.fill_ids != expected_ids
+        or cover.trade.reduced_quantity != expected_reduced
         or cover.trade.stop != binding.trade.stop
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED")
@@ -356,6 +376,13 @@ class NativePaperProtectionRecords:
         owner.state.engine = weakref.ref(engine)
         owner.state.boot_id, owner.state.bounds = engine._boot_id, replace(engine.bounds)
 
+    def native_operation_deadline(self, desk: ProtectionDesk, trade_id: str) -> int:
+        """Recheck the original Source stage/task lifetime; return its unchanged H."""
+        stage = _source_stage(self)
+        if desk is not stage.desk or trade_id != stage.origin.trade_id:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DESK_OPERATION_REQUIRED")
+        return stage.deadline_ns
+
     def check_available(self) -> None:
         _engine(self, _owned(self))
 
@@ -415,6 +442,22 @@ class NativePaperProtectionRecords:
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
         source, operation = _source_method(_owned(self), "checkpoint_protection_for")
         await operation(source, self, desk, trade_id)
+
+    def retain_checkpoint_failure(
+        self, desk: ProtectionDesk, trade_id: str, generation: int
+    ) -> None:
+        source, operation = _source_method(_retiring_owned(self), "retain_checkpoint_failure_for")
+        operation(source, self, desk, trade_id, generation)
+
+    def retain_trade_completion(
+        self,
+        desk: ProtectionDesk,
+        transition: tuple[
+            TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]
+        ],
+    ) -> None:
+        source, operation = _source_method(_owned(self), "retain_trade_completion_for")
+        operation(source, self, desk, transition)
 
     async def record_outcome(self) -> None:
         owner = _owned(self)

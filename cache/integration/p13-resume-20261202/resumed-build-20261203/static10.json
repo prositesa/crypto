@@ -1,0 +1,35 @@
+{
+  "source_sha256": {
+    "src/trader/adapters/base/transport/protocol.py": "24a03d6ca94f79ebc863c4ec057050f65a6e7896ff8452cf420b6513fe35100a",
+    "src/trader/adapters/base/transport/httpx2_transport.py": "53f88cd71a51a5a9e9f90a032198b170d27e714b6b5fd8625ffba9b7f6051b48",
+    "src/trader/adapters/paper/transport_spy.py": "613f3ef54d413fcfc433f142a438123f58f3dbece5e947a30e1f257179cfe953",
+    "src/trader/adapters/paper/market.py": "3f1a9646b6f42bce1393a7358700b5aa33fa1410950d9c9d6f4d685f5987d909",
+    "src/trader/adapters/paper/venue.py": "0863219987340168eae81a5e5d9ad69b5512b7683d18df8538a4022a9cf8274e",
+    "src/trader/store/connection.py": "ede9038c81527919d030793772c872147303c08d4e0c873f9458dfb86bd67a29",
+    "src/trader/store/repos/learn_realism.py": "099ca7e714492d822caf061749bd5d6284270eb0f4b90b9ed48b09ff8bacd23a",
+    "tests/contract/transport/test_attempt_observation.py": "b0ddae3b59439ad59702cd551f2da3212a4774db5f1b515c5486e614415d0b19",
+    "tests/unit/paper/test_market.py": "f0771ce05f6d360a16355e15eecb6964f31887c27dd19de3af9fd69be749b08b",
+    "tests/unit/store/test_read_budget_narrow.py": "3c61e20798f8363a1a29883509801803f8351980395126e638be0db441adfab7"
+  },
+  "checks": [
+    {
+      "label": "ruff10",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "format10",
+      "exit_code": 0,
+      "stdout": "10 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy10",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 10 source files\n",
+      "stderr": ""
+    }
+  ],
+  "runtime_pytest_sql": "UNRUN"
+}

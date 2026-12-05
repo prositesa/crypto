@@ -1,0 +1,77 @@
+{
+  "base": "5b235aadb9605fc3ac073f63cf760cef44d5b9a6",
+  "head": "870bfa5ee85894e0c3a846c438f44421d415fcce",
+  "tree": "fe0537b440218ba9be8c467fdb8dcd2564cfe3e8",
+  "subjects": [
+    {
+      "path": "src/trader_domain/brain_entry_terms.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "c34623930f84a5a9499d51d831eb8617cf826e33",
+      "after_sha256": "baf3da31e89c4ec1bc6dee1198e6314b2aadef2fa80bae08ff6a1ced5725b98d",
+      "after_bytes": 1150
+    },
+    {
+      "path": "src/trader/agent/brain/intent.py",
+      "before_blob": "a2a6da70d67edbd0517adc4a9aa4d1cc30b66684",
+      "before_sha256": "a951addbbfa820f0f894aebbce9c00ba67a4e381964ff67cd2c9d09107970174",
+      "after_blob": "5a364379d8b0ff29a51373a7dcf26dbbb4d01dd7",
+      "after_sha256": "1a2ee6ad640e6edbbae291f438d4c489992a482e00944612def80c498d5f8c8d",
+      "after_bytes": 11111
+    },
+    {
+      "path": "src/trader/sys/service/brain_entry.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "4a3131aee63fba2ce8a9d9737924f615b0a4eef0",
+      "after_sha256": "454fe27c004870f74dfb8f19efdb8d32c4c66ed89a9143b9a537e9152813bf3b",
+      "after_bytes": 18554
+    },
+    {
+      "path": "src/trader/sys/service/brain_orders.py",
+      "before_blob": "b4605bbf02a7d9f0e88cd016c67e89d908ed30da",
+      "before_sha256": "6c89c92706173d7de7f3f9d6a3ea7ac740cc7b0118be400d306d61acba58095f",
+      "after_blob": "395f08437f20089ae56e9e4d6b8c38ae6a933158",
+      "after_sha256": "03349ded91e05f9a4901e4c1373c96bc308d9a6641aac5010ae48787856d2fcf",
+      "after_bytes": 17746
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "before_blob": "2616d4bbf73fc58d83797baecfac7f1df957cb72",
+      "before_sha256": "6a48b6ee29db7d7c22a34d915f57a75c45d1ec8669944fc3d15e362dede3aa76",
+      "after_blob": "f0a443894cfd392badbf7049b79cf305d4d122dc",
+      "after_sha256": "97b958bb7b51cdeffad1a4ba38149d5718c8d3d95fdc68120adadefa69311cc3",
+      "after_bytes": 51761
+    },
+    {
+      "path": "tests/unit/service/test_brain_entry.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "d25098e27a9e015d68a7b1ed6e7febea3b602a83",
+      "after_sha256": "56d9512a4a4efc1965812b659b1e90f0d986ee6843f51247e210f54b0ac52dd8",
+      "after_bytes": 11238
+    }
+  ],
+  "source_patch": {
+    "file": "source.patch",
+    "bytes": 45519,
+    "sha256": "de4bb1283c24e1b60d960ebdc803ca057eb362301c7e65abeea2926bec0aa657"
+  },
+  "neutral_patch": {
+    "file": "neutral-entry-terms.patch",
+    "bytes": 2820,
+    "sha256": "9e4805b70561ea8cb1b9cd255a200d159b800f9544fba564afc4f6ec087f599f"
+  },
+  "protected_exact_paths": [
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/agent/brain/budget.py",
+    "src/trader_domain/brain_wire.py",
+    "src/trader_domain/brain_records.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/sys/service/paper_plans.py",
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/server.py"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "scope": "UNAPPLIED_PATCH_OFFER_NO_ACCEPTED_SETTINGS_H_SOURCE",
+  "base": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+  "intent_source": "7bd00f4d65254fc3bc4f63781846624ef2e2f630",
+  "wire_artifact": "../ollama_settings_session_wire.py.txt (parent-owned)",
+  "matrix": {
+    "src/trader_dash/devices.py": {
+      "before_blob": "cbf76531b526abb8701da15455660bf0b855b0f8",
+      "before_sha256": "9c80cb9229c7bc6336e2bb589e3b6854115f9adadda686f9ecbbc2981f6bc107",
+      "after_sha256": "637e59679a40733cdea3f8c12f60e0c04660cc44e98790e0df2cefb3e9e967d0",
+      "old_methods_exact": 37,
+      "changed_old_methods": [],
+      "new_methods": [
+        "DeviceCustody.settings_pairing"
+      ]
+    },
+    "src/trader_dash/core.py": {
+      "before_blob": "40664734b0e71f9e126e3834fea9fed8b6d5b420",
+      "before_sha256": "0d96c33b138b1ee2ec923cf225f39c1447d68eeecb5a4920c932ba674412c91a",
+      "after_sha256": "821acb40bde68e948bc58239f0bfb5b061eaa2291d4711797378cf2a31b33f3f",
+      "old_methods_exact": 37,
+      "changed_old_methods": [
+        "PortalCoreClient.__init__"
+      ],
+      "new_methods": [
+        "PortalCoreClient.bind_settings_pairing_issuer",
+        "PortalCoreClient.write_ollama_settings",
+        "_settings_frame",
+        "_settings_reply"
+      ]
+    },
+    "src/trader_dash/app.py": {
+      "before_blob": "12ed7eefd7aed5f49d7907bec29e2c49810f5d12",
+      "before_sha256": "f30f8f4b882b796584c91980b235aa47f29a7522ea4d6350e4d540ca6284a2c5",
+      "after_sha256": "62720b86fe77284c41ae0b9b070dfd98aea7e56c77d2ced34401529a96f5acee",
+      "old_methods_exact": 56,
+      "changed_old_methods": [
+        "_Input.of",
+        "_HTTP._request",
+        "_HTTP._admit"
+      ],
+      "new_methods": [
+        "_HTTP._ollama_settings"
+      ]
+    }
+  },
+  "new_targets": {
+    "settings_pairing.py.txt": "src/trader_dash/settings_pairing.py",
+    "test_settings_pairing.py.txt": "tests/unit/service/test_ollama_settings_pairing_offer.py"
+  },
+  "shared_fence": {
+    "path": "src/trader/sys/service/promotion_revocation.py",
+    "raw_sha256": "768a9959b6df7d01e123e7975a3006e31faa8faeabaf5555837a584620802075",
+    "change": "NONE; parent Core factory must pass SAME actual instance; this offer creates no fence/revoker/custody/ticker/queue/IPC"
+  },
+  "missing_constructor": "Current Portal _Runtime.lifespan creates custody/security/client but no actual shared reducing/current-source adapter or OriginalSettingsPairingIssuer. Client has no default issuer; write returns ORIGINAL_OWNER_UNAVAILABLE. Existing production composition must construct required SAME owner before binding, after P16/P7 release.",
+  "issuer_limit": "New DeviceCustody.settings_pairing returns SETTINGS-only DATA through same original protected guard/state/active/time primitives; it enables no flag/activity/lifetime and does not call promotion_pairing or promotion admission. Existing shared reducing/current-source lineage is prerequisite and pending rotation refuses.",
+  "core_limit": "Only parent actual Core live session/factory can validate native Unix peer, current nonce/body/deadline/device/revision plus original FULL effect-point and SAME fence. Envelope/Portal UID/HTTP/browser DTO never grants H. No ActorRef.HUMAN is created here.",
+  "deadline": "Same existing Portal _TIMEOUT_S transport budget and _finish cleanup. Core challenge expiration is bound by Core session, never relabelled as Portal UTC or renewed per step.",
+  "input_binding": "Start contains full immutable intent; confirmation checks its body_sha256 (all five values +five expected versions), nonce and session id from actual protected Core exchange. No browser confirmation source.",
+  "static": {
+    "compile": "five modules PASS in-memory; no product imports/functions/tests executed",
+    "ruff": "five targets PASS via stdin; original package target service used for DATA tests",
+    "format": "five targets PASS in-memory",
+    "mypy": "PENDING parent aggregate shadow context for unapplied new wire/device/client methods; no ignore/cast/stub used"
+  },
+  "tests": "Three declared Linux original-owned-file DATA mechanics tests only; no accepted native H or FakePeer acceptance; runtime UNRUN",
+  "preservation": "Every old method AST exact except core __init__ new optional issuer field and app _Input.of/_request/_admit exact new route branches. All old DeviceCustody/transport/close/_peer methods unchanged. No actual source installs/Git/test/job/SSH/sync."
+}

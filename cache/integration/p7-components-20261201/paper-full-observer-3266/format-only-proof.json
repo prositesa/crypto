@@ -1,0 +1,26 @@
+{
+  "origin_first_format_red": "The temporary donor helper insertion introduced an extra top-level blank line outside the emitted observer hunk.",
+  "original_manifest": "0579053809b15b2873696f37e316683becf64367e90652181e27a1a8fae2bd4e",
+  "patch": {
+    "bytes": 9075,
+    "path": "observer-cases.patch",
+    "sha256": "6ea402c874f58e5f0395137fad02eef1b5f921c2e64623ee3d50cce3af521958"
+  },
+  "reports": {
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "ast_unchanged": true,
+      "format_check": 0,
+      "formatted_sha256": "350539497a6de328dda521fd5aa886c3a09601192d7c8e827b09ae6ac2757af2",
+      "input_sha256": "350539497a6de328dda521fd5aa886c3a09601192d7c8e827b09ae6ac2757af2",
+      "whitespace_diff": ""
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "ast_unchanged": true,
+      "format_check": 0,
+      "formatted_sha256": "b68cbacdde4c3bf1eef68ce87b476917d327bb7b9f535e31caf7b722e23d5eff",
+      "input_sha256": "a36189d753795fbe7e77fae841224b03e5878eab13bd0abf9e58db8fb01a8b04",
+      "whitespace_diff": "--- tests/unit/service/test_paper_runtime.py\n+++ tests/unit/service/test_paper_runtime.py\n@@ -667,5 +667,4 @@\n \n \n-\n @pytest.mark.parametrize(\"mode\", [\"cancel\", \"expire\"])\n def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock(  # noqa: PLR0915 -- Same single original FULL/retirement boundary, including its owned async scenario.\n"
+    }
+  },
+  "scope": "In-memory static overlay, original patch bytes unchanged"
+}

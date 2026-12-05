@@ -1,0 +1,45 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "source_unchanged": true,
+  "source_import_execution": false,
+  "tests": "UNRUN",
+  "compile": "PASS",
+  "checks": [
+    {
+      "label": "ruff:src/trader/adapters/base/transport/protocol.py",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff:src/trader/adapters/base/transport/httpx2_transport.py",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff:src/trader/adapters/paper/transport_spy.py",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff:tests/contract/transport/test_attempt_observation.py",
+      "exit_code": 1,
+      "stdout": "tests\\contract\\transport\\test_attempt_observation.py:407:5: too-many-statements: Too many statements (63 > 50)\ntests\\contract\\transport\\test_attempt_observation.py:421:15: too-many-statements: Too many statements (53 > 50)\ntests\\contract\\transport\\test_attempt_observation.py:473:101: line-too-long: Line too long (105 > 100)\ntests\\contract\\transport\\test_attempt_observation.py:478:101: line-too-long: Line too long (105 > 100)\nFound 4 errors.\n",
+      "stderr": ""
+    },
+    {
+      "label": "format",
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-lateattach-v2-20261203\\afterimages\\tests\\contract\\transport\\test_attempt_observation.py:473:32\n    |\n472 |                         assert not spy.complete\n    -                         assert spy.audit_requests(WRITE_TABLE).for_origin(SHADOW).non_allowlisted is None\n473 +                         assert (\n474 +                             spy.audit_requests(WRITE_TABLE).for_origin(SHADOW).non_allowlisted\n475 +                             is None\n476 +                         )\n477 |                         release.set()\n478 |                         assert await pending == b\"original\"\n479 |                         assert len(server.requests) == 1\n480 |                         assert capture.error is diagnostic\n    -                         assert spy.audit_requests(WRITE_TABLE).for_origin(SHADOW).non_allowlisted is None\n481 +                         assert (\n482 +                             spy.audit_requests(WRITE_TABLE).for_origin(SHADOW).non_allowlisted\n483 +                             is None\n484 +                         )\n485 |                     finally:\n    |\n\n1 file would be reformatted, 3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy4-strict",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  ]
+}

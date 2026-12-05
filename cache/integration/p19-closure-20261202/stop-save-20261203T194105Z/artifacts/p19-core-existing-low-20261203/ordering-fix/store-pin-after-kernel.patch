@@ -1,0 +1,48 @@
+--- a/src/trader/store/store.py
++++ b/src/trader/store/store.py
+@@ -37,6 +37,7 @@
+ the grade is BLOCKER, so a process never keeps a handle it should not have.
+ """
+ 
++import os
+ import sqlite3
+ from collections.abc import Callable
+ from pathlib import Path
+@@ -105,6 +106,16 @@
+         ) from exc
+ 
+ 
++def _require_existing_core_metadata(database: DatabaseFile) -> None:
++    named = database.path.lstat()
++    if (
++        named.st_uid != os.geteuid()
++        or (named.st_dev, named.st_ino) != database.key
++        or database.problems()
++    ):
++        raise StoreError(StoreRefusal.PATH_INVALID, "existing Core metadata identity changed")
++
++
+ class Store:
+     """Owner of every database handle of one process. Use from the thread that opens handles."""
+ 
+@@ -255,7 +266,10 @@
+         self._existing_core_open = operation
+         try:
+             with operation.startup_scope():
+-                operation.pin(database)
++                # Metadata only before kernel exclusion: closing any extra Core
++                # FD could release another same-process SQLite owner's locks.
++                _require_existing_core_metadata(database)
++                operation.check()
+                 self._require_no_mounted_sqlite_file(database.path)
+                 bound = _bound_settings(settings, database)
+                 lock = WriterLock(bound.path, self._clock, self._lock_waiter)
+@@ -266,6 +280,8 @@
+                     deadline_ns=deadline_ns,
+                     failure=operation,
+                 )
++                # The exclusive native sidecar is held before the first Core FD.
++                operation.pin(database)
+                 operation.check()
+                 operation.verify_file()
+                 self._require_no_mounted_sqlite_file(database.path)

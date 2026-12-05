@@ -1,0 +1,88 @@
+{
+  "base": "54d22d8bd36eef15fef6b42c2e43062b7dfa9267",
+  "review": "SAME integrated CLOSED0 both P10composition8 +RAWV3_7, exact source afterimages",
+  "files": [
+    {
+      "path": "src/trader/marketdata/paper_capture.py",
+      "sha256": "3a0818f794fde127b88a6d3b3785691d3557b3e3f681c02c5076c3ae5f81e252",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "tests/unit/marketdata/test_paper_capture.py",
+      "sha256": "262b77d4393bfe695983f8807a80adf712e8bed150cfda1625bdf77aa8097821",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "sha256": "53c4ce7cfa44fd341cdb6b748f3031aae79c24831559ae56effe85caeb0c6629",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "sha256": "5dc8aa605e1ef5cb97657ee27c01c656af47d92d95c07c9161c15583e3d610e8",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "src/trader/marketdata/snapshots.py",
+      "sha256": "ccc56a4c168ea399c1b6d011595944733406eb7bcd66c0b4f047c77b815b73e9",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "tests/unit/marketdata/test_raw_capture_hooks.py",
+      "sha256": "6112dd083982ce30a57de0c86db38276bf3c64169f1a9be9c39733fddec878f6",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "src/trader/marketdata/native_events.py",
+      "sha256": "bac26c660d228837e1b3e56a899dbc1b990fb46be535e3b71e541ad280237558",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "9f70401ba67afa53465f66dcb02e3a3e80b7fdd3f07280569d740667bb0271da",
+      "packet": "p13-p10-capture-prerequisites-54d22-20261203"
+    },
+    {
+      "path": "src/trader/adapters/paper/feed.py",
+      "sha256": "a1f584263a477ec0e13e955bbda67ec2ea6cc4e947cd232d5426003db72d78c6",
+      "packet": "p13-raw-capture-wire-candidate-v3-20261203"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "37e8f7e643c49c7c38f0eb7b7ec5a213c91b9f2004f4b784ad178f11c0900c9d",
+      "packet": "p13-raw-capture-wire-candidate-v3-20261203"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "2d98c21eb491a411a115c9e28393ce2dbab120486086bbc6c0f5eba19b251c92",
+      "packet": "p13-raw-capture-wire-candidate-v3-20261203"
+    },
+    {
+      "path": "src/trader/sys/service/paper_trade.py",
+      "sha256": "dfe8840fe5ecc46a85533b82675bf2a682c9d8384870350faef2c0f6363d75d2",
+      "packet": "p13-raw-capture-wire-candidate-v3-20261203"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "d893abefabc1604570dd35559b069a1187eb0ae46e15f4ed6ce69ce351433dbf",
+      "packet": "p13-raw-capture-wire-candidate-v3-20261203"
+    },
+    {
+      "path": "tests/unit/paper/test_feed_capture.py",
+      "sha256": "dcce8f6be344d6789caf6ab3584c8c3043bcc87656d1f232faee749f74e13706",
+      "packet": "p13-raw-capture-wire-candidate-v3-20261203"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_trade_capture.py",
+      "sha256": "91031fe60abfeec25a3a22c105fd4939c45eb57d2d930b8301bbb8524244c906",
+      "packet": "p13-raw-capture-wire-candidate-v3-20261203"
+    }
+  ],
+  "compile": {
+    "exit": 0,
+    "files": 15
+  },
+  "cli": "PENDING",
+  "runtime": "UNRUN; original B39740 frozen16b4 covers none of this new composition",
+  "scope": "Original single Hub/CAS/collector+nativeV2 retained Source/FULL; defaultV1/oldRepo/API preserved, no H6/STRESS2 proof"
+}

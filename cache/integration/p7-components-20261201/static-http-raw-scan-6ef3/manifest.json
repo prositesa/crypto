@@ -1,0 +1,52 @@
+{
+  "scope": "CACHE_ONLY one-line test proposal. Source UNAPPLIED. Runtime UNRUN.",
+  "frozen_head": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "pinned_git_blobs": {
+    "tests/architecture/test_tripwires.py": "9afbd5d05cabb3cbd3e35f9e8c22ad9ae752bea7",
+    "src/trader_dash/app.py": "8c60b7aa969a7c0a70fbf5d86c14a2bb379150f8",
+    "tests/architecture/rules/scope.py": "43d957ca8747563a07e1d6941327e1bd55e39ee5",
+    "tests/architecture/rules/scope_portal.py": "30752266d1d6925e2812fa0dca0c751c644e08c9",
+    "pyproject.toml": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb"
+  },
+  "candidate_git_blob": "7207f4285b5692334da08bb2593e8ff45416ae0d",
+  "candidate_sha256": "5331c9a4063a39fd716efe4e2fa981162db4cc4bce3cbfd17e53b5d84c2c5776",
+  "patch_sha256": "3632a4f08068a0a5e997cf1e0007c850aafde8e099a82a698019fb08b724a690",
+  "observed": {
+    "run": "B14201",
+    "fingerprint_prefix": "205e4549",
+    "first_node": "tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants[route-kind]",
+    "facts": "Three identifier POST rows from normalized mutant and four from original physical formatting.",
+    "same_pipeline_nodes": [
+      "route-kind",
+      "lookup-order",
+      "post-send",
+      "head",
+      "deadline"
+    ]
+  },
+  "cause": {
+    "independent_POST_lines": [
+      155,
+      683
+    ],
+    "one_wrapped_POST_statement_lines": [
+      204,
+      206
+    ],
+    "book_route_source_commit": "7bfe8956cb",
+    "deduplication": "tests/architecture/rules/scope.py:1793",
+    "repair": "Use the same AST serialization for the original control before collecting its findings or creating the mutants.",
+    "runtime_controls": "tests/unit/dash/test_http_static.py"
+  },
+  "static": {
+    "git_apply_check": "PASS",
+    "compile": "PASS",
+    "python": "3.14.6",
+    "ruff": {
+      "version": "ruff 0.16.10",
+      "lint": "All checks passed!",
+      "format_check": ""
+    },
+    "runtime": "UNRUN"
+  }
+}

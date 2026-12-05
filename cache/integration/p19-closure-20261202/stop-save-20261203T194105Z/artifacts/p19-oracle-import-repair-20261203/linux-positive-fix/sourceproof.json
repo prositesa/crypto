@@ -1,0 +1,171 @@
+{
+  "status": "CANDIDATE_STATIC_GREEN_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_ea64_280_sha256": "ea64ffc87e04a1ec4319811fa73febb3aaa5f1e485debc3fc199a8183de49435",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "6dfb15de17d0234cca17895a53c3aa2cc608894fca56719666b501426a3cc9bb",
+      "bytes": 153588
+    },
+    "candidate.patch": {
+      "sha256": "b83719ed1e164282267d82e464397d7fe97b2435c8fdde10daaf9d8a40255a64",
+      "bytes": 31487
+    },
+    "linux-positive-fix.patch": {
+      "sha256": "a369b0eae427d0ba082148a89b0e53e5b1614c6af4f850aa963fce53c1203460",
+      "bytes": 9711
+    },
+    "reexport_controls.json": {
+      "sha256": "cc9d558a7c112996f7e2b7762ebad47553dba08a7a3fef4dcdc78438c6d9fd01",
+      "bytes": 2014431
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "edaa62995b8e4b4697611f1b4947b4c0c06aac528e727533fc8d7bf843fdb803",
+      "bytes": 2966
+    },
+    "workflow-static.json": {
+      "sha256": "62be8b7da8b02bf1243b0cf0d47f442dc55fd2336dabe55a6eea6eba6b49e989",
+      "bytes": 2463
+    },
+    "workflow-static-initial.json": {
+      "sha256": "ca27686eb4e75bcec9702707bc9f190a09e9d735f0112ff5a769bbdce6fe75cb",
+      "bytes": 3793
+    }
+  },
+  "measured_linux": {
+    "head": "8d3cca48278a36a859929a5240632e39aa335201",
+    "label": "QUAL-P12-R3-GITLINK-8D3C-XB-20261203",
+    "B": "633 PASS / 7 FAIL / 132.67 seconds",
+    "fullPG": "5/5 GREEN",
+    "source": "CLEAN",
+    "cleanup": "verified",
+    "scope": "Six P19 positive controls rejected; seventh P18 control belongs to Root/P12 and is not changed here. Original STOP case277 passed.",
+    "canonical_archive": "run-logs/QUAL-P12-R3-GITLINK-8D3C-XB-20261203.zip",
+    "named_members": [
+      "linux-gate/run-0001/pytest-B.log",
+      "summary.json"
+    ],
+    "archive_handling": "Root supplied actual outcome and failed case names. No archive or substitute campaign was created by this child."
+  },
+  "measured_causes": {
+    "latent_origin_mutator": "Four positives contain the same origin.make body mutating Code, but make is dormant in those contexts. enum_values ast.walk(module) wrongly counted the future body as executed before annotation use distinctions could apply.",
+    "identity_alias": "A bare identity decorator alias passed the original class_call proof, but data-reference traversal rechecked its callee alias independently and rejected its tracked decorator use.",
+    "namespace_scope": "A class-local TypeAlias.name was incorrectly promoted to module aliases, then rejected by the original module-level sole_binding proof."
+  },
+  "repair": {
+    "owner_proof": "enum_values checks actual executed module nodes while retaining the complete legacy Enum class-body restrictions, and requires the original source_binding(module,EnumName) owner proof before publishing eligibility. Actual local module call/alias/callback paths are therefore refused.",
+    "owner_cache_contract": "enum_shape_cache stores only the completed literal shape while the owner is pending. General enum_values while pending returns None; only closed_annotation(type_only=True), for the top currently validating same owner, may use that literal type shape. Cross-owner cycles remain None. enum_cache receives members only after original owner proof succeeds. Finally removes pending shape/stack state; failure or exception sets general cache None and clears dataclass_cache so provisional metadata cannot survive failed ownership.",
+    "imported_callable_use": "Under actual used mode only, FunctionDef/AsyncFunctionDef forwarding uses original source_local_escapes with local owner names and related/UNKNOWN imports to retain callable capability. Dormant imports do not activate bodies; downstream direct/alias/callback uses still reach the original consumer binding proof.",
+    "exact_callee": "Only exact callee/decorator AST nodes that pass the original class_call proof are excluded from independent data-reference traversal. Call arguments, keywords, defaults, other decorators and all unproved expressions remain analyzed.",
+    "lexical_alias_scope": "module_type_aliases traverses lexical module blocks including conditionals but stops ClassDef/FunctionDef/AsyncFunctionDef/Lambda namespaces. Both alias propagation and rooted boundary checks use it; nested class/function type aliases are not module bindings."
+  },
+  "ast_scope": {
+    "changed_findings_helpers": [
+      "enum_values",
+      "source_binding",
+      "source_reexport_safe"
+    ],
+    "source_binding_delta": "Only the closed_annotation enum_values call adds type_only=True; all remaining source_binding AST is identical to ea64.",
+    "new_finding_state": [
+      "enum_shape_cache",
+      "enum_pending",
+      "enum_owner_stack"
+    ],
+    "all_other_module_AST_identical_to_ea64": "PASS",
+    "new_reexport_local": "module_type_aliases",
+    "changed_existing_reexport_locals": [
+      "class_aliases",
+      "alias_binding",
+      "forwarded"
+    ],
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "old280_case_objects_and_expectations_unchanged": true,
+    "old261_239_204_190_and_actual905_full_map_values_strict_callback_test_source_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_function_body_or_annotation_interpreter": true,
+    "no_name_path_project_STOP_or_callee_waiver": true,
+    "no_numeric_mixed_custom_star_dynamic_refusal_relaxation_intended": true,
+    "no_live_workflow_P12_frozen8d3_or_P18_source_edits": true
+  },
+  "controls": {
+    "total": 302,
+    "preserved_prior": 280,
+    "added": 22,
+    "added_names": [
+      "owner_future_mutator_never_called_keeps_symbolic_codes_valid",
+      "owner_future_mutator_actual_module_call_is_refused",
+      "owner_future_mutator_actual_module_alias_call_is_refused",
+      "owner_future_mutator_actual_module_callback_escape_is_refused",
+      "imported_owner_mutator_actual_direct_call_is_refused",
+      "imported_owner_mutator_actual_alias_call_is_refused",
+      "imported_owner_mutator_actual_callback_escape_is_refused",
+      "same_owner_dataclass_annotation_uses_type_only_pending_shape",
+      "pending_owner_dataclass_then_actual_module_mutator_is_refused",
+      "pending_owner_dataclass_then_actual_alias_mutator_is_refused",
+      "pending_owner_dataclass_then_actual_callback_mutator_is_refused",
+      "pending_owner_dataclass_then_class_body_mutation_is_refused",
+      "pending_owner_dataclass_then_direct_member_mutation_is_refused",
+      "owner_type_only_metadata_then_raw_future_string_observation_is_valid",
+      "owner_type_only_metadata_then_actual_annotation_eval_is_refused",
+      "proved_identity_decorator_callee_alias_chain_is_independent",
+      "proved_identity_call_still_tracks_enum_data_argument",
+      "proved_identity_call_with_scalar_argument_is_independent",
+      "mutating_decorator_has_no_proved_callee_exemption",
+      "lexical_class_and_function_type_aliases_do_not_pollute_unused_namespace",
+      "lexical_scoped_type_aliases_do_not_hide_actual_namespace_mutation",
+      "conditional_module_type_alias_actual_use_stays_unknown"
+    ],
+    "expected_positive_count": 119,
+    "expected_negative_count": 183,
+    "expectations": "Old280 literal objects/expectations unchanged. New causal expectations are UNRUN source controls; no Windows behavior executed."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 1171,
+    "old280_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "b83719ed1e164282267d82e464397d7fe97b2435c8fdde10daaf9d8a40255a64",
+        "bytes": 31487,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "linux-positive-fix.patch",
+        "sha256": "a369b0eae427d0ba082148a89b0e53e5b1614c6af4f850aa963fce53c1203460",
+        "bytes": 9711,
+        "apply_check": "PASS"
+      }
+    ],
+    "workflow_static": {
+      "status": "PASS",
+      "profiles": {
+        "helper_binding_F": "PASS",
+        "controller_full_ruff": "PASS",
+        "controller_actual_file_format": "PASS",
+        "controller_strict_mypy": "PASS"
+      },
+      "full_output": "workflow-static.json",
+      "initial_environment_failure": "workflow-static-initial.json; Ruff timed out before output and mypy failed during _ctypes import, not source analysis."
+    },
+    "guard_controls": "UNRUN on successor",
+    "actual35b_case277": "Prior8d3 PASS; successor UNRUN",
+    "Linux_B_A": "UNRUN on successor"
+  },
+  "history": {
+    "frozen_ea64_sourceproof_sha256": "09ea9f51b44ffb3dd12f1ecf3b2a811eb6760e8a58a581d59b58f914ea3ac0ca",
+    "unaffected_evidence": "Retain actual633 unaffected Linux results and the exact old/new source association. The changed generic helper still requires the authorized combined affected B/A scope. No historical pass is relabelled successor GREEN."
+  },
+  "remaining": {
+    "review": "Same independent reviewer must review the exact final helper/cache contract. No C0 claim.",
+    "static": "Complete on exact pins with authorized helper-F and controller Ruff/actual-file-format/strict-mypy profiles.",
+    "qualification": "P12 one composition owner supplies one combined B then A only after B GREEN; no dispatch or capacity grant belongs to this child."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "base": "cffec0cf2b1e812fd1aaa9edd9547f52099513ed",
+  "source_sha256": "eb9f819dfdb60ab5fb9f88553c1e6edd2e0d58fdf0f55fdc784826c7888ed316",
+  "module_compile": "PASS",
+  "embedded_children": [
+    {
+      "sha256": "aed4fcc1d330d2fd43e9d19680b83002ef99b4b7da139fa4589f643061111646",
+      "bytes": 1467,
+      "compile": "PASS"
+    }
+  ],
+  "outer_module_AST_except_paper_lifetime": "UNCHANGED",
+  "physical_callback_has_no_async_or_native_runtime_desk_call": true,
+  "observed_static": {
+    "ruff_check_no_cache": "PASS: All checks passed!",
+    "ruff_format_check_no_cache": "PASS: 1 file already formatted",
+    "strict_mypy_follow_imports_silent_no_incremental_cache_nul": "PASS: Success: no issues found in 1 source file",
+    "git_diff_check": "PASS"
+  },
+  "behavior": "UNRUN_SUCCESSOR",
+  "actual_failure": "DIAG-P19-PAPER-PROCESS-CFFEC0CF-X86-B-20261203: 1FAIL/99.47s; hold_completed_census called original Runtime._current from PAPER Writer, no running event loop. Original guard correct.",
+  "repair": "Read actual VERIFIED/status plus frozen TradeRecord/AlgoRecord on original event loop immediately before same physical census admission. Distinct native monotonic verification/observation/census times. Physical census retains original FULL audit/quick_check/locks and checks actual filled position/entry/stop identity without a Desk call or cross-writer queue wait.",
+  "product_delta": []
+}

@@ -1,0 +1,70 @@
+diff --git a/tests/integration/service/test_p19_startup_horizon.py b/tests/integration/service/test_p19_startup_horizon.py
+index a390c07e76..266d8ead52 100644
+--- a/tests/integration/service/test_p19_startup_horizon.py
++++ b/tests/integration/service/test_p19_startup_horizon.py
+@@ -71,7 +71,7 @@ async def _await_original_publication(
+                 await observer
+ 
+ 
+-async def _join_original(producer: asyncio.Task[States]) -> States:
++async def _join_original[T](producer: asyncio.Task[T]) -> T:
+     """Keep the original producer alive through observer cancellation and expose errors."""
+     cancellations: list[asyncio.CancelledError] = []
+     try:
+@@ -123,11 +123,13 @@ def test_initial_publication_keeps_original_startup_horizon_after_selection(  #
+         deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+         witness: dict[str, int | None] = {"caller_horizon_ns": deadline}
+         async with actual_initial_case(initial_inputs, monkeypatch) as case:
++            binding = case.financial._origin.bound[0]
+             before = await physical_census(case)
+             history = await case.paper.native_flat_history()
+             root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+             observed_error: BaseException | None = None
+             producer_error: BaseException | None = None
++            retirement_error: BaseException | None = None
+             states: States | None = None
+             with (
+                 _observe_startup_route(case) as routes,
+@@ -155,12 +157,30 @@ def test_initial_publication_keeps_original_startup_horizon_after_selection(  #
+                         states = await _join_original(producer)
+                     except BaseException as error:  # noqa: BLE001 -- Keep this actual producer error alongside any observer failure until both can be raised.
+                         producer_error = error
+-                    # The original fixture checks this SAME actual retained error
+-                    # during close, rather than swallowing a failed physical join.
+-                    if case.runtime._failure is not None:
+-                        case.close_error = case.runtime._failure
++                    retirement = case.runtime._retirement
++                    if retirement is not None:
++                        try:
++                            await _join_original(retirement)
++                        except BaseException as error:  # noqa: BLE001 -- Preserve actual cleanup failure alongside the original observer/producer errors.
++                            retirement_error = error
++                    # Observe close only after its actual original retirement joined.
++                    case.close_error = (
++                        retirement_error if retirement_error is not None else case.runtime._failure
++                    )
+ 
+             details = f"P19 INITIAL actual horizons: {witness!r}; routes={routes!r}"
++            if retirement_error is not None:
++                retirement_error.add_note(details)
++                failures = list(
++                    {
++                        id(error): error
++                        for error in (observed_error, producer_error, retirement_error)
++                        if error is not None
++                    }.values()
++                )
++                if len(failures) == 1:
++                    raise failures[0]
++                raise BaseExceptionGroup("original INITIAL retirement failed", failures)
+             if observed_error is not None:
+                 observed_error.add_note(details)
+                 if producer_error is not None and producer_error is not observed_error:
+@@ -187,7 +207,6 @@ def test_initial_publication_keeps_original_startup_horizon_after_selection(  #
+                     raise producer_error
+                 # After a physical timeout the original Runtime withdraws exposure;
+                 # inspect its retained Root/checkpoint without demanding READY again.
+-                binding = case.financial._origin.bound[0]
+                 assert not binding.initial_cuts
+                 assert not binding.operating_pending
+                 assert binding.task is None

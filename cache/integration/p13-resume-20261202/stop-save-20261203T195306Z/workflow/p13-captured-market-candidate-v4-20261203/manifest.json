@@ -1,0 +1,75 @@
+{
+  "status": "CANDIDATE_V4_UNAPPLIED",
+  "base": "6d03da2069f35a66463ed366d28ff4172b7fad48",
+  "author_mutated": false,
+  "runtime_sql_tests": "UNRUN",
+  "scope": "Original four immutable DTO inputs at PaperMarket/PaperVenue consumer only; no RAW producer/clock/Source authority",
+  "paths": [
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "before_sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948",
+      "after_sha256": "3f1a9646b6f42bce1393a7358700b5aa33fa1410950d9c9d6f4d685f5987d909",
+      "afterimage": "afterimages/src/trader/adapters/paper/market.py",
+      "before_blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+      "after_blob": "188505e73f1048bfa589171a50a9bf441d6c4e27"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "e1e4fb5fede60c295e2acbaa29eeb13e692921a3843edf605456d41f79057e3c",
+      "after_sha256": "0863219987340168eae81a5e5d9ad69b5512b7683d18df8538a4022a9cf8274e",
+      "afterimage": "afterimages/src/trader/adapters/paper/venue.py",
+      "before_blob": "f5375435cc6f33819be53b6399e7c36816e9c09a",
+      "after_blob": "8777dbff7dd27940072ae1110b55352bc57da86e"
+    },
+    {
+      "path": "tests/unit/paper/test_market.py",
+      "before_sha256": "0ba002c9fe3e151da62a22d44090d1f0aa003886c0639388c540832a074b8e5e",
+      "after_sha256": "f0771ce05f6d360a16355e15eecb6964f31887c27dd19de3af9fd69be749b08b",
+      "afterimage": "afterimages/tests/unit/paper/test_market.py",
+      "before_blob": "f8cc794805ee7120d49d22a7ea4f62738c6af311",
+      "after_blob": "6ea7f77e02ed79ecf0f67507daa93daf827acc75"
+    }
+  ],
+  "immutability": {
+    "SymbolSnapshot/BookTop/MarkPriceTick/SessionState": "frozen native dataclasses",
+    "ContractRecord": "ExchangeModel(frozen=True), scalar/Decimal fields",
+    "BookView": "frozen dataclass; Level=tuple[Decimal,Decimal], sides tuple[Level,...]",
+    "SymbolVerdict/InputVerdict": "frozen dataclasses; evidence tuple[tuple[str,int],...], enums/scalars/tuples",
+    "PaperContractPrint": "_Facts frozen strict; InstrumentKey frozen native dataclass"
+  },
+  "kept": [
+    "legacy None getter path and original v1 fields",
+    "trade once/digest semantics",
+    "all original listing/age/booklineage/quality/regression/nativeCore validation",
+    "original functional deadline; no capture timestamp or origin claim",
+    "no Core/feed/keeper/source writes"
+  ],
+  "new_direct_cases": 11,
+  "api": {
+    "captured_alias": "tuple[SymbolSnapshot|None,BookView|None,PaperContractPrint|None,SymbolVerdict|None]",
+    "observe_trade": "observe_trade(key, trade, *, captured: Mapping[InstrumentKey,CapturedMarketInputs]|None=None)",
+    "market_observation": "observation(profile,prior,clock,*,max_age_ns,captured:CapturedMarketInputs|None=None)",
+    "availability": "For a new trade, explicit missing configured map key/whole null entry is unavailable at _prepare; a fresh original GENESIS may already exist, no print/money booking occurs. Completed duplicate lookup precedes these unused current facts.",
+    "lifetime": "dict(captured) before first await, native frozen nested DTOs retained; frame sequence/new_book from real committed prior, frame UTC from original operation clock after await",
+    "legacy": "None retains original getter order/checks and every v1 field/byte; digest unchanged; existing duplicate returns original saved result",
+    "producer": "P10 retains RAW receipt capture/metadata attribution before queue; no native capture/Source/quality grant"
+  },
+  "static": {
+    "ruff_format_compile_affected2": "PASS",
+    "mypy_shadow_affected2": "PASS --cache-dir nul --no-sqlite-cache; original unchanged market overlay retained",
+    "unchanged_market_static": "REUSED candidate3 exact SHA3f1a9646b6f42bce1393a7358700b5aa33fa1410950d9c9d6f4d685f5987d909",
+    "ast_delta": "PASS: source venue v4 differs from candidate3 ONLY by removal of early guard; other modules, digest, all original test defs preserved",
+    "compile3": "PASS no execution",
+    "author_beforepins": "all3 unchanged; old3 manifest/afterimages immutable",
+    "runtime_SQL_pytest": "UNRUN"
+  },
+  "supersedes": {
+    "proposal": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-captured-market-candidate-20261203",
+    "patch_sha256": "a41c266e66d2c22bcc1646ecd31ff65268ff6c0ded2be354753d7764cfdc5bbc",
+    "manifest_sha256": "fcbda4f9abcb0559b5f68fc96a6fa3f5d6357377708ccf36734fea33fa439ba6",
+    "finding": "early capture availability check refused original completed print replay before durable duplicate lookup; old3 retained unchanged"
+  },
+  "repair": "Keep dict capture freeze before await; _prepare missing-key guard after original duplicate lookup. Completed replay reuses the original receipt/cut/state without a new market/freshness request.",
+  "patch_sha256": "ace1f41173d898576736d11728b8ecaaa666e83900127714f31fa91ca4459107",
+  "completed_replay_controls": 4
+}

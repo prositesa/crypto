@@ -1,0 +1,45 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "source_unchanged": true,
+  "source_import_execution": false,
+  "tests": "UNRUN",
+  "compile": "PASS",
+  "checks": [
+    {
+      "label": "ruff:src/trader/adapters/base/transport/protocol.py",
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "ruff:src/trader/adapters/base/transport/httpx2_transport.py",
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "ruff:src/trader/adapters/paper/transport_spy.py",
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "ruff:tests/contract/transport/test_attempt_observation.py",
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "format",
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "mypy4",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\__main__.py\", line 10, in <module>\n    from mypy.main import main, process_options\n  File \"mypy\\main.py\", line 25, in <module>\n  File \"mypy\\build.py\", line 99, in <module>\n  File \"mypy\\ipc.py\", line 28, in <module>\n  File \"C:\\Python314\\Lib\\ctypes\\__init__.py\", line 10, in <module>\n    from _ctypes import Union, Structure, Array\nImportError: DLL load failed while importing _ctypes: An internal error occurred.\n"
+    }
+  ]
+}

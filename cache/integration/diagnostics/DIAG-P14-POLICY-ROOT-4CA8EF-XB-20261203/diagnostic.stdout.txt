@@ -1,0 +1,221 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/promo/test_strategy_metadata_budget.py tests/unit/promo/test_strategy_registration.py tests/unit/learn/runtime/test_registered_rules.py tests/unit/learn/runtime/test_compiled_rules.py
+.FFFFFFFFFFFFFFF...FFFF..............F.................                  [100%]
+=================================== FAILURES ===================================
+___ test_original_definition_and_specific_rule_audit_commit_full_as_lab_data ___
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_same_content_replay_preserves_original_provenance_before_later_source_lookup _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____ test_concurrent_same_writer_requests_publish_one_original_registration ____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____ test_real_eight_character_sha_collision_refuses_different_full_content ____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+______ test_missing_original_publication_leaves_no_registration_or_audit _______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_original_published_rule_must_match_shared_definition_fields[lineage_id] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_original_published_rule_must_match_shared_definition_fields[change_class] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_original_published_rule_must_match_shared_definition_fields[risk_plan_ref] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_original_published_rule_must_match_shared_definition_fields[param_values] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_____ test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults _____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____ test_original_rule_parent_does_not_invent_a_registered_strategy_parent ____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+______ test_missing_or_unrelated_registered_parent_refuses_without_writes ______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+__ test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads ___
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_____ test_original_deadline_ends_inside_original_rule_read_and_rolls_back _____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____ test_deadline_after_insert_rolls_back_audit_and_registration_together _____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____ test_original_deadline_interrupts_the_actual_native_registration_query ____
+tests/unit/learn/runtime/test_registered_rules.py:431: in test_original_deadline_interrupts_the_actual_native_registration_query
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/learn/runtime/test_registered_rules.py:469: in _check_original_deadline_interrupts_the_actual_native_registration_query
+    with pytest.raises(TimeoutError, match="REGISTERED_RULE_ORIGINAL_DEADLINE_ENDED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'REGISTERED_RULE_ORIGINAL_DEADLINE_ENDED'
+E     Actual message: 'STRATEGY_ORIGINAL_DEADLINE_ENDED'
+=========================== short test summary info ============================
+FAILED tests/unit/promo/test_strategy_registration.py::test_original_definition_and_specific_rule_audit_commit_full_as_lab_data
+FAILED tests/unit/promo/test_strategy_registration.py::test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head
+FAILED tests/unit/promo/test_strategy_registration.py::test_same_content_replay_preserves_original_provenance_before_later_source_lookup
+FAILED tests/unit/promo/test_strategy_registration.py::test_concurrent_same_writer_requests_publish_one_original_registration
+FAILED tests/unit/promo/test_strategy_registration.py::test_real_eight_character_sha_collision_refuses_different_full_content
+FAILED tests/unit/promo/test_strategy_registration.py::test_missing_original_publication_leaves_no_registration_or_audit
+FAILED tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[lineage_id]
+FAILED tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[change_class]
+FAILED tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[risk_plan_ref]
+FAILED tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[param_values]
+FAILED tests/unit/promo/test_strategy_registration.py::test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults
+FAILED tests/unit/promo/test_strategy_registration.py::test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent
+FAILED tests/unit/promo/test_strategy_registration.py::test_original_rule_parent_does_not_invent_a_registered_strategy_parent
+FAILED tests/unit/promo/test_strategy_registration.py::test_missing_or_unrelated_registered_parent_refuses_without_writes
+FAILED tests/unit/promo/test_strategy_registration.py::test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads
+FAILED tests/unit/promo/test_strategy_registration.py::test_original_deadline_ends_inside_original_rule_read_and_rolls_back
+FAILED tests/unit/promo/test_strategy_registration.py::test_deadline_after_insert_rolls_back_audit_and_registration_together
+FAILED tests/unit/promo/test_strategy_registration.py::test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt
+FAILED tests/unit/promo/test_strategy_registration.py::test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes
+FAILED tests/unit/learn/runtime/test_registered_rules.py::test_original_deadline_interrupts_the_actual_native_registration_query
+20 failed, 35 passed in 58.02s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T19:20:04.077332+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175052, "steps": {"snapshot": {"exit": 0, "seconds": 163.2, "tail": "{\"files\": 2980, \"directories\": 217, \"skipped\": 0}", "files": 2980, "directories": 217, "skipped": 0}, "install": {"exit": 0, "seconds": 5.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 61.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 20, "passed": 35}, "deselected": 0, "failures": [{"id": "tests/unit/promo/test_strategy_registration.py::test_original_definition_and_specific_rule_audit_commit_full_as_lab_data", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_same_content_replay_preserves_original_provenance_before_later_source_lookup", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_concurrent_same_writer_requests_publish_one_original_registration", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_real_eight_character_sha_collision_refuses_different_full_content", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_missing_original_publication_leaves_no_registration_or_audit", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[lineage_id]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[change_class]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[risk_plan_ref]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[param_values]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_original_rule_parent_does_not_invent_a_registered_strategy_parent", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_missing_or_unrelated_registered_parent_refuses_without_writes", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_original_deadline_ends_inside_original_rule_read_and_rolls_back", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_deadline_after_insert_rolls_back_audit_and_registration_together", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/promo/test_strategy_registration.py::test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/learn/runtime/test_registered_rules.py::test_original_deadline_interrupts_the_actual_native_registration_query", "kind": "failed", "fingerprint": "9efbc1c1a89f781c321ac87f963bf04557f2f67c8532fd03d714de6337976836", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'REGISTERED_RULE_ORIGINAL_DEADLINE_ENDED'", "E     Actual message: 'STRATEGY_ORIGINAL_DEADLINE_ENDED'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/promo/test_strategy_registration.py::test_original_definition_and_specific_rule_audit_commit_full_as_lab_data
+  - failed: tests/unit/promo/test_strategy_registration.py::test_reopen_preserves_exact_receipt_and_original_source_not_global_startup_head
+  - failed: tests/unit/promo/test_strategy_registration.py::test_same_content_replay_preserves_original_provenance_before_later_source_lookup
+  - failed: tests/unit/promo/test_strategy_registration.py::test_concurrent_same_writer_requests_publish_one_original_registration
+  - failed: tests/unit/promo/test_strategy_registration.py::test_real_eight_character_sha_collision_refuses_different_full_content
+  - failed: tests/unit/promo/test_strategy_registration.py::test_missing_original_publication_leaves_no_registration_or_audit
+  - failed: tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[lineage_id]
+  - failed: tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[change_class]
+  - failed: tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[risk_plan_ref]
+  - failed: tests/unit/promo/test_strategy_registration.py::test_original_published_rule_must_match_shared_definition_fields[param_values]
+  - failed: tests/unit/promo/test_strategy_registration.py::test_actual_numeric_registration_hash_binds_bounds_grid_and_defaults
+  - failed: tests/unit/promo/test_strategy_registration.py::test_explicit_parent_binds_actual_registered_parent_and_original_rule_parent
+  - failed: tests/unit/promo/test_strategy_registration.py::test_original_rule_parent_does_not_invent_a_registered_strategy_parent
+  - failed: tests/unit/promo/test_strategy_registration.py::test_missing_or_unrelated_registered_parent_refuses_without_writes
+  - failed: tests/unit/promo/test_strategy_registration.py::test_explicit_definition_byte_budget_is_applied_on_issue_and_stored_reads
+  - failed: tests/unit/promo/test_strategy_registration.py::test_original_deadline_ends_inside_original_rule_read_and_rolls_back
+  - failed: tests/unit/promo/test_strategy_registration.py::test_deadline_after_insert_rolls_back_audit_and_registration_together
+  - failed: tests/unit/promo/test_strategy_registration.py::test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt
+  - failed: tests/unit/promo/test_strategy_registration.py::test_pending_read_preserves_caller_physical_budget_and_replay_never_grants_writes
+  - failed: tests/unit/learn/runtime/test_registered_rules.py::test_original_deadline_interrupts_the_actual_native_registration_query
+RED DIAG-P14-POLICY-ROOT-4CA8EF-XB-20261203: pytest-B: 21 finding(s)

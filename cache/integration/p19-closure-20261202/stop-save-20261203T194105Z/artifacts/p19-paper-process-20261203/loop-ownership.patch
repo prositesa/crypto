@@ -1,0 +1,69 @@
+diff --git a/tests/integration/service/test_p19_paper_process_recovery.py b/tests/integration/service/test_p19_paper_process_recovery.py
+index bc6edefab0..297056d912 100644
+--- a/tests/integration/service/test_p19_paper_process_recovery.py
++++ b/tests/integration/service/test_p19_paper_process_recovery.py
+@@ -308,6 +308,23 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                     core_handle, core_cut = await core.run(
+                         lambda writer: (writer, _audit_cut(writer, clock))
+                     )
++                    # Observe the original desk on its admitted event loop, before
++                    # holding PAPER's physical read. Its immutable records are DATA
++                    # for comparison with the later census, not a later desk read.
++                    (cover,) = runtime.require_native_protection()._owner.desk.covers()
++                    verified_status = cover.status
++                    assert verified_status is ProtectionStatus.VERIFIED
++                    verified_trade, verified_algo = cover.trade, cover.algo
++                    assert verified_algo is not None
++                    verified_at = verified_trade.protection_verified_mono_ns
++                    assert verified_at is not None
++                    protection_observed_at = clock.monotonic_ns()
++                    assert verified_at <= protection_observed_at < horizon_ns
++                    assert verified_trade.entry_client_id == terminal.client_id
++                    assert verified_trade.filled_quantity == terminal.cumulative_quantity
++                    assert {order_id for order_id, _ in verified_trade.fill_ids} == {
++                        terminal.order_id
++                    }
+                     read_code = next(
+                         value
+                         for value in type(paper).native_flat_history.__code__.co_consts
+@@ -323,6 +340,8 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                         if actual is not read_code:
+                             return
+                         _stage("census-physical")
++                        census_observed_at = clock.monotonic_ns()
++                        assert protection_observed_at <= census_observed_at < horizon_ns
+                         assert isinstance(value, _NativeFlatHistory)
+                         assert value.writer is not None
+                         writer = value.writer()
+@@ -333,6 +352,8 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                         (engine,) = saved.transition.state.engines
+                         assert engine.quantity > 0
+                         assert engine.fills
++                        assert verified_trade.open_quantity == engine.quantity
++                        assert {fill.order_id for fill in engine.fills} == {terminal.order_id}
+                         assert value.financial.fill_ids
+                         retained = [
+                             row
+@@ -349,9 +370,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                             and row.status is AlgoStatus.NEW
+                         ]
+                         assert stops
+-                        covers = runtime.require_native_protection()._owner.desk.covers()
+-                        assert len(covers) == 1
+-                        assert covers[0].status is ProtectionStatus.VERIFIED
++                        assert verified_algo.request.client_id in stops
+                         assert len(submissions) == 1
+                         assert protective
+                         assert controlled.crossed is not None
+@@ -373,7 +392,10 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                             "filled_quantity": str(terminal.cumulative_quantity),
+                             "position_quantity": str(engine.quantity),
+                             "protection_clients": stops,
+-                            "protection_status": covers[0].status.value,
++                            "protection_status": verified_status.value,
++                            "protection_verified_mono_ns": verified_at,
++                            "protection_observed_mono_ns": protection_observed_at,
++                            "census_observed_mono_ns": census_observed_at,
+                             "peer_crossed": controlled.crossed,
+                             "protective_submissions": len(protective),
+                             "identities": _database_identities(settings),

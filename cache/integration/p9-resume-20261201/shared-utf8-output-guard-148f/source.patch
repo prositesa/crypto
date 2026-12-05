@@ -1,0 +1,55 @@
+diff --git a/src/trader_safebox/attestd/start_health.py b/src/trader_safebox/attestd/start_health.py
+index 279b598113..ccea1d978b 100644
+--- a/src/trader_safebox/attestd/start_health.py
++++ b/src/trader_safebox/attestd/start_health.py
+@@ -60,7 +60,7 @@ def _request(
+ 
+ 
+ def _birth() -> int:
+-    raw = Path("/proc/self/stat").read_text(encoding="ascii")
++    raw = Path("/proc/self/stat").read_text(encoding="utf-8")
+     return int(raw[raw.rindex(")") + 2 :].split()[19])
+ 
+ 
+@@ -99,7 +99,7 @@ class LocalStartHealth:
+         facts = [listener.local_health() for listener in self._listeners]
+         if {row["name"] for row in facts} != {"sbox.sock", "root.sock", "web.sock", "attest.sock"}:
+             raise LocalHealthError("SBOX_START_LISTENERS_REFUSED")
+-        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
++        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+         if _BOOT.fullmatch(boot) is None:
+             raise LocalHealthError("SBOX_START_BOOT_REFUSED")
+         try:
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 359837fd9d..85e62cc140 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -1983,7 +1983,7 @@ sha256 = "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0"
+ [[file]]
+ path = "src/trader_safebox/attestd/start_health.py"
+ kind = "FILE"
+-sha256 = "e4f95c605cabd76d30d60e6d7ac368c7ad776c6d8fcfbea2712e2029ba4f31d9"
++sha256 = "fb1b95c387786ff935391630cc6bc9ecb8a2e67896b60073b1c30bbccc98c9c9"
+ 
+ 
+ [[file]]
+diff --git a/tests/support/paper_brain_policy.py b/tests/support/paper_brain_policy.py
+index 10adfd0d24..c6665477b2 100644
+--- a/tests/support/paper_brain_policy.py
++++ b/tests/support/paper_brain_policy.py
+@@ -26,6 +26,7 @@ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import RUNNER_UID_OF, BrainJob, BrainRuntime
+ from trader.config.keys import AI_AAL_RECOVER_HOLD_S, AI_HEALTH_EVIDENCE_MAX_AGE_S
++from trader.config.secret_scan import brain_output_has_secret
+ from trader.sys.service import brain_admin as admin
+ from trader_domain import brain_adminwire as aw
+ from trader_domain.ai_health import BoundAiHealth
+@@ -269,6 +270,7 @@ async def healthy_external_brain(
+                 {_P: spec},
+                 models,
+                 prompt_guard=lambda _text: False,
++                output_guard=brain_output_has_secret,
+                 charter_hash=None,
+             )
+             async with status_data.owned_runtime(runtime, context_root, root) as owner:

@@ -1,0 +1,12 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 067f5245615513b376b854df41091fcbed0ad11b merge-base 067f52456, HEAD 436b21fd9, 162 changed files (152 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-436b21fd91-te_n4v1e
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=436b21fd91
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1680: src/trader/config/keys.py sha256=ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2101: src/trader/store/repos/paper.py sha256=3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13 verified against the published P5 product
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - tests/unit/store/test_learn_realism_pages.py:236: unpinned subject constant trader.store.repos.events.MAX_EVENT_BATCH in fixture/row/oracle
+ - guard (text encoding, 8d): tests/unit/paper/test_native_measurements.py:72 ENC-3 .read_text(): encoding 'ascii'; leg B's ENC tripwire refuses it: name encoding='utf-8'

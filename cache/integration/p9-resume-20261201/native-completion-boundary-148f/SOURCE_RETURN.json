@@ -1,0 +1,357 @@
+{
+  "base": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "claim": "da0f7014acf702913d01d9199264d5b5b740b7c3",
+  "head": "aaf39b6887ac603bf1d3586ca37cd8e8488b6d02",
+  "tree": "c58239f24b5813240199aaa2b99df8c3956d61d0",
+  "branch": "codex/p9-native-boundary-148f",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-native-boundary-148f",
+  "grade": "SOURCE_CANDIDATE_HOST_STATIC_GREEN_FUNCTIONAL_UNRUN",
+  "review": "PENDING_SAME_INTEGRATED_REVIEW_DELTA",
+  "files": {
+    "src/trader_safebox/attestd/call_fault_execution.py": {
+      "before_blob": "33e07c9a14760615a61715ad88afd28e28c03307",
+      "after_blob": "985fcaa6b0f543d586542b4fbe0fcb688b72ed5a",
+      "before_sha256": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+      "after_sha256": "dea5d2138289acf82b8ce6ec5a5128bb738a18ff58f7b295b6ced9c6ccc9a246",
+      "bytes": 10256
+    },
+    "src/trader_safebox/attestd/native_terminal_contract_proposal.py": {
+      "before_blob": "ae3df4a5c3bad07dd5b69f824e495c0237e9142d",
+      "after_blob": "c30ee5102bb781e327131867c5596d0c561e3a3c",
+      "before_sha256": "2e4951027a9a07d549218af2fb8ef06bc9af06645fbdfcff0dd251144d2ceec5",
+      "after_sha256": "dc45dfa9fbc161aa58374acc763c254d964c1a1cdc60dc963a591cf1bca92ecf",
+      "bytes": 4641
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "before_blob": "8bea10825f3227dc39e984d07096fad93d4758d2",
+      "after_blob": "b91888d7757bf34508d5b713fb8196b30266ab86",
+      "before_sha256": "9c62781d33dbc88a1fdf911c794ee9174694fbaf119082d0b26e06c4c0fe89a6",
+      "after_sha256": "8ae60cf10667a9ffd7b8dd34eed86704491ee678dfd5df202f8ec3b4c19b928e",
+      "bytes": 49055
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "before_blob": "359837fd9d998a5753451184430d73e96285cda6",
+      "after_blob": "10b2451bf6e8bbc86f03d21315399667c536e972",
+      "before_sha256": "1fe6cc1bf4cd492f8f8fb030599c89a62a3fd8eeeb24f57295e8cbf548913335",
+      "after_sha256": "37be48233489ec750e3667d7569201d13593059f47d3dfae07e07b316800a508",
+      "bytes": 52323
+    },
+    "tests/safebox/attestd/test_tool_fault_cancellation.py": {
+      "before_blob": null,
+      "after_blob": "106eb8cab6fb9dfd80e3e4a8c44d8ea1a1081ba3",
+      "before_sha256": null,
+      "after_sha256": "6c396aa1b5403b422282d19d77487f1c41117101a169e9fc24d971b102a0ffa0",
+      "bytes": 8494
+    },
+    "tests/unit/brain/test_native_terminal_issuer.py": {
+      "before_blob": null,
+      "after_blob": "daf5fb8a696c90b08fbccb8447e967878843ac5d",
+      "before_sha256": null,
+      "after_sha256": "09e9ed1eca772b1775c93fdc6707bc643fe135b00cd306de110aa29c15ced096",
+      "bytes": 6628
+    }
+  },
+  "static_checks": {
+    "compile": {
+      "exit": 0,
+      "files": 5
+    },
+    "ruff": {
+      "exit": 0,
+      "elapsed_seconds": 4.784,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/call_fault_execution.py",
+        "tests/unit/brain/test_native_terminal_issuer.py",
+        "tests/safebox/attestd/test_tool_fault_cancellation.py"
+      ],
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "log_bytes": 19
+    },
+    "format": {
+      "exit": 0,
+      "elapsed_seconds": 4.778,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/call_fault_execution.py",
+        "tests/unit/brain/test_native_terminal_issuer.py",
+        "tests/safebox/attestd/test_tool_fault_cancellation.py"
+      ],
+      "log_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "log_bytes": 26
+    },
+    "mypy": {
+      "exit": 0,
+      "elapsed_seconds": 22.928,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--no-incremental",
+        "--no-sqlite-cache",
+        "--cache-dir=NUL",
+        "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/call_fault_execution.py",
+        "tests/unit/brain/test_native_terminal_issuer.py",
+        "tests/safebox/attestd/test_tool_fault_cancellation.py"
+      ],
+      "log_sha256": "e317872697c2cbfdefa321527a6efe73290dff3a390b0fa8723b87092eccba6a",
+      "log_bytes": 43
+    }
+  },
+  "source_unchanged_during_checks": true,
+  "measured_before": {
+    "source": "888b1fe3eb42b9511ddbea32980b22f4803527ae",
+    "passed": 4013,
+    "failed": 12,
+    "archive_sha256": "ca534fb34849134d97e85d1f1474856821cf0f7329885cbac3237defd9316b7f",
+    "owned_causes": [
+      "AR-SB-01 and frozen closure: completion issuer/server imported Core modules",
+      "test_call_fault::test_cancellation_waits_for_owner_then_releases_lease_without_a_reply: new bare child CancelledError loses original server token"
+    ],
+    "other_causes": "Root owns classification/repair of unaffected architecture/hardening findings; no guard edits here"
+  },
+  "issuer_contract": {
+    "type": "NativeCallTerminalV1(call_payload_sha256:str, terminal:SAME TerminalReceipt, call_output_document:bytes|None)",
+    "completion_return": "dict[str,object] of call_payload_sha256/reason/wait_status/peak_rss_bytes/exit_code/signal",
+    "native_validation": "Existing helper_client.decode_terminal; exact derived exit/signal type+value agreement; same actual receipt object retained",
+    "bounds": {
+      "hash": "64 lowercase hex",
+      "wait_status": "terminal raw waitpid 0..65535",
+      "peak_rss_bytes": "strict int 0..2**63-1",
+      "exit_code": "None or exact derived int 0..255",
+      "signal": "None or exact derived int 1..64",
+      "output_document": "None or ASCII bytes length0..512*1024; agrees with unchanged Core MAX_FRAME_BYTES field bound"
+    },
+    "envelope_keys": [
+      "type",
+      "version",
+      "native_completion",
+      "output_document",
+      "output_sha256",
+      "unavailable_reason",
+      "unavailable_code"
+    ],
+    "type_value": "call.output",
+    "version_value": "1",
+    "unavailable_reasons": [
+      "PROV.SANDBOX_UNAVAILABLE",
+      "PROV.CLI_ERROR",
+      "PROV.CANCELLED"
+    ],
+    "unavailable_codes": [
+      "native_output_unavailable",
+      "attestation_unacknowledged"
+    ],
+    "json_flags": {
+      "ensure_ascii": true,
+      "sort_keys": true,
+      "separators": [
+        ",",
+        ":"
+      ],
+      "allow_nan": false
+    },
+    "authority": "Primitive producer only. SAME trusted closed HelperExecution/TerminalReceipt and authenticated original peer/request/FD checks remain required. No second receipt authority or model-output parser."
+  },
+  "cancellation_contract": {
+    "single": "Retain the actual observed CancelledError; after shielded original cleanup succeeds re-raise that same object. Existing server7607 token/count filter stays exact. Outer caller cancellation remains visible.",
+    "repeated_handler": "Original server7607 joins the same work task without forwarding handler cancellation again. Its filter is unchanged.",
+    "multiple_observed_child_cancels": "Retain every observed CancelledError object; after original owner cleanup return a BaseExceptionGroup when more than one was observed. No new bare cancellation and no silently discarded extra error.",
+    "owner_cancelled": "A cancelled owner task is done but no successful ToolFault observation/receipt is produced. The observed cancellation propagates; finish does not set its successful flag. Task cancellation alone is no physical retirement proof.",
+    "ordinary_cleanup_fault": "Preserve generic ExecutionHeldError(session cleanup failed) from None. With pending cancellation, both actual cancellation objects and the redacted cleanup failure remain visible in a group.",
+    "base_exception_group": "Existing escaping BaseExceptionGroup is preserved, grouped with pending actual cancellation objects when needed; no broad BaseException catch was added.",
+    "cleanup_order": "Descriptor release and original completion task join remain in the existing finish path. No new timer, task, queue, retry or early lease release."
+  },
+  "preservation": {
+    "base": "148f1165e05cd2efa93b5e347228701ee43730d1",
+    "manifest_subjects": [
+      {
+        "path": "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+        "before": "2e4951027a9a07d549218af2fb8ef06bc9af06645fbdfcff0dd251144d2ceec5",
+        "after": "dc45dfa9fbc161aa58374acc763c254d964c1a1cdc60dc963a591cf1bca92ecf"
+      },
+      {
+        "path": "src/trader_safebox/attestd/server.py",
+        "before": "9c62781d33dbc88a1fdf911c794ee9174694fbaf119082d0b26e06c4c0fe89a6",
+        "after": "8ae60cf10667a9ffd7b8dd34eed86704491ee678dfd5df202f8ec3b4c19b928e"
+      },
+      {
+        "path": "src/trader_safebox/attestd/call_fault_execution.py",
+        "before": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+        "after": "dea5d2138289acf82b8ce6ec5a5128bb738a18ff58f7b295b6ced9c6ccc9a246"
+      },
+      {
+        "path": "tests/safebox/attestd/test_tool_fault_cancellation.py",
+        "before": null,
+        "after": "6c396aa1b5403b422282d19d77487f1c41117101a169e9fc24d971b102a0ffa0"
+      }
+    ],
+    "foreign_manifest_rows_exact": 335,
+    "lock_records_exact": true,
+    "server_filter_and_legacy_methods_exact": [
+      "_join_admitted",
+      "_admitted_error",
+      "AttestServer._executed",
+      "AttestServer._executed_reply",
+      "AttestServer._reply",
+      "AttestServer._send"
+    ],
+    "old_failed_test_byte_exact": {
+      "path": "tests/safebox/attestd/test_call_fault.py",
+      "sha256": "146de8e7e0fcce6b45f2d31ca88969c8268668c25a7f0ba7cc7484af8d2545aa"
+    },
+    "core_mirror_byte_exact": {
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256": "63b399ae7c125ef4dc0f0e463cb63cbb3e9433c5ffb1b5fc26fb1ef2072f583b"
+    },
+    "call_fault_changed_functions": [
+      "_join_owner"
+    ],
+    "imports_within_existing_frozen_policy": [
+      {
+        "path": "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+        "modules": [
+          "__future__",
+          "hashlib",
+          "json",
+          "re",
+          "dataclasses",
+          "typing",
+          "trader_safebox.attestd.helper_client",
+          "trader_safebox.attestd.protocol",
+          "trader_safebox.attestd.server"
+        ]
+      },
+      {
+        "path": "src/trader_safebox/attestd/server.py",
+        "modules": [
+          "asyncio",
+          "hashlib",
+          "math",
+          "os",
+          "re",
+          "socket",
+          "struct",
+          "collections.abc",
+          "dataclasses",
+          "typing",
+          "trader_safebox",
+          "trader_safebox.attestd",
+          "trader_safebox.attestd.account_protocol",
+          "trader_safebox.attestd.answer",
+          "trader_safebox.attestd.call_fault_execution",
+          "trader_safebox.attestd.drain",
+          "trader_safebox.attestd.helper_client",
+          "trader_safebox.attestd.live_watch",
+          "trader_safebox.attestd.local_render_protocol",
+          "trader_safebox.attestd.native_terminal_contract_proposal",
+          "trader_safebox.attestd.output",
+          "trader_safebox.attestd.output",
+          "trader_safebox.attestd.protocol",
+          "trader_safebox.attestd.render",
+          "trader_safebox.attestd.render",
+          "trader_safebox.attestd.reply",
+          "trader_safebox.attestd.signin",
+          "trader_safebox.attestd.slots",
+          "trader_safebox.attestd.spawn_profile",
+          "trader_safebox.attestd.status_protocol",
+          "trader_safebox.attestd.account_execution",
+          "trader_safebox.attestd.status_execution",
+          "trader_safebox.attestd.status_execution",
+          "trader_safebox.attestd.account_execution"
+        ]
+      },
+      {
+        "path": "src/trader_safebox/attestd/call_fault_execution.py",
+        "modules": [
+          "asyncio",
+          "os",
+          "socket",
+          "contextlib",
+          "dataclasses",
+          "typing",
+          "trader_safebox.attestd.protocol",
+          "trader_safebox.attestd.spawn_profile",
+          "trader_safebox.attestd.tool_watch"
+        ]
+      }
+    ],
+    "analysis_grade": "SOURCE_STATIC_ONLY_NOT_FROZEN_TEST_EXECUTION"
+  },
+  "byte_equivalence": {
+    "evidence": "New Core mirror interop corpus compares exact completion_document and positive/refusal envelope bytes against unchanged Core models/canonical_bytes. Existing genuine server sealed-FD/zero-FD controls remain unchanged.",
+    "status": "CONTROLS_WRITTEN_UNRUN_NO_WINDOWS_TESTS",
+    "legacy_none_route": "server _executed/_executed_reply/_reply/_send unchanged, and Core mirror byte-exact. No measured runtime byte claim on this new source."
+  },
+  "tests": [
+    "tests/unit/brain/test_native_terminal_issuer.py",
+    "tests/safebox/attestd/test_tool_fault_cancellation.py",
+    "tests/safebox/attestd/test_call_fault.py unchanged original failed/safety cases",
+    "tests/safebox/attestd/test_native_completion.py unchanged actual producer/FD cases",
+    "tests/safebox/attestd/test_native_completion_cancellation.py and test_native_completion_lifecycle.py unchanged7607 cases"
+  ],
+  "limits": "No Root source adoption, new review stream, Linux/native/runtime/paid/private calls, deployment or sync watcher. All cohort time/physical retirement/PAPER/FULL/restart qualifications remain OPEN.",
+  "formatter_note": "ruff.exe direct writes received Windows AccessDenied. Ruff stdin safe fixes/formatting output was written by authorized Cpython in this owned worktree; no ACL or guard was changed.",
+  "artifacts": {
+    "after-statics.json": {
+      "bytes": 2354,
+      "sha256": "ca78ed7b58a136a78dbb76dfc71b6df064a84e2a2937aeb0c74af45159fd7713"
+    },
+    "before-statics.json": {
+      "bytes": 201,
+      "sha256": "885f2734ebdb59372e894f2dc13808f895fb63d7e4dd8b226d4ce9acfe5a29fa"
+    },
+    "format-after.log": {
+      "bytes": 26,
+      "sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1"
+    },
+    "format-before.log": {
+      "bytes": 36467,
+      "sha256": "39cf57d9a2b7fab0024630f41349c6960ee02f5e95a11f01862b170bc72b2d80"
+    },
+    "function-index.json": {
+      "bytes": 7184,
+      "sha256": "d333a7f64735b62e656aa58a921b1359852bc143cc0a793d335312d8648324b9"
+    },
+    "mypy-after.log": {
+      "bytes": 43,
+      "sha256": "e317872697c2cbfdefa321527a6efe73290dff3a390b0fa8723b87092eccba6a"
+    },
+    "mypy-before.log": {
+      "bytes": 1150,
+      "sha256": "c26279d16c775cdaeb3b0ab198f07d592e2e332148637068e3a6e965d2a1d236"
+    },
+    "preservation.json": {
+      "bytes": 4023,
+      "sha256": "aa11d077e686ca7756a9df8a4177b4b35ab2adf50cce1897c90d3313e9874605"
+    },
+    "ruff-after.log": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "ruff-before.log": {
+      "bytes": 12125,
+      "sha256": "9d4ead752375c0628265b3d743497f46ecfd6a6a20533c1b3114cfb73d9c285e"
+    },
+    "source.patch": {
+      "bytes": 26916,
+      "sha256": "ad4de326e94a6d8af68be562b932a1e1eb15531fe22be3249d7b9535b18790d8"
+    }
+  },
+  "remote_ref": "refs/heads/codex/p9-native-boundary-148f",
+  "remote_head_verified": "aaf39b6887ac603bf1d3586ca37cd8e8488b6d02",
+  "working_tree_verified_clean": true,
+  "linux_native_runtime_jobs_by_this_task": 0,
+  "sync_disposition": "Deferred to parent/original sole coordinator; no watcher or sync attempt created."
+}

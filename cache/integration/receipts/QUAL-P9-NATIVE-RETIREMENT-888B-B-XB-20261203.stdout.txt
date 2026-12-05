@@ -1,0 +1,543 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/hardening tests/safebox/attestd/test_account_status_operation.py tests/safebox/attestd/test_backend_profile_held.py tests/safebox/attestd/test_call_fault.py tests/safebox/attestd/test_charter_binding.py tests/safebox/attestd/test_execution.py tests/safebox/attestd/test_helper_terminal_eof.py tests/safebox/attestd/test_live_watch.py tests/safebox/attestd/test_native_completion.py tests/safebox/attestd/test_native_completion_cancellation.py tests/safebox/attestd/test_native_completion_lifecycle.py tests/safebox/attestd/test_production_inputs.py tests/safebox/attestd/test_server.py tests/safebox/attestd/test_server_output.py tests/safebox/attestd/test_signin_server.py tests/safebox/frozen tests/unit/brain/test_native_charter_binding_pipeline.py
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+...F.................................................................... [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+..............................................F..F..F................... [ 23%]
+.....................F.................................................. [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+.......................................................Timeout (0:02:00)!
+Thread 0x00007153d8ff96c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007153d9ffb6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007153d97fa6c0 [fake-server-acc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 298 in accept
+  File "/work/tests/contract/transport/fake_server.py", line 471 in _accept_loop
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000715429eb9380 [python] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 248 in next_line
+  File "/work/tests/unit/store/support.py", line 297 in read_line
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 105 in _recover
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 232 in run_original_simulation_campaign
+  File "/work/tests/hardening/h2/test_real_child_kill_loop.py", line 14 in test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+................. [ 42%]
+...........................................F............................ [ 44%]
+................................................................F....... [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+...F.................................................................... [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+.................F...................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+..............F......................................................... [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+..............................F.F....................................... [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.................................................................        [100%]
+=================================== FAILURES ===================================
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:172: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 883 files, 9687 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle KEPT
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package BROKEN
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database KEPT
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans KEPT
+E     
+E     Contracts: 31 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-SB-01: the safe box imports no trader package
+E     ------------------------------------------------
+E     
+E     trader_safebox is not allowed to import trader_domain:
+E     
+E     -   trader_safebox.attestd.native_terminal_contract_proposal -> trader_domain.brain_wire (l.13)
+E     
+E     -   trader_safebox.attestd.native_terminal_contract_proposal -> trader_domain.canonical_json (l.18)
+E     
+E     -   trader_safebox.attestd.server -> trader_domain.brain_wire (l.34)
+E     
+E     
+E     AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'BROKEN', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=883, edges=9687, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 883 files, 9687 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package BROKEN\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 31 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-SB-01: the safe box imports no trader package\n------------------------------------------------\n\ntrader_safebox is not allowed to import trader_domain:\n\n-   trader_safebox.attestd.native_terminal_contract_proposal -> trader_domain.brain_wire (l.13)\n\n-   trader_safebox.attestd.native_terminal_contract_proposal -> trader_domain.canonical_json (l.18)\n\n-   trader_safebox.attestd.server -> trader_domain.brain_wire (l.34)\n\n\nAR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+tests/architecture/test_tripwires.py:363: in test_every_text_open_and_decode_names_utf8
+    assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E   assert ["src/trader_safebox/attestd/start_health.py:63 [ENC-3] .read_text(): encoding 'ascii'", "src/trader_safebox/attestd/start_health.py:102 [ENC-3] .read_text(): encoding 'ascii'"] == []
+E     
+E     Left contains 2 more items, first extra item: "src/trader_safebox/attestd/start_health.py:63 [ENC-3] .read_text(): encoding 'ascii'"
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_safebox/attestd/start_health.py:63 [ENC-3] .read_text(): '
+E     +     "encoding 'ascii'",
+E     +     'src/trader_safebox/attestd/start_health.py:102 [ENC-3] .read_text(): '
+E     +     "encoding 'ascii'",
+E     + ]
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+tests/architecture/test_tripwires.py:393: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   assert ['src/trader/sys/service/app.py:780 [SCOPE-TRADE] calls begin_close_orders', 'src/trader/sys/service/brain.py:602 [SCOPE-TRADE] defines begin_close_orders', 'src/trader/sys/service/brain.py:870 [SCOPE-TRADE] calls begin_close_orders', 'src/trader_harness/providers/local/ollama.py:20 [SCOPE-NET] imports httpx2', "src/trader_harness/providers/local/ollama.py:35 [SCOPE-STREAM] literal 'POST'", 'src/trader_safebox/attestd/root_publish.py:138 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:32 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:33 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:152 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:162 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:177 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:193 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:210 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:211 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:217 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:218 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:249 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:250 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:391 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:392 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:437 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:438 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:462 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:463 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:479 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:523 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:524 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:525 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:627 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:628 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:697 [SCOPE-CRED] imports cryptography'] == []
+E     
+E     Left contains 31 more items, first extra item: 'src/trader/sys/service/app.py:780 [SCOPE-TRADE] calls begin_close_orders'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/sys/service/app.py:780 [SCOPE-TRADE] calls begin_close_orders',
+E     +     'src/trader/sys/service/brain.py:602 [SCOPE-TRADE] defines '
+E     +     'begin_close_orders',
+E     +     'src/trader/sys/service/brain.py:870 [SCOPE-TRADE] calls '
+E     +     'begin_close_orders',
+E     +     'src/trader_harness/providers/local/ollama.py:20 [SCOPE-NET] imports '
+E     +     'httpx2',
+E     +     'src/trader_harness/providers/local/ollama.py:35 [SCOPE-STREAM] literal '
+E     +     "'POST'",
+E     +     'src/trader_safebox/attestd/root_publish.py:138 [SCOPE-CRED] imports '
+E     +     'cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:32 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:33 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:152 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:162 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:177 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:193 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:210 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:211 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:217 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:218 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:249 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:250 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:391 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:392 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:437 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:438 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:462 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:463 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:479 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:523 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:524 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:525 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:627 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:628 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:697 [SCOPE-CRED] imports cryptography',
+E     + ]
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+tests/architecture/test_tripwires.py:448: in test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    assert _render(apply_grants(stream, allowed)) == []
+E   assert ["src/trader_harness/providers/local/ollama.py:35 [SCOPE-STREAM] literal 'POST'"] == []
+E     
+E     Left contains one more item: "src/trader_harness/providers/local/ollama.py:35 [SCOPE-STREAM] literal 'POST'"
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_harness/providers/local/ollama.py:35 [SCOPE-STREAM] literal '
+E     +     "'POST'",
+E     + ]
+_______________ test_packages_that_a_later_phase_owns_are_empty ________________
+tests/architecture/test_tripwires.py:1308: in test_packages_that_a_later_phase_owns_are_empty
+    assert _render(findings) == []
+E   AssertionError: assert ['trader_harness/providers/local/backend.py:1 [SCOPE-EMPTY] module in an empty package', 'trader_harness/providers/local/ollama.py:1 [SCOPE-EMPTY] module in an empty package', 'trader_harness/providers/local/rendered.py:1 [SCOPE-EMPTY] module in an empty package'] == []
+E     
+E     Left contains 3 more items, first extra item: 'trader_harness/providers/local/backend.py:1 [SCOPE-EMPTY] module in an empty package'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'trader_harness/providers/local/backend.py:1 [SCOPE-EMPTY] module in an '
+E     +     'empty package',
+E     +     'trader_harness/providers/local/ollama.py:1 [SCOPE-EMPTY] module in an '
+E     +     'empty package',
+E     +     'trader_harness/providers/local/rendered.py:1 [SCOPE-EMPTY] module in an '
+E     +     'empty package',
+E     + ]
+________ test_h3_g06_a_pa2_hello_from_an_unpinned_key_is_refused[core] _________
+tests/hardening/h3/test_gate_adversary.py:564: in test_h3_g06_a_pa2_hello_from_an_unpinned_key_is_refused
+    with pytest.raises(AdmissionError, match="kernel peer refused"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'kernel peer refused'
+E     Actual message: 'kernel peer credentials unavailable'
+_____ test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin _____
+tests/hardening/h3/test_tripwire_mutations.py:304: in test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+    tt.test_step_1b_scope_law_holds_in_src()  # the attacker's grant hides the finding
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/architecture/test_tripwires.py:393: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   assert ['src/trader/sys/service/app.py:780 [SCOPE-TRADE] calls begin_close_orders', 'src/trader/sys/service/brain.py:602 [SCOPE-TRADE] defines begin_close_orders', 'src/trader/sys/service/brain.py:870 [SCOPE-TRADE] calls begin_close_orders', 'src/trader_harness/providers/local/ollama.py:20 [SCOPE-NET] imports httpx2', "src/trader_harness/providers/local/ollama.py:35 [SCOPE-STREAM] literal 'POST'", 'src/trader_safebox/attestd/root_publish.py:138 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:32 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:33 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:152 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:162 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:177 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:193 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:210 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:211 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:217 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:218 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:249 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:250 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:391 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:392 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:437 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:438 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:462 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:463 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:479 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:523 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:524 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:525 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:627 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:628 [SCOPE-CRED] imports cryptography', 'src/trader_safebox/vault/tls_ca.py:697 [SCOPE-CRED] imports cryptography'] == []
+E     
+E     Left contains 31 more items, first extra item: 'src/trader/sys/service/app.py:780 [SCOPE-TRADE] calls begin_close_orders'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/sys/service/app.py:780 [SCOPE-TRADE] calls begin_close_orders',
+E     +     'src/trader/sys/service/brain.py:602 [SCOPE-TRADE] defines '
+E     +     'begin_close_orders',
+E     +     'src/trader/sys/service/brain.py:870 [SCOPE-TRADE] calls '
+E     +     'begin_close_orders',
+E     +     'src/trader_harness/providers/local/ollama.py:20 [SCOPE-NET] imports '
+E     +     'httpx2',
+E     +     'src/trader_harness/providers/local/ollama.py:35 [SCOPE-STREAM] literal '
+E     +     "'POST'",
+E     +     'src/trader_safebox/attestd/root_publish.py:138 [SCOPE-CRED] imports '
+E     +     'cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:32 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:33 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:152 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:162 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:177 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:193 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:210 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:211 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:217 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:218 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:249 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:250 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:391 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:392 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:437 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:438 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:462 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:463 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:479 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:523 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:524 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:525 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:627 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:628 [SCOPE-CRED] imports cryptography',
+E     +     'src/trader_safebox/vault/tls_ca.py:697 [SCOPE-CRED] imports cryptography',
+E     + ]
+_________ test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin __________
+tests/hardening/h5/test_hsuites_kills.py:92: in test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin
+    si1_peers.test_socket_matrix_is_the_accepted_si1_data()  # the real matrix passes its pin
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/gate/test_peers.py:17: in test_socket_matrix_is_the_accepted_si1_data
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == (
+E   AssertionError: assert 'd237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33' == '690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2'
+E     
+E     - 690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2
+E     + d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33
+______ test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01] _______
+tests/hardening/h5/test_mutation_round.py:80: in test_run_row_is_killed_in_the_call_phase
+    assert result.verdict == KILLED, result.describe()
+E   AssertionError: NEW-P5-RECOVERY-CASH-01: BASELINE_RED (the baseline exited 1; tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts did not pass: (('failure', 'trader.agent.brain.runtime.RuntimeRefusedError: OUTPUT_GUARD_UNAVAILABLE\nP5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "RuntimeRefusedError"}]'),))
+E     phase=before returncode=1 timed_out=False failed_cases=1
+E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'trader.agent.brain.runtime.RuntimeRefusedError: OUTPUT_GUARD_UNAVAILABLE\nP5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "RuntimeRefusedError"}]'),)
+E     e
+E                                         ):
+E                                             restored = await restart.start_paper()
+E                                             assert restored is not None
+E                                             recovered_book = restored.require_started_repository().read(
+E                                                 RiskBook.PAPER
+E                                             )
+E                                             assert recovered_book is not None
+E                                             assert recovered_book.cash_holds == original_book.cash_holds
+E                                             assert recovered_book.ledger == original_book.ledger
+E                                             actual_paper = restored._paper
+E                                             assert actual_paper is not None
+E                                             recovered = await actual_paper.native_flat_history()
+E                                             assert recovered.financial is not None
+E                                             assert all(
+E                                                 latest is not None
+E                                                 and any(
+E                                                     engine.quantity != 0
+E                                                     for engine in latest.transition.state.engines
+E                                                 )
+E                                                 for latest in recovered.latest
+E                                             )
+E                             finally:
+E                                 await asyncio.to_thread(reopened.close)
+E         
+E             try:
+E     >           asyncio.run(scenario())
+E     
+E     tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:494: 
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     /usr/local/lib/python3.14/asyncio/runners.py:205: in run
+E         return runner.run(main)
+E                ^^^^^^^^^^^^^^^^
+E     /usr/local/lib/python3.14/asyncio/runners.py:128: in run
+E         return self._loop.run_until_complete(task)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     /usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+E         return future.result()
+E                ^^^^^^^^^^^^^^^
+E     tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:425: in scenario
+E         async with default._default_runtime(initial, monkeypatch) as (owner, _):
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     /usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+E         return await anext(self.gen)
+E                ^^^^^^^^^^^^^^^^^^^^^
+E     tests/unit/service/test_default_paper_full_path.py:160: in _default_runtime
+E         async with healthy_external_brain(
+E     /usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+E         return await anext(self.gen)
+E                ^^^^^^^^^^^^^^^^^^^^^
+E     tests/support/paper_brain_policy.py:285: in healthy_external_brain
+E         await _canary(backend, account)
+E     tests/support/paper_brain_policy.py:154: in _canary
+E         receipt = await runtime.submit(job)
+E                         ^^^^^^^^^^^^^^^^^^^
+E     src/trader/agent/brain/runtime.py:2544: in submit
+E         self._output_guard_owner()
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     self = <trader.agent.brain.runtime.BrainRuntime object at 0x73bdb02f1fd0>
+E     
+E         def _output_guard_owner(self) -> Callable[[str], bool]:
+E             """Unbound composition is HOLD, never an implicit clean output verdict."""
+E             if self._output_guard is None:
+E     >           raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
+E     E           trader.agent.brain.runtime.RuntimeRefusedError: OUTPUT_GUARD_UNAVAILABLE
+E     E           P5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "RuntimeRefusedError"}]
+E     
+E     src/trader/agent/brain/runtime.py:4795: RuntimeRefusedError
+E     =========================== short test summary info ============================
+E     FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+E     1 failed in 15.62s
+E     
+E   assert 'BASELINE_RED' == 'KILLED'
+E     
+E     - KILLED
+E     + BASELINE_RED
+____ test_cancellation_waits_for_owner_then_releases_lease_without_a_reply _____
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/safebox/attestd/test_call_fault.py", line 401, in test_cancellation_waits_for_owner_then_releases_lease_without_a_reply
+  |     asyncio.run(run())
+  |     ~~~~~~~~~~~^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/safebox/attestd/test_call_fault.py", line 395, in run
+  |     await task
+  |   File "/work/src/trader_safebox/attestd/server.py", line 829, in _admitted_connection
+  |     raise failure
+  | BaseExceptionGroup: admitted call and owned cleanup (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/attestd/server.py", line 787, in _admitted_connection
+    |     done, _ = await asyncio.wait(
+    |               ^^^^^^^^^^^^^^^^^^^
+    |         (work, disconnect), return_when=asyncio.FIRST_COMPLETED
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/usr/local/lib/python3.14/asyncio/tasks.py", line 432, in wait
+    |     return await _wait(fs, timeout, return_when, loop)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/asyncio/tasks.py", line 519, in _wait
+    |     await waiter
+    | asyncio.exceptions.CancelledError
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/attestd/server.py", line 432, in failure
+    |     task.result()
+    |     ~~~~~~~~~~~^^
+    |   File "/work/src/trader_safebox/attestd/server.py", line 711, in _reply
+    |     value = await _bound_execution_result(execution, call)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader_safebox/attestd/server.py", line 187, in _bound_execution_result
+    |     return await execution.execute(call)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader_safebox/attestd/call_fault_execution.py", line 255, in execute
+    |     await session.finish()
+    |   File "/work/src/trader_safebox/attestd/call_fault_execution.py", line 172, in finish
+    |     await _join_owner(self._completion)
+    |   File "/work/src/trader_safebox/attestd/call_fault_execution.py", line 54, in _join_owner
+    |     raise asyncio.CancelledError
+    | asyncio.exceptions.CancelledError
+    +------------------------------------
+___ test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock ___
+tests/safebox/frozen/test_boundary.py:118: in test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+    assert findings == []
+E   AssertionError: assert ['src/trader_safebox/attestd/native_terminal_contract_proposal.py:13 imports trader_domain.brain_wire', 'src/trader_safebox/attestd/native_terminal_contract_proposal.py:18 imports trader_domain.canonical_json', 'src/trader_safebox/attestd/server.py:34 imports trader_domain.brain_wire'] == []
+E     
+E     Left contains 3 more items, first extra item: 'src/trader_safebox/attestd/native_terminal_contract_proposal.py:13 imports trader_domain.brain_wire'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_safebox/attestd/native_terminal_contract_proposal.py:13 '
+E     +     'imports trader_domain.brain_wire',
+E     +     'src/trader_safebox/attestd/native_terminal_contract_proposal.py:18 '
+E     +     'imports trader_domain.canonical_json',
+E     +     'src/trader_safebox/attestd/server.py:34 imports trader_domain.brain_wire',
+E     + ]
+__ test_importing_every_safe_box_module_loads_no_trader_and_no_other_package ___
+tests/safebox/frozen/test_boundary.py:153: in test_importing_every_safe_box_module_loads_no_trader_and_no_other_package
+    assert loaded & TRADER_PACKAGES == set()
+E   AssertionError: assert {'trader_domain'} == set()
+E     
+E     Extra items in the left set:
+E     'trader_domain'
+E     
+E     Full diff:
+E     - set()
+E     + {
+E     +     'trader_domain',
+E     + }
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+FAILED tests/hardening/h3/test_gate_adversary.py::test_h3_g06_a_pa2_hello_from_an_unpinned_key_is_refused[core]
+FAILED tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+FAILED tests/hardening/h5/test_hsuites_kills.py::test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]
+FAILED tests/safebox/attestd/test_call_fault.py::test_cancellation_waits_for_owner_then_releases_lease_without_a_reply
+FAILED tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+FAILED tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package
+12 failed, 4013 passed in 7169.93s (1:59:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T14:11:18.888647+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 552144, "steps": {"snapshot": {"exit": 0, "seconds": 78.9, "tail": "{\"files\": 2963, \"directories\": 209, \"skipped\": 0}", "files": 2963, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7176.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 4013}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "6f2ed3b4f0d1126eb30ce5578963db1dc9602811653e13a6b1db8cbd01d3dd0e", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 883 files, 9687 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle KEPT", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package BROKEN", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database KEPT", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans KEPT", "E", "E     Contracts: 31 kept, 1 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-SB-01: the safe box imports no trader package", "E     ------------------------------------------------", "E", "E     trader_safebox is not allowed to import trader_domain:", "E", "E     -   trader_safebox.attestd.native_terminal_contract_proposal -> trader_domain.brain_wire (l.13)", "E", "E     -   trader_safebox.attestd.native_terminal_contract_proposal -> trader_domain.canonical_json (l.18)", "E", "E     -   trader_safebox.attestd.server -> trader_domain.brain_wire (l.34)", "E", "E", "E     AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.", "E", "E     LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_ctl\":", "E", "E   assert 1 == 0", "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "d3491d3eaaf1ac657e346ef982ecbce18d73b0ccdfdea34db2b4899c67f2ec23", "lines": ["E   assert [\"src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []", "E", "E     Left contains 2 more items, first extra item: \"src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): encoding 'ascii'\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): '", "E     +     \"encoding 'ascii'\",", "E     +     'src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): '", "E     +     \"encoding 'ascii'\",", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "1c933b1ab3651dc494cd5591fefa0e9a3647bd7803edf678624ad779a49bebdd", "lines": ["E   assert ['src/trader/sys/service/app.py:N [SCOPE-TRADE] calls begin_close_orders', 'src/trader/sys/service/brain.py:N [SCOPE-TRADE] defines begin_close_orders', 'src/trader/sys/service/brain.py:N [SCOPE-TRADE] calls begin_close_orders', 'src/trader_harness/providers/local/ollama.py:N [SCOPE-NET] imports httpx2', \"src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal 'POST'\", 'sr", "E", "E     Left contains 31 more items, first extra item: 'src/trader/sys/service/app.py:N [SCOPE-TRADE] calls begin_close_orders'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/sys/service/app.py:N [SCOPE-TRADE] calls begin_close_orders',", "E     +     'src/trader/sys/service/brain.py:N [SCOPE-TRADE] defines '", "E     +     'begin_close_orders',", "E     +     'src/trader/sys/service/brain.py:N [SCOPE-TRADE] calls '", "E     +     'begin_close_orders',", "E     +     'src/trader_harness/providers/local/ollama.py:N [SCOPE-NET] imports '", "E     +     'httpx2',", "E     +     'src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal '", "E     +     \"'POST'\",", "E     +     'src/trader_safebox/attestd/root_publish.py:N [SCOPE-CRED] imports '", "E     +     'cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "60994442296ca117279dfe6538b21875acf56b13196aabf87628448d30613a95", "lines": ["E   assert [\"src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal 'POST'\"] == []", "E", "E     Left contains one more item: \"src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal 'POST'\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal '", "E     +     \"'POST'\",", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty", "kind": "failed", "fingerprint": "e04259f59f34ee6665bad024b16c04bc06a2b56dc977afeb2eb5da44e728bdb6", "lines": ["E   AssertionError: assert ['trader_harness/providers/local/backend.py:N [SCOPE-EMPTY] module in an empty package', 'trader_harness/providers/local/ollama.py:N [SCOPE-EMPTY] module in an empty package', 'trader_harness/providers/local/rendered.py:N [SCOPE-EMPTY] module in an empty package'] == []", "E", "E     Left contains 3 more items, first extra item: 'trader_harness/providers/local/backend.py:N [SCOPE-EMPTY] module in an empty package'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'trader_harness/providers/local/backend.py:N [SCOPE-EMPTY] module in an '", "E     +     'empty package',", "E     +     'trader_harness/providers/local/ollama.py:N [SCOPE-EMPTY] module in an '", "E     +     'empty package',", "E     +     'trader_harness/providers/local/rendered.py:N [SCOPE-EMPTY] module in an '", "E     +     'empty package',", "E     + ]"]}, {"id": "tests/hardening/h3/test_gate_adversary.py::test_h3_g06_a_pa2_hello_from_an_unpinned_key_is_refused[core]", "kind": "failed", "fingerprint": "b586a990b10b4c0cf9bd024e6737ba9a13fd93d8e1dbca3d0e929dae8eb37633", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'kernel peer refused'", "E     Actual message: 'kernel peer credentials unavailable'"]}, {"id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin", "kind": "failed", "fingerprint": "1c933b1ab3651dc494cd5591fefa0e9a3647bd7803edf678624ad779a49bebdd", "lines": ["E   assert ['src/trader/sys/service/app.py:N [SCOPE-TRADE] calls begin_close_orders', 'src/trader/sys/service/brain.py:N [SCOPE-TRADE] defines begin_close_orders', 'src/trader/sys/service/brain.py:N [SCOPE-TRADE] calls begin_close_orders', 'src/trader_harness/providers/local/ollama.py:N [SCOPE-NET] imports httpx2', \"src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal 'POST'\", 'sr", "E", "E     Left contains 31 more items, first extra item: 'src/trader/sys/service/app.py:N [SCOPE-TRADE] calls begin_close_orders'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/sys/service/app.py:N [SCOPE-TRADE] calls begin_close_orders',", "E     +     'src/trader/sys/service/brain.py:N [SCOPE-TRADE] defines '", "E     +     'begin_close_orders',", "E     +     'src/trader/sys/service/brain.py:N [SCOPE-TRADE] calls '", "E     +     'begin_close_orders',", "E     +     'src/trader_harness/providers/local/ollama.py:N [SCOPE-NET] imports '", "E     +     'httpx2',", "E     +     'src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal '", "E     +     \"'POST'\",", "E     +     'src/trader_safebox/attestd/root_publish.py:N [SCOPE-CRED] imports '", "E     +     'cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     +     'src/trader_safebox/vault/tls_ca.py:N [SCOPE-CRED] imports cryptography',", "E     + ]"]}, {"id": "tests/hardening/h5/test_hsuites_kills.py::test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin", "kind": "failed", "fingerprint": "cf7e9d46d25e437803315f911c8b3df311cf7fed1a4b30b59d9a4efd5b6bed6f", "lines": ["E   AssertionError: assert 'd237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33' == '690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2'", "E", "E     - 690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2", "E     + d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]", "kind": "failed", "fingerprint": "0fa0113149860540f1c262fd8d7b61e57792ed874a95edea72cf4e58b037143d", "lines": ["E   AssertionError: NEW-P5-RECOVERY-CASH-01: BASELINE_RED (the baseline exited 1; tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts did not pass: (('failure', 'trader.agent.brain.runtime.RuntimeRefusedError: OUTPUT_GUARD_UNAVAILABLE\\nP5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NOT_REACHED\", \"t", "E     phase=before returncode=1 timed_out=False failed_cases=1", "E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'trader.agent.brain.runtime.RuntimeRefusedError: OUTPUT_GUARD_UNAVAILABLE\\nP5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NOT_REACHED\", \"type\": \"RuntimeRefusedError\"}]'),)", "E     e", "E                                         ):", "E                                             restored = await restart.start_paper()", "E                                             assert restored is not None", "E                                             recovered_book = restored.require_started_repository().read(", "E                                                 RiskBook.PAPER", "E                                             )", "E                                             assert recovered_book is not None", "E                                             assert recovered_book.cash_holds == original_book.cash_holds", "E                                             assert recovered_book.ledger == original_book.ledger", "E                                             actual_paper = restored._paper", "E                                             assert actual_paper is not None", "E                                             recovered = await actual_paper.native_flat_history()", "E                                             assert recovered.financial is not None", "E                                             assert all(", "E                                                 latest is not None", "E                                                 and any(", "E                                                     engine.quantity != 0", "E                                                     for engine in latest.transition.state.engines", "E                                                 )", "E                                                 for latest in recovered.latest", "E                                             )", "E                             finally:", "E                                 await asyncio.to_thread(reopened.close)", "E", "E             try:", "E     >           asyncio.run(scenario())", "E", "E     tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:N:", "E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E     /usr/local/lib/python3.14/asyncio/runners.py:N: in run", "E         return runner.run(main)", "E                ^^^^^^^^^^^^^^^^", "E     /usr/local/lib/python3.14/asyncio/runners.py:N: in run", "E         return self._loop.run_until_complete(task)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     /usr/local/lib/python3.14/asyncio/base_events.py:N: in run_until_complete", "E         return future.result()", "E                ^^^^^^^^^^^^^^^", "E     tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:N: in scenario", "E         async with default._default_runtime(initial, monkeypatch) as (owner, _):", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     /usr/local/lib/python3.14/contextlib.py:N: in __aenter__", "E         return await anext(self.gen)", "E                ^^^^^^^^^^^^^^^^^^^^^", "E     tests/unit/service/test_default_paper_full_path.py:N: in _default_runtime", "E         async with healthy_external_brain(", "E     /usr/local/lib/python3.14/contextlib.py:N: in __aenter__", "E         return await anext(self.gen)", "E                ^^^^^^^^^^^^^^^^^^^^^", "E     tests/support/paper_brain_policy.py:N: in healthy_external_brain", "E         await _canary(backend, account)", "E     tests/support/paper_brain_policy.py:N: in _canary", "E         receipt = await runtime.submit(job)", "E                         ^^^^^^^^^^^^^^^^^^^", "E     src/trader/agent/brain/runtime.py:N: in submit", "E         self._output_guard_owner()", "E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E     self = <trader.agent.brain.runtime.BrainRuntime object at 0x?>", "E", "E         def _output_guard_owner(self) -> Callable[[str], bool]:", "E             \"\"\"Unbound composition is HOLD, never an implicit clean output verdict.\"\"\"", "E             if self._output_guard is None:", "E     >           raise RuntimeRefusedError(\"OUTPUT_GUARD_UNAVAILABLE\")", "E     E           trader.agent.brain.runtime.RuntimeRefusedError: OUTPUT_GUARD_UNAVAILABLE", "E     E           P5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NOT_REACHED\", \"type\": \"RuntimeRefusedError\"}]", "E", "E     src/trader/agent/brain/runtime.py:N: RuntimeRefusedError", "E     =========================== short test summary info ============================", "E     FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts", "E     1 failed in 15.62s", "E", "E   assert 'BASELINE_RED' == 'KILLED'", "E", "E     - KILLED", "E     + BASELINE_RED"]}, {"id": "tests/safebox/attestd/test_call_fault.py::test_cancellation_waits_for_owner_then_releases_lease_without_a_reply", "kind": "failed", "fingerprint": "28ae75c506308e32f7b863b53dd596a6206de256a8a4df7bd1193e071e765d3b", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/safebox/attestd/test_call_fault.py\", line N, in test_cancellation_waits_for_owner_then_releases_lease_without_a_reply", "  |     asyncio.run(run())", "  |     ~~~~~~~~~~~^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/safebox/attestd/test_call_fault.py\", line N, in run", "  |     await task", "  |   File \"/work/src/trader_safebox/attestd/server.py\", line N, in _admitted_connection", "  |     raise failure", "  | BaseExceptionGroup: admitted call and owned cleanup (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/attestd/server.py\", line N, in _admitted_connection", "    |     done, _ = await asyncio.wait(", "    |               ^^^^^^^^^^^^^^^^^^^", "    |         (work, disconnect), return_when=asyncio.FIRST_COMPLETED", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"/usr/local/lib/python3.14/asyncio/tasks.py\", line N, in wait", "    |     return await _wait(fs, timeout, return_when, loop)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/asyncio/tasks.py\", line N, in _wait", "    |     await waiter", "    | asyncio.exceptions.CancelledError", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/attestd/server.py\", line N, in failure", "    |     task.result()", "    |     ~~~~~~~~~~~^^", "    |   File \"/work/src/trader_safebox/attestd/server.py\", line N, in _reply", "    |     value = await _bound_execution_result(execution, call)", "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader_safebox/attestd/server.py\", line N, in _bound_execution_result", "    |     return await execution.execute(call)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader_safebox/attestd/call_fault_execution.py\", line N, in execute", "    |     await session.finish()", "    |   File \"/work/src/trader_safebox/attestd/call_fault_execution.py\", line N, in finish", "    |     await _join_owner(self._completion)", "    |   File \"/work/src/trader_safebox/attestd/call_fault_execution.py\", line N, in _join_owner", "    |     raise asyncio.CancelledError", "    | asyncio.exceptions.CancelledError", "    +------------------------------------"]}, {"id": "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock", "kind": "failed", "fingerprint": "f40bd49f75378a10fe90596b844a03be63b60f2690550225fc3525923363d740", "lines": ["E   AssertionError: assert ['src/trader_safebox/attestd/native_terminal_contract_proposal.py:N imports trader_domain.brain_wire', 'src/trader_safebox/attestd/native_terminal_contract_proposal.py:N imports trader_domain.canonical_json', 'src/trader_safebox/attestd/server.py:N imports trader_domain.brain_wire'] == []", "E", "E     Left contains 3 more items, first extra item: 'src/trader_safebox/attestd/native_terminal_contract_proposal.py:N imports trader_domain.brain_wire'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/attestd/native_terminal_contract_proposal.py:N '", "E     +     'imports trader_domain.brain_wire',", "E     +     'src/trader_safebox/attestd/native_terminal_contract_proposal.py:N '", "E     +     'imports trader_domain.canonical_json',", "E     +     'src/trader_safebox/attestd/server.py:N imports trader_domain.brain_wire',", "E     + ]"]}, {"id": "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package", "kind": "failed", "fingerprint": "707a075f5f08bc4214660052bf35ff33652b718b7a747011e1e816bef403afa8", "lines": ["E   AssertionError: assert {'trader_domain'} == set()", "E", "E     Extra items in the left set:", "E     'trader_domain'", "E", "E     Full diff:", "E     - set()", "E     + {", "E     +     'trader_domain',", "E     + }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  - failed: tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+  - failed: tests/hardening/h3/test_gate_adversary.py::test_h3_g06_a_pa2_hello_from_an_unpinned_key_is_refused[core]
+  - failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+  - failed: tests/hardening/h5/test_hsuites_kills.py::test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]
+  - failed: tests/safebox/attestd/test_call_fault.py::test_cancellation_waits_for_owner_then_releases_lease_without_a_reply
+  - failed: tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+  - failed: tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package
+RED QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203: pytest-B: 13 finding(s)

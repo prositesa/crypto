@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 75,
+      "row": 25
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\adapters\\paper\\first_live.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from trader_domain.paper_publication import FirstLivePublicationWriter\n    from trader_domain.paper_report import PaperGateReceipt, PaperReportWindow\n    from trader_domain.risk_intent import StrategyVersionId\n",
+          "end_location": {
+            "column": 1,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 23
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 23
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 23,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "classification": "SOURCE_READY_PENDING_SAME_REVIEW; behavior UNRUN",
+  "head": "465bc46576272b2ec5bed8ef916eb0e6e1ca91c3",
+  "baseline": "feb7e29374194aff3a5c44614433327baf38f818",
+  "old_source_new_final_controls": "e3b146e752558ca6bfeef59bbaed5d7e6daca918",
+  "source": {
+    "path": "src/trader_domain/lab_stats.py",
+    "before": {
+      "bytes": 22793,
+      "sha256": "44ed91dfbfc4ffd2ca173838e9f382a16b9a30dc53083366ceec5ff75fba3072"
+    },
+    "after": {
+      "bytes": 22996,
+      "sha256": "7419c2422dd3f39d14bb2e796f19e886194f302ea5493e43d8b10807c2db24fb"
+    },
+    "removed_two_branches_recovers_entire_original_bytes": true,
+    "removed_two_if_nodes_recovers_entire_original_ast": true,
+    "validation_count_and_allocation_before_new_branches": true,
+    "nonconstant_statements_unchanged": true
+  },
+  "new_controls": {
+    "path": "tests/unit/domain/test_lab_stats_constant_series.py",
+    "bytes": 4280,
+    "sha256": "50158acebed0ce3ace6e62b8acf2107b5c186bd094b7d0759ab8c0fa653be0a1",
+    "authored_cases": 17,
+    "behavior": "UNRUN"
+  },
+  "unchanged_original_golden": {
+    "path": "tests/unit/lab/test_stats_golden.py",
+    "bytes": 15423,
+    "sha256": "f4a97b1980618784456a9498c884608955aa54e55d0ea94ba8c636ecf7022383"
+  },
+  "unchanged_original_numeric_projection": {
+    "path": "src/trader_domain/lab_report_numeric.py",
+    "bytes": 1550,
+    "sha256": "58e21975bf6b9406c3e074a45a28aacc52aba997c19641735a084190b23a841a"
+  },
+  "static": {
+    "ruff": {
+      "exit_code": 0,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "format": {
+      "exit_code": 0,
+      "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    "compile": {
+      "files": [
+        "src/trader_domain/lab_stats.py",
+        "tests/unit/domain/test_lab_stats_constant_series.py",
+        "tests/unit/lab/test_stats_golden.py"
+      ],
+      "status": "PASS",
+      "execution": "compile only; no imports or behavior"
+    }
+  },
+  "sync": {
+    "start_session": 52838,
+    "terminal": "EXIT1 LOCK_HELD",
+    "override": false
+  },
+  "no_product_imports_or_behavior_execution": true
+}

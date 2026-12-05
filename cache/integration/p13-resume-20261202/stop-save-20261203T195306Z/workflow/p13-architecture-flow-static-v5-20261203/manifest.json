@@ -1,0 +1,86 @@
+{
+  "scope": "V4 static-only successor: real declared causal functions instead of dynamic exec; same tested control-flow bodies",
+  "base_packet": "p13-architecture-flow-retirement-v4-20261203",
+  "paths": [
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "before_sha256": "ff6f35c1b700344d99f84d4f0f3c5d949d1e9a078e7bb0d706cb16e3d08d29c2",
+      "after_sha256": "5d14049e0c4c460cc0dd26d8ab99b74a3b2090776b9bff67cb134498701f7754"
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "before_sha256": "449d36fd8c236863793f985487a09653ad1c3eba2fc9a2b9cd6368a24d59f19c",
+      "after_sha256": "030ec826b9909288c9826c9614a2c25da1a037c5267292ece5f115f6ae8d8fa7"
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "before_sha256": "7529314b650dfc39b0dc15759e28a0103024f3977b7bf45bb2692d4ec6dc9f59",
+      "after_sha256": "16d8f7c26b80e11169ce91e8f878047dc2035a285d0a601d45747eeac9ef2f01"
+    }
+  ],
+  "patch_sha256": "0bf1cfef3e8ab7d9277823cf8ebd4a78d2e6b1c981fbcba25cb91d6ac830cbbe",
+  "source_style_only": [
+    "_statement_exits combines terminal marker return sites",
+    "_handler_exits unions the same False marker instead of bool positional add"
+  ],
+  "actual_program_associations": {
+    "_UNKNOWN_FINALLY_ORIGINAL_GROUP_SOURCE": {
+      "function": "_unknown_finally_original_group_fixture",
+      "body_ast_unchanged": true
+    },
+    "_WITH_NEW_ERROR_FINALLY_SOURCE": {
+      "function": "_with_new_error_finally_fixture",
+      "body_ast_unchanged": true
+    },
+    "_FOR_NEW_ERROR_FINALLY_SOURCE": {
+      "function": "_for_new_error_finally_fixture",
+      "body_ast_unchanged": true
+    },
+    "_FILTERED_FINALLY_SOURCE": {
+      "function": "_filtered_finally_fixture",
+      "body_ast_unchanged": true
+    },
+    "_RERAISED_SUBGROUP_SOURCE": {
+      "function": "_reraised_subgroup_fixture",
+      "body_ast_unchanged": true
+    },
+    "_FILTERED_GROUP_SOURCE": {
+      "function": "_filtered_group_fixture",
+      "body_ast_unchanged": true
+    },
+    "_OUTER_BARE_SHADOW_SOURCE": {
+      "function": "_outer_bare_shadow_fixture",
+      "body_ast_unchanged": true
+    },
+    "_SHADOWED_CLEANUP_SOURCE": {
+      "function": "_shadowed_cleanup_fixture",
+      "body_ast_unchanged": true
+    },
+    "_PLAIN_CUSTOM_REFUSAL_SOURCE": {
+      "function": "_plain_custom_refusal_fixture",
+      "body_ast_unchanged": true,
+      "normalization": "PolicyRefusal to PolicyRefusalError naming only"
+    },
+    "_NESTED_WRITE_REFUSAL_SOURCE": {
+      "function": "_nested_write_refusal_fixture",
+      "body_ast_unchanged": true,
+      "normalization": "PolicyRefusal to PolicyRefusalError naming only"
+    }
+  },
+  "preserved_legacy_string_cases": 13,
+  "layout_wrapped_literal_nodes": {
+    "tests/architecture/test_exec_static.py": 6,
+    "tests/architecture/test_venue_static.py": 12
+  },
+  "test_type_changes": "actual work/cleanup objects annotated BaseException; original identity assertions retained",
+  "removed_execution_binding_checks": "three assert callable checks become actual declared function invocation; no causal assertion dropped",
+  "execution": "No exec/eval/getattr/FunctionType/ignores; execute the real declared function and scan dedented getsource of that function",
+  "validation": {
+    "ast_compile": "3/3 PASS",
+    "legacy13_ast": "MATCH",
+    "actual10_program_bodies": "MATCH except custom exception style rename",
+    "checkers": "UNRUN",
+    "runtime": "UNRUN",
+    "author_application": "UNAPPLIED"
+  }
+}

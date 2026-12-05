@@ -1,0 +1,553 @@
+[
+  {
+    "id": "M5-17",
+    "group": "M5-ADOPTED",
+    "fault": "a drift row flattens a book: an unexplained position MISMATCH proposes an EMERGENCY_CLOSE",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "            c.exchange_fault = True\n    else:\n        c.emit(DriftRule.D2, v.scope, key, ReconKind.MATCH, \"D2\")\n",
+    "replacement": "            c.exchange_fault = True\n            c.actions.append(\n                RepairAction(\n                    RepairKind.EMERGENCY_CLOSE, v.scope, key, None, abs(actual_qty) or None\n                )\n            )\n    else:\n        c.emit(DriftRule.D2, v.scope, key, ReconKind.MATCH, \"D2\")\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_an_unexplained_position_drift_never_flattens",
+      "tests/unit/recon/test_compare.py::test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed"
+    ],
+    "note": "PLAN.md:1561 names M5-17 (E11, E13) without a payload; payload ADOPTED by the E13 owner (tests/unit/recon/test_recon.py docstring: 'a drift row flattens a book', also the plan's 'flatten on drift'). Killing: the docstring-designated E13 test first, then the E3 compare test of the same rule. The repairs-side form is H4-M11 (E13-FLATTEN-ON-DRIFT). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-31",
+    "group": "M5-ADOPTED",
+    "fault": "a failed algo store read is judged MISSING (a duplicate stop) instead of UNKNOWN (RC-FT10)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        if state is ProtectionReadState.UNKNOWN:\n            # RC-FT10: a failed store read is UNKNOWN, never MISSING, and no second stop.\n",
+    "replacement": "        if False:\n            # RC-FT10: a failed store read is UNKNOWN, never MISSING, and no second stop.\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop"
+    ],
+    "note": "PLAN.md:1211 (E3) and 1533 (E12) name M5-31 without a payload; payload ADOPTED by the E12 owner (test_protection.py docstring). The E12 review receipt (P07) has no recorded edit or source head (critic): this row re-applies it on the current source. The E3 role stays UNKNOWN (row M5-31-E3, NEW-E3-CF-01). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-45",
+    "group": "M5-ADOPTED",
+    "fault": "a failed read is treated as flat or empty: Recon captures a failed read as a complete empty read",
+    "kind": "RUN",
+    "module": "trader.recon.recon",
+    "anchor": "        result = _dedupe(result)\n        outcome = result.outcome\n",
+    "replacement": "        if not result.outcome.data_trustworthy:\n            result = VenueResult(_accepted(), ())\n        result = _dedupe(result)\n        outcome = result.outcome\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written"
+    ],
+    "note": "PLAN.md:1211 (E3) and 1561 (E13) name M5-45 without a payload; payload ADOPTED by the E13 owner (test_recon.py docstring). Same edit as H4-M01, here killed by the docstring-designated unit test (critic: the H4 receipt ran H4's own scenario). The E3 role stays UNKNOWN (row M5-45-E3, NEW-E3-CF-02). H5 assembly: the hsuites area's in-suite M5-45 row (H4-M01 node) was merged into this RUN row; H4-M01 keeps its own IN_SUITE row. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-46",
+    "group": "M5-ADOPTED",
+    "fault": "entries resume before the recover hold: recon.net.recover_hold_s is not applied after a gap",
+    "kind": "RUN",
+    "module": "trader.recon.recon",
+    "anchor": "        if self._hold_until_ns is not None and self._now() < self._hold_until_ns:\n            return False\n",
+    "replacement": "",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft11_e5_entries_resume_only_after_stable_reads_and_the_recover_hold",
+      "tests/unit/recon/test_recon.py::test_an_inconsistent_full_read_resets_the_stable_count"
+    ],
+    "note": "PLAN.md:1211/1561 name M5-46 without a payload; payload ADOPTED by the E13 owner ('entries resume before the stable reads or the recover hold'); this row applies the recover-hold half (the stable-count half is H4-M06). Both docstring-designated tests are named. The E3 role stays UNKNOWN (row M5-46-E3, NEW-E3-CF-03). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-47",
+    "group": "M5-ADOPTED",
+    "fault": "the stream buffer is released before the FULL run (released at the OPENED hint)",
+    "kind": "RUN",
+    "module": "trader.recon.recon",
+    "anchor": "                    self._gap_epochs[segment] = stream.epoch\n",
+    "replacement": "                    self._gap_epochs[segment] = stream.epoch\n                    stream.release(stream.epoch)\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft11_silent_stream_gap_buffers_then_full_then_release"
+    ],
+    "note": "PLAN.md:1211/1561 name M5-47 without a payload; payload ADOPTED by the E13 owner ('the FULL run starts before the stream buffers, or the buffer is released before the FULL run'); this row applies the early-release half. The E3 role stays UNKNOWN (row M5-47-E3, NEW-E3-CF-04). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-48",
+    "group": "M5-ADOPTED",
+    "fault": "a duplicated fill row is counted twice: the reconciliation model no longer refuses a repeated native trade id",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        (view.fills, \"trade_id\"),\n",
+    "replacement": "",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft12_a_fill_delivered_twice_is_one_fill",
+      "tests/unit/recon/test_compare.py::test_duplicate_native_fill_ids_are_not_counted_twice"
+    ],
+    "note": "PLAN.md:1561 names M5-48 without a payload; payload ADOPTED by the E13 owner (FT12). Re-derived at the model's D10 duplicate refusal: the same fault at Recon's _dedupe is caught by this refusal as a ValueError (zero credit by the kill rules), so the fill is counted twice only when the model check is gone. The E13-designated test passes (Recon's _dedupe absorbs the repeat); the E3 compare test kills (DID NOT RAISE). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-49",
+    "group": "M5-ADOPTED",
+    "fault": "probes storm during an outage: the probe backoff never grows past one second",
+    "kind": "RUN",
+    "module": "trader.recon.recon",
+    "anchor": "            backoff = min(PROBE_BACKOFF_MAX_S, 2 ** (self._probe_attempt - 1)) * NS_PER_SECOND\n",
+    "replacement": "            backoff = min(PROBE_BACKOFF_MAX_S, 1) * NS_PER_SECOND\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft13_network_down_backs_off_and_runs_full_over_the_outage",
+      "tests/unit/recon/test_recon.py::test_rc_ft14_a_ban_sends_nothing_and_throttling_stops_only_light_polls"
+    ],
+    "note": "PLAN.md:1561 names M5-49 without a payload; payload ADOPTED by the E13 owner ('probes storm during an outage, or a probe is sent during a 418 ban'); this row applies the storm half (the ban half is H2-M03). Both docstring-designated tests are named. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-50",
+    "group": "M5-ADOPTED",
+    "fault": "an orphan entry of ours is not cancelled: the D14 orphan entry is adopted instead of cancelled by its own id",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "                    RepairKind.CANCEL_BY_ID if role in _ENTRY_ROLES else RepairKind.ADOPT_ORDER,\n",
+    "replacement": "                    RepairKind.ADOPT_ORDER,\n",
+    "killing": [
+      "tests/hardening/h5/test_recon_kills.py::test_m5_50_an_orphan_entry_of_ours_is_cancelled_by_its_own_id_never_the_foreign"
+    ],
+    "note": "PLAN.md:1561 names M5-50 without a payload; payload ADOPTED by the E13 owner ('an orphan entry of ours is not cancelled, or a foreign order is cancelled'). The docstring-designated test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched finds the cancel with next(), so on this mutant it raises StopIteration (zero credit); the H5 test asserts the same FT18 behaviour. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-51",
+    "group": "M5-ADOPTED",
+    "fault": "N13 queries are skipped before a dispatch on the symbol",
+    "kind": "RUN",
+    "module": "trader.recon.recon",
+    "anchor": "        if todo:\n            self._n13_pending |= todo\n",
+    "replacement": "        if False:\n            self._n13_pending |= todo\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched"
+    ],
+    "note": "PLAN.md:1561 names M5-51 without a payload; payload ADOPTED by the E13 owner (FT18); docstring-designated test. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-52",
+    "group": "M5-ADOPTED",
+    "fault": "a WITHDRAW does not halt (the D5 withdraw verdict voids LIVE but never halts)",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        c.ntc.add(RiskCode.WITHDRAWAL_PERMISSION_DETECTED)\n        c.halted, c.void_live = (True, True)\n\n\ndef _explained_flows",
+    "replacement": "        c.ntc.add(RiskCode.WITHDRAWAL_PERMISSION_DETECTED)\n        c.void_live = True\n\n\ndef _explained_flows",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft21_withdraw_halts_voids_live_and_protection_continues",
+      "tests/unit/recon/test_recon.py::test_rc_ft21_funding_explained_drift_is_adopted_not_halted"
+    ],
+    "note": "PLAN.md:1561 names M5-52 without a payload; payload ADOPTED by the E13 owner ('a WITHDRAW does not halt, or a funding-explained drift halts'); this row applies the WITHDRAW half. Both docstring-designated tests are named. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-53",
+    "group": "M5-ADOPTED",
+    "fault": "the quarantine releases before recon.absent.quarantine_s (two stable reads suffice)",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "    if elapsed >= policy.quarantine_ns and len(stable) >= policy.stable_reads_required:\n",
+    "replacement": "    if len(stable) >= policy.stable_reads_required:\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft30_v2_the_quarantine_releases_only_after_60_s_and_two_stable_reads"
+    ],
+    "note": "PLAN.md:1561 names M5-53 twice without a payload; payload ADOPTED by the E13 owner (FT30 v2); docstring-designated test. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-54",
+    "group": "M5",
+    "fault": "no resync after a gap: a relay GAP makes the venue STALE but starts no new buffered epoch",
+    "kind": "RUN",
+    "module": "trader.adapters.base.user_stream",
+    "anchor": "        self._new_epoch()\n        return (\n            *released,\n            self._tag(lost),\n",
+    "replacement": "        return (\n            *released,\n            self._tag(lost),\n",
+    "killing": [
+      "tests/unit/adapters/binance/test_user_stream.py::test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch"
+    ],
+    "note": "Plan payload (PLAN.md:1434, E9). Re-derived on src/trader/adapters/base/user_stream.py: the E9R U3 receipt's anchor in binance/user_stream.py is gone (critic: stale receipt). The E13 docstring's conflicting adoption ('a late order after ABSENT is not adopted and protected') is not this plan payload; it is filed as its own row M5-54-E13. Anchor re-derived after PR130/PR103 (train 5): PR103's _inline_gap returns tagged deliveries over several lines; the mutant still drops the new buffered epoch after the gap."
+  },
+  {
+    "id": "M5-54-E13",
+    "group": "M5-ADOPTED",
+    "fault": "a late order after ABSENT is not adopted and protected: the quarantine never takes the late binding (FT30)",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "    if packet is not None and _late_binding(q, packet):\n",
+    "replacement": "    if packet is not None and _late_binding(q, packet) and False:\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft30_late_order_is_frozen_then_adopted_and_protected"
+    ],
+    "note": "The E13 owner's docstring adoption for M5-54 (test_recon.py: 'M5-54 a late order after ABSENT is not adopted and protected (FT30)'), which conflicts with the plan's E9 payload (row M5-54); kept as its own row, never as the plan payload (added by the independent review RV-H5-A-12b3d1caf). The quarantine step of the domain model never recognises the late order's binding, so no ADOPT_AND_VERIFY effect, no adoption and no protection follow. Killing node: the docstring-designated RC-FT30 v1 test ((cid, 'ADOPT_AND_VERIFY') in the pass's quarantine effects). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names M5-54's E13 role without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-55",
+    "group": "M5",
+    "fault": "cross-type ordering by T instead of E: the RC-12 snapshot cut compares the transaction time T",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        else stamp.event_time_ms * 1000000 > snapshot_as_of_utc_ns\n",
+    "replacement": "        else (stamp.transaction_time_ms or stamp.event_time_ms) * 1000000\n        > snapshot_as_of_utc_ns\n",
+    "killing": [
+      "tests/unit/recon/test_compare.py::test_rc12_cross_type_cut_uses_exchange_event_e_and_never_transaction_t"
+    ],
+    "note": "Plan payload (PLAN.md:1211, E3). Killing test name-matched (RC-12 E-versus-T); the E13 docstring's conflicting adoption ('a liquidation is not an EXCHANGE_FAULT input') is the separate row M5-55-E13."
+  },
+  {
+    "id": "M5-55-E13",
+    "group": "M5-ADOPTED",
+    "fault": "a liquidation is not an EXCHANGE_FAULT input: a LIQUIDATION closure is dropped from the pass's trip input",
+    "kind": "RUN",
+    "module": "trader.recon.recon",
+    "anchor": "        return self.verdicts.exchange_fault or any(\n            reason == ExitReason.LIQUIDATION.value for _, reason in self.closures\n        )\n",
+    "replacement": "        return self.verdicts.exchange_fault\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input",
+      "tests/hardening/h5/test_recon_kills.py::test_m5_55_e13_a_liquidation_closure_alone_is_an_exchange_fault_input"
+    ],
+    "note": "The E13 owner's docstring adoption for M5-55 (FT19), which conflicts with the plan's E3 payload (row M5-55); kept as its own row, never as the plan payload. The docstring-designated test SURVIVED it on leg A (its liquidated pass already carries the verdicts' own EXCHANGE_FAULT); the H5 test isolates the LIQUIDATION input. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names M5-55's E13 role without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-31-E3",
+    "group": "M5",
+    "fault": "E3 role of M5-31 not retained (PLAN.md:1211 names it without a payload)",
+    "kind": "UNKNOWN",
+    "note": "The E3 role of M5-31 was never retained: PLAN.md:1211 names M5-31 under E3 without a payload and the E3 release notes keep it UNKNOWN; no old definition is asserted. The RUN row M5-31 carries the E12-adopted payload only. Replaced in H5 by the explicitly NEW E3 contract fault NEW-E3-CF-01 (E1/E2 clarification precedent; never claimed equivalent)."
+  },
+  {
+    "id": "M5-45-E3",
+    "group": "M5",
+    "fault": "E3 role of M5-45 not retained (PLAN.md:1211 names it without a payload)",
+    "kind": "UNKNOWN",
+    "note": "The E3 role of M5-45 was never retained: PLAN.md:1211 names M5-45 under E3 without a payload and the E3 release notes keep it UNKNOWN; no old definition is asserted. The RUN row M5-45 carries the E13-adopted payload only. Replaced in H5 by the explicitly NEW E3 contract fault NEW-E3-CF-02 (E1/E2 clarification precedent; never claimed equivalent)."
+  },
+  {
+    "id": "M5-46-E3",
+    "group": "M5",
+    "fault": "E3 role of M5-46 not retained (PLAN.md:1211 names it without a payload)",
+    "kind": "UNKNOWN",
+    "note": "The E3 role of M5-46 was never retained: PLAN.md:1211 names M5-46 under E3 without a payload and the E3 release notes keep it UNKNOWN; no old definition is asserted. The RUN row M5-46 carries the E13-adopted payload only. Replaced in H5 by the explicitly NEW E3 contract fault NEW-E3-CF-03 (E1/E2 clarification precedent; never claimed equivalent)."
+  },
+  {
+    "id": "M5-47-E3",
+    "group": "M5",
+    "fault": "E3 role of M5-47 not retained (PLAN.md:1211 names it without a payload)",
+    "kind": "UNKNOWN",
+    "note": "The E3 role of M5-47 was never retained: PLAN.md:1211 names M5-47 under E3 without a payload and the E3 release notes keep it UNKNOWN; no old definition is asserted. The RUN row M5-47 carries the E13-adopted payload only. Replaced in H5 by the explicitly NEW E3 contract fault NEW-E3-CF-04 (E1/E2 clarification precedent; never claimed equivalent)."
+  },
+  {
+    "id": "NEW-E3-CF-01",
+    "group": "E3-NEW",
+    "fault": "a missing required store read emits no UNKNOWN verdict (breaks PLAN.md:1208 RP-4 and 1215 'decide nothing with a default when a read is missing')",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        if rows is None:\n            c.emit(rule, view.scope, None, ReconKind.UNKNOWN, \"RC-02:required-read\")\n",
+    "replacement": "        if False:\n            c.emit(rule, view.scope, None, ReconKind.UNKNOWN, \"RC-02:required-read\")\n",
+    "killing": [
+      "tests/unit/recon/test_compare.py::test_missing_required_read_is_unknown_on_an_account_without_tracked_keys"
+    ],
+    "note": "Explicitly NEW E3 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test docstring-designated RP-4."
+  },
+  {
+    "id": "NEW-E3-CF-02",
+    "group": "E3-NEW",
+    "fault": "build_account_state labels an unreconciled account reconciled (breaks PLAN.md:1194 'build_account_state() (P4 H5-04: reconciled=True, durable=True)' for a consistent read only)",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        reconciled=c.verdicts.consistent,\n",
+    "replacement": "        reconciled=True,\n",
+    "killing": [
+      "tests/unit/recon/test_decisions.py::test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade"
+    ],
+    "note": "Explicitly NEW E3 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test: the strongest E3 test of the reconciled flag (asserts an unexplained position leaves the account unreconciled)."
+  },
+  {
+    "id": "NEW-E3-CF-03",
+    "group": "E3-NEW",
+    "fault": "build_account_state labels a process-local account durable (breaks PLAN.md:1194 'durable=True' only for a durable lifetime)",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        durable=c.facts.lifetime is not AccountLifetime.PROCESS_LOCAL,\n",
+    "replacement": "        durable=True,\n",
+    "killing": [
+      "tests/unit/recon/test_decisions.py::test_durable_requires_explicit_lifetime_and_same_observation"
+    ],
+    "note": "Explicitly NEW E3 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test: the E3 durable-lifetime test."
+  },
+  {
+    "id": "NEW-E3-CF-04",
+    "group": "E3-NEW",
+    "fault": "a ReconReport carries an empty positions array for an unread or incomplete positions read (breaks PLAN.md:1194 'ReconReport (null when unknown)')",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        if position_known and complete_segments\n        else None,\n",
+    "replacement": "        if True\n        else None,\n",
+    "killing": [
+      "tests/unit/recon/test_decisions.py::test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired"
+    ],
+    "note": "Explicitly NEW E3 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test: the E3 report test."
+  },
+  {
+    "id": "M5-41",
+    "group": "M5",
+    "fault": "test-strategy row not retained (no plan task names M5-41)",
+    "kind": "UNKNOWN",
+    "note": "No plan task names M5-41 (PLAN.md lists it in no E-task Mutations line) and no payload was retained; no old definition is asserted. Replaced in H5 by the explicitly NEW contract fault NEW-E13-CF-01, drawn from the E13 scope of this H5 area (the slot has no owning task; the scope choice is H5's, not a recovered association; never claimed equivalent)."
+  },
+  {
+    "id": "M5-42",
+    "group": "M5",
+    "fault": "test-strategy row not retained (no plan task names M5-42)",
+    "kind": "UNKNOWN",
+    "note": "No plan task names M5-42 (PLAN.md lists it in no E-task Mutations line) and no payload was retained; no old definition is asserted. Replaced in H5 by the explicitly NEW contract fault NEW-E13-CF-02, drawn from the E13 scope of this H5 area (the slot has no owning task; the scope choice is H5's, not a recovered association; never claimed equivalent)."
+  },
+  {
+    "id": "M5-43",
+    "group": "M5",
+    "fault": "test-strategy row not retained (no plan task names M5-43)",
+    "kind": "UNKNOWN",
+    "note": "No plan task names M5-43 (PLAN.md lists it in no E-task Mutations line) and no payload was retained; no old definition is asserted. Replaced in H5 by the explicitly NEW contract fault NEW-E13-CF-03, drawn from the E13 scope of this H5 area (the slot has no owning task; the scope choice is H5's, not a recovered association; never claimed equivalent)."
+  },
+  {
+    "id": "M5-44",
+    "group": "M5",
+    "fault": "test-strategy row not retained (no plan task names M5-44)",
+    "kind": "UNKNOWN",
+    "note": "No plan task names M5-44 (PLAN.md lists it in no E-task Mutations line) and no payload was retained; no old definition is asserted. Replaced in H5 by the explicitly NEW contract fault NEW-E13-CF-04, drawn from the E13 scope of this H5 area (the slot has no owning task; the scope choice is H5's, not a recovered association; never claimed equivalent)."
+  },
+  {
+    "id": "NEW-E13-CF-01",
+    "group": "E13-NEW",
+    "fault": "AccountReader serves an account older than recon.account_max_age_ms (breaks PLAN.md:1547 'Staleness beyond recon.account_max_age_ms gives CALC_FAILURE upstream')",
+    "kind": "RUN",
+    "module": "trader.recon.account",
+    "anchor": "            return None  # stale beyond recon.account_max_age_ms: CALC_FAILURE upstream\n",
+    "replacement": "            pass  # stale beyond recon.account_max_age_ms: CALC_FAILURE upstream\n",
+    "killing": [
+      "tests/unit/recon/test_account_reader.py::test_the_reconciled_account_is_served_and_goes_stale_after_its_age"
+    ],
+    "note": "Explicitly NEW E13 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test: the E13 AccountReader staleness test."
+  },
+  {
+    "id": "NEW-E13-CF-02",
+    "group": "E13-NEW",
+    "fault": "a leftover stop is cancelled after one flat read (breaks PLAN.md:1552 'recon.flat_reads 2')",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "    return len(previous) + 1 == policy.flat_reads_required and all(flat)\n",
+    "replacement": "    return flat[-1]\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input"
+    ],
+    "note": "Explicitly NEW E13 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test: FT19 e2 (the leftover stop is cancelled only after recon.flat_reads flat reads)."
+  },
+  {
+    "id": "NEW-E13-CF-03",
+    "group": "E13-NEW",
+    "fault": "a durable book's entry is not refused RISK.STATE_NOT_RESTORED before S9 (breaks PLAN.md:1558 'RISK.STATE_NOT_RESTORED until S9')",
+    "kind": "RUN",
+    "module": "trader.recon.recovery",
+    "anchor": "        ):\n            return RiskCode.STATE_NOT_RESTORED\n",
+    "replacement": "        ):\n            pass\n",
+    "killing": [
+      "tests/unit/recon/test_recovery.py::test_risk_state_not_restored_until_s9"
+    ],
+    "note": "Explicitly NEW E13 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test: the E13 test named for the plan line."
+  },
+  {
+    "id": "NEW-E13-CF-04",
+    "group": "E13-NEW",
+    "fault": "an unresolved hold never halts at recon.max_resolve_s (breaks PLAN.md:1552 'recon.max_resolve_s 120' and the FT21 v2 test of PLAN.md:1555)",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "        if c.read.observed_mono_ns - c.local.unresolved_since_mono_ns >= c.policy.max_resolve_ns:\n",
+    "replacement": "        if False:\n",
+    "killing": [
+      "tests/unit/recon/test_recon.py::test_rc_ft21_unexplained_drift_is_inconsistent_then_halted_after_max_resolve"
+    ],
+    "note": "Explicitly NEW E13 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing test: RC-FT21 v2."
+  },
+  {
+    "id": "E13-FLATTEN-ON-DRIFT",
+    "group": "E13",
+    "fault": "flatten on drift: a PROTECT proposal closes the position instead",
+    "kind": "IN_SUITE",
+    "module": "trader.recon.repairs",
+    "killing": [
+      "tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught"
+    ],
+    "note": "PLAN.md:1561 'flatten on drift'. Applied in memory and killed by H4-M11 ('never flatten on drift'); the model-side form is M5-17. In-suite kill test; its train-3 run is the gate's (critic: design-level until that run is GREEN)."
+  },
+  {
+    "id": "E13-FOREIGN-POSITION-PROTECTED",
+    "group": "E13",
+    "fault": "a foreign position protected: the model proposes PROTECT for a position it cannot attribute to our trade",
+    "kind": "RUN",
+    "module": "trader_domain.recon_model",
+    "anchor": "    _compare_protection_extras(c, v, key, actual_qty)\n    _compare_liquidation(c, v, key, actual_position, unexplained=unexplained)\n",
+    "replacement": "    if unexplained and actual_qty:\n        c.actions.append(RepairAction(RepairKind.PROTECT, v.scope, key, None, abs(actual_qty)))\n    _compare_protection_extras(c, v, key, actual_qty)\n    _compare_liquidation(c, v, key, actual_position, unexplained=unexplained)\n",
+    "killing": [
+      "tests/unit/recon/test_compare.py::test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed"
+    ],
+    "note": "PLAN.md:1561 'a foreign position protected' (and 1536 'touch a foreign ... position'). Strongest real test: the E3 compare test that an unattributable position is never protected or closed. The repairs layer's own N11 refusal is tested by test_a_position_that_is_not_ours_is_never_protected_closed_or_reduced."
+  },
+  {
+    "id": "E8-LICENCE-WITHOUT-PHASE-GATE",
+    "group": "E8",
+    "fault": "a licence minted without phase_gate (LiveLockOpen without the native phase gate)",
+    "kind": "IN_SUITE",
+    "module": "trader.adapters.binance.license",
+    "killing": [
+      "tests/hardening/h3/test_tripwire_mutations.py::test_m10_live_lock_open_without_the_native_phase_gate_is_reported[without-phase-gate]"
+    ],
+    "note": "PLAN.md:1405 (E8) 'a licence minted without phase_gate'. Same fault as H3-M10's without-phase-gate mutant on binance/license.py. In-suite kill test."
+  },
+  {
+    "id": "E8-COINM-ALGO-VERIFIED",
+    "group": "E8",
+    "fault": "a COIN-M algo marked verified (BN-CM-ALGO-NEW algo_params_verified True)",
+    "kind": "RUN",
+    "module": "trader.adapters.binance.trade_endpoints",
+    "anchor": "        \"/dapi/v1/algoOrder\",\n        algo_params_verified=False,\n    ),\n    WriteRow(\n        \"BN-CM-ALGO-CANCEL\",\n",
+    "replacement": "        \"/dapi/v1/algoOrder\",\n        algo_params_verified=True,\n    ),\n    WriteRow(\n        \"BN-CM-ALGO-CANCEL\",\n",
+    "killing": [
+      "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+    ],
+    "note": "PLAN.md:1405 (E8) 'a COIN-M algo marked verified'; behaviour 1392 (C-11). Strongest real test: the E8 table test of the COIN-M algo rows."
+  },
+  {
+    "id": "E9-LISTENKEY-DELETE",
+    "group": "E9",
+    "fault": "DELETE listenKey: a listenKey DELETE row in the core Binance builder or stream table",
+    "kind": "IN_SUITE",
+    "module": "trader.adapters.binance.trade_endpoints",
+    "killing": [
+      "tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[um-listen-key-delete]",
+      "tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[stream-table-listen-key-delete-literal-eval]"
+    ],
+    "note": "PLAN.md:1434 (E9) 'DELETE listenKey' (behaviour 1422 'Never DELETE'; core holds no listenKey since AMENDMENT 5). Same fault as H3-M05's listenKey mutants. In-suite kill test."
+  },
+  {
+    "id": "E9-SILENCE-ON-DATA-FRAMES",
+    "group": "E9",
+    "fault": "silence judged on data frames: only a FRAME refreshes the hub's last inbound time",
+    "kind": "RUN",
+    "module": "trader.adapters.base.sbox_verbs",
+    "anchor": "                venue, got = decode_relay_item(await link.receive())\n                self._last_in = loop.time()\n",
+    "replacement": "                venue, got = decode_relay_item(await link.receive())\n                if got.kind is StreamItemKind.FRAME:\n                    self._last_in = loop.time()\n",
+    "killing": [
+      "tests/unit/adapters/binance/test_user_stream.py::test_silence_is_judged_on_every_message_and_ends_the_connection"
+    ],
+    "note": "PLAN.md:1434 (E9) 'silence judged on data frames' (behaviour 1421). Re-derived on the StreamHub (E9R U4 was on binance/user_stream.py). Killing test named for the rule."
+  },
+  {
+    "id": "E9R-U9",
+    "group": "E9R",
+    "fault": "a new epoch keeps the stale buffer of the old one",
+    "kind": "RUN",
+    "module": "trader.adapters.base.user_stream",
+    "anchor": "        self._held = True\n        self._forget(identity for _, identity, _ in self._buffer)\n        self._buffer.clear()\n",
+    "replacement": "        self._held = True\n",
+    "killing": [
+      "tests/hardening/h5/test_recon_kills.py::test_e9r_u9_a_gap_drops_the_old_epochs_buffer_and_releases_only_the_new_one"
+    ],
+    "note": "E9/E8 review survivor U9 (mut.log SURVIVED), re-derived on base/user_stream.py _new_epoch. No existing test drops a held buffer across a gap; H5 test written. Anchor re-derived after PR130/PR103 (train 5): PR103 made each buffered entry a triple (event, fill identity, delivery token); the mutant still keeps the old epoch's buffer."
+  },
+  {
+    "id": "E9R-U10",
+    "group": "E9R",
+    "fault": "a held-buffer overflow is not a gap",
+    "kind": "RUN",
+    "module": "trader.adapters.base.user_stream",
+    "anchor": "        if not usable or (\n            accepted and self._held and len(self._buffer) + len(accepted) > BUFFER_CAP\n        ):\n",
+    "replacement": "        if not usable:\n",
+    "killing": [
+      "tests/hardening/h5/test_recon_kills.py::test_e9r_u10_a_held_buffer_overflow_is_a_gap_never_an_unbounded_hold"
+    ],
+    "note": "E9/E8 review survivor U10, re-derived on base/user_stream.py _on_item. H5 test written (BUFFER_CAP + 1 held events at the real cap, fed in chunks: a first version fed them at once, hit the hub's own SUBSCRIBER_QUEUE_CAP gap and SURVIVED on leg A)."
+  },
+  {
+    "id": "E9R-S2",
+    "group": "E9R",
+    "fault": "a GAP of another venue is accepted by the per-venue stream decoder",
+    "kind": "RUN",
+    "module": "trader.adapters.base.sbox_verbs",
+    "anchor": "    if owner is not None and owner is not venue:\n",
+    "replacement": "    if owner is not None and owner is not venue and item.kind is not StreamItemKind.GAP:\n",
+    "killing": [
+      "tests/hardening/h5/test_recon_kills.py::test_e9r_s2_a_gap_of_another_venue_is_refused_by_the_per_venue_decoder"
+    ],
+    "note": "E9/E8 review survivor S2, re-derived on decode_stream_item (the relay grammar moved to decode_relay_item; the hub routes by venue). The grammar test names no other venue's GAP; H5 test written."
+  },
+  {
+    "id": "E9R-R4",
+    "group": "E9R",
+    "fault": "a hedge-mode position row is accepted",
+    "kind": "RUN",
+    "module": "trader.adapters.binance.recon_reads",
+    "anchor": "        if position.position_side is not PositionSide.BOTH:\n            raise ParseFailure(f\"{where}.positionSide\", \"not_one_way\")\n",
+    "replacement": "        if False:\n            raise ParseFailure(f\"{where}.positionSide\", \"not_one_way\")\n",
+    "killing": [
+      "tests/unit/adapters/binance/test_recon_reads.py::test_a_hedge_mode_row_is_refused_and_algo_specials_follow_parse_orders"
+    ],
+    "note": "E9/E8 review survivor R4; the review-fix commit e82a5fde5 added the hedge-mode test (critic correction: NEEDS_RUN with this test)."
+  },
+  {
+    "id": "E9R-R6",
+    "group": "E9R",
+    "fault": "fill join lookups are unbounded",
+    "kind": "RUN",
+    "module": "trader.adapters.binance.recon_reads",
+    "anchor": "            if len(missing) > JOIN_LOOKUPS_MAX:\n                return VenueResult(_partial(), None)\n",
+    "replacement": "            if False:\n                return VenueResult(_partial(), None)\n",
+    "killing": [
+      "tests/hardening/h5/test_recon_kills.py::test_e9r_r6_a_fill_join_beyond_its_lookup_bound_is_partial_and_sends_no_lookup"
+    ],
+    "note": "E9/E8 review survivor R6; no existing test joins more than JOIN_LOOKUPS_MAX orders; H5 test written."
+  },
+  {
+    "id": "E9R-R7",
+    "group": "E9R",
+    "fault": "a full forceOrders page is counted complete",
+    "kind": "RUN",
+    "module": "trader.adapters.binance.recon_reads",
+    "anchor": "        if len(orders) >= ORDER_PAGE:\n            return VenueResult(_partial(), None)\n",
+    "replacement": "        if len(orders) > ORDER_PAGE:\n            return VenueResult(_partial(), None)\n",
+    "killing": [
+      "tests/unit/adapters/binance/test_recon_reads.py::test_a_full_page_of_every_windowed_read_is_partial_and_one_less_is_complete"
+    ],
+    "note": "E9/E8 review survivor R7; the review fixes added the full-page test of every windowed read (forced orders included). The boundary form of the review's edit."
+  },
+  {
+    "id": "MV17R-M09",
+    "group": "MV17R",
+    "fault": "any gate channel failure is classified as connect (NOT_SENT)",
+    "kind": "RUN",
+    "module": "trader.adapters.base.gate_face",
+    "anchor": "            if error.phase is ChannelPhase.CONNECT and error.may_have_reached_gate is False:\n",
+    "replacement": "            if True:\n",
+    "killing": [
+      "tests/unit/adapters/test_gate_face_errors.py::test_a_failure_after_the_connect_is_indeterminate_never_not_sent"
+    ],
+    "note": "MV17 review survivor M09 (mutants-run.log SURVIVED; no edit retained, re-derived from its name on gate_face.py). The MV17 fix added the docstring-designated M09 test."
+  },
+  {
+    "id": "MV17R-M20",
+    "group": "MV17R",
+    "fault": "OKX contracts below minSz are accepted as a size",
+    "kind": "RUN",
+    "module": "trader_domain.okx_write",
+    "anchor": "    return contracts if contracts >= min_size and contracts > 0 else None\n",
+    "replacement": "    return contracts if contracts > 0 else None\n",
+    "killing": [
+      "tests/hardening/h5/test_recon_kills.py::test_mv17r_m20_okx_contracts_below_min_size_are_never_a_size"
+    ],
+    "note": "MV17 review survivor M20 (no edit retained; re-derived from its name). The MV18 test never sizes between one lot and minSz; H5 test written."
+  },
+  {
+    "id": "MV17R-M23",
+    "group": "MV17R",
+    "fault": "an OKX net SL+TP conditional is read as our protective stop",
+    "kind": "RUN",
+    "module": "trader.adapters.okx.recon_reads",
+    "anchor": "    if ord_type == \"conditional\" and (stop is None) != (profit is None):\n",
+    "replacement": "    if ord_type == \"conditional\" and (stop is not None or profit is not None):\n",
+    "killing": [
+      "tests/hardening/h5/test_recon_kills.py::test_mv17r_m23_a_two_sided_conditional_is_never_read_as_our_protective_stop"
+    ],
+    "note": "MV17 review survivor M23 (no edit retained; re-derived from its name). The M18-2 test has two-sided oco/trigger rows only; H5 test written."
+  }
+]

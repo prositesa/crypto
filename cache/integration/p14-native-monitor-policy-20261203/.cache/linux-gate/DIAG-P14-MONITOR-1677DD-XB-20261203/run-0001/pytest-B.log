@@ -1,0 +1,58 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_learn_monitor_policy.py tests/unit/learn/runtime/test_monitor_policy_owner.py tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults tests/unit/config/test_export_and_scan.py::test_the_example_says_it_is_not_read_and_there_is_no_settings_yaml tests/unit/config/test_export_and_scan.py::test_the_example_holds_no_secret_shaped_text tests/unit/config/test_export_and_scan.py::test_the_example_is_ascii_with_lf_line_ends tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source tests/unit/config/test_export_and_scan.py::test_an_unset_class_a_key_is_listed_as_unset_not_as_a_value tests/unit/config/test_export_and_scan.py::test_write_defaults_example_writes_utf8_with_lf
+..F..........................                                            [100%]
+=================================== FAILURES ===================================
+____ test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash ____
+tests/unit/store/test_learn_monitor_policy.py:217: in test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_learn_monitor_policy.py:189: in case
+    await _hold(
+tests/unit/promo/test_promotion_policy.py:219: in _hold
+    result = await repository.evaluate(
+src/trader/store/repos/promotion.py:1487: in evaluate
+    return await self._evaluate_command(
+src/trader/store/repos/promotion.py:1653: in _evaluate_command
+    return await self._run(operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:243: in _run
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/promotion.py:1642: in operation
+    return self._evaluate_pending(
+src/trader/store/repos/promotion.py:1769: in _evaluate_pending
+    self._persist(writer, request, request_hash, result, snapshot)
+src/trader/store/repos/promotion.py:1981: in _persist
+    self._persist_pins(writer, decision.state, decision.record.verdict, audit.sequence)
+src/trader/store/repos/promotion.py:1862: in _persist_pins
+    raise PromotionStoreError("PROMOTION_NEW_PIN_REQUIRES_DEMOTION")
+E   trader.store.repos.promotion.PromotionStoreError: PROMOTION_NEW_PIN_REQUIRES_DEMOTION
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash
+1 failed, 28 passed in 34.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T14:37:22.184161+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 182840, "steps": {"snapshot": {"exit": 0, "seconds": 95.3, "tail": "{\"files\": 3130, \"directories\": 227, \"skipped\": 0}", "files": 3130, "directories": 227, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 37.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 28}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_learn_monitor_policy.py::test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash", "kind": "failed", "fingerprint": "55f4ee3a4d84b2ea0e74583208b08d2906fe8205146cc69bc7915b16f9c377fa", "lines": ["E   trader.store.repos.promotion.PromotionStoreError: PROMOTION_NEW_PIN_REQUIRES_DEMOTION"]}], "skips": {}, "skip_ids": {}}}}}

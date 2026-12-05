@@ -1,0 +1,79 @@
+{
+  "base": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+  "subjects": {
+    "src/trader/admin/api/api.py": {
+      "before_blob": "996c4509dc4f9f3b8b8545c27ca1224e671f9d46",
+      "after_sha256": "0ccd76ed19eae5071f663fef0fc61467bf48b41bb42f95b3cd431c43968ea719"
+    },
+    "src/trader/sys/service/server.py": {
+      "before_blob": "a63da3870a630a41884330885d45e5827f6fa819",
+      "after_sha256": "030ac71aec5b1e9a2b107a62587425e40c9bb41ae36383c0a65986102c65324b"
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "before_blob": "08a5a4a4ab8c6b97cbc6a50916949a26f571c5f4",
+      "after_sha256": "c3a3552920c5df7ade5df8adf832987700d56c9d31509c77c368f00d03689cf6"
+    },
+    "src/trader_dash/devices.py": {
+      "before_blob": "cbf76531b526abb8701da15455660bf0b855b0f8",
+      "after_sha256": "637e59679a40733cdea3f8c12f60e0c04660cc44e98790e0df2cefb3e9e967d0"
+    },
+    "src/trader_dash/core.py": {
+      "before_blob": "40664734b0e71f9e126e3834fea9fed8b6d5b420",
+      "after_sha256": "821acb40bde68e948bc58239f0bfb5b061eaa2291d4711797378cf2a31b33f3f"
+    },
+    "src/trader_dash/app.py": {
+      "before_blob": "12ed7eefd7aed5f49d7907bec29e2c49810f5d12",
+      "after_sha256": "62720b86fe77284c41ae0b9b070dfd98aea7e56c77d2ced34401529a96f5acee"
+    },
+    "src/trader_dash/settings_pairing.py": {
+      "before_blob": null,
+      "after_sha256": "72ccb088e09bcf86b5a3511768f18eebc159e8bd003d9d1bda70ed62090ac55d"
+    },
+    "tests/unit/service/test_ollama_settings_pairing_offer.py": {
+      "before_blob": null,
+      "after_sha256": "10ec0fff40392680491dd5153dbe403fa25576fd18187367eaae7b8345c7c73f"
+    },
+    "src/trader_domain/ollama_settings_session.py": {
+      "before_blob": null,
+      "after_sha256": "2ca11915d268f7fd38121ffcd3b5fdf81f23baa21fc13b4e8239786b4a3f5367"
+    },
+    "src/trader/sys/service/ollama_settings_session.py": {
+      "before_blob": null,
+      "after_sha256": "056736e3c640270b746c126d30e37546450f09d85138686c6e6326db32015dd5"
+    },
+    "tests/unit/service/test_ollama_settings_session_offer.py": {
+      "before_blob": null,
+      "after_sha256": "d4d36ef2332dd90490f71b33fe611662ad1ebe7c60ff9f33c641c67bd4908b4e"
+    }
+  },
+  "preservation": {
+    "src/trader/admin/api/api.py": {
+      "old_functions_exact": 23,
+      "changed_named": []
+    },
+    "src/trader/sys/service/server.py": {
+      "old_functions_exact": 73,
+      "changed_named": [
+        "CoreServer.__init__",
+        "CoreServer._finish_close",
+        "CoreServer._promotion_revocation_frame",
+        "CoreServer._serve",
+        "CoreServer.bind_promotion_approval"
+      ]
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "old_functions_exact": 15,
+      "changed_named": [
+        "AdminServerFactory.__call__",
+        "AdminServerFactory.__init__",
+        "_AdminLifetime.__init__",
+        "_AdminLifetime._prepare",
+        "compose_admin"
+      ]
+    }
+  },
+  "compile": 11,
+  "mypy_sources": 13,
+  "mypy_errors": [],
+  "limits": "UNAPPLIED, no product runtime/tests/imports or accepted H source"
+}

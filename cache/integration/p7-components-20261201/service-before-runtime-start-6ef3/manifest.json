@@ -1,0 +1,134 @@
+{
+  "scope": "CACHE_ONLY three existing fixtures/tests, source UNAPPLIED, runtime UNRUN.",
+  "source_head": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "source_pins": {
+    "tests/unit/service/canary_status_fixture.py": "1b3390dd472f028204e7221b8070a21552031cf7",
+    "tests/unit/service/test_brain_canary_schedule.py": "32eaca178ad7a6c678e7177147a5d740ce7b02f8",
+    "tests/unit/service/test_brain_current_status.py": "a0574ed34f724c409adc13c8ead3d438801430c9",
+    "src/trader/sys/service/brain.py": "799cca9650f9a250ced8b626f3d4e7e06f1dacd0",
+    "src/trader/agent/brain/runtime.py": "49a864624b5cf55ccabcf766668f4336784da87c",
+    "src/trader/sys/service/brain_canary.py": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+    "src/trader/sys/service/brain_canary_schedule.py": "f8a1d82d4e63812a98bccd85f08e5aa4b53d385c",
+    "src/trader/sys/service/brain_current_status.py": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+    "pyproject.toml": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb"
+  },
+  "candidate_blobs": {
+    "tests/unit/service/canary_status_fixture.py": "6c48e7fffc6f3e9b3f68db77720e3acddae51a9d",
+    "tests/unit/service/test_brain_canary_schedule.py": "2b1d88cd590d6d63d72f78016ae3f2b43f94641d",
+    "tests/unit/service/test_brain_current_status.py": "3f4f91b213f8c96e54e019838b3e1341a785555d"
+  },
+  "candidate_sha256": {
+    "tests/unit/service/canary_status_fixture.py": "6719d3f4aab2b02cca05bd27ab4e107a9ffc595ec47c24d3dce91b0e20f96071",
+    "tests/unit/service/test_brain_canary_schedule.py": "96d26da5c66e1afa2b977c0286beee4eaaf2626c1bcb15b09684cd534bcfdd0b",
+    "tests/unit/service/test_brain_current_status.py": "9aa038b4533f08a9bcc2f52b26bcc32d6053e611a50c970e1a288e9982eb9574"
+  },
+  "patch_sha256": "fe771188ad6531f760f62f738a48302ad4515dfa8064d14d4e320e85b7592437",
+  "observed_red": {
+    "run": "B14201",
+    "first_reported_node": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+    "same_binding_cases": [
+      "tests/unit/service/test_brain_current_status.py::test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run[True]",
+      "tests/unit/service/test_brain_current_status.py::test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run[False]",
+      "tests/unit/service/test_brain_current_status.py::test_original_service_start_primary_is_retained_when_current_close_also_fails"
+    ],
+    "reported_code": "PAPER_SETTINGS_OWNER_BINDING_REFUSED",
+    "full_traceback": "Not yet available at the time of this proposal."
+  },
+  "association": {
+    "exact_guard": "src/trader/agent/brain/runtime.py:2868-2872. Refuses binding once the runtime has a task.",
+    "already_started": "tests/unit/service/canary_status_fixture.py:284 and tests/unit/service/test_brain_current_status.py:349. The two original fixtures set the pump task before yielding.",
+    "origins": "src/trader/sys/service/brain.py:540, tests/unit/service/test_brain_canary_schedule.py:474, tests/unit/service/test_brain_current_status.py:648. The same original SettingsFile is supplied, late.",
+    "daily_816": {
+      "pin": "816a152cd50eb48ceba9b894dfcc397fba3f4e7e",
+      "service_blob": "9e678ad1ad5b951645d4886ea096855280533c65",
+      "original_setting_bind_present": true,
+      "implicated_test_paths_changed": []
+    }
+  },
+  "lifetime": {
+    "default_callers": "New opt-ins are default true. The existing fixture constructors, returned types, runtime/settings/owners, clocks, and old checks remain.",
+    "canary": "Targeted test composes real BrainService and MarketHub first, then starts runtime, HUMAN owner and automatic owner once in their original order. Before the first corruption or task wait, all owners are actual.",
+    "current_status": "Targeted cases compose real BrainService first, then start the original runtime and current-status owner in that order. Intentional listener startup failure keeps its precedence before service could attempt another runtime.start.",
+    "unstarted_teardown": "src/trader/sys/service/brain_canary_schedule.py:167-171 awaits only a task that exists; src/trader/sys/service/brain_canary.py:136-143 just closes admission; src/trader/sys/service/brain_current_status.py:262-264 begins close without task I/O; src/trader/agent/brain/runtime.py:3959-3970 stops the optional runtime task only when present."
+  },
+  "ast_proof": {
+    "rig": {
+      "old_ast": "6ab90576be537806387e000923b93ae5d7336022474931fe206c3a97871601f8",
+      "new_ast": "808cf5e5b1694684827f1c6284436875fe9b25607a0af9e54891140169a037e0",
+      "original_assertions": 0,
+      "retained_cleanup_nodes": 3
+    },
+    "test_failed_automatic_task_still_retires_genuine_owned_market_task": {
+      "old_ast": "5e1514ac9280cbfcdc67354f7b9ab35ebd59bdf3e7919f45489e7fabee0695e8",
+      "new_ast": "3f0c152b72eb58dca9c773dba242f7c3131fe35ce8e5eea19c8ac03b94e4de00",
+      "original_assertions": 19,
+      "retained_cleanup_nodes": 0
+    },
+    "_owner": {
+      "old_ast": "2b6d1389081c0851d0f5735864c0829a758e9feb6514978cd55b09160e5ab062",
+      "new_ast": "d83dcfdc15f04ef18106aa46cdd590053ce826417396f58462c4e29b643b2bdb",
+      "original_assertions": 0,
+      "retained_cleanup_nodes": 2
+    },
+    "test_original_service_start_primary_is_retained_when_current_close_also_fails": {
+      "old_ast": "acfc925b90deab45f44ebbea1f094c69f57f6246453989290853c45288084186",
+      "new_ast": "1f0303d4fe84a9c78814644b5deeaa6af5fba4a95ab02024857d1f0bc77ccdc2",
+      "original_assertions": 6,
+      "retained_cleanup_nodes": 0
+    },
+    "startup_data": {
+      "old_ast": "5619a8077c982410439e04dd1001ec3685ea83296edc9954129590ee9164fcbf",
+      "new_ast": "862b84c3b91159a982e73f5114091597bd7e7570455b16b1edbb1048e95a3c37",
+      "original_assertions": 1,
+      "retained_cleanup_nodes": 4
+    },
+    "test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run": {
+      "old_ast": "122a1145ba60bd237757e84e9451910c10ea93ae6cd8a6418df9ade53687f51b",
+      "new_ast": "6eb7f1fb72e2909f084e96d02afb9d9ac8ec44afffb7982b5a0bf2fc64856bea",
+      "original_assertions": 7,
+      "retained_cleanup_nodes": 0
+    }
+  },
+  "lint_scope": "Existing startup_data had the configured maximum seven independent arguments. The eight-argument measured PLR0913 is exempted on that test fixture signature so existing callers are preserved.",
+  "static": {
+    "dry_apply": "PASS",
+    "python": "3.14.6",
+    "ruff_version": "ruff 0.16.10",
+    "paths": {
+      "tests/unit/service/canary_status_fixture.py": {
+        "compile": "PASS",
+        "ruff_lint": {
+          "status": "PASS",
+          "output": "All checks passed!"
+        },
+        "ruff_format": {
+          "status": "PASS",
+          "output": ""
+        }
+      },
+      "tests/unit/service/test_brain_canary_schedule.py": {
+        "compile": "PASS",
+        "ruff_lint": {
+          "status": "PASS",
+          "output": "All checks passed!"
+        },
+        "ruff_format": {
+          "status": "PASS",
+          "output": ""
+        }
+      },
+      "tests/unit/service/test_brain_current_status.py": {
+        "compile": "PASS",
+        "ruff_lint": {
+          "status": "PASS",
+          "output": "All checks passed!"
+        },
+        "ruff_format": {
+          "status": "PASS",
+          "output": ""
+        }
+      }
+    },
+    "runtime": "UNRUN"
+  }
+}

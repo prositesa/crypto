@@ -1,0 +1,678 @@
+--- /dev/null
++++ b/src/trader/store/repos/ollama_settings.py
+@@ -0,0 +1,264 @@
++"""UNAPPLIED private persistence primitive; authenticated SETTINGS ingress is absent.
++
++Only a future original authenticated session may invoke this lower layer. It
++checks DATA, the actual owning Core Writer, FULL and optimistic row versions;
++it authenticates nobody. ConfigRow/AuditContext HUMAN text is row metadata, not
++authority. No route, issuer, caller-actor argument or execution grant exists.
++
++The future session must call _pending inside its own original authenticated
++FULL and perform its actual admission recheck before COMMIT. _operation/_prepare
++exercise the same private persistence lifetime; they are not a HUMAN ingress.
++Only the original retained job supplies a completed result. A new job cannot
++infer its own success from matching rows, values, an intent digest or an audit.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from trader.config.rows import ActorRef, ConfigRow
++from trader.config.vocab import ActorKind, KeyClass
++from trader.store.audit_db import AuditContext, AuditLog
++from trader.store.migrate import require_full
++from trader.store.repos.base import effect_hash, insert_pending
++from trader.store.repos.configuration import _original_row
++from trader.store.repos.models import ConfigRow as MaterializedConfigRow
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.ollama_settings_write import OllamaSettingsIntent
++from trader_domain.risk_records import content_hash
++
++if TYPE_CHECKING:
++    from trader.store.connection import WriterConnection
++    from trader.store.writer_thread import WriterThread
++
++
++class _OllamaSettingsConflictError(ValueError):
++    def __init__(self) -> None:
++        super().__init__("OLLAMA_SETTINGS_VERSION_CONFLICT")
++
++
++@dataclass(frozen=True, slots=True)
++class _PendingOllamaSettings:
++    """Original row/audit DATA inside a FULL; not a completed receipt."""
++
++    intent_sha256: str
++    original_rows: tuple[bytes, ...]
++    audit_sequences: tuple[int, ...]
++
++
++@dataclass(frozen=True, slots=True)
++class _PersistedOllamaSettings:
++    """Returned only after the owned FULL exits; still no authentication grant."""
++
++    intent_sha256: str
++    original_rows: tuple[bytes, ...]
++    audit_sequences: tuple[int, ...]
++
++
++def _entries(intent: OllamaSettingsIntent) -> tuple[tuple[str, int, int], ...]:
++    values, versions = intent.values, intent.expected_versions
++    return (
++        ("provider.ollama.num_thread", values.num_thread, versions.num_thread),
++        ("provider.ollama.num_ctx", values.num_ctx, versions.num_ctx),
++        ("provider.ollama.num_predict", values.num_predict, versions.num_predict),
++        ("provider.ollama.timeout_s", values.timeout_s, versions.timeout_s),
++        (
++            "provider.ollama.max_response_bytes",
++            values.max_response_bytes,
++            versions.max_response_bytes,
++        ),
++    )
++
++
++def _materialized(document: ConfigRow) -> MaterializedConfigRow:
++    return MaterializedConfigRow(
++        key=document.key,
++        version=document.version,
++        class_tag=document.key_class.value,
++        value_json=document.value_json,
++        value_hash=content_hash(loads_strict(document.value_json.encode("ascii"))),
++        actor=document.actor.kind.value,
++        ts_utc_ns=document.ts_utc_ns,
++    )
++
++
++class _OllamaSettingsPersistence:
++    """Borrow one original Writer, never open a Store, connection or worker."""
++
++    def __init__(self, owner: WriterThread) -> None:
++        if owner.schema.database_name != "core.db":
++            raise ValueError("OLLAMA_SETTINGS_CORE_OWNER_REQUIRED")
++        self.owner, self.clock = owner, owner.clock
++
++    def _deadline(self, deadline_ns: int) -> None:
++        if type(deadline_ns) is not int or deadline_ns < 0:
++            raise ValueError("OLLAMA_SETTINGS_DEADLINE_REQUIRED")
++        if self.clock.monotonic_ns() >= deadline_ns:
++            raise TimeoutError("OLLAMA_SETTINGS_DEADLINE_ENDED")
++
++    def _owned(self, writer: WriterConnection) -> None:
++        if self.owner.clock is not self.clock or not self.owner.audit_connection_is_owned(writer):
++            raise ValueError("OLLAMA_SETTINGS_WRITER_NOT_OWNED")
++        require_full(writer)
++
++    def _prepare(self, intent: OllamaSettingsIntent, *, deadline_ns: int) -> _SettingsWrite:
++        self._deadline(deadline_ns)
++        validated = OllamaSettingsIntent.from_bytes(intent.canonical_bytes())
++        return _SettingsWrite(self, validated, deadline_ns)
++
++    def _versions(self, writer: WriterConnection, intent: OllamaSettingsIntent) -> None:
++        for key, _value, expected in _entries(intent):
++            rows = writer.query(
++                "SELECT version,audit_seq FROM config WHERE key=? ORDER BY version DESC LIMIT 1",
++                (key,),
++            )
++            if not rows:
++                actual = 0
++            else:
++                version, sequence = rows[0]
++                if (
++                    type(version) is not int
++                    or version < 1
++                    or type(sequence) is not int
++                    or sequence < 1
++                ):
++                    raise ValueError("OLLAMA_SETTINGS_ORIGINAL_ROW_KEY_REFUSED")
++                _original_row(writer, key, version, sequence, self.clock)
++                actual = version
++            # Matching values/audits never substitute for this job's expected revision.
++            if actual != expected:
++                raise _OllamaSettingsConflictError
++            if expected == (1 << 63) - 1:
++                raise ValueError("OLLAMA_SETTINGS_VERSION_EXHAUSTED")
++
++    def _pending(
++        self, writer: WriterConnection, intent: OllamaSettingsIntent, *, deadline_ns: int
++    ) -> _PendingOllamaSettings:
++        """Pending DATA inside caller FULL; this function does not claim a commit.
++
++        The future original SETTINGS session owns authentication and its final
++        current-device check. This private function accepts no purported proof.
++        """
++        self._deadline(deadline_ns)
++        self._owned(writer)
++        if not writer.transaction_active:
++            raise ValueError("OLLAMA_SETTINGS_FULL_TRANSACTION_REQUIRED")
++        intent = OllamaSettingsIntent.from_bytes(intent.canonical_bytes())
++        audit = AuditLog(writer, self.clock, abort_check=lambda: self._deadline(deadline_ns))
++        with writer.read_budget(lambda: self._deadline(deadline_ns)):
++            audit.verify_new()
++            self._versions(writer, intent)
++        timestamp = self.clock.now_utc_ns()
++        documents: list[bytes] = []
++        sequences: list[int] = []
++        for key, value, expected in _entries(intent):
++            self._deadline(deadline_ns)
++            document = ConfigRow(
++                key=key,
++                key_class=KeyClass.H,
++                type_name="int",
++                value_json=canonical_bytes(value).decode("ascii"),
++                version=expected + 1,
++                ts_utc_ns=timestamp,
++                actor=ActorRef(kind=ActorKind.HUMAN),
++            )
++            native = _materialized(document)
++            head = audit.append_pending(
++                "OLLAMA_SETTINGS_ROW_DATA_V1",
++                {
++                    "table": "config",
++                    "effect_hash": effect_hash(native),
++                    "configuration_row": document.model_dump(mode="json"),
++                    "settings_intent": intent.model_dump(mode="json"),
++                },
++                AuditContext("HUMAN", "config.ollama.private"),
++                input_ref=intent.body_sha256,
++                decision="ROW_DATA",
++            )
++            self._deadline(deadline_ns)
++            insert_pending(writer, native, head.sequence)
++            sequences.append(head.sequence)
++            with writer.read_budget(lambda: self._deadline(deadline_ns)):
++                raw = _original_row(writer, key, document.version, head.sequence, self.clock)
++            if raw != canonical_bytes(document.model_dump(mode="json")):
++                raise ValueError("OLLAMA_SETTINGS_ORIGINAL_READBACK_CHANGED")
++            documents.append(raw)
++        self._deadline(deadline_ns)
++        return _PendingOllamaSettings(intent.body_sha256, tuple(documents), tuple(sequences))
++
++    def _operation(
++        self, writer: WriterConnection, intent: OllamaSettingsIntent, deadline_ns: int
++    ) -> _PersistedOllamaSettings:
++        self._deadline(deadline_ns)
++        self._owned(writer)
++        with writer.transaction():
++            pending = self._pending(writer, intent, deadline_ns=deadline_ns)
++            self._deadline(deadline_ns)
++        # No post-commit clock movement fabricates a failed durable result.
++        return _PersistedOllamaSettings(
++            pending.intent_sha256, pending.original_rows, pending.audit_sequences
++        )
++
++
++class _SettingsWrite:
++    """One retained original Writer.run job; no independent queue or retry owner."""
++
++    def __init__(
++        self, repository: _OllamaSettingsPersistence, intent: OllamaSettingsIntent, deadline_ns: int
++    ) -> None:
++        self._repository, self._intent, self._deadline_ns = repository, intent, deadline_ns
++        self._task: asyncio.Task[_PersistedOllamaSettings] | None = None
++        self._completed_result: _PersistedOllamaSettings | None = None
++        self._completed_error: BaseException | None = None
++        self._join_cancel: asyncio.CancelledError | None = None
++        self._observed = False
++
++    def _terminal(self, task: asyncio.Task[_PersistedOllamaSettings]) -> _PersistedOllamaSettings:
++        if not self._observed:
++            try:
++                self._completed_result = task.result()
++            except BaseException as error:  # noqa: BLE001 -- Retain the actual completed failure.
++                self._completed_error = error
++            self._observed = True
++        if self._completed_error is not None:
++            raise self._completed_error
++        result = self._completed_result
++        if result is None:
++            raise RuntimeError("OLLAMA_SETTINGS_RESULT_UNCONFIRMED")
++        return result
++
++    async def _run_owned(self) -> _PersistedOllamaSettings:
++        repository = self._repository
++        repository._deadline(self._deadline_ns)  # noqa: SLF001 -- Same immutable private job deadline.
++        # WriterThread.run executes _submit_work before its first await. There is
++        # no suspension between this fresh check and that original submission.
++        return await repository.owner.run(
++            lambda writer: repository._operation(writer, self._intent, self._deadline_ns)  # noqa: SLF001 -- Same private persistence owner.
++        )
++
++    async def _join(self) -> _PersistedOllamaSettings:
++        task = self._task
++        if task is None:
++            task = asyncio.create_task(self._run_owned())
++            self._task = task
++        cancelled: asyncio.CancelledError | None = None
++        while not task.done():
++            try:
++                await asyncio.shield(task)
++            except asyncio.CancelledError as error:
++                cancelled = cancelled or error
++                self._join_cancel = self._join_cancel or error
++            except BaseException:  # The original terminal exception is consumed below.
++                if not task.done():
++                    raise
++        try:
++            result = self._terminal(task)
++        except BaseException as primary:  # Preserve error identity after the FULL ends.
++            if cancelled is not None:
++                primary.add_note("OLLAMA_SETTINGS_JOIN_CANCELLED_AFTER_OWNED_RESULT")
++            raise
++        if cancelled is not None:
++            raise cancelled
++        return result
+--- /dev/null
++++ b/tests/unit/store/test_ollama_settings.py
+@@ -0,0 +1,408 @@
++"""UNRUN real-Core-Store controls of private DATA persistence, not HUMAN admission."""
++
++from __future__ import annotations
++
++import asyncio
++import threading
++from contextlib import contextmanager
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Original real Writer fixture.
++from tests.unit.store.runtime_support import FUNCTIONAL_S, HeldWriter, queued_jobs, wait_until
++from trader.config.rows import ConfigRow
++from trader.store.audit_db import AuditLog
++from trader.store.errors import StoreError, StoreRefusal
++from trader.store.repos import ollama_settings as subject
++from trader.store.repos.base import insert_pending
++from trader.store.repos.configuration import NativeConfigurationRepository, _original_row
++from trader_domain.clock import NS_PER_MS
++from trader_domain.ollama_settings_write import OllamaSettingsIntent
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Iterator
++    from concurrent.futures import Future
++
++    from trader.store.connection import WriterConnection
++    from trader.store.repos.models import Record
++    from trader.store.writer_thread import WriterThread
++    from trader_domain.clock import Clock, ManualClock
++
++
++def _intent(version: int = 0, *, thread: int = 4) -> OllamaSettingsIntent:
++    return OllamaSettingsIntent.model_validate(
++        {
++            "values": {
++                "num_thread": thread,
++                "num_ctx": 8192,
++                "num_predict": 1024,
++                "timeout_s": 120,
++                "max_response_bytes": 65536,
++            },
++            "expected_versions": {
++                "num_thread": version,
++                "num_ctx": version,
++                "num_predict": version,
++                "timeout_s": version,
++                "max_response_bytes": version,
++            },
++        },
++        strict=True,
++    )
++
++
++def _deadline(owner: WriterThread) -> int:
++    return owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++
++def _counts(owner: WriterThread) -> tuple[object, object]:
++    return owner.call(
++        lambda writer: (
++            writer.query("SELECT COUNT(*) FROM config"),
++            AuditLog(writer, owner.clock).verify(),
++        ),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++
++
++@pytest.mark.asyncio
++async def test_five_rows_share_actual_full_and_original_reader_without_human_claim(
++    owner: WriterThread,
++) -> None:
++    repository = subject._OllamaSettingsPersistence(owner)
++    before, _head = _counts(owner)
++    assert before == [(0,)]
++    job = repository._prepare(_intent(), deadline_ns=_deadline(owner))
++    result, other = await asyncio.gather(job._join(), job._join())
++    assert other is result
++    capture = NativeConfigurationRepository(owner).capture()
++    assert capture is not None
++    assert capture.owner is owner
++    assert set(capture.rows) == set(result.original_rows)
++    documents = [ConfigRow.model_validate_json(raw, strict=True) for raw in result.original_rows]
++    assert len(documents) == 5
++    assert {document.version for document in documents} == {1}
++    assert {document.key for document in documents} == {
++        "provider.ollama.num_thread",
++        "provider.ollama.num_ctx",
++        "provider.ollama.num_predict",
++        "provider.ollama.timeout_s",
++        "provider.ollama.max_response_bytes",
++    }
++    assert owner.call(lambda writer: writer.query("PRAGMA synchronous")) == [(2,)]
++    assert result.audit_sequences == tuple(
++        range(result.audit_sequences[0], result.audit_sequences[0] + 5)
++    )
++    assert await job._join() is result
++    assert _counts(owner)[0] == [(5,)]
++
++
++@pytest.mark.asyncio
++async def test_same_job_retains_receipt_but_another_matching_operation_conflicts(
++    owner: WriterThread,
++) -> None:
++    repository = subject._OllamaSettingsPersistence(owner)
++    job = repository._prepare(_intent(), deadline_ns=_deadline(owner))
++    receipt = await job._join()
++    before = _counts(owner)
++    assert await job._join() is receipt
++    other = repository._prepare(_intent(), deadline_ns=_deadline(owner))
++    with pytest.raises(
++        subject._OllamaSettingsConflictError, match="OLLAMA_SETTINGS_VERSION_CONFLICT"
++    ):
++        await other._join()
++    assert other._completed_result is None
++    assert _counts(owner) == before
++
++
++@pytest.mark.asyncio
++async def test_next_versions_commit_atomically_and_stale_changed_values_never_write(
++    owner: WriterThread,
++) -> None:
++    repository = subject._OllamaSettingsPersistence(owner)
++    await repository._prepare(_intent(), deadline_ns=_deadline(owner))._join()
++    next_result = await repository._prepare(
++        _intent(1, thread=5), deadline_ns=_deadline(owner)
++    )._join()
++    assert {ConfigRow.model_validate_json(raw).version for raw in next_result.original_rows} == {2}
++    before = _counts(owner)
++    with pytest.raises(
++        subject._OllamaSettingsConflictError, match="OLLAMA_SETTINGS_VERSION_CONFLICT"
++    ):
++        await repository._prepare(_intent(thread=6), deadline_ns=_deadline(owner))._join()
++    assert _counts(owner) == before
++
++
++@pytest.mark.asyncio
++async def test_real_second_insert_failure_rolls_back_audit_and_every_prior_row(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    original = insert_pending
++    failure = OSError(5, "unit second config insert")
++    calls = 0
++
++    def broken(writer: WriterConnection, record: Record, sequence: int) -> None:
++        nonlocal calls
++        calls += 1
++        if calls == 2:
++            raise failure
++        original(writer, record, sequence)
++
++    monkeypatch.setattr(subject, "insert_pending", broken)
++    repository = subject._OllamaSettingsPersistence(owner)
++    before = _counts(owner)
++    job = repository._prepare(_intent(), deadline_ns=_deadline(owner))
++    with pytest.raises(OSError, match="unit second config insert") as caught:
++        await job._join()
++    assert caught.value is failure
++    assert calls == 2
++    assert job._completed_error is failure
++    assert job._completed_result is None
++    assert _counts(owner) == before
++    with pytest.raises(OSError, match="unit second config insert") as repeated:
++        await job._join()
++    assert repeated.value is failure
++    assert calls == 2
++
++
++@pytest.mark.asyncio
++async def test_queued_cancellation_waits_for_original_writer_and_retains_completed_full(
++    owner: WriterThread,
++) -> None:
++    repository = subject._OllamaSettingsPersistence(owner)
++    job = repository._prepare(_intent(), deadline_ns=_deadline(owner))
++    with HeldWriter(owner) as held:
++        caller = asyncio.create_task(job._join())
++        try:
++            await asyncio.to_thread(wait_until, lambda: queued_jobs(owner) == 2)
++            caller.cancel("unit original caller cancellation")
++            await asyncio.to_thread(wait_until, lambda: job._join_cancel is not None)
++            assert not caller.done()
++            pending_result = job._completed_result
++            assert pending_result is None
++        finally:
++            held.release.set()
++        with pytest.raises(asyncio.CancelledError) as caught:
++            await caller
++    assert caught.value.args == ("unit original caller cancellation",)
++    result = job._completed_result
++    assert result is not None
++    assert await job._join() is result
++    assert _counts(owner)[0] == [(5,)]
++
++
++@pytest.mark.asyncio
++async def test_actual_writer_failure_after_cancel_remains_original_after_rollback(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    original = insert_pending
++    failure = OSError(5, "unit cancelled insert failure")
++    entered, release = threading.Event(), threading.Event()
++    calls = 0
++
++    def broken(writer: WriterConnection, record: Record, sequence: int) -> None:
++        nonlocal calls
++        calls += 1
++        if calls == 2:
++            entered.set()
++            if not release.wait(FUNCTIONAL_S):
++                raise TimeoutError("unit actual insert was not released")
++            raise failure
++        original(writer, record, sequence)
++
++    monkeypatch.setattr(subject, "insert_pending", broken)
++    repository = subject._OllamaSettingsPersistence(owner)
++    before = _counts(owner)
++    job = repository._prepare(_intent(), deadline_ns=_deadline(owner))
++    caller = asyncio.create_task(job._join())
++    try:
++        assert await asyncio.to_thread(entered.wait, FUNCTIONAL_S)
++        caller.cancel("unit cancellation before real insert failure")
++        await asyncio.to_thread(wait_until, lambda: job._join_cancel is not None)
++        assert not caller.done()
++    finally:
++        release.set()
++    with pytest.raises(OSError, match="unit cancelled insert failure") as caught:
++        await caller
++    assert caught.value is failure
++    assert failure.errno == 5
++    assert "OLLAMA_SETTINGS_JOIN_CANCELLED_AFTER_OWNED_RESULT" in failure.__notes__
++    assert job._completed_error is failure
++    assert _counts(owner) == before
++
++
++def test_expired_original_deadline_never_enqueues_or_writes(owner: WriterThread) -> None:
++    repository = subject._OllamaSettingsPersistence(owner)
++    before = _counts(owner)
++    with pytest.raises(TimeoutError, match="OLLAMA_SETTINGS_DEADLINE_ENDED"):
++        repository._prepare(_intent(), deadline_ns=owner.clock.monotonic_ns())
++    assert _counts(owner) == before
++
++
++def test_pending_entry_cannot_autocommit_without_the_actual_full_transaction(
++    owner: WriterThread,
++) -> None:
++    repository = subject._OllamaSettingsPersistence(owner)
++    before = _counts(owner)
++    with pytest.raises(ValueError, match="OLLAMA_SETTINGS_FULL_TRANSACTION_REQUIRED"):
++        owner.call(
++            lambda writer: repository._pending(writer, _intent(), deadline_ns=_deadline(owner)),
++            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        )
++    assert _counts(owner) == before
++
++
++def test_original_writer_refuses_a_real_full_pragma_downgrade(owner: WriterThread) -> None:
++    before = _counts(owner)
++    with pytest.raises(StoreError) as caught:
++        owner.call(lambda writer: writer.execute("PRAGMA synchronous=OFF"))
++    assert caught.value.refusal is StoreRefusal.STATEMENT_REFUSED
++    assert owner.call(lambda writer: writer.query("PRAGMA synchronous")) == [(2,)]
++    assert _counts(owner) == before
++
++
++@pytest.mark.asyncio
++async def test_original_readback_failure_rolls_back_the_actual_row_and_audit(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    original = _original_row
++    calls = 0
++
++    def changed(
++        writer: WriterConnection, key: str, version: int, sequence: int, clock: Clock
++    ) -> bytes:
++        nonlocal calls
++        raw = original(writer, key, version, sequence, clock)
++        calls += 1
++        return raw + b"\n"
++
++    monkeypatch.setattr(subject, "_original_row", changed)
++    repository = subject._OllamaSettingsPersistence(owner)
++    before = _counts(owner)
++    with pytest.raises(ValueError, match="OLLAMA_SETTINGS_ORIGINAL_READBACK_CHANGED"):
++        await repository._prepare(_intent(), deadline_ns=_deadline(owner))._join()
++    assert calls == 1
++    assert _counts(owner) == before
++
++
++@pytest.mark.asyncio
++async def test_cancel_after_actual_full_before_result_consumption_keeps_original_receipt(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    repository = subject._OllamaSettingsPersistence(owner)
++    job = repository._prepare(_intent(), deadline_ns=_deadline(owner))
++    completed, release = asyncio.Event(), asyncio.Event()
++    original = asyncio.shield
++
++    async def paused(
++        task: asyncio.Task[subject._PersistedOllamaSettings],
++    ) -> subject._PersistedOllamaSettings:
++        receipt = await original(task)
++        if task is job._task:
++            completed.set()
++            await release.wait()
++        return receipt
++
++    monkeypatch.setattr(asyncio, "shield", paused)
++    caller = asyncio.create_task(job._join())
++    try:
++        async with asyncio.timeout(FUNCTIONAL_S):
++            await completed.wait()
++        assert job._task is not None
++        assert job._task.done()
++        assert _counts(owner)[0] == [(5,)]
++        caller.cancel("unit cancellation after actual FULL")
++        with pytest.raises(asyncio.CancelledError) as caught:
++            await caller
++        assert caught.value.args == ("unit cancellation after actual FULL",)
++    finally:
++        release.set()
++        outcomes = await asyncio.gather(caller, return_exceptions=True)
++        assert all(
++            isinstance(outcome, (asyncio.CancelledError, subject._PersistedOllamaSettings))
++            for outcome in outcomes
++        )
++    receipt = job._completed_result
++    assert receipt is not None
++    assert await job._join() is receipt
++    assert _counts(owner)[0] == [(5,)]
++
++
++@contextmanager
++def _submissions(owner: WriterThread, monkeypatch: pytest.MonkeyPatch) -> Iterator[list[None]]:
++    observed: list[None] = []
++    original = owner._submit_work
++
++    def submit[T](operation: Callable[[WriterConnection], T]) -> Future[T]:
++        observed.append(None)
++        return original(operation)
++
++    with monkeypatch.context() as capture:
++        capture.setattr(owner, "_submit_work", submit)
++        yield observed
++
++
++@pytest.mark.asyncio
++@pytest.mark.parametrize("after_ns", [0, 1])
++async def test_prepared_before_expiry_but_first_join_expired_never_submits(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, after_ns: int
++) -> None:
++    assert owner.clock is clock
++    repository = subject._OllamaSettingsPersistence(owner)
++    deadline = _deadline(owner)
++    job = repository._prepare(_intent(), deadline_ns=deadline)
++    before = _counts(owner)
++    with _submissions(owner, monkeypatch) as submissions:
++        clock.advance_ns(deadline - clock.monotonic_ns() + after_ns)
++        with pytest.raises(TimeoutError, match="OLLAMA_SETTINGS_DEADLINE_ENDED") as caught:
++            await job._join()
++        assert submissions == []
++        assert job._completed_error is caught.value
++        assert job._completed_result is None
++        with pytest.raises(TimeoutError, match="OLLAMA_SETTINGS_DEADLINE_ENDED") as repeated:
++            await job._join()
++        assert repeated.value is caught.value
++        assert submissions == []
++    assert _counts(owner) == before
++
++
++@pytest.mark.asyncio
++async def test_created_owned_task_starting_after_expiry_never_submits(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    assert owner.clock is clock
++    repository = subject._OllamaSettingsPersistence(owner)
++    deadline = _deadline(owner)
++    job = repository._prepare(_intent(), deadline_ns=deadline)
++    before = _counts(owner)
++    entered, release = asyncio.Event(), asyncio.Event()
++    original = subject._SettingsWrite._run_owned
++
++    async def scheduled_later(self: subject._SettingsWrite) -> subject._PersistedOllamaSettings:
++        entered.set()
++        await release.wait()
++        return await original(self)
++
++    monkeypatch.setattr(subject._SettingsWrite, "_run_owned", scheduled_later)
++    with _submissions(owner, monkeypatch) as submissions:
++        caller = asyncio.create_task(job._join())
++        try:
++            async with asyncio.timeout(FUNCTIONAL_S):
++                await entered.wait()
++            assert clock.monotonic_ns() < deadline
++            clock.advance_ns(deadline - clock.monotonic_ns())
++            release.set()
++            with pytest.raises(TimeoutError, match="OLLAMA_SETTINGS_DEADLINE_ENDED"):
++                await caller
++            assert submissions == []
++            assert job._completed_result is None
++        finally:
++            release.set()
++            outcomes = await asyncio.gather(caller, return_exceptions=True)
++            assert all(
++                isinstance(outcome, (TimeoutError, subject._PersistedOllamaSettings))
++                for outcome in outcomes
++            )
++    assert _counts(owner) == before

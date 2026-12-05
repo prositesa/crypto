@@ -1,0 +1,83 @@
+{
+  "base": "7dc3058448269cf30ffd01a97eecc544fb1533ee",
+  "files": [
+    {
+      "path": "src/trader_domain/backup_model.py",
+      "bytes": 50895,
+      "sha256": "64c3c60f63c70c86cffcd2fcd3ee0d230fff33cf71d2f11411713e32e6d13d6b"
+    },
+    {
+      "path": "src/trader/store/snapshots.py",
+      "bytes": 30772,
+      "sha256": "ca476b97634a35da99ff86ec17e022d2f99dbe404a2083ab7d0ace167ba22127"
+    },
+    {
+      "path": "src/trader/store/snapshot_owner.py",
+      "bytes": 8486,
+      "sha256": "e2713cb569e78d1a0bfe7f769893ed2c70982f891a579eaf0b026c4c83766d35"
+    },
+    {
+      "path": "src/trader/store/snapshot_census.py",
+      "bytes": 15704,
+      "sha256": "28c8fdd7ff1d4c7081c0aa4c153b01ef7873ecd60ea366e22be49faa78c2699f"
+    },
+    {
+      "path": "src/trader/store/snapshot_cycle.py",
+      "bytes": 12890,
+      "sha256": "8010ba9b5a081ef661d6e4242685337b46752c4c1ffc27fb432a3fae02bfad0f"
+    },
+    {
+      "path": "src/trader/store/authorizer.py",
+      "bytes": 8594,
+      "sha256": "d991379077bd1d0e94cadc5c6cfed2446c927a99a70f50ea880c4e2dfea6b9ce"
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "bytes": 29134,
+      "sha256": "af389589f1d846d6ddb78d8e24ecc62619aca32ecb2584a948f276bdeba27f0a"
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "bytes": 76223,
+      "sha256": "f51626a0b2a8c55b42cb1c61e43171641b60971b93d064c6fe9c9d92b1ea1e14"
+    },
+    {
+      "path": "src/trader/store/reader_thread.py",
+      "bytes": 23912,
+      "sha256": "7cd86dbb4202a4e0c074ea950a33848bfc3eba2104dd6423ed2d7cb38205ec68"
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "bytes": 24630,
+      "sha256": "8cf774dc6c0ff3f8f0ae828160b79e523e8c6dcf1ea1ed9742d6b52a7b71d31c"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_worker.py",
+      "bytes": 20723,
+      "sha256": "d4a83336be7e0e580608c7718a897ec67a5e6d79ef509f929c2db231106d60de"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_cycle.py",
+      "bytes": 14638,
+      "sha256": "549d3b7ad2654fa46ae871abb5c2241d88704fb22512a030b8131d688389fe6c"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_census.py",
+      "bytes": 19357,
+      "sha256": "aebd856f7916472fd46d522bf82fcc884f794c66d059cd1f0ca7fc1df0c3d8f4"
+    }
+  ],
+  "compile": "PASS13",
+  "ruff": "PASS13",
+  "format": "PASS13_actualfiles",
+  "strict_mypy": "PASS13",
+  "behavior": "UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN",
+  "cache_format_ast_equivalence": "format-source.json and format-tests.json",
+  "notes": [
+    "Original Writer/Reader lifetime only; no Store/schema/app/financial writer edits",
+    "P17 minH Reader/Writer additive compatibility preserved; Repo forwarding remains separate offer",
+    "Premigration before Reader construction, app schedule/budgets and actual fatal-exit mapping remain OPEN"
+  ]
+}

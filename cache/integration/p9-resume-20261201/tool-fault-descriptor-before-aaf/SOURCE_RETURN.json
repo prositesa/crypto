@@ -1,0 +1,158 @@
+{
+  "base": "aaf39b6887ac603bf1d3586ca37cd8e8488b6d02",
+  "claim": "7b4ff31b56f5b820df1980c8a887a0a941c626d2",
+  "head": "4a01ebae2282ba218b9bcdf8384cd9556414f95a",
+  "tree": "671ecdce5a4e3f5d66c011624019f435506fc31d",
+  "branch": "codex/p9-tool-fault-descriptor-before-aaf",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-tool-fault-descriptor-before-aaf",
+  "grade": "TEST_ONLY_BEFORE_HOST_STATIC_GREEN_RUNTIME_UNRUN",
+  "node": "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py::test_owned_descriptor_close_failure_and_original_cancel_both_survive_owner_join",
+  "test": {
+    "bytes": 8182,
+    "sha256": "778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1"
+  },
+  "manifest": {
+    "bytes": 52498,
+    "sha256": "8ab48d2e518987fb086fdef2b0d70dd13869ddfb1ee47b6130d58cf551173ded",
+    "change": "One new FILE row only; prior aaf manifest blob is exact prefix and all339 old rows/locks unchanged."
+  },
+  "product_source_changed": false,
+  "constructors": {
+    "actual_path": "AttestServer._admitted_connection -> ToolFaultExecution.execute -> original OwnedCallSession.observe -> watch_owned_pipe NO_TOOL_OBSERVED -> OwnedCallSession.finish -> _release_descriptors control.close -> original _join_owner",
+    "input": "Original PipeFactory(data=b\"{}\") creates real os.pipe/socketpair/session/completion task. Synthetic profile is existing component-test DATA, never uid/native authorization.",
+    "why_not_read_fd": "observe clears the session read_fd before its first await. NO_TOOL observation leaves the actual borrowed control open until finish, so the control-close path is genuinely reachable through execute.",
+    "ownership": "Exact returned session control socket and completion task are borrowed for observation only; no private completion/status field is mutated."
+  },
+  "fault_injection": {
+    "patched_seams": [
+      "socket.socket.close, guarded to the exact original owned control object once"
+    ],
+    "physical_cleanup": "Delegate original socket.close first. Its handle is then -1. Invoke the real os.close on that now-invalid handle, record/re-raise the actual EBADF OSError, with no pre-made error and no risk of closing a reused/foreign FD.",
+    "literal_limit": "This is bounded syscall-fault injection. It does not prove that a native production close failed.",
+    "not_patched": [
+      "OwnedCallSession.finish",
+      "_join_owner",
+      "asyncio.shield",
+      "server7607 token/count classifier"
+    ],
+    "restoration": "Restore the one close seam before fallback cleanup; release and join actual handler/owner; close any remaining original control; compare actual /proc/self/fd count."
+  },
+  "required_observations": [
+    "Actual close-syscall EBADF is observed while original owner task remains pending and lease total1/no reply.",
+    "Opaque caller token is accepted by actual handler Task.cancel(token); cancellation count1; lease remains held until the original owner is released.",
+    "A synchronous finally in the actual handler coroutine records original owner.finished and owner.task.done BEFORE handler return/raise.",
+    "After return: actual owner completed normally, pool0, no answer/attestation bytes, and error leaves retain the accepted cancellation token by object identity.",
+    "The same error leaves must also contain sanitized ExecutionHeldError(\"session descriptor cleanup failed\"); no raw private error text."
+  ],
+  "expected_before": "aaf39b is expected to retain the accepted cancellation but mask the descriptor-cleanup HeldError. This expectation is not a measured result; parent will execute ONE original BEFORE after constructor review.",
+  "coverage_limit": "Only cancellation delivered during the actual finish owner join is covered. Cancellation already raised by observe before entering execute.finally remains separately OPEN and is not claimed by this control.",
+  "preservation": {
+    "base": "aaf39b6887ac603bf1d3586ca37cd8e8488b6d02",
+    "new_test": "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py",
+    "test_sha256": "778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1",
+    "test_bytes": 8182,
+    "old_manifest_blob_prefix_exact": true,
+    "old_manifest_rows_exact": 339,
+    "lock_records_exact": true,
+    "product_source_diff": [],
+    "old_failed_test_and_server_and_core_mirror_exact": true,
+    "grade": "TEST_ONLY_NO_LINUX_EXECUTION"
+  },
+  "static_checks": {
+    "compile": {
+      "exit": 0,
+      "files": 1
+    },
+    "ruff": {
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+      ],
+      "elapsed_seconds": 0.999,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "log_bytes": 19
+    },
+    "format": {
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+      ],
+      "elapsed_seconds": 0.046,
+      "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "log_bytes": 25
+    },
+    "mypy": {
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--no-incremental",
+        "--no-sqlite-cache",
+        "--cache-dir=NUL",
+        "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+      ],
+      "elapsed_seconds": 12.179,
+      "log_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+      "log_bytes": 42
+    },
+    "grade": "TEST_ONLY_HOST_STATIC_NO_RUNTIME",
+    "source_sha256": "778082485af0641c62f1b85fb2a4174ae71ad438996d00995b621533875e64d1"
+  },
+  "runtime_linux_native_calls": 0,
+  "product_fix": false,
+  "review": "No independent source review/new stream; parent constructor review required before official run.",
+  "sync": "No sync/watch created; code by candidate commit/push, cache awaits original sole coordinator.",
+  "artifacts": {
+    "before-statics.json": {
+      "bytes": 203,
+      "sha256": "7575976805e9e6cc2ddc403a5c2ed2b17fefd26788b0b0f885581b99c57bd7f3"
+    },
+    "final-statics.json": {
+      "bytes": 1412,
+      "sha256": "8d44054c115b1d40cbd2f02e3f780750ad3ae6b313f796c23952ac150ebae94b"
+    },
+    "format-before.log": {
+      "bytes": 26,
+      "sha256": "7688ae71c60af2e4266827abb3678cc2145655f587daf33dfa649dbac2c619c3"
+    },
+    "format-final.log": {
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "mypy-before.log": {
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "mypy-final.log": {
+      "bytes": 42,
+      "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+    },
+    "preservation.json": {
+      "bytes": 496,
+      "sha256": "8637710d14aa2ea93a7b23554252be79cc058ab811f36fe6c9d17805ce2602a2"
+    },
+    "ruff-before.log": {
+      "bytes": 4210,
+      "sha256": "4f357d8d86d74d876a9561b78b3e432096e750b3b87992cb8134a24ddcbcfe93"
+    },
+    "ruff-final.log": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "source.patch": {
+      "bytes": 9341,
+      "sha256": "93b5684828855d69ceb81d582dea4eb356ebb23cdd71cac5b0cb3a637836a102"
+    }
+  },
+  "remote_ref": "refs/heads/codex/p9-tool-fault-descriptor-before-aaf",
+  "remote_verification": "Original push session completed0; ls-remote matched exact head4a01ebae2282ba218b9bcdf8384cd9556414f95a",
+  "worktree_verified_clean": true
+}

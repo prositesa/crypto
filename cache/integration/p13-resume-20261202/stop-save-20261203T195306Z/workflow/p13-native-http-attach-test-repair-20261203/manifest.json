@@ -1,0 +1,33 @@
+{
+  "status": "TEST_ONLY_CANDIDATE_UNAPPLIED",
+  "path": "tests/unit/service/test_phase13_native_http_attach.py",
+  "before_sha256": "d81145ca4ca13e2d8beffca6fabaa9f64b7a1de18921878544308f11b13aee8b",
+  "after_sha256": "3a0e8d4c31ec3ba075d17cbcbe6a95a4d63c0e5ed93d782219e174b09292234b",
+  "afterimage": "afterimages/tests/unit/service/test_phase13_native_http_attach.py",
+  "scope": "Split original nested fixture into one state holder and independent bounded methods; no production changes",
+  "cases": [
+    "default",
+    "observed",
+    "retained-close-failure"
+  ],
+  "runtime_SQL_tests": "UNRUN",
+  "author_mutated": false,
+  "before_blob": "fd5adeec580c7e0b694cd092d084682c36378134",
+  "after_blob": "77356c2f89353f1012d29198f39d7062e3905cb9",
+  "patch_sha256": "29431986b18c7a578ccfe8bc1662d553c6633adc4b5986f2cc40891577892f2b",
+  "validation": {
+    "compile": "PASS no import/execution",
+    "Ruff": "PASS stdin ORIGINAL namespace/path, no skips/noqas",
+    "format": "PASS real Ruff stdout formatted afterimage",
+    "mypy_shadow": "PASS1 with --cache-dir nul --no-sqlite-cache",
+    "assertion_association": "all13 original assertions +8 raises/fail calls same AST after state-holder attribute normalization; paramdecorator3 and original _try_add_observer exact",
+    "source_status": "AUTHOR oldSHA unchanged; no production/root/index writes"
+  },
+  "preserved": [
+    "same actual factory delegate, monkeypatched bootstrap consumer, physical Clock/Store/owner",
+    "attach-before-first-worker; second observer refused until original close actually returns",
+    "failed public close retains observation; successful close retires it after return",
+    "all three parameter cases, same functional timeout, cleanup original HTTP closes then capture.close then owner.reap; store.close outer finally"
+  ],
+  "review": "Test-only refactor; no new independent source review campaign"
+}

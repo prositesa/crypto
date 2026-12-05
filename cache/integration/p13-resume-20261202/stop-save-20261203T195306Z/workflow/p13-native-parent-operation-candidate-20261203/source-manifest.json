@@ -1,0 +1,35 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "owner": "/root/p13_resume_runtime",
+  "base": "16b4dd70c32e3c838b33ce68160d75a7a95639c0",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/transport_spy.py",
+      "before_git_blob": "d1c083086a465a6db9e0cd6cf2306644184bb292",
+      "before_sha256": "613f3ef54d413fcfc433f142a438123f58f3dbece5e947a30e1f257179cfe953",
+      "after_git_blob": "f447b8d0feabbf2ed5a4542556ac4bb07f998a0e",
+      "after_sha256": "41488680b029564dbc76f6567bdd94502c557d15b809bcf9f012d5e03781998f"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "before_git_blob": "b7c06d03b8c5623cff2fbdd32bdcfafabf878c14",
+      "before_sha256": "d5f03b818063b8d40470bcc0707d58ec95b53666a38a72d07d169ccdd93e0d44",
+      "after_git_blob": "875a96352e25301d45a40990c2c925092051fc97",
+      "after_sha256": "f516dda70d4a6cb515e6c84b5b0370604b1277a45c72f1502f9781760dd20e3d"
+    }
+  ],
+  "patch_sha256": "72118073408d956418e0de8502546a6ec2fa36ebcb7205c044283ee9c8ebc304",
+  "compile": "PASS",
+  "statics": "UNRUN",
+  "runtime_tests": "UNRUN",
+  "source_import_execution": false,
+  "child_processes_created": false,
+  "legacy_class_ast_unchanged": [
+    "SpyOperation",
+    "SpyTransport",
+    "ObservedHttpTransport"
+  ],
+  "scope": "SAME NativeSpyOperation; shared task context; active binding ancestry only; actual original Bootstrap HTTP-close producer retires metadata; no Httpx/protocol/source-authority/clock/math changes",
+  "active_reference_cleanup": "NativeSpyOperation settlement removes scope from each binding, clears its binding list and drops its parent reference. Recorder retains no resource history, callbacks, operation results or raw exceptions.",
+  "controls": "Source first; test controls being assembled separately; all UNRUN"
+}

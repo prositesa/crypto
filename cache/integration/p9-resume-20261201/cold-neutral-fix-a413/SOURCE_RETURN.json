@@ -1,0 +1,116 @@
+{
+  "source_commit": "ac3e1457446ac1008e4c9a7bb9238ea170878aa9",
+  "tree": "0a7e3a8bc178af0506d87e743ccff09fe99db551",
+  "base": "a41365fca311ec1f0293fe0f5b39bacc0cbc7810",
+  "branch": "codex/p9-cold-neutral-fix-a413-20261203",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-cold-neutral-fix-a413",
+  "source_scope": [
+    "src/trader/agent/brain/scores.py",
+    "tests/unit/brain/test_cold_snapshot_generation_order.py"
+  ],
+  "source_function_delta": "_calibrations only",
+  "source_pins": {
+    "src/trader/agent/brain/scores.py": {
+      "before_blob": "99b217a5dba551c5ee3a95c7368f1869c181a32e",
+      "after_blob": "7148124cc2513fd6f507ab6bd835a4b2fdb96f58",
+      "before_sha256": "c9190cce002ca3b44c4dc361e37a25ed6888e4e9b3a9db80fbabed5b0b328b2e",
+      "after_sha256": "54e4bfd4ccea3d32eeabd569ae63b0d9fb67986e004f1d6463d9a8eb1f9a32e8",
+      "after_bytes": 49615
+    },
+    "tests/unit/brain/test_cold_snapshot_generation_order.py": {
+      "before_blob": "c80cdaae4e3cb3b6926703cdf58ac194418ef09e",
+      "after_blob": "5985c075e319613dc63558713b9843fa49564f0f",
+      "before_sha256": "96d67ee103d1df5fda17429ab42368ac8076e65831a97540db480be9346a3822",
+      "after_sha256": "dc29f4a61b10c8247619fdadaa03087de947286d1e55798d28dddab9246cb172",
+      "after_bytes": 23474
+    }
+  },
+  "source_patch": {
+    "bytes": 6190,
+    "sha256": "1b3d389f85fd679dff2e355cb19178b5ddff82f032a7a29fed23c569d68a8857"
+  },
+  "preservation_sha256": "e70ddc2c0e7dc6645f2dc55846c55fb9188506fac52b831383106cf8d8e61767",
+  "static": {
+    "compile": {
+      "exit_code": 0,
+      "scope": [
+        "src/trader/agent/brain/scores.py",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    },
+    "ruff": {
+      "exit_code": 0,
+      "scope": [
+        "src/trader/agent/brain/scores.py",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ],
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/agent/brain/scores.py",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    },
+    "format": {
+      "exit_code": 0,
+      "scope": [
+        "src/trader/agent/brain/scores.py",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ],
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/agent/brain/scores.py",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    },
+    "mypy": {
+      "exit_code": 0,
+      "scope": [
+        "src/trader/agent/brain/scores.py",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ],
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--no-incremental",
+        "--no-sqlite-cache",
+        "--cache-dir=NUL",
+        "src/trader/agent/brain/scores.py",
+        "tests/unit/brain/test_cold_snapshot_generation_order.py"
+      ]
+    }
+  },
+  "before_measured": {
+    "label": "DIAG-P9-COLD-NEUTRAL-A41365FC-BEFORE-XB",
+    "source": "a41365fca311ec1f0293fe0f5b39bacc0cbc7810",
+    "exit": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "pytest_seconds": "3.31",
+    "first_cause": "Known Opus H1/H4 source PRIOR instead of IDENTITY in full-map equality; displayed numerics unchanged. Earlier full weight equality passed; later neutral assertion unreached.",
+    "fingerprint": "8f582494820058cd6d6a26991a473972659552f5f569f8367e03a70c0e696522",
+    "archive_sha256": "a93ce9c5615e1f2df62545b397a4cbcf9228344dd7c5336678ad452b0bc4d7ff",
+    "terminal_proof_sha256": "271fd45501366885fac7b8c3e4ce85bda1ddae3e7d2f668f6d5c4aa97d9d9516",
+    "CRC_raw_source_owned_cleanup": "all6CRC/rawMATCH; exact source clean/unchanged; Docker owned0"
+  },
+  "semantics": {
+    "membership": "Every map emitted. Unselected unobserved membership has prior=None and never advances predecessor.",
+    "actual_current": "Explicit forecasts.current may borrow real observed predecessor before its own FORECAST; never creates an observation time.",
+    "observed": "Only original non-None real generation ages advance predecessor, including real received but unlabelled FORECAST.",
+    "math": "Original _chains/current/tie logic, skill/weight/calibration numeric functions and one tail/index untouched."
+  },
+  "selectors": [
+    "tests/unit/brain/test_cold_snapshot_generation_order.py::test_next_daily_successor_keeps_real_generation_order_not_model_name_order",
+    "tests/unit/brain/test_cold_snapshot_generation_order.py::test_retained_unobserved_cells_are_neutral_before_the_real_predecessor",
+    "tests/unit/brain/test_cold_snapshot_generation_order.py::test_current_unobserved_cell_keeps_the_real_predecessors_calibration_prior"
+  ],
+  "runtime_AFTER": "UNRUN; no automatic A/native/new campaign",
+  "review": "PENDING SAME integrated review",
+  "scope_limits": "No Root adoption, financial/native/source qualification or phase grant; both measured witnesses/helpers/oracles and old9 preserved."
+}

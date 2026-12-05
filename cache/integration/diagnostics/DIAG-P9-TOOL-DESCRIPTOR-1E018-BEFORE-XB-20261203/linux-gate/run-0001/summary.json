@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P9-TOOL-DESCRIPTOR-1E018-BEFORE-XB-20261203",
+ "head": "1e01872ce7db37f0296f43f9b7dfc77710b2848b",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: attestd/test_tool_fault_descriptor_cancellation.py::test_owned_descriptor_close_failure_and_original_cancel_both_survive_owner_join"
+ ],
+ "started_utc": "2026-12-03T18:41:45.976336+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 65232,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 97.6,
+   "tail": "{\"files\": 2990, \"directories\": 209, \"skipped\": 0}",
+   "files": 2990,
+   "directories": 209,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "attestd/test_tool_fault_descriptor_cancellation.py::test_owned_descriptor_close_failure_and_original_cancel_both_survive_owner_join",
+      "kind": "failed",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "lines": [
+       "E   assert 0 == 1",
+       "E    +  where 0 = len([])"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

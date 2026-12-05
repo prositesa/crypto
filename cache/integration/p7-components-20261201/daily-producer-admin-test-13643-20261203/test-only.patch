@@ -1,0 +1,31 @@
+--- a/tests/unit/service/test_p7_daily_tail_controls.py
++++ b/tests/unit/service/test_p7_daily_tail_controls.py
+@@ -33,7 +33,7 @@
+ from trader.marketdata.feeds import FeedClosedError
+ from trader.sys.service.brain import BrainService
+ from trader.sys.service.brain_account_context import AccountContextPublisher
+-from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError, snapshot
++from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, SettingsRefusedError, snapshot
+ from trader.sys.service.brain_canary import HumanCanaryOwner
+ from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+ from trader.sys.service.brain_packs import PackStore, PackStoreError
+@@ -425,8 +425,11 @@
+         runtime.bind_status_contexts(contexts)
+         producer = CoreInvocationProducer(journal, hub.clock, publisher=contexts)
+         runtime.bind_invocations(producer)
++        admin = BrainAdmin(base, runtime, files, contexts=contexts)
+         human = HumanCanaryOwner(runtime, files, contexts, producer)
++        admin.bind_canary(human)
+         automatic = AutomaticCanaryOwner(human)
++        admin.bind_canary_event(automatic.event)
+         service = BrainService(
+             runtime,
+             BrainServer(runtime, path=endpoint / "brain.sock", socket_gid=os.getegid()),
+@@ -436,6 +439,7 @@
+             settings_file=files,
+             canary_owner=human,
+             canary_schedule=automatic,
++            admin=admin,
+         )
+         service.bind_market(hub.hub, PackPolicy(COUNTS), hub.parts.clock_service.exchange_time)
+         try:

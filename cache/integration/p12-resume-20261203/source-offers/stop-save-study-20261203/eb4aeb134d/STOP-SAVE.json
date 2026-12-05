@@ -1,0 +1,73 @@
+{
+  "format": "P12_STUDY_STOP_SAVE_V1",
+  "status": "USER_STOPPED_PARTIAL_UNREVIEWED",
+  "source_head": "eb4aeb134dca67873f9cc29b272887b2af7e0031",
+  "source_tree": "d3a4b0f0b111624a591e2c3e725ed8fb3faec661",
+  "before_head": "10a9ea6bb42114c963b66fd3f9a5ca7fbb3680f5",
+  "branch": "codex/p12-study-worker-e4de",
+  "remote_exact": true,
+  "tracked_and_untracked_status": [],
+  "owned_source_bytes_unchanged_since_stop": true,
+  "files": [
+    {
+      "path": "src/trader/learn/lab/process.py",
+      "bytes": 68717,
+      "sha256": "7a84d46f80c2061823aa203d0130dea814a8201de10ed5dc0373631070a71d4d"
+    },
+    {
+      "path": "src/trader/learn/lab/runtime.py",
+      "bytes": 21186,
+      "sha256": "5d5100d2614c1702b92d94d9e29d8dfb133094b3470d78317a8236478e993aa5"
+    },
+    {
+      "path": "src/trader/learn/lab/spool.py",
+      "bytes": 23686,
+      "sha256": "59c090bd7ce9e8f54fccb1de7ac10e9d770b1be751331e1a06d36d2e65234ea1"
+    },
+    {
+      "path": "src/trader/sys/service/backtest_channel.py",
+      "bytes": 12603,
+      "sha256": "15f7f390ee80107b59477cf607ee20236375216698f36f44482fcb1cfdaf7caa"
+    },
+    {
+      "path": "src/trader/sys/service/lab_runtime.py",
+      "bytes": 2564,
+      "sha256": "5f3c0bd69f45e4a18b66e2c70cc4ec6918d1fa2e175de667980c5b34775c0d27"
+    },
+    {
+      "path": "tests/unit/lab/test_study_spool.py",
+      "bytes": 6202,
+      "sha256": "61af11e01b482de13ef0d1a97b7616c93d0c8f052e71214375573dcb33c8c40e"
+    }
+  ],
+  "source_fixes_after_stop": false,
+  "new_checks_tests_imports_sql_runtime_after_stop": false,
+  "sync": "ROOT_COORDINATED_NOT_RUN_BY_HELPER",
+  "history_preserved": [
+    "8065c7f0ad8c724948a7ff5ac2a5d17e11f0b2ab",
+    "748110f71bc935accd3e288a6f845e0584ff96f3"
+  ],
+  "unresolved": [
+    "Durable study result integration is partial and unreviewed.",
+    "No successful Root admission/journal/spool/runtime acceptance.",
+    "Oversized unpublished completed DATA retention remains UNKNOWN/debt; metadata is not retained bytes.",
+    "All current behavior/native/phase acceptance remains unproved."
+  ],
+  "cache_members": [
+    {
+      "name": "study-original-adoption.json",
+      "bytes": 1265,
+      "sha256": "287a220b57a85adfe21c99021e2f5a8bf5e34dddbd4453db2dbfb1e008cbb18d"
+    },
+    {
+      "name": "study-task-schema-proof.json",
+      "bytes": 751,
+      "sha256": "e0ccf6fdd7f50c2f78e2e200a3632fa31c9920b91cb98c7a593790bd3998e372"
+    },
+    {
+      "name": "study-worker-first-cut-proof.json",
+      "bytes": 4735,
+      "sha256": "d2a94fc9c9d85a0c7353f895c18416aa1f060221b3797951d99cf050993ec95c"
+    }
+  ]
+}

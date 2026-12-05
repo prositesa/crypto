@@ -1,0 +1,21 @@
+{
+ "label": "DIAG-P14-TERMINAL-1F3D89-XB-20261203",
+ "terminal": true,
+ "exit": 1,
+ "source_before_after_clean": true,
+ "source_head": "1f3d8929e85cb9c5d72c4b2883f002350f226ab4",
+ "owned_docker_query": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P14-TERMINAL-1F3D89-XB-20261203",
+  "--format",
+  "{{.ID}} {{.Names}} {{.Status}}"
+ ],
+ "query_exit": 0,
+ "query_stdout": "",
+ "owned_docker_containers": 0,
+ "native_or_ssh_dispatch": false,
+ "frozen_worktree": "not created by original diagnostic mode"
+}

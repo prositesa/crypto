@@ -1,0 +1,71 @@
+{
+  "status": "CLASS_CREATION_CALL_REVIEW_SUCCESSOR_UNREVIEWED_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_namespace117_sha256": "d66adf1bb85517a30d83160eaa212d340b2cc932d0543d6533c670bcef279ad7",
+  "files": {
+    "candidate.py": "af6375ba2eb6e902901e61d6c5ce004a4d444f640769af2553a87f28ba3b32c7",
+    "candidate.patch": "f9ba2a51772adced8a5907901d8bed412fefb208e735b2adebbbf66fcb3b40f8",
+    "class-call-fix.patch": "ddbc6993f5554406011d5cef224d0d20063152f41e6df6288d18c00dbfe95646",
+    "reexport_controls.json": "18db7c50e6aed2b4bb95cd71252f1b0367a0ff32688bcbc1633b8991caa155f1",
+    "test_p19_oracle_reexports.py": "98e1d507be70132176bfee5a4e658d139c689773e4bf0ae247bdca9e57571e0a"
+  },
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "measured_review_cause": "A local/project callable invoked during class creation was still treated as an unrelated function declaration. Decorator choose(cls)->Code can replace Holder with the Enum; field make()->Code.A can store the exact member. No body interpretation can justify an unrelated result.",
+  "repair": "Actual class/default/decorator call sites referencing local/PROJECT or unresolved local bindings become UNKNOWN. The one existing binding/alias proof then handles caller mutation and escapes. An optional AST class_call query reuses only original identity_decorator/trusted_dataclass proofs after every ordinary binding/star check; no arbitrary return body or value is evaluated.",
+  "scope": "Annotation-only and uncalled future method/function bodies remain excluded. Existing metadata declarations and pure identity cases remain provable; no live or whole-phase acceptance is inferred.",
+  "ast_scope": {
+    "changed_vs_namespace117": [
+      "source_binding",
+      "source_reexport_safe"
+    ],
+    "source_binding_default_path": "AST_IDENTICAL_AFTER_REMOVING_ONLY_NEW_OPTIONAL_QUERY_PARAM_AND_GUARD",
+    "identity_decorator_and_trusted_metadata_implementations": "UNCHANGED",
+    "star_refusal_and_other_default_binding_checks": "UNCHANGED",
+    "source_collection_import_order_and_cycles": "AST_IDENTICAL_TO_NAMESPACE117",
+    "strict_read_module_map": "UNCHANGED_905DA",
+    "controller_vs_9f080": "ONLY_TWO_PIN_VALUES_CHANGED",
+    "other_parent_module_ast": "IDENTICAL"
+  },
+  "controls": {
+    "old117": "IDENTICAL_OBJECTS_AND_EXPECTATIONS; old candidate/sourceproof/PRESERVATION files untouched",
+    "new20": [
+      "class_local_decorator_returning_enum_owner_mutation",
+      "class_local_decorator_returning_enum_owner_stored_call",
+      "class_local_decorator_returning_enum_owner_unused",
+      "class_local_decorator_returning_enum_owner_stored_uncalled",
+      "class_local_field_factory_returning_member_stored_call",
+      "class_local_field_factory_returning_member_stored_uncalled",
+      "class_local_field_factory_returning_owner_stored_call",
+      "class_aliased_local_field_factory_stored_call",
+      "class_imported_project_factory_stored_call",
+      "class_local_method_decorator_returning_member_stored_call",
+      "class_local_method_decorator_returning_member_unused",
+      "class_existing_identity_decorator_keeps_metadata_independent",
+      "class_existing_identity_decorator_alias_keeps_metadata_independent",
+      "class_non_identity_body_is_unknown_not_interpreted",
+      "class_existing_identity_field_call_keeps_scalar_metadata_independent",
+      "class_existing_trusted_metadata_decorator_stays_independent",
+      "class_decorator_factory_result_is_unknown_not_interpreted",
+      "class_decorator_in_uncalled_future_body_stays_unexecuted",
+      "class_field_factory_in_uncalled_method_body_stays_unexecuted",
+      "class_uncalled_default_callable_is_not_an_executed_factory"
+    ],
+    "total": 137,
+    "positive": 54,
+    "negative": 83
+  },
+  "source_only_checks": {
+    "compile": "PASS_HELPER_CONTROLLER_AND_ALL137_LITERAL_FIXTURES_NOEXECUTION",
+    "apply_check": "PASS6923_TO_CHILD_AND_NAMESPACE117_TO_CHILD",
+    "ruff": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "mypy": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "behavior": "UNRUN_WINDOWS_SOURCE_ONLY"
+  },
+  "history": {
+    "prior_namespace_sourceproof_sha256": "9e28707491a06d843b299705b6076525db7004243cfb480defed1a27a495b864",
+    "prior_namespace_preservation_sha256": "27cd8a92eff00790190f0c9fe9ca4047d28160c3f2ec914a7a38e2bc38afe6bd",
+    "prior_controller_sha256": "9f080c9cf2c3db3c9424189e8620d430e675b07ada8dc760419fa77e8c96ba5f",
+    "interpretation": "All prior static/review/stop-preservation records keep their exact old source identities; none is relabeled to this successor."
+  },
+  "composition": "SAME independent reviewer; Root coordinates P12 ONE isolated composer/pin owner and B/A allocation. Original359/277 plus new137 target ONE helper; parent6923/actual905da/old expectations unchanged. No liveWF/P12frozen/carrier writes, external messages, product/runtime job or adoption."
+}

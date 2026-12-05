@@ -1,0 +1,97 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -992,22 +992,49 @@
+                                                           getattr(parameter, "default_value", None)) if value is not None)
+             return values
+ 
++        def class_aliases(tree, name):
++            # Finite dependency aliases, not execution of a TypeAlias thunk.
++            # Reuse the original escape analysis and deferred signature grammar.
++            nodes = tuple(source_executed(tree))
++            aliases = {name}
++            for _ in range(len(nodes)):
++                previous = set(aliases)
++                for value in nodes:
++                    if isinstance(value, ast.TypeAlias):
++                        targets = [value.name]
++                        expressions = annotation_values(value, annotations=False, type_thunks=True)
++                    elif isinstance(value, (ast.Assign, ast.AnnAssign)) and value.value is not None:
++                        targets = value.targets if isinstance(value, ast.Assign) else [value.target]
++                        expressions = [value.value]
++                    else:
++                        continue
++                    if any(isinstance(item, ast.Name) and item.id in aliases
++                           for expression in expressions for item in ast.walk(expression)):
++                        aliases.update(target.id for target in targets if isinstance(target, ast.Name))
++                aliases |= source_local_escapes(tree, aliases)
++                if aliases == previous:
++                    break
++            return aliases
++
++        def alias_binding(tree, name):
++            # The default binding proof stays unchanged. Check each rooted lazy
++            # alias through that same proof at the import/forwarding boundary.
++            entry = source_binding(tree, name)
++            if entry is None:
++                return None
++            aliases = class_aliases(tree, name)
++            for value in source_executed(tree):
++                if (isinstance(value, ast.TypeAlias) and isinstance(value.name, ast.Name)
++                        and value.name.id in aliases and source_binding(tree, value.name.id) is not value):
++                    return None
++            return entry
++
+         def class_used(tree, name):
+             # Reuse the original finite alias/escape flow, but distinguish an
+             # actual store/use (1) and possible annotation-evaluating callback
+             # (2) from an inert raw-string observation, type or future body.
+             nodes = tuple(source_executed(tree))
+-            aliases = {name}
+-            for _ in range(len(nodes)):
+-                previous = set(aliases)
+-                for value in nodes:
+-                    if isinstance(value, (ast.Assign, ast.AnnAssign)) and value.value is not None:
+-                        targets = value.targets if isinstance(value, ast.Assign) else [value.target]
+-                        if any(isinstance(item, ast.Name) and item.id in aliases for item in ast.walk(value.value)):
+-                            aliases.update(target.id for target in targets if isinstance(target, ast.Name))
+-                if aliases == previous:
+-                    break
+-            aliases |= source_local_escapes(tree, aliases)
++            aliases = class_aliases(tree, name)
+             annotations = {item for value in nodes for expression in annotation_values(value, type_thunks=True)
+                            for item in ast.walk(expression)}
+             mode = 0
+@@ -1059,13 +1086,13 @@
+                     if hit or unproved:
+                         found |= hit
+                         unknown |= unproved
+-                        stable &= safe and source_binding(tree, alias) is entry
++                        stable &= safe and alias_binding(tree, alias) is entry
+                     elif not safe:
+                         stable = False
+             if name is not None:
+                 entry = sole_binding(tree, name)
+                 if isinstance(entry, (ast.Assign, ast.AnnAssign)) and isinstance(entry.value, (ast.Name, ast.Attribute)):
+-                    if source_binding(tree, name) is not entry:
++                    if alias_binding(tree, name) is not entry:
+                         return False, False, True
+                     target = source_reference(entry.value, module_name)
+                     if target is None:
+@@ -1155,6 +1182,8 @@
+                                     elif isinstance(value, ast.Call) and class_callable(value.func, tree):
+                                         unknown = True
+                 elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef)):
++                    if isinstance(entry, ast.TypeAlias) and alias_binding(tree, name) is not entry:
++                        return False, False, True
+                     # An opaque source value/producer is not an independent class
+                     # declaration. Its importing alias still needs the full proof.
+                     unknown = True
+@@ -1170,7 +1199,7 @@
+                 hit, safe, unknown = forwarded(ref, namespace, used=class_used(module, name))
+                 # Reuse the complete existing alias/escape proof. Do not enumerate
+                 # mutation or call spellings: stored aliases are real dependencies.
+-                if not safe or (hit or unknown) and source_binding(module, name) is not entry:
++                if not safe or (hit or unknown) and alias_binding(module, name) is not entry:
+                     return False
+         return True
+ 

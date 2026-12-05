@@ -1,0 +1,19 @@
+{
+ "label": "DIAG-P14-ENTRY-COORD-3A2BAA-XB-20261203",
+ "terminal": true,
+ "exit": 0,
+ "head": "3a2baa129aee65235abf458655e55934291edf05",
+ "source_clean_and_unchanged": true,
+ "owned_docker_query": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P14-ENTRY-COORD-3A2BAA-XB-20261203",
+  "--format",
+  "{{.ID}} {{.Names}} {{.Status}}"
+ ],
+ "owned_docker_remaining": 0,
+ "native_or_ssh_launched": false,
+ "frozen_worktree": "owned detached source checkout retained while phase remains open; not created by original diagnostic mode"
+}

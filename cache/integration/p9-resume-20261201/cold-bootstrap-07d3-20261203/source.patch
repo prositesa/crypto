@@ -1,0 +1,1726 @@
+diff --git a/src/trader/agent/brain/daily_snapshots.py b/src/trader/agent/brain/daily_snapshots.py
+index b43889bd62..0f0c8c0365 100644
+--- a/src/trader/agent/brain/daily_snapshots.py
++++ b/src/trader/agent/brain/daily_snapshots.py
+@@ -6,9 +6,11 @@ when every planned payload is actually present in that consumer's prefix.
+ 
+ from __future__ import annotations
+ 
++import hashlib
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING
+ 
++from trader_domain.brain_catalog import Role
+ from trader_domain.brain_records import (
+     DAILY_DUE_UTC_NS,
+     DAILY_UTC_DAY_NS,
+@@ -19,15 +21,19 @@ from trader_domain.brain_records import (
+     ExchangeTimingV1,
+     ExpectedWeightSnapshotV1,
+     JournalEntry,
++    ScorePolicySnapshotV1,
++    SnapshotBootstrapV1,
+     WeightSnapshotRecord,
+     WeightSnapshotRecordV2,
+ )
++from trader_domain.canonical_json import canonical_bytes
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Sequence
+ 
+     from trader.agent.brain.journal import BrainJournal
+     from trader.agent.brain.scores import WeightBook
++    from trader_domain.brain_scoring import ScoreCell
+     from trader_domain.clock import Clock
+     from trader_domain.clock_service import OwnedExchangeObservation
+ 
+@@ -71,6 +77,39 @@ class DailyBatch:
+     reason: str | None
+ 
+ 
++def bootstrap_forecast_inputs(
++    batch: DailyBatch | None,
++) -> tuple[tuple[ScoreCell, ...], tuple[ScoreCell, ...]]:
++    """Retain actual parent cells and chosen members; current readiness is separate."""
++    if batch is None:
++        return (), ()
++    cells = {
++        (
++            item.cell.provider,
++            item.cell.model_id,
++            item.cell.cli_major,
++            item.cell.horizon_s,
++        ): item.cell
++        for entry in batch.outputs
++        if isinstance((row := entry.record), CalibrationSnapshotRecordV2)
++        for item in row.snapshot.cells
++        if item.cell.role is Role.FORECASTER
++    }
++    retained: list[ScoreCell] = []
++    for entry in batch.outputs:
++        row = entry.record
++        if not isinstance(row, WeightSnapshotRecordV2) or row.snapshot.role is not Role.FORECASTER:
++            continue
++        for member in row.snapshot.members:
++            cell = cells.get(
++                (member.provider, member.model_id, member.cli_major, row.snapshot.horizon_s)
++            )
++            if cell is None:
++                raise DailySnapshotRefusedError("DAILY_BOOTSTRAP_PARENT_CELL_REQUIRED")
++            retained.append(cell)
++    return tuple(cells.values()), tuple(retained)
++
++
+ def _batch(
+     position: int,
+     planned: JournalEntry,
+@@ -123,12 +162,37 @@ def _batch(
+     )
+ 
+ 
++def bootstrap_identity(plan: DailySnapshotPlannedRecord) -> str:
++    """A repeat of the same knowledge/roster transition has one derived identity."""
++    return hashlib.sha256(
++        canonical_bytes(
++            {
++                "utc_day": plan.utc_day,
++                "source_tip_hash": plan.source_tip_hash,
++                "as_of_ms": plan.as_of_ms,
++                "policy": plan.policy.model_dump(mode="python"),
++                "forecast_cells": None
++                if plan.forecast_cells is None
++                else [cell.model_dump(mode="python") for cell in plan.forecast_cells],
++                "bootstrap": None
++                if plan.bootstrap is None
++                else plan.bootstrap.model_dump(mode="python"),
++            }
++        )
++    ).hexdigest()
++
++
+ class DailySnapshotIndex:
+     """The same pure join maintained over verified tails, never replayed by a read."""
+ 
+     def __init__(self, entries: Sequence[JournalEntry] = ()) -> None:
+         self._positions: dict[str, int] = {}
+-        self._days: set[int] = set()
++        self._days: dict[int, str] = {}
++        self._pending: dict[str, None] = {}
++        self._latest: str | None = None
++        self._latest_daily: str | None = None
++        self._bootstrap_ids: set[str] = set()
++        self._knowledge_heads: dict[tuple[str, int, bytes], str] = {}
+         self._plans: dict[str, tuple[int, JournalEntry, int]] = {}
+         self._outputs: dict[str, list[tuple[int, JournalEntry]]] = {}
+         self._legacy_snapshots: list[tuple[int, JournalEntry]] = []
+@@ -138,14 +202,48 @@ class DailySnapshotIndex:
+         self._count = 0
+         self.extend(entries)
+ 
++    @staticmethod
++    def _knowledge_key(row: DailySnapshotPlannedRecord) -> tuple[str, int, bytes]:
++        return (
++            row.source_tip_hash,
++            row.as_of_ms,
++            canonical_bytes(row.policy.model_dump(mode="python")),
++        )
++
++    def _check_bootstrap(self, row: DailySnapshotPlannedRecord) -> None:
++        if row.bootstrap is None:
++            return
++        identity = bootstrap_identity(row)
++        if identity in self._bootstrap_ids:
++            raise DailySnapshotRefusedError("DAILY_BOOTSTRAP_CONFLICT")
++        knowledge = row.bootstrap.knowledge_plan_record_hash
++        previous = row.bootstrap.previous_plan_record_hash
++        if previous != self._knowledge_heads.get(self._knowledge_key(row)):
++            raise DailySnapshotRefusedError("DAILY_BOOTSTRAP_PARENT_REFUSED")
++        if previous is not None and self._batches[previous].reason is not None:
++            raise DailySnapshotRefusedError("DAILY_BOOTSTRAP_PARENT_UNAVAILABLE")
++        for ref in (knowledge, previous):
++            if ref is not None and ref not in self._plans:
++                raise DailySnapshotRefusedError("DAILY_BOOTSTRAP_SOURCE_REQUIRED")
++        if knowledge is not None:
++            original = self._batches[knowledge].plan
++            if (
++                row.source_tip_hash != original.source_tip_hash
++                or row.as_of_ms != original.as_of_ms
++                or row.policy != original.policy
++            ):
++                raise DailySnapshotRefusedError("DAILY_BOOTSTRAP_KNOWLEDGE_REFUSED")
++        self._bootstrap_ids.add(identity)
++
+     def _fold(self, entry: JournalEntry, position: int) -> None:
+         row = entry.record
+         plan_hash: str | None = None
+         if isinstance(row, (WeightSnapshotRecord, CalibrationSnapshotRecord)):
+             self._legacy_snapshots.append((position, entry))
+         elif isinstance(row, DailySnapshotPlannedRecord):
+-            if row.utc_day in self._days:
++            if row.bootstrap is None and row.utc_day in self._days:
+                 raise DailySnapshotRefusedError("DAILY_DAY_CONFLICT")
++            self._check_bootstrap(row)
+             source_end = (
+                 -1
+                 if row.source_tip_hash == GENESIS_HASH
+@@ -153,10 +251,14 @@ class DailySnapshotIndex:
+             )
+             if source_end is None or source_end >= position:
+                 raise DailySnapshotRefusedError("DAILY_SOURCE_PREFIX_REQUIRED")
+-            self._days.add(row.utc_day)
++            if row.bootstrap is None:
++                self._days[row.utc_day] = entry.record_hash
++                self._latest_daily = entry.record_hash
++            self._latest = entry.record_hash
+             plan_hash = entry.record_hash
+             self._previous[plan_hash] = self._previous_weights(source_end + 1, row.as_of_ms)
+             self._plans[plan_hash] = position, entry, source_end + 1
++            self._knowledge_heads[self._knowledge_key(row)] = plan_hash
+             self._outputs[plan_hash] = []
+         elif isinstance(row, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2)):
+             plan_hash = row.daily_plan_record_hash
+@@ -165,13 +267,18 @@ class DailySnapshotIndex:
+             self._outputs[plan_hash].append((position, entry))
+         if plan_hash is not None:
+             planned_position, planned, count = self._plans[plan_hash]
+-            self._batches[plan_hash] = _batch(
++            batch = _batch(
+                 planned_position,
+                 planned,
+                 count,
+                 self._previous[plan_hash],
+                 self._outputs[plan_hash],
+             )
++            self._batches[plan_hash] = batch
++            if batch.complete:
++                self._pending.pop(plan_hash, None)
++            else:
++                self._pending[plan_hash] = None
+ 
+     def extend(self, entries: Sequence[JournalEntry]) -> None:
+         for entry in entries:
+@@ -183,6 +290,55 @@ class DailySnapshotIndex:
+             self._positions[entry.record_hash] = self._count
+             self._count += 1
+ 
++    def incomplete_batch(self) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        first = next(iter(self._pending), None)
++        return None if first is None else self._batches[first]
++
++    def day_batch(self, utc_day: int) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        plan_hash = self._days.get(utc_day)
++        return None if plan_hash is None else self._batches[plan_hash]
++
++    def planned_batch(self, plan_hash: str) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return self._batches.get(plan_hash)
++
++    def published_batch(self, plan_hash: str) -> DailyBatch:
++        """Read this original owner's actual published plan; unknown hashes stay errors."""
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return self._batches[plan_hash]
++
++    def latest_batch(self) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return None if self._latest is None else self._batches[self._latest]
++
++    def latest_daily_batch(self) -> DailyBatch | None:
++        if self._error is not None:
++            raise DailySnapshotRefusedError(self._error)
++        return None if self._latest_daily is None else self._batches[self._latest_daily]
++
++    def bootstrap_parent(self, child_hash: str) -> DailyBatch | None:
++        """The actual complete visible parent in this same verified prefix."""
++        child = self._batches.get(child_hash)
++        if child is None or child.reason is not None or child.plan.bootstrap is None:
++            return None
++        parent = self._batches.get(child.plan.bootstrap.previous_plan_record_hash or "")
++        if parent is None or parent.reason is not None:
++            return None
++        if (
++            child.plan.source_tip_hash != parent.plan.source_tip_hash
++            or child.plan.as_of_ms != parent.plan.as_of_ms
++            or child.plan.policy != parent.plan.policy
++        ):
++            raise DailySnapshotRefusedError("DAILY_BOOTSTRAP_PARENT_REFUSED")
++        return parent
++
+     def batches(self) -> tuple[DailyBatch, ...]:
+         if self._error is not None:
+             raise DailySnapshotRefusedError(self._error)
+@@ -196,6 +352,7 @@ class DailySnapshotIndex:
+         selected = [
+             (position, entry) for position, entry in self._legacy_snapshots if position < end
+         ]
++        eligible: list[DailyBatch] = []
+         for batch in self.batches():
+             positions = self._outputs[batch.entry.record_hash]
+             if (
+@@ -205,7 +362,15 @@ class DailySnapshotIndex:
+                 and self._plans[batch.entry.record_hash][0] < end
+                 and all(position < end for position, _ in positions)
+             ):
+-                selected.extend(positions)
++                eligible.append(batch)
++        superseded = {
++            batch.plan.bootstrap.previous_plan_record_hash
++            for batch in eligible
++            if batch.plan.bootstrap is not None
++        }
++        for batch in eligible:
++            if batch.entry.record_hash not in superseded:
++                selected.extend(self._outputs[batch.entry.record_hash])
+         return tuple(entry for _, entry in sorted(selected, key=lambda item: item[0]))
+ 
+     def _previous_weights(self, source_count: int, as_of_ms: int) -> tuple[JournalEntry, ...]:
+@@ -249,6 +414,15 @@ class DailySnapshotRun:
+     reason: str | None
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class _KnowledgeCut:
++    entries: Sequence[JournalEntry]
++    as_of_ms: int
++    source_tip_hash: str
++    policy: ScorePolicySnapshotV1 | None
++    plan_record_hash: str | None
++
++
+ class DailySnapshots:
+     """Synchronous composition tick over WeightBook and its one authoritative journal."""
+ 
+@@ -263,6 +437,7 @@ class DailySnapshots:
+         if books.journal is not journal or books.clock is not clock or not callable(observe):
+             raise DailySnapshotRefusedError("DAILY_OWNER_REQUIRED")
+         self.journal, self.clock, self.books, self._observe = journal, clock, books, observe
++        self.last_refusal: DailySnapshotRefusedError | None = None
+ 
+     @staticmethod
+     def _result(batch: DailyBatch, observed: ExchangeTimingV1) -> DailySnapshotRun:
+@@ -276,50 +451,169 @@ class DailySnapshots:
+             batch.reason,
+         )
+ 
++    @staticmethod
++    def _covers(batch: DailyBatch, cells: tuple[ScoreCell, ...]) -> bool:
++        weights = {
++            (member.provider, member.model_id, member.cli_major, row.snapshot.horizon_s)
++            for entry in batch.outputs
++            if isinstance((row := entry.record), WeightSnapshotRecordV2)
++            for member in row.snapshot.members
++        }
++        maps = {
++            (item.cell.provider, item.cell.model_id, item.cell.cli_major, item.cell.horizon_s)
++            for entry in batch.outputs
++            if isinstance((row := entry.record), CalibrationSnapshotRecordV2)
++            for item in row.snapshot.cells
++        }
++        return all(
++            (cell.provider, cell.model_id, cell.cli_major, cell.horizon_s) in weights & maps
++            for cell in cells
++        )
++
++    @staticmethod
++    def _cut(
++        entries: Sequence[JournalEntry], as_of_ms: int, base: DailyBatch | None = None
++    ) -> _KnowledgeCut:
++        if base is None:
++            return _KnowledgeCut(
++                entries, as_of_ms, entries[-1].record_hash if entries else GENESIS_HASH, None, None
++            )
++        return _KnowledgeCut(
++            entries[: base.source_count],
++            base.plan.as_of_ms,
++            base.plan.source_tip_hash,
++            base.plan.policy,
++            base.entry.record_hash,
++        )
++
++    def _finish(self, planned: JournalEntry, observed: ExchangeTimingV1) -> DailySnapshotRun:
++        self.books.publish_daily(planned, observe=self._observe)
++        _, index = self.books.daily_source()
++        actual = index.published_batch(planned.record_hash)
++        return self._result(actual, observed)
++
++    def _publish(
++        self,
++        source: _KnowledgeCut,
++        observed: ExchangeTimingV1,
++        cells: tuple[ScoreCell, ...] | None,
++        bootstrap: SnapshotBootstrapV1 | None = None,
++        previous: DailyBatch | None = None,
++    ) -> DailySnapshotRun:
++        if observed.observation is None:
++            raise DailySnapshotRefusedError("DAILY_EXCHANGE_TIME_UNAVAILABLE")
++        known_cells, retained_roster = bootstrap_forecast_inputs(previous)
++        prepared = self.books.prepare_daily(
++            source.entries,
++            source.as_of_ms,
++            policy=source.policy,
++            forecast_cells=cells,
++            known_cells=known_cells,
++            retained_roster=retained_roster,
++        )
++        plan = DailySnapshotPlannedRecord(
++            at_utc_ns=self.clock.now_utc_ns(),
++            utc_day=observed.observation.host_utc_ns // DAILY_UTC_DAY_NS,
++            observed=observed,
++            as_of_ms=source.as_of_ms,
++            source_tip_hash=source.source_tip_hash,
++            policy=prepared.policy,
++            expected_weights=expected_weights(prepared.weights),
++            calibration_sha256=None
++            if prepared.calibration is None
++            else prepared.calibration.snapshot_sha256,
++            forecast_cells=prepared.forecast_cells,
++            bootstrap=bootstrap,
++        )
++        return self._finish(self.journal.append(plan), observed)
++
++    def _run_tick(
++        self,
++        entries: Sequence[JournalEntry],
++        index: DailySnapshotIndex,
++        observed: ExchangeTimingV1,
++        host: int,
++    ) -> DailySnapshotRun:
++        day = host // DAILY_UTC_DAY_NS
++        partial = index.incomplete_batch()
++        if partial is not None:
++            if observed.exchange_ms is None:
++                raise DailySnapshotRefusedError("DAILY_EXCHANGE_TIME_UNAVAILABLE")
++            return self._finish(partial.entry, observed)
++        latest = index.latest_batch()
++        if observed.exchange_ms is None:
++            raise DailySnapshotRefusedError("DAILY_EXCHANGE_TIME_UNAVAILABLE")
++        cells = self.books.forecast_roster()
++        existing = index.day_batch(day)
++        if cells is None:
++            # Historical callers retain the exact original once-daily behavior.
++            existing = index.day_batch(day)
++            if existing is None and latest is not None and latest.plan.utc_day == day:
++                existing = latest
++            if existing is not None:
++                return self._result(existing, observed)
++        if observed.exchange_ms is None:
++            raise DailySnapshotRefusedError("DAILY_EXCHANGE_TIME_UNAVAILABLE")
++        if existing is None and host % DAILY_UTC_DAY_NS >= DAILY_DUE_UTC_NS:
++            return self._publish(self._cut(entries, observed.exchange_ms), observed, cells)
++        if not cells:
++            if latest is not None:
++                return self._result(latest, observed)
++            return DailySnapshotRun("NOT_DUE", day, None, None, (), observed, None)
++        return self._bootstrap_tick(entries, index, observed, cells, latest)
++
++    def _bootstrap_tick(
++        self,
++        entries: Sequence[JournalEntry],
++        index: DailySnapshotIndex,
++        observed: ExchangeTimingV1,
++        cells: tuple[ScoreCell, ...],
++        latest: DailyBatch | None,
++    ) -> DailySnapshotRun:
++        if observed.exchange_ms is None:
++            raise DailySnapshotRefusedError("DAILY_EXCHANGE_TIME_UNAVAILABLE")
++        if latest is not None and self._covers(latest, cells):
++            return self._result(latest, observed)
++        # Keep the last original DAILY knowledge prefix. Before the first
++        # DAILY, retain the initial bootstrap's own captured knowledge cut.
++        base = index.latest_daily_batch()
++        if base is None and latest is not None:
++            origin = latest.plan.bootstrap
++            original_hash = None if origin is None else origin.knowledge_plan_record_hash
++            base = None if original_hash is None else index.planned_batch(original_hash)
++            if base is None:
++                base = latest
++        source = self._cut(entries, observed.exchange_ms, base)
++        return self._publish(
++            source,
++            observed,
++            cells,
++            SnapshotBootstrapV1(
++                knowledge_plan_record_hash=source.plan_record_hash,
++                previous_plan_record_hash=None if latest is None else latest.entry.record_hash,
++            ),
++            latest,
++        )
++
+     def tick(self) -> DailySnapshotRun:
+         captured = self._observe()
+         observed = ExchangeTimingV1.from_owned(captured)
+         host = captured.point.host_utc_ns
+         day = host // DAILY_UTC_DAY_NS
++        latest: DailyBatch | None = None
+         try:
+-            entries = self.journal.replay()
+-            batches = daily_batches(entries)
+-            existing = next((batch for batch in batches if not batch.complete), None)
+-            if existing is None:
+-                existing = next((batch for batch in batches if batch.plan.utc_day == day), None)
+-            if existing is not None and existing.complete:
+-                return self._result(existing, observed)
+-            if observed.exchange_ms is None:
+-                return DailySnapshotRun(
+-                    "HOLD", day, None, None, (), observed, "DAILY_EXCHANGE_TIME_UNAVAILABLE"
+-                )
+-            if existing is None:
+-                if host % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS:
+-                    return DailySnapshotRun("NOT_DUE", day, None, None, (), observed, None)
+-                prepared = self.books.prepare_daily(entries, observed.exchange_ms)
+-                plan = DailySnapshotPlannedRecord(
+-                    at_utc_ns=self.clock.now_utc_ns(),
+-                    utc_day=day,
+-                    observed=observed,
+-                    as_of_ms=observed.exchange_ms,
+-                    source_tip_hash=entries[-1].record_hash if entries else GENESIS_HASH,
+-                    policy=prepared.policy,
+-                    expected_weights=expected_weights(prepared.weights),
+-                    calibration_sha256=None
+-                    if prepared.calibration is None
+-                    else prepared.calibration.snapshot_sha256,
+-                )
+-                planned = self.journal.append(plan)
+-            else:
+-                planned = existing.entry
+-            self.books.publish_daily(planned, observe=self._observe)
+-            actual = next(
+-                batch
+-                for batch in daily_batches(self.journal.replay())
+-                if batch.entry.record_hash == planned.record_hash
+-            )
+-            return self._result(actual, observed)
++            self.last_refusal = None
++            entries, index = self.books.daily_source()
++            latest = index.latest_batch()
++            return self._run_tick(entries, index, observed, host)
+         except DailySnapshotRefusedError as error:
++            self.last_refusal = error
+             return DailySnapshotRun(
+-                "HOLD", day, observed.exchange_ms, None, (), observed, error.code
++                "HOLD",
++                day,
++                observed.exchange_ms if latest is None else latest.plan.as_of_ms,
++                None if latest is None else latest.entry.record_hash,
++                () if latest is None else tuple(entry.record_hash for entry in latest.outputs),
++                observed,
++                error.code,
+             )
+diff --git a/src/trader/agent/brain/journal.py b/src/trader/agent/brain/journal.py
+index 6818dd277f..f033a42967 100644
+--- a/src/trader/agent/brain/journal.py
++++ b/src/trader/agent/brain/journal.py
+@@ -182,6 +182,20 @@ class BrainJournal:
+         self._healthy()
+         return tuple(self._entries)
+ 
++    def tail_from(self, count: int, tip: str) -> tuple[tuple[JournalEntry, ...], int, str]:
++        """Read the current verified tail only for the caller's exact held prefix."""
++        self._healthy()
++        current_count = len(self._entries)
++        if type(count) is not int or not 0 <= count <= current_count or type(tip) is not str:
++            raise ValueError("journal prefix is unavailable")
++        original_tip = GENESIS_HASH if count == 0 else self._entries[count - 1].record_hash
++        if tip != original_tip:
++            raise ValueError("journal prefix is unavailable")
++        current_tip = (
++            GENESIS_HASH if current_count == 0 else self._entries[current_count - 1].record_hash
++        )
++        return tuple(self._entries[count:current_count]), current_count, current_tip
++
+     def append(self, record: JournalRecord) -> JournalEntry:
+         """Durably append one strict application record before its downstream effect.
+ 
+diff --git a/src/trader/agent/brain/readviews.py b/src/trader/agent/brain/readviews.py
+index 31d4d70829..8b1e439eb8 100644
+--- a/src/trader/agent/brain/readviews.py
++++ b/src/trader/agent/brain/readviews.py
+@@ -94,6 +94,7 @@ from decimal import Decimal
+ from typing import TYPE_CHECKING, Final
+ 
+ from trader.agent.brain.daily_snapshots import (
++    DailyBatch,
+     DailySnapshotIndex,
+     DailySnapshotRefusedError,
+     weight_identity,
+@@ -403,6 +404,43 @@ class StatusView:
+     calibration_as_of_ms: int | None
+ 
+ 
++def _replacement_digest(
++    replacement: tuple[DailyBatch, DailyBatch], key: Hashable, at: int, digest: str
++) -> str | None:
++    parent, child = replacement
++    link = child.plan.bootstrap
++    if (
++        link is None
++        or link.previous_plan_record_hash != parent.entry.record_hash
++        or parent.reason is not None
++        or child.reason is not None
++        or parent.visible_ms is None
++        or child.visible_ms is None
++        or parent.plan.source_tip_hash != child.plan.source_tip_hash
++        or parent.plan.as_of_ms != child.plan.as_of_ms
++        or parent.plan.policy != child.plan.policy
++    ):
++        return None
++    for entry in child.outputs:
++        row = entry.record
++        if not isinstance(row, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2)):
++            continue
++        scope = weight_identity(row) if isinstance(row, WeightSnapshotRecordV2) else ()
++        if scope != key or row.snapshot.as_of_ms != at or row.snapshot_sha256 != digest:
++            continue
++        for previous in parent.outputs:
++            original = previous.record
++            if isinstance(original, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2)):
++                old_scope = (
++                    weight_identity(original)
++                    if isinstance(original, WeightSnapshotRecordV2)
++                    else ()
++                )
++                if old_scope == key and original.snapshot.as_of_ms == at:
++                    return original.snapshot_sha256
++    return None
++
++
+ class _History[K: Hashable, T]:
+     """One content per key/time; indexed history permits both old and backdated reads."""
+ 
+@@ -415,12 +453,35 @@ class _History[K: Hashable, T]:
+         self._legacy: set[tuple[K, int]] = set()
+         self._conflicts: list[int] = []
+         self._ambiguous = False
++        self._versions: dict[tuple[K, int], list[tuple[int, str, T]]] = {}
+ 
+-    def add(self, key: K, at: int, digest: str, value: T, *, visible_ms: int | None = None) -> None:
++    def add(
++        self,
++        key: K,
++        at: int,
++        digest: str,
++        value: T,
++        *,
++        visible_ms: int | None = None,
++        replacement: tuple[DailyBatch, DailyBatch] | None = None,
++    ) -> None:
+         seen = self._digests
+         identity = (key, at)
+         visible = at if visible_ms is None else max(at, visible_ms)
+         if seen.setdefault(identity, digest) != digest:
++            parent_digest = (
++                None if replacement is None else _replacement_digest(replacement, key, at, digest)
++            )
++            if parent_digest == seen[identity] and visible_ms is not None:
++                versions = self._versions.setdefault(
++                    identity,
++                    [(self._visible[identity], seen[identity], self._values[identity])],
++                )
++                versions.append((visible, digest, value))
++                seen[identity] = digest
++                self._values[identity] = value
++                self._visible[identity] = visible
++                return
+             if visible_ms is None and identity in self._legacy:
+                 self._ambiguous = True
+             else:
+@@ -442,7 +503,13 @@ class _History[K: Hashable, T]:
+             position = bisect_right(history, as_of_ms)
+             while position:
+                 at = history[position - 1]
+-                if self._visible[key, at] <= as_of_ms:
++                versions = self._versions.get((key, at))
++                if versions is not None:
++                    known = next((row for row in reversed(versions) if row[0] <= as_of_ms), None)
++                    if known is not None:
++                        best[key] = (at, known[1], known[2])
++                        break
++                elif self._visible[key, at] <= as_of_ms:
+                     best[key] = (at, self._digests[key, at], self._values[key, at])
+                     break
+                 position -= 1
+@@ -615,6 +682,7 @@ class _Journal:
+         entry: JournalEntry,
+         visible_ms: int,
+         before: tuple[JournalEntry, WeightSnapshotRecord | WeightSnapshotRecordV2] | None,
++        replacement: tuple[DailyBatch, DailyBatch] | None = None,
+     ) -> None:
+         row = entry.record
+         if not isinstance(row, WeightSnapshotRecordV2):
+@@ -622,7 +690,12 @@ class _Journal:
+         snapshot = row.snapshot
+         pool = snapshot.role.value, snapshot.target_version, snapshot.horizon_s
+         self.weights.add(
+-            pool, snapshot.as_of_ms, row.snapshot_sha256, snapshot, visible_ms=visible_ms
++            pool,
++            snapshot.as_of_ms,
++            row.snapshot_sha256,
++            snapshot,
++            visible_ms=visible_ms,
++            replacement=replacement,
+         )
+         if before is None:
+             return
+@@ -671,15 +744,19 @@ class _Journal:
+                 ):
+                     continue
+                 visible = max(batch.visible_ms, batch.plan.as_of_ms)
++                parent = self.daily.bootstrap_parent(identity)
++                replacement = None if parent is None else (parent, batch)
+                 previous = {
+                     weight_identity(entry.record): (entry, entry.record)
+-                    for entry in batch.previous_weights
++                    for entry in (batch.previous_weights if parent is None else parent.outputs)
+                     if isinstance(entry.record, (WeightSnapshotRecord, WeightSnapshotRecordV2))
+                 }
+                 for entry in batch.outputs:
+                     row = entry.record
+                     if isinstance(row, WeightSnapshotRecordV2):
+-                        self._daily_weight(entry, visible, previous.get(weight_identity(row)))
++                        self._daily_weight(
++                            entry, visible, previous.get(weight_identity(row)), replacement
++                        )
+                     elif isinstance(row, CalibrationSnapshotRecordV2):
+                         self.calibration.add(
+                             (),
+@@ -687,6 +764,7 @@ class _Journal:
+                             row.snapshot_sha256,
+                             row.snapshot,
+                             visible_ms=visible,
++                            replacement=replacement,
+                         )
+                 self.daily_installed.add(identity)
+         except DailySnapshotRefusedError as error:
+diff --git a/src/trader/agent/brain/scores.py b/src/trader/agent/brain/scores.py
+index f6abca3cc6..b017c1caa8 100644
+--- a/src/trader/agent/brain/scores.py
++++ b/src/trader/agent/brain/scores.py
+@@ -52,8 +52,9 @@ from fractions import Fraction
+ from typing import TYPE_CHECKING, Final
+ 
+ from trader.agent.brain.daily_snapshots import (
++    DailySnapshotIndex,
+     DailySnapshotRefusedError,
+-    daily_batches,
++    bootstrap_forecast_inputs,
+     eligible_snapshot_entries,
+     expected_weights,
+     weight_identity,
+@@ -66,11 +67,12 @@ from trader_domain.brain_calibration import (
+     calibration_snapshot,
+     successor_calibration_prior,
+ )
+-from trader_domain.brain_catalog import Role
++from trader_domain.brain_catalog import ProviderId, Role
+ from trader_domain.brain_ids import MAX_INT64
+ from trader_domain.brain_outputs import ForecastStatus, OutputSchemaId
+ from trader_domain.brain_pack import EvidencePack
+ from trader_domain.brain_records import (
++    GENESIS_HASH,
+     AiCallRecord,
+     AiCallRecordV3,
+     AiDispatchRecordV3,
+@@ -263,6 +265,28 @@ def _major(version: str) -> int:
+     return int(match[1])
+ 
+ 
++def forecast_roster_cells(
++    provider: ProviderId, model_id: str, cli_version: str
++) -> tuple[ScoreCell, ...]:
++    """Describe the two actual FORECASTER cells, without inventing observations.
++
++    Production supplies its current original route and completed native CLI
++    version. This DATA constructor neither attests readiness nor scores advice.
++    """
++    major = _major(cli_version)
++    return tuple(
++        ScoreCell(
++            provider=provider,
++            model_id=model_id,
++            cli_major=major,
++            role=Role.FORECASTER,
++            target_version=TARGET_VERSION,
++            horizon_s=horizon,
++        )
++        for horizon in (_HOUR, _FOUR_HOURS)
++    )
++
++
+ def _unique[K: Hashable, T: JournalRecord](rows: Iterable[tuple[K, T]], code: str) -> dict[K, T]:
+     found: dict[K, T] = {}
+     for key, record in rows:
+@@ -524,7 +548,22 @@ def _rows(journal: _Journal, packs: _Packs, as_of_ms: int) -> dict[_CellKey, lis
+     return by_cell
+ 
+ 
+-def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms: int) -> _Seen:
++@dataclass(frozen=True, slots=True)
++class ForecastCells:
++    """Frozen current routes and actual previous publication cells, never readiness."""
++
++    current: tuple[ScoreCell, ...] = ()
++    known: tuple[ScoreCell, ...] = ()
++    retained: tuple[ScoreCell, ...] = ()
++
++
++def _seen(
++    journal: _Journal,
++    by_cell: dict[_CellKey, list[ScoredRow]],
++    as_of_ms: int,
++    roster: Sequence[ScoreCell] = (),
++    known_cells: Sequence[ScoreCell] = (),
++) -> _Seen:
+     """Every cell known at ``as_of_ms`` with its newest cycle: the labelled cells, and for both
+     horizons the cell of every FORECAST journaled by then (the pool looks up the member and the
+     map of the brain that forecasts now, labelled or not)."""
+@@ -534,6 +573,28 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
+         key = _cell_key(cell)
+         seen[key] = (cell, max(cycle_ms, seen.get(key, (cell, cycle_ms))[1]))
+ 
++    for cell in known_cells:
++        if cell.role is not Role.FORECASTER or cell.target_version != TARGET_VERSION:
++            raise ScoreRefusedError("SCORE_FORECAST_ROSTER_REFUSED")
++        note(cell, as_of_ms)
++
++    roster_keys: set[_CellKey] = set()
++    roster_slots: set[tuple[str, int, int]] = set()
++    for cell in roster:
++        if (
++            cell.role is not Role.FORECASTER
++            or cell.target_version != TARGET_VERSION
++            or cell.horizon_s not in (_HOUR, _FOUR_HOURS)
++        ):
++            raise ScoreRefusedError("SCORE_FORECAST_ROSTER_REFUSED")
++        key = _cell_key(cell)
++        slot = cell.provider.value, cell.target_version, cell.horizon_s
++        if key in roster_keys or slot in roster_slots:
++            raise ScoreRefusedError("SCORE_FORECAST_ROSTER_AMBIGUOUS")
++        roster_keys.add(key)
++        roster_slots.add(slot)
++        note(cell, as_of_ms)
++
+     for rows in by_cell.values():
+         for item in rows:
+             note(item.cell, item.row.cycle_ms)
+@@ -560,14 +621,23 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
+     return seen
+ 
+ 
+-def _chains(seen: _Seen) -> list[list[_CellKey]]:
++def _chains(
++    seen: _Seen, roster: Sequence[ScoreCell] = (), retained_roster: Sequence[ScoreCell] = ()
++) -> list[list[_CellKey]]:
+     """The cells of each (provider, pool) from the oldest to the current one (C32)."""
+     slots: dict[tuple[str, _PoolKey], list[_CellKey]] = {}
+     for key, (cell, _) in seen.items():
+         slots.setdefault((cell.provider.value, _pool_key(cell)), []).append(key)
+ 
+-    def age(key: _CellKey) -> tuple[int, int, str]:
+-        return seen[key][1], key[3], key[2]
++    selected = {
++        (cell.provider.value, _pool_key(cell)): _cell_key(cell)
++        for cell in (*retained_roster, *roster)
++    }
++
++    def age(key: _CellKey) -> tuple[bool, int, int, str]:
++        cell = seen[key][0]
++        current = selected.get((cell.provider.value, _pool_key(cell)))
++        return key == current, seen[key][1], key[3], key[2]
+ 
+     return [
+         sorted(slots[slot], key=age)
+@@ -655,6 +725,43 @@ def _previous(journal: _Journal, pool_key: _PoolKey, as_of_ms: int) -> WeightSna
+     return latest.snapshot
+ 
+ 
++def _with_published_forecast_cells(
++    journal: _Journal, as_of_ms: int, captured: ForecastCells
++) -> ForecastCells:
++    """Membership already published by this same eligible history survives unready routes."""
++    known = {
++        _cell_key(item.cell): item.cell
++        for row in journal.books
++        if isinstance(row, (CalibrationSnapshotRecord, CalibrationSnapshotRecordV2))
++        for item in row.snapshot.cells
++        if item.cell.role is Role.FORECASTER and item.cell.target_version == TARGET_VERSION
++    }
++    retained: dict[tuple[str, _PoolKey], ScoreCell] = {}
++    pools = {
++        (row.snapshot.role, row.snapshot.target_version, row.snapshot.horizon_s)
++        for row in journal.weights
++        if row.snapshot.role is Role.FORECASTER and row.snapshot.target_version == TARGET_VERSION
++    }
++    for pool in sorted(pools, key=_pool_order):
++        previous = _previous(journal, pool, as_of_ms)
++        if previous is None:
++            continue
++        for member in previous.members:
++            cell = ScoreCell(
++                provider=member.provider,
++                model_id=member.model_id,
++                cli_major=member.cli_major,
++                role=previous.role,
++                target_version=previous.target_version,
++                horizon_s=previous.horizon_s,
++            )
++            known[_cell_key(cell)] = cell
++            retained[cell.provider.value, _pool_key(cell)] = cell
++    known.update((_cell_key(cell), cell) for cell in captured.known)
++    retained.update(((cell.provider.value, _pool_key(cell)), cell) for cell in captured.retained)
++    return ForecastCells(captured.current, tuple(known.values()), tuple(retained.values()))
++
++
+ def _w_clim(
+     rows: Sequence[PoolRow],
+     previous: WeightSnapshot | None,
+@@ -698,9 +805,10 @@ def _weights(
+     scores: dict[_CellKey, CellScore],
+     as_of_ms: int,
+     policy: ScorePolicy,
++    forecasts: ForecastCells,
+ ) -> list[WeightSnapshot]:
+     pools: dict[_PoolKey, list[BrainSkill]] = {}
+-    for chain in _chains(seen):
++    for chain in _chains(seen, forecasts.current, forecasts.retained):
+         current = scores[chain[-1]]
+         prior = None if len(chain) == 1 else successor_prior(scores[chain[-2]].skill_all)
+         pools.setdefault(_pool_key(current.cell), []).append(
+@@ -738,9 +846,10 @@ def _calibrations(
+     scores: dict[_CellKey, CellScore],
+     as_of_ms: int,
+     policy: ScorePolicy,
++    forecasts: ForecastCells,
+ ) -> list[CellCalibration]:
+     maps: list[CellCalibration] = []
+-    for chain in _chains(seen):
++    for chain in _chains(seen, forecasts.current, forecasts.retained):
+         before: CellCalibration | None = None
+         for key in chain:
+             rows = [
+@@ -818,6 +927,7 @@ def score_books(
+     at_utc_ns: int,
+     policy: ScorePolicy,
+     kinds: tuple[type[JournalRecord], ...] = _KINDS,
++    forecasts: ForecastCells | None = None,
+ ) -> ScoreBooks:
+     """The SCORE, WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records of ``as_of_ms`` (exchange
+     time) from the journal's ``entries``; ``at_utc_ns`` is only the envelope time of the records.
+@@ -845,7 +955,12 @@ def score_books(
+ 
+     journal = _journal(entries, as_of_ms)
+     by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
+-    seen = _seen(journal, by_cell, as_of_ms)
++    forecast_cells = (
++        ForecastCells()
++        if forecasts is None
++        else _with_published_forecast_cells(journal, as_of_ms, forecasts)
++    )
++    seen = _seen(journal, by_cell, as_of_ms, forecast_cells.current, forecast_cells.known)
+     scores = {
+         key: cell_score(
+             seen[key][0],
+@@ -876,12 +991,16 @@ def score_books(
+         WeightSnapshotRecord(
+             at_utc_ns=at_utc_ns, snapshot=snapshot, snapshot_sha256=snapshot.sha256()
+         )
+-        for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy)
++        for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy, forecast_cells)
+     )
+     calibration = None
+     if scores or final.scores:
+         maps = calibration_snapshot(
+-            [*_calibrations(by_cell, seen, scores, as_of_ms, policy), *final.maps], as_of_ms
++            [
++                *_calibrations(by_cell, seen, scores, as_of_ms, policy, forecast_cells),
++                *final.maps,
++            ],
++            as_of_ms,
+         )
+         calibration = CalibrationSnapshotRecord(
+             at_utc_ns=at_utc_ns, snapshot=maps, snapshot_sha256=maps.sha256()
+@@ -979,12 +1098,49 @@ class WeightBook(_JournalBook):
+ 
+     _kinds = (WeightSnapshotRecord, CalibrationSnapshotRecord)
+ 
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        load_pack: Callable[[str], EvidencePack | None],
++        policy: Callable[[], ScorePolicy],
++        roster: Callable[[], tuple[ScoreCell, ...]] | None = None,
++    ) -> None:
++        super().__init__(journal, clock, load_pack=load_pack, policy=policy)
++        self._roster = roster
++        self._daily_entries: list[JournalEntry] = []
++        self._daily_index = DailySnapshotIndex()
++
++    def daily_source(self) -> tuple[Sequence[JournalEntry], DailySnapshotIndex]:
++        """Extend this same owner's verified prefix; never replay a held prefix."""
++        tip = self._daily_entries[-1].record_hash if self._daily_entries else GENESIS_HASH
++        tail, _count, _current_tip = self.journal.tail_from(len(self._daily_entries), tip)
++        self._daily_entries.extend(tail)
++        self._daily_index.extend(tail)
++        return self._daily_entries, self._daily_index
++
++    def forecast_roster(self) -> tuple[ScoreCell, ...] | None:
++        """Capture actual current routes once, before the immutable plan append."""
++        if self._roster is None:
++            return None
++        try:
++            cells = tuple(self._roster())
++        except ScoreRefusedError as error:
++            raise DailySnapshotRefusedError(error.code) from error
++        except (ValueError, TypeError, ArithmeticError) as error:
++            raise DailySnapshotRefusedError("DAILY_FORECAST_ROSTER_REFUSED") from error
++        return tuple(sorted(cells, key=_cell_key))
++
+     def prepare_daily(
+         self,
+         entries: Sequence[JournalEntry],
+         as_of_ms: int,
+         *,
+         policy: ScorePolicySnapshotV1 | None = None,
++        forecast_cells: tuple[ScoreCell, ...] | None = None,
++        known_cells: tuple[ScoreCell, ...] = (),
++        retained_roster: tuple[ScoreCell, ...] = (),
+     ) -> PreparedDailySnapshots:
+         """Compute one frozen prefix/policy without publishing or consulting later facts."""
+         try:
+@@ -1005,8 +1161,13 @@ class WeightBook(_JournalBook):
+                 at_utc_ns=self.clock.now_utc_ns(),
+                 policy=original,
+                 kinds=self._kinds,
++                forecasts=ForecastCells(
++                    () if forecast_cells is None else forecast_cells, known_cells, retained_roster
++                ),
++            )
++            return PreparedDailySnapshots(
++                captured, computed.weights, computed.calibration, forecast_cells
+             )
+-            return PreparedDailySnapshots(captured, computed.weights, computed.calibration)
+         except ScoreRefusedError as error:
+             raise DailySnapshotRefusedError(error.code) from error
+         except (ValueError, TypeError, ArithmeticError) as error:
+@@ -1016,14 +1177,28 @@ class WeightBook(_JournalBook):
+         self, planned: JournalEntry, *, observe: Callable[[], OwnedExchangeObservation]
+     ) -> BookRun:
+         """Recompute only the original plan, verify its hashes, append only missing outputs."""
+-        entries = self.journal.replay()
+-        batches = daily_batches(entries)
+-        selected = next((batch for batch in batches if batch.entry == planned), None)
+-        if selected is None or not isinstance(planned.record, DailySnapshotPlannedRecord):
++        entries, index = self.daily_source()
++        selected = index.planned_batch(planned.record_hash)
++        if (
++            selected is None
++            or selected.entry != planned
++            or not isinstance(planned.record, DailySnapshotPlannedRecord)
++        ):
+             raise DailySnapshotRefusedError("DAILY_PLAN_REQUIRED")
+         plan = planned.record
++        parent = (
++            None
++            if plan.bootstrap is None or plan.bootstrap.previous_plan_record_hash is None
++            else index.planned_batch(plan.bootstrap.previous_plan_record_hash)
++        )
++        known_cells, retained_roster = bootstrap_forecast_inputs(parent)
+         computed = self.prepare_daily(
+-            entries[: selected.source_count], plan.as_of_ms, policy=plan.policy
++            entries[: selected.source_count],
++            plan.as_of_ms,
++            policy=plan.policy,
++            forecast_cells=plan.forecast_cells,
++            known_cells=known_cells,
++            retained_roster=retained_roster,
+         )
+         calibration_hash = (
+             None if computed.calibration is None else computed.calibration.snapshot_sha256
+@@ -1072,3 +1247,4 @@ class PreparedDailySnapshots:
+     policy: ScorePolicySnapshotV1
+     weights: tuple[WeightSnapshotRecord, ...]
+     calibration: CalibrationSnapshotRecord | None
++    forecast_cells: tuple[ScoreCell, ...] | None = None
+diff --git a/src/trader/sys/service/brain_snapshots.py b/src/trader/sys/service/brain_snapshots.py
+index 91facae0d8..9a5450e0ae 100644
+--- a/src/trader/sys/service/brain_snapshots.py
++++ b/src/trader/sys/service/brain_snapshots.py
+@@ -5,7 +5,7 @@ from __future__ import annotations
+ from typing import TYPE_CHECKING, cast
+ 
+ from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, DailySnapshots
+-from trader.agent.brain.scores import ScorePolicy, WeightBook
++from trader.agent.brain.scores import ScorePolicy, WeightBook, forecast_roster_cells
+ from trader.config.brain_keys import (
+     AI_EARLY_CADENCE_S,
+     ENSEMBLE_LOCAL_WEIGHT_CAP,
+@@ -26,6 +26,7 @@ if TYPE_CHECKING:
+     from trader.sys.service.brain_admin import SettingsFile
+     from trader.sys.service.brain_packs import PackStore
+     from trader_domain.brain_adminwire import SettingValueV2
++    from trader_domain.brain_scoring import ScoreCell
+     from trader_domain.clock_service import ObservedExchangeTime
+ 
+ 
+@@ -56,6 +57,19 @@ def daily_score_policy(files: SettingsFile) -> ScorePolicy:
+     )
+ 
+ 
++def _ready_forecast_roster(runtime: BrainRuntime) -> tuple[ScoreCell, ...]:
++    """Read the same current ready route and authenticated native session version."""
++    cells: list[ScoreCell] = []
++    for route in runtime.forecast_routes():
++        session = runtime._sessions.get(route.provider_id)  # noqa: SLF001 -- Same synchronous Core route owner; no await or independent readiness source.
++        if session is None:
++            raise DailySnapshotRefusedError("DAILY_FORECAST_ROSTER_UNAVAILABLE")
++        cells.extend(
++            forecast_roster_cells(route.provider_id, route.model_id, session.hello.cli_version)
++        )
++    return tuple(cells)
++
++
+ def production_daily_snapshots(
+     runtime: BrainRuntime,
+     files: SettingsFile,
+@@ -70,6 +84,7 @@ def production_daily_snapshots(
+         runtime.clock,
+         load_pack=packs.get,
+         policy=lambda: daily_score_policy(files),
++        roster=lambda: _ready_forecast_roster(runtime),
+     )
+     return DailySnapshots(
+         runtime.journal, runtime.clock, books=books, observe=exchange_time.observe
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index 743474781c..ba98b10218 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -185,7 +185,7 @@ from trader_domain.brain_pack import (
+     PackSymbol,
+     pack_bytes,
+ )
+-from trader_domain.brain_scoring import CellScore
++from trader_domain.brain_scoring import CellScore, ScoreCell
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.brain_targets import (
+     TARGET_HISTORY_HOURS,
+@@ -2708,6 +2708,14 @@ DAILY_UTC_DAY_NS: Final = 86_400_000_000_000
+ DAILY_DUE_UTC_NS: Final = 1_800_000_000_000
+ 
+ 
++class SnapshotBootstrapV1(RecordModel):
++    """Original daily knowledge retained while missing forecast membership is added."""
++
++    kind: Literal["BOOTSTRAP"] = "BOOTSTRAP"
++    knowledge_plan_record_hash: Sha256Hex | None
++    previous_plan_record_hash: Sha256Hex | None
++
++
+ class DailySnapshotPlannedRecord(JournalRecord):
+     """The immutable source prefix, policy and complete expected daily payload roster."""
+ 
+@@ -2720,17 +2728,48 @@ class DailySnapshotPlannedRecord(JournalRecord):
+     policy: ScorePolicySnapshotV1
+     expected_weights: tuple[ExpectedWeightSnapshotV1, ...]
+     calibration_sha256: Sha256Hex | None
++    forecast_cells: Annotated[
++        tuple[ScoreCell, ...] | None, Field(exclude_if=lambda value: value is None)
++    ] = None
++    bootstrap: Annotated[
++        SnapshotBootstrapV1 | None, Field(exclude_if=lambda value: value is None)
++    ] = None
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         observation = self.observed.observation
+         if (
+             observation is None
+-            or self.observed.exchange_ms != self.as_of_ms
++            or self.observed.exchange_ms is None
+             or observation.host_utc_ns // DAILY_UTC_DAY_NS != self.utc_day
+-            or observation.host_utc_ns % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS
++            or (
++                self.bootstrap is None
++                and (
++                    self.observed.exchange_ms != self.as_of_ms
++                    or observation.host_utc_ns % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS
++                )
++            )
+         ):
+             raise ValueError("daily plan needs its actual due UTC point and exchange correction")
++        if self.forecast_cells is not None:
++            cells = tuple(
++                (c.provider.value, c.model_id, c.cli_major, c.target_version, c.horizon_s)
++                for c in self.forecast_cells
++            )
++            if (
++                cells != tuple(sorted(set(cells)))
++                or any(c.role is not Role.FORECASTER for c in self.forecast_cells)
++                or any(
++                    c.target_version != 1 or c.horizon_s not in (3600, 14400)
++                    for c in self.forecast_cells
++                )
++                or len({(c.provider, c.horizon_s) for c in self.forecast_cells}) != len(cells)
++            ):
++                raise ValueError(
++                    "daily forecast roster has distinct sorted native forecaster cells"
++                )
++        if self.bootstrap is not None and not self.forecast_cells:
++            raise ValueError("bootstrap needs its actual captured forecast roster")
+         keys = tuple(
+             (row.role.value, row.target_version, row.horizon_s) for row in self.expected_weights
+         )
+diff --git a/tests/unit/brain/test_cold_snapshot_bootstrap.py b/tests/unit/brain/test_cold_snapshot_bootstrap.py
+new file mode 100644
+index 0000000000..22f7bf7bf9
+--- /dev/null
++++ b/tests/unit/brain/test_cold_snapshot_bootstrap.py
+@@ -0,0 +1,525 @@
++"""Actual Daily/WeightBook cold membership, same native unit transport and journal.
++
++Declared market/clock/HELLO/answers remain unit DATA, not a Linux-native release
++or financial approval. Only the original publishers append the snapshot rows.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import json
++from dataclasses import replace
++from decimal import Decimal
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.test_budget import P
++from tests.unit.brain.test_cold_start_snapshots import (
++    _assert_zero_history_snapshots,
++    _complete_first_forecast,
++)
++from tests.unit.brain.test_hb1_actual_producers import ProducerWorld, Q, native_answer, world
++from tests.unit.brain.test_original_timing_runtime import WAIT_S
++from tests.unit.brain.test_original_window_producer import BracketClock
++from tests.unit.brain.test_runtime import probe
++from tests.unit.service import canary_status_fixture as codex_data
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Same original private native-input fixture.
++from tests.unit.service.test_brain_daily_snapshots import UnitObservedTime
++from trader.agent.brain.daily_snapshots import (
++    DailySnapshotIndex,
++    DailySnapshotRefusedError,
++    DailySnapshots,
++)
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.readviews import BrainReadProjection, ReadViewRefusedError, _History
++from trader.agent.brain.scores import WeightBook
++from trader.sys.service.brain_snapshots import daily_score_policy, production_daily_snapshots
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_ids import request_id_of
++from trader_domain.brain_invocation import InvocationIntent
++from trader_domain.brain_records import (
++    DAILY_DUE_UTC_NS,
++    DAILY_UTC_DAY_NS,
++    GENESIS_HASH,
++    AdminVerb,
++    AiCallRecordV3,
++    CycleStartedRecordV3,
++    DailySnapshotPlannedRecord,
++    WeightSnapshotRecordV2,
++    read_entry,
++)
++from trader_domain.brain_wire import (
++    BrainCallRequest,
++    BrainInvocationV1,
++    LinkVerb,
++    SignInEvent,
++    SignInState,
++)
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader.agent.brain.daily_snapshots import DailyBatch
++    from trader_domain.brain_catalog import ProviderId
++    from trader_domain.brain_records import JournalEntry
++    from trader_domain.brain_scoring import ScoreCell
++    from trader_domain.brain_weights import WeightSnapshot
++
++
++def _daily(given: ProducerWorld) -> DailySnapshots:
++    return production_daily_snapshots(
++        given.runtime, given.files, given.store, UnitObservedTime(given.clock)
++    )
++
++
++def _weights(batch: DailyBatch) -> tuple[WeightSnapshotRecordV2, ...]:
++    return tuple(
++        entry.record for entry in batch.outputs if isinstance(entry.record, WeightSnapshotRecordV2)
++    )
++
++
++def _assert_reopened(
++    path: Path, clock: BracketClock, entries: tuple[JournalEntry, ...], last: DailyBatch
++) -> None:
++    with BrainJournal.open(path, clock, state_digest=provider_state_digest) as restored:
++        actual = restored.replay()
++        tail, count, tip = restored.tail_from(0, GENESIS_HASH)
++        assert tail == actual
++        assert count == len(actual)
++        assert tip == actual[-1].record_hash
++        assert restored.tail_from(count, tip) == ((), count, tip)
++        with pytest.raises(ValueError, match="journal prefix is unavailable"):
++            restored.tail_from(count, GENESIS_HASH)
++        with pytest.raises(ValueError, match="journal prefix is unavailable"):
++            restored.tail_from(count + 1, tip)
++        assert tuple(entry.line() for entry in actual[: len(entries)]) == tuple(
++            entry.line() for entry in entries
++        )
++        assert not any(
++            isinstance(entry.record, DailySnapshotPlannedRecord) for entry in actual[len(entries) :]
++        )
++        rebuilt = DailySnapshotIndex(actual)
++        assert rebuilt.published_batch(last.entry.record_hash) == last
++        as_of = clock.now_utc_ns() // NS_PER_MS
++        assert BrainReadProjection(actual).scoreboard_view(as_of_ms=as_of) == (
++            BrainReadProjection(entries).scoreboard_view(as_of_ms=as_of)
++        )
++        assert BrainReadProjection(actual).calibration_view(as_of_ms=as_of) == (
++            BrainReadProjection(entries).calibration_view(as_of_ms=as_of)
++        )
++
++
++def test_first_boot_before_daily_due_publishes_original_prior_and_survives_reopen(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    clock = BracketClock(old.AT_NS // DAILY_UTC_DAY_NS * DAILY_UTC_DAY_NS + DAILY_DUE_UTC_NS // 2)
++
++    async def run() -> tuple[tuple[JournalEntry, ...], DailyBatch]:
++        async with world(
++            tmp_path,
++            owned_status_files,
++            initial_snapshots=False,
++            clock=clock,
++            native_invocations=True,
++        ) as given:
++            daily = _daily(given)
++            first = daily.tick()
++            assert first.state == "COMPLETE"
++            assert first.plan_record_hash is not None
++            batch = DailySnapshotIndex(given.journal.replay()).published_batch(
++                first.plan_record_hash
++            )
++            assert batch.plan.bootstrap is not None
++            assert batch.plan.bootstrap.knowledge_plan_record_hash is None
++            assert batch.plan.bootstrap.previous_plan_record_hash is None
++            assert batch.plan.forecast_cells
++            request = await _complete_first_forecast(given, boundary_ms=given.pack.as_of_exch_ms)
++            entries = given.journal.replay()
++            (start,) = (
++                entry for entry in entries if isinstance(entry.record, CycleStartedRecordV3)
++            )
++            assert given.pool.last_refusal is None, given.pool.last_refusal
++            _assert_zero_history_snapshots(given, entries[: entries.index(start)], request)
++            repeated = daily.tick()
++            assert repeated.plan_record_hash == first.plan_record_hash
++            assert len(DailySnapshotIndex(given.journal.replay()).batches()) == 1
++            return given.journal.replay(), batch
++
++    entries, batch = asyncio.run(run())
++    _assert_reopened(tmp_path / "journal", clock, entries, batch)
++
++
++def test_enable_after_original_empty_daily_keeps_knowledge_and_old_prefix(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with world(
++            tmp_path,
++            owned_status_files,
++            initial_snapshots=False,
++            clock=BracketClock(old.AT_NS),
++            native_invocations=True,
++        ) as given:
++            # Existing legacy owner publishes the genuinely empty performance history.
++            legacy = DailySnapshots(
++                given.journal,
++                given.clock,
++                books=WeightBook(
++                    given.journal,
++                    given.clock,
++                    load_pack=given.store.get,
++                    policy=lambda: daily_score_policy(given.files),
++                ),
++                observe=UnitObservedTime(given.clock).observe,
++            )
++            empty = legacy.tick()
++            assert empty.state == "COMPLETE"
++            assert empty.plan_record_hash is not None
++            old_prefix = given.journal.replay()
++            original = DailySnapshotIndex(old_prefix).published_batch(empty.plan_record_hash)
++            assert original.outputs == ()
++            assert original.plan.forecast_cells is None
++            assert original.plan.bootstrap is None
++            assert "forecast_cells" not in original.plan.body()
++            assert "bootstrap" not in original.plan.body()
++            assert read_entry(original.entry.line()).line() == original.entry.line()
++            given.clock.advance_ns(NS_PER_MS)
++            daily = _daily(given)
++            result = daily.tick()
++            assert result.state == "COMPLETE"
++            assert result.plan_record_hash is not None
++            assert result.plan_record_hash != empty.plan_record_hash
++            entries = given.journal.replay()
++            child = DailySnapshotIndex(entries).published_batch(result.plan_record_hash)
++            assert child.plan.bootstrap is not None
++            assert child.plan.bootstrap.knowledge_plan_record_hash == original.entry.record_hash
++            assert child.plan.bootstrap.previous_plan_record_hash == original.entry.record_hash
++            assert (child.plan.as_of_ms, child.plan.source_tip_hash, child.plan.policy) == (
++                original.plan.as_of_ms,
++                original.plan.source_tip_hash,
++                original.plan.policy,
++            )
++            assert entries[: len(old_prefix)] == old_prefix
++            assert (
++                DailySnapshotIndex(old_prefix).snapshot_entries(as_of_ms=child.plan.as_of_ms) == ()
++            )
++            assert all(
++                member.n_eff == 0 for row in _weights(child) for member in row.snapshot.members
++            )
++            assert daily.tick().plan_record_hash == result.plan_record_hash
++            # A real first forecast still requires the actual ready route/STATUS/PROBE.
++            request = await _complete_first_forecast(given)
++            assert given.pool.last_refusal is None, given.pool.last_refusal
++            assert request.model_id == old.MODEL
++
++    asyncio.run(run())
++
++
++def test_known_empty_routes_keep_normal_daily_without_claiming_ai_availability(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with world(
++            tmp_path,
++            owned_status_files,
++            initial_snapshots=False,
++            clock=BracketClock(old.AT_NS),
++            native_invocations=True,
++        ) as given:
++            given.runtime.detach(given.sessions[P])
++            assert given.runtime.forecast_routes() == ()
++            daily = _daily(given)
++            result = daily.tick()
++            assert result.state == "COMPLETE"
++            assert result.plan_record_hash is not None
++            batch = DailySnapshotIndex(given.journal.replay()).published_batch(
++                result.plan_record_hash
++            )
++            assert batch.plan.bootstrap is None
++            assert batch.outputs == ()
++            assert not any(
++                isinstance(entry.record, AiCallRecordV3) for entry in given.journal.replay()
++            )
++            assert given.runtime.forecast_routes() == ()
++            assert daily.tick().plan_record_hash == result.plan_record_hash
++
++    asyncio.run(run())
++
++
++def test_unavailable_routes_before_due_cannot_make_bootstrap_members(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    clock = BracketClock(old.AT_NS // DAILY_UTC_DAY_NS * DAILY_UTC_DAY_NS + DAILY_DUE_UTC_NS // 2)
++
++    async def run() -> None:
++        async with world(
++            tmp_path,
++            owned_status_files,
++            initial_snapshots=False,
++            clock=clock,
++            native_invocations=True,
++        ) as given:
++            given.runtime.detach(given.sessions[P])
++            before = given.journal.replay()
++            result = _daily(given).tick()
++            assert result.state == "NOT_DUE"
++            assert result.plan_record_hash is None
++            assert given.journal.replay() == before
++            assert not any(isinstance(entry.record, DailySnapshotPlannedRecord) for entry in before)
++
++    asyncio.run(run())
++
++
++async def _refresh_original_probe(given: ProducerWorld, provider: ProviderId, account: str) -> None:
++    original = probe(given.clock, index=1, account=account)
++    fields = original.request.model_dump(mode="python")
++    fields["model_id"] = old.MODEL if provider is P else codex_data.MODEL
++    # Request identity is Core's original request_id_of over this fresh probe cycle.
++    fields["request_id"] = request_id_of(original.request.cycle_id, Role.FORECASTER, provider, 0)
++    request = BrainCallRequest.model_validate(fields, strict=True)
++    job = replace(
++        original, provider_id=provider, request=request, invocation=InvocationIntent.probe()
++    )
++    future = given.runtime.submit(job)
++    frame = await asyncio.wait_for(given.channels[provider].sent.get(), WAIT_S)
++    assert frame.verb is LinkVerb.CALL_INVOKE
++    assert isinstance(frame.body, BrainInvocationV1)
++    assert frame.body.request == request
++    receipt = given.runtime.receive(
++        given.sessions[provider],
++        native_answer(given, provider, request, json.dumps({"ok": True, "echo": "unit-echo"})),
++    )
++    assert receipt is await asyncio.wait_for(future, WAIT_S)
++
++
++async def _reconnect_same_codex_account(given: ProducerWorld, root: Path, account: str) -> None:
++    previous = given.sessions[Q]
++    session = given.runtime.attach(previous.peer_uid, previous.hello, given.channels[Q])
++    given.sessions[Q] = session
++    sid = codex_data.applied(
++        given.status_owner.controller.handle(
++            codex_data.action(AdminVerb.SIGNIN_START, account=account)
++        )
++    ).session_id
++    assert sid is not None
++    await given.runtime._flush()
++    start = await asyncio.wait_for(given.channels[Q].sent.get(), WAIT_S)
++    assert start.verb is LinkVerb.SIGNIN_START
++    await codex_data._status(
++        given.runtime, given.status_owner.publisher, given.channels[Q], root, session, sid, account
++    )
++    given.runtime.signin_event(
++        session,
++        SignInEvent(
++            session_id=sid,
++            provider_id=Q,
++            account_id=account,
++            state=SignInState.DONE_OK,
++            url=None,
++            user_code=None,
++            needs_paste=False,
++            expires_utc_ns=None,
++            reason=None,
++        ),
++    )
++    given.runtime.check_context_retirement()
++
++
++def _assert_raw_duplicate_refused(parent: DailyBatch, child: DailyBatch, now_ms: int) -> None:
++    # Actual produced content, supplied without its original parent link, stays ambiguous.
++    history: _History[tuple[str, int, int], WeightSnapshot] = _History("READ_WEIGHTS_AMBIGUOUS")
++    previous = next(row for row in _weights(parent) if row.snapshot.horizon_s == 3600)
++    current = next(row for row in _weights(child) if row.snapshot.horizon_s == 3600)
++    assert current.snapshot_sha256 != previous.snapshot_sha256
++    key = (previous.snapshot.role.value, previous.snapshot.target_version, 3600)
++    assert parent.visible_ms is not None
++    assert child.visible_ms is not None
++    history.add(
++        key,
++        parent.plan.as_of_ms,
++        previous.snapshot_sha256,
++        previous.snapshot,
++        visible_ms=parent.visible_ms,
++    )
++    history.add(
++        key,
++        child.plan.as_of_ms,
++        current.snapshot_sha256,
++        current.snapshot,
++        visible_ms=child.visible_ms,
++    )
++    with pytest.raises(ReadViewRefusedError, match="READ_WEIGHTS_AMBIGUOUS"):
++        history.latest(now_ms)
++
++
++@pytest.mark.parametrize("keep_original_ready", [True, False])
++def test_ready_missing_member_supplements_same_knowledge_and_preserves_history_on_reopen(
++    tmp_path: Path, owned_status_files: Path, keep_original_ready: bool
++) -> None:
++    clock = BracketClock(old.AT_NS)
++
++    async def run() -> tuple[tuple[JournalEntry, ...], DailyBatch]:
++        async with world(
++            tmp_path,
++            owned_status_files,
++            mixed=True,
++            initial_snapshots=False,
++            clock=clock,
++            native_invocations=True,
++        ) as given:
++            p_account = next(
++                route.account_id
++                for route in given.runtime.forecast_routes()
++                if route.provider_id is P
++            )
++            q_account = next(
++                route.account_id
++                for route in given.runtime.forecast_routes()
++                if route.provider_id is Q
++            )
++            given.runtime.detach(given.sessions[Q])
++            assert {route.provider_id for route in given.runtime.forecast_routes()} == {P}
++            daily = _daily(given)
++            first = daily.tick()
++            assert first.state == "COMPLETE"
++            assert first.plan_record_hash is not None
++            old_prefix = given.journal.replay()
++            parent = DailySnapshotIndex(old_prefix).published_batch(first.plan_record_hash)
++            assert all(
++                {member.provider for member in row.snapshot.members} == {P}
++                for row in _weights(parent)
++            )
++            old_view = BrainReadProjection(old_prefix).scoreboard_view(
++                as_of_ms=parent.plan.as_of_ms
++            )
++            # Fresh original attach/HUMAN STATUS/PROBE inputs; no route or snapshot fabrication.
++            clock.advance_ns(NS_PER_MS)
++            await _reconnect_same_codex_account(given, owned_status_files, q_account)
++            await _refresh_original_probe(given, P, p_account)
++            await _refresh_original_probe(given, Q, q_account)
++            assert {route.provider_id for route in given.runtime.forecast_routes()} == {P, Q}
++            if not keep_original_ready:
++                given.runtime.detach(given.sessions[P])
++                assert {route.provider_id for route in given.runtime.forecast_routes()} == {Q}
++            result = daily.tick()
++            assert result.state == "COMPLETE"
++            assert result.plan_record_hash is not None
++            entries = given.journal.replay()
++            child = DailySnapshotIndex(entries).published_batch(result.plan_record_hash)
++            assert child.plan.bootstrap is not None
++            assert child.plan.bootstrap.previous_plan_record_hash == parent.entry.record_hash
++            assert child.plan.bootstrap.knowledge_plan_record_hash == parent.entry.record_hash
++            assert (child.plan.source_tip_hash, child.plan.as_of_ms, child.plan.policy) == (
++                parent.plan.source_tip_hash,
++                parent.plan.as_of_ms,
++                parent.plan.policy,
++            )
++            assert entries[: len(old_prefix)] == old_prefix
++            projection = BrainReadProjection(entries)
++            assert projection.scoreboard_view(as_of_ms=parent.plan.as_of_ms) == old_view
++            now_ms = clock.now_utc_ns() // NS_PER_MS
++            view = projection.scoreboard_view(as_of_ms=now_ms)
++            assert all(
++                {member.provider for member in row.snapshot.members} == {P, Q}
++                for row in view.weights
++            )
++            assert all(member.n_eff == 0 for row in view.weights for member in row.snapshot.members)
++            assert all(
++                member.weight == Decimal("0.5")
++                for row in view.weights
++                for member in row.snapshot.members
++            )
++            calibration = projection.calibration_view(as_of_ms=now_ms).snapshot
++            assert calibration is not None
++            assert {item.cell.provider for item in calibration.cells} == {P, Q}
++            _assert_raw_duplicate_refused(parent, child, now_ms)
++            assert daily.tick().plan_record_hash == child.entry.record_hash
++            assert len(DailySnapshotIndex(given.journal.replay()).batches()) == 2
++            return given.journal.replay(), child
++
++    entries, child = asyncio.run(run())
++    _assert_reopened(tmp_path / "journal", clock, entries, child)
++
++
++def test_failed_roster_read_before_due_retains_original_error_without_publication(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    clock = BracketClock(old.AT_NS // DAILY_UTC_DAY_NS * DAILY_UTC_DAY_NS + DAILY_DUE_UTC_NS // 2)
++
++    async def run() -> None:
++        async with world(
++            tmp_path,
++            owned_status_files,
++            initial_snapshots=False,
++            clock=clock,
++            native_invocations=True,
++        ) as given:
++            error = DailySnapshotRefusedError("DAILY_FORECAST_ROSTER_UNAVAILABLE")
++
++            def failed_roster() -> tuple[ScoreCell, ...]:
++                raise error
++
++            daily = DailySnapshots(
++                given.journal,
++                given.clock,
++                books=WeightBook(
++                    given.journal,
++                    given.clock,
++                    load_pack=given.store.get,
++                    policy=lambda: daily_score_policy(given.files),
++                    roster=failed_roster,
++                ),
++                observe=UnitObservedTime(given.clock).observe,
++            )
++            before = given.journal.replay()
++            result = daily.tick()
++            assert result.state == "HOLD"
++            assert result.reason == error.code
++            assert daily.last_refusal is error
++            assert result.plan_record_hash is None
++            assert given.journal.replay() == before
++
++    asyncio.run(run())
++
++
++def test_normal_next_daily_keeps_published_zero_history_member_when_route_is_unready(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with world(
++            tmp_path,
++            owned_status_files,
++            initial_snapshots=False,
++            clock=BracketClock(old.AT_NS),
++            native_invocations=True,
++        ) as given:
++            daily = _daily(given)
++            first = daily.tick()
++            assert first.state == "COMPLETE"
++            before = given.journal.replay()
++            given.runtime.detach(given.sessions[P])
++            given.clock.advance_ns(DAILY_UTC_DAY_NS)
++            assert given.runtime.forecast_routes() == ()
++            following = daily.tick()
++            assert following.state == "COMPLETE"
++            assert following.plan_record_hash is not None
++            assert following.plan_record_hash != first.plan_record_hash
++            entries = given.journal.replay()
++            assert entries[: len(before)] == before
++            batch = DailySnapshotIndex(entries).published_batch(following.plan_record_hash)
++            assert batch.plan.bootstrap is None
++            assert batch.plan.forecast_cells == ()
++            assert {row.snapshot.horizon_s for row in _weights(batch)} == {3600, 14400}
++            assert all(
++                len(row.snapshot.members) == 1
++                and row.snapshot.members[0].provider is P
++                and row.snapshot.members[0].n_eff == 0
++                for row in _weights(batch)
++            )
++            assert given.runtime.forecast_routes() == ()
++
++    asyncio.run(run())
+diff --git a/tests/unit/brain/test_cold_start_snapshots.py b/tests/unit/brain/test_cold_start_snapshots.py
+index 3788ccf86d..0f10dfab8d 100644
+--- a/tests/unit/brain/test_cold_start_snapshots.py
++++ b/tests/unit/brain/test_cold_start_snapshots.py
+@@ -58,8 +58,10 @@ _SNAPSHOTS = (
+ )
+ 
+ 
+-async def _complete_first_forecast(given: ProducerWorld) -> BrainCallRequest:
+-    task = asyncio.create_task(given.cycle.run_boundary(packs.AS_OF_MS))
++async def _complete_first_forecast(
++    given: ProducerWorld, *, boundary_ms: int = packs.AS_OF_MS
++) -> BrainCallRequest:
++    task = asyncio.create_task(given.cycle.run_boundary(boundary_ms))
+     try:
+         frame = await frame_before_terminal(given.channels[P].sent, task)
+         assert frame.verb is LinkVerb.CALL_INVOKE_V2

@@ -1,0 +1,184 @@
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -732,7 +732,10 @@
+             finally:
+                 if task is not None:
+                     task.cancel()
+-                    (retired,) = await asyncio.gather(task, return_exceptions=True)
++                    await BrainRuntime._join_cleanup(  # noqa: SLF001 -- Same original owned task.
++                        task, allow_cancelled=True
++                    )
++                    retired = None if task.cancelled() else task.exception()
+                     if isinstance(retired, BaseException) and not isinstance(
+                         retired, asyncio.CancelledError
+                     ):
+--- a/tests/unit/service/test_p7_daily_tail_controls.py
++++ b/tests/unit/service/test_p7_daily_tail_controls.py
+@@ -4,7 +4,7 @@
+ 
+ import asyncio
+ import os
+-from contextlib import contextmanager
++from contextlib import asynccontextmanager, contextmanager
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING
+ 
+@@ -30,6 +30,7 @@
+ from trader.config.secret_scan import looks_like_prompt_secret
+ from trader.config.settings import build_settings
+ from trader.marketdata.events import MarketEvent, MarketEventKind
++from trader.marketdata.feeds import FeedClosedError
+ from trader.sys.service.brain import BrainService
+ from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError, snapshot
+ from trader.sys.service.brain_packs import PackStore, PackStoreError
+@@ -38,10 +39,11 @@
+ from trader_domain.clock import ManualClock
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Iterator
++    from collections.abc import AsyncIterator, Iterator
+     from pathlib import Path
+ 
+     from trader.agent.brain.daily_snapshots import DailySnapshots
++    from trader.marketdata.events import EventSubscription
+     from trader_domain.brain_records import JournalEntry
+ 
+ 
+@@ -249,3 +251,137 @@
+                 files.close()
+ 
+     asyncio.run(run())
++
++
++@asynccontextmanager
++async def original_service_world(tmp_path: Path) -> AsyncIterator[BrainService]:
++    hub = make_hub()
++    base = build_settings(valid_bootstrap())
++    policy, models = snapshot(base)
++    journal_dir, settings_dir, packs_dir = directories(tmp_path)
++    endpoint = tmp_path / "endpoint"
++    endpoint.mkdir(mode=BRAIN_PARENT_MODE)
++    endpoint.chmod(BRAIN_PARENT_MODE)
++    with BrainJournal.open(journal_dir, hub.clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            hub.clock,
++            policy,
++            {},
++            models,
++            prompt_guard=looks_like_prompt_secret,
++            charter_hash=None,
++        )
++        packs, files = PackStore(packs_dir), SettingsFile(settings_dir, journal, base)
++        service = BrainService(
++            runtime,
++            BrainServer(runtime, path=endpoint / "brain.sock", socket_gid=os.getegid()),
++            journal,
++            ServiceLog(),
++            packs=packs,
++            settings_file=files,
++        )
++        service.bind_market(hub.hub, PackPolicy(COUNTS), hub.parts.clock_service.exchange_time)
++        try:
++            yield service
++        finally:
++            try:
++                await service.close()
++            finally:
++                files.close()
++                packs.close()
++
++
++def require_original_failure_and_cancellation(
++    group: BaseExceptionGroup[BaseException], failure: OSError
++) -> None:
++    assert group.message == "CLEANUP_AND_CANCELLATION"
++    assert len(group.exceptions) == 2
++    actual_failure, cancellation = group.exceptions
++    assert actual_failure is failure
++    assert isinstance(cancellation, asyncio.CancelledError)
++
++
++class OriginalMarketRead:
++    """Gate the actual subscription read's physical cleanup, never its result facts."""
++
++    def __init__(self, events: EventSubscription) -> None:
++        self._get = events.get
++        self.reading, self.cleanup_started = asyncio.Event(), asyncio.Event()
++        self.release, self.finished = asyncio.Event(), asyncio.Event()
++        self.interrupted, self.cancellation_requested = asyncio.Event(), asyncio.Event()
++        self.failure = OSError("declared original market read cleanup failure")
++        self.waiter: asyncio.Task[None] | None = None
++
++    async def get(self) -> MarketEvent:
++        self.reading.set()
++        try:
++            return await self._get()
++        except (asyncio.CancelledError, FeedClosedError):
++            self.cleanup_started.set()
++            try:
++                await self.release.wait()
++            except asyncio.CancelledError:
++                self.interrupted.set()
++                raise
++            self.finished.set()
++            raise self.failure from None
++
++    def cancel_waiter(self, _completed: asyncio.Task[None]) -> None:
++        self.cancellation_requested.set()
++        assert self.waiter is not None
++        self.waiter.cancel()
++
++
++def test_caller_cancel_at_market_terminal_delivery_retains_fault_and_full_cleanup(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with original_service_world(tmp_path) as service:
++            events = service._events
++            assert events is not None
++            gate = OriginalMarketRead(events)
++            monkeypatch.setattr(events, "get", gate.get)
++            try:
++                await service.start()
++                task = service._event_task
++                assert task is not None
++                await asyncio.wait_for(gate.reading.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                # Register before the real join's result callback: the fatal
++                # task is done when the original caller cancellation arrives.
++                task.add_done_callback(gate.cancel_waiter)
++                gate.waiter = asyncio.create_task(service.close())
++                await asyncio.wait_for(
++                    gate.cleanup_started.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                )
++                assert not gate.waiter.done()
++                gate.release.set()
++                with pytest.raises(
++                    BaseExceptionGroup, match="CLEANUP_AND_CANCELLATION"
++                ) as observed:
++                    await asyncio.wait_for(
++                        asyncio.shield(gate.waiter), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                    )
++                require_original_failure_and_cancellation(observed.value, gate.failure)
++                assert gate.cancellation_requested.is_set()
++                assert gate.finished.is_set()
++                assert not gate.interrupted.is_set()
++                assert task.done()
++                assert not task.cancelled()
++                assert task.exception() is gate.failure
++                assert service.runtime._closed
++                assert service.server.closing
++                assert service._packs is not None
++                with pytest.raises(PackStoreError):
++                    service._packs.get("f" * 64)
++            finally:
++                gate.release.set()
++                if gate.waiter is not None and not gate.waiter.done():
++                    try:
++                        await asyncio.wait_for(
++                            asyncio.shield(gate.waiter), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                        )
++                    except BaseExceptionGroup as duplicate:
++                        require_original_failure_and_cancellation(duplicate, gate.failure)
++
++    asyncio.run(run())

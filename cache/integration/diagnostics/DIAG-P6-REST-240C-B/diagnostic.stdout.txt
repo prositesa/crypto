@@ -1,0 +1,264 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_brain_current_status.py tests/unit/service/test_brain_canary_schedule.py tests/unit/service/test_brain_human_canary.py tests/unit/brain/test_management_runtime.py tests/unit/brain/test_runtime.py tests/unit/brain/test_wire.py tests/unit/brain/test_current_account_status_wire.py tests/unit/store/test_e4_migrate.py tests/unit/service/test_paper_runtime.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_precondition.py tests/safebox/attestd/test_current_status_native_execution.py
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+.......................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit", "kind": "failed", "fingerprint": "0f46a640a117983580c207344f687a8eedc89ad4a77a5d934d2c012c4dddc12a", "lines": ["E   AssertionError: assert (ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]) is InvalidCommit('native PAPER operation lifetime/root/task changed') or (True and None is not None))", "E    +  where True = isinstance(ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]), BaseExceptionGroup)", "E    +  and   None = <built-in method subgroup of ExceptionGroup object at 0x?>(<function test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit.<locals>.<lambda> at 0x?>)", "E    +    where <built-in method subgroup of ExceptionGroup object at 0x?> = ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]).subgroup"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]", "kind": "failed", "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]", "kind": "failed", "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"]}
+.............................................. [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 96%]
+.............................................                            [100%]
+=================================== FAILURES ===================================
+_ test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit _
+tests/unit/service/test_paper_runtime.py:684: in test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
+    assert failure is retained[0] or (
+E   AssertionError: assert (ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]) is InvalidCommit('native PAPER operation lifetime/root/task changed') or (True and None is not None))
+E    +  where True = isinstance(ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]), BaseExceptionGroup)
+E    +  and   None = <built-in method subgroup of ExceptionGroup object at 0x7f4e0606c5d0>(<function test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit.<locals>.<lambda> at 0x7f4e05d5a610>)
+E    +    where <built-in method subgroup of ExceptionGroup object at 0x7f4e0606c5d0> = ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]).subgroup
+_ test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel] _
+src/trader/sys/service/paper_service.py:622: in _close_service_execution
+    errors.extend(await execution.drain())
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:766: in drain
+    return await asyncio.shield(closing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:799: in _close
+    self._admission.close()
+src/trader/sys/service/paper_entry.py:148: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:155: in _owner
+    owner = _venue_handoff_owner(admission)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_entry.py:166: in _venue_handoff_owner
+    if owner.runtime.require_started_repository() is not owner.repository:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:234: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:203: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+    errors.extend(await execution.drain())
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 766, in drain
+    return await asyncio.shield(closing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 799, in _close
+    self._admission.close()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    _owner(self)
+    ~~~~~~^^^^^^
+  File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    owner = _venue_handoff_owner(admission)
+  File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    if owner.runtime.require_started_repository() is not owner.repository:
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+    self.require_current_metadata()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_runtime.py", line 796, in test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_runtime.py", line 721, in scenario
+  |     async with _native_source_runtime(tmp_path, monkeypatch) as service:
+  |                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/tests/unit/service/test_paper_runtime.py", line 437, in _native_source_runtime
+  |     async with _factory_case(directory, monkeypatch) as service:
+  |                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/tests/unit/service/test_native_paper_inputs.py", line 179, in _factory_case
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 482, in _close
+  |     await _close_service_execution(self, errors)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 625, in _close_service_execution
+  |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+  | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+    |     errors.extend(await execution.drain())
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 766, in drain
+    |     return await asyncio.shield(closing)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 799, in _close
+    |     self._admission.close()
+    |     ~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    |     _owner(self)
+    |     ~~~~~~^^^^^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    |     owner = _venue_handoff_owner(admission)
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    |     if owner.runtime.require_started_repository() is not owner.repository:
+    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    +------------------------------------
+_ test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire] _
+src/trader/sys/service/paper_service.py:622: in _close_service_execution
+    errors.extend(await execution.drain())
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:766: in drain
+    return await asyncio.shield(closing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:799: in _close
+    self._admission.close()
+src/trader/sys/service/paper_entry.py:148: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:155: in _owner
+    owner = _venue_handoff_owner(admission)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_entry.py:166: in _venue_handoff_owner
+    if owner.runtime.require_started_repository() is not owner.repository:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:234: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:203: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+    errors.extend(await execution.drain())
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 766, in drain
+    return await asyncio.shield(closing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 799, in _close
+    self._admission.close()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    _owner(self)
+    ~~~~~~^^^^^^
+  File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    owner = _venue_handoff_owner(admission)
+  File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    if owner.runtime.require_started_repository() is not owner.repository:
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+    self.require_current_metadata()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_runtime.py", line 796, in test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_runtime.py", line 721, in scenario
+  |     async with _native_source_runtime(tmp_path, monkeypatch) as service:
+  |                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/tests/unit/service/test_paper_runtime.py", line 437, in _native_source_runtime
+  |     async with _factory_case(directory, monkeypatch) as service:
+  |                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/tests/unit/service/test_native_paper_inputs.py", line 179, in _factory_case
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 482, in _close
+  |     await _close_service_execution(self, errors)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 625, in _close_service_execution
+  |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+  | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+    |     errors.extend(await execution.drain())
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 766, in drain
+    |     return await asyncio.shield(closing)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 799, in _close
+    |     self._admission.close()
+    |     ~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    |     _owner(self)
+    |     ~~~~~~^^^^^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    |     owner = _venue_handoff_owner(admission)
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    |     if owner.runtime.require_started_repository() is not owner.repository:
+    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
+FAILED tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]
+FAILED tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]
+3 failed, 1122 passed in 592.07s (0:09:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T17:20:57.132321+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 365284, "steps": {"snapshot": {"exit": 0, "seconds": 120.2, "tail": "{\"files\": 3083, \"directories\": 211, \"skipped\": 0}", "files": 3083, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 5.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 597.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1122}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit", "kind": "failed", "fingerprint": "0f46a640a117983580c207344f687a8eedc89ad4a77a5d934d2c012c4dddc12a", "lines": ["E   AssertionError: assert (ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]) is InvalidCommit('native PAPER operation lifetime/root/task changed') or (True and None is not None))", "E    +  where True = isinstance(ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]), BaseExceptionGroup)", "E    +  and   None = <built-in method subgroup of ExceptionGroup object at 0x?>(<function test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit.<locals>.<lambda> at 0x?>)", "E    +    where <built-in method subgroup of ExceptionGroup object at 0x?> = ExceptionGroup('PAPER execution retirement unconfirmed', [RuntimeError('PAPER_RUNTIME_LIFETIME_CHANGED')]).subgroup"]}, {"id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]", "kind": "failed", "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"]}, {"id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]", "kind": "failed", "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
+  - failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]
+  - failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]
+RED DIAG-P6-REST-240C-B: pytest-B: 4 finding(s)

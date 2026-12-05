@@ -1,0 +1,62 @@
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -442,8 +442,8 @@
+         self._started = True
+         self._market = self._loop.create_task(self._market_events())
+         self._market.add_done_callback(_task_finished)
+-        if self._dirty != self._observed_dirty:
+-            self._wake.set()
++        # Discover original resting ENTRY expiry after restart, even without a feed callback.
++        self._wake.set()
+ 
+     async def _wait_public_keys(self, deadline_ns: int) -> None:
+         while not self._is_closed():
+@@ -491,9 +491,20 @@
+             self._wake.set()
+ 
+     async def _market_events(self) -> None:
++        next_entry_due: int | None = None
+         while not self._is_closed():
+-            await self._wake.wait()
++            if next_entry_due is None:
++                await self._wake.wait()
++            else:
++                remaining = next_entry_due - self._clock.monotonic_ns()
++                if remaining > 0:
++                    try:
++                        async with asyncio.timeout(remaining / 1_000_000_000):
++                            await self._wake.wait()
++                    except TimeoutError:
++                        pass  # The unchanged absolute due wakes the SAME existing worker.
+             self._wake.clear()
++            next_entry_due = None  # A failed operation never creates a zero-delay retry loop.
+             if self._is_closed():
+                 return
+             deadline = self._clock.monotonic_ns() + self._wait_ns
+@@ -501,10 +512,13 @@
+                 async with self._operation_turn():
+                     if self._is_closed():
+                         return
+-                    if self._dirty == self._observed_dirty:
+-                        continue
+-                    await self._observe_market(deadline)
+-                    dirty = self._last_market_dirty
++                    next_entry_due = await paper_entry_cancel.cancel_expired_entries(
++                        self._records, self._financial, self._plans, deadline_ns=deadline
++                    )
++                    dirty = self._observed_dirty
++                    if self._dirty != self._observed_dirty:
++                        await self._observe_market(deadline)
++                        dirty = self._last_market_dirty
+                 await self._bind_management(deadline)
+                 self._observed_dirty = max(self._observed_dirty, dirty)
+             except (
+@@ -730,6 +744,8 @@
+             dirty = self._last_market_dirty
+             await self._bind_management(deadline_ns)
+             self._observed_dirty = max(self._observed_dirty, dirty)
++            # This wake supplies no market DATA or completion. The existing worker reads FULL.
++            self._wake.set()
+             return result
+         finally:
+             self._plans.retire_entry(captured)

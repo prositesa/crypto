@@ -1,0 +1,57 @@
+{
+  "source": "11c244c99c5b409894d7f749fa53a9e71423c6db",
+  "tree": "7b82dd4d8345dcaea7b39e99bff604a877c54e8a",
+  "included_main": "3a589b847558cf531d69e60aeeef9192aa0074a1",
+  "source_repair": "2e843c7ba98229afcdc5937b5bfe2d1ece1d0c76",
+  "base": "f2c46144dd7e808873a314384eacda5e37200d7b",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-prospective-horizon-fix-f2c",
+    "--base",
+    "f2c46144dd7e808873a314384eacda5e37200d7b"
+  ],
+  "tool_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+  "started_utc": "2026-12-03T13:26:09.650903+00:00",
+  "finished_utc": "2026-12-03T13:28:38.764432+00:00",
+  "exit": 0,
+  "source_status_after": "",
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\prospective-horizon-fix-f2c-20261203\\host-pregate-current-main.stdout.txt",
+  "log_bytes": 1272,
+  "log_sha256": "4fafc1af3cfbf5ae8dd36fbdd9e0b7e3eb7e62134787b10a2da72e8f32d2f78e",
+  "grade": "HOST_PREGATE_ONLY_NO_RUNTIME",
+  "skips": [],
+  "affected_leg_B": [
+    "tests/architecture",
+    "tests/unit/brain/test_prospective_expectancy.py",
+    "tests/unit/brain/test_prospective_expectancy_horizon.py"
+  ],
+  "leg_A": [],
+  "leg_A_disposition": "NOT_NEEDED_NO_ADDED_REACHED_TEXT_OR_FILE_IO",
+  "source_review": {
+    "reviewed_product_source": "2e843c7ba98229afcdc5937b5bfe2d1ece1d0c76",
+    "same_review_CAS": "968779",
+    "same_review_sha256": "aa5741a8bf994943c5dcd07f7ed826646fd75af8543b13ff34050051d5d3b9b4",
+    "status": "SOURCE_C0_CONDITIONAL_ONLY_PER_ROOT"
+  },
+  "remote_head_match": true,
+  "merge_only_changes": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "preserved_complete_trees": [
+    "src",
+    "tests",
+    "scripts",
+    "deps",
+    "config"
+  ],
+  "impact": {
+    "product": "Only original native decision/fill/funding target-cut predicate and original artifact references; unchanged imported types, math/declaration/native record and financial engines.",
+    "tests": "Three measured constructor-shape failures corrected without changing original seven tests assertions; original H25 assertion unchanged, independent predeclared H40 positive added.",
+    "safety": "Official B includes architecture and complete direct all-case/declared-risk/cost/FX/partial/strict-codec/old-seal/cross-binding controls.",
+    "documentation": "Current main included through ordinary merge; both conflict notice blocks preserved; source trees unchanged.",
+    "runtime": "NOT_RUN_NO_LINUX_JOB_NO_NATIVE_CUSTODY_OR_PHASE_CLAIM"
+  }
+}

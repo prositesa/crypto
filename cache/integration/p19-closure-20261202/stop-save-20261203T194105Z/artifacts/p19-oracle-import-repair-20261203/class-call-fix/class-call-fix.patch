@@ -1,0 +1,99 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -478,7 +478,7 @@
+ 
+     dataclass_cache = {}
+ 
+-    def source_binding(module, name):
++    def source_binding(module, name, *, class_call=None):
+         # Reuse the existing single-binding proof. Attribute writes and reflective
+         # mutation cannot establish an immutable source value or enum identity.
+         entry = sole_binding(module, name)
+@@ -790,6 +790,24 @@
+                         root = root.value
+                     if isinstance(root, ast.Name) and root.id in aliases:
+                         return None
++        if class_call is not None:
++            # Reuse the original closed identity/metadata proofs for an actual
++            # class-creation expression, after all ordinary binding/star checks.
++            if not isinstance(entry, ast.ClassDef):
++                return None
++            created = tuple(source_executed(entry))
++            decorated = next((definition for definition in created
++                              if isinstance(definition, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
++                              and class_call in definition.decorator_list), None)
++            if decorated is not None:
++                proved = (identity_decorator(class_call)
++                          or isinstance(decorated, ast.ClassDef) and trusted_dataclass(class_call, decorated))
++            else:
++                proved = (isinstance(class_call, ast.Call) and class_call in created
++                          and len(class_call.args) == 1 and not class_call.keywords
++                          and identity_decorator(class_call.func))
++            if not proved:
++                return None
+         return entry
+ 
+     def source_reference(node, module_name, seen=frozenset()):
+@@ -903,6 +921,27 @@
+                          item.name if item.asname else item.name.split(".")[0], True)
+                         for item in entry.names]
+             return []
++
++        def class_callable(expression, tree, seen=frozenset()):
++            # Identify a local/PROJECT callable reference, not its return value.
++            # A local body is never interpreted to claim an unrelated result.
++            root = source_root(expression)
++            if root is None or root in seen:
++                return True
++            binding = sole_binding(tree, root)
++            if isinstance(binding, ast.ImportFrom):
++                return bool(binding.level or not binding.module
++                            or binding.module.split(".", 1)[0] in PROJECT_ROOTS)
++            if isinstance(binding, ast.Import):
++                return any(item.name.split(".", 1)[0] in PROJECT_ROOTS
++                           for item in binding.names if (item.asname or item.name.split(".")[0]) == root)
++            if isinstance(binding, (ast.Assign, ast.AnnAssign)) and isinstance(binding.value, (ast.Name, ast.Attribute)):
++                return class_callable(binding.value, tree, seen | {root})
++            if binding is not None:
++                return True
++            # A class-local or otherwise unresolved binding is not a proved
++            # builtin; uncalled future bodies still never enter the call list.
++            return any(root in bound_names(value) for value in ast.walk(tree))
+ 
+         def forwarded(ref, namespace=False, seen=frozenset()):
+             if ref is None:
+@@ -953,7 +992,7 @@
+                     # Only actual class-creation values can capture an Enum member.
+                     # Annotation-only fields and ordinary future bodies are not
+                     # treated as executed mutation or as captured member values.
+-                    values = []
++                    values, calls = [], []
+                     for active in source_executed(entry):
+                         if isinstance(active, (ast.Assign, ast.AnnAssign)) and active.value is not None:
+                             values.append(active.value)
+@@ -962,10 +1001,13 @@
+                         elif isinstance(active, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                             values.extend([*active.decorator_list, *active.args.defaults,
+                                            *(value for value in active.args.kw_defaults if value is not None)])
++                            calls.extend(active.decorator_list)
+                         elif isinstance(active, ast.ClassDef):
+                             values.extend([*active.decorator_list, *active.bases,
+                                            *(value.value for value in active.keywords)])
++                            calls.extend(active.decorator_list)
+                     for value in values:
++                        calls.extend(node for node in ast.walk(value) if isinstance(node, ast.Call))
+                         for reference in ast.walk(value):
+                             if isinstance(reference, ast.Name) and isinstance(reference.ctx, ast.Load):
+                                 hit, safe, unproved = forwarded(module_name + "." + reference.id, False, seen)
+@@ -988,6 +1030,11 @@
+                                 found |= hit
+                                 unknown |= hit or bool(unavailable) or captured_class
+                                 stable &= safe
++                    for call in calls:
++                        function = call.func if isinstance(call, ast.Call) else call
++                        if (class_callable(function, tree)
++                                and source_binding(tree, entry.name, class_call=call) is not entry):
++                            unknown = True
+                 elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef)):
+                     # An opaque source value/producer is not an independent class
+                     # declaration. Its importing alias still needs the full proof.

@@ -1,0 +1,433 @@
+diff --git a/src/trader/store/reader_thread.py b/src/trader/store/reader_thread.py
+--- a/src/trader/store/reader_thread.py
++++ b/src/trader/store/reader_thread.py
+@@ -47,9 +47,7 @@
+             now = self._clock.monotonic_ns()
+             if type(timeout_ms) is not int or timeout_ms <= 0 or type(now) is not int or now < 0:
+                 raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
+-            if not_after_ns is not None and (
+-                type(not_after_ns) is not int or not_after_ns < 0
+-            ):
++            if not_after_ns is not None and (type(not_after_ns) is not int or not_after_ns < 0):
+                 raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
+             deadline_ns = now + timeout_ms * NS_PER_MS
+             if not_after_ns is not None:
+diff --git a/src/trader/store/writer_thread.py b/src/trader/store/writer_thread.py
+--- a/src/trader/store/writer_thread.py
++++ b/src/trader/store/writer_thread.py
+@@ -338,9 +338,7 @@
+             raise WriterClosedError("WRITER_CLOSED")
+         if not_after_ns is None:
+             return await self._reader.run(operation, timeout_ms=timeout_ms)
+-        return await self._reader.run(
+-            operation, timeout_ms=timeout_ms, not_after_ns=not_after_ns
+-        )
++        return await self._reader.run(operation, timeout_ms=timeout_ms, not_after_ns=not_after_ns)
+ 
+     def schema_fact(self) -> SchemaFact:
+         result = self.call(lambda writer: observe_schema(writer, self.clock))
+diff --git a/src/trader/store/repos/portal_recovery.py b/src/trader/store/repos/portal_recovery.py
+--- a/src/trader/store/repos/portal_recovery.py
++++ b/src/trader/store/repos/portal_recovery.py
+@@ -353,9 +353,7 @@
+             return page
+ 
+         task = asyncio.create_task(
+-            self.owner.read_snapshot(
+-                read, timeout_ms=self._timeout_ms, not_after_ns=deadline_ns
+-            ),
++            self.owner.read_snapshot(read, timeout_ms=self._timeout_ms, not_after_ns=deadline_ns),
+             name="portal-recovery-original-snapshot",
+         )
+         result = await _settled(task)
+diff --git a/tests/unit/store/test_reader_horizon.py b/tests/unit/store/test_reader_horizon.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/store/test_reader_horizon.py
+@@ -0,0 +1,259 @@
++"""Causal H controls on the original Store reader; Linux behavior is UNRUN.
++
++Two functions registered through the genuine public SQLite connector witness VM
++work and terminal completion. Native authorizer/snapshot/progress remain intact.
++Reader open/configuration and SQLite busy waiting are outside this obligation.
++"""
++
++from __future__ import annotations
++
++import sqlite3
++from dataclasses import dataclass
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.store.test_reader_thread import owner as owner  # noqa: PLC0414 -- Original WriterThread fixture.
++from trader.store import ReadOnlyViolationError, reader_thread
++from trader.store.audit_db import NativeAuditPrefix
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from trader.store.connection import ReaderConnection, Row
++    from trader.store.migrate import SchemaFact
++    from trader.store.writer_thread import WriterThread
++    from trader_domain.clock import Clock, ManualClock
++
++# Structural VM work, not a latency calibration or a functional wait.
++LONG_READ = (
++    "WITH RECURSIVE n(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM n WHERE x<2047) "
++    "SELECT horizon_finished(sum(horizon_tick(x))) FROM n"
++)
++
++
++@dataclass
++class SqlProbe:
++    clock: ManualClock
++    advance_ns: int
++    ticks: int = 0
++    completed: bool = False
++
++    def tick(self, value: object) -> int:
++        assert type(value) is int
++        if self.ticks == 0:
++            self.clock.advance_ns(self.advance_ns)
++        self.ticks += 1
++        return value
++
++    def finish(self, value: object) -> int:
++        assert type(value) is int
++        self.completed = True
++        return value
++
++
++def install_probe(patch: pytest.MonkeyPatch, clock: ManualClock, advance_ns: int) -> SqlProbe:
++    probe = SqlProbe(clock, advance_ns)
++    original = sqlite3.connect
++
++    def connect(
++        database: str, *, uri: bool, timeout: float, autocommit: bool
++    ) -> sqlite3.Connection:
++        connection = original(database, uri=uri, timeout=timeout, autocommit=autocommit)
++        connection.create_function("horizon_tick", 1, probe.tick)
++        connection.create_function("horizon_finished", 1, probe.finish)
++        return connection
++
++    # No patch of _abort, set_progress_handler, Reader/Store factories or query results.
++    patch.setattr(sqlite3, "connect", connect)
++    return probe
++
++
++def one(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++    check()
++    return reader.query("SELECT 41")
++
++
++@pytest.mark.parametrize("bound", ["caller", "parent", "none"])
++@pytest.mark.asyncio
++async def test_original_sqlite_progress_uses_earlier_h_before_terminal_sql(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, bound: str
++) -> None:
++    parent_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++    start = clock.monotonic_ns()
++    horizon = start + (1 if bound == "caller" else 2 * parent_ns)
++    probe = install_probe(monkeypatch, clock, parent_ns if bound == "parent" else 1)
++    handles: list[ReaderConnection] = []
++
++    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++        handles.append(reader)
++        check()
++        return reader.query(LONG_READ)
++
++    if bound == "none":
++        assert await owner.read_snapshot(operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [
++            (2_096_128,)
++        ]
++        assert probe.completed
++        assert probe.ticks == 2048
++    else:
++        with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
++            await owner.read_snapshot(
++                operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
++            )
++        assert not probe.completed
++        assert 0 < probe.ticks < 2048
++    assert len(handles) == 1
++    assert handles[0].closed
++    assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
++
++
++@pytest.mark.asyncio
++async def test_original_schema_sql_is_under_h_before_operation_callback(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    horizon = clock.monotonic_ns() + 1
++    probe = install_probe(monkeypatch, clock, 1)
++    original = reader_thread.observe_schema
++    callbacks: list[bool] = []
++    metadata_handles: list[ReaderConnection] = []
++
++    def observed(reader: ReaderConnection, source_clock: Clock) -> SchemaFact | None:
++        fact = original(reader, source_clock)
++        metadata_handles.append(reader)
++        reader.query(LONG_READ)
++        return fact
++
++    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++        callbacks.append(True)
++        return one(reader, check)
++
++    monkeypatch.setattr(reader_thread, "observe_schema", observed)
++    with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
++        await owner.read_snapshot(
++            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
++        )
++    assert not callbacks
++    assert not probe.completed
++    assert 0 < probe.ticks < 2048
++    assert len(metadata_handles) == 1
++    assert metadata_handles[0].closed
++
++
++@pytest.mark.asyncio
++async def test_original_prefix_confirmation_receives_h_before_callback_and_expiry_is_final(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    horizon = clock.monotonic_ns() + 1
++    original = NativeAuditPrefix.confirm
++    observed_deadlines: list[int] = []
++    callbacks: list[bool] = []
++    handles: list[ReaderConnection] = []
++
++    def confirm(
++        prefix: NativeAuditPrefix, reader: ReaderConnection, deadline_ns: int, not_before_ns: int
++    ) -> None:
++        observed_deadlines.append(deadline_ns)
++        handles.append(reader)
++        clock.advance_ns(1)
++        original(prefix, reader, deadline_ns, not_before_ns)
++
++    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++        callbacks.append(True)
++        return one(reader, check)
++
++    monkeypatch.setattr(NativeAuditPrefix, "confirm", confirm)
++    with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
++        await owner.read_snapshot(
++            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
++        )
++    assert observed_deadlines == [horizon]
++    assert not callbacks
++    assert len(handles) == 1
++    assert handles[0].closed
++
++
++@pytest.mark.parametrize("bad", [True, False, -1, 1.0, "1"])
++@pytest.mark.asyncio
++async def test_invalid_absolute_h_does_not_admit_or_poison_parent(
++    owner: WriterThread, bad: object
++) -> None:
++    called: list[bool] = []
++
++    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++        called.append(True)
++        return one(reader, check)
++
++    with pytest.raises(TimeoutError, match="ADMIN_READER_BUDGET_REFUSED"):
++        await owner.read_snapshot(
++            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=cast("int", bad)
++        )
++    assert not called
++    assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
++
++
++@pytest.mark.asyncio
++async def test_exact_h_refuses_just_inside_succeeds_and_no_new_int64_ceiling_is_added(
++    owner: WriterThread, clock: ManualClock
++) -> None:
++    start = clock.monotonic_ns()
++    called: list[bool] = []
++
++    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++        called.append(True)
++        return one(reader, check)
++
++    with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
++        await owner.read_snapshot(
++            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=start
++        )
++    assert not called
++    assert await owner.read_snapshot(
++        one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=start + 1
++    ) == [(41,)]
++    assert await owner.read_snapshot(
++        one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=2**80 + 17
++    ) == [(41,)]
++    assert await owner.read_snapshot(
++        one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=None
++    ) == [(41,)]
++
++
++@pytest.mark.parametrize("fault", ["callback", "sql", "readonly"])
++@pytest.mark.asyncio
++async def test_original_errors_and_reader_cleanup_survive_active_h(
++    owner: WriterThread, clock: ManualClock, fault: str
++) -> None:
++    handles: list[ReaderConnection] = []
++    marker = ValueError("original callback error DATA")
++
++    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++        handles.append(reader)
++        check()
++        if fault == "callback":
++            raise marker
++        return reader.query(
++            "SELECT * FROM absent_horizon_table"
++            if fault == "sql"
++            else "DELETE FROM schema_migrations"
++        )
++
++    expected = {
++        "callback": ValueError,
++        "sql": sqlite3.OperationalError,
++        "readonly": ReadOnlyViolationError,
++    }[fault]
++    with pytest.raises(expected) as raised:
++        await owner.read_snapshot(
++            operation,
++            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++            not_after_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++        )
++    assert type(raised.value) is expected
++    if fault == "callback":
++        assert raised.value is marker
++    assert len(handles) == 1
++    assert handles[0].closed
++    assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
+diff --git a/tests/unit/store/test_portal_recovery_horizon.py b/tests/unit/store/test_portal_recovery_horizon.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/store/test_portal_recovery_horizon.py
+@@ -0,0 +1,122 @@
++"""Recovery H reaches original pre-callback work; all behavior is UNRUN on Windows."""
++
++from __future__ import annotations
++
++import asyncio
++from threading import Event
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.store.test_portal_recovery import _publish
++from tests.unit.store.test_reader_horizon import LONG_READ, install_probe, one
++from tests.unit.store.test_reader_thread import owner as owner  # noqa: PLC0414 -- Original WriterThread fixture.
++from trader.store import reader_thread
++from trader.store.audit_db import AuditIntegrityError, AuditLog
++from trader.store.connection import ReaderConnection
++from trader.store.repos.portal_recovery import PortalRecoveryRepository, RecoveryReadQuery
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from trader.store.audit_db import AuditHead
++    from trader.store.migrate import SchemaFact
++    from trader.store.writer_thread import WriterThread
++    from trader_domain.clock import Clock, ManualClock
++
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
++
++
++@pytest.mark.asyncio
++async def test_recovery_original_h_interrupts_real_schema_sql_before_callback(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _publish(owner)
++    horizon = clock.monotonic_ns() + 1
++    probe = install_probe(monkeypatch, clock, 1)
++    original = reader_thread.observe_schema
++    handles: list[ReaderConnection] = []
++
++    def observed(reader: ReaderConnection, source_clock: Clock) -> SchemaFact | None:
++        fact = original(reader, source_clock)
++        handles.append(reader)
++        reader.query(LONG_READ)
++        return fact
++
++    monkeypatch.setattr(reader_thread, "observe_schema", observed)
++    repository = PortalRecoveryRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
++        await repository.read(RecoveryReadQuery(), deadline_ns=horizon)
++    # Without H forwarding the SQL finishes before the Repository notices expiry.
++    # A refusal only after completion must not satisfy the physical-progress oracle.
++    assert not probe.completed
++    assert 0 < probe.ticks < 2048
++    assert len(handles) == 1
++    assert handles[0].closed
++
++
++@pytest.mark.parametrize("late_failure", [False, True])
++@pytest.mark.asyncio
++async def test_recovery_h_retains_same_reader_through_cancel_and_late_error(
++    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, late_failure: bool
++) -> None:
++    _publish(owner)
++    entered, release = Event(), Event()
++    original = AuditLog.verify_new
++    failure = AuditIntegrityError("original late audit failure DATA")
++    handles: list[ReaderConnection] = []
++
++    def held(audit: AuditLog) -> AuditHead:
++        head = original(audit)
++        if isinstance(audit.handle, ReaderConnection):
++            handles.append(audit.handle)
++            entered.set()
++            assert release.wait(_WAIT_S), "original native audit hold was not released"
++            if late_failure:
++                raise failure
++        return head
++
++    repository = PortalRecoveryRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    with monkeypatch.context() as patch:
++        patch.setattr(AuditLog, "verify_new", held)
++        pending = asyncio.create_task(
++            repository.read(
++                RecoveryReadQuery(),
++                deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++            )
++        )
++        try:
++            assert await asyncio.to_thread(entered.wait, _WAIT_S)
++            pending.cancel("original caller cancellation")
++            turn = asyncio.Event()
++            asyncio.get_running_loop().call_soon(turn.set)
++            await turn.wait()
++            assert not pending.done()
++            assert len(handles) == 1
++            assert not handles[0].closed
++            with pytest.raises(TimeoutError, match="ADMIN_READER_UNAVAILABLE"):
++                await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++            release.set()
++            if late_failure:
++                with pytest.raises(BaseExceptionGroup) as grouped:
++                    await pending
++                cancelled, observed = grouped.value.exceptions
++                assert isinstance(cancelled, asyncio.CancelledError)
++                assert cancelled.args == ("original caller cancellation",)
++                assert observed is failure
++            else:
++                with pytest.raises(asyncio.CancelledError) as cancelled_error:
++                    await pending
++                assert cancelled_error.value.args == ("original caller cancellation",)
++            # Awaiting the retained native future includes its original outer cleanup.
++            assert handles[0].closed
++        finally:
++            release.set()
++            await asyncio.gather(pending, return_exceptions=True)
++    assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
++    assert (
++        await repository.read(
++            RecoveryReadQuery(),
++            deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++        )
++    ).rows

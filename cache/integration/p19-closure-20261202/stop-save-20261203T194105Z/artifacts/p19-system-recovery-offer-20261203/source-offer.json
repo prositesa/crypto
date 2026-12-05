@@ -1,0 +1,57 @@
+{
+  "base": "70e01ecde796dbb0820104586448a4cc9ba8960f",
+  "head": "95d232c71a2f2d6d2a1bfdb81e5561f610b03390",
+  "remote_head": "95d232c71a2f2d6d2a1bfdb81e5561f610b03390",
+  "branch": "codex/p19-system-recovery-20261203",
+  "file": "tests/integration/service/test_p19_system_recovery.py",
+  "file_blob": "920e9c4db877b197029d3341707cff7c18b7e756",
+  "file_sha256": "d54e16a14644ff279de3518354c06137d22e5d175e33107547cdd127bba71fe9",
+  "patch_sha256": "1499640ed9e77575f85cef845af5778a291b17954cb4cc554e382e1f951c7d22",
+  "static_sha256": "d067a442ee1c0b4c4e6f500c035549639314921cee053687f8879c3526100fe3",
+  "existing_inputs_unchanged": [
+    {
+      "path": "src/trader/execution/engine.py",
+      "git_blob": "78c1e458135894ff5822bb84b8f5ecc9351dd80d",
+      "raw_sha256": "1b83493578e908ff72f106d6b45dfe0abc7bd050299451e7944d89e45ef62918",
+      "unchanged_70_and_9f": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "git_blob": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+      "raw_sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136",
+      "unchanged_70_and_9f": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "git_blob": "ed32e28d0eb3e1fdc56449429a7acd465047af03",
+      "raw_sha256": "2e28e8a51f38d18789c6fe3f799ad2be6cd9a7a4fee97b40496c76fd9750622a",
+      "unchanged_70_and_9f": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "git_blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+      "raw_sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "unchanged_70_and_9f": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "git_blob": "a1e583540dbdf5fdf69934d52670ea63d951db9a",
+      "raw_sha256": "2bb84885c99932fd119b9811485c0caa4ea995f476b20bfa2cc2e0e751641543",
+      "unchanged_70_and_9f": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "git_blob": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+      "raw_sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1",
+      "unchanged_70_and_9f": true
+    }
+  ],
+  "source_changed": 0,
+  "new_test_count": 1,
+  "behavior": "UNRUN_SUCCESSOR",
+  "selector": "tests/integration/service/test_p19_system_recovery.py::test_sent_system_reopens_original_sqlite_and_reports_unknown_without_resend",
+  "review": "TEST_ONLY_NO_PRODUCTION_SOURCE_REVIEW",
+  "actual_original_CREATED": "DIAG-P19-SYSTEM-CREATED-70E01ECD-X86-B-20261203: parent-reported1PASS; retain its original exact source",
+  "source_hypothesis_correction": "Original enter_system lines260-267 already issues recovery=True/system=True into the same actual Task maps; no Engine lease repair justified",
+  "push_disposition": "initial generic remote rejection left ref absent; one standard non-force retry succeeded and actual ls-remote matched"
+}

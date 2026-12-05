@@ -1,0 +1,71 @@
+{
+  "status": "REVIEW_SUCCESSOR_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_candidate_sha256": "8263502a6b0d3b55f82267722104487f46c916c68f81384d87ad6cc6ff4f48a0",
+  "files": {
+    "candidate.py": "5bdc7f907876c61820645ec6e66ea65072085f78ad432da9e200840b820f6253",
+    "candidate.patch": "3ed9416af73cc7408edf74d5e1936eddfd0948a0a3dfbec66371a2ab9e8a503b",
+    "review-fix.patch": "51eefd46a6421fbf0716aa72a2dce597825329957548e76cd6837010a3f3ef1f",
+    "reexport_controls.json": "1c2fa811630df775348df90fff8f79a1228a88500a1d0c3a12a21b72732e9d06",
+    "test_p19_oracle_reexports.py": "945aeb046804c84912b0e2ef5fe22598d4e199214a7956f45e479ed7de7b0b1e"
+  },
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "repairs": {
+    "OPEN1": "Finite absolute import/alias paths are resolved before Enum-owner/member/namespace relation. Every contributing intermediate retains source_binding proof; cycles remain refusal. Single-binding Name/Attribute aliases reuse original source_reference, not arbitrary callable interpretation.",
+    "OPEN2": "Both wrapper and forwarding-module imports use original source_executed walk. Executed conditional/class-body imports cannot pass the original sole module-binding requirement. Ordinary uncalled future bodies remain excluded.",
+    "unknown_actual_mutation": "Unresolved import aliases cannot establish safety for explicit attribute/subscript writes or callback-argument escapes; the original source_binding must prove them unchanged."
+  },
+  "preserved_ast": {
+    "existing_parent_changed": [
+      "source_collection"
+    ],
+    "new_helper": [
+      "source_reexport_safe"
+    ],
+    "only_v1_helper_changed": "source_reexport_safe",
+    "all_other_parent_module_and_nested_asts": "IDENTICAL",
+    "controller_vs_root_f93": "ONLY_TWO_PIN_CONSTANT_VALUES_CHANGED"
+  },
+  "controls": {
+    "old42": "IDENTICAL_OBJECTS_AND_EXPECTATIONS; original file untouched",
+    "added17": [
+      "intermediate_enum_alias_unchanged",
+      "intermediate_enum_alias_actual_mutation",
+      "intermediate_namespace_alias_unchanged",
+      "intermediate_namespace_alias_actual_mutation",
+      "intermediate_member_alias_unchanged",
+      "intermediate_member_alias_actual_mutation",
+      "intermediate_assignment_alias_unchanged",
+      "intermediate_assignment_alias_actual_mutation",
+      "intermediate_import_module_mutation",
+      "executed_conditional_import_mutation",
+      "executed_conditional_namespace_mutation",
+      "executed_class_body_import_mutation",
+      "uncalled_future_conditional_import_unchanged",
+      "uncalled_future_class_import_unchanged",
+      "intermediate_enum_alias_cycle_unknown",
+      "unknown_alias_actual_mutation_refused",
+      "unknown_alias_callback_escape_refused"
+    ],
+    "total": 59,
+    "positive": 15,
+    "negative": 44
+  },
+  "source_only_checks": {
+    "compile": "PASS_HELPER_CONTROLLER_AND_ALL59_FIXTURE_SOURCES; NOEXECUTION",
+    "apply_check": "PASS_BOTH_6923_TO_CHILD_AND_8263_TO_CHILD",
+    "ruff": "UNRUN_SUCCESSOR; ROOT_APPROVED_PATH_REQUIRED",
+    "mypy": "UNRUN_SUCCESSOR; ROOT_APPROVED_PATH_REQUIRED",
+    "behavior": "UNRUN"
+  },
+  "historical_records": {
+    "v1_sourceproof_sha256": "12002e4f585d1c8d8ce2723728b67ac83db66a47960b31ab53b71f8a5e5afb13",
+    "root_static_sha256": "55f0add4f1824e1c3398bd6816d49fc74651fad182f5a5e44c0b18610d7fffdf",
+    "root_static_helper_sha256": "8263502a6b0d3b55f82267722104487f46c916c68f81384d87ad6cc6ff4f48a0",
+    "root_static_recorded_controller_sha256": "03d46711ebd54b848829d31ec066d3c9361719d4d055ae0455a34d7dfa60fee0",
+    "root_static_recorded_controller_ruff_exit": 1,
+    "actual_root_corrected_controller_sha256": "f93b455deb6a5965fd7c658fccd398a749e3c5568c81cf5dacb40e9adbb81a8c",
+    "interpretation": "Historical root-static controller data describes03d, not correctedf93 or this successor. No old result is relabeled as successor PASS."
+  },
+  "composition": "P12 remains sole isolated unified composer/pin owner. All original359/277 and new59 controls must target this ONE helper; actual905da map and all old expectations unchanged. No live adoption or job grant."
+}

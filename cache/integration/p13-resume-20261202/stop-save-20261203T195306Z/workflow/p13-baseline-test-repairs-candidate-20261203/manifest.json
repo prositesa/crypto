@@ -1,0 +1,216 @@
+{
+  "status": "CANDIDATE_UNAPPLIED_TEST_AND_DOC_ONLY",
+  "author_head_observed": "2dd4229204736405aff0041849489ba45c21ca8f",
+  "baseline_archive_sha256": "094973e9524014404b3367039e3727f9ed58877aa95c05689c1536aad5a3b933",
+  "paths": [
+    {
+      "path": "tests/unit/marketdata/test_hub_api.py",
+      "before_sha256": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "after_sha256": "5a7d564cd29548b1bc4e5827b15cbb94cc03362d1a408007d7ae346bf86f18aa",
+      "changes": [
+        "finite original BTC/ETH fixture subscription; native finite-symbol guard unchanged"
+      ]
+    },
+    {
+      "path": "tests/unit/marketdata/test_static_rules.py",
+      "before_sha256": "0e41dd858b148c72e508be490c26088bcc68a95e64443a10a69ad596c21c2db8",
+      "after_sha256": "e40a080b2265782c26c3f63433977679eae17eda7b986b09d73232a66b8bb115",
+      "changes": [
+        "honest Phase10 ownership for original RAW/GAP/capture modules; document requirement retained"
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "before_sha256": "5dc8aa605e1ef5cb97657ee27c01c656af47d92d95c07c9161c15583e3d610e8",
+      "after_sha256": "71f628b2293d7fa3fa8e9ef9f3fe7670756d712aad7573abf3181cea9e02cd34",
+      "changes": [
+        "docstring only: NativeDataKey.__post_init__",
+        "docstring only: NativeFrameOrigin.__post_init__",
+        "docstring only: NativeData.__post_init__",
+        "docstring only: NativeGap.__post_init__"
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/native_events.py",
+      "before_sha256": "9c67cf3d973735c9245320f703b25253e3398cdbbc25502506eba338adc8ada3",
+      "after_sha256": "a0a185f9b3d7e9940a54ce7be3c234dd051cc413e9849ca1fe956714fc395653",
+      "changes": [
+        "honest Phase10 owner module header only",
+        "docstring only: NativeEventPublisher.__init__"
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/paper_capture.py",
+      "before_sha256": "3a0818f794fde127b88a6d3b3785691d3557b3e3f681c02c5076c3ae5f81e252",
+      "after_sha256": "29435741c4715df6fede13d15bd51d12a6c737cddb991321881671875a70f0c4",
+      "changes": [
+        "honest Phase10 owner module header only",
+        "docstring only: PaperCaptureOrigins.book_origin",
+        "docstring only: PaperCaptureOrigins.native_origin",
+        "docstring only: PaperCaptureOrigins.contract_origin",
+        "docstring only: InputOrigins",
+        "docstring only: CaptureReadError",
+        "docstring only: RawPaperCollector.__init__",
+        "docstring only: RawPaperCollector.capture"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_wrapper_parity.py",
+      "before_sha256": "22e07b51f7270750f53fadbed8a7e8dbe4660dcfe0a1b40e55d49ec5a4b77a6b",
+      "after_sha256": "eacc64708f8e5167fe2d5632e13c39142e3ddcdd8461cb28f56192d47c1f6d53",
+      "changes": [
+        "original TradeIntent JSON serializer preserves money text before validated override"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_inputs.py",
+      "before_sha256": "7b7723856aaa9d1abbe375d94f368a9325946196c25afa4ed9b2efb2cfc71c21",
+      "after_sha256": "1ba7a9f2d847cb6f05239d4478bda72b9508d4d52a4883a6395c7403fe92ac2c",
+      "changes": [
+        "retire blanket required/default and closed-model census; preserve numeric/strict/frozen/legacy-UNKNOWN assertions",
+        "retire exact field-list census; retain missing sources UNKNOWN and actual empty-allocation legacy omission",
+        "remove now-unused import required only by retired closed-field census"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "before_sha256": "cae8219ceba69fbaac7c80230fe90f434a55eddb8987b9225c0f579905833a76",
+      "after_sha256": "1472d3b4170bc36603683d8346cb9de742d5fb798e80e8a72b80d06cb3b1b33c",
+      "changes": [
+        "remove import used only by obsolete policy-field census",
+        "retain actual V1 omission of V2 ladder policy alongside fee/settlement metadata",
+        "retire closed equality against every current EvaluationPolicy field; typed roundtrip/hash/guards unchanged",
+        "remove now-unused import required only by retired closed-field census"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_records.py",
+      "before_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+      "after_sha256": "7d9bd95420931a51c241315f2296e61ecb4c792702d5482bbec644c9410887e7",
+      "changes": [
+        "import original CapitalAllocationChanged payload",
+        "import original validated capital-state DTO",
+        "original venue enum for actual capital payload",
+        "add genuine typed CAPITAL_ALLOCATION_CHANGED positive; full chained verification/JSON roundtrip retained"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "before_sha256": "7c46a19d3b28500b4c94c05d3755b5fc8efe46901e238625119cd545c1d6a523",
+      "after_sha256": "c19df04d2751373281f66f40d979cab0cf704b2f58270c7a27904f81c093eadd",
+      "changes": [
+        "permit only original RiskScope DATA type; no risk calculation import allowance"
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_risk_publication.py",
+      "before_sha256": "8227b762c8d750616bf47da8459f2e12d5e5e33926df1e45456d9ab73a84a94e",
+      "after_sha256": "83d4732b20153207c6e69e08ca7f2d9211b9b76bf897385fc05f36f5b0f82682",
+      "changes": [
+        "independent approved Core12 literal; original migration/audit preservation unchanged",
+        "explicit approved Core version literals; no Core8 or PAPER change"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "before_sha256": "0e7786da82b122ea938809d3c36b4dfbebccf94197bbc408f097333734358a49",
+      "after_sha256": "989dc8832ec8444dc2aed072e96e1a77c8f96e1778f81362a9cb3aadf9bc146e",
+      "changes": [
+        "retire old closed first-level package count",
+        "retain all original risk isolation roots plus shadow; allow stronger forbidden scope",
+        "retire closed primitive source-layout equality; all original protected roots remain required",
+        "require new actual shadow root; primitive bans/plugins/no-ignore controls unchanged"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "before_sha256": "12eb9596e63428619c1bea5c634c258cb213d31c4c5ac7b01c283466db05d69a",
+      "after_sha256": "a4337d0c4d8debd1fa58b5b901bc506c154fe539085faaf1a8fd8da3dd67867c",
+      "changes": [
+        "remove obsolete milestone SCOPE-EMPTY test now contradicted by released original later-phase implementations"
+      ]
+    },
+    {
+      "path": "tests/unit/boundary/test_support.py",
+      "before_sha256": "6b41d35522ec91285364dd6fe3d7282134154503c9800475ce450bc26f2d924b",
+      "after_sha256": "59e51d745fdff52b76a692ad1f08e6bacacb02672ddb5f22cd6e82b2c3915ebb",
+      "changes": [
+        "retire exact __init__-only mirror census; required packages/leak/empty-package contents/pyproject remain checked"
+      ]
+    }
+  ],
+  "patch_sha256": "7193a831d9ff6deac0da16fe77f132be080aed16a331bfb263cb825a9a2fda4e",
+  "doc_only_executable_ast": {
+    "src/trader/marketdata/events.py": "EXACT after recursive removal of docstring expressions",
+    "src/trader/marketdata/native_events.py": "EXACT after recursive removal of docstring expressions",
+    "src/trader/marketdata/paper_capture.py": "EXACT after recursive removal of docstring expressions"
+  },
+  "unchanged_other_top_level_definitions": {
+    "tests/unit/marketdata/test_hub_api.py": 28,
+    "tests/unit/marketdata/test_static_rules.py": 15,
+    "tests/unit/paper/test_wrapper_parity.py": 33,
+    "tests/unit/risk/test_inputs.py": 58,
+    "tests/unit/risk/test_r10_replay_context.py": 16,
+    "tests/unit/risk/test_records.py": 42,
+    "tests/unit/risk/test_verify_independence.py": 30,
+    "tests/unit/store/test_risk_publication.py": 2,
+    "tests/architecture/test_import_contracts.py": 59,
+    "tests/architecture/test_tripwires.py": 122,
+    "tests/unit/boundary/test_support.py": 19
+  },
+  "preserved_predicates": [
+    "Native finite-symbol guard and all production behavior unchanged",
+    "Hub global/price/health and close-lifetime assertions unchanged",
+    "Original TradeIntent JSON money serializer and original validation retained",
+    "Risk no-float, frozen, extra-forbid and legacy None/omit semantics retained",
+    "Absent live allocations remain empty omitted DATA, not a grant; existing missing-LADDER guards untouched",
+    "R10 original hashes, typed equality, V1 omission, exact guard wire and all other replay controls retained",
+    "Risk event catalogue coverage, complete hash-chain verification and strict JSON roundtrip retained",
+    "Verifier permits only RiskScope from risk_book; calculation imports still forbidden",
+    "Core1 historical SQL/checksum/audit preservation and strict failed-migration controls retained",
+    "Risk/primitive plugins, original banned roots, no ignores, indirect isolation and all real linter negative fixtures unchanged",
+    "Boundary required packages, empty package contents, injected leak and generated pyproject remain checked"
+  ],
+  "removed_census": [
+    {
+      "path": "tests/unit/risk/test_inputs.py",
+      "clause": "minimum model count; blanket required/default rule; exact current field equality",
+      "reason": "approved optional empty-omitted live allocation DATA is not a favorable default or source grant"
+    },
+    {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "clause": "stored_policy_fields union old V2 list equals every current EvaluationPolicy field",
+      "reason": "closed schema enumeration fails on approved live_ladder extension; actual reconstruction and omission remain tested"
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "clause": "len(core)==13 and exact source/layout sets",
+      "reason": "new approved shadow scope strengthens existing bans; required roots remain tested"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "test": "test_packages_that_a_later_phase_owns_are_empty",
+      "reason": "old phase-milestone emptiness contradicts explicitly released original Learn/Lab implementations; no real capability/OS/SQL rule removed"
+    },
+    {
+      "path": "tests/unit/boundary/test_support.py",
+      "clause": "generated fixture files equal only package __init__ files plus leak",
+      "reason": "original fixture intentionally adds required empty PAPER module stubs; required package/leak/isolation checks remain"
+    }
+  ],
+  "checks": {
+    "compile_14": "PASS",
+    "recursive_docless_source_ast_3": "PASS",
+    "unrelated_definitions": "PASS",
+    "ruff": "UNRUN",
+    "mypy": "UNRUN",
+    "pytest": "UNRUN",
+    "SQL": "UNRUN",
+    "runtime": "UNRUN",
+    "import_cleanup": "original EvaluationPolicy/input_fields imports removed after sole census users retired",
+    "new_lines_over_100": []
+  },
+  "source_production_guards_contracts_math": "UNTOUCHED",
+  "not_in_scope": "Ladder SIZE operands, cancellation/FULL/source admission cases, EXC/VEN/WLW scanner repair and real Store/Learn cycle",
+  "beforepins_rechecked_unchanged": true
+}

@@ -1,0 +1,817 @@
+diff --git a/src/trader/store/reader_thread.py b/src/trader/store/reader_thread.py
+--- a/src/trader/store/reader_thread.py
++++ b/src/trader/store/reader_thread.py
+@@ -2,16 +2,38 @@
+ 
+ import asyncio
+ from collections.abc import Callable
+-from concurrent.futures import ThreadPoolExecutor
++from concurrent.futures import Future, ThreadPoolExecutor
++from dataclasses import dataclass, field
+ from threading import Event, Lock, Thread, current_thread
++from typing import cast
+ 
+ from trader.store import Store
+ from trader.store.audit_db import NativeAuditPrefix
+-from trader.store.connection import ReaderConnection
++from trader.store.connection import ReaderConnection, WriterConnection
+ from trader.store.database_file import DatabaseFile
+ from trader.store.migrate import SchemaFact, observe_schema
+ from trader.store.settings import DatabaseSettings
+ from trader_domain.clock import NS_PER_MS, Clock
++
++
++class _ExistingReadExpiredError(TimeoutError):
++    """The original read check stopped this job; its Future still retains the outcome."""
++
++
++@dataclass(slots=True)
++class _ExistingReadJob:
++    cancelled: Event
++    future: Future[object] | None = None
++    store: Store | None = None
++    reader: ReaderConnection | None = None
++    result: object = None
++    errors: list[BaseException] = field(default_factory=list)
++
++    @property
++    def has_debt(self) -> bool:
++        return (self.store is not None and self.store.existing_core_debt) or (
++            self.reader is not None and self.reader.existing_core_debt
++        )
+ 
+ 
+ class ReaderThread:
+@@ -24,6 +46,7 @@
+         alive: Callable[[], bool],
+         *,
+         audit_prefix: NativeAuditPrefix | None = None,
++        existing_core_writer: WriterConnection | None = None,
+     ) -> None:
+         self._settings, self._clock, self._schema = settings, clock, schema
+         self._database, self._alive = database, alive
+@@ -33,6 +56,12 @@
+         self._closed = self._failed = False
+         self._active: Event | None = None
+         self._worker: Thread | None = None
++        self._existing_core_writer = existing_core_writer
++        self._existing_job: _ExistingReadJob | None = None
++        self._existing_errors: list[BaseException] = []
++        self._existing_worker: Thread | None = None
++        self._existing_joined = Event()
++        self._existing_close: Future[None] | None = None
+ 
+     async def run[T](
+         self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+@@ -40,6 +69,7 @@
+         with self._state:
+             if self._closed or self._failed or not self._alive():
+                 raise TimeoutError("ADMIN_READER_UNAVAILABLE")
++            self._collect_previous_existing_read()
+             now = self._clock.monotonic_ns()
+             if type(timeout_ms) is not int or timeout_ms <= 0 or type(now) is not int or now < 0:
+                 raise TimeoutError("ADMIN_READER_BUDGET_REFUSED")
+@@ -47,11 +77,19 @@
+             if not self._admission.acquire(blocking=False):
+                 raise TimeoutError("ADMIN_READER_UNAVAILABLE")
+             cancelled = self._active = Event()
++            job = None
++            if self._existing_core_writer is not None:
++                job = self._existing_job = _ExistingReadJob(cancelled)
+             try:
+                 future = self._executor.submit(self._work, operation, deadline_ns, cancelled, now)
++                if job is not None:
++                    # The worker takes _state before I/O, so this real Future is retained first.
++                    job.future = cast("Future[object]", future)
+             except BaseException as submit_error:
+                 cancelled.set()
+                 self._failed = True
++                if job is not None:
++                    self._retain_existing_error(submit_error)
+                 if self._active is cancelled:
+                     self._active = None
+                     self._admission.release()
+@@ -78,6 +116,41 @@
+         cancelled: Event,
+         admitted_mono_ns: int,
+     ) -> tuple[T, Callable[[], None]]:
++        check, not_before = self._read_check(cancelled, deadline_ns, admitted_mono_ns)
++
++        try:
++            self._claim_work(cancelled)
++            check()
++            self._check_database()
++            if self._existing_core_writer is not None:
++                return self._work_existing_core(
++                    operation, check, deadline_ns, cancelled, not_before
++                )
++            with Store(self._clock) as store:
++                reader = store.open_reader(self._settings)
++                prefix = self._audit_prefix
++                if prefix is not None:
++                    prefix.offer(reader, store)
++                try:
++                    return self._snapshot_result(reader, operation, check, deadline_ns, not_before)
++                finally:
++                    if prefix is not None:
++                        prefix.release(reader)
++        except BaseException as error:
++            if self._existing_core_writer is not None:
++                self._retain_existing_error(error)
++            raise
++        finally:
++            with self._state:
++                if self._active is cancelled:
++                    if self._worker is current_thread():
++                        self._worker = None
++                    self._active = None
++                    self._admission.release()
++
++    def _read_check(
++        self, cancelled: Event, deadline_ns: int, admitted_mono_ns: int
++    ) -> tuple[Callable[[], None], Callable[[], int]]:
+         last = admitted_mono_ns
+ 
+         def check() -> None:
+@@ -94,63 +167,35 @@
+                 or now < last
+                 or now >= deadline_ns
+             ):
++                if self._existing_core_writer is not None:
++                    raise _ExistingReadExpiredError("ADMIN_READER_EXPIRED")
+                 raise TimeoutError("ADMIN_READER_EXPIRED")
+             last = now
+ 
+-        try:
+-            with self._state:
+-                if self._active is not cancelled or self._failed or cancelled.is_set():
+-                    raise TimeoutError("ADMIN_READER_UNAVAILABLE")
+-                self._worker = current_thread()
+-            check()
+-            if self._database.problems():
+-                raise ValueError("ADMIN_READER_FILE_CHANGED")
+-            with Store(self._clock) as store:
+-                reader = store.open_reader(self._settings)
+-                prefix = self._audit_prefix
+-                if prefix is not None:
+-                    prefix.offer(reader, store)
+-                try:
+-                    with reader.snapshot(check):
+-                        observed = observe_schema(reader, self._clock)
+-                        if observed is None or (
+-                            observed.database_name,
+-                            observed.version,
+-                            observed.migration_name,
+-                            observed.checksum,
+-                            observed.schema_sha256,
+-                        ) != (
+-                            self._schema.database_name,
+-                            self._schema.version,
+-                            self._schema.migration_name,
+-                            self._schema.checksum,
+-                            self._schema.schema_sha256,
+-                        ):
+-                            raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
+-                        if prefix is not None:
+-                            prefix.confirm(reader, deadline_ns, last)
+-                            check()
+-                        result = operation(reader, check)
+-                        check()
+-                        if self._database.problems():
+-                            raise ValueError("ADMIN_READER_FILE_CHANGED")
+-                        return result, check
+-                finally:
+-                    if prefix is not None:
+-                        prefix.release(reader)
+-        finally:
+-            with self._state:
+-                if self._active is cancelled:
+-                    if self._worker is current_thread():
+-                        self._worker = None
+-                    self._active = None
+-                    self._admission.release()
++        return check, lambda: last
++
++    def _claim_work(self, cancelled: Event) -> None:
++        with self._state:
++            if self._active is not cancelled or self._failed or cancelled.is_set():
++                raise TimeoutError("ADMIN_READER_UNAVAILABLE")
++            self._worker = current_thread()
++            if self._existing_core_writer is not None:
++                self._existing_worker = self._worker
++
++    def _check_database(self) -> None:
++        if self._database.problems():
++            raise ValueError("ADMIN_READER_FILE_CHANGED")
+ 
+     def owns_current_thread(self) -> bool:
+         with self._state:
++            if self._existing_core_writer is not None:
++                return self._existing_worker is current_thread()
+             return self._worker is current_thread()
+ 
+     def close(self) -> None:
++        if self._existing_core_writer is not None:
++            self._close_existing_core()
++            return
+         with self._state:
+             if self._worker is current_thread():
+                 raise RuntimeError("CANNOT_JOIN_OWN_READER")
+@@ -158,3 +203,152 @@
+             if self._active is not None:
+                 self._active.set()
+         self._executor.shutdown(wait=True, cancel_futures=self._failed)
++
++    def _collect_previous_existing_read(self) -> None:
++        """Called under admission metadata lock; never wait on an unfinished Future."""
++        job = self._existing_job
++        if job is None:
++            return
++        future = job.future
++        if future is None or not future.done() or job.has_debt:
++            raise TimeoutError("ADMIN_READER_UNAVAILABLE")
++        error = future.exception()
++        if error is not None:
++            self._retain_existing_error(error)
++
++    def _retain_existing_error(self, error: BaseException) -> None:
++        if all(previous is not error for previous in self._existing_errors):
++            self._existing_errors.append(error)
++        writer = self._existing_core_writer
++        if writer is not None:
++            # This records only actual failure metadata; no writer SQL is lent to this thread.
++            writer.record_existing_core_failure(error)
++
++    def _work_existing_core[T](
++        self,
++        operation: Callable[[ReaderConnection, Callable[[], None]], T],
++        check: Callable[[], None],
++        deadline_ns: int,
++        cancelled: Event,
++        not_before: Callable[[], int],
++    ) -> tuple[T, Callable[[], None]]:
++        job, writer = self._existing_job, self._existing_core_writer
++        if job is None or job.cancelled is not cancelled or writer is None:
++            raise RuntimeError("ORIGINAL_READER_JOB_UNAVAILABLE")
++        store = job.store = Store(self._clock)
++        primary: BaseException | None = None
++        try:
++            reader = job.reader = store.open_existing_core_reader(
++                self._settings, writer=writer, check=check, deadline_ns=deadline_ns
++            )
++            prefix = self._audit_prefix
++            if prefix is not None:
++                prefix.offer(reader, store)
++            try:
++                result = self._snapshot_result(reader, operation, check, deadline_ns, not_before)
++                job.result = result
++                return result
++            finally:
++                if prefix is not None:
++                    prefix.release(reader)
++        except BaseException as error:
++            primary = error
++            job.errors.append(error)
++            self._retain_existing_error(error)
++            raise
++        finally:
++            try:
++                store.close()
++            except BaseException as cleanup:
++                job.errors.append(cleanup)
++                self._retain_existing_error(cleanup)
++                if primary is not None and cleanup is not primary:
++                    raise primary from cleanup
++                raise
++
++    def _snapshot_result[T](
++        self,
++        reader: ReaderConnection,
++        operation: Callable[[ReaderConnection, Callable[[], None]], T],
++        check: Callable[[], None],
++        deadline_ns: int,
++        not_before: Callable[[], int],
++    ) -> tuple[T, Callable[[], None]]:
++        with reader.snapshot(check):
++            observed = observe_schema(reader, self._clock)
++            if observed is None or (
++                observed.database_name,
++                observed.version,
++                observed.migration_name,
++                observed.checksum,
++                observed.schema_sha256,
++            ) != (
++                self._schema.database_name,
++                self._schema.version,
++                self._schema.migration_name,
++                self._schema.checksum,
++                self._schema.schema_sha256,
++            ):
++                raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
++            if self._audit_prefix is not None:
++                self._audit_prefix.confirm(reader, deadline_ns, not_before())
++                check()
++            result = operation(reader, check)
++            check()
++            if self._database.problems():
++                raise ValueError("ADMIN_READER_FILE_CHANGED")
++            return result, check
++
++    @property
++    def existing_core_debt(self) -> bool:
++        """Actual pool join plus retained read Store/raw custody; closed is insufficient."""
++        if self._existing_core_writer is None:
++            return False
++        with self._state:
++            job = self._existing_job
++            joined = self._existing_joined.is_set()
++        return not joined or (job is not None and job.has_debt)
++
++    def _close_existing_core(self) -> None:
++        with self._state:
++            if self._existing_worker is current_thread():
++                raise RuntimeError("CANNOT_JOIN_OWN_READER")
++            closing = self._existing_close
++            first = closing is None
++            if closing is None:
++                closing = self._existing_close = Future()
++                self._closed = True
++                if self._active is not None:
++                    self._active.set()
++            job = self._existing_job
++        if not first:
++            closing.result()
++            return
++        try:
++            self._executor.shutdown(wait=True, cancel_futures=False)
++            self._existing_joined.set()
++            if job is not None and job.future is not None:
++                error = job.future.exception()
++                if error is not None:
++                    self._retain_existing_error(error)
++            self._raise_existing_retirement_error(job)
++        except BaseException as error:
++            self._retain_existing_error(error)
++            closing.set_exception(error)
++            raise
++        else:
++            closing.set_result(None)
++
++    def _raise_existing_retirement_error(self, job: _ExistingReadJob | None) -> None:
++        errors = [
++            error
++            for error in self._existing_errors
++            if not isinstance(error, _ExistingReadExpiredError)
++        ]
++        if errors:
++            primary = errors[0]
++            for secondary in errors[1:]:
++                primary.add_note("independent original reader failure: " + repr(secondary))
++            raise primary
++        if job is not None and job.has_debt:
++            raise RuntimeError("ORIGINAL_READER_RETAINS_PHYSICAL_DEBT")
+diff --git a/src/trader/store/writer_thread.py b/src/trader/store/writer_thread.py
+--- a/src/trader/store/writer_thread.py
++++ b/src/trader/store/writer_thread.py
+@@ -136,7 +136,13 @@
+             )
+ 
+         return ReaderThread(
+-            settings, clock, schema, database, same_owner, audit_prefix=self._audit_prefix
++            settings,
++            clock,
++            schema,
++            database,
++            same_owner,
++            audit_prefix=self._audit_prefix,
++            existing_core_writer=writer if self._existing_core_deadline is not None else None,
+         )
+ 
+     def _open(self) -> SchemaFact:
+@@ -427,8 +433,11 @@
+         if self._existing_core_deadline is None:
+             return False
+         store = self._store
+-        return not self._existing_core_joined.is_set() or (
+-            store is not None and store.existing_core_debt
++        reader = self._reader
++        return (
++            not self._existing_core_joined.is_set()
++            or (reader is not None and reader.existing_core_debt)
++            or (store is not None and store.existing_core_debt)
+         )
+ 
+     def close(self) -> None:
+@@ -455,23 +464,19 @@
+             if self._existing_close_failure is not None:
+                 raise self._existing_close_failure
+             return
+-        reader = self._reader
+         if self.owns_current_thread():
+             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
+         self._closed = True
+         failures: list[BaseException] = []
+-        reader_joined = reader is None
+-        if reader is not None:
++        reader_joined = self._retire_existing_reader(failures)
++        # An unjoined/uncertain read borrower keeps the mutable Store/raw/pin/lock untouched.
++        if reader_joined:
+             try:
+-                reader.close()
+-            except BaseException as error:  # noqa: BLE001 -- Keep independent native retirement debt.
++                self._executor.submit(self._close).result()
++            except BaseException as error:  # noqa: BLE001 -- Failed Store ownership stays on this object.
+                 failures.append(error)
+-            else:
+-                reader_joined = True
+-        try:
+-            self._executor.submit(self._close).result()
+-        except BaseException as error:  # noqa: BLE001 -- Failed Store ownership stays on this object.
+-            failures.append(error)
++        elif not failures:
++            failures.append(WriterClosedError("ORIGINAL_READER_RETAINS_PHYSICAL_DEBT"))
+         try:
+             self._executor.shutdown(wait=True, cancel_futures=False)
+         except BaseException as error:  # noqa: BLE001 -- Pool exit is part of physical retirement.
+@@ -482,6 +487,19 @@
+                 self._existing_core_joined.set()
+         self._remember_existing_close_failures(failures)
+ 
++    def _retire_existing_reader(self, failures: list[BaseException]) -> bool:
++        reader = self._reader
++        if reader is None:
++            return True
++        try:
++            reader.close()
++        except BaseException as error:  # noqa: BLE001 -- Preserve actual reader outcome before dependent mutable close.
++            failures.append(error)
++            writer = self._writer
++            if writer is not None:
++                writer.record_existing_core_failure(error)
++        return not reader.existing_core_debt
++
+     def _remember_existing_close_failures(self, failures: list[BaseException]) -> None:
+         if not failures:
+             return
+diff --git a/tests/unit/store/test_existing_core_reader_retirement.py b/tests/unit/store/test_existing_core_reader_retirement.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/store/test_existing_core_reader_retirement.py
+@@ -0,0 +1,357 @@
++"""UNRUN existing-Core reader custody controls; no PAPER/S11 or whole-phase claim.
++
++Actual original Store/SQLite/Audit owners run in an owned child so fatal raw/FD
++debt ends through real kernel process exit, without manual cleanup that conceals
++HOLD. Driver seams delegate the original native operation before reporting the
++controlled VFS-like failure. A reported raw-close failure is UNKNOWN even when
++the delegated close returned; that case asserts retained custody, not a live RO
++descriptor. The local MountSource is an explicit unit input, not NVMe evidence.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import errno
++import json
++import os
++import sqlite3
++import sys
++import threading
++from pathlib import Path
++from typing import TYPE_CHECKING
++from unittest.mock import patch
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[3]
++if __name__ == "__main__":
++    sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
++from tests.support.owned_subprocess import run_owned  # noqa: E402
++from tests.unit.store.support import STEP_1B_NS, local_disk_mounts  # noqa: E402
++from trader.store import Store, core_database_settings  # noqa: E402
++from trader.store.audit_db import AuditContext, AuditLog  # noqa: E402
++from trader.store.migrate import migrate  # noqa: E402
++from trader.store.writer_thread import WriterThread  # noqa: E402
++from trader_domain.clock import NS_PER_MS, ManualClock  # noqa: E402
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from sqlite3 import _Parameters
++
++    from trader.store.connection import ReaderConnection, Row, WriterConnection
++    from trader.store.reader_thread import ReaderThread
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++MARKER = "SELECT 'reader-retirement-boundary'"
++
++
++def _contains(error: BaseException, expected: BaseException, seen: set[int] | None = None) -> bool:
++    if error is expected:
++        return True
++    visited = set() if seen is None else seen
++    if id(error) in visited:
++        return False
++    visited.add(id(error))
++    if isinstance(error, BaseExceptionGroup) and any(
++        _contains(child, expected, visited) for child in error.exceptions
++    ):
++        return True
++    return any(
++        cause is not None and _contains(cause, expected, visited)
++        for cause in (error.__cause__, error.__context__)
++    )
++
++
++class NativeBoundary:
++    def __init__(self, mode: str) -> None:
++        self.mode = mode
++        self.armed = False
++        self.failed = False
++        self.entered, self.release = threading.Event(), threading.Event()
++        self.violations: list[str] = []
++        self.events: list[str] = []
++        self.readers: list[ObservedConnection] = []
++        self.writers: list[ObservedConnection] = []
++        if mode in {"ioerr", "full"}:
++            self.fault: BaseException = sqlite3.OperationalError("actual reader boundary failure")
++            assert isinstance(self.fault, sqlite3.Error)
++            self.fault.sqlite_errorcode = (
++                sqlite3.SQLITE_IOERR if mode == "ioerr" else sqlite3.SQLITE_FULL
++            )
++        else:
++            self.fault = OSError(errno.EIO, "actual reader cleanup boundary failure")
++
++
++class ObservedConnection(sqlite3.Connection):
++    boundary: NativeBoundary
++    role: str
++    marker_seen = False
++    native_close_completed = False
++
++    def execute(self, sql: str, parameters: _Parameters = (), /) -> sqlite3.Cursor:
++        state = self.boundary
++        if state.failed:
++            state.violations.append(self.role + ":SQL:" + sql)
++            raise AssertionError("native SQL attempted after reported reader storage failure")
++        cursor = super().execute(sql, parameters)
++        if self.role == "reader" and sql == MARKER:
++            self.marker_seen = True
++            if state.mode in {"ioerr", "full"}:
++                # Actual original execute/close complete before the injected driver result.
++                cursor.close()
++                state.entered.set()
++                if not state.release.wait(WAIT_S):
++                    raise TimeoutError("native reader boundary was not released")
++                state.failed = True
++                state.events.append("reader-storage-failure")
++                raise state.fault
++        return cursor
++
++    def set_progress_handler(self, handler: Callable[[], int | None] | None, count: int) -> None:
++        state = self.boundary
++        if state.failed:
++            state.violations.append(self.role + ":progress")
++            raise AssertionError("progress cleanup attempted after reported storage failure")
++        super().set_progress_handler(handler, count)
++        if (
++            self.role == "reader"
++            and self.marker_seen
++            and handler is None
++            and state.mode == "progress"
++        ):
++            state.failed = True
++            state.events.append("reader-progress-failure")
++            raise state.fault
++
++    def close(self) -> None:
++        state = self.boundary
++        if state.failed:
++            state.violations.append(self.role + ":close")
++            raise AssertionError("raw close attempted after reported reader storage failure")
++        super().close()
++        self.native_close_completed = True
++        state.events.append(self.role + ":native-close")
++        if self.role == "reader" and state.mode == "close":
++            state.failed = True
++            state.events.append("reader-close-uncertain")
++            raise state.fault
++
++
++def _seed(data: Path, clock: ManualClock) -> None:
++    with Store(clock, mounts=local_disk_mounts(data)) as store:
++        writer = store.open_writer(core_database_settings(data))
++        migrate(writer, clock)
++        AuditLog(writer, clock).append(
++            "fn23.original_reader_seed", {"value": 37}, AuditContext("SYSTEM", "test.reader.seed")
++        )
++
++
++def _open_owner(data: Path, clock: ManualClock) -> WriterThread:
++    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++    def check() -> None:
++        if clock.monotonic_ns() >= deadline:
++            raise TimeoutError("original Core startup deadline")
++
++    owner = WriterThread.prepare_existing_core(
++        core_database_settings(data),
++        clock,
++        store_factory=lambda: Store(clock, mounts=local_disk_mounts(data)),
++        deadline_ns=deadline,
++    )
++    owner.start_existing_core(check=check)
++    return owner
++
++
++def _child_read(owner: WriterThread, state: NativeBoundary) -> None:
++    def read(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
++        check()
++        return reader.query(MARKER)
++
++    async def scenario() -> None:
++        task = asyncio.create_task(owner.read_snapshot(read, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
++        if state.mode in {"ioerr", "full"}:
++            try:
++                assert await asyncio.to_thread(state.entered.wait, WAIT_S)
++                task.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await task
++            finally:
++                state.release.set()
++        else:
++            with pytest.raises((sqlite3.Error, OSError, BaseExceptionGroup)) as caught:
++                await task
++            assert _contains(caught.value, state.fault)
++
++    asyncio.run(scenario())
++
++
++def _assert_late_read_failure(owner: WriterThread, state: NativeBoundary) -> ReaderThread:
++    reader_owner = owner._reader
++    assert reader_owner is not None
++    job = reader_owner._existing_job
++    assert job is not None
++    assert job.future is not None
++    with pytest.raises((sqlite3.Error, OSError, BaseExceptionGroup)) as late:
++        job.future.result(timeout=WAIT_S)
++    assert _contains(late.value, state.fault)
++    assert any(_contains(error, state.fault) for error in job.errors)
++    assert job.store is not None
++    assert job.store.existing_core_debt
++    assert job.reader is not None
++    assert job.reader.existing_core_debt
++    assert len(state.readers) == 1
++    assert state.readers[0].native_close_completed is (state.mode == "close")
++
++    return reader_owner
++
++
++def _failed_child(data: Path, clock: ManualClock, state: NativeBoundary) -> None:
++    owner = _open_owner(data, clock)
++    writer = owner.call(lambda original: original)
++    operation = writer._existing_core_open
++    assert operation is not None
++    assert operation.pin_fd is not None
++    pin = operation.pin_fd
++    pinned = os.fstat(pin)
++    pin_identity = pinned.st_dev, pinned.st_ino
++    state.armed = True
++    _child_read(owner, state)
++    reader_owner = _assert_late_read_failure(owner, state)
++
++    def mutate(original: WriterConnection) -> None:
++        AuditLog(original, clock).append(
++            "fn23.forbidden_after_reader_failure", {"value": 99}, AuditContext("SYSTEM", "test")
++        )
++
++    with pytest.raises((sqlite3.Error, OSError, BaseExceptionGroup)) as mutation:
++        owner.call(mutate)
++    assert _contains(mutation.value, state.fault)
++    mutable_store = owner._store
++    native_store_close = Store.close
++
++    def close_store(original: Store) -> None:
++        if original is mutable_store:
++            state.violations.append("dependent-writer-Store.close")
++        native_store_close(original)
++
++    with (
++        patch.object(Store, "close", close_store),
++        pytest.raises((sqlite3.Error, OSError, BaseExceptionGroup)) as retirement,
++    ):
++        owner.close()
++    assert _contains(retirement.value, state.fault)
++    assert reader_owner.existing_core_debt
++    assert owner.existing_core_debt
++    assert writer.lock_still_held()
++    assert not writer.closed
++    after = os.fstat(pin)
++    assert (after.st_dev, after.st_ino) == pin_identity
++    assert not state.writers[0].native_close_completed
++    events = tuple(state.events)
++    with (
++        patch.object(Store, "close", close_store),
++        pytest.raises((sqlite3.Error, OSError, BaseExceptionGroup)) as repeated,
++    ):
++        owner.close()
++    assert repeated.value is retirement.value
++    assert tuple(state.events) == events
++    assert state.violations == []
++
++
++def _healthy_child(data: Path, clock: ManualClock, state: NativeBoundary) -> None:
++    owner = _open_owner(data, clock)
++    state.armed = True
++    # A new read has its OWN immutable budget after the startup budget expires.
++    clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS + 1)
++
++    async def scenario() -> None:
++        assert await owner.read_snapshot(
++            lambda reader, _check: AuditLog(reader, clock).payload(1),
++            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        ) == {"value": 37}
++
++    try:
++        asyncio.run(scenario())
++    finally:
++        owner.close()
++    assert not owner.existing_core_debt
++    assert owner._reader is not None
++    assert not owner._reader.existing_core_debt
++    assert state.violations == []
++    assert all(connection.native_close_completed for connection in state.readers + state.writers)
++
++
++def _run_child(data: Path, mode: str) -> None:
++    clock = ManualClock(STEP_1B_NS)
++    _seed(data, clock)
++    state = NativeBoundary(mode)
++    native_connect = sqlite3.connect
++
++    def connect(
++        database: str, *, uri: bool, timeout: float, autocommit: bool
++    ) -> sqlite3.Connection:
++        connection = native_connect(
++            database, uri=uri, timeout=timeout, autocommit=autocommit, factory=ObservedConnection
++        )
++        assert isinstance(connection, ObservedConnection)
++        connection.boundary = state
++        connection.role = "reader" if state.armed else "probe"
++        if "mode=rw" in database:
++            connection.role = "writer"
++            state.writers.append(connection)
++        elif state.armed:
++            state.readers.append(connection)
++        return connection
++
++    with (
++        patch("trader.store.store.SystemMounts", return_value=local_disk_mounts(data)),
++        patch.object(sqlite3, "connect", connect),
++    ):
++        if mode == "healthy":
++            _healthy_child(data, clock, state)
++        else:
++            _failed_child(data, clock, state)
++    sys.stdout.write(json.dumps({"mode": mode, "native_component_assertions": "completed"}) + "\n")
++    sys.stdout.flush()
++    # Fatal raw custody remains real until kernel exit; no SQLite destructor/manual cleanup.
++    os._exit(0)
++
++
++@pytest.mark.parametrize("mode", ["ioerr", "full", "progress", "close", "healthy"])
++def test_actual_existing_core_reader_retirement_prefix(tmp_path: Path, mode: str) -> None:
++    data = tmp_path / "data"
++    data.mkdir(mode=0o700)
++    result = run_owned(
++        [
++            sys.executable,
++            "-X",
++            "utf8",
++            str(Path(__file__).resolve()),
++            "--reader-case",
++            mode,
++            str(data),
++        ],
++        cwd=ROOT,
++        timeout_s=WAIT_S,
++        encoding="utf-8",
++    )
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert json.loads(result.stdout) == {"mode": mode, "native_component_assertions": "completed"}
++    # run_owned actually joined/reaped the child; the original kernel locks may now reacquire.
++    clock = ManualClock(STEP_1B_NS)
++    with Store(clock, mounts=local_disk_mounts(data)) as reopened:
++        writer = reopened.open_writer(core_database_settings(data), wait_for_dead_holder=True)
++        migrate(writer, clock)
++        audit = AuditLog(writer, clock)
++        assert audit.verify().sequence == 1
++        assert audit.rows_with_prefix("fn23.") == (("fn23.original_reader_seed", {"value": 37}),)
++        assert writer.query("PRAGMA quick_check") == [("ok",)]
++
++
++if __name__ == "__main__":
++    assert len(sys.argv) == 4
++    assert sys.argv[1] == "--reader-case"
++    _run_child(Path(sys.argv[3]), sys.argv[2])

@@ -1,0 +1,129 @@
+{
+  "status": "CANDIDATE_STATIC_GREEN_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_364f_340_sha256": "364f39f6ffffdaa96edd099bfa94fbccc0674cfeacdb1205d426634129e5af53",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "1d547535510fc8297c61b227772d2390365df7e5a8fe77659180253f81fd1446",
+      "bytes": 157523
+    },
+    "candidate.patch": {
+      "sha256": "17f0ed0aac296658f91b12abc332c62f0d1eb8cb355897cf23fa6ba72455fdab",
+      "bytes": 35954
+    },
+    "reflection-capability-fix.patch": {
+      "sha256": "04eabbdb16985434c6754fcf74f36fc3253b5f2e1946f4ffe4ba1aee9d982987",
+      "bytes": 2158
+    },
+    "reexport_controls.json": {
+      "sha256": "5cde8608dd6a9bd58b2f12e3fd6e2ee4e43d8bbbca645ca5c94b6cb1549404f3",
+      "bytes": 2056588
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "92a252973cf13f08e09385973b8bc66cbc07ac332faa940ba56f14797a0d12c1",
+      "bytes": 2966
+    },
+    "workflow-static.json": {
+      "sha256": "41d955ac940c570669fe358095718ccb0b7300dd0f7c2cfcebacd74f661af473",
+      "bytes": 2348
+    }
+  },
+  "measured_review_causes": [
+    "An unshadowed imported builtins namespace copied to a Name alias was not retained in builtin_namespaces, so namespace.exec could perform the same executed Other=Code.A rebinding.",
+    "Known runtime.exec passed as a real callback argument was not checked: only a Call.func Attribute was recognized. The callback text explicitly declares global Other and rebinds the module before the subject imports Other."
+  ],
+  "repair": {
+    "namespace_dependencies": "The existing source_local_escapes finite lexical analysis propagates imported builtin namespace dependencies through Name aliases/projections. A namespace Name alone is not added to reflection call refusal roots.",
+    "known_reflection_capabilities": "Known reflective Attribute references are recognized in all actual executed Call parts: callee, positional arguments and keyword values. Assignment dependency roots containing those known attributes reuse the same original alias/escape analysis; no container or function result is evaluated.",
+    "nonblanket_boundary": "Only known reflection attribute names rooted at the retained namespace capability are checked. runtime.len, its namespace/Name aliases and callbacks are independent. Unused namespaces/callable/container aliases do not themselves execute or escape through a call.",
+    "unchanged_semantics": "No exec text/body interpreter, full member-owner recursion, member-value eligibility donor or defining-origin rule is introduced. All old nominal/general cache, binding, metadata and mutation proofs remain unchanged."
+  },
+  "exact_fixture_association": "All new cases reuse literal subject/other base/test_source from the original cyclic exec reproducer; the two exact new negatives differ only by namespace Name alias or actual invoke(runtime.exec) with global Other text.",
+  "ast_scope": {
+    "only_changed_findings_helper": [
+      "enum_values"
+    ],
+    "new_helpers": [],
+    "source_binding_source_reference_source_reexport_safe_source_executed_source_local_escapes_and_other_module_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "all_old340_case_objects_and_expectations_unchanged": true,
+    "old327_319_strict905_and_all_six_prior_fixed_positives_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_blanket_module_call_refusal": true,
+    "no_general_namespace_data_or_reflection_interpreter": true,
+    "no_live_root_or_P12_source_edits_or_jobs": true
+  },
+  "controls": {
+    "total": 356,
+    "preserved_prior": 340,
+    "added": 16,
+    "added_names": [
+      "nominal_builtin_namespace_name_alias_exec_rebinding_is_refused",
+      "nominal_builtin_namespace_name_alias_unused_is_valid",
+      "nominal_builtin_reflective_attribute_callback_rebinding_is_refused",
+      "nominal_builtin_reflective_callable_alias_unused_is_valid",
+      "nominal_unrelated_builtin_namespace_len_call_is_valid",
+      "nominal_unrelated_builtin_namespace_alias_len_call_is_valid",
+      "nominal_unrelated_builtin_len_callback_is_valid",
+      "nominal_namespace_alias_reflective_attribute_callback_is_refused",
+      "nominal_reflective_attribute_keyword_callback_is_refused",
+      "nominal_reflective_attribute_stored_callable_callback_is_refused",
+      "nominal_namespace_alias_stored_reflective_callable_unused_is_valid",
+      "nominal_reflective_capability_container_callback_is_refused",
+      "nominal_reflective_capability_container_unused_is_valid",
+      "nominal_destructured_builtin_namespace_exec_rebinding_is_refused",
+      "nominal_destructured_builtin_namespace_unused_is_valid",
+      "nominal_unrelated_builtin_len_callable_alias_is_valid"
+    ],
+    "expected_positive_count": 143,
+    "expected_negative_count": 213,
+    "expectations": "Old340 literal objects unchanged. New source expectations remain UNRUN; no guard/control/product behavior executed on Windows."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 1333,
+    "old340_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "17f0ed0aac296658f91b12abc332c62f0d1eb8cb355897cf23fa6ba72455fdab",
+        "bytes": 35954,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "reflection-capability-fix.patch",
+        "sha256": "04eabbdb16985434c6754fcf74f36fc3253b5f2e1946f4ffe4ba1aee9d982987",
+        "bytes": 2158,
+        "apply_check": "PASS"
+      }
+    ],
+    "workflow_static": {
+      "status": "PASS",
+      "profiles": {
+        "helper_binding_F": "PASS",
+        "controller_full_ruff": "PASS",
+        "controller_actual_file_format": "PASS",
+        "controller_strict_mypy": "PASS"
+      },
+      "full_output": "workflow-static.json"
+    },
+    "guard_controls": "UNRUN on successor",
+    "Linux_B_A": "UNRUN on successor"
+  },
+  "history": {
+    "frozen_364f_sourceproof_sha256": "162a601283189a0b6fe5480c7604c0189e61cc07978c725d9f8a12e17b515a14",
+    "reported_review": "Same reviewer closed direct exec and reported exactly the known namespace alias/reflective callback propagation boundary. No historical result is relabelled successor GREEN."
+  },
+  "remaining": {
+    "review": "Same integrated independent reviewer must review the exact finite capability delta. No C0 claim.",
+    "static": "Complete on exact pins with helper-F and controller full Ruff/actual-file-format/strict-mypy; no profile changes.",
+    "qualification": "P12 sole one composer provides combined B then A only after B GREEN; no P19 dispatch/adoption rights."
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "association": {
+    "current_owner_association": "Prior _owner gained optional start=True; the exact call uses that default and its normalized true branch is AST-identical.",
+    "fixture_pin": {
+      "bytes": 10989,
+      "git_blob": "6c48e7fffc6f3e9b3f68db77720e3acddae51a9d",
+      "sha256": "6719d3f4aab2b02cca05bd27ab4e107a9ffc595ec47c24d3dce91b0e20f96071"
+    },
+    "unchanged_failed_function_asts": [
+      "_HeldInvocationChannel",
+      "_two_provider_queue_rig",
+      "_paced_human_job",
+      "_other_probe_before_hidden_queue",
+      "_hold_other_human_send",
+      "_published_hidden_queue_snapshot",
+      "_finish_two_provider_original_work",
+      "_two_provider_final_accounting",
+      "test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+    ],
+    "unchanged_fixture_function": "tests/unit/service/canary_status_fixture.py::_connect",
+    "unchanged_runtime": {
+      "src/trader/agent/brain/runtime.py": {
+        "bytes": 174404,
+        "git_blob": "49a864624b5cf55ccabcf766668f4336784da87c",
+        "sha256": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c"
+      },
+      "src/trader/sys/service/brain_canary_schedule.py": {
+        "bytes": 18421,
+        "git_blob": "f8a1d82d4e63812a98bccd85f08e5aa4b53d385c",
+        "sha256": "a43de14a725b08327786b7e000129f22d9e04f6b1b63c1b58160cee43313f4d8"
+      }
+    }
+  },
+  "controls": [
+    "Only the reachable published-row witness changes. Test/helper names now describe retained queued work and held peer send.",
+    "Cancellation of the original Future retains the published queued owner while unrelated native send is held. Original automatic suppression and eventual retirement proceed through real async ownership.",
+    "Original invocation existence, budgets, event progress, no extra debtor/result, cross-provider accounting and cleanup remain exact.",
+    "No artificial hidden state and no claim about triggering the historical _queued-minus-visible fallback."
+  ],
+  "original_failed_source": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "original_trace": {
+    "first_assertion": "Original paced request still present in runtime._queue during other request's genuine blocked transport.",
+    "receipt": "QUAL-P7-GUARD-PUBLISHER-6EF3-B-XB-20261203",
+    "stdout_lines": [
+      1191,
+      1208
+    ],
+    "test_cases": 1
+  },
+  "patch": {
+    "bytes": 3484,
+    "path": "source.patch",
+    "sha256": "dac24d8fa752f4d178cbc6326585ce33ce3520641ae176bd9031b217ad25e322"
+  },
+  "recipient": "3d15d510ad1b487a506860218d5e5c042cbae174",
+  "scope": {
+    "after": {
+      "bytes": 46275,
+      "git_blob": "534160fbe34284243c152afeed9531dd884a65ba",
+      "sha256": "5834fb2bd80564371ced950098c94a063fe1b3e9729132c2d171921a86d59471"
+    },
+    "before": {
+      "bytes": 46287,
+      "git_blob": "5dbc4ae404dd73448ce2cfe9cd6e25cef9d9cc15",
+      "sha256": "d085f3844f94a527973a2abcc030a0118c6e81cde81936b9b2830ff6f0f76421"
+    },
+    "original_node": "test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+    "path": "tests/unit/service/test_brain_canary_schedule.py",
+    "revised_node": "test_cancelled_human_queue_remains_busy_until_native_retirement"
+  },
+  "state": "UNAPPLIED_RUNTIME_UNRUN",
+  "static": {
+    "actual_recipient_apply_check": 0,
+    "compile": 0,
+    "mypy_strict_normal": 0,
+    "ruff": 0,
+    "ruff_format": 0
+  },
+  "static_reports": {
+    "apply-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apply-check.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stdout.txt": {
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "ruff-format.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-format.stdout.txt": {
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "ruff.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "static_scratch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\retained-canary-queue-3d15"
+}

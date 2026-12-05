@@ -1,0 +1,14 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/security/test_audit_native_mail.py tests/security/test_audit_runtime_lifetime_r2.py tests/security/test_audit_production_constructor.py tests/security/test_audit_runtime_binding.py
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/security/test_audit_runtime_lifetime_r2.py", "kind": "collect", "fingerprint": "cba60d797c4b17762e2be7829f5f9e3d882ce82ec7c0de06d0c99037870eee9b", "lines": ["'asyncio' not found in `markers` configuration option"]}
+........................                                                 [100%]
+==================================== ERRORS ====================================
+______ ERROR collecting tests/security/test_audit_runtime_lifetime_r2.py _______
+'asyncio' not found in `markers` configuration option
+=========================== short test summary info ============================
+ERROR tests/security/test_audit_runtime_lifetime_r2.py - Failed: 'asyncio' no...
+24 passed, 1 error in 21.85s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T18:52:47.558118+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 244348, "steps": {"snapshot": {"exit": 0, "seconds": 98.0, "tail": "{\"files\": 3206, \"directories\": 220, \"skipped\": 0}", "files": 3206, "directories": 220, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "passed": 24}, "deselected": 0, "failures": [{"id": "tests/security/test_audit_runtime_lifetime_r2.py", "kind": "collect", "fingerprint": "cba60d797c4b17762e2be7829f5f9e3d882ce82ec7c0de06d0c99037870eee9b", "lines": ["'asyncio' not found in `markers` configuration option"]}], "skips": {}, "skip_ids": {}}}}}

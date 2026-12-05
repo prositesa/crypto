@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 2b121b4dc534d533db5ce5c91f527807cdda968a merge-base 2b121b4dc, HEAD c3e648a6f, 94 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-c3e648a6f5-2w4a4d38
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=c3e648a6f5
+PREGATE-AFFECTED ["tests/unit/scaffold/test_p17_workflow_controls.py"]
+PREGATE-LEG-A ["tests/unit/scaffold/test_p17_workflow_controls.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 1 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/unit/scaffold/test_p17_workflow_controls.py
+  leg A as well, on 1 paths, only because these changed files touch text/file I/O: tests/unit/scaffold/test_p17_workflow_controls.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/scaffold/test_p17_workflow_controls.py

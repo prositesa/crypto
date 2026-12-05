@@ -1,0 +1,430 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles tests/unit/store/test_paper_protection_checkpoint.py::test_actual_native_stop_child_flattens_and_matches_reducing_fill_data
+FPEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283150, "first_depth": {"E": 1796306934362, "T": 1796306934362, "U": 11781065283149, "pu": 11781065283148, "u": 11781065283150}, "limit": "82760", "previous_update_id": 11781065283148}
+FPEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283123, "first_depth": {"E": 1796306977110, "T": 1796306977110, "U": 11781065283122, "pu": 11781065283121, "u": 11781065283123}, "limit": "82760", "previous_update_id": 11781065283119}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283148, "first_depth": {"E": 1796307011688, "T": 1796307011688, "U": 11781065283147, "pu": 11781065283146, "u": 11781065283148}, "limit": "82760", "previous_update_id": 11781065283146}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283167, "first_depth": {"E": 1796307048679, "T": 1796307048679, "U": 11781065283166, "pu": 11781065283165, "u": 11781065283167}, "limit": "82760", "previous_update_id": 11781065283165}
+.                                                                    [100%]
+=================================== FAILURES ===================================
+______ test_post_commit_error_retains_actual_completion_and_closed_cover _______
+tests/unit/execution/test_trade_completed_publication.py:598: in scenario
+    assert not checkpoint_failed, diagnostics
+E   AssertionError: ((_ReconcileDiagnostic(phase='enter', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='f6bdff6bb237982037fc37b8d83a70820543d7056e76b6993ba2e04bd35e4cae', event_ordinal=0, state='CLOSED', deadline_ns=15501597927852, observed_mono_ns=15413512262469, checkpoint_failed=True, generation=1, terminal=True, failed_before=False, generation_before=0, failed_generation=1, predecessor='f91d7a4f5362f498e064d28c1da868ad98a5fac439351fb2eaabdc9ec141baad', committed='ec43d03de9817921119e63776ef6a1c3274e5e7b25a62fcf23602bccd898ca9f', error_type=None, error_text=None), _ReconcileDiagnostic(phase='raised', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='f6bdff6bb237982037fc37b8d83a70820543d7056e76b6993ba2e04bd35e4cae', event_ordinal=0, state='CLOSED', deadline_ns=15501597927852, observed_mono_ns=15422231826068, checkpoint_failed=True, generation=1, terminal=True, failed_before=False, generation_before=0, failed_generation=1, predecessor='f91d7a4f5362f498e064d28c1da868ad98a5fac439351fb2eaabdc9ec141baad', committed='ec43d03de9817921119e63776ef6a1c3274e5e7b25a62fcf23602bccd898ca9f', error_type='InvalidCommit', error_text='PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED')), ('OSError: original completion post-COMMIT observer failed', 'InvalidCommit: PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED'))
+E   assert not True
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_system_journal.py:447: in _actual_setting_chain
+    yield _ActualSettingChain(original, records, engine, coordinator)
+tests/unit/service/test_native_paper_market_refresh.py:275: in _actual_primary
+    await case.financial.quiesce_economic()
+src/trader/sys/service/paper_financial_source.py:5902: in quiesce_economic
+    await cast("NativePaperProtection", runtime._protection).close()
+src/trader/sys/service/paper_protection.py:408: in close
+    await source_module.quiesce(owner.binding.source)
+src/trader/sys/service/paper_protection_source.py:1522: in quiesce
+    raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_initial_state.py:613: in actual_initial_case
+    yield case
+tests/unit/service/test_native_paper_read_data.py:63: in _active_case
+    yield _Active(case, snapshot, configured)
+tests/unit/service/test_native_paper_market_refresh.py:215: in _actual_primary
+    system_cases._actual_setting_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:450: in _actual_setting_chain
+    await case.financial.quiesce_economic()
+src/trader/sys/service/paper_financial_source.py:5902: in quiesce_economic
+    await cast("NativePaperProtection", runtime._protection).close()
+src/trader/sys/service/paper_protection.py:408: in close
+    await source_module.quiesce(owner.binding.source)
+src/trader/sys/service/paper_protection_source.py:1522: in quiesce
+    raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT
+
+During handling of the above exception, another exception occurred:
+tests/unit/execution/test_trade_completed_publication.py:611: in test_post_commit_error_retains_actual_completion_and_closed_cover
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_trade_completed_publication.py:574: in scenario
+    async with market_cases._actual_primary(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_market_refresh.py:214: in _actual_primary
+    read_cases._active_case(inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:754: in close
+    await asyncio.shield(self._begin_retirement())
+src/trader/sys/service/paper_runtime.py:729: in _retire
+    await cast("NativePaperProtection", self._protection).close()
+src/trader/sys/service/paper_protection.py:408: in close
+    await source_module.quiesce(owner.binding.source)
+src/trader/sys/service/paper_protection_source.py:1522: in quiesce
+    raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x0000712c557fa6c0 [Thread-36] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c37fff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 2203 in _publish_native_system
+  File "/work/src/trader/store/repos/paper.py", line 2227 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2660 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 611 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 595 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 575 in _run_system
+  File "/work/src/trader/sys/service/paper_runtime.py", line 481 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c54ff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c567fc6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader/store/repos/paper_risk.py", line 1083 in _native_system_journal_value
+  File "/work/src/trader/store/repos/paper.py", line 2065 in publish
+  File "/work/src/trader/store/repos/paper.py", line 242 in job
+  File "/work/src/trader/store/repos/paper.py", line 4692 in <lambda>
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c56ffd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c577fe6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c57fff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c64e8f6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c656906c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c6fe0c380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_trade_completed_publication.py", line 611 in test_post_commit_error_retains_actual_completion_and_closed_cover
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation _
+tests/unit/execution/test_trade_completed_publication.py:683: in scenario
+    assert not source_pending, diagnostics
+E   AssertionError: ((_ReconcileDiagnostic(phase='enter', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='63c41b141a645e3d43d3983b588829fd20e1f5cda090fbe9cf639579f03d1a8e', event_ordinal=0, state='CLOSED', deadline_ns=15542741519253, observed_mono_ns=15454376889994, checkpoint_failed=True, generation=2, terminal=True, failed_before=True, generation_before=1, failed_generation=2, predecessor='90fad1b8757fe5797e2d0e5ac8d0dc6b588207d88684222caf2f6d002b247533', committed='6cbcf1bd1bd0ca5aa37b72b22df244115a1cb90c999ed11c8bb539da05afdeb6', error_type=None, error_text=None), _ReconcileDiagnostic(phase='raised', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='63c41b141a645e3d43d3983b588829fd20e1f5cda090fbe9cf639579f03d1a8e', event_ordinal=0, state='CLOSED', deadline_ns=15542741519253, observed_mono_ns=15454472694875, checkpoint_failed=True, generation=2, terminal=True, failed_before=True, generation_before=1, failed_generation=2, predecessor='90fad1b8757fe5797e2d0e5ac8d0dc6b588207d88684222caf2f6d002b247533', committed='6cbcf1bd1bd0ca5aa37b72b22df244115a1cb90c999ed11c8bb539da05afdeb6', error_type='InvalidCommit', error_text='PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED')), ('OSError: original checkpoint observer failed beside foreign debt', 'InvalidCommit: PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED'))
+E   assert not True
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_system_journal.py:447: in _actual_setting_chain
+    yield _ActualSettingChain(original, records, engine, coordinator)
+tests/unit/service/test_native_paper_market_refresh.py:275: in _actual_primary
+    await case.financial.quiesce_economic()
+src/trader/sys/service/paper_financial_source.py:5902: in quiesce_economic
+    await cast("NativePaperProtection", runtime._protection).close()
+src/trader/sys/service/paper_protection.py:408: in close
+    await source_module.quiesce(owner.binding.source)
+src/trader/sys/service/paper_protection_source.py:1522: in quiesce
+    raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_initial_state.py:613: in actual_initial_case
+    yield case
+tests/unit/service/test_native_paper_read_data.py:63: in _active_case
+    yield _Active(case, snapshot, configured)
+tests/unit/service/test_native_paper_market_refresh.py:215: in _actual_primary
+    system_cases._actual_setting_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:450: in _actual_setting_chain
+    await case.financial.quiesce_economic()
+src/trader/sys/service/paper_financial_source.py:5902: in quiesce_economic
+    await cast("NativePaperProtection", runtime._protection).close()
+src/trader/sys/service/paper_protection.py:408: in close
+    await source_module.quiesce(owner.binding.source)
+src/trader/sys/service/paper_protection_source.py:1522: in quiesce
+    raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT
+
+During handling of the above exception, another exception occurred:
+tests/unit/execution/test_trade_completed_publication.py:685: in test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_trade_completed_publication.py:652: in scenario
+    async with market_cases._actual_primary(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_market_refresh.py:214: in _actual_primary
+    read_cases._active_case(inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:754: in close
+    await asyncio.shield(self._begin_retirement())
+src/trader/sys/service/paper_runtime.py:729: in _retire
+    await cast("NativePaperProtection", self._protection).close()
+src/trader/sys/service/paper_protection.py:408: in close
+    await source_module.quiesce(owner.binding.source)
+src/trader/sys/service/paper_protection_source.py:1522: in quiesce
+    raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x0000712c368fe6c0 [Thread-115] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c54ffa6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 2540 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2660 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 611 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 595 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 508 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c37fff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c567fc6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/risk_limits.py", line 885 in ewma_lambda_for
+  File "/work/src/trader_domain/risk_limits.py", line 982 in from_values
+  File "/work/src/trader_domain/risk_replay.py", line 114 in restore
+  File "/work/src/trader_domain/risk_replay.py", line 118 in _valid
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1103 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1290 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1272 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 113 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1269 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1307 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 191 in _job_decode
+  File "/work/src/trader/risk/replay_scope.py", line 139 in _decode_replayed_context
+  File "/work/src/trader/risk/memory_store.py", line 1249 in _replayed_context
+  File "/work/src/trader/risk/paper_config.py", line 366 in _executable_context
+  File "/work/src/trader/risk/paper_config.py", line 1712 in check_executable
+  File "/work/src/trader/store/repos/paper.py", line 2276 in publish
+  File "/work/src/trader/store/repos/paper.py", line 2538 in publish_job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c56ffd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c65e916c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c577fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c656906c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c64e8f6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000712c6fe0c380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_trade_completed_publication.py", line 685 in test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover
+FAILED tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation
+2 failed, 3 passed in 166.43s (0:02:46)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T14:06:33.057976+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 420284, "steps": {"snapshot": {"exit": 0, "seconds": 93.0, "tail": "{\"files\": 2946, \"directories\": 217, \"skipped\": 0}", "files": 2946, "directories": 217, "skipped": 0}, "install": {"exit": 0, "seconds": 4.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 171.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover", "kind": "failed", "fingerprint": "a77e5e44244944d9694f93df75e81d1e46a71d44186ac376cda1f7649e56e944", "lines": ["E   AssertionError: ((_ReconcileDiagnostic(phase='enter', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='f6bdff6bb237982037fc37b8d83a70820543d7056e76b6993ba2e04bd35e4cae', event_ordinal=0, state='CLOSED', deadline_ns=15501597927852, observed_mono_ns=15413512262469, checkpoint_failed=True, generation=1, terminal=True, failed_before=False, generation_before=0, failed_generation=1, predec", "E   assert not True", "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT", "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT", "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT"]}, {"id": "tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation", "kind": "failed", "fingerprint": "2e13c25663497e9cb2322b19d69d6f600a04a75c23ca705ae52c5790950e3dec", "lines": ["E   AssertionError: ((_ReconcileDiagnostic(phase='enter', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='63c41b141a645e3d43d3983b588829fd20e1f5cda090fbe9cf639579f03d1a8e', event_ordinal=0, state='CLOSED', deadline_ns=15542741519253, observed_mono_ns=15454376889994, checkpoint_failed=True, generation=2, terminal=True, failed_before=True, generation_before=1, failed_generation=2, predece", "E   assert not True", "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT", "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT", "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover
+  - failed: tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation
+RED DIAG-P14-TERMINAL-1F3D89-XB-20261203: pytest-B: 3 finding(s)

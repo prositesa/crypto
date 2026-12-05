@@ -1,0 +1,114 @@
+{
+  "base": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "ast": {
+    "src/trader/agent/brain/budget.py:CallBudget._ledger": true,
+    "src/trader/agent/brain/budget.py:CallBudget._cadence": true,
+    "src/trader/agent/brain/budget.py:CallBudget._calls": true,
+    "src/trader/agent/brain/budget.py:CallBudget._occupied": true,
+    "src/trader/agent/brain/budget.py:CallBudget.view": true,
+    "src/trader/agent/brain/budget.py:CallBudget._admit": true,
+    "src/trader/agent/brain/budget.py:CallBudget._windows": true,
+    "src/trader/agent/brain/budget.py:CallBudget._parked": true,
+    "src/trader/agent/brain/budget.py:CallBudget._work_plan": true,
+    "src/trader/agent/brain/accounts.py:AccountBook.current": true,
+    "src/trader/agent/brain/accounts.py:AccountBook._at": true,
+    "src/trader/agent/brain/runtime.py:BrainRuntime._expire": true,
+    "src/trader/agent/brain/runtime.py:BrainRuntime._ordinary_completion_holds": true,
+    "src/trader/agent/brain/runtime.py:BrainRuntime._ordinary_cap": true,
+    "src/trader/agent/brain/runtime.py:BrainRuntime._management_slot_lifetime": true,
+    "src/trader/agent/brain/runtime.py:BrainRuntime._native_management_pending": true,
+    "src/trader/agent/brain/runtime.py:BrainRuntime.original_opening_remaining": true,
+    "src/trader/agent/brain/routing.py:decision_seat_state": true,
+    "src/trader/sys/service/brain_status_current.py:CoreStatusCurrentProducer.check_completed_startup": true,
+    "src/trader/agent/brain/budget.py:_now_all_original_guards_and_anchor_progress": true,
+    "src/trader/sys/service/brain_cycle.py:one_explicit_same_instance_keyword": true
+  },
+  "protected": {
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "equal": true,
+      "sha256": "1fe6cc1bf4cd492f8f8fb030599c89a62a3fd8eeeb24f57295e8cbf548913335",
+      "bytes": 52159
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "equal": true,
+      "sha256": "79d6cd1e28d6aa27b178b5cf9909efca9568125654387e212f00c811a75c1268",
+      "bytes": 97862
+    },
+    "src/trader_domain/brain_wire.py": {
+      "equal": true,
+      "sha256": "63b399ae7c125ef4dc0f0e463cb63cbb3e9433c5ffb1b5fc26fb1ef2072f583b",
+      "bytes": 79170
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "equal": true,
+      "sha256": "326d5d52be245ec5a0dee344f699c2d3cd49f933af018f8d2363db2392913731",
+      "bytes": 33338
+    },
+    "src/trader_harness/supervisor/attest_client.py": {
+      "equal": true,
+      "sha256": "88c40f957679c58a26fa868b16e9d234964c7ccdaf50d601c61a2a9344ff25ed",
+      "bytes": 49138
+    },
+    "src/trader/agent/brain/completion.py": {
+      "equal": true,
+      "sha256": "4128571cda412d63966aefb03e9a0b00cb7c25fdb73da2755af4f4c2a107f8e4",
+      "bytes": 5660
+    },
+    "src/trader/agent/brain/check.py": {
+      "equal": true,
+      "sha256": "54a4d5c97c7eb8bbf825d9bb4acbcdc0412af83eca209213ab304eff73b364c1",
+      "bytes": 13469
+    },
+    "tests/unit/brain/test_pre_final_clock.py": {
+      "equal": true,
+      "sha256": "87cdb534598c3ed227121c970e1b0ead291d4ec07749459b1ba145e27dae212f",
+      "bytes": 14468
+    },
+    "tests/unit/brain/test_post_submit_scope_cleanup.py": {
+      "equal": true,
+      "sha256": "652cb99c4feb3a10e78ef55557cf0e8f22d54af1c135b6afeab751dfe20f8b05",
+      "bytes": 6688
+    },
+    "deploy/router/brain_account_homes.py": {
+      "equal": true,
+      "sha256": "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2",
+      "bytes": 42737
+    },
+    "deploy/router/brain_root_policy.py": {
+      "equal": true,
+      "sha256": "22fb8815364fcb6b498f588c480a32679b3429650a3495a60ba173203b5d37ab",
+      "bytes": 79366
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "equal": true,
+      "sha256": "3d5c6ba5ad25f9943608cb8c27d7771dc4d2d23470c3273011f0275f7d25b247",
+      "bytes": 120770
+    }
+  },
+  "new_clock_records": [
+    "AiDispatchRecord",
+    "AiDispatchRecordV2",
+    "AiDispatchRecordV3",
+    "AiDispatchRecordV4",
+    "AiCallRecord",
+    "AiCallRecordV2",
+    "AiCallRecordV3",
+    "BrainAdminRecord",
+    "BrainAdminRecordV2",
+    "ProviderStateRecord"
+  ],
+  "source_sha256": {
+    "src/trader/agent/brain/accounts.py": "fe25a5fb8cb15c965589a8f28188b0e367f8f38332ede5f030634095e7583057",
+    "src/trader/agent/brain/budget.py": "ad0dce62a5a05941bebdbd3b1a3c62a66b3bf81c79fd9d362260b7b83451866a",
+    "src/trader/agent/brain/discussion_engine.py": "e9e1e9a2891540af260d54a543e0dce21473fa89072b5ca97c4754c490ab6ee4",
+    "src/trader/agent/brain/routing.py": "0d56704dccf68e43420aa7f604a644cb9caadddbc056150170942710e9c5526d",
+    "src/trader/agent/brain/runtime.py": "1efcd732d84fd97b233dd06c5483b1ed6af98fcbcc84fd0ea4241b4988f2bddf",
+    "src/trader/sys/service/brain_admin.py": "e6e27b7173f02a4d486f202a59d2591574d4aa36693898ace2584d3dcb0352bd",
+    "src/trader/sys/service/brain_status_current.py": "3a5d4f79bd756ffc0f08dc17c04480734e31eb1e32a78c0f7549d6546fb00c3e",
+    "src/trader_domain/brain_records.py": "7966575da4736a99bb7827f56357852f384ccf0dbdeb2816069d07e30a2a7a21",
+    "src/trader/agent/brain/duration_projection.py": "066d0a5a9b2b4aacf750ad12f045bec240b9eb5a1a9b10513160810b90951893",
+    "tests/unit/brain/test_owned_budget_clock.py": "ff41e81208b10c781c50f0c0e14ea67bd4e994f9da80bf9ec9af0ce3487b1131",
+    "tests/unit/brain/test_live_account_prefix.py": "527c87e33909f032baa919f867f8e7db52401df684d8b4e6d220af90d1af955f",
+    "src/trader/sys/service/brain_cycle.py": "e9a115f2f0e12af9332b039670463f5d38002c2f651cb638e9019c3a067f8696"
+  }
+}

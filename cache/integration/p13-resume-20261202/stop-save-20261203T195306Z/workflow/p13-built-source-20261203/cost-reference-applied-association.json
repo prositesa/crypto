@@ -1,0 +1,43 @@
+{
+  "base": "54d22d8bd36eef15fef6b42c2e43062b7dfa9267",
+  "candidate_manifest": "320d0b86154d4092050ad8515a65594cc1f01757fc0d0bc8b0872c6eceb680bf",
+  "review": "SAME integrated CLOSED0 exact6; four measured P2 fixed",
+  "files": [
+    {
+      "path": "src/trader_domain/cost_model.py",
+      "candidate_sha256": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0",
+      "actual_sha256": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0"
+    },
+    {
+      "path": "src/trader_domain/data_manifest.py",
+      "candidate_sha256": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2",
+      "actual_sha256": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2"
+    },
+    {
+      "path": "src/trader_domain/calibration_reference.py",
+      "candidate_sha256": "7e452bc3bde9e1bfff4c5b627ae228e063f221e8b9bd5a60ab5061e651a4981d",
+      "actual_sha256": "7e452bc3bde9e1bfff4c5b627ae228e063f221e8b9bd5a60ab5061e651a4981d"
+    },
+    {
+      "path": "src/trader/sys/service/paper_calibration_reference.py",
+      "candidate_sha256": "4a1776b18df3a03238206deec53dae01f70af539ab44fa5d3bde9b0c725f0f68",
+      "actual_sha256": "4a1776b18df3a03238206deec53dae01f70af539ab44fa5d3bde9b0c725f0f68"
+    },
+    {
+      "path": "tests/unit/domain/test_calibration_reference.py",
+      "candidate_sha256": "344e3cee96fe036b04313815453e5c8329dbd5b030d95f0fbfff0c016d936dde",
+      "actual_sha256": "344e3cee96fe036b04313815453e5c8329dbd5b030d95f0fbfff0c016d936dde"
+    },
+    {
+      "path": "tests/unit/service/test_paper_calibration_reference.py",
+      "candidate_sha256": "d275582fe36f2701b1e67d4d172c98672980e543f5af0ddbdd20f535305fe3c5",
+      "actual_sha256": "d275582fe36f2701b1e67d4d172c98672980e543f5af0ddbdd20f535305fe3c5"
+    }
+  ],
+  "compile": {
+    "exit": 0,
+    "files": 6
+  },
+  "cli": "PENDING",
+  "functional": "30 cases UNRUN; native hook/recorded-book t_m reference/bps/LE1 still OPEN"
+}

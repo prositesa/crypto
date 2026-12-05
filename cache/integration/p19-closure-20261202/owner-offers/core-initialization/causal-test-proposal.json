@@ -1,0 +1,66 @@
+{
+  "status": "PROPOSAL_ONLY_REQUIRES_REAL_OWNER_PORTS",
+  "base": "428f61c1914a5e2ebf0f7e385d5891f1f6468047",
+  "new_test_paths": [
+    "tests/unit/store/test_core_initialization.py",
+    "tests/unit/ctl/test_core_init.py"
+  ],
+  "tests": [
+    {
+      "name": "fresh_full_initialization",
+      "actual_setup": "actual empty canonical local data_dir; original Store/Clock and functional-test H",
+      "action": "open_initial_core -> existing_core_startup -> migrate -> full AuditLog.verify",
+      "causal_assertions": "same native writer; FULL=2; registered schema; verified audit; real close then kernel reacquire"
+    },
+    {
+      "name": "existing_core_untouched",
+      "actual_setup": "real migrated Core plus original durable audit sentinel; capture inode, bytes and names",
+      "action": "open_initial_core",
+      "causal_assertions": "refuse without Core FD/open or SQLite mutation; exact sentinel/inode/bytes/names retained"
+    },
+    {
+      "name": "existing_empty_or_unversioned_core_untouched",
+      "actual_setup": "existing empty or nonempty unversioned Core",
+      "action": "open_initial_core",
+      "causal_assertions": "refuse; no migration/overwrite or automatic fresh start"
+    },
+    {
+      "name": "exclusive_create_race",
+      "actual_setup": "native other file appears after absence observation and before O_EXCL",
+      "action": "original exclusive creator under original kernel lock",
+      "causal_assertions": "FileExistsError retained; other file unchanged; zero SQLite connections; no fallback"
+    },
+    {
+      "name": "actual_holder_cannot_be_displaced",
+      "actual_setup": "original live Core writer and native flock",
+      "action": "second init owner",
+      "causal_assertions": "no extra Core descriptor; original writer/lock/FULL and durable contents remain"
+    },
+    {
+      "name": "same_immutable_H_and_revocation",
+      "actual_setup": "actual injected Clock/current callback; expired before create and revoked immediately before COMMIT",
+      "action": "original init/migration scopes",
+      "causal_assertions": "same original error identity; no budget renewal; zero artifacts before create; actual rollback/cleanup and retained completion after a committed effect"
+    },
+    {
+      "name": "fatal_driver_io_keeps_real_debt",
+      "actual_setup": "reuse original Core428 typed native-driver injection pattern at init open/config/migration",
+      "action": "SQLITE_IOERR/FULL and native flush errors",
+      "causal_assertions": "poison before next SQL/fsync/clean publication; original raw/pin/flock debt and every cleanup error visible; exit75, no fabricated init result"
+    },
+    {
+      "name": "native_cli_and_vault_separation",
+      "actual_setup": "original wrapper/ctl constructors with observable key-borrow and vault factories",
+      "action": "exact init; init with arbitrary arguments; vault init; SI9 routes",
+      "causal_assertions": "init no PID1/key/vault intake; same core role/release; invalid init no operation; existing vault/SI9 byte contracts unchanged"
+    },
+    {
+      "name": "normal_missing_and_keyless_paper",
+      "actual_setup": "reuse original Core428 missing-Core negative and genuine VaultState values",
+      "action": "normal start, not explicit init",
+      "causal_assertions": "genuine absent -> exit78/no DB lock WAL SHM; KEY_MISSING PAPER remains lawful; no first-run token introduced"
+    }
+  ],
+  "runtime": "UNRUN",
+  "no_product_import_or_behavior": true
+}

@@ -1,0 +1,36 @@
+{
+  "source": "a17305073ead69af761f37b280a41aa4cb7853a0",
+  "tree": "a630128db2dac06f8c949fe5f96eab5ccac8843c",
+  "base": "3a540a2c0c684313c18405cc66d2f6bef9e2357d",
+  "scope": "test-only; all src/deploy/docs bytes equal base",
+  "selector": "tests/unit/brain/test_cold_start_snapshots.py::test_first_cold_forecast_pools_from_original_zero_history_publication",
+  "fixture_supplier": "346c4268f9cf5333b587d7f38b9d05f9749c60dc: only test_hb1_actual_producers.py exact postimage",
+  "checks": {
+    "compile": {
+      "exit": 0,
+      "files": 2
+    },
+    "ruff": {
+      "exit": 0,
+      "files": 2
+    },
+    "format": {
+      "exit": 0,
+      "files": 2
+    },
+    "mypy_strict_follow_imports_normal": {
+      "exit": 0,
+      "files": 2
+    },
+    "initial_static_errors": "3 test-only errors corrected using original exported P, AiCall.check and explicit Decimal(0)"
+  },
+  "runtime": "UNRUN: no Linux/Windows pytest/native job",
+  "first_cause": "unmeasured until official Linux; preceding native/clock/constructor veto may make pool target UNREACHED",
+  "contract": "No predictions or weight/calibration rows are test-appended. Actual STATUS/PROBE, Core INV3/debit/plan/result, Cycle FINISH, production_daily_snapshots, WeightBook and pool are used. Expected first publication stays zero effective n/identity and initial policy weights, before START. Parent owns qualification and source repair.",
+  "limitations": [
+    "Declared market/model-transport/clock DATA; no native/financial/PAPER authority",
+    "Saved fixture default arguments and all unrelated functions remain exact346; no claim that inherited default-ManualClock callers work on the newer Root contract",
+    "No independent sync; canonical cut offered to the sole Root coordinator"
+  ],
+  "manifest_sha256": "43563974845767d30b7cb6eac1936106b526f688823067b9d2fa1f23ea3da203"
+}

@@ -1,0 +1,63 @@
+{
+  "author_writes": false,
+  "base": "e0408e76672adbe88349354d9f8ebc47257a6bdd",
+  "cli_statics": "NOT_RUN_CHILD_FORBIDDEN",
+  "compile_units": 6,
+  "files": [
+    {
+      "after_sha256": "55340e5856d260a3d146989fcf6356f8744de8340d40073d9db0fd419e4e7204",
+      "before_sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c",
+      "bytes": 24898,
+      "path": "src/trader/store/audit_db.py"
+    },
+    {
+      "after_sha256": "0ba2d16b02b3494e286c7cbc97fe5bd06e1fd6c6bc723a9c729e56f2ff0b9e37",
+      "before_sha256": "b5ca2ab74c33609595eae5f4965470144995bbf285f4b7300562835b616f876a",
+      "bytes": 253875,
+      "path": "src/trader/store/repos/paper.py"
+    },
+    {
+      "after_sha256": "db6b51881280435f6cb82f1d247886eab6fba3f8ba6e6af047219a94a478f24f",
+      "before_sha256": null,
+      "bytes": 11824,
+      "path": "src/trader/store/repos/paper_account.py"
+    },
+    {
+      "after_sha256": "335ed9ad749ca71c17003347589acb760f4998f766e089dfbea4a7a9017dc72c",
+      "before_sha256": null,
+      "bytes": 4579,
+      "path": "src/trader_domain/paper_account_read.py"
+    },
+    {
+      "after_sha256": "5e45639ea5832f9918f8120f1492a8f375adacbd637cba01f3fd9324affa2fd6",
+      "before_sha256": null,
+      "bytes": 1788,
+      "path": "tests/unit/store/test_audit_verification_start.py"
+    },
+    {
+      "after_sha256": "1615545b37cc94195a73e9ac8203f6f5421985e4f0e938e20413fae2d62229d0",
+      "before_sha256": null,
+      "bytes": 12568,
+      "path": "tests/unit/store/test_paper_account_reads.py"
+    }
+  ],
+  "known_findings": [
+    "Incremental prefix preflight does not yet admit every native historical risk/economic/protection raw-reference lookup. Source-byte bound not proven for those paths; no adoption/C0 until original raw-query admission is completed.",
+    "Current mirror scope sums are conservative changed-scope upper bounds, not an O(page)/peak-memory claim.",
+    "Public order/fill rows are saved transition changes for history/upsert, not a complete current-order census.",
+    "Notifications remain an exact after-FULL/outbox proposal; no notification body edited."
+  ],
+  "next_minimal_seam": "Review actual per-raw-read admission in original AuditLog.payload/_verify_after +read_events and mirror load_row, with same absolute H and required caller source budget; no new writer or authority.",
+  "old_method_AST_changes": [
+    [
+      "src/trader/store/audit_db.py",
+      "('AuditLog', 'verify_new')"
+    ]
+  ],
+  "patch_sha256": "48ea6616a04ea1fba62e6ce5b5d758d149193a872c8a0b733fdecbfcc36caa26",
+  "review": "PENDING_ROOT; known source budget finding must close before adoption",
+  "runtime": "UNRUN",
+  "status": "CHANGES_REQUIRED_NATIVE_RAW_REFERENCE_BUDGET_OPEN",
+  "test_cases": 11,
+  "test_functions": 10
+}

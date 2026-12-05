@@ -1,0 +1,21 @@
+compile5 in-memory PASS; no module/function execution
+format5 in-memory PASS
+CHECK src/trader_dash/devices.py EXIT 0
+All checks passed!
+
+
+CHECK src/trader_dash/core.py EXIT 0
+All checks passed!
+
+
+CHECK src/trader_dash/app.py EXIT 0
+All checks passed!
+
+
+CHECK src/trader_dash/settings_pairing.py EXIT 0
+All checks passed!
+
+
+CHECK tests/unit/service/test_ollama_settings_pairing_offer.py EXIT 0
+All checks passed!
+

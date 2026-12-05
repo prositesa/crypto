@@ -1,0 +1,162 @@
+diff --git a/tests/integration/service/test_p19_startup_horizon.py b/tests/integration/service/test_p19_startup_horizon.py
+index 824cc5c1bc..a390c07e76 100644
+--- a/tests/integration/service/test_p19_startup_horizon.py
++++ b/tests/integration/service/test_p19_startup_horizon.py
+@@ -7,6 +7,7 @@ The existing positive and cancellation controls remain in their original modules
+ 
+ import asyncio
+ import sys
++import threading
+ from collections.abc import Iterator
+ from contextlib import contextmanager
+ from types import CodeType
+@@ -28,13 +29,17 @@ from tests.unit.service.test_native_paper_operating_recovery import (
+     _observe_startup_route,
+ )
+ from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+-from trader.risk.native_paper import NativePaperWorkKind
++from trader.risk.native_paper import (
++    NativePaperBackend,
++    NativePaperWorkKind,
++    PaperStateCalculation,
++)
+ from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND
+ from trader.sys.service.paper_financial_source import (
+     NativePaperFinancialSource,
+     NativePaperFinancialUnavailableError,
+ )
+-from trader_domain.clock import NS_PER_MS
++from trader_domain.clock import NS_PER_MS, Clock
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_state import RiskState, StateStatus
+ 
+@@ -279,3 +284,129 @@ def test_completed_initial_full_remains_durable_when_original_owner_is_revoked(
+             assert not binding.operating_pending
+ 
+     asyncio.run(scenario())
++
++
++@contextmanager
++def _hold_completed_initial_publish(
++    clock: Clock,
++) -> Iterator[tuple[asyncio.Event, threading.Event, list[tuple[int, PaperStateCalculation]]]]:
++    """Hold only the real risk worker AFTER original FULL/accounting and result."""
++    original = NativePaperBackend.publish
++    code = original.__code__
++    monitor = sys.monitoring
++    before = tuple(monitor.get_tool(i) for i in range(6))
++    tool = next(i for i in range(6) if before[i] is None)
++    loop = asyncio.get_running_loop()
++    entered, release = asyncio.Event(), threading.Event()
++    completed: list[tuple[int, PaperStateCalculation]] = []
++
++    def returned(actual: CodeType, _offset: int, result: PaperStateCalculation) -> None:
++        assert actual is code
++        # The worker only retains returned DATA and a real clock observation.
++        # Root, configuration, protection and Writer reads stay on their owners.
++        completed.append((clock.monotonic_ns(), result))
++        assert len(completed) == 1, "one original completed INITIAL publication only"
++        loop.call_soon_threadsafe(entered.set)
++        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), "bounded result observer expired"
++
++    monitor.use_tool_id(tool, "p19-original-completed-initial-publish")
++    try:
++        assert monitor.get_events(tool) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++        yield entered, release, completed
++    finally:
++        release.set()
++        monitor.set_local_events(tool, code, 0)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
++        monitor.free_tool_id(tool)
++        assert NativePaperBackend.publish is original
++        assert tuple(monitor.get_tool(i) for i in range(6)) == before
++
++
++def test_initial_full_completed_before_horizon_retains_result_for_late_observer(  # noqa: PLR0915 -- One actual pre-H FULL and its original late observer/physical retirement.
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:  # noqa: PLR0915 -- Keep actual FULL/census/timing and both original failure paths together.
++        clock = initial_inputs[0].clock
++        deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        witness: dict[str, int | None] = {"caller_horizon_ns": deadline}
++        async with actual_initial_case(initial_inputs, monkeypatch) as case:
++            binding = case.financial._origin.bound[0]
++            before = await physical_census(case)
++            history = await case.paper.native_flat_history()
++            job = case.runtime._job
++            observed_error: BaseException | None = None
++            producer_error: BaseException | None = None
++            states: States | None = None
++            calculation: PaperStateCalculation | None = None
++            actual_full: object | None = None
++            with _hold_completed_initial_publish(clock) as (entered, release, completed):
++                producer = asyncio.create_task(
++                    case.runtime.restore_startup_risk(deadline_ns=deadline)
++                )
++                try:
++                    await _await_original_publication(producer, entered)
++                    ((full_return_ns, calculation),) = completed
++                    witness["full_return_mono_ns"] = full_return_ns
++                    assert full_return_ns < deadline, f"FULL was not observed before H: {witness!r}"
++                    (work,) = case.owner._works
++                    witness["armed_horizon_ns"] = work._deadline_ns
++                    assert work._kind is NativePaperWorkKind.STATE
++                    assert work._capture.initial_state is not None
++                    assert work._physical_commit is not None
++                    assert job.pending
++                    assert not job.physical_reaped
++                    root = case.owner._capture_root()
++                    witness["accounted_revision"] = root.books[RiskBook.PAPER].revision
++                    assert root.books[RiskBook.PAPER].states == calculation.result.states_after
++                    assert all(
++                        state.status is StateStatus.RESTORED
++                        for state in calculation.result.states_after
++                    )
++                    actual_full = await physical_census(case)
++                    witness["full_outbox_rows_delta"] = len(actual_full[1]) - len(before[1])
++                    assert actual_full[1][:-1] == before[1]
++                    assert len(actual_full[1]) == len(before[1]) + 1
++                    assert actual_full[1][-1][1] == PAPER_RISK_EVENT_KIND
++                    assert actual_full[2:] == before[2:]
++                    await AsyncioWaiter(clock).wait_until(deadline)
++                    witness["result_released_mono_ns"] = clock.monotonic_ns()
++                except BaseException as error:  # noqa: BLE001 -- Re-raise actual observation failure only after the original worker is joined.
++                    observed_error = error
++                finally:
++                    release.set()
++                    try:
++                        states = await _join_original(producer)
++                    except BaseException as error:  # noqa: BLE001 -- Preserve the original producer failure alongside any observer error.
++                        producer_error = error
++                    if case.runtime._failure is not None:
++                        case.close_error = case.runtime._failure
++
++            details = f"P19 completed INITIAL actual witness: {witness!r}"
++            if observed_error is not None:
++                observed_error.add_note(details)
++                if producer_error is not None and producer_error is not observed_error:
++                    producer_error.add_note(details)
++                    raise BaseExceptionGroup(
++                        "original completed INITIAL observation and producer failed",
++                        [observed_error, producer_error],
++                    ) from None
++                raise observed_error
++            if producer_error is not None:
++                producer_error.add_note(details)
++                raise producer_error
++            assert calculation is not None, details
++            assert actual_full is not None, details
++            assert states == calculation.result.states_after, details
++            assert case.owner._capture_root().books[RiskBook.PAPER].states == states
++            after = await case.paper.native_flat_history()
++            assert (after.latest, after.financial) == (history.latest, history.financial)
++            assert await physical_census(case) == actual_full
++            await case.clock.quiesce()
++            await case.runtime.close()
++            assert job.physical_reaped
++            assert not binding.initial_cuts
++            assert not binding.operating_pending
++
++    asyncio.run(scenario())

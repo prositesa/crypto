@@ -1,0 +1,51 @@
+{
+  "native_completion_fields": [
+    "call_payload_sha256",
+    "reason",
+    "wait_status",
+    "peak_rss_bytes",
+    "exit_code",
+    "signal"
+  ],
+  "native_reasons": [
+    "EXITED",
+    "RSS_LIMIT",
+    "TIMEOUT",
+    "CANCELLED",
+    "DISCONNECTED",
+    "INVALID_CONTROL"
+  ],
+  "framed_envelope": {
+    "type": "call.output",
+    "version": "1",
+    "native_completion": "NativeCallCompletionV1",
+    "output_document": "exact original CallOutput ASCII or None",
+    "output_sha256": "SHA of exact original output document or None",
+    "unavailable_reason": "SANDBOX_UNAVAILABLE|CLI_ERROR|CANCELLED or None",
+    "unavailable_code": "native_output_unavailable|attestation_unacknowledged or None"
+  },
+  "descriptor_contract": "original output present => exactly 1 sealed FD; output absent => 0 FD",
+  "producer": "HelperExecution actual _collect TerminalReceipt escapes only after existing successful session.close. AccountBinding.context_format comes from same validated protected row.format. Server ordinary protected CallRunV2 only; excludes WORK/COORD/review/probe/legacy",
+  "binding": "same authenticated peer + exact encode_call SHA reconstructed by Core from retained frame + unique physical INV3/Dispatch3/Plan/START/Opening + original request/start_nonce/session UID/provider. Fields/hash alone no authority",
+  "lifetime": "same one original exchange task shielded under its existing configured finite timeout/cleanup; Core cancellation joins same work task; completed original result sent once after cancellation/timeout; explicit EOF/cleanup uncertainty retains Pending/slot",
+  "accounting": "same Pending remains at logical expiry/cancel; semantic effects sealed once; remove expired ordinary wake; replay counts native INV3 incomplete until original matching durable completion; quota never refunded",
+  "late_semantics": "actual late OK DECISION => check ABSTAIN/LATE; actual native ABSTAIN retains original reason/check NOT_CHECKED. No Parse/Decision/retry/new debit. Secret AiCall4 keeps separate safe native_completion and no raw output",
+  "remaining_open": [
+    "a9 pre-admission Runtime/Budget timing splice not adopted on this source",
+    "other existing UTC OutputCheck/native/chronology gates not closed by this bridge",
+    "fresh current-root by-content composition with PUB/Actor db5/061",
+    "one integrated independent review",
+    "official Linux failed/affected and safety controls",
+    "authenticated native/full PAPER/restart/recovery qualification"
+  ],
+  "controls": {
+    "new_cases": 10,
+    "linux": "UNRUN",
+    "files": [
+      "tests/unit/brain/test_native_completion_bridge.py",
+      "tests/unit/brain/test_native_completion_lifetime.py",
+      "tests/safebox/attestd/test_native_completion.py"
+    ],
+    "paired_fixture": "tests/unit/brain/test_original_window_consumers.py explicit unit DATA companion; no native authority claim"
+  }
+}

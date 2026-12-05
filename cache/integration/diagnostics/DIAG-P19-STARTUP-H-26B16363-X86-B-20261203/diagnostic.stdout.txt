@@ -1,0 +1,50 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p19_startup_horizon.py
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/integration/service/test_p19_startup_horizon.py::test_initial_publication_keeps_original_startup_horizon_after_selection", "kind": "failed", "fingerprint": "eccdbd3dc0f3aedc3f674e7ad707a96d82a3ae13acc9b035b39e0c64f93733c1", "lines": ["E   AssertionError: INITIAL completed after its caller horizon; P19 INITIAL actual horizons: {'caller_horizon_ns': 30044298288106, 'publication_entered_ns': 29957235678999, 'armed_horizon_ns': 30047234465034, 'read_horizon_ns': None, 'operating_horizon_ns': None, 'publication_released_ns': 30044300431090}; routes=['INITIAL']; statuses=('RESTORED', 'RESTORED'); revision=1; added_outbox_rows=1"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/integration/service/test_p19_startup_horizon.py::test_completed_initial_full_remains_durable_when_original_owner_is_revoked", "kind": "failed", "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42", "lines": ["E   IndexError: list index out of range"]}
+                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_initial_publication_keeps_original_startup_horizon_after_selection ____
+tests/integration/service/test_p19_startup_horizon.py:208: in test_initial_publication_keeps_original_startup_horizon_after_selection
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/service/test_p19_startup_horizon.py:202: in scenario
+    raise AssertionError(
+E   AssertionError: INITIAL completed after its caller horizon; P19 INITIAL actual horizons: {'caller_horizon_ns': 30044298288106, 'publication_entered_ns': 29957235678999, 'armed_horizon_ns': 30047234465034, 'read_horizon_ns': None, 'operating_horizon_ns': None, 'publication_released_ns': 30044300431090}; routes=['INITIAL']; statuses=('RESTORED', 'RESTORED'); revision=1; added_outbox_rows=1
+__ test_completed_initial_full_remains_durable_when_original_owner_is_revoked __
+tests/integration/service/test_p19_startup_horizon.py:280: in test_completed_initial_full_remains_durable_when_original_owner_is_revoked
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/service/test_p19_startup_horizon.py:277: in scenario
+    assert not case.financial._origin.bound[0].initial_cuts
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p19_startup_horizon.py::test_initial_publication_keeps_original_startup_horizon_after_selection
+FAILED tests/integration/service/test_p19_startup_horizon.py::test_completed_initial_full_remains_durable_when_original_owner_is_revoked
+2 failed, 1 passed in 114.94s (0:01:54)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T18:08:55.391062+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 263668, "steps": {"snapshot": {"exit": 0, "seconds": 125.7, "tail": "{\"files\": 3140, \"directories\": 213, \"skipped\": 0}", "files": 3140, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 5.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 119.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p19_startup_horizon.py::test_initial_publication_keeps_original_startup_horizon_after_selection", "kind": "failed", "fingerprint": "eccdbd3dc0f3aedc3f674e7ad707a96d82a3ae13acc9b035b39e0c64f93733c1", "lines": ["E   AssertionError: INITIAL completed after its caller horizon; P19 INITIAL actual horizons: {'caller_horizon_ns': 30044298288106, 'publication_entered_ns': 29957235678999, 'armed_horizon_ns': 30047234465034, 'read_horizon_ns': None, 'operating_horizon_ns': None, 'publication_released_ns': 30044300431090}; routes=['INITIAL']; statuses=('RESTORED', 'RESTORED'); revision=1; added_outbox_rows=1"]}, {"id": "tests/integration/service/test_p19_startup_horizon.py::test_completed_initial_full_remains_durable_when_original_owner_is_revoked", "kind": "failed", "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42", "lines": ["E   IndexError: list index out of range"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/integration/service/test_p19_startup_horizon.py::test_initial_publication_keeps_original_startup_horizon_after_selection
+  - failed: tests/integration/service/test_p19_startup_horizon.py::test_completed_initial_full_remains_durable_when_original_owner_is_revoked
+RED DIAG-P19-STARTUP-H-26B16363-X86-B-20261203: pytest-B: 3 finding(s)

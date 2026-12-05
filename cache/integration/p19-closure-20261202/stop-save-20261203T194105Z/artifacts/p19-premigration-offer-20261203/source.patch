@@ -1,0 +1,541 @@
+diff --git a/src/trader/store/runtime.py b/src/trader/store/runtime.py
+index 1c4c144551..43eb4867c9 100644
+--- a/src/trader/store/runtime.py
++++ b/src/trader/store/runtime.py
+@@ -36,6 +36,7 @@ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator
++    from pathlib import Path
+ 
+     from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.grade import SqliteGradeRecord
+@@ -90,6 +91,7 @@ class _CoreOpening:
+ 
+     caller_thread: int = field(default_factory=get_ident)
+     done: Event = field(default_factory=Event)
++    cancelled: Event = field(default_factory=Event)
+     owner: WriterThread | None = None
+     fact: SchemaFact | None = None
+     failure: BaseException | None = None
+@@ -394,6 +396,8 @@ class ExecutionStoreRuntime:
+         wait_for_dead_holder: bool,
+         check: Callable[[], None],
+         deadline_ns: int,
++        snapshot_directory: Path | None = None,
++        snapshot_owner_uid: int | None = None,
+     ) -> SchemaFact:
+         """Normal startup: one retained existing Core opening, with the caller's fixed budget."""
+         checked = _settings(settings, "core.db")
+@@ -418,6 +422,9 @@ class ExecutionStoreRuntime:
+                 self.clock,
+                 store_factory=self._make_store,
+                 deadline_ns=deadline_ns,
++                snapshot_directory=snapshot_directory,
++                snapshot_owner_uid=snapshot_owner_uid,
++                cancellation=opening.cancelled,
+             )
+             with self._lifetime:
+                 opening.owner = owner
+@@ -446,7 +453,7 @@ class ExecutionStoreRuntime:
+             check()
+             with self._lifetime:
+                 revoked = self._closed or self._existing_core_opening is not opening
+-            if revoked:
++            if revoked or opening.cancelled.is_set():
+                 raise WriterClosedError("EXISTING_CORE_OPEN_REVOKED")
+             now = self.clock.monotonic_ns()
+             if type(now) is not int or now < 0 or now >= deadline_ns:
+@@ -763,6 +770,7 @@ class ExecutionStoreRuntime:
+             if closing is None:
+                 closing = self._existing_core_close = Future()
+                 self._closed = True
++                opening.cancelled.set()
+         if not first:
+             closing.result()
+             return
+diff --git a/src/trader/store/writer_thread.py b/src/trader/store/writer_thread.py
+index 1ba9e86652..58cd07d12a 100644
+--- a/src/trader/store/writer_thread.py
++++ b/src/trader/store/writer_thread.py
+@@ -17,12 +17,21 @@ from trader.store import Store
+ from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
+ from trader.store.database_file import resolve_database_file
+ from trader.store.errors import StoreError, StoreRefusal
+-from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
++from trader.store.migrate import (
++    MigrationError,
++    SchemaFact,
++    SchemaKind,
++    migrate,
++    migrations,
++    observe_schema,
++    require_full,
++)
+ from trader.store.reader_thread import ReaderThread
+ from trader.store.snapshot_cycle import SnapshotCycle
+ from trader.store.snapshot_owner import SQLiteSnapshotOwner
+-from trader.store.snapshots import MissingSnapshotHookError
+-from trader_domain.clock import NS_PER_S
++from trader.store.snapshots import MissingSnapshotHookError, SnapshotBudget
++from trader_domain.backup_model import PreActivationReason, PreActivationRequest
++from trader_domain.clock import NS_PER_MS, NS_PER_S
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+@@ -31,8 +40,7 @@ if TYPE_CHECKING:
+ 
+     from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.settings import DatabaseSettings
+-    from trader.store.snapshots import SnapshotBudget, SnapshotResult
+-    from trader_domain.backup_model import PreActivationRequest
++    from trader.store.snapshots import SnapshotResult
+     from trader_domain.clock import Clock
+ 
+ 
+@@ -77,6 +85,11 @@ class WriterThread:
+         self._reader: ReaderThread | None = None
+         self._opening = None
+         self._existing_core_deadline: int | None = None
++        self._existing_core_cancellation = threading.Event()
++        self._snapshot_directory: Path | None = None
++        self._snapshot_owner_uid: int | None = None
++        self._premigration_cycle: SnapshotCycle | None = None
++        self._premigration_retirement_error: BaseException | None = None
+         self._existing_close_failure: BaseException | None = None
+         self._existing_core_joined = threading.Event()
+         self._audit_metadata_lock = threading.Lock()
+@@ -96,11 +109,19 @@ class WriterThread:
+         *,
+         store_factory: Callable[[], Store],
+         deadline_ns: int,
++        snapshot_directory: Path | None = None,
++        snapshot_owner_uid: int | None = None,
++        cancellation: threading.Event | None = None,
+     ) -> Self:
+         """Initialize the original owner without admitting native opening work."""
++        if (snapshot_directory is None) != (snapshot_owner_uid is None):
++            raise ValueError("snapshot directory and process UID are required together")
+         self = cls.__new__(cls)
+         self._initialize(settings, clock, store_factory)
+         self._existing_core_deadline = deadline_ns
++        self._snapshot_directory, self._snapshot_owner_uid = snapshot_directory, snapshot_owner_uid
++        if cancellation is not None:
++            self._existing_core_cancellation = cancellation
+         return self
+ 
+     def start_existing_core(self, *, check: Callable[[], None]) -> SchemaFact:
+@@ -182,8 +203,11 @@ class WriterThread:
+         self._writer = writer
+         with writer.existing_core_startup(check, deadline_ns=deadline_ns):
+             writer._quick_check()  # noqa: SLF001 -- Original S1, on its own native thread.
+-            if observe_schema(writer, self.clock) is None:
++            present = observe_schema(writer, self.clock)
++            if present is None:
+                 raise StoreError(StoreRefusal.DATABASE_MISSING, "registered existing Core required")
++            self._snapshot_before_migration(store, writer, present, check, deadline_ns)
++            check()
+             # Older registered schemas still use the original FULL migration transaction.
+             observed = migrate(writer, self.clock)
+             self._database = resolve_database_file(self.settings.path, create=False)
+@@ -192,6 +216,61 @@ class WriterThread:
+             check()
+         return observed
+ 
++    def _snapshot_before_migration(
++        self,
++        store: Store,
++        writer: WriterConnection,
++        present: SchemaFact,
++        check: Callable[[], None],
++        deadline_ns: int,
++    ) -> None:
++        if not any(item.version > present.version for item in migrations(SchemaKind.CORE)):
++            return
++        directory, owner_uid = self._snapshot_directory, self._snapshot_owner_uid
++        if directory is None or owner_uid is None:
++            raise MissingSnapshotHookError("pending Core migration requires its snapshot root")
++        check()
++        observed_utc_ns = self.clock.now_utc_ns()
++        if type(observed_utc_ns) is not int or observed_utc_ns < 0:
++            raise ValueError("snapshot UTC clock refused")
++        created_utc_ms = observed_utc_ns // NS_PER_MS
++        source = resolve_database_file(self.settings.path, create=False)
++        sqlite_owner = SQLiteSnapshotOwner(store, self.settings, failure_owner=writer)
++        cycle = self._premigration_cycle = SnapshotCycle(
++            source=source,
++            settings=self.settings,
++            expected_schema=present,
++            directory=directory,
++            owner_uid=owner_uid,
++            sqlite_owner=sqlite_owner,
++            failure_owner=writer,
++        )
++        budget = SnapshotBudget(self.clock, deadline_ns, self._existing_core_cancellation)
++        primary: BaseException | None = None
++        try:
++            cycle.before_change(
++                request=PreActivationRequest(PreActivationReason.MIGRATION, created_utc_ms),
++                created_utc_ms=created_utc_ms,
++                budget=budget,
++            )
++        except BaseException as error:
++            primary = error
++            raise
++        finally:
++            # Retire this startup-only producer on the SAME original Writer executor.
++            # Preserve its old-schema observations; this grants no Daily/Audit credit.
++            try:
++                cycle.close()
++            except BaseException as cleanup:
++                self._premigration_retirement_error = cleanup
++                writer.record_existing_core_failure(cleanup)
++                if primary is not None and cleanup is not primary:
++                    raise BaseExceptionGroup(
++                        "pre-migration snapshot and retirement failed", [primary, cleanup]
++                    ) from None
++                raise
++        check()
++
+     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:
+         if self._writer is None or threading.get_ident() != self._owner:
+             raise WriterClosedError("WRITER_NOT_OWNED")
+@@ -466,6 +545,8 @@ class WriterThread:
+         return result
+ 
+     def _close(self) -> None:
++        if self._premigration_retirement_error is not None:
++            raise self._premigration_retirement_error
+         if self._store is not None:
+             self._store.close()
+         self._store = None
+@@ -518,6 +599,7 @@ class WriterThread:
+         if self.owns_current_thread():
+             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
+         self._closed = True
++        self._existing_core_cancellation.set()
+         failures: list[BaseException] = []
+         reader_joined = self._retire_existing_reader(failures)
+         # An unjoined/uncertain read borrower keeps the mutable Store/raw/pin/lock untouched.
+diff --git a/src/trader/sys/service/execution_bootstrap.py b/src/trader/sys/service/execution_bootstrap.py
+index 547a8aaf0d..8911651930 100644
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -8,9 +8,11 @@ sources; a Binance public hub never stands in for another venue or active accoun
+ from __future__ import annotations
+ 
+ import asyncio
++import os
+ from contextlib import asynccontextmanager
+ from dataclasses import dataclass
+ from functools import partial
++from pathlib import Path
+ from typing import TYPE_CHECKING, Protocol, cast
+ 
+ from trader.adapters.base.sbox_client import SignedVenueClient
+@@ -714,6 +716,8 @@ class ProductionExecutionBootstrap:
+                     wait_for_dead_holder=True,
+                     check=check_preflight,
+                     deadline_ns=deadline_ns,
++                    snapshot_directory=Path(self._settings.bootstrap.paths.backups_dir),
++                    snapshot_owner_uid=os.geteuid(),
+                 )
+                 check_preflight()
+                 grade = self._store.grade()
+diff --git a/tests/unit/store/test_premigration_snapshot.py b/tests/unit/store/test_premigration_snapshot.py
+new file mode 100644
+index 0000000000..384979ceb4
+--- /dev/null
++++ b/tests/unit/store/test_premigration_snapshot.py
+@@ -0,0 +1,291 @@
++"""Original pending Core migration snapshot controls; behavior is UNRUN on Windows.
++
++The owned native child retains fatal raw/FD debt to kernel exit. An actual older
++registered Core schema is created by the original migration engine and scripts.
++PRE_ACTIVATION's original quick_check is kept; no Daily/FULL-Audit receipt is
++claimed. Component test deadlines use the original functional wait only.
++"""
++
++from __future__ import annotations
++
++import errno
++import json
++import os
++import sqlite3
++import stat
++import sys
++import threading
++from pathlib import Path
++from typing import TYPE_CHECKING
++from unittest.mock import patch
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[3]
++if __name__ == "__main__":
++    sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
++
++import trader.store.migrate as migrate_module  # noqa: E402
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
++from tests.support.owned_subprocess import DescendantOwner, run_owned  # noqa: E402
++from tests.unit.store.runtime_support import Background  # noqa: E402
++from tests.unit.store.support import STEP_1B_NS, local_disk_mounts  # noqa: E402
++from trader.store import Store, core_database_settings  # noqa: E402
++from trader.store.audit_db import AuditContext, AuditLog  # noqa: E402
++from trader.store.database_file import resolve_database_file  # noqa: E402
++from trader.store.migrate import Migration, SchemaKind, migrate, migrations  # noqa: E402
++from trader.store.snapshot_cycle import SnapshotCycle  # noqa: E402
++from trader.store.snapshot_owner import SQLiteSnapshotOwner  # noqa: E402
++from trader.store.snapshots import (  # noqa: E402
++    Directory,
++    MissingSnapshotHookError,
++    SnapshotCancelledError,
++)
++from trader.store.writer_thread import WriterThread  # noqa: E402
++from trader_domain.backup_model import PreActivationReason, SnapshotKind  # noqa: E402
++from trader_domain.clock import NS_PER_MS, ManualClock  # noqa: E402
++
++if TYPE_CHECKING:
++    from trader.store.snapshots import SnapshotBudget, SnapshotResult
++    from trader_domain.backup_model import PreActivationRequest
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def _contains(error: BaseException, expected: BaseException, seen: set[int] | None = None) -> bool:
++    if error is expected:
++        return True
++    visited = set() if seen is None else seen
++    if id(error) in visited:
++        return False
++    visited.add(id(error))
++    if isinstance(error, BaseExceptionGroup) and any(
++        _contains(child, expected, visited) for child in error.exceptions
++    ):
++        return True
++    return any(
++        cause is not None and _contains(cause, expected, visited)
++        for cause in (error.__cause__, error.__context__)
++    )
++
++
++def _seed(data: Path, clock: ManualClock, *, pending: bool) -> None:
++    original = migrations
++    registered = original(SchemaKind.CORE)
++    assert tuple(row.version for row in registered) == (1, 3, 4, 5)
++
++    def available(kind: SchemaKind) -> tuple[Migration, ...]:
++        return registered[:3] if pending and kind is SchemaKind.CORE else original(kind)
++
++    with (
++        patch.object(migrate_module, "migrations", available),
++        Store(clock, mounts=local_disk_mounts(data)) as store,
++    ):
++        writer = store.open_writer(core_database_settings(data))
++        fact = migrate(writer, clock)
++        assert fact.version == (4 if pending else 5)
++        AuditLog(writer, clock).append(
++            "fn27.before_migration_seed", {"value": 37}, AuditContext("SYSTEM", "test.seed")
++        )
++
++
++def _version(data: Path) -> int:
++    connection = sqlite3.connect(
++        core_database_settings(data).path.as_uri() + "?mode=ro", uri=True, autocommit=True
++    )
++    try:
++        row = connection.execute("SELECT max(version) FROM schema_migrations").fetchone()
++        assert row is not None
++        assert type(row[0]) is int
++        return row[0]
++    finally:
++        connection.close()
++
++
++def _run_child(data: Path, mode: str) -> None:  # noqa: C901, PLR0912, PLR0915 -- One retained native startup, failure and physical-retirement case.
++    clock = ManualClock(STEP_1B_NS)
++    _seed(data, clock, pending=mode != "current")
++    backup = data / "backups"
++    backup.mkdir(mode=0o700)
++    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++    cancelled = threading.Event()
++    owner = WriterThread.prepare_existing_core(
++        core_database_settings(data),
++        clock,
++        store_factory=lambda: Store(clock, mounts=local_disk_mounts(data)),
++        deadline_ns=deadline,
++        snapshot_directory=None if mode == "missing_root" else backup,
++        snapshot_owner_uid=None if mode == "missing_root" else os.getuid(),
++        cancellation=cancelled,
++    )
++    fault = OSError(errno.EIO, "reported native pre-migration boundary failure")
++    entered, release = threading.Event(), threading.Event()
++    native_sync, native_close = os.fsync, Directory.close
++    original_before = SnapshotCycle.before_change
++    failures: list[BaseException] = []
++    sync_failed = False
++    captured_horizons: list[int] = []
++
++    def before(
++        cycle: SnapshotCycle,
++        *,
++        request: PreActivationRequest,
++        created_utc_ms: int,
++        budget: SnapshotBudget,
++    ) -> SnapshotResult:
++        captured_horizons.append(budget.deadline_ns)
++        assert budget.cancellation is cancelled
++        result = original_before(
++            cycle, request=request, created_utc_ms=created_utc_ms, budget=budget
++        )
++        if mode == "late_deadline":
++            clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS + 1)
++        return result
++
++    def sync(fd: int) -> None:
++        nonlocal sync_failed
++        native_sync(fd)
++        if mode == "cancel" and stat.S_ISREG(os.fstat(fd).st_mode):
++            cancelled.set()
++        if mode == "io" and stat.S_ISREG(os.fstat(fd).st_mode) and not sync_failed:
++            sync_failed = True
++            raise fault
++
++    def close(directory: Directory) -> None:
++        if mode == "io" and sync_failed:
++            entered.set()
++            if not release.wait(WAIT_S):
++                raise TimeoutError("original cleanup was not released")
++        native_close(directory)
++        if mode == "close" and directory.path.name == "snapshot":
++            raise fault
++
++    def check() -> None:
++        if clock.monotonic_ns() >= deadline:
++            raise TimeoutError("original unchanged startup deadline")
++
++    with (
++        patch("trader.store.store.SystemMounts", return_value=local_disk_mounts(data)),
++        patch.object(SnapshotCycle, "before_change", before),
++        patch.object(os, "fsync", sync),
++        patch.object(Directory, "close", close),
++    ):
++        opening = Background(lambda: owner.start_existing_core(check=check), "actual-core-opening")
++        if mode == "io":
++            try:
++                assert entered.wait(WAIT_S)
++                assert not opening.done.is_set()
++                assert owner._reader is None
++                assert _version(data) == 4
++                writer = owner._writer
++                assert writer is not None
++                original = writer._existing_core_open
++                assert original is not None
++                assert original.failed
++            finally:
++                release.set()
++        opening.join()
++        error = opening.error
++        if error is not None:
++            failures.append(error)
++        if mode in {"pending", "current"}:
++            if error is not None:
++                raise error
++            assert opening.value is not None
++            assert opening.value.version == 5
++            assert _version(data) == 5
++            cycle = owner._premigration_cycle
++            if mode == "current":
++                assert cycle is None
++                assert tuple(backup.iterdir()) == ()
++                assert captured_horizons == []
++            else:
++                assert cycle is not None
++                assert len(cycle.completed) == 1
++                request, result = cycle.before_change_results[0]
++                assert request.reason is PreActivationReason.MIGRATION
++                assert result.marker.kind is SnapshotKind.PRE_ACTIVATION
++                assert result.marker.daily_check is None
++                assert captured_horizons == [deadline]
++                settings = core_database_settings(data)
++                with Store(clock, mounts=local_disk_mounts(data)) as copy_store:
++                    adapter = SQLiteSnapshotOwner(copy_store, settings)
++                    copy = resolve_database_file(result.path, create=False)
++                    copy_settings = settings.model_copy(update={"path": result.path})
++                    reader = adapter.open_copy(copy, copy_settings)
++                    try:
++                        assert reader.query("SELECT max(version) FROM schema_migrations") == [(4,)]
++                        assert AuditLog(reader, clock).verify().sequence == 1
++                    finally:
++                        reader.close()
++            owner.close()
++            assert not owner.existing_core_debt
++        else:
++            assert error is not None
++            assert owner._reader is None
++            assert _version(data) == 4
++            if mode == "missing_root":
++                assert isinstance(error, MissingSnapshotHookError)
++                assert owner._premigration_cycle is None
++                assert tuple(backup.iterdir()) == ()
++            elif mode == "cancel":
++                assert isinstance(error, SnapshotCancelledError)
++                assert cancelled.is_set()
++                assert owner._writer is not None
++                assert owner._writer._existing_core_open is not None
++                assert not owner._writer._existing_core_open.failed
++            elif mode == "late_deadline":
++                assert isinstance(error, TimeoutError)
++                cycle = owner._premigration_cycle
++                assert cycle is not None
++                assert len(cycle.completed) == 1
++                assert captured_horizons == [deadline]
++            else:
++                assert _contains(error, fault)
++            try:
++                owner.close()
++            except BaseException as cleanup:  # noqa: BLE001 -- Fatal custody remains until kernel exit.
++                failures.append(cleanup)
++            if mode in {"io", "close"}:
++                assert owner.existing_core_debt
++                assert any(_contains(failure, fault) for failure in failures)
++                assert owner._store is not None
++    sys.stdout.write(json.dumps({"mode": mode, "assertions": "completed"}) + "\n")
++    sys.stdout.flush()
++    os._exit(0)
++
++
++@pytest.mark.parametrize(
++    "mode", ["pending", "current", "missing_root", "late_deadline", "cancel", "io", "close"]
++)
++def test_original_premigration_snapshot(tmp_path: Path, mode: str) -> None:
++    data = tmp_path / "data"
++    data.mkdir(mode=0o700)
++    custody = DescendantOwner()
++    try:
++        result = run_owned(
++            [
++                sys.executable,
++                "-X",
++                "utf8",
++                str(Path(__file__).resolve()),
++                "--premigration",
++                mode,
++                str(data),
++            ],
++            cwd=ROOT,
++            timeout_s=WAIT_S,
++            encoding="utf-8",
++            owner=custody,
++        )
++    finally:
++        custody.close()
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert json.loads(result.stdout) == {"mode": mode, "assertions": "completed"}
++    assert _version(data) == (5 if mode in {"pending", "current"} else 4)
++
++
++if __name__ == "__main__":
++    assert len(sys.argv) == 4
++    assert sys.argv[1] == "--premigration"
++    _run_child(Path(sys.argv[3]), sys.argv[2])

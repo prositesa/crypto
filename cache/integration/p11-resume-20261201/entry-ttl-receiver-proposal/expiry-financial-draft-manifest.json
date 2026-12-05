@@ -1,0 +1,46 @@
+{
+  "base": "6e5831dc2628310ac8f5445b5d9c6a93e9b9440c",
+  "compile": "PASS_SYNTAX_ONLY_NO_IMPORT_RUNTIME",
+  "notes": [
+    "Original same-Writer ENTRY provenance, full FIREv3 raw retained.",
+    "Stable partial cumulative quantity retained; concurrent fill refuses/retains debt.",
+    "Existing cancel dispatches never resent; terminal physical result not blocked by expired observer bound.",
+    "Execution forwarding/timer and source review remain; no financial/runtime acceptance."
+  ],
+  "ordered_after": "transport-draft.patch",
+  "patch": "expiry-financial-draft.patch",
+  "patch_sha256": "6a587a365a2f0bc3fd380b0cca652a7dd3f9efd7a473d01da34e995bce1536d2",
+  "paths": [
+    {
+      "after_blob": "0ba14f092245471a31f50442b3f8063cb07c1313",
+      "after_sha256": "5ada6f132d54bec55a1dbfffe57c4f13b654d088da13b9c62d14b8a2621b0be4",
+      "before_blob": "6d77ebb84e987e0089f2f536a9ce74ac73ae67e7",
+      "path": "src/trader/risk/native_paper.py"
+    },
+    {
+      "after_blob": "6b25e26c5865fa7bcb4d66898def020dd35c8ac0",
+      "after_sha256": "8c11d950237f842d424f846705d240f9a2f675661b7335bdad379660d3bb2452",
+      "before_blob": "17389deb56a40715d8585c9e8cc7e635fd47e4e5",
+      "path": "src/trader/store/repos/paper.py"
+    },
+    {
+      "after_blob": "d5653fa24690839999e6c793eac5294035fa658a",
+      "after_sha256": "8c6f91c70b260342e7750517b2747222d9c8d3666751c461cd74294dea4abf29",
+      "before_blob": "b4e05fc857ae3482fa8077ffbed1e2f93a202971",
+      "path": "src/trader/store/repos/paper_risk.py"
+    },
+    {
+      "after_blob": "e4dce5cbd274171af92821579a00c8765ab6a22c",
+      "after_sha256": "859f6f0c55a1d81cab99da8118fb861c647a004891c728980e61b0ed98a4efb6",
+      "before_blob": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+      "path": "src/trader/sys/service/paper_entry_cancel.py"
+    },
+    {
+      "after_blob": "3b15f1d011005f041c7cbe15bfe1c63dec32c404",
+      "after_sha256": "812d8243c6ed46c8870f67c7d4bd09bcfe4f21c96ee2804e176b23aefc24832a",
+      "before_blob": "e3c57a730ed1d5f4c8313c8b8653a5553bac3d13",
+      "path": "src/trader/sys/service/paper_financial_source.py"
+    }
+  ],
+  "status": "DRAFT_CACHE_ONLY_ALL_SHARED_HELD"
+}

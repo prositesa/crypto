@@ -1,0 +1,10 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -1131,7 +1131,6 @@
+             return None
+         # Actual class objects and proved symbolic enum codes are not financial amounts.
+         # Numeric enum members and class-owned financial constants remain guarded.
+-        parent = ref.rsplit(".", 1)[0]
+         if declaration(ref) is not None:
+             return None
+         if symbolic_enum(node):

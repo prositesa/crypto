@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P14-ENTRY-ROLE-94EB70-XB-20261203",
+ "head": "94eb705feab1751cbfc2c90451a4b928da1c3bb4",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T13:51:48.417824+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 170832,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 96.3,
+   "tail": "{\"files\": 2948, \"directories\": 217, \"skipped\": 0}",
+   "files": 2948,
+   "directories": 217,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 40.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 176
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

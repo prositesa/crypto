@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/config/test_venue_key_intake_policy.py tests/safebox/consent/test_venue_key_intake_policy.py tests/safebox/approve/test_key_checks.py tests/safebox/test_p18_binance_uid.py tests/safebox/frozen/test_allowlist_pins_binance.py
+........................................................................ [ 61%]
+.............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_p18_binance_uid.py::test_original_builder_admits_exact_uid_get_and_documented_weight[BN-R-ACCOUNT-UID]", "kind": "failed", "fingerprint": "c3d81af2ab340b4d0fcf017266d4792b40c6fad96c502cffe30770c3552843e2", "lines": ["E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}
+...............                            [100%]
+=================================== FAILURES ===================================
+_ test_original_builder_admits_exact_uid_get_and_documented_weight[BN-R-ACCOUNT-UID] _
+src/trader_safebox/venues/common.py:255: in _str
+    if not isinstance(value, str) or (pattern is not None and not pattern.fullmatch(value)):
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^
+E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7388eb6cc130>
+
+The above exception was the direct cause of the following exception:
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: in collect_unraisable
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7388eb6cc130>: None
+=========================== short test summary info ============================
+FAILED tests/safebox/test_p18_binance_uid.py::test_original_builder_admits_exact_uid_get_and_documented_weight[BN-R-ACCOUNT-UID]
+1 failed, 116 passed in 13.31s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T16:02:36.749883+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 114164, "steps": {"snapshot": {"exit": 0, "seconds": 132.7, "tail": "{\"files\": 3193, \"directories\": 220, \"skipped\": 0}", "files": 3193, "directories": 220, "skipped": 0}, "install": {"exit": 0, "seconds": 6.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 116}, "deselected": 0, "failures": [{"id": "tests/safebox/test_p18_binance_uid.py::test_original_builder_admits_exact_uid_get_and_documented_weight[BN-R-ACCOUNT-UID]", "kind": "failed", "fingerprint": "c3d81af2ab340b4d0fcf017266d4792b40c6fad96c502cffe30770c3552843e2", "lines": ["E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/test_p18_binance_uid.py::test_original_builder_admits_exact_uid_get_and_documented_weight[BN-R-ACCOUNT-UID]
+RED DIAG-P18-POLICY-UID-8834-XB-20261203: pytest-B: 2 finding(s)

@@ -1,0 +1,58 @@
+{
+  "before": {
+    "src/trader/store/snapshots.py": "c4ae66b5a4ea37175c9a671b99e78124a5a0aea00b6b4c600cac0a16a7afe092",
+    "src/trader/store/snapshot_cycle.py": "86df68e32aea2e194b0c452d0e01f23a462853be3a30c776faa62e5087ca36ed",
+    "tests/unit/store/test_snapshot_cycle.py": "156a65a137ad29928e5b01ee6191640c4b0dfe1ee8b00bd4d83d1b738210b5f0"
+  },
+  "after": {
+    "src/trader/store/snapshots.py": "c4ae66b5a4ea37175c9a671b99e78124a5a0aea00b6b4c600cac0a16a7afe092",
+    "src/trader/store/snapshot_cycle.py": "86df68e32aea2e194b0c452d0e01f23a462853be3a30c776faa62e5087ca36ed",
+    "tests/unit/store/test_snapshot_cycle.py": "156a65a137ad29928e5b01ee6191640c4b0dfe1ee8b00bd4d83d1b738210b5f0"
+  },
+  "format_ast_unchanged": true,
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "src/trader/store/snapshots.py",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 2,
+      "stdout": "1 file left unchanged\n",
+      "stderr": "error: Failed to write src\\trader\\store\\snapshot_cycle.py: Access is denied. (os error 5)\nerror: Failed to write tests\\unit\\store\\test_snapshot_cycle.py: Access is denied. (os error 5)\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/snapshots.py",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "src/trader/store/snapshots.py",
+        "src/trader/store/snapshot_cycle.py",
+        "tests/unit/store/test_snapshot_cycle.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "behavior": "UNRUN"
+}

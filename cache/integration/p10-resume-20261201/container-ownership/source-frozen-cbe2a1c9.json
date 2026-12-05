@@ -1,0 +1,181 @@
+{
+  "actual_id_observation_schema": {
+    "actual_runtime_observations": "UNRUN; controls below are declared MODEL DATA",
+    "fields": [
+      "name",
+      "id",
+      "processing_deadline",
+      "cleanup_deadline",
+      "client_pid",
+      "client_exit",
+      "timed_out",
+      "retired",
+      "output_complete",
+      "client_forced",
+      "physical",
+      "errors",
+      "stop_errors"
+    ],
+    "log": "original run_container log path",
+    "physical_row": [
+      "operation",
+      "id",
+      "exit/stdout/stderr OR failure/detail"
+    ],
+    "prefix": "LINUX-GATE-CONTAINER ",
+    "raw_output_limit_per_physical_row": 1024,
+    "stages": [
+      "created",
+      "client_retired",
+      "retired or held"
+    ]
+  },
+  "branch": "codex/p10-container-ownership-e4de",
+  "cancel_and_errors": "first original failure, completed result, actual handles and stop failures retained; repeated cancel cannot substitute a normal outcome; incomplete custody is HELD",
+  "changed_original_definitions": [
+    "create_args",
+    "_docker",
+    "acquire_slot",
+    "ContainerOutcome",
+    "run_container",
+    "dependency_x86_main"
+  ],
+  "combined_posix_and_ownership_delta": {
+    "base": "7c03955405d725b9a5dbeb994dc61a5d4e88edfc",
+    "bytes": 50868,
+    "head": "cbe2a1c9a583dd7f884fa87e9ea75388e33a0469",
+    "paths": [
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_container_ownership.py",
+      "tests/unit/scaffold/test_dependency_resolve.py"
+    ],
+    "sha256": "6ce2a4aeb1137dc1976f5e25702b8323c691d3630b2a9da5c179e2cf39d052ed"
+  },
+  "control_horizons": {
+    "capture": "original owned file spool; no pipe reader thread",
+    "cleanup": "same processing_deadline + existing QUICK_TIMEOUT_S120",
+    "cli": "min(QUICK_TIMEOUT_S, remaining original deadline)",
+    "client_waits_and_timer_join": "remaining original deadline, cleanup steps clamped to QUICK120",
+    "processing": "admitted once after actual lease as host monotonic + original timeout_s",
+    "slot": "original start + SLOT_WAIT_S21600"
+  },
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-container-ownership-e4de",
+  "docker_delta": "timeout annotation int to float only; original body AST unchanged",
+  "git_commit_time": "2026-12-03T18:57:25+03:00",
+  "head": "cbe2a1c9a583dd7f884fa87e9ea75388e33a0469",
+  "input_mount_ownership": "same original TemporaryDirectory owner delete=False; cleaned only on actual instance retirement proof; held path is reported in summary.input_directory",
+  "old_build": {
+    "label": "BUILD-P10-CPU-DEPS-XB-20261203",
+    "old_name_actions": "NONE; no retroactive proof",
+    "physical_cleanup": "UNKNOWN",
+    "physical_id": "NOT_CAPTURED",
+    "removed": false,
+    "result": "RED/UNPROVEN",
+    "source": "7c03955405d725b9a5dbeb994dc61a5d4e88edfc",
+    "source_worktree": "HELD",
+    "tool_session": "40801 TERMINAL"
+  },
+  "original_unaffected_definitions_and_constants": "AST_EQUAL including annotated assignments",
+  "outcome": {
+    "appended_optional_fields": {
+      "container_id": null,
+      "retired": null
+    },
+    "original_fields_in_original_order": [
+      "name",
+      "exit_code",
+      "log",
+      "result",
+      "timed_out"
+    ],
+    "unknown_default_is_not_retirement_proof": true
+  },
+  "ownership_delta": {
+    "base": "7fe22e8fdd7aeed40436486da8a9f1dffff2deaa",
+    "bytes": 49018,
+    "head": "cbe2a1c9a583dd7f884fa87e9ea75388e33a0469",
+    "paths": [
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_container_ownership.py"
+    ],
+    "sha256": "a96ca1028ae51af54f9a7ac7183172e46636c70276c694203f6af0bfb066f0a1"
+  },
+  "p6_before": {
+    "ast_equal_to_ownership_before": [
+      "ContainerSpec",
+      "create_args",
+      "acquire_slot",
+      "ContainerOutcome",
+      "run_container"
+    ],
+    "head": "29658010d52d519845eff652621948b4fd510f28",
+    "other_p6_content": "not copied or modified"
+  },
+  "phase_accepted": false,
+  "physical_retirement_contract": [
+    "docker-create stdout is exact64hex actual ID retained in same original slot",
+    "production no AutoRemove and no foreign-name stale cleanup",
+    "client reaped, timer joined, original spool closed, completed result retained",
+    "exact-ID inspect proves stopped; unexpected running is stopped by same ID and held for missing output",
+    "exact-ID rm --volumes returns same ID",
+    "successful exact-ID filtered query returns empty before actual retired=True",
+    "no reused-name post-return inspection"
+  ],
+  "remote_head_verified": "cbe2a1c9a583dd7f884fa87e9ea75388e33a0469",
+  "required_next": "SAME integrated source review then ordinary official broad affected Gate B/A on maintained-lock controller before BUILD retry; no pre-gate waiver",
+  "runtime_linux_ssh_tests_jobs_started_by_this_repair": 0,
+  "schema": "P10_CONTAINER_OWNERSHIP_SOURCE_FROZEN_V1",
+  "source": [
+    {
+      "bytes": 348981,
+      "git_blob": "2a99a1ecb1d1942d1dc9c1c29e3e18b20c55ff87",
+      "path": "scripts/linux_gate.py",
+      "sha256": "5ecf7aa1579c9ba23e65862643ae433187c7661f1aec584f6adf6ca3a9e3e57f"
+    },
+    {
+      "bytes": 22821,
+      "git_blob": "2a962359aa1261f4fc2cab334bc4104e23dfd55e",
+      "path": "tests/unit/scaffold/test_container_ownership.py",
+      "sha256": "eaf0555d16746a83e8640b650d3f7c7533026eac03feff5dcc31af9f4389e006"
+    }
+  ],
+  "source_claim": "e46eb0efd1ebd9aa7279de07b6a1d193101ea1db",
+  "static_checks": {
+    "AST_compile_four": "EXIT0",
+    "embedded_compile": "EXIT0",
+    "embedded_resolver_sha256": "0f0c80d49c8f26b21950746bf26d398ab89a4c2647dd7e098da0c952dae7f895",
+    "ruff_check_three": "EXIT0",
+    "ruff_format_check_three": "EXIT0",
+    "strict_mypy_four_including_original_callers": "EXIT0"
+  },
+  "status": "SOURCE_FROZEN_SAME_REVIEW_PENDING",
+  "tests": {
+    "execution": "UNRUN",
+    "frozen_posix_current_cases": 25,
+    "frozen_posix_sha256": "f319a888f4da2d195bc2afb09f98343cdd9a4ed7464c27b782a9d2003e245706",
+    "new_functions": 16,
+    "new_static_model_cases": 18,
+    "nodes": [
+      "test_old_create_and_outcome_calls_preserve_defaults_without_claiming_retirement",
+      "test_retained_acquisition_waits_without_acting_on_another_occupied_slot",
+      "test_same_name_reuse_cannot_change_which_created_instance_is_retired",
+      "test_timeout_stops_only_the_created_id_and_keeps_the_original_admitted_horizon",
+      "test_completed_output_survives_the_original_interrupt_and_physical_cleanup",
+      "test_cleanup_failure_retains_the_completed_result_original_error_and_owned_id",
+      "test_cleanup_expiry_inside_the_driver_does_not_create_a_fresh_budget_or_release_slot",
+      "test_unknown_local_custody_keeps_the_created_instance_and_completed_data",
+      "test_client_start_failure_cleans_the_created_instance_and_keeps_its_original_error",
+      "test_dependency_consumer_uses_the_owned_proof_even_when_the_name_is_reused",
+      "test_missing_create_id_has_no_name_based_cleanup_fallback",
+      "test_failed_post_removal_proof_stays_unknown_without_inspecting_reused_name",
+      "test_client_exit_does_not_discard_unobserved_output_of_a_still_running_container",
+      "test_spool_close_failure_preserves_output_and_keeps_container_custody",
+      "test_repeated_interrupt_during_stop_keeps_first_cause_and_quiesces_only_the_owned_id",
+      "test_dependency_holds_its_actual_input_mount_until_the_same_instance_is_retired"
+    ],
+    "original_linux_gate_test_sha256": "845e298ff78ce07d63acf507ae70ba2c7dfeef45a165798d243e95d0ec8d6021"
+  },
+  "tree": "6cd8b9c7206a6cb752b393bcb54cd0dc866940a6",
+  "workflow_and_sync": "no canonical workflow edit; Root owns official sync and watcher; no helper attempt",
+  "working_tree_clean": true
+}

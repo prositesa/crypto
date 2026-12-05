@@ -1,0 +1,1604 @@
+diff --git a/src/trader_domain/cost_model.py b/src/trader_domain/cost_model.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_domain/cost_model.py
+@@ -0,0 +1,463 @@
++"""BT9 point-in-time cost estimates and labelled synthetic depth (pure L0).
++
++P12 PLAN4.4/BT9: p50/p90 spreads, p50/p10 depth, stale rows force STRESS,
++own-depth exponential decay, and ESTIMATED square-root fallback. Fallback formula:
++Toth et al arXiv1105.1694v3 Eq1 (observed2026-10-27); Y/volatility/volume are
++explicit method inputs, not this program's measured calibration. No builder, storage,
++network, execution refusal/slicing, settlement accounting or actor authority is built here.
++
++Synthetic quantities are QUOTE/base-equivalent units for existing walk_book only, not
++venue contract quantities. Family-to-settlement conversion and actual VenueCore integration
++remain separate. Money is Decimal/Fraction; sqrt/exp and existing book averages are labelled
++finite-precision model estimates. ExactRatio preserves those model terms, not observed PnL.
++P5's risk_money.CostTerms/loss_per_unit stay the pre-trade sizing authority; this model does
++not replace their conservative funding/fees or invent missing economic observations.
++"""
++
++from dataclasses import dataclass
++from decimal import Decimal, localcontext
++from enum import StrEnum
++from fractions import Fraction
++from itertools import pairwise
++from typing import Annotated, Literal, Self
++
++from pydantic import BeforeValidator, Field, ValidationInfo, model_validator
++
++from trader_domain.clock import NS_PER_S
++from trader_domain.data_manifest import InstrumentEpoch
++from trader_domain.exchange_models import Asset, PositionDirection
++from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
++from trader_domain.latency_model import Profile
++from trader_domain.learn_records import ExactRatio, LearningRawDecimal
++from trader_domain.learn_stats import LEARN_CTX, native_decimal
++from trader_domain.order_book import BookSide, BookState, BookView, walk_book
++from trader_domain.risk_inputs import LiquiditySource, liquidity_input_admissible
++from trader_domain.risk_intent import RiskBook
++
++D = Decimal
++BPS = 10_000
++DAY_NS = 86_400 * NS_PER_S
++BUCKET_NS = 900 * NS_PER_S
++BUCKETS_PER_DAY = DAY_NS // BUCKET_NS
++MAX_BANDS = 64
++MAX_CONSUMPTIONS = 1024
++Positive = Annotated[LearningRawDecimal, Field(gt=0)]
++Nonnegative = Annotated[LearningRawDecimal, Field(ge=0)]
++
++
++def _native_epoch(value: object, info: ValidationInfo) -> object:
++    if info.mode == "python":
++        if type(value) is not InstrumentEpoch:
++            raise ValueError("native cost epoch requires the existing typed InstrumentEpoch")
++        native_decimal(value.contract_multiplier)
++    return value
++
++
++Epoch = Annotated[InstrumentEpoch, BeforeValidator(_native_epoch)]
++
++
++class CostSource(StrEnum):
++    RECORDED_BOOK = "RECORDED_BOOK"
++    ARCHIVE_DEPTH = "ARCHIVE_DEPTH"
++    ARCHIVE_TICKER = "ARCHIVE_TICKER"
++    TERCILE_PRIOR = "TERCILE_PRIOR"
++
++
++class DepthPoint(LabModel):
++    """Cumulative quote notional at a touch-relative bps edge; never venue contract size."""
++
++    edge_bps: Annotated[LearningRawDecimal, Field(ge=0, lt=BPS)]
++    cumulative_quote: Nonnegative
++
++
++DepthCurve = Annotated[tuple[DepthPoint, ...], Field(max_length=MAX_BANDS)]
++
++
++def _curve_valid(curve: tuple[DepthPoint, ...]) -> None:
++    for left, right in pairwise(curve):
++        if left.edge_bps >= right.edge_bps or left.cumulative_quote > right.cumulative_quote:
++            raise ValueError("depth edges increase and cumulative notional never decreases")
++
++
++class CostTableRow(LabModel):
++    """Supplied quantiles/provenance. Their source rank/authenticity needs the real builder."""
++
++    model_version: Ref
++    row_ref: Ref
++    epoch: Epoch
++    quote_currency: Asset
++    bucket_utc: Annotated[int, Field(strict=True, ge=0, lt=BUCKETS_PER_DAY)]
++    measurement_end_ns: Nanoseconds
++    as_of_ns: Nanoseconds
++    available_ns: Nanoseconds
++    source: CostSource
++    liquidity_source: LiquiditySource
++    spread_p50_bps: Annotated[LearningRawDecimal, Field(ge=0, lt=2 * BPS)] | None
++    spread_p90_bps: Annotated[LearningRawDecimal, Field(ge=0, lt=2 * BPS)] | None
++    bid_p50: DepthCurve
++    ask_p50: DepthCurve
++    bid_p10: DepthCurve
++    ask_p10: DepthCurve
++
++    @model_validator(mode="after")
++    def _coverage(self) -> Self:
++        if not self.measurement_end_ns <= self.as_of_ns <= self.available_ns:
++            raise ValueError("source measurement/asof/availability is chronological")
++        if (
++            self.source is CostSource.TERCILE_PRIOR
++            and self.liquidity_source is not LiquiditySource.LIQUIDITY_PROXY
++        ):
++            raise ValueError("tercile prior is explicitly LIQUIDITY_PROXY")
++        if (
++            self.spread_p50_bps is not None
++            and self.spread_p90_bps is not None
++            and self.spread_p50_bps > self.spread_p90_bps
++        ):
++            raise ValueError("spread quantiles cannot reverse STRESS and BASE")
++        for curve in (self.bid_p50, self.ask_p50, self.bid_p10, self.ask_p10):
++            _curve_valid(curve)
++        for base, stress in ((self.bid_p50, self.bid_p10), (self.ask_p50, self.ask_p10)):
++            if tuple(x.edge_bps for x in base) != tuple(x.edge_bps for x in stress):
++                raise ValueError("depth p50/p10 use the same explicit grid")
++            if any(
++                a.cumulative_quote < b.cumulative_quote for a, b in zip(base, stress, strict=True)
++            ):
++                raise ValueError("depth p10 cannot exceed depth p50")
++        return self
++
++
++class CostPolicy(LabModel):
++    """Explicit versioned method data; registration/calibration/lowering are elsewhere."""
++
++    policy_ref: Ref
++    stress_multiple: Annotated[LearningRawDecimal, Field(ge=2)]
++    max_row_age_ns: Annotated[Nanoseconds, Field(gt=0)]
++    own_decay_ns: Annotated[Nanoseconds, Field(gt=0)]
++    impact_y: Positive
++
++
++class ImpactInputs(LabModel):
++    """Same-horizon daily volume and relative volatility, no missing-statistic zero fill."""
++
++    observation_ref: Ref
++    epoch: Epoch
++    quote_currency: Asset
++    window_start_ns: Nanoseconds
++    window_end_ns: Nanoseconds
++    available_ns: Nanoseconds
++    daily_quote_volume: Positive
++    daily_relative_volatility: Nonnegative
++
++    @model_validator(mode="after")
++    def _daily(self) -> Self:
++        if (
++            self.window_end_ns - self.window_start_ns != DAY_NS
++            or self.available_ns < self.window_end_ns
++        ):
++            raise ValueError("fallback facts share an explicit completed daily horizon")
++        return self
++
++
++class CostRequest(LabModel):
++    epoch: Epoch
++    quote_currency: Asset
++    decision_ns: Nanoseconds
++    side: PositionDirection
++    book: RiskBook
++    profile: Profile
++    reference_price: Positive
++    quote_notional: Positive
++    fee_rate: Annotated[LearningRawDecimal, Field(gt=-1, lt=1)]
++    funding_quote_cost: LearningRawDecimal
++    latency_drift_bps: Nonnegative
++    fallback: ImpactInputs | None
++
++    @model_validator(mode="after")
++    def _side(self) -> Self:
++        if self.side is PositionDirection.FLAT:
++            raise ValueError("cost estimates need the actual long/buy or short/sell side")
++        if not self.epoch.listed_at(self.decision_ns):
++            raise ValueError("cost request is inside the actual listed epoch")
++        return self
++
++
++class OwnConsumption(LabModel):
++    consumption_ref: Ref
++    epoch: Epoch
++    quote_currency: Asset
++    side: PositionDirection
++    timestamp_ns: Nanoseconds
++    quote_notional: Nonnegative
++
++    @model_validator(mode="after")
++    def _side(self) -> Self:
++        if self.side is PositionDirection.FLAT:
++            raise ValueError("own-depth debit has a known side")
++        return self
++
++
++@dataclass(frozen=True, slots=True)
++class CostBreakdown:
++    half_spread_bps: Decimal
++    slippage_bps: Decimal | None
++    impact_bps: Decimal | None
++    latency_drift_bps: Decimal
++    fee_quote: ExactRatio
++    funding_quote: ExactRatio
++    nonfee_quote: ExactRatio
++    model_total_quote: ExactRatio
++
++
++@dataclass(frozen=True, slots=True)
++class CostEstimate:
++    status: Literal["ESTIMATE", "UNKNOWN"]
++    method: Literal["SYNTHETIC_BOOK", "SQRT_FALLBACK"] | None
++    profile: Profile
++    currency: Asset
++    model_version: str
++    row_ref: str
++    policy_ref: str
++    source: CostSource
++    liquidity_source: LiquiditySource
++    reasons: tuple[str, ...]
++    terms: CostBreakdown | None
++
++
++def _display(value: Fraction) -> Decimal:
++    with localcontext(LEARN_CTX):
++        return D(value.numerator) / D(value.denominator)
++
++
++def _consumed_quote(
++    items: tuple[OwnConsumption, ...], request: CostRequest, policy: CostPolicy
++) -> Decimal:
++    if type(items) is not tuple or len(items) > MAX_CONSUMPTIONS:
++        raise ValueError("own-depth history is an explicit bounded immutable tuple")
++    rows = tuple(OwnConsumption.model_validate(x) for x in items)
++    if len({x.consumption_ref for x in rows}) != len(rows):
++        raise ValueError("own-depth history cannot duplicate a debit")
++    with localcontext(LEARN_CTX):
++        total = D(0)
++        for row in rows:
++            if row.epoch != request.epoch or row.quote_currency != request.quote_currency:
++                raise ValueError("own-depth history binds the exact epoch and quote unit")
++            if row.timestamp_ns > request.decision_ns:
++                raise ValueError("own-depth history cannot contain future debits")
++            if row.side is request.side:
++                elapsed = request.decision_ns - row.timestamp_ns
++                total += row.quote_notional * (-D(elapsed) / policy.own_decay_ns).exp()
++        return total
++
++
++def _levels(
++    curve: tuple[DepthPoint, ...],
++    *,
++    price: Decimal,
++    side: BookSide,
++    spread: Decimal,
++    consumed: Decimal,
++) -> tuple[tuple[Decimal, Decimal], ...]:
++    sign = 1 if side is BookSide.ASK else -1
++    touch = Fraction(price) * (1 + sign * Fraction(spread) / (2 * BPS))
++    previous = Fraction(0)
++    result = []
++    for point in curve:
++        cumulative = max(Fraction(0), Fraction(point.cumulative_quote) - Fraction(consumed))
++        increment = cumulative - previous
++        previous = cumulative
++        if increment == 0:
++            continue
++        level_price = touch * (1 + sign * Fraction(point.edge_bps) / BPS)
++        result.append((_display(level_price), _display(increment / level_price)))
++    return tuple(result)
++
++
++def _synthetic_walk(
++    row: CostTableRow, request: CostRequest, *, profile: Profile, spread: Decimal, consumed: Decimal
++) -> Decimal | None:
++    curve = (
++        (row.ask_p50 if profile is Profile.BASE else row.ask_p10)
++        if request.side is PositionDirection.LONG
++        else (row.bid_p50 if profile is Profile.BASE else row.bid_p10)
++    )
++    side = BookSide.ASK if request.side is PositionDirection.LONG else BookSide.BID
++    levels = _levels(
++        curve, price=request.reference_price, side=side, spread=spread, consumed=consumed
++    )
++    if not levels:
++        return None
++    # Internal synthetic shell only: zeros are NOT venue update ids. Never exported as MarketView.
++    view = BookView(
++        symbol=request.epoch.key.symbol,
++        version=0,
++        last_update_id=0,
++        state=BookState.SEEDED,
++        bids=levels if side is BookSide.BID else (),
++        asks=levels if side is BookSide.ASK else (),
++        bid_frontier=levels[-1][0] if side is BookSide.BID else None,
++        ask_frontier=levels[-1][0] if side is BookSide.ASK else None,
++        known_depth_bps_bid=None,
++        known_depth_bps_ask=None,
++        complete_bid=False,
++        complete_ask=False,
++    )
++    walked = walk_book(view, side, request.quote_notional)
++    if not walked.complete or walked.avg_price is None:
++        return None
++    sign = 1 if request.side is PositionDirection.LONG else -1
++    gross = sign * (Fraction(walked.avg_price) / Fraction(request.reference_price) - 1) * BPS
++    return _display(max(Fraction(0), gross - Fraction(spread) / 2))
++
++
++def _fallback_impact(request: CostRequest, policy: CostPolicy) -> Decimal | None:
++    if request.fallback is None:
++        return None
++    data = ImpactInputs.model_validate(request.fallback)
++    if (
++        data.epoch != request.epoch
++        or data.quote_currency != request.quote_currency
++        or data.available_ns > request.decision_ns
++    ):
++        raise ValueError(
++            "fallback volume/volatility binds epoch, quote unit and point-in-time availability"
++        )
++    with localcontext(LEARN_CTX):
++        return (
++            policy.impact_y
++            * data.daily_relative_volatility
++            * (request.quote_notional / data.daily_quote_volume).sqrt()
++            * BPS
++        )
++
++
++def _unknown(
++    row: CostTableRow,
++    request: CostRequest,
++    policy: CostPolicy,
++    profile: Profile,
++    reasons: tuple[str, ...],
++) -> CostEstimate:
++    return CostEstimate(
++        "UNKNOWN",
++        None,
++        profile,
++        request.quote_currency,
++        row.model_version,
++        row.row_ref,
++        policy.policy_ref,
++        row.source,
++        row.liquidity_source,
++        reasons,
++        None,
++    )
++
++
++def _stress_floor(
++    row: CostTableRow,
++    order: CostRequest,
++    policy: CostPolicy,
++    consumed: Decimal,
++    slip: Decimal | None,
++    impact: Decimal | None,
++) -> tuple[Decimal | None, Decimal | None, bool]:
++    if row.spread_p50_bps is None:
++        return slip, impact, False
++    base_slip = _synthetic_walk(
++        row, order, profile=Profile.BASE, spread=row.spread_p50_bps, consumed=consumed
++    )
++    baseline = base_slip if base_slip is not None else _fallback_impact(order, policy)
++    current = slip if slip is not None else impact
++    if baseline is not None and current is not None and current < baseline:
++        return (baseline, impact, True) if slip is not None else (slip, baseline, True)
++    return slip, impact, False
++
++
++def _execution_fraction(slip: Decimal | None, impact: Decimal | None) -> Fraction:
++    value = slip if slip is not None else impact
++    if value is None:
++        raise ValueError("unknown execution cost cannot be replaced by zero")
++    return Fraction(value)
++
++
++def estimate_cost(
++    row: CostTableRow,
++    order: CostRequest,
++    policy: CostPolicy,
++    *,
++    prior_consumptions: tuple[OwnConsumption, ...],
++) -> CostEstimate:
++    """Estimated quote cost only. Nothing here is a risk verdict or permission to dispatch."""
++    data, request, spec = (
++        CostTableRow.model_validate(row),
++        CostRequest.model_validate(order),
++        CostPolicy.model_validate(policy),
++    )
++    if data.epoch != request.epoch or data.quote_currency != request.quote_currency:
++        raise ValueError("cost row belongs to the exact instrument epoch and quote currency")
++    if data.available_ns > request.decision_ns or data.as_of_ns > request.decision_ns:
++        raise ValueError("a future cost observation cannot be fitted to an earlier trade")
++    if data.bucket_utc != (request.decision_ns % DAY_NS) // BUCKET_NS:
++        raise ValueError("cost row matches the actual fifteen-minute UTC bucket")
++    if not liquidity_input_admissible(request.book, data.liquidity_source):
++        return _unknown(data, request, spec, request.profile, ("LIQUIDITY_PROXY_NOT_ADMISSIBLE",))
++    profile = request.profile
++    reasons = []
++    if request.decision_ns - data.as_of_ns > spec.max_row_age_ns:
++        profile = Profile.STRESS
++        reasons.append("COSTS_OUT_OF_WINDOW")
++    if data.source is CostSource.TERCILE_PRIOR:
++        reasons.append("ESTIMATED_TERCILE_PRIOR")
++    spread = data.spread_p50_bps if profile is Profile.BASE else data.spread_p90_bps
++    if spread is None:
++        return _unknown(data, request, spec, profile, (*reasons, "SPREAD_UNKNOWN"))
++    consumed = _consumed_quote(prior_consumptions, request, spec)
++    with localcontext(LEARN_CTX):
++        slip = _synthetic_walk(data, request, profile=profile, spread=spread, consumed=consumed)
++        impact = None
++        method: Literal["SYNTHETIC_BOOK", "SQRT_FALLBACK"] = "SYNTHETIC_BOOK"
++        if slip is None:
++            impact = _fallback_impact(request, spec)
++            if impact is None:
++                return _unknown(
++                    data, request, spec, profile, (*reasons, "DEPTH_OR_FALLBACK_UNKNOWN")
++                )
++            method = "SQRT_FALLBACK"
++            reasons.append("ESTIMATED_SQRT_FALLBACK")
++        if profile is Profile.STRESS:
++            slip, impact, floored = _stress_floor(data, request, spec, consumed, slip, impact)
++            if floored:
++                reasons.append("STRESS_BASE_EXECUTION_FLOOR")
++        multiple = Fraction(spec.stress_multiple) if profile is Profile.STRESS else Fraction(1)
++        half = Fraction(spread) / 2
++        execution = _execution_fraction(slip, impact)
++        nonfee = (
++            Fraction(request.quote_notional)
++            * (half + execution + Fraction(request.latency_drift_bps))
++            * multiple
++            / BPS
++        )
++        fee = Fraction(request.quote_notional) * Fraction(request.fee_rate)
++        funding = Fraction(request.funding_quote_cost)
++        terms = CostBreakdown(
++            _display(half * multiple),
++            None if slip is None else _display(Fraction(slip) * multiple),
++            None if impact is None else _display(Fraction(impact) * multiple),
++            _display(Fraction(request.latency_drift_bps) * multiple),
++            ExactRatio.of(fee),
++            ExactRatio.of(funding),
++            ExactRatio.of(nonfee),
++            ExactRatio.of(fee + funding + nonfee),
++        )
++        return CostEstimate(
++            "ESTIMATE",
++            method,
++            profile,
++            request.quote_currency,
++            data.model_version,
++            data.row_ref,
++            spec.policy_ref,
++            data.source,
++            data.liquidity_source,
++            tuple(reasons),
++            terms,
++        )
+diff --git a/src/trader_domain/data_manifest.py b/src/trader_domain/data_manifest.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_domain/data_manifest.py
+@@ -0,0 +1,181 @@
++"""P12 BT1 point-in-time epochs and a declared-data Merkle manifest (pure L0).
++
++Hashes identify supplied bytes, not authenticity or completeness of an archive. Verification
++of downloaded bytes and discovery of delisted instruments remain actual reader/producer work.
++An epoch interval is [listed_from_ns, listed_to_ns); a dead bar cannot resurrect it.
++"""
++
++import hashlib
++from itertools import pairwise
++from typing import Annotated, Self
++
++from pydantic import Field, StrictBool, StrictInt, model_validator
++
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.contract_family import ContractFamily
++from trader_domain.lab_vocab import LabLabel, LabModel, Nanoseconds, RawDecimal, Ref
++from trader_domain.risk_records import Sha256Hex, plain_object
++from trader_domain.venues import InstrumentKey
++
++_LOWEST_PRINTABLE_CODEPOINT = 32
++
++
++class InstrumentEpoch(LabModel):
++    key: InstrumentKey
++    family: ContractFamily
++    epoch_id: Ref
++    listed_from_ns: Nanoseconds
++    listed_to_ns: Nanoseconds | None
++    contract_multiplier: Annotated[RawDecimal, Field(gt=0)]
++    source_ref: Ref
++    source_sha256: Sha256Hex
++
++    @model_validator(mode="after")
++    def _interval(self) -> Self:
++        InstrumentKey(self.key.segment, self.key.symbol)
++        if self.listed_to_ns is not None and self.listed_to_ns <= self.listed_from_ns:
++            raise ValueError("instrument epoch must have a positive listed interval")
++        return self
++
++    def listed_at(self, timestamp_ns: int) -> bool:
++        if type(timestamp_ns) is not int or timestamp_ns < 0:
++            raise ValueError("epoch query uses an explicit nonnegative exchange timestamp")
++        return self.listed_from_ns <= timestamp_ns and (
++            self.listed_to_ns is None or timestamp_ns < self.listed_to_ns
++        )
++
++
++class UniverseRecord(LabModel):
++    timestamp_ns: Nanoseconds
++    epoch_ids: tuple[Ref, ...]
++    complete: StrictBool
++    source_ref: Ref
++    source_sha256: Sha256Hex
++
++    @model_validator(mode="after")
++    def _unique_epochs(self) -> Self:
++        if tuple(sorted(dict.fromkeys(self.epoch_ids))) != self.epoch_ids:
++            raise ValueError("universe epoch ids occur once in lexical order")
++        return self
++
++
++class ManifestFile(LabModel):
++    name: Ref
++    sha256: Sha256Hex
++    size_bytes: Annotated[StrictInt, Field(ge=0)]
++    epoch_ids: tuple[Ref, ...]
++    start_ns: Nanoseconds
++    end_ns: Nanoseconds
++
++    @model_validator(mode="after")
++    def _file_identity(self) -> Self:
++        if (
++            self.name.startswith("/")
++            or "\\" in self.name
++            or ":" in self.name
++            or any(part in ("", ".", "..") for part in self.name.split("/"))
++            or any(ord(char) < _LOWEST_PRINTABLE_CODEPOINT for char in self.name)
++        ):
++            raise ValueError("manifest file name is a regular relative archive name")
++        if self.start_ns >= self.end_ns:
++            raise ValueError("manifest file interval is nonempty and half open")
++        if not self.epoch_ids or tuple(sorted(dict.fromkeys(self.epoch_ids))) != self.epoch_ids:
++            raise ValueError("manifest file names its unique epochs in lexical order")
++        return self
++
++
++class DataManifest(LabModel):
++    """Merkle v1: tagged SHA256 leaves, 0x01 parents, odd final child duplicated."""
++
++    format_version: Annotated[StrictInt, Field(ge=1, le=1)] = 1
++    epochs: tuple[InstrumentEpoch, ...]
++    files: tuple[ManifestFile, ...]
++    universes: tuple[UniverseRecord, ...]
++    labels: tuple[LabLabel, ...]
++
++    @model_validator(mode="after")
++    def _references_and_epochs(self) -> Self:
++        epochs = {epoch.epoch_id: epoch for epoch in self.epochs}
++        if not epochs or len(epochs) != len(self.epochs):
++            raise ValueError("manifest contains distinct epoch ids")
++        if not self.files or len({item.name for item in self.files}) != len(self.files):
++            raise ValueError("manifest contains distinct supplied file names")
++        if tuple(sorted(self.epochs, key=lambda item: item.epoch_id)) != self.epochs:
++            raise ValueError("manifest epochs use lexical id order")
++        if tuple(sorted(self.files, key=lambda item: item.name)) != self.files:
++            raise ValueError("manifest files use lexical name order")
++        self._nonoverlapping_epochs()
++        for item in self.files:
++            if any(epoch not in epochs for epoch in item.epoch_ids):
++                raise ValueError("file references an absent instrument epoch")
++        self._universes(epochs)
++        if tuple(label for label in LabLabel if label in self.labels) != self.labels:
++            raise ValueError("manifest labels occur once in S8 catalogue order")
++        if (
++            any(not item.complete for item in self.universes)
++            and LabLabel.SURVIVORSHIP_RISK not in self.labels
++        ):
++            raise ValueError("incomplete universe snapshots retain SURVIVORSHIP_RISK")
++        return self
++
++    def _nonoverlapping_epochs(self) -> None:
++        ordered = sorted(self.epochs, key=lambda item: (item.key.text, item.listed_from_ns))
++        for previous, current in pairwise(ordered):
++            if previous.key == current.key and (
++                previous.listed_to_ns is None or current.listed_from_ns < previous.listed_to_ns
++            ):
++                raise ValueError("epochs of the same actual instrument do not overlap")
++
++    def _universes(self, epochs: dict[str, InstrumentEpoch]) -> None:
++        times = tuple(item.timestamp_ns for item in self.universes)
++        if tuple(sorted(dict.fromkeys(times))) != times:
++            raise ValueError("universe snapshots use distinct increasing exchange timestamps")
++        for item in self.universes:
++            if any(
++                epoch not in epochs or not epochs[epoch].listed_at(item.timestamp_ns)
++                for epoch in item.epoch_ids
++            ):
++                raise ValueError("a universe snapshot references only then-listed epochs")
++            active = tuple(
++                sorted(
++                    epoch.epoch_id for epoch in self.epochs if epoch.listed_at(item.timestamp_ns)
++                )
++            )
++            if item.complete and item.epoch_ids != active:
++                raise ValueError(
++                    "a declared complete snapshot includes every known then-listed epoch"
++                )
++
++    @property
++    def data_manifest_hash(self) -> str:
++        """Changes in epochs, data, snapshots or labels all change the declared root."""
++        leaves = [
++            hashlib.sha256(b"\x00" + canonical_bytes(["manifest-v1", list(self.labels)])).digest()
++        ]
++        for tag, records in (
++            ("epoch", self.epochs),
++            ("file", self.files),
++            ("universe", self.universes),
++        ):
++            leaves.extend(
++                hashlib.sha256(b"\x00" + canonical_bytes([tag, plain_object(record)])).digest()
++                for record in records
++            )
++        while len(leaves) > 1:
++            if len(leaves) % 2:
++                leaves.append(leaves[-1])
++            leaves = [
++                hashlib.sha256(b"\x01" + leaves[index] + leaves[index + 1]).digest()
++                for index in range(0, len(leaves), 2)
++            ]
++        return leaves[0].hex()
++
++    def verify_file(self, name: str, data: bytes) -> bool:
++        """Verify supplied bytes only; no filesystem or fetching side effects."""
++        item = next((item for item in self.files if item.name == name), None)
++        return (
++            item is not None
++            and type(data) is bytes
++            and len(data) == item.size_bytes
++            and hashlib.sha256(data).hexdigest() == item.sha256
++        )
+diff --git a/src/trader_domain/calibration_reference.py b/src/trader_domain/calibration_reference.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_domain/calibration_reference.py
+@@ -0,0 +1,289 @@
++"""Prospective model operands and native fill association; no observed-cost invention.
++
++BT19 reference cost is a recorded-book walk at t_m, or a real LIVE fill paired
++with its PAPER twin. P12 CostEstimate is the MODEL leg only. This record keeps
++its exact quote terms and notional without inventing a Decimal bps conversion,
++L2 reference, bucket, quality, statistical bound or calibration label.
++"""
++
++from __future__ import annotations
++
++from enum import StrEnum
++from typing import TYPE_CHECKING, Annotated
++
++from pydantic import Field, TypeAdapter, model_validator
++
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.cost_model import (
++    CostEstimate,
++    CostPolicy,
++    CostRequest,
++    CostTableRow,
++    OwnConsumption,
++    estimate_cost,
++)
++from trader_domain.exec_journal import DispatchRecord
++from trader_domain.fill_calibration import CalibBucket, OrderKind
++from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
++from trader_domain.paper_results import PaperResultBatch, PaperResultQuality
++from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
++from trader_domain.venue_core import CoreFill, CoreFillAudit
++from trader_domain.venues import InstrumentKey
++
++if TYPE_CHECKING:
++    from trader_domain.learn_records import ExactRatio
++
++
++class CostReferenceReason(StrEnum):
++    SOURCE_CUT_MISSING = "SOURCE_CUT_MISSING"
++    SOURCE_NOT_AVAILABLE_AT_DECISION = "SOURCE_NOT_AVAILABLE_AT_DECISION"
++    COST_ROW_NOT_AVAILABLE_AT_DECISION = "COST_ROW_NOT_AVAILABLE_AT_DECISION"
++    BUCKET_MISSING = "BUCKET_MISSING"
++    MANUAL = "MANUAL"
++    MODEL_UNKNOWN = "MODEL_UNKNOWN"
++    RESULT_UNKNOWN = "RESULT_UNKNOWN"
++    RESULT_INCOMPLETE = "RESULT_INCOMPLETE"
++    FILL_MISSING = "FILL_MISSING"
++    FILL_AUDIT_MISSING = "FILL_AUDIT_MISSING"
++    FILL_CONTEXT_MISMATCH = "FILL_CONTEXT_MISMATCH"
++    FILL_BEFORE_DECISION = "FILL_BEFORE_DECISION"
++    BUCKET_FILL_MISMATCH = "BUCKET_FILL_MISMATCH"
++    PROFILE_MISMATCH = "PROFILE_MISMATCH"
++    REFERENCE_COST_UNAVAILABLE = "REFERENCE_COST_UNAVAILABLE"
++    BPS_BOUNDARY_UNAVAILABLE = "BPS_BOUNDARY_UNAVAILABLE"
++
++
++class CalibrationSourceCut(LabModel):
++    """Original producer coordinates, not an L2 book or a producer authority."""
++
++    source_ref: Ref
++    key: InstrumentKey
++    book: RiskBook
++    exchange_ns: Nanoseconds
++    available_utc_ns: Nanoseconds
++    received_mono_ns: Nanoseconds
++    book_sequence: Nanoseconds | None
++
++
++class CalibrationCostInputs(LabModel):
++    """The original immutable P12 inputs BEFORE dispatch, retained without recosting."""
++
++    row: CostTableRow
++    request: CostRequest
++    policy: CostPolicy
++    prior_consumptions: tuple[OwnConsumption, ...]
++
++
++class ProspectiveCostReference(LabModel):
++    reference_id: Ref
++    intent: TradeIntent
++    dispatch: DispatchRecord
++    inputs: CalibrationCostInputs
++    source_cut: CalibrationSourceCut | None
++    bucket: CalibBucket | None
++    estimate: CostEstimate | None
++    reasons: tuple[CostReferenceReason, ...]
++
++    @model_validator(mode="after")
++    def associated(self) -> ProspectiveCostReference:
++        _association(self.intent, self.dispatch, self.inputs)
++        return self
++
++    @property
++    def model_quote_cost(self) -> ExactRatio | None:
++        terms = None if self.estimate is None else self.estimate.terms
++        return None if terms is None else terms.model_total_quote
++
++
++AnnotatedSequence = Annotated[int, Field(strict=True, ge=1)]
++
++
++class CostReferenceJoin(LabModel):
++    """Exact MODEL/fill DATA only; missing reference/bps never becomes a sample."""
++
++    reference: ProspectiveCostReference
++    paper_event_id: Ref
++    paper_sequence: AnnotatedSequence
++    paper_revision: AnnotatedSequence
++    quality: PaperResultQuality
++    fill_index: Nanoseconds
++    fill: CoreFill | None
++    fill_audit: CoreFillAudit | None
++    reasons: tuple[CostReferenceReason, ...]
++
++
++def _association(
++    intent: TradeIntent, dispatch: DispatchRecord, inputs: CalibrationCostInputs
++) -> None:
++    request, row = inputs.request, inputs.row
++    if (
++        intent.book is not RiskBook.PAPER
++        or dispatch.scope.book is not RiskBook.PAPER
++        or request.book is not RiskBook.PAPER
++        or dispatch.key.intent_id != intent.intent_id
++        or dispatch.instrument != request.epoch.key
++        or row.epoch != request.epoch
++        or row.quote_currency != request.quote_currency
++        or intent.venue is not dispatch.instrument.segment
++        or intent.symbol != dispatch.instrument.symbol
++        or dispatch.family is not request.epoch.family
++        or dispatch.origin.value != intent.origin.value
++        or dispatch.side is None
++        or dispatch.side.value != ("BUY" if request.side.value == "LONG" else "SELL")
++        or (intent.entry_direction is not None and request.side is not intent.entry_direction)
++    ):
++        raise ValueError("original PAPER intent/dispatch/model units and listing must agree")
++
++
++def prepare_cost_reference(
++    reference_id: str,
++    intent: TradeIntent,
++    dispatch: DispatchRecord,
++    inputs: CalibrationCostInputs,
++    *,
++    source_cut: CalibrationSourceCut | None,
++    bucket: CalibBucket | None,
++) -> ProspectiveCostReference:
++    """Call the ORIGINAL estimator once before dispatch, with explicit absent facts."""
++    _association(intent, dispatch, inputs)
++    reasons: list[CostReferenceReason] = []
++    decision = inputs.request.decision_ns
++    if source_cut is None:
++        reasons.append(CostReferenceReason.SOURCE_CUT_MISSING)
++    elif source_cut.key != dispatch.instrument or source_cut.book is not intent.book:
++        raise ValueError("original source cut belongs to the same PAPER instrument")
++    elif source_cut.available_utc_ns > decision or source_cut.exchange_ns > decision:
++        reasons.append(CostReferenceReason.SOURCE_NOT_AVAILABLE_AT_DECISION)
++    if bucket is None:
++        reasons.append(CostReferenceReason.BUCKET_MISSING)
++    elif bucket.family is not inputs.request.epoch.family:
++        raise ValueError("original bucket family differs from the model instrument epoch")
++    if max(inputs.row.as_of_ns, inputs.row.available_ns) > decision:
++        reasons.append(CostReferenceReason.COST_ROW_NOT_AVAILABLE_AT_DECISION)
++    if intent.origin is IntentOrigin.MANUAL:
++        reasons.append(CostReferenceReason.MANUAL)
++    estimate = None
++    if not reasons:
++        estimate = estimate_cost(
++            inputs.row,
++            inputs.request,
++            inputs.policy,
++            prior_consumptions=inputs.prior_consumptions,
++        )
++        if estimate.status == "UNKNOWN":
++            reasons.append(CostReferenceReason.MODEL_UNKNOWN)
++    return ProspectiveCostReference(
++        reference_id=reference_id,
++        intent=intent,
++        dispatch=dispatch,
++        inputs=inputs,
++        source_cut=source_cut,
++        bucket=bucket,
++        estimate=estimate,
++        reasons=tuple(reasons),
++    )
++
++
++def _fill(
++    reference: ProspectiveCostReference, result: PaperResultBatch, index: int
++) -> tuple[CoreFill | None, CoreFillAudit | None, tuple[CostReferenceReason, ...]]:
++    engines = tuple(
++        row for row in result.saved.transition.state.engines
++        if row.profile.key == reference.dispatch.instrument
++    )
++    if len(engines) != 1 or index >= len(engines[0].fills):
++        return None, None, (CostReferenceReason.FILL_MISSING,)
++    contexts = tuple(
++        row for row in result.saved.transition.state.contexts
++        if row.dispatch_key == reference.dispatch.key
++    )
++    if len(contexts) != 1 or (
++        contexts[0].origin != reference.intent.origin.value
++        or contexts[0].decision_id != reference.intent.decision_id
++        or contexts[0].strategy_version_id != reference.intent.strategy_version_id
++    ):
++        return None, None, (CostReferenceReason.FILL_CONTEXT_MISMATCH,)
++    engine = engines[0]
++    fill = engine.fills[index]
++    orders = tuple(row for row in engine.orders if row.order_id == fill.order_id)
++    if (
++        len(orders) != 1
++        or orders[0].request.dispatch_key != reference.dispatch.key
++        or orders[0].request.client_id != reference.dispatch.client_id
++    ):
++        return None, None, (CostReferenceReason.FILL_MISSING,)
++    audits = tuple(row for row in engine.fill_audits if row.fill_index == index)
++    if len(audits) != 1:
++        return fill, None, (CostReferenceReason.FILL_AUDIT_MISSING,)
++    audit = audits[0]
++    reasons = []
++    if fill.utc_ns < reference.inputs.request.decision_ns:
++        reasons.append(CostReferenceReason.FILL_BEFORE_DECISION)
++    if reference.estimate is not None and audit.profile != reference.estimate.profile.value:
++        reasons.append(CostReferenceReason.PROFILE_MISMATCH)
++    bucket = reference.bucket
++    if bucket is not None and (
++        (bucket.order_kind is OrderKind.MAKER and not fill.maker)
++        or (bucket.order_kind is OrderKind.TAKER and fill.maker)
++    ):
++        reasons.append(CostReferenceReason.BUCKET_FILL_MISMATCH)
++    return fill, audit, tuple(reasons)
++
++
++def join_cost_reference(
++    reference: ProspectiveCostReference, result: PaperResultBatch, *, fill_index: int
++) -> CostReferenceJoin:
++    """Associate only the actual saved fill. The caller supplies the FRESH quality cut.
++
++    No latest market read, PnL/fee reconstruction or planned-as-observed conversion
++    occurs here. A later genuine t_m reference and original numeric boundary are
++    needed before these facts can form a CalibrationObservation.
++    """
++    if type(fill_index) is not int or fill_index < 0:
++        raise ValueError("original nonnegative fill index required")
++    if result.saved.transition.scope != reference.dispatch.scope:
++        raise ValueError("actual PAPER result belongs to the original dispatch scope")
++    reasons = list(reference.reasons)
++    fill, audit = None, None
++    if result.quality is PaperResultQuality.UNKNOWN:
++        reasons.append(CostReferenceReason.RESULT_UNKNOWN)
++    elif result.quality is PaperResultQuality.INCOMPLETE:
++        reasons.append(CostReferenceReason.RESULT_INCOMPLETE)
++    elif reference.intent.origin is not IntentOrigin.MANUAL:
++        fill, audit, missing = _fill(reference, result, fill_index)
++        reasons.extend(missing)
++    reasons.extend((
++        CostReferenceReason.REFERENCE_COST_UNAVAILABLE,
++        CostReferenceReason.BPS_BOUNDARY_UNAVAILABLE,
++    ))
++    return CostReferenceJoin(
++        reference=reference,
++        paper_event_id=result.saved.event_id,
++        paper_sequence=result.saved.sequence,
++        paper_revision=result.saved.revision,
++        quality=result.quality,
++        fill_index=fill_index,
++        fill=fill,
++        fill_audit=audit,
++        reasons=tuple(reasons),
++    )
++
++
++def encode_cost_reference(value: ProspectiveCostReference, *, max_bytes: int) -> bytes:
++    if type(max_bytes) is not int or max_bytes <= 0:
++        raise ValueError("explicit positive cost-reference wire budget required")
++    encoded = canonical_bytes(loads_strict(TypeAdapter(ProspectiveCostReference).dump_json(value)))
++    if len(encoded) > max_bytes:
++        raise ValueError("prospective cost-reference payload exceeds its original budget")
++    return encoded
++
++
++def decode_cost_reference(raw: bytes, *, max_bytes: int) -> ProspectiveCostReference:
++    if type(max_bytes) is not int or max_bytes <= 0 or type(raw) is not bytes:
++        raise ValueError("bounded original cost-reference bytes required")
++    if not 0 < len(raw) <= max_bytes:
++        raise ValueError("prospective cost-reference payload exceeds its original budget")
++    value = ProspectiveCostReference.from_bytes(raw)
++    if encode_cost_reference(value, max_bytes=max_bytes) != raw:
++        raise ValueError("original canonical cost-reference bytes required")
++    return value
+diff --git a/src/trader/sys/service/paper_calibration_reference.py b/src/trader/sys/service/paper_calibration_reference.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader/sys/service/paper_calibration_reference.py
+@@ -0,0 +1,203 @@
++"""SAME Core FULL audit custody for prospective PAPER cost MODEL operands.
++
++The caller awaits register_before_dispatch BEFORE original PRIMARY TX1/send.
++This DATA publisher grants no dispatch, fill, quality, L2 reference or LE1 bound.
++No table/financial writer is created and no existing native actor is modified.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass
++from typing import TYPE_CHECKING, Final
++
++from trader.store.audit_db import AuditContext, AuditLog
++from trader.store.settings import SynchronousMode
++from trader_domain.calibration_reference import (
++    ProspectiveCostReference,
++    decode_cost_reference,
++    encode_cost_reference,
++)
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.risk_intent import RiskBook
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from trader.store.connection import WriterConnection
++    from trader.store.writer_thread import WriterThread
++
++PAPER_COST_REFERENCE_V1: Final = "PAPER_PROSPECTIVE_COST_REFERENCE_V1"
++_COMPONENT: Final = "paper_calibration_reference"
++
++
++@dataclass(frozen=True, slots=True)
++class StoredCostReference:
++    reference: ProspectiveCostReference
++    audit_sequence: int
++    payload_sha256: str
++
++
++class PaperCalibrationReferences:
++    """Borrow one actual Core FULL owner; retain actual ACK on interruption."""
++
++    def __init__(self, owner: WriterThread, *, actor: str, max_payload_bytes: int) -> None:
++        if (
++            owner.settings.path.name != "core.db"
++            or owner.settings.synchronous is not SynchronousMode.FULL
++        ):
++            raise ValueError("prospective cost DATA requires the original Core FULL writer")
++        if type(actor) is not str or not actor:
++            raise ValueError("original actor is required")
++        if type(max_payload_bytes) is not int or max_payload_bytes <= 0:
++            raise ValueError("explicit positive original payload budget required")
++        self._owner, self._maximum = owner, max_payload_bytes
++        self._context = AuditContext(actor, _COMPONENT, RiskBook.PAPER)
++        self._busy = False
++        self._receipt: StoredCostReference | None = None
++        self._error: BaseException | None = None
++
++    @property
++    def pending(self) -> bool:
++        return self._busy
++
++    @property
++    def receipt(self) -> StoredCostReference | None:
++        return self._receipt
++
++    @property
++    def error(self) -> BaseException | None:
++        return self._error
++
++    def _check(self, deadline_ns: int) -> None:
++        if type(deadline_ns) is not int or self._owner.clock.monotonic_ns() >= deadline_ns:
++            raise TimeoutError("original prospective-cost deadline expired")
++
++    def _payload(self, reference: ProspectiveCostReference) -> tuple[dict[str, object], str]:
++        raw = encode_cost_reference(reference, max_bytes=self._maximum)
++        payload: dict[str, object] = {
++            "kind": PAPER_COST_REFERENCE_V1,
++            "reference_id": reference.reference_id,
++            "reference_json": raw.decode("ascii"),
++        }
++        encoded = canonical_bytes(payload)
++        if len(encoded) > self._maximum:
++            raise ValueError("original audit payload exceeds its explicit byte budget")
++        return payload, encoded.decode("ascii")
++
++    def _decode(self, row: tuple[object, ...]) -> StoredCostReference:
++        sequence, payload, digest = row[:3]
++        if type(sequence) is not int or type(payload) is not str or type(digest) is not str:
++            raise ValueError("original cost-reference audit columns are incomplete")
++        data = loads_strict(payload.encode("ascii"))
++        if not isinstance(data, dict) or data.get("kind") != PAPER_COST_REFERENCE_V1:
++            raise ValueError("original prospective cost DATA kind required")
++        raw = data.get("reference_json")
++        if type(raw) is not str:
++            raise ValueError("original cost-reference body is missing")
++        reference = decode_cost_reference(raw.encode("ascii"), max_bytes=self._maximum)
++        if data.get("reference_id") != reference.reference_id:
++            raise ValueError("stored original reference identity differs")
++        return StoredCostReference(reference, sequence, digest)
++
++    def _lookup(self, writer: WriterConnection, reference_id: str) -> tuple[object, ...] | None:
++        rows = writer.query(
++            "SELECT seq,payload_json,payload_hash,actor FROM audit_log "
++            "WHERE action=? AND component=? AND book=? AND input_ref=? ORDER BY seq LIMIT 2",
++            (PAPER_COST_REFERENCE_V1, _COMPONENT, RiskBook.PAPER.value, reference_id),
++        )
++        if len(rows) > 1:
++            raise ValueError("multiple original cost-reference receipts share an identity")
++        return None if not rows else rows[0]
++
++    async def _owned[T](self, operation: Callable[[WriterConnection], T]) -> tuple[T, bool]:
++        if self._busy:
++            raise RuntimeError("one original cost-reference operation is in flight")
++        self._busy = True
++        task = asyncio.create_task(self._owner.run(operation))
++        interrupted: asyncio.CancelledError | None = None
++        try:
++            while True:
++                try:
++                    result = await asyncio.shield(task)
++                    return result, interrupted is not None
++                except asyncio.CancelledError as error:
++                    if task.cancelled():
++                        raise
++                    interrupted = error if interrupted is None else interrupted
++                except BaseException as error:
++                    if interrupted is not None:
++                        raise BaseExceptionGroup(
++                            "cost-reference cancellation and original writer failure",
++                            [interrupted, error],
++                        ) from None
++                    raise
++        except BaseException as error:
++            self._error = error
++            raise
++        finally:
++            self._busy = False
++
++    async def register_before_dispatch(
++        self, reference: ProspectiveCostReference, *, deadline_ns: int
++    ) -> StoredCostReference:
++        """Return after SAME AuditLog FULL; the native caller owns ordering to TX1."""
++        payload, text = self._payload(reference)
++        previous = self._receipt
++        if previous is not None and previous.reference.reference_id == reference.reference_id:
++            if self._payload(previous.reference)[1] != text:
++                raise ValueError("changed duplicate original cost-reference identity")
++            return previous
++        self._check(deadline_ns)
++
++        def operation(writer: WriterConnection) -> StoredCostReference:
++            def check() -> None:
++                self._check(deadline_ns)
++
++            check()
++            audit = AuditLog(writer, self._owner.clock, abort_check=check)
++            with writer.transaction(check=check):
++                audit.verify_new()
++                old = self._lookup(writer, reference.reference_id)
++                if old is not None:
++                    if old[1] != text or old[3] != self._context.actor:
++                        raise ValueError("changed duplicate original cost-reference identity")
++                    return self._decode(old)
++                head = audit.append_pending(
++                    PAPER_COST_REFERENCE_V1, payload, self._context,
++                    input_ref=reference.reference_id,
++                )
++                row = self._lookup(writer, reference.reference_id)
++                if row is None or row[0] != head.sequence:
++                    raise ValueError("original cost-reference audit receipt is missing")
++                return self._decode(row)
++
++        result, cancelled = await self._owned(operation)
++        # No late clock check between actual FULL ACK and receipt installation.
++        self._receipt = result
++        if cancelled:
++            raise asyncio.CancelledError
++        return result
++
++    async def read(
++        self, reference_id: str, *, deadline_ns: int
++    ) -> StoredCostReference | None:
++        if type(reference_id) is not str or not reference_id:
++            raise ValueError("original reference identity required")
++        self._check(deadline_ns)
++
++        def operation(writer: WriterConnection) -> StoredCostReference | None:
++            def check() -> None:
++                self._check(deadline_ns)
++
++            with writer.read_budget(check):
++                AuditLog(writer, self._owner.clock, abort_check=check).verify_new()
++                row = self._lookup(writer, reference_id)
++                result = None if row is None else self._decode(row)
++                check()
++                return result
++
++        result, cancelled = await self._owned(operation)
++        if cancelled:
++            raise asyncio.CancelledError
++        return result
+diff --git a/tests/unit/domain/test_calibration_reference.py b/tests/unit/domain/test_calibration_reference.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/domain/test_calibration_reference.py
+@@ -0,0 +1,282 @@
++"""Prospective MODEL and original saved-fill DATA; no native admission/reference grant."""
++
++import hashlib
++from dataclasses import replace
++from decimal import Decimal
++from fractions import Fraction
++
++import pytest
++
++from tests.unit.paper import order, profile
++from tests.unit.risk.support import make_intent
++from trader_domain.calibration_reference import (
++    CalibrationCostInputs,
++    CalibrationSourceCut,
++    CostReferenceReason,
++    ProspectiveCostReference,
++    decode_cost_reference,
++    encode_cost_reference,
++    join_cost_reference,
++    prepare_cost_reference,
++)
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.contract_family import ContractFamily, ContractVenue
++from trader_domain.cost_model import CostPolicy, CostRequest, CostSource, CostTableRow, DepthPoint
++from trader_domain.data_manifest import InstrumentEpoch
++from trader_domain.exchange_models import OrderKind as NativeOrderKind
++from trader_domain.exchange_models import OrderStatus, PositionDirection, Side
++from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
++from trader_domain.exec_journal import DispatchRecord
++from trader_domain.fill_calibration import CalibBucket, OrderKind, SizeShare, Tercile
++from trader_domain.guard_wire import GateOrigin
++from trader_domain.latency_model import Profile
++from trader_domain.paper_ports import (
++    PaperEngineRecord,
++    PaperIntentContext,
++    PaperSaved,
++    PaperState,
++    PaperTransition,
++    native_facts,
++)
++from trader_domain.paper_queue import QueuePolicy
++from trader_domain.paper_results import PaperResultBatch, PaperResultQuality
++from trader_domain.risk_inputs import LiquiditySource
++from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
++from trader_domain.venue_core import CoreFill, CoreFillAudit, CoreOrder
++from trader_domain.venue_models import OrderRequest, VenueScope
++from trader_domain.venue_profile import VenueProfile
++from trader_domain.venues import InstrumentKey, VenueId
++
++D = Decimal
++DECISION_NS = 1_800_000_000_000_000_000
++PAYLOAD_BYTES = 65_536
++
++
++def reference(*, origin: IntentOrigin = IntentOrigin.AI, closing: bool = False) -> ProspectiveCostReference:
++    """Typed pure DATA, with an independent original PAPER synthetic request codec."""
++    intent = make_intent(origin=origin.value, created_utc_ns=DECISION_NS)
++    if closing:
++        intent = make_intent(
++            origin=origin.value, created_utc_ns=DECISION_NS, action="CLOSE",
++            trade_ref="trd_01JA0000000000000000000000", order_kind="MARKET",
++            entry_price=None, time_in_force=None, sizing=None, protection=None,
++            leverage_request=None, margin_type_pref=None, invalidation_price=None, timeframe=None,
++        )
++    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
++    instrument = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
++    scope = VenueScope(book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
++    cid = client_id(key, ClientIdRole.ENT, BookLetter.PAPER, ContractVenue.USD_M, 0)
++    request = canonical_bytes({
++        "request_id": "unit-prospective-request", "venue": "BINANCE", "segment": "USD_M",
++        "endpoint_id": "SYNTHETIC_ORDER_CREATE", "params": {"symbol": "BTCUSDT"},
++        "client_id": cid, "intent_id": intent.intent_id, "envelope": None,
++    })
++    dispatch = DispatchRecord(
++        key, scope, instrument, ContractFamily.CRYPTO_PERPETUAL, NativeOrderKind.ORDER,
++        cid, request, hashlib.sha256(request).hexdigest(), Side.BUY, D(10), False,
++        GateOrigin(origin.value), None, False, "DB", 3000, 9_000_000_000,
++        "a" * 64, "unit-boot", None,
++    )
++    epoch = InstrumentEpoch(
++        key=instrument, family=ContractFamily.CRYPTO_PERPETUAL, epoch_id="unit-epoch",
++        listed_from_ns=0, listed_to_ns=None, contract_multiplier=D(1),
++        source_ref="unit-instrument-source", source_sha256="b" * 64,
++    )
++    curve = (DepthPoint(edge_bps=D(0), cumulative_quote=D(10000)),)
++    row = CostTableRow(
++        model_version="cost/model@opaque#original", row_ref="unit-cost-row", epoch=epoch,
++        quote_currency="USDT", bucket_utc=32, measurement_end_ns=DECISION_NS-100,
++        as_of_ns=DECISION_NS-10, available_ns=DECISION_NS-10,
++        source=CostSource.RECORDED_BOOK, liquidity_source=LiquiditySource.MARKET_VIEW,
++        spread_p50_bps=D(2), spread_p90_bps=D(4),
++        bid_p50=curve, ask_p50=curve, bid_p10=curve, ask_p10=curve,
++    )
++    inputs = CalibrationCostInputs(
++        row=row,
++        request=CostRequest(
++            epoch=epoch, quote_currency="USDT", decision_ns=DECISION_NS,
++            side=PositionDirection.LONG, book=RiskBook.PAPER, profile=Profile.BASE,
++            reference_price=D(100), quote_notional=D(1000), fee_rate=D("0.0001"),
++            funding_quote_cost=D(0), latency_drift_bps=D(0), fallback=None,
++        ),
++        policy=CostPolicy(
++            policy_ref="unit-original-policy", stress_multiple=D(2), max_row_age_ns=1000,
++            own_decay_ns=1000, impact_y=D(1),
++        ), prior_consumptions=(),
++    )
++    source = CalibrationSourceCut(
++        source_ref="unit-original-cost-cut", key=instrument, book=RiskBook.PAPER,
++        exchange_ns=DECISION_NS-20, available_utc_ns=DECISION_NS-10,
++        received_mono_ns=1_000_000, book_sequence=7,
++    )
++    bucket = CalibBucket(
++        ContractFamily.CRYPTO_PERPETUAL, Tercile.HIGH, OrderKind.MAKER,
++        SizeShare.UNDER_1_PCT, Tercile.MID,
++    )
++    return prepare_cost_reference(
++        "unit-reference", intent, dispatch, inputs, source_cut=source, bucket=bucket,
++    )
++
++
++def result_data(ref: ProspectiveCostReference) -> PaperResultBatch:
++    """Constructor-checked L0 fixture only, never a Store ACK/native Source."""
++    original = profile()
++    configured = VenueProfile.model_validate({
++        **dict(original), "key": original.key,
++        "maker_queue": QueuePolicy("BASE", D(1), D("0.001")),
++    }, strict=True)
++    request = order(configured, quantity="10", price="100")
++    request = OrderRequest.model_validate({
++        **dict(request), "dispatch_key": ref.dispatch.key,
++        "client_id": ref.dispatch.client_id,
++    }, strict=True)
++    fill = CoreFill("unit-order", D(10), D(100), True, D(0), D(0), DECISION_NS+1, False,
++                    model_version=2)
++    audit = CoreFillAudit("unit-order", 0, "BASE", "unit-original-print", 8, 9,
++                          D(100), D(10), D(0), D(0), "QUEUE_FILL", DECISION_NS+1)
++    native_order = CoreOrder("unit-order", request, OrderStatus.FILLED, (fill,),
++                             DECISION_NS, DECISION_NS+1, False, None, None, model_version=2)
++    engine = PaperEngineRecord(
++        profile=configured, wallet=D(100000), collateral=D(10000), leverage=10,
++        quantity=D(10), entry_price=D(100), frame=None, orders=(native_order,), algos=(),
++        fills=(fill,), income=(), budget=(), funding_ids=(), serial=1,
++        last_time_ns=DECISION_NS+1, captured_utc_ns=DECISION_NS+1,
++        book_update_id=8, mark_event_ms=None, contract_event_ms=None,
++        maker_queues=(), fill_audits=(audit,), book_sequence=8, trade_sequence=9,
++    )
++    context = PaperIntentContext(
++        dispatch_key=ref.dispatch.key, origin=ref.intent.origin.value,
++        limit_set_hash=None, verdict_id=None, reservation_id=None,
++        strategy_version_id=ref.intent.strategy_version_id, decision_id=ref.intent.decision_id,
++    )
++    state = PaperState(format_version=2, fill_model_version=2, calibration="UNCALIBRATED",
++                       scope=ref.dispatch.scope, engines=(engine,), contexts=(context,), wire_counter=0)
++    order_facts, fill_facts = native_facts(state)
++    transition = PaperTransition(
++        format_version=2, scope=ref.dispatch.scope, operation_id="unit-original-operation",
++        operation="MARKET", input_digest="c" * 64, expected_revision=1, utc_ns=DECISION_NS+1,
++        state=state, orders=order_facts, fills=fill_facts, events=(), wire_fault="NONE",
++        reply_kind="NONE", reply_json="null",
++    )
++    saved = PaperSaved(transition=transition, revision=2, sequence=2, audit_sequence=2,
++                       event_id="unit-original-paper-event")
++    return PaperResultBatch(saved=saved, from_utc_ns=DECISION_NS, through_utc_ns=DECISION_NS+1,
++                            coverage_complete=True, quality=PaperResultQuality.COMPLETE)
++
++
++def test_original_model_terms_and_opaque_version_survive_codec_without_bps_display() -> None:
++    ref = reference()
++    assert ref.reasons == () and ref.estimate is not None
++    assert ref.estimate.status == "ESTIMATE"
++    assert ref.model_quote_cost is not None
++    assert ref.model_quote_cost.fraction() == Fraction(1, 5)
++    assert ref.inputs.request.quote_notional == D(1000)
++    assert ref.estimate.model_version == "cost/model@opaque#original"
++    assert decode_cost_reference(encode_cost_reference(ref, max_bytes=PAYLOAD_BYTES),
++                                 max_bytes=PAYLOAD_BYTES) == ref
++
++
++@pytest.mark.parametrize("missing", ["source", "bucket", "source_future", "row_future"])
++def test_missing_or_future_original_facts_remain_unknown(missing: str) -> None:
++    ref = reference()
++    source, bucket, inputs = ref.source_cut, ref.bucket, ref.inputs
++    if missing == "source":
++        source = None
++    elif missing == "bucket":
++        bucket = None
++    elif missing == "source_future":
++        assert source is not None
++        source = CalibrationSourceCut.model_validate({**dict(source),
++                                                      "available_utc_ns": DECISION_NS+1})
++    else:
++        row = CostTableRow.model_validate({**dict(inputs.row),
++                                          "available_ns": DECISION_NS+1})
++        inputs = CalibrationCostInputs(row=row, request=inputs.request, policy=inputs.policy,
++                                       prior_consumptions=())
++    observed = prepare_cost_reference(ref.reference_id, ref.intent, ref.dispatch, inputs,
++                                     source_cut=source, bucket=bucket)
++    assert observed.reasons and observed.estimate is None
++    assert observed.model_quote_cost is None
++
++
++@pytest.mark.parametrize("origin", [IntentOrigin.AI, IntentOrigin.SYSTEM, IntentOrigin.MANUAL])
++def test_original_three_origins_preserve_manual_exclusion_without_excluding_system(
++    origin: IntentOrigin,
++) -> None:
++    ref = reference(origin=origin)
++    assert (CostReferenceReason.MANUAL in ref.reasons) is (origin is IntentOrigin.MANUAL)
++    assert (ref.estimate is None) is (origin is IntentOrigin.MANUAL)
++
++
++def test_model_unknown_is_retained_without_missing_cost_zero() -> None:
++    ref = reference()
++    row = CostTableRow.model_validate({**dict(ref.inputs.row),
++                                      "spread_p50_bps": None, "spread_p90_bps": None})
++    inputs = CalibrationCostInputs(row=row, request=ref.inputs.request,
++                                   policy=ref.inputs.policy, prior_consumptions=())
++    result = prepare_cost_reference(ref.reference_id, ref.intent, ref.dispatch, inputs,
++                                    source_cut=ref.source_cut, bucket=ref.bucket)
++    assert result.estimate is not None and result.estimate.status == "UNKNOWN"
++    assert result.estimate.terms is None and result.model_quote_cost is None
++    assert result.reasons == (CostReferenceReason.MODEL_UNKNOWN,)
++
++
++def test_join_keeps_actual_fill_audit_and_quality_but_does_not_invent_reference_cost() -> None:
++    ref = reference()
++    result = result_data(ref)
++    joined = join_cost_reference(ref, result, fill_index=0)
++    assert joined.fill == result.saved.transition.state.engines[0].fills[0]
++    assert joined.fill_audit == result.saved.transition.state.engines[0].fill_audits[0]
++    assert joined.reasons == (CostReferenceReason.REFERENCE_COST_UNAVAILABLE,
++                              CostReferenceReason.BPS_BOUNDARY_UNAVAILABLE)
++    assert joined.reference.model_quote_cost == ref.model_quote_cost
++
++
++def test_manual_join_does_not_read_any_original_fill() -> None:
++    ref = reference(origin=IntentOrigin.MANUAL)
++    joined = join_cost_reference(ref, result_data(ref), fill_index=0)
++    assert joined.fill is None and joined.fill_audit is None
++    assert CostReferenceReason.MANUAL in joined.reasons
++
++
++def test_unknown_quality_and_absent_fill_are_never_positive_associations() -> None:
++    ref = reference()
++    original = result_data(ref)
++    unknown = PaperResultBatch.model_validate({**dict(original),
++        "coverage_complete": False, "quality": PaperResultQuality.UNKNOWN}, strict=True)
++    joined = join_cost_reference(ref, unknown, fill_index=0)
++    assert joined.fill is None and CostReferenceReason.RESULT_UNKNOWN in joined.reasons
++    missing = join_cost_reference(ref, original, fill_index=1)
++    assert missing.fill is None and CostReferenceReason.FILL_MISSING in missing.reasons
++
++
++def test_other_dispatch_is_not_joined_by_same_symbol_or_model_version() -> None:
++    ref = reference()
++    different = replace(ref.dispatch, key=DispatchKey(ref.dispatch.key.intent_id,
++                        DispatchPurpose.PRIMARY, 0, 1))
++    other = ProspectiveCostReference.model_validate({**dict(ref),
++                                                    "dispatch": different}, strict=True)
++    joined = join_cost_reference(other, result_data(ref), fill_index=0)
++    assert joined.fill is None and CostReferenceReason.FILL_MISSING in joined.reasons
++
++
++def test_codec_uses_explicit_wire_bound() -> None:
++    with pytest.raises(ValueError, match="budget"):
++        encode_cost_reference(reference(), max_bytes=1)
++
++
++def test_automatic_system_exit_uses_actual_dispatch_side_without_entry_only_exclusion() -> None:
++    ref = reference(origin=IntentOrigin.SYSTEM, closing=True)
++    assert ref.intent.entry_direction is None
++    assert ref.reasons == () and ref.estimate is not None
++    assert ref.dispatch.side is Side.BUY and ref.inputs.request.side is PositionDirection.LONG
++
++
++def test_same_intent_key_different_original_decision_is_not_the_same_cost_join() -> None:
++    ref = reference()
++    intent = TradeIntent.model_validate({**dict(ref.intent),
++        "decision_id": "dec_01JB0000000000000000000000"}, strict=True)
++    other = ProspectiveCostReference.model_validate({**dict(ref), "intent": intent}, strict=True)
++    assert other.intent.intent_id == ref.intent.intent_id
++    joined = join_cost_reference(other, result_data(ref), fill_index=0)
++    assert joined.fill is None and CostReferenceReason.FILL_CONTEXT_MISMATCH in joined.reasons
+diff --git a/tests/unit/service/test_paper_calibration_reference.py b/tests/unit/service/test_paper_calibration_reference.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/service/test_paper_calibration_reference.py
+@@ -0,0 +1,156 @@
++"""Actual Core FULL model-registration custody; no native cost/reference/calibration claim."""
++
++from __future__ import annotations
++
++import asyncio
++from contextlib import contextmanager
++from threading import Event
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.domain.test_calibration_reference import PAYLOAD_BYTES, reference
++from tests.unit.learn.runtime.test_calibration_custody import owner
++from trader.store.connection import WriterConnection
++from trader.store.writer_thread import WriterThread
++from trader.sys.service.paper_calibration_reference import (
++    PAPER_COST_REFERENCE_V1,
++    PaperCalibrationReferences,
++)
++from trader_domain.calibration_reference import ProspectiveCostReference
++from trader_domain.clock import NS_PER_MS, ManualClock
++
++if TYPE_CHECKING:
++    from collections.abc import Awaitable, Callable, Iterator
++
++
++# Imported original fixture binds actual Core WriterThread, no fake ACK.
++__all__ = ["owner"]
++WAIT_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++async def bounded[T](operation: Awaitable[T]) -> T:
++    async with asyncio.timeout(WAIT_SECONDS):
++        return await operation
++
++
++def horizon(current: WriterThread) -> int:
++    return current.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++
++def counts(current: WriterThread) -> tuple[int, int]:
++    def read(writer: WriterConnection) -> tuple[int, int]:
++        audit = writer.query("SELECT COUNT(*) FROM audit_log WHERE action=?", (PAPER_COST_REFERENCE_V1,))[0][0]
++        steps = writer.query("SELECT COUNT(*) FROM exec_step")[0][0]
++        assert type(audit) is int and type(steps) is int
++        return audit, steps
++    return current.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++
++def test_original_core_full_reference_and_exact_operands_survive_reopen(owner: WriterThread) -> None:
++    original = reference()
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    deadline = horizon(owner)
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=deadline)))
++    assert saved.reference == original and saved.audit_sequence > 0
++    assert counts(owner) == (1, 0)  # No calibration step/model activation is claimed.
++    settings, clock = owner.settings, owner.clock
++    owner.close()
++    reopened = WriterThread(settings, clock)
++    try:
++        reader = PaperCalibrationReferences(reopened, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++        loaded = asyncio.run(bounded(reader.read(original.reference_id, deadline_ns=horizon(reopened))))
++        assert loaded == saved
++        replay = asyncio.run(bounded(reader.register_before_dispatch(original, deadline_ns=horizon(reopened))))
++        assert replay == saved and counts(reopened) == (1, 0)
++    finally:
++        reopened.close()
++
++
++def test_changed_duplicate_refuses_without_second_audit_or_step(owner: WriterThread) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    original = reference()
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=horizon(owner))))
++    changed = ProspectiveCostReference.model_validate({**dict(original), "bucket": None}, strict=True)
++    with pytest.raises(ValueError, match="changed duplicate"):
++        asyncio.run(bounded(publisher.register_before_dispatch(changed, deadline_ns=horizon(owner))))
++    assert publisher.receipt == saved and counts(owner) == (1, 0)
++
++
++def test_completed_same_receipt_is_retained_before_new_clock_check(owner: WriterThread) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    original = reference()
++    saved = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=horizon(owner))))
++    replay = asyncio.run(bounded(publisher.register_before_dispatch(original, deadline_ns=0)))
++    assert replay == saved and counts(owner) == (1, 0)
++
++
++def hold_original_transaction(
++    monkeypatch: pytest.MonkeyPatch, *, before_final_check: bool,
++) -> tuple[Event, Event]:
++    entered, release = Event(), Event()
++    native_transaction = WriterConnection.transaction
++
++    @contextmanager
++    def held(writer: WriterConnection, *, check: Callable[[], None] | None = None) -> Iterator[None]:
++        with native_transaction(writer, check=check):
++            if before_final_check:
++                yield
++                entered.set()
++                assert release.wait(WAIT_SECONDS)
++            else:
++                entered.set()
++                assert release.wait(WAIT_SECONDS)
++                yield
++    monkeypatch.setattr(WriterConnection, "transaction", held)
++    return entered, release
++
++
++def test_expiry_inside_original_transaction_rolls_back_the_new_data(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    entered, release = hold_original_transaction(monkeypatch, before_final_check=True)
++    deadline = horizon(owner)
++    async def scenario() -> None:
++        task = asyncio.create_task(publisher.register_before_dispatch(reference(), deadline_ns=deadline))
++        try:
++            assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
++            assert isinstance(owner.clock, ManualClock)
++            owner.clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
++        finally:
++            release.set()
++        with pytest.raises(TimeoutError):
++            await task
++    asyncio.run(bounded(scenario()))
++    assert publisher.receipt is None and not publisher.pending
++    assert counts(owner) == (0, 0)
++
++
++def test_cancellation_settles_same_full_and_retains_its_ack(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    entered, release = hold_original_transaction(monkeypatch, before_final_check=False)
++    deadline = horizon(owner)
++    async def scenario() -> None:
++        task = asyncio.create_task(publisher.register_before_dispatch(reference(), deadline_ns=deadline))
++        try:
++            assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
++            task.cancel()
++        finally:
++            release.set()
++        with pytest.raises(asyncio.CancelledError):
++            await task
++    asyncio.run(bounded(scenario()))
++    assert publisher.receipt is not None and not publisher.pending
++    assert counts(owner) == (1, 0)
++
++
++def test_closed_original_owner_cannot_supply_registration_or_read(owner: WriterThread) -> None:
++    publisher = PaperCalibrationReferences(owner, actor="P13", max_payload_bytes=PAYLOAD_BYTES)
++    owner.close()
++    with pytest.raises(RuntimeError):
++        asyncio.run(bounded(publisher.read("unit-reference", deadline_ns=horizon(owner))))
++    assert publisher.receipt is None

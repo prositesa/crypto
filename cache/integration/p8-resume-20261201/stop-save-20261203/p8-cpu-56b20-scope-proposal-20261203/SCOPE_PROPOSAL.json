@@ -1,0 +1,439 @@
+{
+  "format": "p8.cpu-controller-scope-proposal.v1",
+  "status": "PREPARATION_ONLY_NO_LAUNCH",
+  "old_head": "1f0cb1469fd2b478fad08997e455b86eb000e745",
+  "head": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+  "tree": "ece4c801551102370c510198b4ea74ac65faf88f",
+  "parents": [
+    "1f0cb1469fd2b478fad08997e455b86eb000e745",
+    "067f5245615513b376b854df41091fcbed0ad11b"
+  ],
+  "checkout": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-services-9174-20261202",
+  "clean_at_read": true,
+  "full_production_tree_equality": {
+    "src": {
+      "old": "04f41fc3537e7640fdf18b3a2b48617a945d8b87",
+      "new": "04f41fc3537e7640fdf18b3a2b48617a945d8b87",
+      "equal": true
+    },
+    "scripts": {
+      "old": "292689d131da439613496232d74a269f23b0c4ab",
+      "new": "292689d131da439613496232d74a269f23b0c4ab",
+      "equal": true
+    },
+    "deploy": {
+      "old": "e157fa6fad7133123266ed6f3ea94ab90cd54a80",
+      "new": "e157fa6fad7133123266ed6f3ea94ab90cd54a80",
+      "equal": true
+    },
+    "tests/support/ollama_private_server_workflow_fixture": {
+      "old": "7b26cc2a6c6f72aa7a776934dfa68012a68b02b0",
+      "new": "7b26cc2a6c6f72aa7a776934dfa68012a68b02b0",
+      "equal": true
+    }
+  },
+  "raw_git_file_equality": {
+    "deploy/router/brain_cli_install.py": {
+      "old_blob": "aeab9c50a4d1bf3a7c9edf4d889b324dd22dfbd7",
+      "new_blob": "aeab9c50a4d1bf3a7c9edf4d889b324dd22dfbd7",
+      "raw_sha256": "58893c81cb6eb009550379f5075e2e0b194aa6c40ed4b47461845dadab88a5da",
+      "bytes": 85016,
+      "match": true
+    },
+    "deploy/router/brain_ollama_server.py": {
+      "old_blob": "dc538f0d534aac30c928c86ba17b56a649609079",
+      "new_blob": "dc538f0d534aac30c928c86ba17b56a649609079",
+      "raw_sha256": "ddbf50a35c1af91669caebd39eb59b5869d14db71bed2c51a340ace16a4da5ff",
+      "bytes": 29182,
+      "match": true
+    },
+    "deploy/router/brain_root_policy.py": {
+      "old_blob": "40a5c2dc222759c65bb3034eb10b6f0915274686",
+      "new_blob": "40a5c2dc222759c65bb3034eb10b6f0915274686",
+      "raw_sha256": "9165fdd4b10a1556f7e014ac5683c02d719319d95ce663a7bb171beb7be32302",
+      "bytes": 88668,
+      "match": true
+    },
+    "deploy/router/brain_runtime_policy.py": {
+      "old_blob": "b271eb17dcc3c08516caebf783f96563bc0c2fd7",
+      "new_blob": "b271eb17dcc3c08516caebf783f96563bc0c2fd7",
+      "raw_sha256": "dc42c6b2b146dff781c1c8048d44d6668a8857deaa27c08a7c26c987d3e0507b",
+      "bytes": 15893,
+      "match": true
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "old_blob": "9d997b5339969f933fb0e2d68867bee750ebde8d",
+      "new_blob": "9d997b5339969f933fb0e2d68867bee750ebde8d",
+      "raw_sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "bytes": 122470,
+      "match": true
+    },
+    "deploy/router/supervisor.py": {
+      "old_blob": "126021c029f0d6c0976813ad7da85be509227d1b",
+      "new_blob": "126021c029f0d6c0976813ad7da85be509227d1b",
+      "raw_sha256": "9ecc62d3e4f766ad4b0c24411c8a18342f534e6ebd3f683f3b6dafed280b7c9d",
+      "bytes": 223928,
+      "match": true
+    },
+    "deploy/router/supervisor_image.py": {
+      "old_blob": "4ba1adb3acb92a5bbfee863b49036df172479880",
+      "new_blob": "4ba1adb3acb92a5bbfee863b49036df172479880",
+      "raw_sha256": "8466b84e187e04cb6281b9d6284e2ab233ecf3a72127fa4441761c3831dbe0a2",
+      "bytes": 196106,
+      "match": true
+    },
+    "src/trader_safebox/attestd/transport_policy.py": {
+      "old_blob": "6cd50398ce589c570dc31a63eaf5dcb0b3c9b127",
+      "new_blob": "6cd50398ce589c570dc31a63eaf5dcb0b3c9b127",
+      "raw_sha256": "683013b2cf6cddf2f6e48e5135796c77ac5af40ebbf6e9bf5b88c42e591165c4",
+      "bytes": 9411,
+      "match": true
+    },
+    "scripts/linux_cli_install_control.py": {
+      "old_blob": "f85f94cdc3c0a49b37936943809b6f91db4a4fb3",
+      "new_blob": "f85f94cdc3c0a49b37936943809b6f91db4a4fb3",
+      "raw_sha256": "f8ede9bcf33584962aa9b563fc95c086d63d1951c12d9a112bd1a45c9ab6f80c",
+      "bytes": 96899,
+      "match": true
+    },
+    "scripts/linux_si9_root_control.py": {
+      "old_blob": "b64e6baec37efba5adf6b534d08ecdae507f85d2",
+      "new_blob": "b64e6baec37efba5adf6b534d08ecdae507f85d2",
+      "raw_sha256": "13e4a6c2d5cdccb2798bf73a5281ef58a95c8504d5cd4ec8eebe9dd19406fb3e",
+      "bytes": 263694,
+      "match": true
+    },
+    "scripts/linux_gate.py": {
+      "old_blob": "c291507d0ffbdd08dd774331eb4b44ed068b4531",
+      "new_blob": "c291507d0ffbdd08dd774331eb4b44ed068b4531",
+      "raw_sha256": "745dae8fe83b988fbbc8e5b7727ab29d5cca176ace7209d22365a5d6d12947e2",
+      "bytes": 545204,
+      "match": true
+    },
+    "tests/unit/deploy/test_brain_cli_install_ollama.py": {
+      "old_blob": "90a648cf4fc73b523b0eb19d5811c2a5c0ad6f02",
+      "new_blob": "90a648cf4fc73b523b0eb19d5811c2a5c0ad6f02",
+      "raw_sha256": "b070851611b22e68577c939b727c1ed152ab4ced481ee2e1f2508123618e1329",
+      "bytes": 40443,
+      "match": true
+    },
+    "tests/unit/deploy/test_brain_ollama_server.py": {
+      "old_blob": "29e132769de5beba956cfb5eeaf1bf696d2d6102",
+      "new_blob": "29e132769de5beba956cfb5eeaf1bf696d2d6102",
+      "raw_sha256": "18e5406706717307ff691b0bda9487644a0bd08e7eecd6736d27b18b4282a3ad",
+      "bytes": 9427,
+      "match": true
+    },
+    "tests/unit/deploy/test_ollama_runtime_policy.py": {
+      "old_blob": "90080c47cd2ce0b94060835aa4b70c1b1cda2794",
+      "new_blob": "90080c47cd2ce0b94060835aa4b70c1b1cda2794",
+      "raw_sha256": "0f509ca00f63c965cb2152313f96af55b178a612eb5556892cb54200704221f2",
+      "bytes": 8400,
+      "match": true
+    },
+    "tests/unit/deploy/test_ollama_service.py": {
+      "old_blob": "3685d9a4357e88ebdb9acd0c18881b0903435748",
+      "new_blob": "3685d9a4357e88ebdb9acd0c18881b0903435748",
+      "raw_sha256": "bffadff28742a1c5ec22de2a55c118c4bfe5c51d1d8941b49b6c5d6982cbc07b",
+      "bytes": 7835,
+      "match": true
+    },
+    "tests/safebox/attestd/test_ollama_transport_policy.py": {
+      "old_blob": "38cac8746593ab92266f191d2b59c2d5ca0e2bfc",
+      "new_blob": "38cac8746593ab92266f191d2b59c2d5ca0e2bfc",
+      "raw_sha256": "4f7679495015177d990ff3f493ff981909d31603fd228462c6eb05803498ff01",
+      "bytes": 2904,
+      "match": true
+    },
+    "tests/unit/scaffold/test_ollama_cli_version_control.py": {
+      "old_blob": "1d04df6c7c74052398d15640ce3eb9f4f6b48fe1",
+      "new_blob": "1d04df6c7c74052398d15640ce3eb9f4f6b48fe1",
+      "raw_sha256": "7e578c7b1152885d4e74ebca97f352a5227a52d8c3a4835273a0c8250779b839",
+      "bytes": 16918,
+      "match": true
+    },
+    "tests/unit/scaffold/test_ollama_private_server_control.py": {
+      "old_blob": "ade78b389be339be4a6fdcd11c1de7f2031349e0",
+      "new_blob": "ade78b389be339be4a6fdcd11c1de7f2031349e0",
+      "raw_sha256": "5a04cc840c982203a628a3bc67f4034261cfd9a84394fb7ae5fc0943086a5041",
+      "bytes": 12914,
+      "match": true
+    },
+    "tests/unit/scaffold/test_ollama_terminal_retention.py": {
+      "old_blob": "9fa1497f46aa2cbccca202eaf290fca2cdf3dc70",
+      "new_blob": "9fa1497f46aa2cbccca202eaf290fca2cdf3dc70",
+      "raw_sha256": "735d6313a01c78b9d2ae8cc3ecf0bfded52d89202080d7cc09eeba58f07ab388",
+      "bytes": 13987,
+      "match": true
+    },
+    "tests/unit/scaffold/test_ollama_private_server_workflow_candidate_carrier.py": {
+      "old_blob": "e4cca3244a8bab5c694a2356db919ccca5d10ed6",
+      "new_blob": "e4cca3244a8bab5c694a2356db919ccca5d10ed6",
+      "raw_sha256": "0006f238f8cc255f5be8198a8c47209437226b64c0d1b2503f442a4dfd8637cf",
+      "bytes": 12743,
+      "match": true
+    },
+    "tests/unit/deploy/test_brain_runtime_policy.py": {
+      "old_blob": "628b8c8fcb6ab5da941c0c0a058ee8e1b6bfe074",
+      "new_blob": "628b8c8fcb6ab5da941c0c0a058ee8e1b6bfe074",
+      "raw_sha256": "f6936f5e99b35ffba5857452b20327377d72ad09b319f2718ccc175ebe58314c",
+      "bytes": 32916,
+      "match": true
+    },
+    "tests/safebox/attestd/test_transport_policy.py": {
+      "old_blob": "dac655d949875fef0b1b84d2e60b53c21b23ea01",
+      "new_blob": "dac655d949875fef0b1b84d2e60b53c21b23ea01",
+      "raw_sha256": "91c8a1cb3782dccfeabf4b0d71e1870cbd25f68bdc2dfc25b2e583d79090d293",
+      "bytes": 14335,
+      "match": true
+    },
+    "tests/support/owned_subprocess.py": {
+      "old_blob": "d77e3042e4e9d20d338a15ec544dcbcaff262f91",
+      "new_blob": "d77e3042e4e9d20d338a15ec544dcbcaff262f91",
+      "raw_sha256": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0",
+      "bytes": 28898,
+      "match": true
+    },
+    "tests/support/journal_wait.py": {
+      "old_blob": "84e0fab6d5915e0c71f2c0fd40737455ae015c57",
+      "new_blob": "84e0fab6d5915e0c71f2c0fd40737455ae015c57",
+      "raw_sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820",
+      "bytes": 1295,
+      "match": true
+    },
+    "tests/support/ollama_private_server_workflow_fixture/MANIFEST.json": {
+      "old_blob": "564d7bed83c757dcc712fe2bd83461a5de111522",
+      "new_blob": "564d7bed83c757dcc712fe2bd83461a5de111522",
+      "raw_sha256": "bf698b15a81dc559b4284c0f86a92415160efa009e08a25a50e414d9bf2d3299",
+      "bytes": 4006,
+      "match": true
+    },
+    "tests/support/ollama_private_server_workflow_fixture/qualify.py.txt": {
+      "old_blob": "1039381d1293006425a720c14f74c2571fcfba87",
+      "new_blob": "1039381d1293006425a720c14f74c2571fcfba87",
+      "raw_sha256": "992e9124b8096773020a89fde30d49d0d81cd98855b33abc43342dc983369916",
+      "bytes": 105685,
+      "match": true
+    },
+    "tests/support/ollama_private_server_workflow_fixture/run_with_receipt.py.txt": {
+      "old_blob": "7af29a5134d2b3d665360b87f018adf258b0224d",
+      "new_blob": "7af29a5134d2b3d665360b87f018adf258b0224d",
+      "raw_sha256": "652d2312c9087f8b86620ccc3f50e7afef8b8e985a59b3fa4898a837199988e4",
+      "bytes": 44580,
+      "match": true
+    }
+  },
+  "actual_merge_delta": {
+    "paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/operations.md",
+      "docs/spec/readme-answers.md",
+      "tests/unit/config/test_posture_and_phase_gate.py"
+    ],
+    "production": "NONE; complete src/scripts/deploy trees identical",
+    "tests": "Only AMENDMENT_5_SCOPE[verifier_v_pass] text assertion changes to Shared validator joins original whole / no relabelled whole run. CPU tests and workflow fixture bytes are unchanged.",
+    "docs": "Owner/release records; P6 parent-reset reservation disposition without namespace/cgroup removal claim; P10 CRP3 best-bid decision, bounded P13 Store composition and P9 independent net-expectancy direction. No CPU grant/activation or acceptance is introduced."
+  },
+  "private_installer_exact_eight": [
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_fixed_envelope_delegates_to_the_same_codec_without_public_approval",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_binds_the_original_stage_inode_after_actual_rename_and_measure",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_stage_birth_survives_interruption_before_held_append",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_refuses_correct_existing_target_without_own_stage_birth",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_recheck_rejects_replaced_target_and_preserves_foreign_inode",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_retirement_preserves_foreign_fd_added_after_the_original_run_capture",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_stage_close_failure_keeps_exact_cancellation_and_never_retries_reused_fd",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_duplicate_close_failure_still_retires_all_original_run_fds"
+  ],
+  "new_cpu_test_files_exact_seven": [
+    "tests/unit/deploy/test_brain_ollama_server.py",
+    "tests/unit/deploy/test_ollama_runtime_policy.py",
+    "tests/unit/deploy/test_ollama_service.py",
+    "tests/safebox/attestd/test_ollama_transport_policy.py",
+    "tests/unit/scaffold/test_ollama_cli_version_control.py",
+    "tests/unit/scaffold/test_ollama_private_server_control.py",
+    "tests/unit/scaffold/test_ollama_terminal_retention.py"
+  ],
+  "workflow_boundary": "tests/unit/scaffold/test_ollama_private_server_workflow_candidate_carrier.py::test_ollama_private_server_workflow_candidate_boundary",
+  "additional_actual_main_affected_consumer": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier",
+  "B_selectors": [
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_fixed_envelope_delegates_to_the_same_codec_without_public_approval",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_binds_the_original_stage_inode_after_actual_rename_and_measure",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_stage_birth_survives_interruption_before_held_append",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_refuses_correct_existing_target_without_own_stage_birth",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_recheck_rejects_replaced_target_and_preserves_foreign_inode",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_retirement_preserves_foreign_fd_added_after_the_original_run_capture",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_stage_close_failure_keeps_exact_cancellation_and_never_retries_reused_fd",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_duplicate_close_failure_still_retires_all_original_run_fds",
+    "tests/unit/deploy/test_brain_ollama_server.py",
+    "tests/unit/deploy/test_ollama_runtime_policy.py",
+    "tests/unit/deploy/test_ollama_service.py",
+    "tests/safebox/attestd/test_ollama_transport_policy.py",
+    "tests/unit/scaffold/test_ollama_cli_version_control.py",
+    "tests/unit/scaffold/test_ollama_private_server_control.py",
+    "tests/unit/scaffold/test_ollama_terminal_retention.py",
+    "tests/unit/scaffold/test_ollama_private_server_workflow_candidate_carrier.py::test_ollama_private_server_workflow_candidate_boundary",
+    "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier"
+  ],
+  "A_selectors": [
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_fixed_envelope_delegates_to_the_same_codec_without_public_approval",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_binds_the_original_stage_inode_after_actual_rename_and_measure",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_stage_birth_survives_interruption_before_held_append",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_refuses_correct_existing_target_without_own_stage_birth",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_descriptor_recheck_rejects_replaced_target_and_preserves_foreign_inode",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_retirement_preserves_foreign_fd_added_after_the_original_run_capture",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_stage_close_failure_keeps_exact_cancellation_and_never_retries_reused_fd",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py::test_private_duplicate_close_failure_still_retires_all_original_run_fds",
+    "tests/unit/deploy/test_brain_ollama_server.py",
+    "tests/unit/deploy/test_ollama_runtime_policy.py",
+    "tests/safebox/attestd/test_ollama_transport_policy.py",
+    "tests/unit/scaffold/test_ollama_cli_version_control.py",
+    "tests/unit/scaffold/test_ollama_private_server_control.py",
+    "tests/unit/scaffold/test_ollama_terminal_retention.py",
+    "tests/unit/scaffold/test_ollama_private_server_workflow_candidate_carrier.py::test_ollama_private_server_workflow_candidate_boundary",
+    "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier"
+  ],
+  "B_selector_count": 17,
+  "A_selector_count": 16,
+  "runtime_failed_selectors": [],
+  "A_basis": "File-granularity encoding/I/O subset: eight descriptor/stage/FD installer nodes; actual socket/pipe/version/proc-byte readers; runtime/attestd canonical policy byte codecs; courier/report/retention controller bytes; workflow fixture file/hash/owned nested subprocess boundary; changed governance report/evidence file reader.",
+  "A_B_only_exclusion": {
+    "tests/unit/deploy/test_ollama_service.py": "Pure ServiceSpec/argv/environment/declaration/installation-lease/generation controls; its start control injects before _fork_exec and executes no vendor or file/socket I/O. Keep full file in B."
+  },
+  "constructor_import_closure": {
+    "imports": {
+      "deploy/router/brain_cli_install.py": [
+        "from deploy.router import brain_root_policy as policy",
+        "from deploy.router import brain_spawn_helper as helper"
+      ],
+      "deploy/router/brain_ollama_server.py": [
+        "from deploy.router import brain_root_policy as policy_module",
+        "from deploy.router import brain_spawn_helper as helper"
+      ],
+      "deploy/router/brain_root_policy.py": [
+        "from deploy.router import brain_account_homes as accounts",
+        "from deploy.router import brain_account_operations as operations",
+        "from deploy.router import brain_spawn_helper as helper"
+      ],
+      "deploy/router/brain_runtime_policy.py": [],
+      "deploy/router/brain_spawn_helper.py": [],
+      "deploy/router/supervisor.py": [
+        "from deploy.router.portal_tls import Owner as PortalTlsOwner"
+      ],
+      "deploy/router/supervisor_image.py": [
+        "from deploy.router import brain_runtime_policy",
+        "from deploy.router import portal_tls as portal_tls_types",
+        "from deploy.router import release_manifest as manifest_format",
+        "from deploy.router import supervisor as kernel_types",
+        "from deploy.router import trader_release as native_release",
+        "from deploy.router import trader_release as native_release_types"
+      ],
+      "src/trader_safebox/attestd/transport_policy.py": [],
+      "scripts/linux_cli_install_control.py": [],
+      "scripts/linux_si9_root_control.py": [
+        "from trader.marketdata.events import EventBroker",
+        "from trader.marketdata.health import HubHealth, StoreCounters",
+        "from trader.sys.service.server import CoreServer, PublicMarketHub, ToolServer",
+        "from trader.sys.service.tool_intake import ToolIntake",
+        "from trader_domain.health_wire import CoreHealth"
+      ],
+      "scripts/linux_gate.py": [
+        "from trader_domain.clock import Clock",
+        "from trader_domain.clock import SystemClock"
+      ],
+      "tests/unit/deploy/test_brain_cli_install_ollama.py": [
+        "from deploy.router import brain_cli_install as install",
+        "from deploy.router import brain_ollama_server as server",
+        "from deploy.router import brain_root_policy as policy",
+        "from deploy.router import brain_spawn_helper as helper"
+      ],
+      "tests/unit/deploy/test_brain_ollama_server.py": [
+        "from deploy.router import brain_ollama_server as server",
+        "from deploy.router import supervisor as kernel"
+      ],
+      "tests/unit/deploy/test_ollama_runtime_policy.py": [
+        "from deploy.router import brain_root_policy as root",
+        "from deploy.router import brain_runtime_policy as policy",
+        "from deploy.router import brain_spawn_helper as helper",
+        "from deploy.router import supervisor as kernel",
+        "from deploy.router import supervisor_image as image",
+        "from tests.unit.deploy.test_brain_runtime_policy import _EXPECTED, _canonical"
+      ],
+      "tests/unit/deploy/test_ollama_service.py": [
+        "from deploy.router import supervisor as sup"
+      ],
+      "tests/safebox/attestd/test_ollama_transport_policy.py": [
+        "from tests.safebox.attestd.test_transport_policy import _DATA, _NAMES, _document",
+        "from trader_safebox.attestd import transport_policy as policy"
+      ],
+      "tests/unit/scaffold/test_ollama_cli_version_control.py": [
+        "from deploy.router import brain_ollama_server as leaf",
+        "from deploy.router import brain_runtime_policy as policy",
+        "from deploy.router import supervisor as kernel",
+        "from tests.unit.scaffold.test_ollama_private_server_control import _report",
+        "from tests.unit.scaffold.test_ollama_terminal_retention import _terminal"
+      ],
+      "tests/unit/scaffold/test_ollama_private_server_control.py": [],
+      "tests/unit/scaffold/test_ollama_terminal_retention.py": [
+        "from tests.unit.scaffold.test_ollama_private_server_control import _report"
+      ],
+      "tests/unit/scaffold/test_ollama_private_server_workflow_candidate_carrier.py": [
+        "from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS",
+        "from tests.support.owned_subprocess import run_owned"
+      ]
+    },
+    "actual_owner_constructor": "OwnedOllamaServer(child:RetainedChild,installed:InstalledDescriptor,limits:LocalLimits5,clock:Clock,*,observation_max_age_ms,version_timeout_ms,cleanup_timeout_ms); observe(*,deadline_ns=None) tightens the same budget.",
+    "private_installer": "_private_ollama_bundle(data)->VerifiedBundle; _private_ollama_publish(verified,state)->tuple[str,str]; _private_ollama_descriptor(state,verified)->private retained descriptor; _private_ollama_retire(state,original=None). Same Run birth/retained fd/codec/stage/measurement/cleanup; no public approval.",
+    "witness": "run_ollama_private_server -> original Root courier/RoleChildren/timers -> owned worker -> original ServiceSpec UID1109/Kernel child -> actual server observation + separate actual CLI --version -> original reap/descriptor-close/normal unmount. Closed VERSION-only CPU component; no model/inference/H settings/default admission.",
+    "caller": "_ollama_cli_version(custody,kernel,server,spec,descriptor,owner,*,clock,timer,run) retains validated client facts separately from server API version.",
+    "policy": "Optional closed OllamaLocalLimits5 through original runtime/Root/attestd codec and brain_services; missing keeps HOLD. Old ABI/default absent bytes stay original.",
+    "helper_inputs_not_new_selector_grants": [
+      "tests/unit/deploy/test_brain_runtime_policy.py",
+      "tests/safebox/attestd/test_transport_policy.py",
+      "tests/support/owned_subprocess.py",
+      "tests/support/journal_wait.py",
+      "tests/support/ollama_private_server_workflow_fixture/MANIFEST.json",
+      "tests/support/ollama_private_server_workflow_fixture/qualify.py.txt",
+      "tests/support/ollama_private_server_workflow_fixture/run_with_receipt.py.txt"
+    ]
+  },
+  "reuse": {
+    "verified_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\ollama-private-server-1f0cb-static-20261202\\result.json",
+    "verified_receipt": {
+      "head": "1f0cb1469fd2b478fad08997e455b86eb000e745",
+      "base": "befc0143a206a62e1aae57d8a7b7745cc6b2e5f1",
+      "session": 28771,
+      "exit_code": 0,
+      "outcome": "PREGATE_GREEN_STATIC",
+      "B_paths": 13,
+      "A_paths": 14,
+      "scope": "all policy and CLI witness changes since last static GREEN befc",
+      "source_clean": true,
+      "linux": "UNRUN",
+      "native": "UNRUN",
+      "phase_accepted": false,
+      "logs": {
+        "stdout.txt": {
+          "bytes": 4023,
+          "sha256": "365273fddf93b9a13b05622e5d07563eb508fdd67a4851a03597db75ab395d6c"
+        },
+        "stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "static_association": "1f0 production, all CPU tests, helpers and workflow payloads are exact raw Git matches on56b20. The existing compile/Ruff/mypy/source review portions remain unaffected by this main merge; the changed governance fixture still needs current official affected pre-gate.",
+    "linux_native": "NO CPU Linux/native GREEN is claimed: the original28771 receipt explicitly records both UNRUN. Earlier installer240/history keeps original source identities; it is not re-counted or selected wholesale here.",
+    "qualification_boundary": "Static PREGATE_GREEN is not component/phase acceptance. Parent owns fresh official pre-gate/scope validation on current source; an official importer-scope refusal must remain visible and cannot be bypassed by this proposal."
+  },
+  "allocation": "Request Root coordinator for ONE x86 job period, B then A only if B passes and allocation allows. No allocation/launch is performed by this helper. Native test3 is separate: case/workflow adoption, actual source qualification and original target-lock/namespace/ownership/capacity proof remain required.",
+  "actions": {
+    "linux": 0,
+    "pytest": 0,
+    "source_edits": 0,
+    "push": 0,
+    "sync": 0,
+    "canonical_writes": 0
+  },
+  "excluded": "H5/session/repository offers are not joined or reworked; current source contracts retain absent authority/public installed false/model grants closed."
+}

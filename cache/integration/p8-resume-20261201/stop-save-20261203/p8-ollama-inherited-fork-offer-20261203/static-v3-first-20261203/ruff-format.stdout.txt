@@ -1,0 +1,122 @@
+unformatted: File would be reformatted
+   --> deploy\router\brain_ollama_server.py:618:22
+    |
+617 |             raise ServerHeldError("SERVER_ORIGINAL_ROOT_PARENT_REQUIRED")
+    -         _pidfd_owner(self._parent_pidfd, self._parent_pid, clock=self.clock, deadline_ns=deadline_ns)
+    -         if _birth(
+    -             _read(_PROC / str(self._parent_pid) / "stat", clock=self.clock, deadline_ns=deadline_ns),
+    -             self._parent_pid,
+    -             self._parent_ppid,
+    -         ) != self._parent_start:
+618 +         _pidfd_owner(
+619 +             self._parent_pidfd, self._parent_pid, clock=self.clock, deadline_ns=deadline_ns
+620 +         )
+621 +         if (
+622 +             _birth(
+623 +                 _read(
+624 +                     _PROC / str(self._parent_pid) / "stat",
+625 +                     clock=self.clock,
+626 +                     deadline_ns=deadline_ns,
+627 +                 ),
+628 +                 self._parent_pid,
+629 +                 self._parent_ppid,
+630 +             )
+631 +             != self._parent_start
+632 +         ):
+633 |             raise ServerHeldError("SERVER_ROOT_PARENT_IDENTITY")
+634 |         _uids(
+    -             _read(_PROC / str(self._parent_pid) / "status", clock=self.clock, deadline_ns=deadline_ns),
+635 +             _read(
+636 +                 _PROC / str(self._parent_pid) / "status", clock=self.clock, deadline_ns=deadline_ns
+637 +             ),
+638 |             0,
+    |
+
+unformatted: File would be reformatted
+    --> deploy\router\brain_root_policy.py:1656:73
+     |
+1655 |             env = tuple(
+     -                 (name, "127.0.0.1:0" if name == "OLLAMA_HOST" else text)
+     -                 for name, text in env
+1656 +                 (name, "127.0.0.1:0" if name == "OLLAMA_HOST" else text) for name, text in env
+1657 |             )
+     |
+
+unformatted: File would be reformatted
+   --> deploy\router\brain_startup.py:598:42
+    |
+597 |                 vars(primary)["ollama_publication_debt"] = self
+    -                 raise BaseExceptionGroup("Ollama publication birth", [primary, cleanup]) from primary
+598 +                 raise BaseExceptionGroup(
+599 +                     "Ollama publication birth", [primary, cleanup]
+600 +                 ) from primary
+601 |             raise
+--------------------------------------------------------------------------------
+618 |         """Only DATA; no completed/accepted observation or process retirement claim."""
+    -         if os.getpid() == self.server.root_parent_pid or os.getppid() != self.server.root_parent_pid:
+619 +         if (
+620 +             os.getpid() == self.server.root_parent_pid
+621 +             or os.getppid() != self.server.root_parent_pid
+622 +         ):
+623 |             raise StartupHeldError("OLLAMA_FIXED_INHERITED_WORKER_REQUIRED")
+--------------------------------------------------------------------------------
+729 |         if errors:
+    -             self._close_error = errors[0] if len(errors) == 1 else BaseExceptionGroup(
+    -                 "Ollama publication constructor close", errors
+730 +             self._close_error = (
+731 +                 errors[0]
+732 +                 if len(errors) == 1
+733 +                 else BaseExceptionGroup("Ollama publication constructor close", errors)
+734 |             )
+--------------------------------------------------------------------------------
+738 |
+    -
+739 | def _publish(provider: str, value: dict[str, object]) -> Path:
+--------------------------------------------------------------------------------
+896 |     return {
+    -             "format": "brain.startup.v1",
+    -             "provider_id": provider,
+    -             "runner_uid": launch.cli_uid + 30,
+    -             "cli_uid": launch.cli_uid,
+    -             "sv": metadata["sv"],
+    -             "seq": metadata["seq"],
+    -             "bundle_sha256": metadata["bundle_sha256"],
+    -             "table_sha256": metadata["table_sha256"],
+    -             "receipt_sha256": hashlib.sha256(receipt).hexdigest(),
+    -             "tree_pin_sha256": launch.tree_sha256,
+    -             "tree_sha256": after,
+    -             "cli_version": actual,
+    -             "stdout_sha256": hashlib.sha256(stdout).hexdigest(),
+    -             "stderr_sha256": hashlib.sha256(stderr).hexdigest(),
+    -             "measured_mono_ns": helper.MonotonicClock().monotonic_ns(),
+    -         }
+897 +         "format": "brain.startup.v1",
+898 +         "provider_id": provider,
+899 +         "runner_uid": launch.cli_uid + 30,
+900 +         "cli_uid": launch.cli_uid,
+901 +         "sv": metadata["sv"],
+902 +         "seq": metadata["seq"],
+903 +         "bundle_sha256": metadata["bundle_sha256"],
+904 +         "table_sha256": metadata["table_sha256"],
+905 +         "receipt_sha256": hashlib.sha256(receipt).hexdigest(),
+906 +         "tree_pin_sha256": launch.tree_sha256,
+907 +         "tree_sha256": after,
+908 +         "cli_version": actual,
+909 +         "stdout_sha256": hashlib.sha256(stdout).hexdigest(),
+910 +         "stderr_sha256": hashlib.sha256(stderr).hexdigest(),
+911 +         "measured_mono_ns": helper.MonotonicClock().monotonic_ns(),
+912 +     }
+913 |
+--------------------------------------------------------------------------------
+926 |     value = _observe_value(
+    -         trusted_release, provider, model_fields,
+    -         timeout_ms=timeout_ms, frame_timeout_ms=frame_timeout_ms,
+927 +         trusted_release,
+928 +         provider,
+929 +         model_fields,
+930 +         timeout_ms=timeout_ms,
+931 +         frame_timeout_ms=frame_timeout_ms,
+932 |         cleanup_timeout_ms=cleanup_timeout_ms,
+    |
+
+3 files would be reformatted

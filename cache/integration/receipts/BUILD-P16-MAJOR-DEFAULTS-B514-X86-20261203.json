@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase16-final\\CRYPTO\\.cache\\p16-major-defaults-build-source",
+ "label": "BUILD-P16-MAJOR-DEFAULTS-B514-X86-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "run",
+  "--label",
+  "BUILD-P16-MAJOR-DEFAULTS-B514-X86-20261203",
+  "--",
+  "python",
+  "-c",
+  "from pathlib import Path\nimport base64, hashlib, json, subprocess, sys\noutput = Path(\"/scratch/p16-major-defaults.toml\")\nsubprocess.run([sys.executable, \"-m\", \"trader.config.export\", str(output)], check=True)\nsize = output.stat().st_size\nif not 0 < size <= 1048576:\n    raise ValueError(\"P16 defaults build artifact exceeds its explicit memory grant\")\nraw = output.read_bytes()\nprint(\"P16_DEFAULTS_ARTIFACT \" + json.dumps({\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest(), \"base64\": base64.b64encode(raw).decode(\"ascii\")}), flush=True)\n"
+ ],
+ "before": {
+  "utc": "2026-12-03T13:38:27Z",
+  "head": "b5148613234b62024f6f1ad79df1b92af77646f4",
+  "tree": "289a30c26b36cb2a53cc8b909464013521d02466",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3149,
+  "tracked_index_sha256": "b977a9206f4fc1fef5f2d6b7c8b4c4bd593ef119c5558e20d7ed68a483fdc19c"
+ },
+ "after": {
+  "utc": "2026-12-03T13:40:38Z",
+  "head": "b5148613234b62024f6f1ad79df1b92af77646f4",
+  "tree": "289a30c26b36cb2a53cc8b909464013521d02466",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3149,
+  "tracked_index_sha256": "b977a9206f4fc1fef5f2d6b7c8b4c4bd593ef119c5558e20d7ed68a483fdc19c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN BUILD-P16-MAJOR-DEFAULTS-B514-X86-20261203: run"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 535700
+}

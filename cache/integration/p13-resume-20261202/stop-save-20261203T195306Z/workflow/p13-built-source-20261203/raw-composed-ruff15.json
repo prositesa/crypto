@@ -1,0 +1,1510 @@
+{
+  "exit": 1,
+  "diagnostics": [
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 51,
+        "row": 48
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\adapters\\paper\\feed.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    from collections.abc import Mapping\n    from decimal import Decimal\n\n    from trader.marketdata.events import (\n        EventSubscription,\n        NativeData,\n        NativeDataKey,\n    )\n    from trader.marketdata.paper_capture import RawPaperCapture\n    from trader_domain.clock import Clock, OffsetObservation\n    from trader_domain.market_models import StreamHost\n    from trader_domain.paper_capture import CapturedMarketInputs\n    from trader_domain.venue_models import VenueScope\n    from trader_domain.venues import InstrumentKey\n",
+            "end_location": {
+              "column": 1,
+              "row": 49
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 5,
+        "row": 34
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 34,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "C901",
+      "end_location": {
+        "column": 38,
+        "row": 3537
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\store\\repos\\paper.py",
+      "fix": null,
+      "location": {
+        "column": 15,
+        "row": 3537
+      },
+      "message": "`operation_with_deadline` is too complex (16 > 12)",
+      "name": "complex-structure",
+      "noqa_row": 3537,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+    },
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 81,
+        "row": 200
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "from __future__ import annotations\n\nimport asyncio\nimport weakref\nfrom contextlib import AsyncExitStack\nfrom dataclasses import dataclass, field, replace\nfrom decimal import Decimal\nfrom fractions import Fraction\nfrom hashlib import sha256\nfrom threading import Lock\nfrom types import AsyncGeneratorType, FunctionType, MappingProxyType, TracebackType\nfrom typing import TYPE_CHECKING, Any, Literal, cast, overload\n\nfrom pydantic import TypeAdapter\n\nfrom trader.adapters.paper.market import PaperMarket\nfrom trader.adapters.paper.settings import PaperSettings\nfrom trader.adapters.paper.state import PaperOperationClock\nfrom trader.adapters.paper.venue import (\n    PaperVenue,\n)\nfrom trader.adapters.paper.wire import HashFaultSource, PaperWire\nfrom trader.admin.ctl.market_real_wiring import AsyncioWaiter\nfrom trader.admin.ctl.market_source import BinanceMarketSource, _contract_source_context\nfrom trader.admin.ctl.virtual_account import _BUILD_GUARD_PROFILE_NATIVE\nfrom trader.config.keys import (\n    DATA_MAX_AGE_MARK_MS,\n    DATA_VERIFY_MAX_AGE_S,\n    PAPER_FAULT_RATE,\n    PAPER_IMPACT_COEFFICIENT,\n    PAPER_LATENCY_SOURCE,\n    PAPER_QUEUE_AHEAD_FACTOR,\n    PAPER_SEED,\n    PHASE_5_JOURNAL_KEYS,\n    PROTECT_VERIFY_DEADLINE_MS,\n)\nfrom trader.config.settings import DEFAULT_VERSION, Settings\nfrom trader.execution.dispatch import (\n    _bind as _dispatch_bind,\n)\nfrom trader.execution.dispatch import (\n    _write as _dispatch_write,\n)\nfrom trader.execution.dispatch import send_window\nfrom trader.execution.tools import query_order as _query_order\nfrom trader.recon.recovery import BookFacts, restore_book\nfrom trader.risk import native_paper as native_quote_owner\nfrom trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root\nfrom trader.risk.inputs import (\n    AuthoritySource,\n    MarketQuote,\n    RepositoryClock,\n    registered_authorities_of,\n)\nfrom trader.risk.memory_store import (\n    DecisionReceipt,\n    PreparedStateEvents,\n    _cash_views,\n    _owned_requirement,\n    bound_decision_context,\n)\nfrom trader.risk.native_paper import (\n    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,\n    NativePaperPrimaryQueryPreQueueDeadlineError,\n    _require_native_paper_system_execution,\n)\nfrom trader.risk.paper_config import _native_configuration_source\nfrom trader.risk.paper_prepared import _runtime_capture\nfrom trader.risk.presend_recheck import (\n    conserving_recheck_items,\n    one_committed_presend_recheck,\n    same_presend_hold,\n)\nfrom trader.store.repos.paper import (\n    _NATIVE_FLAT_CHECK_HISTORY,\n    _NATIVE_FLAT_HISTORY,\n    PaperRepository,\n    _in_job_scope,\n    _NativeEconomicCommit,\n    _NativeFlatHistory,\n    _NativePaperEventWindow,\n)\nfrom trader.store.repos.paper_financial import stored_first_policy\nfrom trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError, PaperRiskPublication\nfrom trader.store.runtime import (\n    _NATIVE_FLAT_GENERATION_CURRENT,\n    _PAPER_PROFILE_CONFIGURATION_GENERATION,\n    _PAPER_PROFILE_STARTUP_CALL,\n    ConfigurationGeneration,\n    ExecutionStoreRuntime,\n)\nfrom trader.sys.service import paper_entry_cancel, paper_recovery\nfrom trader.sys.service.native_paper_v2 import native_usdm_paper_profile_v2\nfrom trader.sys.service.paper_configuration import (\n    _SETTINGS_VALUE_IDENTITY,\n    NativePaperConfiguration,\n)\nfrom trader.sys.service.paper_funding import (\n    _OWNER_METHODS,\n    NativePaperFunding,\n    NativePaperFundingCut,\n    same_restore_period,\n)\nfrom trader.sys.service.paper_processing_waits import paper_processing_wait_ms\nfrom trader.sys.service.paper_profiles import (\n    NativePaperProfileInputs,\n    load_native_paper_profile_inputs,\n    native_usdm_paper_profile,\n)\nfrom trader.sys.service.paper_runtime import (\n    NativePaperRuntime,\n)\nfrom trader_domain.canonical_json import canonical_bytes, loads_strict\nfrom trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock\nfrom trader_domain.contract_family import ContractFamily, ContractVenue\nfrom trader_domain.exchange_models import OrderStatus\nfrom trader_domain.exec_ids import DispatchKey, DispatchPurpose\nfrom trader_domain.exec_journal import DispatchRecord, note_payload\nfrom trader_domain.exec_machine import (\n    EffectKind,\n    EvidenceSource,\n    OrderEffect,\n    OrderEvidence,\n    OrderRecord,\n    OrderState,\n    apply_evidence,\n)\nfrom trader_domain.outcomes import OutcomeClass\nfrom trader_domain.paper_financial import (\n    PaperFinancialInputs,\n    PaperFinancialPolicy,\n    PaperIntentFinancial,\n    PaperPoolGenesis,\n    PaperPoolLedger,\n    PaperPoolPrice,\n    copy_financial_inputs,\n    encode_financial,\n    native_paper_projection,\n    policy_hash,\n)\nfrom trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis\nfrom trader_domain.paper_ports import (\n    PAPER_QUEUE_FORMAT,\n    PAPER_QUEUE_MODEL,\n    PaperContractPrint,\n    PaperDelivery,\n    PaperIntentContext,\n    PaperSaved,\n    PaperState,\n    PaperTransition,\n    encode_state,\n    encode_transition,\n)\nfrom trader_domain.paper_queue import QueuePolicy\nfrom trader_domain.risk_book import RiskScope, _down\nfrom trader_domain.risk_inputs import (\n    LiquiditySource,\n    MarkSample,\n    SymbolQuality,\n    TopSample,\n    VolumeSample,\n)\nfrom trader_domain.risk_intent import IntentEffect, RiskBook\nfrom trader_domain.risk_records import GENESIS_HASH\nfrom trader_domain.risk_replay import DecisionContextV3\nfrom trader_domain.risk_reservations import (\n    ReservationLedger,\n    ReservationPhase,\n    reservation_views,\n)\nfrom trader_domain.risk_state import (\n    DAY_NS,\n    RiskState,\n    StateStatus,\n    StateTransition,\n    transition_records,\n)\nfrom trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent, UserEvent\nfrom trader_domain.venue_models import (\n    AlgoRequest,\n    CancelRequest,\n    OrderRequest,\n    SettingRequest,\n    VenueConfig,\n    VenueOrder,\n    VenueResult,\n)\nfrom trader_domain.venue_ports import DispatchToken\nfrom trader_domain.venue_write_binding import WriteOperation\nfrom trader_domain.venues import InstrumentKey, VenueId, require_binance_segment\n\n",
+            "end_location": {
+              "column": 1,
+              "row": 202
+            },
+            "location": {
+              "column": 1,
+              "row": 11
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 1,
+        "row": 11
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 11,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 67,
+        "row": 244
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    from collections.abc import Awaitable, Callable, Mapping\n\n    from trader.adapters.paper.feed import PaperTradeObservation\n    from trader.execution.engine import ExecEngine\n    from trader.execution.intake import IntakeResult\n    from trader.execution.settings_writes import SettingAuditEntry\n    from trader.marketdata.feeds import FeedPolicy\n    from trader.risk.cash import OpeningCashRequirement\n    from trader.risk.memory_store import _Root\n    from trader.risk.native_paper import (\n        NativePaperMachineSnapshot,\n        NativePaperRiskRepository,\n        NativePaperWork,\n        PaperPrimaryEffectDebt,\n        PaperPrimaryQueryDisposition,\n    )\n    from trader.risk.paper_prepared import _RuntimeMetadata\n    from trader.store.connection import WriterConnection\n    from trader.store.repos.paper_financial import PaperFinancialRepository\n    from trader.store.repos.paper_protection import (\n        NativePaperProtectionCensus,\n        ProtectionCheckpointDeliveryData,\n    )\n    from trader.store.writer_thread import WriterThread\n    from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage\n    from trader.sys.service.paper_plans import _Owners\n    from trader.sys.service.paper_protection import NativePaperProtection\n    from trader.sys.service.paper_protection_source import (\n        _ProtectionPlanOwners,\n        _ProtectionStage,\n        _ReceiverQuery,\n    )\n    from trader.sys.service.paper_trade import PaperTradeCapture\n    from trader.sys.service.retained_job import RetainedJob\n    from trader_domain.market_models import HubQuoteStatistics24hRead, StreamHost\n    from trader_domain.paper_capture import CapturedMarketInputs\n    from trader_domain.paper_financial import PaperNativeProjection\n    from trader_domain.paper_ports import PaperContractPrices\n    from trader_domain.risk_inputs import NativePaperSourceV2\n    from trader_domain.risk_records import RiskEventRecord, RiskStateRecord\n    from trader_domain.venue_models import VenueScope\n    from trader_domain.virtual_account import VirtualAccountConfig\n",
+            "end_location": {
+              "column": 1,
+              "row": 245
+            },
+            "location": {
+              "column": 1,
+              "row": 203
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 5,
+        "row": 203
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 203,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "C901",
+      "end_location": {
+        "column": 17,
+        "row": 963
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 963
+      },
+      "message": "`__init__` is too complex (13 > 12)",
+      "name": "complex-structure",
+      "noqa_row": 963,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 17,
+        "row": 963
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 963
+      },
+      "message": "Too many statements (57 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 963,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "C901",
+      "end_location": {
+        "column": 26,
+        "row": 2680
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 15,
+        "row": 2680
+      },
+      "message": "`_run_market` is too complex (14 > 12)",
+      "name": "complex-structure",
+      "noqa_row": 2680,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+    },
+    {
+      "cell": null,
+      "code": "PLR0912",
+      "end_location": {
+        "column": 26,
+        "row": 2680
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 15,
+        "row": 2680
+      },
+      "message": "Too many branches (15 > 12)",
+      "name": "too-many-branches",
+      "noqa_row": 2680,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 26,
+        "row": 2680
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 15,
+        "row": 2680
+      },
+      "message": "Too many statements (68 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 2680,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "C901",
+      "end_location": {
+        "column": 14,
+        "row": 6147
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 6147
+      },
+      "message": "`close` is too complex (15 > 12)",
+      "name": "complex-structure",
+      "noqa_row": 6147,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+    },
+    {
+      "cell": null,
+      "code": "PLR0912",
+      "end_location": {
+        "column": 14,
+        "row": 6147
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 6147
+      },
+      "message": "Too many branches (14 > 12)",
+      "name": "too-many-branches",
+      "noqa_row": 6147,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+    },
+    {
+      "cell": null,
+      "code": "BLE001",
+      "end_location": {
+        "column": 33,
+        "row": 6155
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "fix": null,
+      "location": {
+        "column": 20,
+        "row": 6155
+      },
+      "message": "Do not catch blind exception: `BaseException`",
+      "name": "blind-except",
+      "noqa_row": 6155,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/blind-except"
+    },
+    {
+      "cell": null,
+      "code": "TRY301",
+      "end_location": {
+        "column": 71,
+        "row": 124
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_trade.py",
+      "fix": null,
+      "location": {
+        "column": 17,
+        "row": 124
+      },
+      "message": "Abstract `raise` to an inner function",
+      "name": "raise-within-try",
+      "noqa_row": 124,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+    },
+    {
+      "cell": null,
+      "code": "BLE001",
+      "end_location": {
+        "column": 33,
+        "row": 128
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_trade.py",
+      "fix": null,
+      "location": {
+        "column": 20,
+        "row": 128
+      },
+      "message": "Do not catch blind exception: `BaseException`",
+      "name": "blind-except",
+      "noqa_row": 128,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/blind-except"
+    },
+    {
+      "cell": null,
+      "code": "BLE001",
+      "end_location": {
+        "column": 29,
+        "row": 157
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_trade.py",
+      "fix": null,
+      "location": {
+        "column": 16,
+        "row": 157
+      },
+      "message": "Do not catch blind exception: `BaseException`",
+      "name": "blind-except",
+      "noqa_row": 157,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/blind-except"
+    },
+    {
+      "cell": null,
+      "code": "TRY301",
+      "end_location": {
+        "column": 75,
+        "row": 161
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_trade.py",
+      "fix": null,
+      "location": {
+        "column": 17,
+        "row": 161
+      },
+      "message": "Abstract `raise` to an inner function",
+      "name": "raise-within-try",
+      "noqa_row": 161,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+    },
+    {
+      "cell": null,
+      "code": "BLE001",
+      "end_location": {
+        "column": 29,
+        "row": 162
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_trade.py",
+      "fix": null,
+      "location": {
+        "column": 16,
+        "row": 162
+      },
+      "message": "Do not catch blind exception: `BaseException`",
+      "name": "blind-except",
+      "noqa_row": 162,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/blind-except"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 48,
+        "row": 12
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\paper\\test_feed_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 13
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 15
+            },
+            "location": {
+              "column": 1,
+              "row": 15
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader.marketdata.events import NativeData\n",
+            "end_location": {
+              "column": 1,
+              "row": 15
+            },
+            "location": {
+              "column": 1,
+              "row": 15
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 38,
+        "row": 12
+      },
+      "message": "Move application import `trader.marketdata.events.NativeData` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 12,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 61,
+        "row": 14
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\paper\\test_feed_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 15
+            },
+            "location": {
+              "column": 1,
+              "row": 14
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 15
+            },
+            "location": {
+              "column": 1,
+              "row": 15
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader_domain.paper_capture import CapturedMarketInputs\n",
+            "end_location": {
+              "column": 1,
+              "row": 15
+            },
+            "location": {
+              "column": 1,
+              "row": 15
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 41,
+        "row": 14
+      },
+      "message": "Move application import `trader_domain.paper_capture.CapturedMarketInputs` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 14,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 52,
+        "row": 59
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "from __future__ import annotations\n\nimport asyncio\nimport json\nimport threading\nfrom collections.abc import AsyncIterator, Callable, Collection\nfrom contextlib import asynccontextmanager\nfrom dataclasses import dataclass, field, replace\nfrom decimal import Decimal\nfrom pathlib import Path\nfrom types import MappingProxyType\nfrom typing import TYPE_CHECKING, Never, cast\n\nimport pytest\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.paper import Inputs, order, profile, rig\nfrom tests.unit.paper.test_feed import BTC, NativeRig, native_rig, paper_scope\nfrom tests.unit.paper.test_gap_reconstruction import horizon, original_rig\nfrom tests.unit.paper.test_market import captured_inputs, captured_model\nfrom tests.unit.service import test_native_paper_initial_state as initial_cases\nfrom tests.unit.service import test_native_paper_market_refresh as market_cases\nfrom tests.unit.service import test_native_paper_order_records as actor_cases\nfrom tests.unit.service import test_native_paper_system_journal as system_cases\nfrom tests.unit.service.test_native_paper_initial_state import physical_census\nfrom trader.adapters.binance.parse_stream import BinanceStreamDecoder\nfrom trader.config.keys import PAPER_QUEUE_AHEAD_FACTOR\nfrom trader.marketdata.events import EventSubscription, MarketEventKind, NativeData\nfrom trader.marketdata.feeds import FeedClosedError, FeedPolicy\nfrom trader.marketdata.ingest import FrameIngest, IngestSource, LinkCounters\nfrom trader.marketdata.paper_capture import RawPaperCapture\nfrom trader.risk.inputs import OwnedInstruments\nfrom trader.store.connection import WriterConnection\nfrom trader.sys.service.paper_financial_source import (\n    NativePaperFinancialUnavailableError,\n    _economic_bound,\n    load_native_flat_financial_source,\n)\nfrom trader.sys.service.paper_trade import (\n    PaperCaptureCallback,\n    PaperCaptureLimits,\n    PaperTradeCapture,\n)\nfrom trader_domain.clock import NS_PER_MS\nfrom trader_domain.clock_service import ClockOffsetSnapshotReader\nfrom trader_domain.exchange_models import Side\nfrom trader_domain.exec_ids import DispatchKey, DispatchPurpose\nfrom trader_domain.market_models import StreamHost\nfrom trader_domain.paper_ports import encode_transition\nfrom trader_domain.paper_queue import QueuePolicy\nfrom trader_domain.stream_seam import StreamFrame\nfrom trader_domain.venue_core import CoreTrade\nfrom trader_domain.venue_ports import DispatchToken\n\n",
+            "end_location": {
+              "column": 1,
+              "row": 61
+            },
+            "location": {
+              "column": 1,
+              "row": 7
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 1,
+        "row": 7
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 7,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "TC003",
+      "end_location": {
+        "column": 42,
+        "row": 12
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 13
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "    from collections.abc import AsyncIterator, Callable, Collection\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 29,
+        "row": 12
+      },
+      "message": "Move standard library import `collections.abc.AsyncIterator` into a type-checking block",
+      "name": "typing-only-standard-library-import",
+      "noqa_row": 12,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+    },
+    {
+      "cell": null,
+      "code": "TC003",
+      "end_location": {
+        "column": 52,
+        "row": 12
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 13
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "    from collections.abc import AsyncIterator, Callable, Collection\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 44,
+        "row": 12
+      },
+      "message": "Move standard library import `collections.abc.Callable` into a type-checking block",
+      "name": "typing-only-standard-library-import",
+      "noqa_row": 12,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+    },
+    {
+      "cell": null,
+      "code": "TC003",
+      "end_location": {
+        "column": 64,
+        "row": 12
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 13
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "    from collections.abc import AsyncIterator, Callable, Collection\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 54,
+        "row": 12
+      },
+      "message": "Move standard library import `collections.abc.Collection` into a type-checking block",
+      "name": "typing-only-standard-library-import",
+      "noqa_row": 12,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+    },
+    {
+      "cell": null,
+      "code": "TC003",
+      "end_location": {
+        "column": 25,
+        "row": 16
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 17
+            },
+            "location": {
+              "column": 1,
+              "row": 16
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "    from pathlib import Path\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 21,
+        "row": 16
+      },
+      "message": "Move standard library import `pathlib.Path` into a type-checking block",
+      "name": "typing-only-standard-library-import",
+      "noqa_row": 16,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 55,
+        "row": 34
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 35
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "    from trader.marketdata.events import EventSubscription, MarketEventKind, NativeData\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 38,
+        "row": 34
+      },
+      "message": "Move application import `trader.marketdata.events.EventSubscription` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 34,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 72,
+        "row": 34
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 35
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "    from trader.marketdata.events import EventSubscription, MarketEventKind, NativeData\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 57,
+        "row": 34
+      },
+      "message": "Move application import `trader.marketdata.events.MarketEventKind` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 34,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 84,
+        "row": 34
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 35
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "    from trader.marketdata.events import EventSubscription, MarketEventKind, NativeData\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 74,
+        "row": 34
+      },
+      "message": "Move application import `trader.marketdata.events.NativeData` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 34,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 53,
+        "row": 44
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Never, cast",
+            "end_location": {
+              "column": 46,
+              "row": 18
+            },
+            "location": {
+              "column": 1,
+              "row": 18
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 45
+            },
+            "location": {
+              "column": 1,
+              "row": 44
+            }
+          },
+          {
+            "content": "    from trader.store.connection import WriterConnection\n",
+            "end_location": {
+              "column": 1,
+              "row": 62
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 37,
+        "row": 44
+      },
+      "message": "Move application import `trader.store.connection.WriterConnection` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 44,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 54,
+        "row": 79
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    from concurrent.futures import Future\n\n    from tests.unit.paper import Rig\n    from tests.unit.service.test_native_paper_initial_state import InitialInputs\n    from trader.adapters.paper.feed import PaperTradeObservation\n    from trader.admin.ctl.market_source import BinanceMarketSource\n    from trader.config.settings import Settings\n    from trader.marketdata.paper_capture import BookOrigin\n    from trader.risk.inputs import AuthoritySource\n    from trader.store.repos.paper import _Chain\n    from trader.store.runtime import ExecutionStoreRuntime\n    from trader.store.writer_thread import WriterThread\n    from trader.sys.service.paper_financial_source import (\n        NativePaperFinancialSource,\n        _EconomicOutcome,\n    )\n    from trader_domain.order_book import BookView\n    from trader_domain.paper_ports import PaperSaved, PaperState\n    from trader_domain.venue_models import VenueScope\n    from trader_domain.venues import InstrumentKey\n",
+            "end_location": {
+              "column": 1,
+              "row": 80
+            },
+            "location": {
+              "column": 1,
+              "row": 62
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 5,
+        "row": 62
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 62,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 69
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 69
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 69,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 64,
+        "row": 105
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 27,
+        "row": 105
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 105,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 263
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 263
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 263,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 88,
+        "row": 272
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 52,
+        "row": 272
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 272,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 92,
+        "row": 292
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 52,
+        "row": 292
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 292,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 105,
+        "row": 301
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 301
+      },
+      "message": "Line too long (104 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 301,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "SIM105",
+      "end_location": {
+        "column": 33,
+        "row": 345
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from contextlib import asynccontextmanager, suppress",
+            "end_location": {
+              "column": 43,
+              "row": 13
+            },
+            "location": {
+              "column": 1,
+              "row": 13
+            }
+          },
+          {
+            "content": "with suppress(asyncio.CancelledError)",
+            "end_location": {
+              "column": 28,
+              "row": 342
+            },
+            "location": {
+              "column": 25,
+              "row": 342
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 346
+            },
+            "location": {
+              "column": 1,
+              "row": 344
+            }
+          }
+        ],
+        "message": "Replace `try`-`except`-`pass` with `with contextlib.suppress(asyncio.CancelledError): ...`"
+      },
+      "location": {
+        "column": 25,
+        "row": 342
+      },
+      "message": "Use `contextlib.suppress(asyncio.CancelledError)` instead of `try`-`except`-`pass`",
+      "name": "suppressible-exception",
+      "noqa_row": 342,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/suppressible-exception"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 99,
+        "row": 438
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 49,
+        "row": 438
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 438,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 87,
+        "row": 498
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 37,
+        "row": 498
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 498,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 87,
+        "row": 552
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 37,
+        "row": 552
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 552,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 87,
+        "row": 644
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 37,
+        "row": 644
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 644,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 84,
+        "row": 658
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 658
+      },
+      "message": "Too many statements (56 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 658,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 20,
+        "row": 666
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 15,
+        "row": 666
+      },
+      "message": "Too many statements (53 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 666,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 95,
+        "row": 714
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 45,
+        "row": 714
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 714,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 106,
+        "row": 734
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 734
+      },
+      "message": "Line too long (105 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 734,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 102,
+        "row": 798
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 798
+      },
+      "message": "Line too long (101 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 798,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 79,
+        "row": 857
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 27,
+        "row": 857
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 857,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 89,
+        "row": 1047
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 31,
+        "row": 1047
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 1047,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 88,
+        "row": 1064
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 1064
+      },
+      "message": "Too many statements (58 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 1064,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 20,
+        "row": 1072
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 15,
+        "row": 1072
+      },
+      "message": "Too many statements (55 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 1072,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 76,
+        "row": 1117
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": null,
+      "location": {
+        "column": 43,
+        "row": 1117
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 1117,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "SIM105",
+      "end_location": {
+        "column": 37,
+        "row": 1133
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_native_paper_trade_capture.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from contextlib import asynccontextmanager, suppress",
+            "end_location": {
+              "column": 43,
+              "row": 13
+            },
+            "location": {
+              "column": 1,
+              "row": 13
+            }
+          },
+          {
+            "content": "with suppress(asyncio.CancelledError)",
+            "end_location": {
+              "column": 32,
+              "row": 1130
+            },
+            "location": {
+              "column": 29,
+              "row": 1130
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 1134
+            },
+            "location": {
+              "column": 1,
+              "row": 1132
+            }
+          }
+        ],
+        "message": "Replace `try`-`except`-`pass` with `with contextlib.suppress(asyncio.CancelledError): ...`"
+      },
+      "location": {
+        "column": 29,
+        "row": 1130
+      },
+      "message": "Use `contextlib.suppress(asyncio.CancelledError)` instead of `try`-`except`-`pass`",
+      "name": "suppressible-exception",
+      "noqa_row": 1130,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/suppressible-exception"
+    }
+  ]
+}

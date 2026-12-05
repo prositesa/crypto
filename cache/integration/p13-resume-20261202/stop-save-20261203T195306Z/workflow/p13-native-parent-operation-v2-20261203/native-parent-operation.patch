@@ -1,0 +1,273 @@
+--- a/src/trader/adapters/paper/transport_spy.py
++++ b/src/trader/adapters/paper/transport_spy.py
+@@ -60,6 +60,7 @@
+         "_complete",
+         "_lost_origins",
+         "_max_requests",
++        "_native_scope",
+         "_operation_scopes",
+         "_operations",
+         "_requests",
+@@ -69,6 +70,9 @@
+         if type(max_requests) is not int or not 1 <= max_requests <= MAX_COUNT:
+             raise ValueError("max_requests must be a positive native count")
+         self._max_requests = max_requests
++        self._native_scope: ContextVar[_NativeScope | None] = ContextVar(
++            "native_http_observation", default=None
++        )
+         self._requests: list[SpyRequest] = []
+         self._complete = True
+         self._lost_origins: set[RequestOrigin] = set()
+@@ -137,6 +141,23 @@
+             deadline_ns,
+             operation,
+         )
++
++    def native_operation[T](
++        self,
++        origin: RequestOrigin,
++        *,
++        clock: "Clock",
++        deadline_ns: int,
++        operation: Callable[[int], Awaitable[T]],
++    ) -> "NativeSpyOperation[T]":
++        """Begin before the original factory and retain its whole owned runtime lifetime."""
++        return NativeSpyOperation(None, origin, clock, deadline_ns, operation, spy=self)
++
++    def _lose_native(self, scope: "_NativeScope | None", event: str) -> HttpObservationError:
++        self._complete = False
++        origins = tuple(RequestOrigin) if scope is None else (scope.origin,)
++        self._lost_origins.update(origins)
++        return HttpObservationError("IncompleteTraceError", event)
+ 
+     def observe_native(self, transport: "ObservedHttpTransport") -> "NativeSpySession":
+         return NativeSpySession(self, transport)
+@@ -392,33 +413,37 @@
+ 
+ 
+ class NativeSpySession:
+-    """Observe the shared original resource; role scopes never close or replace it.
+-
+-    One observer is installed. Attribution is a ContextVar of the actual operation's context,
+-    inherited by the original NativePaperClockBundle loan task, not a mutable global role.
+-    Requests outside an active scope remain unattributed and invalidate the trace.
+-    """
++    """One actual resource binding in the recorder's task-local operation context."""
+ 
+     def __init__(self, spy: TransportSpy, transport: ObservedHttpTransport) -> None:
+         self._spy = spy
+-        self._scope: ContextVar[_NativeScope | None] = ContextVar(
+-            "native_http_observation", default=None
+-        )
++        self._scope = spy._native_scope  # noqa: SLF001 -- Same-module operation context.
+         self._error: HttpObservationError | None = None
+         self._active = 0
++        self._resource_retired = False
++        self._lifetime_scopes: list[_NativeScope] = []
+         self._observation = transport.observe_attempts(self)
++        parent = self._scope.get()
++        while parent is not None:
++            if parent.active and parent.whole_lifetime:
++                parent.bindings.append(self)
++                self._lifetime_scopes.append(parent)
++            parent = parent.parent
+         self._sync_error()
+ 
+     @property
+     def error(self) -> HttpObservationError | None:
+         return self._observation.error if self._observation.error is not None else self._error
+ 
++    @property
++    def resource_retired(self) -> bool:
++        """Original owner retirement and observation settlement, never a caller flag."""
++        return self._resource_retired and self._observation.closed
++
+     def _lose(self, scope: "_NativeScope | None", event: str) -> None:
+-        self._spy._complete = False  # noqa: SLF001 -- Same-module measured recording loss.
+-        origins = tuple(RequestOrigin) if scope is None else (scope.origin,)
+-        self._spy._lost_origins.update(origins)  # noqa: SLF001
++        error = self._spy._lose_native(scope, event)  # noqa: SLF001 -- Same-module metadata.
+         if self._error is None:
+-            self._error = HttpObservationError("IncompleteTraceError", event)
++            self._error = error
+ 
+     def _sync_error(self) -> None:
+         if self._observation.error is not None:
+@@ -436,7 +461,7 @@
+         if scope is None or not scope.active:
+             self._lose(None, "UNATTRIBUTED_ATTEMPT")
+             return
+-        retained = self._spy._record_metadata(  # noqa: SLF001 -- Actual original hook DATA only.
++        retained = self._spy._record_metadata(  # noqa: SLF001 -- Original hook metadata only.
+             scope.origin, method, path, allowed=policy_allowed
+         )
+         if not retained:
+@@ -457,66 +482,138 @@
+     ) -> "NativeSpyOperation[T]":
+         return NativeSpyOperation(self, origin, clock, deadline_ns, operation)
+ 
++    def retire_resource(self) -> None:
++        """Original resource owner calls only after its physical HTTP close succeeds."""
++        self._resource_retired = True
++        self.close()
++
+     def close(self) -> None:
+-        """Retire observation only, after the original source has settled its operations."""
++        """Detach metadata only; this never retires the physical resource."""
+         if self._active:
+             self._lose(None, "RETIRED_ACTIVE_SCOPE")
++        if not self._resource_retired:
++            for scope in self._lifetime_scopes:
++                if scope.active:
++                    self._lose(scope, "RESOURCE_RETIREMENT_UNPROVEN")
+         self._observation.close()
+         self._sync_error()
+ 
+ 
+ class _NativeScope:
+-    def __init__(self, origin: RequestOrigin) -> None:
++    def __init__(
++        self,
++        origin: RequestOrigin,
++        *,
++        parent: "_NativeScope | None" = None,
++        whole_lifetime: bool = False,
++    ) -> None:
+         self.origin, self.pending, self.active = origin, 0, True
++        self.parent = parent
++        self.whole_lifetime = whole_lifetime
++        self.bindings: list[NativeSpySession] = []
+ 
+ 
+ class NativeSpyOperation[T]:
+-    """Actual operation in the SAME caller context; no lease/task/resource substitution."""
++    """The same inline runner for an existing component or a whole original lifetime."""
+ 
+     def __init__(
+         self,
+-        session: NativeSpySession,
++        session: NativeSpySession | None,
+         origin: RequestOrigin,
+         clock: "Clock",
+         deadline_ns: int,
+         operation: Callable[[int], Awaitable[T]],
++        *,
++        spy: TransportSpy | None = None,
+     ) -> None:
++        if session is None and spy is None:
++            raise ValueError("native operation recorder is required")
++        self._spy = (
++            session._spy if session is not None else cast("TransportSpy", spy)  # noqa: SLF001 -- Same-module owner.
++        )
+         self._session, self._origin, self._clock = session, origin, clock
+         self._deadline, self._operation = deadline_ns, operation
+         self.result: T | None = None
+         self.error: BaseException | None = None
+         self._started = False
+ 
++    def _finish_component(
++        self, session: NativeSpySession, scope: _NativeScope, *, completed: bool
++    ) -> tuple[HttpObservationError | None, bool]:
++        session._active -= 1  # noqa: SLF001 -- Same original component lifetime.
++        session._sync_error()  # noqa: SLF001
++        if scope.pending or session._observation.closed:  # noqa: SLF001
++            session._lose(scope, "UNSETTLED_EGRESS")  # noqa: SLF001
++        diagnostic = (
++            session.error if self._origin in self._spy._lost_origins else None  # noqa: SLF001
++        )
++        return diagnostic, completed and not scope.pending
++
++    def _finish_lifetime(
++        self, scope: _NativeScope, *, completed: bool
++    ) -> tuple[HttpObservationError | None, bool]:
++        spy = self._spy
++        for binding in scope.bindings:
++            binding._sync_error()  # noqa: SLF001 -- Same-module actual binding metadata.
++        retired = bool(scope.bindings) and all(
++            binding.resource_retired for binding in scope.bindings
++        )
++        diagnostic = None
++        if not scope.bindings:
++            diagnostic = spy._lose_native(scope, "NATIVE_BINDING_MISSING")  # noqa: SLF001
++        elif scope.pending or not retired:
++            binding = scope.bindings[0]
++            binding._lose(scope, "NATIVE_LIFETIME_UNSETTLED")  # noqa: SLF001
++            diagnostic = binding.error
++        if self._origin in spy._lost_origins:  # noqa: SLF001
++            diagnostic = diagnostic or next(
++                (binding.error for binding in scope.bindings if binding.error is not None),
++                HttpObservationError("IncompleteTraceError", "INCOMPLETE_NATIVE_TRACE"),
++            )
++        return diagnostic, completed and not scope.pending and retired
++
++    @staticmethod
++    def _release_scope(scope: _NativeScope) -> None:
++        for binding in scope.bindings:
++            binding._lifetime_scopes.remove(scope)  # noqa: SLF001 -- End active references.
++        scope.bindings.clear()
++        scope.parent = None
++
+     async def run(self) -> T:
+         if self._started:
+             raise RuntimeError("native observed operation already started")
+         self._started = True
+-        session, origin = self._session, self._origin
+-        spy = session._spy  # noqa: SLF001 -- Same-module source lifecycle.
+-        spy._operation_scopes.add(origin)  # noqa: SLF001
++        spy, session, origin = self._spy, self._session, self._origin
++        spy._operation_scopes.add(origin)  # noqa: SLF001 -- Same-module source lifetime.
+         if self._clock.monotonic_ns() >= self._deadline:
+             raise TimeoutError("original native operation deadline expired before admission")
+         counts = spy._operations[origin]  # noqa: SLF001
+         counts[1] += 1
+-        scope = _NativeScope(origin)
+-        token = session._scope.set(scope)  # noqa: SLF001
+-        session._active += 1  # noqa: SLF001
++        context = spy._native_scope  # noqa: SLF001
++        scope = _NativeScope(origin, parent=context.get(), whole_lifetime=session is None)
++        token = context.set(scope)
++        if session is not None:
++            session._active += 1  # noqa: SLF001
+         completed = False
+         try:
+             self.result = await self._operation(self._deadline)
+             completed = True
+-        except BaseException as error:  # noqa: BLE001 -- Keep actual source failure visible.
++        except BaseException as error:  # noqa: BLE001 -- Retain original operation failure.
+             self.error = error
+         finally:
+             scope.active = False
+-            session._scope.reset(token)  # noqa: SLF001
+-            session._active -= 1  # noqa: SLF001
+-            session._sync_error()  # noqa: SLF001
+-            if scope.pending or session._observation.closed:  # noqa: SLF001
+-                session._lose(scope, "UNSETTLED_EGRESS")  # noqa: SLF001
+-            counts[1] -= 1
+-            counts[0 if completed and not scope.pending else 2] += 1
+-        diagnostic = session.error if origin in spy._lost_origins else None  # noqa: SLF001
++            context.reset(token)
++            diagnostic, settled = None, False
++            try:
++                diagnostic, settled = (
++                    self._finish_lifetime(scope, completed=completed)
++                    if session is None
++                    else self._finish_component(session, scope, completed=completed)
++                )
++            finally:
++                counts[1] -= 1
++                counts[0 if settled else 2] += 1
++                self._release_scope(scope)
+         recording_error = (
+             None
+             if diagnostic is None
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -873,7 +873,7 @@
+                     observation = self._http_observation
+                     if observation is not None:
+                         try:
+-                            observation.close()
++                            observation.retire_resource()
+                         except BaseException as error:  # noqa: BLE001 -- Retain metadata retirement failure beside original lifetime debt.
+                             market_failures.append(error)
+             if market_failures:

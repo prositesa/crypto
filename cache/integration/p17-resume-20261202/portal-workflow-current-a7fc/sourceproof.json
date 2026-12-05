@@ -1,0 +1,169 @@
+{
+  "status": "SOURCE_STATIC_READY_BEHAVIOR_UNRUN",
+  "source_product_commit": "5a86f8c152480e5c27e92e9a51b045c9cf3a0cb4",
+  "source_product_tree": "ae723247ab96f2d35539a0788972de210f279cea",
+  "prior_subject_commit": "d1e6ec4c2b7f953872ba4e0ed285678b914d8c17",
+  "adopted_parent": {
+    "commit": "1acbc42c3fc59ac04d7d6c683daf127be42160a5",
+    "handoff_sha256": "7b9240936c7bb176537de8c48467817ad180cd8624565f6e4f35a2300f7475de",
+    "actual_loaded": {
+      "qualify.py": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889",
+      "run_with_receipt.py": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    }
+  },
+  "join": {
+    "qualify.py": {
+      "parent_sha256": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889",
+      "candidate_sha256": "178730d3bf52a2a2ae6ca0851e2d15ab864f9751bb905a6c49890e72b473c044",
+      "candidate_bytes": 116343,
+      "same_boundary_insert_collisions": 3,
+      "changed_functions_from_parent": [
+        "validate_dependency_options",
+        "options",
+        "archive_logs",
+        "main"
+      ],
+      "new_functions_from_parent": [
+        "node_case"
+      ],
+      "adopted_dependency_helpers_AST_exact": [
+        "dependency_options",
+        "dependency_resolve"
+      ],
+      "P17_helpers_AST_exact": [
+        "node_case"
+      ],
+      "pre_IO_CASE_CONFLICT_added": false
+    },
+    "run_with_receipt.py": {
+      "parent_sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8",
+      "candidate_sha256": "ec2e228bf3e989270cd275ff214bfed1b58ad870738ed0da9c702a9403d67276",
+      "candidate_bytes": 65908,
+      "same_boundary_insert_collisions": 2,
+      "changed_functions_from_parent": [
+        "browser_case_args",
+        "browser_case_source",
+        "_browser_report_matches",
+        "browser_case_terminal",
+        "run_receipted"
+      ],
+      "new_functions_from_parent": [
+        "node_case_args",
+        "_node_control",
+        "node_case_source",
+        "node_case_terminal",
+        "browser_case_spec",
+        "browser_selector",
+        "_portal_v2_inputs"
+      ],
+      "adopted_dependency_helpers_AST_exact": [
+        "dependency_build_args",
+        "dependency_build_terminal",
+        "dependency_build_summary",
+        "dependency_build_binding"
+      ],
+      "P17_helpers_AST_exact": [
+        "node_case_args",
+        "_node_control",
+        "node_case_source",
+        "node_case_terminal",
+        "browser_case_spec",
+        "browser_selector",
+        "browser_case_args",
+        "_portal_v2_inputs",
+        "browser_case_source",
+        "_browser_report_matches",
+        "browser_case_terminal"
+      ],
+      "pre_IO_CASE_CONFLICT_added": true
+    }
+  },
+  "controller": {
+    "before_sha256": "10b109a9ea543da73aaa86671498f302c0c8b256f38799fcbcff358042c50a39",
+    "after_sha256": "93129dba9d1e7b2b606d4c127fe808919ddfaaceb8213d406a1fc1c29987de19",
+    "functions_changed": [
+      "mixed_mode_controls"
+    ],
+    "all_other_function_AST_exact": true,
+    "new_negative_controls": [
+      "CLI Node+dependency refuses before path/Git/child I/O",
+      "Direct receipt Node+dependency CASE_CONFLICT before wt.resolve/ident"
+    ],
+    "DATA_values_from_original_P10_test_commit": "f3b43b4d213b6252fe316718e7f21b63a594fe0f"
+  },
+  "fixture_association": {
+    "manifest_before_sha256": "7535fa67a8dd2754a78f548e817c9d88a62394de6add36259463121783f933c4",
+    "manifest_after_sha256": "0610c2e63b9af2fbfda304d188c654dad6e98a4fda1a825d1249e068f88d9904",
+    "runtime_files": 114,
+    "unchanged_public_git_inputs": 101,
+    "unique_payloads": 90,
+    "changed_runtime_paths": [
+      "controllers/composed_flow_controls.py",
+      "parent/qualify.py",
+      "parent/run_with_receipt.py",
+      "proposal.json",
+      "workflow/qualify.py",
+      "workflow/run_with_receipt.py"
+    ],
+    "removed_only_proven_unreferenced_owned_blobs": [
+      {
+        "fixture": "payloads/0dbd5f8903440727e058111c8743e3604cc5c1527d73052243ec9d2701d19c38.txt",
+        "sha256": "0dbd5f8903440727e058111c8743e3604cc5c1527d73052243ec9d2701d19c38",
+        "bytes": 59234,
+        "proof": "Old exact d1e6 fixture, absent from all 114 new runtime references; original remains in Git"
+      },
+      {
+        "fixture": "payloads/10b109a9ea543da73aaa86671498f302c0c8b256f38799fcbcff358042c50a39.txt",
+        "sha256": "10b109a9ea543da73aaa86671498f302c0c8b256f38799fcbcff358042c50a39",
+        "bytes": 7441,
+        "proof": "Old exact d1e6 fixture, absent from all 114 new runtime references; original remains in Git"
+      },
+      {
+        "fixture": "payloads/11b80bd44d2ecc0471125469c08ba1a318247533b233529ea2f9d1560865e274.txt",
+        "sha256": "11b80bd44d2ecc0471125469c08ba1a318247533b233529ea2f9d1560865e274",
+        "bytes": 44623,
+        "proof": "Old exact d1e6 fixture, absent from all 114 new runtime references; original remains in Git"
+      },
+      {
+        "fixture": "payloads/1c77adb7ee7fda6e12426556f2b7a5b24b9c5edd384380e4882174de0932a6c5.txt",
+        "sha256": "1c77adb7ee7fda6e12426556f2b7a5b24b9c5edd384380e4882174de0932a6c5",
+        "bytes": 108360,
+        "proof": "Old exact d1e6 fixture, absent from all 114 new runtime references; original remains in Git"
+      },
+      {
+        "fixture": "payloads/95552a4195c776a30e9f4710f95077ecd23b461c216b4c365bf4dbe167362a9f.txt",
+        "sha256": "95552a4195c776a30e9f4710f95077ecd23b461c216b4c365bf4dbe167362a9f",
+        "bytes": 4980,
+        "proof": "Old exact d1e6 fixture, absent from all 114 new runtime references; original remains in Git"
+      },
+      {
+        "fixture": "payloads/9c3cdd7baf830c55e30c4413e6325bf1c6b2812237967efcebffc059bead42b0.txt",
+        "sha256": "9c3cdd7baf830c55e30c4413e6325bf1c6b2812237967efcebffc059bead42b0",
+        "bytes": 111968,
+        "proof": "Old exact d1e6 fixture, absent from all 114 new runtime references; original remains in Git"
+      }
+    ],
+    "adapter_sha256": "44e4d17c50f4b532a5e0aa5bee3c682861ee278c6859ccd8e2493cdd40f330d4",
+    "wrapper_changed": false
+  },
+  "unchanged_inputs": {
+    "source/deps/profiles/portal-v2-node-amd64.json": "a31358039d7fa189dee08ea93fba826c05715ea37849673a9d689f7b0dfe2954",
+    "immutable-inputs.json": "f8bd6e461b565143da4fd88fef88d859f53bf34e0bc93d6ef9b2ea75b3543369",
+    "controllers/browser_flow_controls.py": "39af4c0b0e46723b4abd84b9673e11d8546f997aa62d6ef0700235f471284dee",
+    "controllers/node_flow_controls.py": "dc349f19764b408b94dfb924e8ca95c92d7aa0f6f25722ecefce4ab8cc2d2c53",
+    "original/browser_workflow_harness.py": "2c75db088f7e50afb8b4098ca079ab0f0bf86763d0d48e9e0ca4c66c484ff504"
+  },
+  "static": {
+    "compile_python_sources": 17,
+    "Ruff_E9_F": {
+      "qualify.py": "All checks passed!",
+      "run_with_receipt.py": "All checks passed!",
+      "controllers/composed_flow_controls.py": "All checks passed!"
+    },
+    "strict_adapter_mypy": "Success: no issues found in 1 source file"
+  },
+  "behavior": "UNRUN; old d1e6 B evidence is historical only, not current-parent qualification",
+  "canonical_tool_mutation": false,
+  "product_acceptance": false,
+  "phase_acceptance": false
+}

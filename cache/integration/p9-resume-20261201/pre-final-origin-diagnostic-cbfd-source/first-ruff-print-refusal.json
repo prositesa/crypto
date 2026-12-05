@@ -1,0 +1,22 @@
+{
+  "head_base": "cbfd74b77158c60692247f99c97e17f7e02e8a1a",
+  "test_sha256": "baf0ef0d70ad101f7dcc9e7218bccfe6343d9de2e84d67e27a0d3157c80ee876",
+  "assertions_exact": 43,
+  "fault_function_exact": true,
+  "compile": true,
+  "functional": "UNRUN",
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_pre_final_clock.py"
+      ],
+      "exit": 1,
+      "seconds": 0.11971949995495379,
+      "stdout": "print: `print` found\n   --> tests\\unit\\brain\\test_pre_final_clock.py:461:13\n    |\n459 |             # closed verdicts, public refs, numeric axes and actual delegated\n460 |             # eligibility results are printed; never output/context/error text.\n461 |             print(\n    |             ^^^^^\n462 |                 \"P9_PRE_FINAL_DIAGNOSTIC \"\n463 |                 + json.dumps(\n    |\nhelp: Remove `print`\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    }
+  ]
+}

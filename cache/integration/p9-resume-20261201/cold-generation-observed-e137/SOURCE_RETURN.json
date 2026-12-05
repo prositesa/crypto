@@ -1,0 +1,74 @@
+{
+  "source_commit": "c27a88a08ad1e0329da7251455a75c34012430cf",
+  "source_tree": "b4f6a46355154a6eaf08a87754e347afec7e62de",
+  "base": "e13728b44d081ac833d13fc1230f361496c470bd",
+  "branch": "codex/p9-cold-generation-observed-e137-20261203",
+  "scope": "TEST_ONLY_CONSTRUCTOR_CORRECTION",
+  "runtime": "UNRUN",
+  "source_product_diff": "EMPTY src/deps/config/old9 cases, raw exacte137/1504",
+  "changed_paths": [
+    "tests/unit/brain/test_cold_snapshot_generation_order.py",
+    "docs/HANDOFF.md"
+  ],
+  "first_measured_construction_cause": {
+    "label": "DIAG-P9-COLD-GENERATION-E13728B4-BEFORE-XB",
+    "state": "1 FAILED/0 PASS, 2.78s, KeyError opus before prior assertion",
+    "fingerprint": "b69af99bd946012085eccbaf9b96f0cc31d189d137b93ebd1197ad83bc06457f",
+    "archive_sha256": "35a29b4afedccf9051ecca0c5958a7c45b2cb84c26e0668e2727f13dca5158ed",
+    "raw_crc_verified": 6,
+    "owned_docker": 0
+  },
+  "constructor_cause": "Original cycle_records created START1 + legacy V1 outcomes; scores._rows intentionally requires original V2 availability evidence, so no eligible score records. New fixture creates fresh proper START2/physical FINISH and uses original observed publisher. No V1 saved record is cast or promoted.",
+  "new_contract": {
+    "old_models": [
+      "opus",
+      "opus",
+      "haiku"
+    ],
+    "cli": "2.1.292",
+    "major": 2,
+    "historical_h1_observations": [
+      4,
+      2
+    ],
+    "successor": "sonnet original later receipt; one real observed V2 H1 BTC outcome only AFTER actual horizon/availability, <=unchanged original nextDailycut",
+    "unlabelled_h4_n_eff": 0,
+    "real_publishers": [
+      "labels.label_subjects",
+      "service.brain_labels.published_label",
+      "DailySnapshots",
+      "WeightBook"
+    ],
+    "evidence": "Original KlinePage/BaselinePage/LabelEvidence constructors from declared closed-bar unit inputs; continuous derived from actual pack family/session; post-completion original Observations capture",
+    "physical_joins": "Actual original start/call/finish/prediction hashes from same BrainJournal",
+    "no_direct_weight_calibration_append": true,
+    "oracle": "unchanged original score_books(forecasts=None) on same fullprefix/asof/POLICY",
+    "final_assertions_ast_exact": true
+  },
+  "raw_target_assertions": [
+    {
+      "line": 421,
+      "assertion": "assert actual_successor.n_eff == immediate_predecessor_oracle.n_eff, ('sonnet must inherit the immediately preceding chronological haiku, not lexical opus', actual_successor.n_eff, immediate_predecessor_oracle.n_eff, actual_ages)"
+    },
+    {
+      "line": 427,
+      "assertion": "assert actual_successor.skill == immediate_predecessor_oracle.skill"
+    }
+  ],
+  "selector": "tests/unit/brain/test_cold_snapshot_generation_order.py::test_next_daily_successor_keeps_real_generation_order_not_model_name_order",
+  "host_static": {
+    "compile": "PASS1 no import/execution",
+    "ruff": "PASS1",
+    "format": "PASS1",
+    "mypy": "PASS1 strict normal no-incremental no-sqlite-cache NUL"
+  },
+  "product_repairs": 0,
+  "new_linux_jobs": 0,
+  "after_jobs": 0,
+  "native_jobs": 0,
+  "major_transfers": 0,
+  "patch_bytes": 18092,
+  "patch_sha256": "cd52bd59519d567f283c64fe5b16bd50991d88382960ffc6bff8bcb9a3e57c97",
+  "test_bytes": 16243,
+  "test_sha256": "edd42fe534c3e3759a49179967bb76e0b213a04fbd7b7ed297d853726c56c29d"
+}

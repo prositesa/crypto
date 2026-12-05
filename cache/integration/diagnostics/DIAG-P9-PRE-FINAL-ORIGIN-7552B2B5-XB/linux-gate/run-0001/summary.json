@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-P9-PRE-FINAL-ORIGIN-7552B2B5-XB",
+ "head": "7552b2b5d0e01faaab088966f247101f21e9e767",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward]",
+  "failed: tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback]"
+ ],
+ "started_utc": "2026-12-03T16:33:09.030134+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 237448,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 97.4,
+   "tail": "{\"files\": 2969, \"directories\": 209, \"skipped\": 0}",
+   "files": 2969,
+   "directories": 209,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 80.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[forward]",
+      "kind": "failed",
+      "fingerprint": "8eff52c9c84fe7b5790e8aefad01609f14c024bd7299f8f7ffad9559c1abf58a",
+      "lines": [
+       "E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=(), handoff_reason='PROV.STALE_RESPONSE'), {'received_frame_count': 6, 'received_frames_omitted': 0, 'received_frames",
+       "E   assert ()"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_pre_final_clock.py::test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction[rollback]",
+      "kind": "failed",
+      "fingerprint": "d9994946f165273e1258296db7b7d1f038ba08b9469461554a6ffcdee93c26c0",
+      "lines": [
+       "E   AssertionError: ('live original scope lost FINAL before issuance', CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'), decision_record_hashes=('a5e26abf4bc1359b0987038019d300d02e85bfb0a8fe75ad070965689ab17e4b',), handoff_reason=None), {'received_frame_count':",
+       "E   assert ()"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

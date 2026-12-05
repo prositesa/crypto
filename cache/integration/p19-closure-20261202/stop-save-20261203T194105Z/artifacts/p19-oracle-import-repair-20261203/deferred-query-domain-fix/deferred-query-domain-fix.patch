@@ -1,0 +1,174 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -227,7 +227,10 @@
+         # A lexical class declaration is not a nominal binding certificate
+         # after executed namespace reflection. Reuse the original execution
+         # and lexical escape grammar without requiring member-owner safety.
+-        executed = tuple(source_executed(module))
++        deferred_fields = [(definition, field, expression) for definition in ast.walk(module)
++                           for field, expression in source_type_thunk_fields(definition)]
++        deferred_nodes = {node for _, _, expression in deferred_fields for node in ast.walk(expression)}
++        executed = tuple(node for node in source_executed(module) if node not in deferred_nodes)
+         reflection = {"exec", "eval", "globals", "locals", "vars", "__import__"}
+         reflective_names = set(reflection)
+         builtin_namespaces = set()
+@@ -247,21 +250,69 @@
+                        for value in ast.walk(entry.value)):
+                     reflective_names.update(bound_names(entry))
+         reflective_names |= source_local_escapes(module, reflective_names)
++        def nominal_reflection(entry):
++            if isinstance(entry, ast.ImportFrom) and any(item.name == "*" for item in entry.names):
++                return True
++            if isinstance(entry, ast.Name) and entry.id == "__builtins__":
++                return True
++            if isinstance(entry, ast.Attribute) and entry.attr in {"__globals__", "__builtins__"}:
++                return True
++            if isinstance(entry, ast.Call):
++                parts = [entry.func, *entry.args, *(value.value for value in entry.keywords)]
++                return any(isinstance(value, ast.Name) and value.id in reflective_names
++                           or isinstance(value, ast.Attribute) and value.attr in reflection
++                           and builtin_namespaces and source_expression_escapes(module, builtin_namespaces, value.value)
++                           for part in parts for value in ast.walk(part))
++            return False
++
+         for entry in executed:
+-            if isinstance(entry, ast.ImportFrom) and any(item.name == "*" for item in entry.names):
++            if nominal_reflection(entry):
+                 return None
+-            if isinstance(entry, ast.Name) and entry.id == "__builtins__":
+-                return None
+-            if isinstance(entry, ast.Attribute) and entry.attr in {"__globals__", "__builtins__"}:
+-                return None
+-            if isinstance(entry, ast.Call):
+-                function = entry.func
+-                parts = [function, *entry.args, *(value.value for value in entry.keywords)]
+-                if any(isinstance(value, ast.Name) and value.id in reflective_names
+-                       or isinstance(value, ast.Attribute) and value.attr in reflection
+-                       and builtin_namespaces and source_expression_escapes(module, builtin_namespaces, value.value)
+-                       for part in parts for value in ast.walk(part)):
++        carrier_roots = {}
++
++        def index_carriers(node, root=None):
++            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.TypeAlias)):
++                name = node.name.id if isinstance(node, ast.TypeAlias) else node.name
++                root = name if root is None else root
++                carrier_roots[node] = root
++            for child in ast.iter_child_nodes(node):
++                index_carriers(child, root)
++
++        index_carriers(module)
++        effects = {}
++        for definition, field, expression in deferred_fields:
++            if any(nominal_reflection(node) for node in source_executed(expression)):
++                effects.setdefault(field, set()).add(carrier_roots[definition])
++        effect_roots = set().union(*effects.values()) if effects else set()
++        evaluators = {"evaluate_bound": "__bound__", "evaluate_constraints": "__constraints__",
++                      "evaluate_default": "__default__", "evaluate_value": "__value__"}
++        evaluation_names = set()
++        for entry in executed:
++            if isinstance(entry, (ast.Assign, ast.AnnAssign)) and entry.value is not None:
++                if any(isinstance(value, ast.Attribute) and value.attr in evaluators
++                       and evaluators[value.attr] in effects
++                       and source_expression_escapes(module, effects[evaluators[value.attr]], value.value)
++                       for value in ast.walk(entry.value)):
++                    evaluation_names.update(bound_names(entry))
++        for entry in executed:
++            if isinstance(entry, ast.Attribute) and entry.attr in effects:
++                if source_expression_escapes(module, effects[entry.attr], entry.value):
+                     return None
++            if isinstance(entry, ast.Call) and evaluation_names:
++                if source_expression_escapes(module, evaluation_names, entry.func):
++                    return None
++            if isinstance(entry, ast.Call) and effect_roots:
++                # Calling a generic class/function does not evaluate its type
++                # metadata. An escaped argument may be evaluated by the callee.
++                parts = [*entry.args, *(value.value for value in entry.keywords)]
++                if any(source_expression_escapes(module, effect_roots, part) for part in parts):
++                    return None
++                for part in [entry.func, *parts]:
++                    for value in ast.walk(part):
++                        if (isinstance(value, ast.Attribute) and value.attr in evaluators
++                                and evaluators[value.attr] in effects
++                                and source_expression_escapes(module, effects[evaluators[value.attr]], value.value)):
++                            return None
+         imports = {}
+         assigned = set()
+         for entry in module.body:
+@@ -388,6 +439,24 @@
+         except InvalidOperation:
+             return True
+         return False
++
++    def source_type_thunk_fields(definition: ast.AST) -> list[tuple[str, ast.AST]]:
++        # Finite PEP 695/696 metadata slots, not evaluated values.
++        fields = []
++        if isinstance(definition, ast.TypeAlias):
++            fields.append(("__value__", definition.value))
++        if isinstance(definition, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.TypeAlias)):
++            for parameter in definition.type_params:
++                bound = getattr(parameter, "bound", None)
++                default = getattr(parameter, "default_value", None)
++                if bound is not None:
++                    fields.append(("__constraints__" if isinstance(bound, ast.Tuple) else "__bound__", bound))
++                if default is not None:
++                    fields.append(("__default__", default))
++        return fields
++
++    def source_type_thunks(definition: ast.AST) -> list[ast.AST]:
++        return [expression for _, expression in source_type_thunk_fields(definition)]
+ 
+     def source_executed(node):
+         # Definitions are not calls. Only their decorators/defaults/annotations execute
+@@ -466,6 +535,29 @@
+                 index_source(child, scope)
+ 
+         index_source(module, module)
++        annotation_scopes = set()
++        if expression_query is not None:
++            # Query-only metadata domains: their names need lexical locations,
++            # but their thunks are not immediate module execution.
++            for definition in ast.walk(module):
++                thunks = source_type_thunks(definition)
++                if not thunks:
++                    continue
++                if isinstance(definition, ast.TypeAlias):
++                    annotation_scope = definition
++                    outer_scope = locations[definition]
++                    put(outer_scope, definition.name.id, "callable", annotation_scope)
++                else:
++                    annotation_scope = definition.type_params[0]
++                    outer_scope = locations[definition]
++                    captured[definition] = (*captured[definition], annotation_scope)
++                owners[annotation_scope], rows[annotation_scope] = outer_scope, {}
++                captured[annotation_scope] = tuple(thunks)
++                annotation_scopes.add(annotation_scope)
++                for parameter in definition.type_params:
++                    put(annotation_scope, parameter.name, "other", None)
++                for expression in thunks:
++                    index_source(expression, annotation_scope)
+ 
+         def parent(scope):
+             outer_scope = owners[scope]
+@@ -519,7 +611,7 @@
+         for scope in owners:
+             if scope is module:
+                 continue
+-            body = scope.body if isinstance(scope.body, list) else [scope.body]
++            body = [] if scope in annotation_scopes else scope.body if isinstance(scope.body, list) else [scope.body]
+             nodes = tuple(value for statement in [*captured[scope], *body] for value in source_executed(statement))
+             dependencies = set()
+             for value in nodes:
+@@ -1069,12 +1161,7 @@
+                     values.extend(value.annotation for value in parameters if value.annotation is not None)
+                     values.extend([definition.returns] if definition.returns is not None else [])
+             if type_thunks:
+-                if isinstance(definition, ast.TypeAlias):
+-                    values.append(definition.value)
+-                if isinstance(definition, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.TypeAlias)):
+-                    for parameter in definition.type_params:
+-                        values.extend(value for value in (getattr(parameter, "bound", None),
+-                                                          getattr(parameter, "default_value", None)) if value is not None)
++                values.extend(source_type_thunks(definition))
+             return values
+ 
+         def module_type_aliases(tree):

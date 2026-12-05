@@ -1,0 +1,23 @@
+{
+  "head": "7dc3058448269cf30ffd01a97eecc544fb1533ee",
+  "p6_handover_baseline": "1406de59619c93e0e165d27a6e9b964acc89e603",
+  "current_main_included": "85ad4229785f3a80ea36a9a403a37f0f024b85b9",
+  "source_footprint_vs_p6": "ONLY_ORIGINAL_CORE11",
+  "source_review": "SAME_INDEPENDENT_CLOSED0_CORE11_UNCHANGED_FROM_a045",
+  "known_p6_tests": "exactec08/1406 repairstypeFIFO/L5/pendingclose applied; affectedstaticPASS1+2",
+  "behavior": "DIAG_QUEUED_ALL_SLOTS_BUSY_NO_TESTS_STARTED_AT_CHECK",
+  "paths": {
+    "src/trader/store/connection.py": "bdb250820d60ed3c61cd042883deeb0ff4020abf7454d249e740886f4f697718",
+    "src/trader/store/reader_thread.py": "e489d8586998021bb792b39e8b248f06a88eea925fb4481d7b5033e98d4f95e8",
+    "src/trader/store/runtime.py": "635f384a2043d55b8165b59678b5aa1376b6e93c5e2d18620695b8889602ab50",
+    "src/trader/store/store.py": "2a448f808b9552f3bb3b9085e34790d974b7b96f404e7e89bb1c08f3530e2c5c",
+    "src/trader/store/writer_lock.py": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4",
+    "src/trader/store/writer_thread.py": "bc003bcfe79c98f75f19f81ac91f4e165b2a4116173b570f6245f5037ff654d1",
+    "src/trader/sys/service/execution_bootstrap.py": "982ae2a6363f87ba8275b208e20e43980c862a6eac6e456476077422990eefd6",
+    "tests/unit/service/test_existing_core_startup.py": "529bbc522b330a23106f62356b42f948e3adeb567aee9a2c417e12c7599c60c2",
+    "tests/unit/store/test_existing_core_open.py": "915b169a4caa1890072257bc60eb388466da77c25aa28bad8581f369d22b0a2a",
+    "tests/unit/store/test_existing_core_reader_retirement.py": "cedeb120247be58684941364d7528491d688bf97026a105396b8ff217a05935a",
+    "tests/unit/store/test_existing_core_terminal_io.py": "6f2806b52e7cf7e9642de4caf13c542053fa97d843888d86424d98b4401ef1a0"
+  },
+  "patch_sha256": "f9b37594dc007880dc213f5a4da94682548f62f0cc763711af5bef8931ca975f"
+}

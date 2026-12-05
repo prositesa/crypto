@@ -1,0 +1,26 @@
+{
+ "scenario": "S25",
+ "provider": "grok_cli",
+ "title": "auth-method-not-applicable",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B5 matrix S25; B13 Grok slice",
+ "derivation": "No captured typed API-method status field exists in this pinned account route; the unavailable surface is explicitly described rather than fabricated.",
+ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
+ "input": {
+  "kind": "not_applicable",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 0,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": null,
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": null
+ },
+ "not_applicable": "The pinned grok.com account route reports only anchored account status text, not a typed API-key method field. AI API-key environment variables are excluded. This N/A cell does not assert that Grok CLI cannot support API keys; another unobserved status shape stays unknown and must not be treated as signed in."
+}

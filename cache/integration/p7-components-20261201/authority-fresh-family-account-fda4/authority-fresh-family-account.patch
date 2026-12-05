@@ -1,0 +1,200 @@
+--- a/tests/unit/risk/family_support.py
++++ b/tests/unit/risk/family_support.py
+@@ -114,6 +114,44 @@
+     )
+ 
+ 
++def family_paper_account(
++    pools: tuple[PoolBalance, ...],
++    *,
++    coin_prices: Mapping[str, Decimal],
++    paper_positions: tuple[PaperPosition, ...],
++) -> PaperAccount:
++    """Declare the family fixture account before guard projection."""
++    return PaperAccount(
++        book=RiskBook.PAPER,
++        as_of_ns=NOW_UTC_NS,
++        facts_seq=1,
++        venues=(
++            PaperVenueAccount(
++                venue=VenueId.BINANCE,
++                pools=tuple(
++                    PaperPool(
++                        pool_id=f"{pool.venue.value}:{pool.asset}",
++                        wallet_balance=pool.wallet_balance,
++                        margin_balance=pool.margin_balance,
++                        usd_price=coin_prices.get(pool.asset, D(1)),
++                        coin_collateral=pool.asset not in {"USDT", "USDC"},
++                    )
++                    for pool in pools
++                ),
++                positions=paper_positions,
++                pending_entries=(),
++                day_start_equity_usd=D(10_000),
++                hwm_nav=D(1),
++                nav_units=D(10_000),
++                reference_capital_usd=D(10_000),
++                fast_realized_pnl_usd=D(0),
++                realized_day_pnl_usd=D(0),
++                total_hwm_nav=D(1),
++            ),
++        ),
++    )
++
++
+ def family_case(  # noqa: PLR0913 - explicit instrument, accounting and funding fixture inputs
+     spec: InstrumentRiskSpec,
+     *,
+@@ -301,35 +339,7 @@
+         for p in positions
+     )
+     snapshot, origin = paper_guard_snapshot(
+-        PaperAccount(
+-            book=RiskBook.PAPER,
+-            as_of_ns=NOW_UTC_NS,
+-            facts_seq=1,
+-            venues=(
+-                PaperVenueAccount(
+-                    venue=VenueId.BINANCE,
+-                    pools=tuple(
+-                        PaperPool(
+-                            pool_id=f"{pool.venue.value}:{pool.asset}",
+-                            wallet_balance=pool.wallet_balance,
+-                            margin_balance=pool.margin_balance,
+-                            usd_price=coin_prices.get(pool.asset, D(1)),
+-                            coin_collateral=pool.asset not in {"USDT", "USDC"},
+-                        )
+-                        for pool in pools
+-                    ),
+-                    positions=paper_positions,
+-                    pending_entries=(),
+-                    day_start_equity_usd=D(10_000),
+-                    hwm_nav=D(1),
+-                    nav_units=D(10_000),
+-                    reference_capital_usd=D(10_000),
+-                    fast_realized_pnl_usd=D(0),
+-                    realized_day_pnl_usd=D(0),
+-                    total_hwm_nav=D(1),
+-                ),
+-            ),
+-        ),
++        family_paper_account(pools, coin_prices=coin_prices, paper_positions=paper_positions),
+         ceiling,
+         PaperSteps(
+             venues={
+--- a/tests/unit/risk/test_engine_app.py
++++ b/tests/unit/risk/test_engine_app.py
+@@ -16,11 +16,17 @@
+ from tests.unit.risk import test_stage_a as stage_a_fixtures
+ from tests.unit.risk.engine_support import entry_case, management_case
+ from tests.unit.risk.fakes import StaticAuthorities, StaticLeverage, StaticVirtualGuard
+-from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
++from tests.unit.risk.family_support import (
++    FamilyCase,
++    family_case,
++    family_paper_account,
++    family_spec,
++)
+ from tests.unit.risk.input_support import (
+     NOW_UTC_NS,
+     make_account,
+     make_inputs,
++    make_pool,
+     make_position,
+     make_reservation,
+     make_working_entry,
+@@ -777,36 +783,44 @@
+ # --- R11-C4: the book-selected guard reaches the preview (M2, decision D7) -------------------
+ 
+ 
+-def _paper_guard(case: FamilyCase, authorities: StaticAuthorities | None) -> StaticVirtualGuard:
++def _paper_guard(
++    case: FamilyCase,
++    authorities: StaticAuthorities | None,
++    *,
++    account: PaperAccount | None = None,
++) -> StaticVirtualGuard:
+     """The flat 10,000 USD PAPER book of the case as its own virtual guard."""
+     policy = case[5]
+     assert policy.ceiling is not None
+-    account = PaperAccount(
+-        book=RiskBook.PAPER,
+-        venues=(
+-            PaperVenueAccount(
+-                venue=VenueId.BINANCE,
+-                pools=(
+-                    PaperPool(
+-                        pool_id="USD_M:USDT",
+-                        wallet_balance=D(10_000),
+-                        margin_balance=D(10_000),
+-                        usd_price=D(1),
++    if account is None:
++        account = PaperAccount(
++            book=RiskBook.PAPER,
++            venues=(
++                PaperVenueAccount(
++                    venue=VenueId.BINANCE,
++                    pools=(
++                        PaperPool(
++                            pool_id="USD_M:USDT",
++                            wallet_balance=D(10_000),
++                            margin_balance=D(10_000),
++                            usd_price=D(1),
++                        ),
+                     ),
++                    positions=(),
++                    pending_entries=(),
++                    day_start_equity_usd=D(10_000),
++                    hwm_nav=D(1),
++                    nav_units=D(10_000),
++                    reference_capital_usd=D(10_000),
++                    fast_realized_pnl_usd=D(0),
+                 ),
+-                positions=(),
+-                pending_entries=(),
+-                day_start_equity_usd=D(10_000),
+-                hwm_nav=D(1),
+-                nav_units=D(10_000),
+-                reference_capital_usd=D(10_000),
+-                fast_realized_pnl_usd=D(0),
+             ),
+-        ),
+-        as_of_ns=NOW_UTC_NS,
+-        facts_seq=1,
+-        registered_authorities=registered_authorities_of(authorities),
+-    )
++            as_of_ns=NOW_UTC_NS,
++            facts_seq=1,
++            registered_authorities=registered_authorities_of(authorities),
++        )
++    else:
++        account = replace(account, registered_authorities=registered_authorities_of(authorities))
+     steps = PaperSteps(
+         venues={
+             VenueId.BINANCE: VenueSteps(
+@@ -830,7 +844,10 @@
+ ) -> None:
+     """D7: no AuthoritySource is injected until the brain journal exists, so an AI-origin PAPER
+     entry is REJECTED NO_BRAIN_AUTHORITY; the same request passes once one is registered."""
+-    case = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100))
++    spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
++    price = D(100)
++    pools = (make_pool(),)
++    case = family_case(spec, price=price, pools=pools)
+     inputs, policy = case[1], case[5]
+     expiry = inputs.now_utc_ns + policy.authority_margin_ns + 1_000_000_000
+     intent = make_intent(
+@@ -859,7 +876,12 @@
+     case = (intent, *case[1:])
+     repository, clock, time_source = _world(case)
+     before = _witness(repository, clock, time_source)
+-    source = SelectingSource(case, _paper_guard(case, authorities), _leverage(case))
++    fresh_account = family_paper_account(
++        pools, coin_prices={spec.base_asset: price}, paper_positions=()
++    )
++    source = SelectingSource(
++        case, _paper_guard(case, authorities, account=fresh_account), _leverage(case)
++    )
+     answer = _preview(repository, source, intent)
+     assert len(source.selections) == 1
+     selection = source.selections[0]

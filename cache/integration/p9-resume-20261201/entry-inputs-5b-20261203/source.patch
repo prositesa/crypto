@@ -1,0 +1,1046 @@
+diff --git a/src/trader/agent/brain/intent.py b/src/trader/agent/brain/intent.py
+index a2a6da70d6..5a364379d8 100644
+--- a/src/trader/agent/brain/intent.py
++++ b/src/trader/agent/brain/intent.py
+@@ -11,6 +11,7 @@ from dataclasses import dataclass
+ from decimal import Decimal
+ from enum import StrEnum
+ 
++from trader_domain.brain_entry_terms import CapturedEntryTerms as CapturedEntryTerms  # noqa: PLC0414 -- Public compatibility re-export of the SAME neutral DATA class.
+ from trader_domain.brain_outputs import (
+     DecisionAction,
+     DecisionV1,
+@@ -86,23 +87,6 @@ class CoreIntentInputs(CoreIntentMetadata):
+     registered_authority: RegisteredAuthority
+ 
+ 
+-@dataclass(frozen=True, slots=True, kw_only=True)
+-class CapturedEntryTerms:
+-    """Original terms supplied by the existing execution/management owners.
+-
+-    Absolute expiry and the monotonic dispatch cap are captured by that owner, not calculated
+-    from the model-call deadline or renewed here. This DATA does not claim a durable P11
+-    profile: the consumer must retain its actual entry-origin artifact before PRIMARY FULL.
+-    """
+-
+-    decision_id: str
+-    entry_ttl_min: int
+-    valid_for_min: int
+-    max_hold_min: int
+-    entry_expires_utc_ns: int
+-    dispatch_deadline_mono_ns: int
+-
+-
+ @dataclass(frozen=True, slots=True)
+ class HeldIntent:
+     """No intent is produced; keep this reason with the original decision."""
+diff --git a/src/trader/sys/service/brain.py b/src/trader/sys/service/brain.py
+index 2616d4bbf7..f0a443894c 100644
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -42,6 +42,7 @@ from trader.sys.service.brain_baselines import HubBaselineSource
+ from trader.sys.service.brain_canary import HumanCanaryOwner
+ from trader.sys.service.brain_current_status import CurrentStatusOwner
+ from trader.sys.service.brain_cycle import production_cycle
++from trader.sys.service.brain_entry import NativeBrainEntryPreparer
+ from trader.sys.service.brain_final_labels import FinalHubSource, FinalLabelProducer
+ from trader.sys.service.brain_installation import (
+     InstallationSnapshot,
+@@ -58,6 +59,7 @@ from trader.sys.service.brain_installation import (
+ from trader.sys.service.brain_installation_history import NativeHistory
+ from trader.sys.service.brain_labels import production_labels
+ from trader.sys.service.brain_market import HubFacts
++from trader.sys.service.brain_orders import BrainOrderConsumer
+ from trader.sys.service.brain_packs import PackStore
+ from trader.sys.service.brain_snapshots import production_daily_snapshots
+ from trader.sys.service.brain_status_listener import BrainStatusListener
+@@ -78,8 +80,9 @@ if TYPE_CHECKING:
+     from trader.config.settings import Settings
+     from trader.marketdata.events import EventSubscription
+     from trader.sys.service.brain_account_context import ContextIdentityReader
++    from trader.sys.service.brain_entry import EntryExpectancySource
+     from trader.sys.service.brain_labels import OrdinaryLabelOwner
+-    from trader.sys.service.brain_orders import BrainOrderConsumer
++    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+     from trader_domain.brain_catalog import ProviderId
+     from trader_domain.brain_specs import ProviderSpec
+     from trader_domain.brain_wire import RunnerHello
+@@ -599,6 +602,27 @@ class BrainService:
+         self._orders = owner
+         self._orders_event.set()
+ 
++    def bind_native_orders(
++        self,
++        bootstrap: ProductionExecutionBootstrap,
++        expectancy: EntryExpectancySource,
++    ) -> None:
++        """Borrow actual Core inputs and source through the existing order lifetime."""
++        files, packs, authorities = self._settings_file, self._packs, self.order_authorities
++        if files is None or packs is None or authorities is None:
++            raise RuntimeRefusedError("BRAIN_ENTRY_OWNER_UNAVAILABLE")
++        prepare = NativeBrainEntryPreparer(bootstrap, self.runtime, files, authorities, expectancy)
++        self.bind_orders(
++            BrainOrderConsumer(
++                self._journal,
++                self.runtime.clock,
++                authorities=authorities,
++                load_pack=packs.get,
++                bootstrap=bootstrap,
++                prepare=prepare,
++            )
++        )
++
+     def begin_close_orders(self) -> None:
+         """Seal order admission before the existing financial owners begin quiescence."""
+         if self._orders is not None:
+diff --git a/src/trader/sys/service/brain_entry.py b/src/trader/sys/service/brain_entry.py
+new file mode 100644
+index 0000000000..4a3131aee6
+--- /dev/null
++++ b/src/trader/sys/service/brain_entry.py
+@@ -0,0 +1,426 @@
++"""Prepare one original PAPER entry from the existing Core owners.
++
++The financial service still owns collection, Risk, PRIMARY and execution. This
++borrower only maps an accepted decision after its original signal and the actual
++net-expectancy source agree. It never constructs a positive expectancy.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass
++from fractions import Fraction
++from typing import TYPE_CHECKING, Protocol
++
++from trader.agent.brain.call_timing import assess_owned_call_timing
++from trader.agent.brain.expectancy import ExpectancyComparison
++from trader.agent.brain.intent import (
++    CapturedEntryTerms,
++    CoreIntentInputs,
++    HeldIntent,
++    MappedDecision,
++    intent_of,
++)
++from trader.config.keys import EXEC_ENTRY_GTX_TTL_S, EXEC_INTENT_TTL_S, EXEC_REPORT_WAIT_MS
++from trader.risk.inputs import CollectorUnavailable
++from trader.sys.service import paper_inputs
++from trader.sys.service.brain_admin import SettingsRefusedError
++from trader.sys.service.brain_orders import BrainIntentPreparationHeld
++from trader.sys.service.paper_brain_authority import (
++    BrainAuthorityUnavailableError,
++    _original_final,
++)
++from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
++from trader.sys.service.paper_service import NativePaperServiceUnavailableError
++from trader_domain.brain_entry_terms import PreparedBrainEntry
++from trader_domain.brain_records import DecisionRecordV3, OriginalDeadlineV1
++from trader_domain.canonical_json import canonical_sha256
++from trader_domain.clock import NS_PER_MS, NS_PER_S
++from trader_domain.risk_intent import INTENT_ID_VERSION, MAX_EVIDENCE_REFS, RiskBook
++
++if TYPE_CHECKING:
++    from decimal import Decimal
++
++    from trader.agent.brain.expectancy import ExpectancyEstimate
++    from trader.agent.brain.journal import BrainJournal
++    from trader.agent.brain.runtime import BrainRuntime
++    from trader.config.settings import Settings
++    from trader.store.runtime import ConfigurationGeneration
++    from trader.sys.service.brain_admin import SettingsFile
++    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++    from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
++    from trader.sys.service.paper_financial_source import _SourceOrigin
++    from trader.sys.service.paper_service import NativePaperService
++    from trader_domain.brain_expectancy import ExpectancyCohortV1, NetProfitTargetV1
++    from trader_domain.brain_outputs import DecisionV2
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.brain_records import (
++        AiCallRecordV3,
++        CycleStartedRecordV3,
++        EpisodeOpenedRecord,
++        JournalEntry,
++    )
++    from trader_domain.clock import ClockBracketRead
++    from trader_domain.guard_wire import RegisteredAuthority
++    from trader_domain.venue_profile import VenueProfile
++
++# This is the version of the actual mapper above, not an external strategy id.
++# Its trigger is the original Core decision id, so replay keeps the same IntentKey.
++BRAIN_ENTRY_STRATEGY_VERSION = (
++    "brain_entry@v1.0#"
++    + canonical_sha256(
++        {
++            "component": "trader.agent.brain.intent.intent_of",
++            "mapping_version": 1,
++            "entry": "SINGLE_PRICE_LIMIT_GTX_NO_TRIGGERS",
++            "intent_key_version": INTENT_ID_VERSION,
++        }
++    )[:8]
++)
++
++
++@dataclass(frozen=True, slots=True)
++class EntryExpectancy:
++    """Actual producer capture; DATA alone supplies no acceptance or permission.
++
++    ``configuration_generation`` remains in RAM and belongs to the SAME Core
++    writer lifetime. The producer supplies its original finite Decimal under
++    its financial conversion policy; this consumer invents no precision.
++    Source refs retain the original scope and every outcome used by the estimate.
++    """
++
++    estimate: ExpectancyEstimate
++    target: NetProfitTargetV1
++    cohort: ExpectancyCohortV1
++    expected_value_r: Decimal
++    configuration_generation: ConfigurationGeneration
++    settings_sha256: str
++    source_refs: tuple[str, ...]
++    recomputed_risk_reward: Decimal | None = None
++
++
++class EntryExpectancySource(Protocol):
++    async def for_entry(
++        self,
++        answer: DecisionV2,
++        decision: JournalEntry,
++        final: JournalEntry,
++        pack: EvidencePack,
++    ) -> EntryExpectancy | None:
++        """Read the original prospectively declared native cohort, or UNKNOWN.
++
++        The producer owns native source qualification and retained I/O/results.
++        An estimated basis must remain estimated; this call grants no LIVE act.
++        """
++        ...
++
++
++def _expectancy_matches(
++    value: EntryExpectancy,
++    generation: ConfigurationGeneration,
++    settings_sha256: str,
++    minimum: Decimal,
++) -> bool:
++    estimate, target, cohort = value.estimate, value.target, value.cohort
++    return (
++        value.configuration_generation == generation
++        and value.settings_sha256 == settings_sha256
++        and estimate.target_sha256 == target.content_sha256() == cohort.target_sha256
++        and estimate.cohort_ref == cohort.cohort_ref
++        and bool(cohort.case_refs)
++        and len(set(cohort.case_refs)) == len(cohort.case_refs) == estimate.case_count
++        and estimate.reason is None
++        and estimate.expected_r is not None
++        and estimate.compare(minimum) is ExpectancyComparison.AT_OR_ABOVE
++        and value.expected_value_r.is_finite()
++        and minimum <= value.expected_value_r
++        and Fraction(value.expected_value_r) <= estimate.expected_r
++        and bool(value.source_refs)
++        and {cohort.cohort_ref, cohort.source_scope_ref, target.protocol_ref}
++        <= set(value.source_refs)
++    )
++
++
++def _profile(parts: paper_inputs.NativePaperInputParts, answer: DecisionV2) -> VenueProfile | None:
++    # The actual configured PAPER owner has already selected its venue. Never
++    # choose the first ambiguous venue or translate an absent reference symbol.
++    matches = tuple(
++        row.profile
++        for row in parts.policy.instruments
++        if row.profile.key in parts.keys and row.profile.key.symbol == answer.symbol
++    )
++    return matches[0] if len(matches) == 1 else None
++
++
++@dataclass(frozen=True, slots=True)
++class _EntryCapture:
++    service: NativePaperService
++    preview: paper_inputs.NativePaperInputs
++    origin: _SourceOrigin
++    profile: VenueProfile
++    authority: RegisteredAuthority
++    terms: CapturedEntryTerms
++    created_utc_ns: int
++    clock: tuple[ClockBracketRead, str, str]
++
++
++def _original_source(
++    journal: BrainJournal, decision_entry: JournalEntry, final_entry: JournalEntry
++) -> tuple[AiCallRecordV3, EpisodeOpenedRecord, CycleStartedRecordV3] | None:
++    decision = decision_entry.record
++    if not isinstance(decision, DecisionRecordV3):
++        return None
++    entries = journal.replay()
++    index = {entry.record_hash: (position, entry) for position, entry in enumerate(entries)}
++    selected = index.get(decision_entry.record_hash)
++    if selected is None or selected[1] != decision_entry:
++        return None
++    # Reuse the authority owner's SAME physical join, not another parser.
++    final, call, _plan, opened, started = _original_final(index, selected[0], decision)
++    return (call, opened, started) if final == final_entry else None
++
++
++class NativeBrainEntryPreparer:
++    """One borrower of the existing PAPER, journal, file and clock owners."""
++
++    def __init__(
++        self,
++        bootstrap: ProductionExecutionBootstrap,
++        runtime: BrainRuntime,
++        files: SettingsFile,
++        authorities: BrainOrderAuthorities,
++        expectancy: EntryExpectancySource,
++    ) -> None:
++        if files._journal is not runtime.journal:  # noqa: SLF001 -- Actual shared file/journal ownership.
++            raise ValueError("BRAIN_ENTRY_JOURNAL_OWNER_REQUIRED")
++        self._bootstrap, self._runtime, self._files = bootstrap, runtime, files
++        self._authorities = authorities.for_book(RiskBook.PAPER)
++        self._expectancy = expectancy
++
++    def _terms(
++        self,
++        answer: DecisionV2,
++        decision_entry: JournalEntry,
++        final_entry: JournalEntry,
++        settings: Settings,
++        authority: RegisteredAuthority,
++        current: tuple[ClockBracketRead, str, str],
++    ) -> tuple[CapturedEntryTerms, int] | None:
++        original_source = _original_source(self._runtime.journal, decision_entry, final_entry)
++        if original_source is None:
++            return None
++        call, opened, started = original_source
++        decision = decision_entry.record
++        if not isinstance(decision, DecisionRecordV3):
++            return None
++        parent, window = started.original_call_window, opened.original_call_window
++        observation = call.received.observation
++        bracket, boot, namespace = current
++        if (
++            parent is None
++            or window is None
++            or (parent.boot_id, parent.time_namespace) != (boot, namespace)
++            or (window.boot_id, window.time_namespace) != (boot, namespace)
++            or window.issued_mono_ns != parent.issued_mono_ns
++            or window.expires_mono_ns > parent.expires_mono_ns
++            or observation is None
++            or call.received.exchange_ms is None
++            or observation.estimate.offset_ns is None
++            or bracket.monotonic_before_ns < observation.monotonic_ns
++        ):
++            return None
++        received_ms = call.received.exchange_ms
++        expires_ms = min(
++            received_ms + answer.entry.ttl_min * 60_000,
++            received_ms + answer.valid_for_min * 60_000,
++            authority.valid_until_utc_ns // NS_PER_MS,
++            received_ms + settings.get(EXEC_ENTRY_GTX_TTL_S) * 1000,
++            received_ms + settings.get(EXEC_INTENT_TTL_S) * 1000,
++        )
++        original = OriginalDeadlineV1(
++            deadline_utc_ns=expires_ms * NS_PER_MS - observation.estimate.offset_ns,
++            deadline_exch_ms=expires_ms,
++            origin=call.received,
++        )
++        assessed = assess_owned_call_timing(original, call.received)
++        signal_cap = assessed.deadline_mono_ns
++        if signal_cap is None:
++            return None
++        processing_cap = (
++            bracket.monotonic_before_ns
++            + paper_processing_wait_ms(settings.get(EXEC_REPORT_WAIT_MS)) * NS_PER_MS
++        )
++        deadline = min(signal_cap, processing_cap)
++        if bracket.monotonic_after_ns >= deadline:
++            return None
++        created = observation.host_utc_ns + observation.estimate.offset_ns
++        return (
++            CapturedEntryTerms(
++                decision_id=decision.decision_id,
++                entry_ttl_min=answer.entry.ttl_min,
++                valid_for_min=answer.valid_for_min,
++                max_hold_min=answer.horizon.max_hold_min,
++                entry_expires_utc_ns=expires_ms * NS_PER_MS,
++                dispatch_deadline_mono_ns=deadline,
++                entry_expires_mono_ns=signal_cap,
++                boot_id=boot,
++                time_namespace=namespace,
++            ),
++            created,
++        )
++
++    def _capture(
++        self,
++        answer: DecisionV2,
++        decision_entry: JournalEntry,
++        final_entry: JournalEntry,
++    ) -> _EntryCapture | BrainIntentPreparationHeld:
++        service = self._bootstrap.paper_service_for_admin()
++        producer = self._runtime._invocations  # noqa: SLF001 -- SAME bound Core clock publisher.
++        if service is None or producer is None:
++            return BrainIntentPreparationHeld("BRAIN_NATIVE_ENTRY_OWNER_UNAVAILABLE")
++        captured = producer.capture_completion_clock()
++        preview = service.preview_inputs
++        if captured is None or preview is None or preview.parts.clock is not self._runtime.clock:
++            return BrainIntentPreparationHeld("BRAIN_NATIVE_ENTRY_CLOCK_UNAVAILABLE")
++        parts = preview.parts
++        profile = _profile(parts, answer)
++        decision = decision_entry.record
++        if profile is None or not isinstance(decision, DecisionRecordV3):
++            return BrainIntentPreparationHeld("BRAIN_ENTRY_INSTRUMENT_UNAVAILABLE")
++        authority = self._authorities.registered_authorities().get(decision.decision_id)
++        if authority is None:
++            return BrainIntentPreparationHeld("BRAIN_REGISTERED_ENTRY_UNAVAILABLE")
++        timing = self._terms(
++            answer, decision_entry, final_entry, parts.settings, authority, captured
++        )
++        if timing is None:
++            return BrainIntentPreparationHeld("BRAIN_ORIGINAL_ENTRY_SCOPE_UNAVAILABLE")
++        terms, created = timing
++        _financial, origin, _funding = paper_inputs._financial_owner(parts)  # noqa: SLF001 -- Existing concrete source/lifetime join.
++        return _EntryCapture(service, preview, origin, profile, authority, terms, created, captured)
++
++    def _current(self, capture: _EntryCapture) -> bool:
++        producer = self._runtime._invocations  # noqa: SLF001 -- Same original bound publisher.
++        current = None if producer is None else producer.capture_completion_clock()
++        if current is None:
++            return False
++        _financial, origin, _funding = paper_inputs._financial_owner(capture.preview.parts)  # noqa: SLF001 -- Recheck the original concrete source after I/O.
++        return (
++            self._runtime.available
++            and current[1:] == capture.clock[1:]
++            and current[0].monotonic_before_ns >= capture.clock[0].monotonic_after_ns
++            and current[0].monotonic_after_ns < capture.terms.dispatch_deadline_mono_ns
++            and origin is capture.origin
++            and capture.service is self._bootstrap.paper_service_for_admin()
++            and capture.preview is capture.service.preview_inputs
++        )
++
++    async def _expected(
++        self,
++        answer: DecisionV2,
++        decision: JournalEntry,
++        final: JournalEntry,
++        pack: EvidencePack,
++        capture: _EntryCapture,
++    ) -> EntryExpectancy | BrainIntentPreparationHeld:
++        remaining = capture.terms.dispatch_deadline_mono_ns - self._runtime.clock.monotonic_ns()
++        if remaining <= 0:
++            return BrainIntentPreparationHeld("BRAIN_ORIGINAL_ENTRY_DEADLINE_ELAPSED")
++        origin = capture.origin
++        try:
++            async with asyncio.timeout(remaining / NS_PER_S):
++                before = await origin.core.run(origin.store.configuration_generation)
++                if before != origin.generation or not self._current(capture):
++                    return BrainIntentPreparationHeld("BRAIN_ENTRY_CURRENT_SOURCE_CHANGED")
++                self._files.check()
++                settings_sha256 = self._files.current_digest
++                minimum = self._files.minimum_net_expectancy_r()
++                value = await self._expectancy.for_entry(answer, decision, final, pack)
++                after = await origin.core.run(origin.store.configuration_generation)
++        except TimeoutError:
++            return BrainIntentPreparationHeld("BRAIN_ENTRY_EXPECTANCY_DEADLINE")
++        self._files.check()
++        if (
++            before != after
++            or after != origin.generation
++            or self._files.current_digest != settings_sha256
++            or self._files.minimum_net_expectancy_r() != minimum
++            or not self._current(capture)
++            or self._authorities.accepted_entry(capture.terms.decision_id)
++            != (answer, decision, final)
++        ):
++            return BrainIntentPreparationHeld("BRAIN_ENTRY_CURRENT_SOURCE_CHANGED")
++        if value is None or not _expectancy_matches(value, before, settings_sha256, minimum):
++            return BrainIntentPreparationHeld("BRAIN_CORE_NET_EV_UNAVAILABLE")
++        return value
++
++    @staticmethod
++    def _mapped(
++        answer: DecisionV2,
++        decision: JournalEntry,
++        final: JournalEntry,
++        pack: EvidencePack,
++        capture: _EntryCapture,
++        value: EntryExpectancy,
++    ) -> PreparedBrainEntry | BrainIntentPreparationHeld:
++        risk_reward = value.recomputed_risk_reward
++        if risk_reward is None or not risk_reward.is_finite() or risk_reward < 0:
++            return BrainIntentPreparationHeld("BRAIN_CORE_NET_RR_UNAVAILABLE")
++        refs = tuple(
++            dict.fromkeys(
++                (decision.record_hash, final.record_hash, pack.pack_ref, *value.source_refs)
++            )
++        )
++        if len(refs) > MAX_EVIDENCE_REFS:
++            return BrainIntentPreparationHeld("BRAIN_ENTRY_EVIDENCE_SCOPE_UNAVAILABLE")
++        mapped = intent_of(
++            answer,
++            core=CoreIntentInputs(
++                book=RiskBook.PAPER,
++                strategy_version_id=BRAIN_ENTRY_STRATEGY_VERSION,
++                decision_id=capture.terms.decision_id,
++                opportunity_id=None,
++                trigger_ref=capture.terms.decision_id,
++                instrument=capture.profile.key,
++                reference_symbol=answer.symbol,
++                contract_family=capture.profile.family,
++                created_utc_ns=capture.created_utc_ns,
++                margin_type_pref=None,
++                evidence_refs=refs,
++                risk_reward=risk_reward,
++                expected_value_r=value.expected_value_r,
++                registered_authority=capture.authority,
++            ),
++            entry_terms=capture.terms,
++        )
++        if isinstance(mapped, HeldIntent):
++            return BrainIntentPreparationHeld(mapped.reason.value)
++        if not isinstance(mapped, MappedDecision):
++            return BrainIntentPreparationHeld("BRAIN_NO_ENTRY")
++        return PreparedBrainEntry(
++            mapped.intent, capture.terms.dispatch_deadline_mono_ns, capture.terms
++        )
++
++    async def __call__(
++        self,
++        answer: DecisionV2,
++        decision: JournalEntry,
++        final: JournalEntry,
++        pack: EvidencePack,
++    ) -> PreparedBrainEntry | BrainIntentPreparationHeld:
++        try:
++            capture = self._capture(answer, decision, final)
++            if isinstance(capture, BrainIntentPreparationHeld):
++                return capture
++            expected = await self._expected(answer, decision, final, pack, capture)
++            if isinstance(expected, BrainIntentPreparationHeld):
++                return expected
++            return self._mapped(answer, decision, final, pack, capture, expected)
++        except (
++            BrainAuthorityUnavailableError,
++            CollectorUnavailable,
++            NativePaperServiceUnavailableError,
++            SettingsRefusedError,
++        ):
++            return BrainIntentPreparationHeld("BRAIN_ENTRY_NATIVE_SOURCE_UNAVAILABLE")
+diff --git a/src/trader/sys/service/brain_orders.py b/src/trader/sys/service/brain_orders.py
+index b4605bbf02..395f08437f 100644
+--- a/src/trader/sys/service/brain_orders.py
++++ b/src/trader/sys/service/brain_orders.py
+@@ -10,11 +10,13 @@ bootstrap/Intake/ExecEngine; this owner keeps no consumed-id registry.
+ from __future__ import annotations
+ 
+ import asyncio
++from collections.abc import Awaitable
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING
+ 
+ from trader.agent.brain.decision_evidence import OriginalDecisionEvidenceReader
+ from trader.agent.brain.runtime import BrainRuntime
++from trader_domain.brain_entry_terms import PreparedBrainEntry
+ from trader_domain.brain_outputs import DecisionV1
+ from trader_domain.brain_records import (
+     AiCallRecord,
+@@ -27,6 +29,14 @@ from trader_domain.brain_records import (
+ )
+ from trader_domain.risk_intent import AuthorityKind, IntentOrigin, RiskBook, TradeIntent
+ 
++
++@dataclass(frozen=True, slots=True)
++class BrainIntentPreparationHeld:
++    """A concrete preparation absence; it creates neither an intent nor Risk verdict."""
++
++    reason: str
++
++
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+ 
+@@ -34,6 +44,7 @@ if TYPE_CHECKING:
+     from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
+     from trader.sys.service.tool_intake import ToolSubmission
++    from trader_domain.brain_entry_terms import CapturedEntryTerms
+     from trader_domain.brain_outputs import DecisionV2
+     from trader_domain.brain_pack import EvidencePack
+     from trader_domain.clock import Clock
+@@ -42,8 +53,12 @@ if TYPE_CHECKING:
+ 
+     # A trusted composition port, not a permission/trigger boolean or a mapper
+     # default. The producer must retain its original cap across replay.
++    type IntentPreparation = (
++        PreparedBrainEntry | tuple[TradeIntent, int] | BrainIntentPreparationHeld | None
++    )
+     type IntentPreparer = Callable[
+-        [DecisionV2, JournalEntry, JournalEntry, EvidencePack], tuple[TradeIntent, int] | None
++        [DecisionV2, JournalEntry, JournalEntry, EvidencePack],
++        IntentPreparation | Awaitable[IntentPreparation],
+     ]
+     type PreviewPreparer = Callable[
+         [DecisionV1, JournalEntry, JournalEntry, EvidencePack], tuple[TradeIntent, int] | None
+@@ -68,6 +83,7 @@ class BrainOrderAttempt:
+     submission: ToolSubmission | None
+     reason: str | None
+     risk_reference: JournalEntry | None = None
++    entry_terms: CapturedEntryTerms | None = None
+ 
+ 
+ class BrainOrderConsumer:
+@@ -170,9 +186,9 @@ class BrainOrderConsumer:
+             return "BRAIN_ORDER_ORIGINAL_PACK_UNAVAILABLE"
+         return accepted, pack
+ 
+-    def _intent(
++    async def _intent(
+         self, accepted: AcceptedEntry, pack: EvidencePack
+-    ) -> tuple[TradeIntent, int, str] | str:
++    ) -> tuple[TradeIntent, int, str, CapturedEntryTerms | None] | str:
+         answer, decision_entry, final_entry = accepted
+         decision = decision_entry.record
+         if not isinstance(decision, DecisionRecordV2 | DecisionRecordV3):
+@@ -181,9 +197,25 @@ class BrainOrderConsumer:
+         if prepare is None:
+             return "BRAIN_INTENT_INPUTS_UNAVAILABLE"
+         prepared = prepare(answer, decision_entry, final_entry, pack)
+-        if prepared is None:
+-            return "BRAIN_INTENT_INPUTS_UNAVAILABLE"
+-        intent, deadline = prepared
++        if isinstance(prepared, Awaitable):
++            prepared = await prepared
++        if prepared is None or isinstance(prepared, BrainIntentPreparationHeld):
++            return "BRAIN_INTENT_INPUTS_UNAVAILABLE" if prepared is None else prepared.reason
++        entry_terms = prepared.entry_terms if isinstance(prepared, PreparedBrainEntry) else None
++        if isinstance(prepared, PreparedBrainEntry):
++            intent, deadline = prepared.intent, prepared.deadline_ns
++            if (
++                entry_terms is None
++                or entry_terms.decision_id != decision.decision_id
++                or entry_terms.entry_expires_mono_ns is None
++                or entry_terms.boot_id is None
++                or entry_terms.time_namespace is None
++                or entry_terms.dispatch_deadline_mono_ns != deadline
++                or deadline > entry_terms.entry_expires_mono_ns
++            ):
++                return "BRAIN_ORIGINAL_ENTRY_HORIZON_UNAVAILABLE"
++        else:
++            intent, deadline = prepared
+         if (
+             intent.book is not RiskBook.PAPER
+             or intent.origin is not IntentOrigin.AI
+@@ -194,11 +226,17 @@ class BrainOrderConsumer:
+             or intent.action.value != answer.action.value
+         ):
+             return "BRAIN_INTENT_DECISION_BINDING_REFUSED"
++        reason = self._intent_refusal(intent, deadline)
++        return (
++            reason if reason is not None else (intent, deadline, decision.decision_id, entry_terms)
++        )
++
++    def _intent_refusal(self, intent: TradeIntent, deadline: int) -> str | None:
+         if intent.expected_value_r is None:
+             return "BRAIN_CORE_NET_EV_UNAVAILABLE"
+         if type(deadline) is not int or deadline <= self._clock.monotonic_ns():
+             return "BRAIN_INTENT_ORIGINAL_DEADLINE_UNAVAILABLE"
+-        return intent, deadline, decision.decision_id
++        return None
+ 
+     def _append_risk(
+         self, original: JournalEntry, final: JournalEntry, intent: TradeIntent, verdict: RiskVerdict
+@@ -222,7 +260,19 @@ class BrainOrderConsumer:
+         intent: TradeIntent,
+         deadline: int,
+         bootstrap: ProductionExecutionBootstrap,
++        entry_terms: CapturedEntryTerms | None = None,
+     ) -> BrainOrderAttempt:
++        if entry_terms is not None:
++            # The existing financial receiver has not yet accepted this typed
++            # transport. Preserve the SAME original horizon before any effect;
++            # never silently replace it with the configured relative GTX TTL.
++            return BrainOrderAttempt(
++                original.record_hash,
++                intent,
++                None,
++                "BRAIN_ENTRY_HORIZON_FORWARDING_UNAVAILABLE",
++                entry_terms=entry_terms,
++            )
+         submission = await bootstrap.submit_tool(intent, deadline_ns=deadline)
+         verdict = submission.verdict
+         if verdict is None:
+@@ -317,28 +367,34 @@ class BrainOrderConsumer:
+         return task.result()
+ 
+     async def _paper(self, original: JournalEntry) -> BrainOrderAttempt:
+-        def held(reason: str, intent: TradeIntent | None = None) -> BrainOrderAttempt:
+-            return BrainOrderAttempt(original.record_hash, intent, None, reason)
++        def held(
++            reason: str,
++            intent: TradeIntent | None = None,
++            entry_terms: CapturedEntryTerms | None = None,
++        ) -> BrainOrderAttempt:
++            return BrainOrderAttempt(
++                original.record_hash, intent, None, reason, entry_terms=entry_terms
++            )
+ 
+         found = self._original(original)
+         if isinstance(found, str):
+             return held(found)
+         accepted, pack = found
+-        prepared = self._intent(accepted, pack)
++        prepared = await self._intent(accepted, pack)
+         if isinstance(prepared, str):
+             return held(prepared)
+-        intent, deadline, decision_id = prepared
++        intent, deadline, decision_id, entry_terms = prepared
+         bootstrap = self._bootstrap
+         if bootstrap is None:
+-            return held("BRAIN_PAPER_EXECUTION_UNAVAILABLE", intent)
++            return held("BRAIN_PAPER_EXECUTION_UNAVAILABLE", intent, entry_terms)
+         if self._is_closed():
+-            return held("BRAIN_ORDER_CONSUMER_CLOSED", intent)
++            return held("BRAIN_ORDER_CONSUMER_CLOSED", intent, entry_terms)
+         if self._authorities.accepted_entry(decision_id) != accepted:
+-            return held("BRAIN_ACCEPTED_ENTRY_CHANGED", intent)
++            return held("BRAIN_ACCEPTED_ENTRY_CHANGED", intent, entry_terms)
+         # ONE original submit returns the SAME latest/rechecked actual verdict.
+         # There is no preliminary evaluation/reservation or parallel order path.
+         task = asyncio.create_task(
+-            self._paper_result(original, accepted[2], intent, deadline, bootstrap)
++            self._paper_result(original, accepted[2], intent, deadline, bootstrap, entry_terms)
+         )
+         await BrainRuntime._join_cleanup(task)  # noqa: SLF001 -- Existing retained borrower cancellation/error semantics.
+         return task.result()
+diff --git a/src/trader_domain/brain_entry_terms.py b/src/trader_domain/brain_entry_terms.py
+new file mode 100644
+index 0000000000..c34623930f
+--- /dev/null
++++ b/src/trader_domain/brain_entry_terms.py
+@@ -0,0 +1,38 @@
++"""Original entry terms DATA shared by the brain and existing PAPER owners.
++
++The optional lifetime fields preserve historical construction. Absence is not
++an executable horizon; native callers must bind the actual owner and records.
++No clock, I/O, timer, publication or financial permission is created here.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from trader_domain.risk_intent import TradeIntent
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class CapturedEntryTerms:
++    """Original raw durations and immutable execution bounds, without renewal."""
++
++    decision_id: str
++    entry_ttl_min: int
++    valid_for_min: int
++    max_hold_min: int
++    entry_expires_utc_ns: int
++    dispatch_deadline_mono_ns: int
++    entry_expires_mono_ns: int | None = None
++    boot_id: str | None = None
++    time_namespace: str | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class PreparedBrainEntry:
++    """The SAME intent and captured terms retained through one original operation."""
++
++    intent: TradeIntent
++    deadline_ns: int
++    entry_terms: CapturedEntryTerms
+diff --git a/tests/unit/service/test_brain_entry.py b/tests/unit/service/test_brain_entry.py
+new file mode 100644
+index 0000000000..d25098e27a
+--- /dev/null
++++ b/tests/unit/service/test_brain_entry.py
+@@ -0,0 +1,283 @@
++"""Entry-source agreement and the actual consumer's asynchronous preparation.
++
++Financial rows below are declared unit DATA, not native receipts. The consumer
++controls borrow an original produced FINAL and keep every actual execution port
++absent; they neither mint an accepted decision nor prove a PAPER order.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass
++from decimal import Decimal
++from typing import TYPE_CHECKING
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.risk.support import make_intent
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing original STATUS fixture.
++from tests.unit.service.test_brain_orders import original_decision
++from trader.agent.brain.expectancy import expectancy_of
++from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
++from trader.sys.service.brain_entry import (
++    EntryExpectancy,
++    NativeBrainEntryPreparer,
++    _expectancy_matches,
++)
++from trader.sys.service.brain_orders import BrainIntentPreparationHeld, BrainOrderConsumer
++from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++from trader_domain.brain_entry_terms import PreparedBrainEntry
++from trader_domain.brain_expectancy import (
++    ExpectancyCohortV1,
++    NetProfitOutcomeV1,
++    NetProfitTargetV1,
++    OutcomeBasis,
++    OutcomeStatus,
++    VoidPolicy,
++)
++from trader_domain.brain_records import DecisionRecordV3
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.brain_outputs import DecisionV2
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.brain_records import JournalEntry
++
++
++@dataclass(frozen=True, slots=True)
++class _Rows:
++    value: EntryExpectancy
++    generation: ConfigurationGeneration
++
++
++def _rows(*, pending: bool = False) -> _Rows:
++    target = NetProfitTargetV1(
++        protocol_ref="unit:original-net-profit-protocol",
++        entry_policy_ref="unit:original-entry",
++        fill_policy_ref="unit:original-fill",
++        exit_policy_ref="unit:original-exit",
++        cost_policy_ref="unit:original-cost",
++        conversion_policy_ref="unit:original-conversion",
++        horizon_ns=3_600_000_000_000,
++        currency="USDT",
++        basis=OutcomeBasis.BACKTEST,
++        not_filled_policy="NET_CASHFLOW_PER_DECLARED_RISK",
++        void_policy=VoidPolicy.HOLD,
++    )
++    cohort = ExpectancyCohortV1(
++        cohort_ref="unit:original-cohort",
++        target_sha256=target.content_sha256(),
++        source_scope_ref="unit:original-native-scope",
++        case_refs=("unit:filled-case", "unit:not-filled-case"),
++    )
++    outcomes = (
++        NetProfitOutcomeV1(
++            case_ref=cohort.case_refs[0],
++            target_sha256=target.content_sha256(),
++            source_scope_ref=cohort.source_scope_ref,
++            source_ref="unit:original-filled-cash",
++            status=OutcomeStatus.FILLED,
++            basis=target.basis,
++            currency=target.currency,
++            net_pnl=Decimal(3),
++            initial_risk=Decimal(10),
++            component_refs=("unit:original-fill-fees-funding-fx",),
++            missing_facts=(),
++        ),
++        NetProfitOutcomeV1(
++            case_ref=cohort.case_refs[1],
++            target_sha256=target.content_sha256(),
++            source_scope_ref=cohort.source_scope_ref,
++            source_ref="unit:original-not-filled-cash",
++            status=OutcomeStatus.PENDING if pending else OutcomeStatus.NOT_FILLED,
++            basis=target.basis,
++            currency=target.currency,
++            net_pnl=Decimal(-1),
++            initial_risk=Decimal(10),
++            component_refs=("unit:original-native-cancellation-cost",),
++            missing_facts=(),
++        ),
++    )
++    generation = ConfigurationGeneration(
++        lifetime=object(), data_version=0, schema_version=1, schema_epoch=0, config_epoch=0
++    )
++    value = EntryExpectancy(
++        estimate=expectancy_of(target, cohort, outcomes),
++        target=target,
++        cohort=cohort,
++        expected_value_r=Decimal("0.1"),
++        configuration_generation=generation,
++        settings_sha256="a" * 64,
++        source_refs=(target.protocol_ref, cohort.cohort_ref, cohort.source_scope_ref),
++    )
++    return _Rows(value, generation)
++
++
++def test_original_cohort_exact_threshold_and_basis_are_retained() -> None:
++    rows = _rows()
++    value = rows.value
++    assert value.estimate.not_filled_count == 1
++    assert value.estimate.source_refs == (
++        "unit:original-filled-cash",
++        "unit:original-not-filled-cash",
++    )
++    assert value.target.basis is OutcomeBasis.BACKTEST
++    assert _expectancy_matches(value, rows.generation, "a" * 64, Decimal("0.1"))
++    assert not _expectancy_matches(value, rows.generation, "a" * 64, Decimal("0.1001"))
++    # Entry qualification never changes an estimated basis into executed PAPER.
++    assert value.target.basis is OutcomeBasis.BACKTEST
++
++
++def test_unresolved_original_case_cannot_become_entry_expectancy() -> None:
++    rows = _rows(pending=True)
++    assert rows.value.estimate.reason == "EXPECTANCY_OUTCOME_UNRESOLVED"
++    assert rows.value.estimate.expected_r is None
++    assert rows.value.estimate.case_count == 2
++    assert not _expectancy_matches(rows.value, rows.generation, "a" * 64, Decimal(0))
++
++
++def test_async_preparation_is_awaited_without_execution(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with original_decision(tmp_path, owned_status_files) as (
++            given,
++            original_consumer,
++            _book,
++            entry,
++        ):
++            entered, release = asyncio.Event(), asyncio.Event()
++            observed: list[tuple[DecisionV2, JournalEntry, JournalEntry, EvidencePack]] = []
++
++            async def prepare(
++                answer: DecisionV2, decision: JournalEntry, final: JournalEntry, pack: EvidencePack
++            ) -> BrainIntentPreparationHeld:
++                observed.append((answer, decision, final, pack))
++                entered.set()
++                await release.wait()
++                return BrainIntentPreparationHeld("BRAIN_CORE_NET_EV_UNAVAILABLE")
++
++            consumer = BrainOrderConsumer(
++                given.journal,
++                given.clock,
++                authorities=original_consumer._authority_owner,
++                load_pack=given.store.get,
++                prepare=prepare,
++            )
++            before = given.journal.replay()
++            task = asyncio.create_task(consumer.advance())
++            try:
++                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                    await entered.wait()
++                assert not task.done()
++                consumer.close()
++                release.set()
++                (attempt,) = await task
++                assert len(observed) == 1
++                assert observed[0][1] == entry
++                assert attempt.reason == "BRAIN_CORE_NET_EV_UNAVAILABLE"
++                assert attempt.intent is None
++                assert attempt.submission is None
++                assert given.journal.replay() == before
++                assert all(channel.sent.empty() for channel in given.channels.values())
++            finally:
++                release.set()
++                consumer.close()
++                await task
++
++    asyncio.run(run())
++
++
++def test_original_native_entry_horizon_is_retained_before_missing_financial_handoff(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with original_decision(tmp_path, owned_status_files) as (
++            given,
++            original_consumer,
++            book,
++            entry,
++        ):
++            assert isinstance(entry.record, DecisionRecordV3)
++            accepted = book.accepted_entry(entry.record.decision_id)
++            assert accepted is not None
++            answer, decision, final = accepted
++            producer = given.runtime._invocations
++            assert producer is not None
++            captured = producer.capture_completion_clock()
++            assert captured is not None
++            store = ExecutionStoreRuntime(
++                given.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++            )
++            bootstrap = ProductionExecutionBootstrap(given.files._base, store)
++
++            class MissingExpectancy:
++                async def for_entry(
++                    self,
++                    _answer: DecisionV2,
++                    _decision: JournalEntry,
++                    _final: JournalEntry,
++                    _pack: EvidencePack,
++                ) -> EntryExpectancy | None:
++                    raise AssertionError("this control never qualifies an expectancy source")
++
++            preparer = NativeBrainEntryPreparer(
++                bootstrap,
++                given.runtime,
++                given.files,
++                original_consumer._authority_owner,
++                MissingExpectancy(),
++            )
++            authority = book.registered_authorities()[entry.record.decision_id]
++            timing = preparer._terms(
++                answer, decision, final, given.files._base, authority, captured
++            )
++            assert timing is not None
++            terms, created = timing
++            assert terms.entry_expires_mono_ns is not None
++            assert terms.dispatch_deadline_mono_ns <= terms.entry_expires_mono_ns
++            assert (terms.boot_id, terms.time_namespace) == captured[1:]
++            intent = make_intent(
++                book="PAPER",
++                origin="AI",
++                decision_id=terms.decision_id,
++                trigger_ref=terms.decision_id,
++                authority_ref=terms.decision_id,
++                authority_kind="PLAN",
++                reference_symbol=answer.symbol,
++                created_utc_ns=created,
++            )
++            prepared = PreparedBrainEntry(intent, terms.dispatch_deadline_mono_ns, terms)
++
++            async def prepare(
++                _answer: DecisionV2,
++                _decision: JournalEntry,
++                _final: JournalEntry,
++                _pack: EvidencePack,
++            ) -> PreparedBrainEntry:
++                return prepared
++
++            consumer = BrainOrderConsumer(
++                given.journal,
++                given.clock,
++                authorities=original_consumer._authority_owner,
++                load_pack=given.store.get,
++                bootstrap=bootstrap,
++                prepare=prepare,
++            )
++            before = given.journal.replay()
++            try:
++                (attempt,) = await consumer.advance()
++                assert attempt.reason == "BRAIN_ENTRY_HORIZON_FORWARDING_UNAVAILABLE"
++                assert attempt.entry_terms is terms
++                assert attempt.intent is intent
++                assert attempt.submission is None
++                assert attempt.risk_reference is None
++                assert bootstrap.paper_service_for_admin() is None
++                assert given.journal.replay() == before
++                assert all(channel.sent.empty() for channel in given.channels.values())
++            finally:
++                consumer.close()
++                await bootstrap.quiesce_tool_books()
++
++    asyncio.run(run())

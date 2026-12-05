@@ -1,0 +1,36 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=1&limit=10",
+  "params": {
+   "category": "linear",
+   "symbol": "BTCUSDT",
+   "interval": "1",
+   "limit": "10"
+  },
+  "captured_utc": "2026-10-15T23:07:04.342Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json",
+   "Content-Length": "918",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:07:03 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "0",
+   "Traceid": "6d061096e49a8f147d9ca14ab4878d1f",
+   "Timenow": "1792105623364",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "GET kline interval=1 limit=10: rows [start, open, high, low, close, volume, turnover] as strings, NEWEST FIRST; row 0 is the forming minute.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105624342,
+  "local_recv_ms": 1792105624640,
+  "rtt_ms": 298.1,
+  "original_body_bytes": 918,
+  "body_vs_wire": "identical except insignificant JSON whitespace on the wire"
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"symbol":"BTCUSDT","category":"linear","list":[["1792105620000","82262.7","82262.7","82262.6","82262.6","0.004","329.0504"],["1792105560000","82316","82316","82259.8","82262.7","26.437","2175302.8762"],["1792105500000","82295.8","82322.5","82295.8","82316","8.994","740337.4926"],["1792105440000","82298.3","82306.1","82293.6","82295.8","15.485","1274443.0147"],["1792105380000","82312.7","82326.6","82298.2","82298.3","12.999","1070005.4852"],["1792105320000","82318","82318","82283.4","82312.7","42.95","3534917.1726"],["1792105260000","82366.7","82366.8","82317.9","82318","24.346","2004896.974"],["1792105200000","82419.7","82419.7","82366.7","82366.7","21.27","1752446.0405"],["1792105140000","82438.8","82463.4","82419.6","82419.7","7.948","655296.2497"],["1792105080000","82430.9","82444.9","82430.7","82438.8","5.332","439538.7359"]]},"retExtInfo":{},"time":1792105623364}
+}

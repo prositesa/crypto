@@ -1,0 +1,76 @@
+{
+ "label": "DIAG-P11-PRIMARY-TP-GROWTH-POSITIVE-XB-20261203",
+ "head": "f2ce181635402908e918eeef252a78e0cd1390ab",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[completed-target]",
+  "failed: tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[partial-target]"
+ ],
+ "started_utc": "2026-12-03T13:23:36.303360+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 205364,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 85.3,
+   "tail": "{\"files\": 2922, \"directories\": 212, \"skipped\": 0}",
+   "files": 2922,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 13.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[completed-target]",
+      "kind": "failed",
+      "fingerprint": "9987ea57c9035227570e3790bb0282930334645fe9a70dd7c1a374348192decc",
+      "lines": [
+       "E   AssertionError: assert ((Decimal('85242.8'), Decimal('0.002'), 2),) == ((Decimal('85242.8'), Decimal('0.004'), 2),)",
+       "E",
+       "E     At index 0 diff: (Decimal('85242.8'), Decimal('0.002'), 2) != (Decimal('85242.8'), Decimal('0.004'), 2)",
+       "E",
+       "E     Full diff:",
+       "E       (",
+       "E           (",
+       "E               Decimal('85242.8'),",
+       "E     -         Decimal('0.004'),",
+       "E     ?                      ^",
+       "E     +         Decimal('0.002'),",
+       "E     ?                      ^",
+       "E               2,",
+       "E           ),",
+       "E       )"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_management_primary_tp_growth.py::test_actual_sim_primary_growth_keeps_completed_target[partial-target]",
+      "kind": "failed",
+      "fingerprint": "965e6e0e4eaa8a5252cfe40f251a16e85239344488555a58015320f620a4651c",
+      "lines": [
+       "E   ValueError: the remaining quantity lies in (0, the entry quantity]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

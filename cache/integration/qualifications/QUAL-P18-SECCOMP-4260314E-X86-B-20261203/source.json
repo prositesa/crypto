@@ -1,0 +1,57 @@
+{
+ "label": "QUAL-P18-SECCOMP-4260314E-X86-B-20261203",
+ "head": "4260314e88b301c976db0a05abce311c50147bbf",
+ "base": "74149991914976c4d6c159e4cb4657e921b80efa",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\p18-seccomp-x86-20261203\\CRYPTO",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P18-SECCOMP-4260314E-X86-B-20261203",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 353300,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P18-SECCOMP-4260314E-X86-B-20261203.json",
+ "before": {
+  "utc": "2026-12-03T11:08:00Z",
+  "head": "4260314e88b301c976db0a05abce311c50147bbf",
+  "tree": "743842e0e50b772212a0a7c57c05ea91a9cfbb31",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "c998e676231a424c160f1e03d6d66a366bee600969276faa11e0813bf91a2a4f"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_seccomp_profiles.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_seccomp_profiles.py"
+  ],
+  "pregate_stdout_sha256": "5d61880f84fd0643b3f4bdab6819cfdc68fb9c148b32e6aae3c414aad7e92925",
+  "source_head": "4260314e88b301c976db0a05abce311c50147bbf",
+  "source_tree": "743842e0e50b772212a0a7c57c05ea91a9cfbb31",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/architecture",
+  "tests/unit/deploy/test_seccomp_profiles.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-03T11:31:48Z",
+  "head": "4260314e88b301c976db0a05abce311c50147bbf",
+  "tree": "743842e0e50b772212a0a7c57c05ea91a9cfbb31",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "c998e676231a424c160f1e03d6d66a366bee600969276faa11e0813bf91a2a4f"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

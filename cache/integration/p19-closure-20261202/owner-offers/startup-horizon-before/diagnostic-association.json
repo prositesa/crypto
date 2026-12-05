@@ -1,0 +1,56 @@
+{
+  "label": "DIAG-P19-STARTUP-H-26B16363-X86-B-20261203",
+  "source": "26b16363f338eddda0f79d1ea3ad6ffd285f45f4",
+  "qualifying": false,
+  "target": "x86",
+  "outcomes": {
+    "failed": 2,
+    "passed": 1
+  },
+  "pytest_seconds": 119.1,
+  "failures": [
+    {
+      "id": "tests/integration/service/test_p19_startup_horizon.py::test_initial_publication_keeps_original_startup_horizon_after_selection",
+      "kind": "failed",
+      "fingerprint": "eccdbd3dc0f3aedc3f674e7ad707a96d82a3ae13acc9b035b39e0c64f93733c1",
+      "lines": [
+        "E   AssertionError: INITIAL completed after its caller horizon; P19 INITIAL actual horizons: {'caller_horizon_ns': 30044298288106, 'publication_entered_ns': 29957235678999, 'armed_horizon_ns': 30047234465034, 'read_horizon_ns': None, 'operating_horizon_ns': None, 'publication_released_ns': 30044300431090}; routes=['INITIAL']; statuses=('RESTORED', 'RESTORED'); revision=1; added_outbox_rows=1"
+      ]
+    },
+    {
+      "id": "tests/integration/service/test_p19_startup_horizon.py::test_completed_initial_full_remains_durable_when_original_owner_is_revoked",
+      "kind": "failed",
+      "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+      "lines": [
+        "E   IndexError: list index out of range"
+      ]
+    }
+  ],
+  "original_artifacts": {
+    "diagnostics/DIAG-P19-STARTUP-H-26B16363-X86-B-20261203/diagnostic.json": "7753e9c04affa0c20d98c721fad03d90cfe0cd49468a00986dd33c2b9448f9b1",
+    "diagnostics/DIAG-P19-STARTUP-H-26B16363-X86-B-20261203/diagnostic.stdout.txt": "4c23f278845fdaaddcb4fb3bdaeff596c9b5ffd481af89a19f3bea8bc4624b29"
+  },
+  "actual_witness": {
+    "caller_horizon_ns": 30044298288106,
+    "armed_horizon_ns": 30047234465034,
+    "publication_released_ns": 30044300431090,
+    "local_horizon_extension_ns": 2936176928,
+    "release_after_caller_ns": 2142984,
+    "states": [
+      "RESTORED",
+      "RESTORED"
+    ],
+    "revision": 1,
+    "added_outbox_rows": 1
+  },
+  "meaning": "Expired-before-selection passes. INITIAL physically completes after original caller H while later local H permits it. Third case reaches FULL/owner-retirement assertions then its own post-retirement bound[0] lookup raises IndexError; no completion API acceptance.",
+  "current_source_association": "Read-only AST comparison found named Runtime/Source/InitialCut/NativeWork.arm/check/Bootstrap observation spans equal across95/70/Core428 and P6d56a150/b736; not a repaired stale baseline. _restore_initial_async not independently compared.",
+  "assets": {
+    "source-offer.json": "3c42a558b50b0ec0e69570ac6dc1531cca8159c8057b7421235fc3998ec2bb54",
+    "source.patch": "4e6d50b65b9ebbd87b15a6d93e9656959852155c4dbd4c67777309a21a9ec5e5",
+    "static-final.json": "d26d1fdfd8dd0fb78bafa40785921e2562ace0f8ac304de63c9224cf41547cf8",
+    "format-static.json": "3d8b6a2aff290f8fe7002c9cccb00cb47274612f3c2e64a4fb43ee68bff593d0",
+    "diagnostic-launch.json": "c694e099fd70a390c8d88c5656469c13503d41f7d5b7390ee22e4fd7e3b0a655"
+  },
+  "repairs": "Original startup author owns isolated test-only actual-binding retention repair and minimum INITIAL actual-H cap child; no live/frozen source edits, no Linux AFTER before SAME source review."
+}

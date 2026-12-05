@@ -1,0 +1,66 @@
+{
+  "files": [
+    {
+      "path": "src/trader/store/connection.py",
+      "sha256": "9cd39d3254a79c8dad242b19f12257f1c757883aed2b3e9cb5144f343e288d74",
+      "ruff": {
+        "exit": 0,
+        "output": "All checks passed!\n"
+      },
+      "format": {
+        "exit": 1,
+        "output": ""
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "185981a0f50e67b1443143d13cb3b470d869fc89e774506fe7e8723d86a304ee",
+      "ruff": {
+        "exit": 1,
+        "output": "line-too-long: Line too long (104 > 100)\n    --> src\\trader\\store\\repos\\paper.py:4164:101\n     |\n4162 |             )\n4163 |             try:\n4164 |                 transaction = writer.transaction() if check is None else writer.transaction(check=check)\n     |                                                                                                     ^^^^\n4165 |                 with transaction:\n4166 |                     saved, known = self._commit_pending(writer, proposed, financial_inputs)\n     |\n\nFound 1 error.\n"
+      },
+      "format": {
+        "exit": 1,
+        "output": ""
+      }
+    },
+    {
+      "path": "src/trader/adapters/paper/gap_replay.py",
+      "sha256": "2de43a772129628bc9ea8db22404e11932cb3283007b153dbd343d109a753196",
+      "ruff": {
+        "exit": 0,
+        "output": "All checks passed!\n"
+      },
+      "format": {
+        "exit": 0,
+        "output": ""
+      }
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "ruff": {
+        "exit": 0,
+        "output": "All checks passed!\n"
+      },
+      "format": {
+        "exit": 0,
+        "output": ""
+      }
+    },
+    {
+      "path": "tests/unit/paper/test_gap_reconstruction.py",
+      "sha256": "85730c50d3143b8586f101bd31d0b88a24128ab6090cf96da95a062c7cb215a6",
+      "ruff": {
+        "exit": 1,
+        "output": "line-too-long: Line too long (119 > 100)\n   --> tests\\unit\\paper\\test_gap_reconstruction.py:242:101\n    |\n240 |             assert engine.frame.bids == engine.frame.asks == ()\n241 |             assert source.calls == [\"contract\", \"mark\"]\n242 |             r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^\n243 |             r.restart()\n244 |             assert r.repo.latest(r.settings.scope) == saved\n    |\n\nline-too-long: Line too long (127 > 100)\n   --> tests\\unit\\paper\\test_gap_reconstruction.py:639:101\n    |\n637 |                         await caller\n638 |                     assert r.repo.latest(r.settings.scope) == cut.saved\n639 |                     r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n640 |             finally:\n641 |                 release.set()\n    |\n\nline-too-long: Line too long (119 > 100)\n   --> tests\\unit\\paper\\test_gap_reconstruction.py:788:101\n    |\n786 |                 D(1), D(101), D(\"99999.9495\")\n787 |             )\n788 |             r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^\n789 |\n790 |     asyncio.run(scenario())\n    |\n\nFound 3 errors.\n"
+      },
+      "format": {
+        "exit": 1,
+        "output": ""
+      }
+    }
+  ],
+  "runtime": "UNRUN",
+  "mypy": "PENDING"
+}

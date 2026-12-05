@@ -1,0 +1,159 @@
+{
+  "status": "CANDIDATE_STATIC_GREEN_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_9120_319_sha256": "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "42499785d414dbdde4f674999da707e35027f9d7683033e4705dfb496236bf9b",
+      "bytes": 155042
+    },
+    "candidate.patch": {
+      "sha256": "2308e1477f569533fb265b1f251bfb136e796d267da888798994bcdbde144253",
+      "bytes": 33376
+    },
+    "dataclass-type-fix.patch": {
+      "sha256": "29696fe6f0a00d41e2a3164a4c09d48386612169cd37560e0a58c7841f481711",
+      "bytes": 2386
+    },
+    "reexport_controls.json": {
+      "sha256": "7a452f69bed11270e0e777671178478faed24c98432cfc862bb0cf56d54ac1ea",
+      "bytes": 2032242
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "eb181ac4bd99535efb642ce9eee1ef39371139fec5be37e4f73b64fcda1d301a",
+      "bytes": 2966
+    },
+    "workflow-static.json": {
+      "sha256": "f1d841bf6b6fae07c303c01848e150bcc777f1268014aa30fa8b7421eaca8c06",
+      "bytes": 2337
+    }
+  },
+  "measured_linux": {
+    "head": "b4a5f2dad68f5bda9a536b52110d047b27d5c42e",
+    "label": "QUAL-P12-R3-GITREF-B4A5-XB-20261203",
+    "B": "663 PASS / 16 FAIL / 50.3 seconds",
+    "fullPG": "5/5 GREEN",
+    "source": "clean",
+    "A": "UNRUN; no adoption",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P12-R3-GITREF-B4A5-XB-20261203.zip",
+    "archive_sha256_reported_by_Root": "0fbf15557e4db2b2519182ee30f4b378a253a15d8450e0922e0ae90fb102ae99",
+    "summary_member": "linux-gate/run-0001/summary.json",
+    "summary_sha256": "65ce8f39ccb4e511d9f09f7eee5ecf914d851edf52d7d74233180202f89f3e53",
+    "actual_failed_records": [
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_annotation_union]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_annotation_generic]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_alias]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_module_alias]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_future_method_body]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_property_annotation]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_method_default_literal]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_global_mutator_unused]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_imported_type_plain]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_future_alias_write_uncalled]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_finite_code_collections_and_numeric_escape_controls[stdlib_dataclass_ordinary_future_annotationlike_method]",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_actual_p19_independent_reason_assertion_is_not_an_amount",
+      "failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_current_extracted_power_reason_set_remains_symbolic",
+      "failed: tests/unit/scaffold/test_p19_oracle_reexports.py::test_single_binding_reexports_and_actual_mutation_boundaries[actual_frozen35b_905da_full_poweralive_protocol_dependency_context]",
+      "failed: tests/unit/scaffold/test_p19_oracle_reexports.py::test_single_binding_reexports_and_actual_mutation_boundaries[same_owner_dataclass_annotation_uses_type_only_pending_shape]",
+      "failed: tests/unit/scaffold/test_p19_oracle_reexports.py::test_single_binding_reexports_and_actual_mutation_boundaries[owner_type_only_metadata_then_raw_future_string_observation_is_valid]"
+    ],
+    "named_log_read": "Only named summary and bounded assertion lines from pytest-B.log were read; no archive copy or alternative campaign."
+  },
+  "actual_source_read": {
+    "original_controller_and_collection_fixture": "Read exact Git objects b4a5:tests/unit/scaffold/test_p19_oracle_controller.py and tests/fixtures/p19_workflow_guards/collection_controls.json, including the union/imported/plain/global-mutator-unused/ordinary-future-method failing shapes. No fixture expectations changed.",
+    "failure_findings": "Actual union/alias/self-owner failures return unpinned STOP_CODES; actual independent reason assertion returns unpinned power_start.STOP_REASONS at1067."
+  },
+  "measured_cause": {
+    "metadata_first_cycle": "source_code(Code.A) calls source_reference(Code), which starts source_binding(Code) before enum_values. trusted_dataclass(Meta) places False pending, then closed_annotation(Code) calls enum_values(type_only=True). The old path starts a new full owner proof and immediately encounters that same pending metadata False. It rejects before reaching the intended pending-shape allowance.",
+    "type_dependency": "Even known plain enum type metadata was made dependent on member-owner eligibility; this is unnecessary for the existing finite trusted stdlib annotation grammar and can cycle across metadata enum types."
+  },
+  "repair": {
+    "structural_type_query": "type_only returns only a fully parsed nominal/literal Enum shape. It does not start owner validation or fill enum_cache. Plain stdlib base, no decorator/custom metaclass/type parameters, unique actual lexical class binding, and the existing finite member grammar remain mandatory.",
+    "general_eligibility": "General enum_values still completes the original source_binding owner proof before publishing enum_cache members. General queries while pending return None; imported member-value construction cycles keep the original seen/pending refusal.",
+    "failure_state": "The accepted/general cache is checked before any type-shape lookup. Failed general None is never revived from shape. Existing finally cleanup and invalidation of provisional metadata on failed general owner proof remain unchanged.",
+    "no_order_workaround": "The type-only role closes the real Meta-first dependency directly; it does not rely on financial/member queries happening before metadata queries. Known nominal type dependencies are not owner-eligibility donors.",
+    "real_protection": "All actual mutation/default/decorator/annotation-hook/callback escape analysis remains in the unchanged trusted metadata and original binding helpers. No user function or annotation text is interpreted."
+  },
+  "ast_scope": {
+    "only_changed_findings_helper": [
+      "enum_values"
+    ],
+    "new_helpers": [],
+    "source_binding_source_reference_source_reexport_safe_cache_state_and_other_module_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "all_old319_case_objects_and_expectations_unchanged": true,
+    "all_six_prior_fixed_positives_unchanged": true,
+    "old302_280_261_239_204_190_and_strict905_map_test_source_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_numeric_custom_unknown_escape_relaxation_intended": true,
+    "no_donor_defining_origin_name_path_or_STOP_waiver": true,
+    "no_live_workflow_P12_carrier_or_other_phase_source_edits": true
+  },
+  "controls": {
+    "total": 327,
+    "preserved_prior": 319,
+    "added": 8,
+    "added_names": [
+      "type_only_metadata_multiple_nominal_enum_types_close_without_owner_cycle",
+      "type_only_metadata_does_not_certify_mutated_member_owner",
+      "type_only_metadata_does_not_certify_escaped_mutator_owner",
+      "independent_symbol_owner_uses_other_enum_as_type_without_member_eligibility",
+      "independent_nominal_type_shape_cannot_donate_subject_owner_eligibility",
+      "nominal_type_shape_rejects_rebound_enum_class_name",
+      "nominal_type_shape_rejects_shadowed_stdlib_enum_base",
+      "nominal_type_shape_rejects_custom_enum_metaclass_value_execution"
+    ],
+    "existing_coverage_reused": "Exact old169 enum_reassignment/base-shadow/custom-metaclass/annotation-hook negatives and old319 real owner invocation/alias/callback negatives remain unchanged. The added cases target multi-nominal metadata independence and the new structural type boundary.",
+    "expected_positive_count": 130,
+    "expected_negative_count": 197,
+    "expectations": "Old319 literal objects unchanged; new causal expectations are UNRUN source controls."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 1246,
+    "old319_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "2308e1477f569533fb265b1f251bfb136e796d267da888798994bcdbde144253",
+        "bytes": 33376,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "dataclass-type-fix.patch",
+        "sha256": "29696fe6f0a00d41e2a3164a4c09d48386612169cd37560e0a58c7841f481711",
+        "bytes": 2386,
+        "apply_check": "PASS"
+      }
+    ],
+    "workflow_static": {
+      "status": "PASS",
+      "profiles": {
+        "helper_binding_F": "PASS",
+        "controller_full_ruff": "PASS",
+        "controller_actual_file_format": "PASS",
+        "controller_strict_mypy": "PASS"
+      },
+      "full_output": "workflow-static.json"
+    },
+    "guard_controls": "UNRUN on successor",
+    "actual35b_case277": "PriorB4A5 regression OPEN; successor UNRUN",
+    "Linux_B_A": "UNRUN on successor"
+  },
+  "history": {
+    "frozen_9120_sourceproof_sha256": "ec8d18a9be3e2ab13ef4da77a1fbc2f687654ccd51637f3fa7f8aba0489464ba",
+    "qualification_association": "Retain actual663 unaffected results and six earlier positive fixes with precise old/new source pins. No historical result is relabelled successor GREEN."
+  },
+  "remaining": {
+    "review": "Same integrated independent reviewer must review this exact type-only/member-eligibility boundary. No C0 claim.",
+    "static": "Complete on exact pins with helper-F and controller full Ruff/actual-file-format/strict-mypy; no profile changes.",
+    "qualification": "P12 sole one composer supplies combined B then A only after B GREEN; no P19 Linux dispatch or adoption grant."
+  }
+}

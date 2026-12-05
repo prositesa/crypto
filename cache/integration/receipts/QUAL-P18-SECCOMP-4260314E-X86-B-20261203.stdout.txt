@@ -1,0 +1,153 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/unit/deploy/test_seccomp_profiles.py
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+........................EEE....EEEEEEEEE                                 [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_filter_causes_safe_mount_enosys_and_keeps_ordinary_threads _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+___ ERROR at setup of test_filter_retains_original_gate_and_core_components ____
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_____ ERROR at setup of test_actual_kernel_rejects_truncated_original_dump _____
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_missing_required_native_group_is_not_silently_dropped _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_______________ ERROR at setup of test_missing_tool_stops_build ________________
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_invalid_entry_budget_or_cancellation_births_no_child[missing_op] _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_invalid_entry_budget_or_cancellation_births_no_child[missing_ret] _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_invalid_entry_budget_or_cancellation_births_no_child[equal] _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_invalid_entry_budget_or_cancellation_births_no_child[reversed] _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_invalid_entry_budget_or_cancellation_births_no_child[expired] _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_invalid_entry_budget_or_cancellation_births_no_child[cancelled] _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+_ ERROR at setup of test_actual_full_pipe_keeps_pending_child_and_original_deadlines _
+tests/unit/deploy/test_seccomp_profiles.py:131: in native
+    enosys, setpriv = _tool("enosys"), _tool("setpriv")
+                      ^^^^^^^^^^^^^^^
+tests/unit/deploy/test_seccomp_profiles.py:117: in _tool
+    assert path is not None, f"required native tool unavailable: {name}"
+E   AssertionError: required native tool unavailable: enosys
+E   assert None is not None
+=========================== short test summary info ============================
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_filter_causes_safe_mount_enosys_and_keeps_ordinary_threads
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_filter_retains_original_gate_and_core_components
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_actual_kernel_rejects_truncated_original_dump
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_missing_required_native_group_is_not_silently_dropped
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_missing_tool_stops_build
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[missing_op]
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[missing_ret]
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[equal]
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[reversed]
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[expired]
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[cancelled]
+ERROR tests/unit/deploy/test_seccomp_profiles.py::test_actual_full_pipe_keeps_pending_child_and_original_deadlines
+1540 passed, 12 errors in 719.25s (0:11:59)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T11:17:59.616447+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 347308, "steps": {"snapshot": {"exit": 0, "seconds": 88.1, "tail": "{\"files\": 2771, \"directories\": 206, \"skipped\": 0}", "files": 2771, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 722.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 12, "passed": 1540}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_seccomp_profiles.py::test_filter_causes_safe_mount_enosys_and_keeps_ordinary_threads", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_filter_retains_original_gate_and_core_components", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_actual_kernel_rejects_truncated_original_dump", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_missing_required_native_group_is_not_silently_dropped", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_missing_tool_stops_build", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[missing_op]", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[missing_ret]", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[equal]", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[reversed]", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[expired]", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[cancelled]", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}, {"id": "tests/unit/deploy/test_seccomp_profiles.py::test_actual_full_pipe_keeps_pending_child_and_original_deadlines", "kind": "error", "fingerprint": "bf2993a1d6b1ca115acccb02d6d9740defc4267e574fa926f19cf05c477bb5ea", "lines": ["E   AssertionError: required native tool unavailable: enosys", "E   assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_filter_causes_safe_mount_enosys_and_keeps_ordinary_threads
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_filter_retains_original_gate_and_core_components
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_actual_kernel_rejects_truncated_original_dump
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_missing_required_native_group_is_not_silently_dropped
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_missing_tool_stops_build
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[missing_op]
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[missing_ret]
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[equal]
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[reversed]
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[expired]
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_invalid_entry_budget_or_cancellation_births_no_child[cancelled]
+  - error: tests/unit/deploy/test_seccomp_profiles.py::test_actual_full_pipe_keeps_pending_child_and_original_deadlines
+RED QUAL-P18-SECCOMP-4260314E-X86-B-20261203: pytest-B: 13 finding(s)

@@ -1,0 +1,184 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/execution/test_trade_completed_publication.py tests/unit/execution/test_native_protection_operation.py tests/unit/execution/test_native_protection_events.py tests/unit/store/test_paper_protection_history.py tests/unit/store/test_paper_protection_checkpoint.py tests/unit/service/test_native_paper_protection.py tests/unit/service/test_native_protection_market_retirement.py tests/unit/service/test_native_protection_replay.py tests/unit/learn/runtime/test_monitor_actions.py tests/unit/learn/runtime/test_monitor_data_exports.py
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283181, "first_depth": {"E": 1796312706910, "T": 1796312706910, "U": 11781065283180, "pu": 11781065283179, "u": 11781065283181}, "limit": "82760", "previous_update_id": 11781065283179}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283187, "first_depth": {"E": 1796312751871, "T": 1796312751871, "U": 11781065283186, "pu": 11781065283185, "u": 11781065283187}, "limit": "82760", "previous_update_id": 11781065283185}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283195, "first_depth": {"E": 1796312796255, "T": 1796312796255, "U": 11781065283194, "pu": 11781065283193, "u": 11781065283195}, "limit": "82760", "previous_update_id": 11781065283193}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283178, "first_depth": {"E": 1796312850531, "T": 1796312850531, "U": 11781065283177, "pu": 11781065283176, "u": 11781065283178}, "limit": "82760", "previous_update_id": 11781065283174}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283158, "first_depth": {"E": 1796312888786, "T": 1796312888786, "U": 11781065283157, "pu": 11781065283156, "u": 11781065283158}, "limit": "82760", "previous_update_id": 11781065283156}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283173, "first_depth": {"E": 1796312939926, "T": 1796312939926, "U": 11781065283172, "pu": 11781065283171, "u": 11781065283173}, "limit": "82760", "previous_update_id": 11781065283171}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283178, "first_depth": {"E": 1796312980923, "T": 1796312980923, "U": 11781065283177, "pu": 11781065283176, "u": 11781065283178}, "limit": "82760", "previous_update_id": 11781065283176}
+F.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283197, "first_depth": {"E": 1796313053251, "T": 1796313053251, "U": 11781065283196, "pu": 11781065283195, "u": 11781065283197}, "limit": "82760", "previous_update_id": 11781065283195}
+............................................................... [ 94%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[False] _
+tests/unit/execution/test_native_protection_operation.py:172: in test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_protection_operation.py:125: in scenario
+    async with market_cases._actual_primary(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:235: in _actual_primary
+    assert setting.verdict is SettingsVerdict.READY
+E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>
+E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict
+E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007dce40ff96c0 [Thread-594] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce23fff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 2540 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2660 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 611 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 595 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 508 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce417fa6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce427fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/json/encoder.py", line 263 in iterencode
+  File "/usr/local/lib/python3.14/json/encoder.py", line 202 in encode
+  File "/usr/local/lib/python3.14/json/__init__.py", line 242 in dumps
+  File "/work/src/trader_domain/canonical_json.py", line 147 in canonical_bytes
+  File "/work/src/trader_domain/risk_records.py", line 154 in canonical_json
+  File "/work/src/trader/store/audit_db.py", line 173 in append_pending
+  File "/work/src/trader/store/repos/paper_risk.py", line 2639 in publish_pending
+  File "/work/src/trader/store/repos/paper.py", line 2489 in publish
+  File "/work/src/trader/store/repos/paper.py", line 2538 in publish_job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce42ffd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce437fe6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 1073 in write
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 969 in send_data
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 914 in send_context
+  File "/usr/local/lib/python3.14/contextlib.py", line 221 in __aexit__
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 473 in send
+  File "/work/tests/contract/stream/scripted_server.py", line 139 in send_text
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 134 in serve_peer
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce512436c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce50a426c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce43fff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dce5ba5f380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_quality.py", line 2298 in _required_kinds
+  File "/work/src/trader_domain/market_quality.py", line 2405 in aggregate_symbol
+  File "/work/src/trader/marketdata/publisher.py", line 432 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 889 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1455 in job
+  File "/work/src/trader/marketdata/session.py", line 478 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_protection_operation.py", line 172 in test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[False]
+1 failed, 75 passed in 492.98s (0:08:12)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T15:41:09.204649+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 375884, "steps": {"snapshot": {"exit": 0, "seconds": 187.2, "tail": "{\"files\": 2950, \"directories\": 217, \"skipped\": 0}", "files": 2950, "directories": 217, "skipped": 0}, "install": {"exit": 0, "seconds": 4.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 498.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 75}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[False]", "kind": "failed", "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1", "lines": ["E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>", "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict", "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[False]
+RED DIAG-P14-CLOSE-PROOF-A203C2-XB-20261203: pytest-B: 2 finding(s)

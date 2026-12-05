@@ -1,0 +1,81 @@
+{
+  "checks_not_run": true,
+  "known_linux_jobs": 0,
+  "primary": "84a0275df8c36a563e7fa74edb0ef98cc02ded90",
+  "remaining_dirty": [],
+  "saved": [
+    {
+      "before": "d737be91e8470b70e4cd5129b305547eea0e3c84",
+      "branch": "codex/p10-arming-native-e4de",
+      "head": "75f77a8cd90e13da2ea14243337a34b6dd9e137d",
+      "paths": {
+        "src/trader/agent/brain/budget.py": "6518e87779aa67349b0e2007d85b2b195602aacd1954f668fcc5998fb99daeed",
+        "src/trader/agent/brain/check.py": "bd434f57ac2945b6968c180d453a702abfb5c1c810cfd661c7d48314da419112",
+        "src/trader/agent/brain/completion.py": "95b71937f1c6973445183493a214af87b940f6685daaa113d3ff34baf4a8325a",
+        "src/trader/agent/brain/runtime.py": "24a1ec0c2909a38819b4a8e6aa351af69f0040ae66e2f80f4c2d71682d5af32b",
+        "src/trader/sys/service/brain_account_context.py": "424e4d62ca2cbd8f48785dd7154f37b5a723b471dc8c922693fb292604367ced",
+        "src/trader_domain/arming_output.py": "be7b05486866a71a41a07b93676e43dc422f8201c790917c1d7e1623bfdd14af",
+        "src/trader_domain/brain_arming.py": "764a4584a6b20da576dbbf05fb9d502367d70eebc018f0eaf3d3ca242afcc5fa",
+        "src/trader_domain/brain_arming_scope.py": "216360581ad5dfe2b1c8368d10068936d3a2f68bd394bc55529dd00a297db6f9",
+        "src/trader_domain/brain_invocation.py": "13d85a75c12ec25f9806a6b5deda6d6a4618bf928e50009941c8590796c6aa0c",
+        "src/trader_domain/brain_outputs.py": "561ca1382f59c6feb10465bed1f5ba5ab286179d203d5d6c8bbb62bc0c8f0419",
+        "src/trader_domain/brain_records.py": "ae7e52b9cef179d7e63065db83ffc4e4e642c5d2c58d679a45bf07f2e86b8e4d",
+        "src/trader_domain/brain_wire.py": "22a9556bc9445f49b18399004b0231465d7c158a7df631b23156bbdaa1575278",
+        "src/trader_domain/guard_wire.py": "66d8874f41a53faa2dd8aa475a6bfa17b46aa5aafb0fb9ff63f0a109c9a0af2e",
+        "src/trader_harness/supervisor/attest_client.py": "5b11c69da6d08647f35164d17918d1a546cc27a3878514a04d76a3ee68f02ee5",
+        "src/trader_harness/supervisor/attest_output.py": "e3ead0d774f29625a1b03d3fbb3d48d9f0122a4adc2e1f90ddf9be7903a3302d",
+        "src/trader_harness/supervisor/attest_result.py": "10add101fdc4ad3b8cab3ceab0f9fcbc21f13a6c5f42111ee930480f400f890a",
+        "src/trader_harness/supervisor/invocation.py": "197157886d972dd1d9f54c7d5dc7a8651d610fedf8ec233a3b13dfdb670c35f3",
+        "src/trader_safebox/attestd/accounts.py": "87ebb244e8ff2079bf54d700426c975736f7db7d075e7950eb84ffcbf5f3f47e",
+        "src/trader_safebox/attestd/data/deciders.toml": "7a09c6e60fd507ff5ca66dff55c918a3f5dd3fc022d997538b90943919a17b12",
+        "src/trader_safebox/attestd/protocol.py": "8a52fb709e632b31837cacb3172abf0eaf51e134ea7ca7da8336cb1a1768ce57",
+        "src/trader_safebox/attestd/reply.py": "e460eca4d6b874a054065d5e14a1bd40c0d2e176ce54d1b08b82e60ccad5033e",
+        "src/trader_safebox/attestd/sbox_client.py": "b1424127443656020a990b076fd508b3fc3020938595de476a61147f5776995a",
+        "src/trader_safebox/attestd/server.py": "cb8821e0537c2b57f5c3a4b42201703177e8e7175251c85c37bf8fb6c79514bc",
+        "src/trader_safebox/data/MANIFEST.toml": "e6a0e9c9465faf7d397dd9812d15fd5b4ff9660de8f9dd6a0a85692d57fdb834",
+        "src/trader_safebox/gate/attest.py": "3258ae3203b4cd00cdfe61ce82ccfdffdd16fc6d9f807a30359b3ba417566d08",
+        "src/trader_safebox/wire.py": "15e95da9c82ccd295bf00b7cd6e5179575c489f011458ec7cce9d21eb7e01fe0",
+        "tests/safebox/attestd/test_arming_native.py": "a56be147b263d45a7e55343514d5be61779456481cf9492b29b19985b3a5d10d",
+        "tests/safebox/attestd/test_server.py": "13e32b2029a19e473762ecc98eaa19a58704af4c900e00bcbf21d148272389ab",
+        "tests/safebox/attestd/test_server_output.py": "ec9244517fc634f8824becd0f6c1e90f6c98dec9d9bade5e2df446627f05ca70",
+        "tests/unit/brain/test_arming_native.py": "afb8e680350155195f4b460f10e45492f84d335c31098422e2d28ca9e7a65f62",
+        "tests/unit/brain/test_output_check.py": "3d04326467d8bba2871b460f2e5c52bbf1eb50019f7a3c6969c50a997cb16e5a"
+      },
+      "remote_exact": true,
+      "source_pin_map_sha256": "f99211d3b678838b68fe9ca3f13e4b3b64af3c0f169cf1356346fb6557e7bd7b",
+      "status": "USER_STOPPED_WIP_UNREVIEWED",
+      "tree": "9e313e607319b2707367f95616de01c41a478434",
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-arming-native-e4de"
+    },
+    {
+      "before": "6702a716f4df49ada5c9d3b04f4ef45281bfec7d",
+      "branch": "codex/p10-target5-selector-e4de",
+      "head": "49b1a8dae3c9eb55ae86f4add95ef48c74ebc6be",
+      "paths": {
+        "scripts/linux_gate.py": "0a50047e06d0df43e9744ac7bbab0e797dd3c083ec764e61efd9164f2f477fca",
+        "tests/unit/scaffold/test_linux_gate_router.py": "7f14a2ebc00f3d2ac4da619537c23c7a53bfd0f4cd47a19e1b6acd2718115a58"
+      },
+      "remote_exact": true,
+      "source_pin_map_sha256": "7443a46363dc36ec931e2ba5e79f9e222d92723800e659b995983cbd0b0f5133",
+      "status": "USER_STOPPED_WIP_UNREVIEWED",
+      "tree": "15c0ec2ec27a90aeaa98cea033310d7789e5e188",
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-target5-selector-e4de"
+    },
+    {
+      "before": "d2086ff4acb42d8c592f38e7c851efccd763cefd",
+      "branch": "codex/p10-arming-cycle-e4de",
+      "head": "b6cc20419ef5e56821cabac96732d4669c920c25",
+      "paths": {
+        "src/trader_domain/arming_output.py": "be7b05486866a71a41a07b93676e43dc422f8201c790917c1d7e1623bfdd14af",
+        "tests/unit/trigger/test_arming_output.py": "96498d797447c27a21805fcd6f1ce06743f9e70f06e0a04056e05232ac70d971"
+      },
+      "remote_exact": true,
+      "status": "USER_STOPPED_WIP_UNREVIEWED",
+      "tree": "19d5510a883af0f31272dd8386139ae9f1210278",
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-arming-cycle-e4de"
+    }
+  ],
+  "status": "USER_STOPPED_SAVE_ONLY",
+  "sync_publication": "PENDING_ORIGINAL_OWNER",
+  "zip_and_original_exclusions_preserved": true
+}

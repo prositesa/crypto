@@ -14,7 +14,11 @@ from tests.unit.learn.runtime.test_learning_deadline_forwarding import (
     _assert_original_sql_was_interrupted,
     _expire_during_original_sql,
 )
-from tests.unit.learn.runtime.test_learning_runtime import horizon, original_cut
+from tests.unit.learn.runtime.test_learning_runtime import (
+    horizon,
+    original_cut,
+    original_working_cut,
+)
 from tests.unit.learn.runtime.test_observation_pages import _record
 from tests.unit.learn.runtime.test_paper_observations import quality_bytes
 from tests.unit.learn.runtime.test_training_runtime import external_example
@@ -29,7 +33,6 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.learn_observations import project_paper_observation
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import GENESIS_HASH
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -236,7 +239,7 @@ def test_later_actual_paper_gap_still_filters_original_core_membership_and_forei
 ) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "audited-observation-gap") as paper:
-            paper_cut = await original_cut(paper, owner)
+            paper_cut = await original_working_cut(paper, owner)
             repo = LearnTrainingRepository(owner)
             stored = original_paper_row(repo, paper_cut, 1)
             cut = component_cut(owner)
@@ -303,7 +306,7 @@ def test_actual_genesis_cut_and_empty_raw_tail_preserve_zero_membership(
 ) -> None:
     repo = LearnTrainingRepository(owner)
     genesis = head(owner)
-    assert genesis == AuditHead("core.db", 0, GENESIS_HASH)
+    assert genesis == AuditHead("core.db", 0, "0" * 64)
     stored = _record(repo, 1)
     empty = repo.training_page_at_audit_cut(
         book=RiskBook.PAPER,

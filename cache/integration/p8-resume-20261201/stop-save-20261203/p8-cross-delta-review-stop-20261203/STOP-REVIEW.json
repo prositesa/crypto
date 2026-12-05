@@ -1,0 +1,60 @@
+{
+  "status": "PAUSED_USER_STOP_SAVE_SYNC",
+  "agent": "/root/p8_cross_delta_review",
+  "review_complete": false,
+  "source_c0_issued": false,
+  "canonical_or_source_written": false,
+  "cas_written": false,
+  "actual_jobs": {
+    "Linux": 0,
+    "Docker": 0,
+    "SSH": 0,
+    "native": 0,
+    "background_owned": 0
+  },
+  "scope": [
+    {
+      "name": "private persistence offer",
+      "source_sha256": "c18e45f5f9788781bd29f4d71c4d58be8aeeb7b7bd86b67ad194fb6105f16af9",
+      "patch_sha256": "e417b9d7c6fc38972a18b095374adf10a12daa3e3d2bcf2df836046a0b98917a",
+      "state": "READ_PARTIAL_NO_FINAL_VERDICT"
+    },
+    {
+      "name": "authenticated SETTINGS session offer",
+      "base": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+      "patch_sha256": "9b1dac996d7737ee3117bcfd9c222022c4d1d7a43979100028b104d91a192e0f",
+      "state": "OPEN1_UNFIXED_IN_REVIEWED_SNAPSHOT"
+    },
+    {
+      "name": "inherited fork closed parts offer",
+      "base": "56b20c6f55621372c17736506fe6142ebcdd0ffa",
+      "patch_sha256": "210ab6cf32e643d87f1de9210d5a85ba2fb7480731c04eb0293d36bb79bc6c07",
+      "state": "READ_PARTIAL_NO_FINAL_VERDICT"
+    },
+    {
+      "name": "current settings capture DATA offer",
+      "patch_sha256_received_from_parent": "8b31190c8168193d45f76873cf20b427289bb28bc2196644ee8eda483220bd7f",
+      "state": "READ_SOURCE_DATA_ONLY_NO_FINAL_VERDICT"
+    }
+  ],
+  "findings": [
+    {
+      "id": "OPEN1_SETTINGS_CORE_CLOSE_CHAIN",
+      "state": "OPEN_UNFIXED_IN_REVIEWED_9B1_SNAPSHOT",
+      "file": "src/trader/sys/service/server.py",
+      "core_patch_sha256": "ce71a97d918cb274c8cfe0748f173f45d32619f0f4097563a22a30d019f175f0",
+      "patch_line": 226,
+      "hunk": "@@ -502,6 +600,9 @@",
+      "predicate": "New await revocations.close() follows successful _close_owned() and precedes _before_disposal.",
+      "cause": "A retained terminal shared-fence failure propagates before dependent disposal, owned shutdown and after-quiescence callbacks execute.",
+      "actual_dependencies": "c5e app close_brain_dependents: resources.tool.close -> bootstrap.quiesce_tool_books -> brain_owned.aclose; after_quiescence: outer owned.aclose; custom admin own_shutdown: safety.close.",
+      "bounded_repair_contract": "Only the exact original fence close terminal PromotionDrainHeldError path has inspected all-collector/all-effect gather completion. Preserve that same failure after allowed subsequent cleanup. Unknown cancellation/errors are not retirement proof. Dependent physical barriers must return before safety/outer-stack disposal; retain callback/debt if not. Keep one cleanup task and identical final failure for all joiners. No generic suppression, early raise, failure-as-reap or _close_complete on error.",
+      "validation": "Source-only causal inspection; no product execution/test or successor read was performed.",
+      "delivered_to": [
+        "/root",
+        "/root/p8_evidence_audit"
+      ]
+    }
+  ],
+  "remaining": "No further reads or review after USER STOP. No whole-offer CLOSED0, runtime, HUMAN, profile, installation, model, phase, cleanup or publication acceptance. Parent owns save/sync."
+}

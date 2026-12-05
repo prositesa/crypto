@@ -1,0 +1,121 @@
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\brain_ollama_server.py:618:101
+    |
+616 |         if os.getpid() != self._parent_pid and os.getppid() != self._parent_pid:
+617 |             raise ServerHeldError("SERVER_ORIGINAL_ROOT_PARENT_REQUIRED")
+618 |         _pidfd_owner(self._parent_pidfd, self._parent_pid, clock=self.clock, deadline_ns=deadline_ns)
+    |                                                                                                     ^
+619 |         if _birth(
+620 |             _read(_PROC / str(self._parent_pid) / "stat", clock=self.clock, deadline_ns=deadline_ns),
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\brain_ollama_server.py:620:101
+    |
+618 |         _pidfd_owner(self._parent_pidfd, self._parent_pid, clock=self.clock, deadline_ns=deadline_ns)
+619 |         if _birth(
+620 |             _read(_PROC / str(self._parent_pid) / "stat", clock=self.clock, deadline_ns=deadline_ns),
+    |                                                                                                     ^
+621 |             self._parent_pid,
+622 |             self._parent_ppid,
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> deploy\router\brain_ollama_server.py:626:101
+    |
+624 |             raise ServerHeldError("SERVER_ROOT_PARENT_IDENTITY")
+625 |         _uids(
+626 |             _read(_PROC / str(self._parent_pid) / "status", clock=self.clock, deadline_ns=deadline_ns),
+    |                                                                                                     ^^^
+627 |             0,
+628 |         )
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_startup.py:575:17
+    |
+573 |                 or self.parent_identity != _directory_identity(OBSERVATIONS.lstat())
+574 |             ):
+575 |                 raise StartupHeldError("OBSERVATION_DIRECTORY_REFUSED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+576 |             # A previous v1/v2 record must be retired through its actual retained
+577 |             # owner AFTER original barriers, before this birth is constructed.
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_startup.py:580:17
+    |
+578 |             # Matching bytes/owner/mode never permit adoption or replacement.
+579 |             if _target(self.parent, self.name) is not None:
+580 |                 raise StartupHeldError("OLLAMA_PUBLICATION_PRIOR_OWNER_REQUIRED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+581 |             self.file = os.open(
+582 |                 self.temporary,
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_startup.py:596:20
+    |
+594 |                 self._discard_unshared_constructor_birth()
+595 |                 self._close_unlinked()
+596 |             except BaseException as cleanup:
+    |                    ^^^^^^^^^^^^^
+597 |                 vars(primary)["ollama_publication_debt"] = self
+598 |                 raise BaseExceptionGroup("Ollama publication birth", [primary, cleanup]) from primary
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\brain_startup.py:598:101
+    |
+596 |             except BaseException as cleanup:
+597 |                 vars(primary)["ollama_publication_debt"] = self
+598 |                 raise BaseExceptionGroup("Ollama publication birth", [primary, cleanup]) from primary
+    |                                                                                                     ^
+599 |             raise
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\brain_startup.py:617:101
+    |
+615 |     def write_once(self, value: dict[str, object]) -> tuple[str, int]:
+616 |         """Only DATA; no completed/accepted observation or process retirement claim."""
+617 |         if os.getpid() == self.server.root_parent_pid or os.getppid() != self.server.root_parent_pid:
+    |                                                                                                     ^
+618 |             raise StartupHeldError("OLLAMA_FIXED_INHERITED_WORKER_REQUIRED")
+619 |         self.inherited_fds()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_startup.py:637:17
+    |
+635 |                 os.fstat(self.file)
+636 |             ):
+637 |                 raise StartupHeldError("OBSERVATION_BIRTH_CHANGED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+638 |             # Atomic NO_REPLACE, including a foreign arrival AFTER any earlier
+639 |             # check. Never replace a matching or apparently Root-owned target.
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_startup.py:644:17
+    |
+642 |             os.fsync(self.parent)
+643 |             if self.read_owned_bytes() != data:
+644 |                 raise StartupHeldError("OBSERVATION_OWNED_BYTES_CHANGED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+645 |         except BaseException as primary:
+646 |             vars(primary)["ollama_publication_debt"] = self
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_startup.py:720:20
+    |
+718 |             try:
+719 |                 os.close(descriptor)
+720 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+721 |                 errors.append(error)
+722 |             else:
+    |
+
+Found 11 errors.

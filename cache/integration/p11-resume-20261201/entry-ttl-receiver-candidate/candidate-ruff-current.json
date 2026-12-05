@@ -1,0 +1,103 @@
+{
+  "files": 14,
+  "rows": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "834c4cbb7d28792ad793f641d5d952d5d88a18cf1a7b8837bac4402051744f59",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "96e11544d660c6b0c13c1822a37c03e6a465d831c0878b3e5e5812c060352b9e",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "21520857c023f3f4eccac70db1008e7cbd10a93d819472fc4e30103d7a383adc",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "3b0b2e3b136b8c2df66f6b423abf61294aa817731c128e745484f5ea308b4933",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/management_entry_capture.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "5ff99b828afe01ab1d8f09e56edafd3aa7a7155f60379e6f212b75b8bdea68e5",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_cancel.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "b0ec08efe8bf6dd5487e9f9e509cb2179ef3f482053e879ca68ddd667be07e55",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "140d7126ba16cd61beaa86b22ea9e94faa344485c2b5d920e45cbb6dbf9f3365",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "e23dd89ef5bf9d0a5a0faa4c4a342a0a6740a4da78563a835f9b2a78ebfa93aa",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "8699a66b5972f668f30afd2aaa0e9b6042a409df8feffb4e31d4705bc29472d2",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "e9402fd6dd5ed7638c0339e1a851ef6bc7283d6c15a696791cfd42c1510ced4c",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader_domain/brain_entry_terms.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "baf3da31e89c4ec1bc6dee1198e6314b2aadef2fa80bae08ff6a1ced5725b98d",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "9c658938d035ef87f7f0045be327f4b3fdad6f0cbb43175da0a2067b115423c0",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "tests/unit/execution/test_entry_lifetime.py",
+      "check_exit": 0,
+      "format_exit": 0,
+      "sha256": "be3ba1789dd2949c4cb2ecea6224986276e0483379ff286d3b12c0691b2f4ca0",
+      "output": "All checks passed!\n"
+    },
+    {
+      "path": "tests/unit/service/test_entry_ttl_lifetime.py",
+      "check_exit": 1,
+      "format_exit": 0,
+      "sha256": "5e44bc2f4023cf0a7559eb372940cf3da43988fbbc07ae8309e62f1ac5027480",
+      "output": "line-too-long: Line too long (109 > 100)\n   --> tests\\unit\\service\\test_entry_ttl_lifetime.py:270:101\n    |\n268 |             original_cancel = owner._records.record(cancel_key)\n269 |             assert original_cancel is not None\n270 |             restored_cap = paper_entry_cancel._stored_cancel_handoff(owner._records, trace.stages[0].primary)\n    |                                                                                                     ^^^^^^^^^\n271 |             assert restored_cap == trace.stages[0].deadline_ns\n272 |             assert restored_cap == send_window(original_cancel, owner._engine.bounds)[0]\n    |\n\nFound 3 errors (2 fixed, 1 remaining).\n"
+    }
+  ]
+}

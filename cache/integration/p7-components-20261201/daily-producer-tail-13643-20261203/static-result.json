@@ -1,0 +1,35 @@
+{
+  "classification": "HOST_STATIC_NONQUALIFYING",
+  "affected_targets": [
+    "src/trader/agent/brain/scores.py",
+    "src/trader/agent/brain/daily_snapshots.py",
+    "src/trader/sys/service/brain_snapshots.py",
+    "src/trader/sys/service/brain.py",
+    "tests/unit/service/test_p7_daily_production.py",
+    "tests/unit/service/test_p7_daily_tail_controls.py"
+  ],
+  "compile": {
+    "exit": 0,
+    "targets": 6,
+    "freeze_final_compile_targets": 13
+  },
+  "ruff": {
+    "exit": 0,
+    "targets": 6,
+    "result": "all checks passed after measured style/import fixes"
+  },
+  "mypy": {
+    "exit": 0,
+    "targets": 6,
+    "strict": true,
+    "incremental": false,
+    "normal_imports": true,
+    "result": "Success: no issues found in 6 source files",
+    "session": 87881
+  },
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-tail-13643-20261203\\mypy-cache",
+  "unchanged_prior_static": "seven unchanged parent source files reuse their recorded e547 static association",
+  "functional": "UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN"
+}

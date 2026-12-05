@@ -1,0 +1,74 @@
+{
+  "status": "NARROW_STATIC_MYPY_REPAIR_FROZEN_RUNTIME_UNRUN",
+  "parent_fullbaseline": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO",
+  "parent_packet_sourceproof_sha256": "b05a9932722f077d47c59589452ae0b825940010da351171e4e59e83846fcfd0",
+  "measured_parent_failure": "Root actual combined7 strict mypy reported five HIGH-only errors: WriterThread._opening first assignment inferred nonoptional Future before initializer annotation, producing redefinition/None incompatibility and two unreachable branches; runtime callable(check) was redundant under the actual Callable signature. Other low3+Root4 tests type PASS, Ruff/format/compile7 PASS. Parent result association remains unchanged.",
+  "files": {
+    "src/trader/store/writer_thread.py": {
+      "before": {
+        "sha256": "837ccb2ae46b3be966cf47a33bafd6f5f663288fb8746b7a5d0c5a59068e9d4f",
+        "bytes": 21442,
+        "lines": 490
+      },
+      "candidate": {
+        "sha256": "07fd7caa08019afb4be18c914803c5999328efac6cde95b9fbe45e8f162cd086",
+        "bytes": 21456,
+        "lines": 492
+      }
+    },
+    "src/trader/store/runtime.py": {
+      "before": {
+        "sha256": "a098bbdba465311db79284f2d1ec396636ad34e6e2c14f1e940509977bfe07af",
+        "bytes": 35073,
+        "lines": 811
+      },
+      "candidate": {
+        "sha256": "635f384a2043d55b8165b59678b5aa1376b6e93c5e2d18620695b8889602ab50",
+        "bytes": 35050,
+        "lines": 811
+      }
+    }
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\mypy-fix\\high-mypy-fix.patch",
+    "sha256": "0f13ce2c2d8901e42fe8debdb90104fba8c45bc5bb878176108b0e3ba5ded94a",
+    "bytes": 1411,
+    "lines": 33
+  },
+  "scope_proof": "Exact byte transformation verified: one class-scope _opening annotation added and initializer assignment made unannotated; only not callable(check) term removed. No other byte changes and no third bootstrap/test change.",
+  "checks": {
+    "AST_compile_2": "PASS",
+    "Ruff_lint_2": "PASS",
+    "Ruff_format_2": "PASS",
+    "git_apply_check_actual_receiver": "PASS",
+    "focused_strict_actual_shadow_mypy_2": {
+      "status": "PASS",
+      "stdout": "Success: no issues found in 2 source files",
+      "flags": [
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul"
+      ],
+      "shadows": {
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO\\src\\trader\\store\\writer_thread.py": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\mypy-fix\\src\\trader\\store\\writer_thread.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO\\src\\trader\\store\\runtime.py": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\mypy-fix\\src\\trader\\store\\runtime.py"
+      },
+      "targets": [
+        "src/trader/store/writer_thread.py",
+        "src/trader/store/runtime.py"
+      ],
+      "config": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO\\pyproject.toml",
+      "context": "Actual receiver already contains frozen original low3/high3. No stubs/fake APIs; only these two successor files shadowed."
+    },
+    "Root_actual_combined7_successor": "PENDING_ROOT_AUTO_REVIEW_APPLY_AND_RERUN"
+  },
+  "unchanged_receiver_pins": {
+    "src/trader/sys/service/execution_bootstrap.py": "982ae2a6363f87ba8275b208e20e43980c862a6eac6e456476077422990eefd6",
+    "tests/unit/service/test_existing_core_startup.py": "105f96cd41d32e2f4e671e4090d1dd408d7f43bbfef2e812955eea4434e606b5"
+  },
+  "custody": "Only successor two source copies, patch and proof written inside allowed e4de cache; original frozen high packet left unchanged. No actual receiver/source/test/Git/HANDOFF writes, no imports/product/child/SQL/pytest/Linux/sync/push.",
+  "limits": "Static two-file PASS only; Root must apply exact bytes and rerun actual combined7. Four causal controls remain behavior UNRUN; no qualification/phase GREEN claim."
+}

@@ -1,0 +1,55 @@
+{
+ "label": "DIAG-P14-CLOSE-PROOF-A203C2-XB-20261203",
+ "head": "a203c2194bc5f290f866fcb07590a3d104b74a4e",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[False]"
+ ],
+ "started_utc": "2026-12-03T15:41:09.204649+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 375884,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 187.2,
+   "tail": "{\"files\": 2950, \"directories\": 217, \"skipped\": 0}",
+   "files": 2950,
+   "directories": 217,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 498.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 75
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[False]",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+       "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+       "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+       "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

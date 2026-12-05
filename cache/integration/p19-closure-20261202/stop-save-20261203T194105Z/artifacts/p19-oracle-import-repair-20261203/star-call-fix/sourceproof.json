@@ -1,0 +1,128 @@
+{
+  "status": "CANDIDATE_ONLY_UNREVIEWED_RUNTIME_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_af137_sha256": "af6375ba2eb6e902901e61d6c5ce004a4d444f640769af2553a87f28ba3b32c7",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "f20d77697331e8df89fe98f64ec8e81307eb7c1e42d54242c480a9b87e67ee87",
+      "bytes": 141968
+    },
+    "candidate.patch": {
+      "sha256": "a0606bad561fcfd562edf8dee4893e8b5824185002e494a00c88c2954badc884",
+      "bytes": 17059
+    },
+    "star-call-fix.patch": {
+      "sha256": "11496a5768ac5c91b42d298c92873a5841b23df75b2348a75bc4b4cd58501a8d",
+      "bytes": 4667
+    },
+    "reexport_controls.json": {
+      "sha256": "12f28e2fc98019df057e122189ebc50ae08050da9ae51afd5389e78907b9e3cd",
+      "bytes": 111976
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "47cd9fa646cb98a0d4c41117741c3956f9a69e23e1e85f6044e7ae335685cd2a",
+      "bytes": 2717
+    }
+  },
+  "measured_review_cause": {
+    "class_callable": "An unbound finite Name was incorrectly classified unrelated. An actually executed star-provided class field factory could therefore capture the proved symbolic Enum member without reaching the original binding/star refusal.",
+    "same_reviewer_previous_candidate": "AF137; source review C0 not achieved."
+  },
+  "repair": {
+    "class_callable": "The absence of a finite callable binding remains UNKNOWN. The original source_binding query decides safety; no star target is resolved and no function body or returned value is interpreted.",
+    "executed_field_reference": "An unresolved reference in an actual class-creation value retains UNKNOWN when an executed star import could supply the binding. This does not execute ordinary future method bodies.",
+    "method_metadata": "Only the lexically unshadowed bare builtin classmethod, staticmethod or property on one actual FunctionDef or AsyncFunctionDef is proved as method metadata. This reuses the existing builtin-name, builtin-base and closed-annotation checks. The class subtree must retain the existing plain shape, no custom bases, metaclass keywords or type parameters. There must be one decorator and only literal scalar defaults/keyword defaults.",
+    "proof_order": "All original source_binding binding, star-import, reflection, captured-value, hook and executed-call checks run before the optional class-call query. Arbitrary field calls, property(expr), stacked or unknown decorators, shadowed builtin bindings, nonliteral defaults and unproved class calls receive no new proof."
+  },
+  "scope": {
+    "no_behavior_execution": true,
+    "no_function_interpreter": true,
+    "no_name_or_path_waiver": true,
+    "no_live_workflow_or_p12_frozen_tree_edits": true,
+    "old137_cases_and_expectations_unchanged": true,
+    "strict_actual905_module_map_unchanged": true
+  },
+  "ast_scope": {
+    "only_changed_prior_helper_methods": [
+      "source_binding",
+      "source_reexport_safe"
+    ],
+    "default_source_binding_ast_unchanged_after_removing_optional_query_and_new_query_local_helper": true,
+    "all_existing_source_binding_local_proofs_ast_unchanged": true,
+    "all_other_module_ast_identical_to_af137": true,
+    "controller_change": "Only the candidate and controls SHA256 literal pins changed from AF137."
+  },
+  "controls": {
+    "total": 162,
+    "preserved_prior": 137,
+    "added": 25,
+    "added_names": [
+      "star_supplied_class_factory_result_mutation",
+      "star_supplied_class_factory_stored_mutator_called",
+      "star_supplied_class_factory_stored_mutator_uncalled",
+      "star_supplied_class_factory_unused",
+      "star_factory_unknown_is_not_a_make_name_rule",
+      "star_supplied_executed_member_reference_remains_unknown",
+      "star_supplied_executed_member_reference_unused",
+      "star_factory_in_uncalled_future_body_is_not_executed",
+      "unbound_reflective_class_call_is_not_unrelated",
+      "bare_classmethod_closed_method_metadata_keeps_future_body",
+      "bare_staticmethod_closed_method_metadata_keeps_future_body",
+      "bare_property_closed_method_metadata_keeps_future_body",
+      "bare_method_metadata_checks_literal_kwdefault",
+      "shadowed_builtin_method_decorator_remains_unknown",
+      "star_supplied_builtin_spelling_has_no_metadata_proof",
+      "method_metadata_enum_default_capture_is_not_skipped",
+      "method_metadata_enum_kwdefault_capture_is_not_skipped",
+      "method_metadata_executed_default_factory_stays_unknown",
+      "unknown_outer_decorator_is_not_skipped_by_builtin_metadata",
+      "unknown_inner_decorator_is_not_skipped_by_builtin_metadata",
+      "stacked_custom_method_decorator_has_no_bare_metadata_proof",
+      "property_field_call_is_not_a_method_metadata_decorator",
+      "custom_base_hooks_run_before_method_metadata_proof",
+      "custom_metaclass_runs_before_method_metadata_proof",
+      "reflection_binding_refusal_precedes_method_metadata_proof"
+    ],
+    "expected_positive_count": 62,
+    "expected_negative_count": 100,
+    "expectations": "Source expectations only; no guard or control was executed on Windows."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 566,
+    "prior137_object_equality": "PASS",
+    "ast_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "a0606bad561fcfd562edf8dee4893e8b5824185002e494a00c88c2954badc884",
+        "bytes": 17059,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "star-call-fix.patch",
+        "sha256": "11496a5768ac5c91b42d298c92873a5841b23df75b2348a75bc4b4cd58501a8d",
+        "bytes": 4667,
+        "apply_check": "PASS"
+      }
+    ],
+    "ruff": "UNRUN; Root must use the approved workflow helper-binding/controller profile.",
+    "mypy": "UNRUN; no annotation or refactor of inherited untyped helper was attempted.",
+    "guard_controls": "UNRUN",
+    "actual35b_case277": "UNRUN",
+    "linux_B_A": "UNRUN"
+  },
+  "history": {
+    "af137_sourceproof_sha256": "e9b680e22d6ed66117e92d2ab5bdceff8ff8a57cd2c9a1dc544220eb5b96b78b",
+    "previous_static_results": "Historical exact-pin results remain unchanged and are not relabelled as successor results. The accidental whole-untyped-helper product strict profile is not a successor source result."
+  },
+  "remaining": {
+    "review": "Same independent reviewer must review this exact successor. C0 is not achieved.",
+    "composition": "Root and the one P12 composition owner must pin this helper and controller with the actual strict905 context, preserve the old359 controls, and qualify the affected combined B then A only after B GREEN.",
+    "plain_metadata_scope": "Custom-base classes receive no new descriptor proof. The known actual905 Pydantic/custom-base annotation path remains behavior-unproven; no BaseModel or project-name exemption was added."
+  }
+}

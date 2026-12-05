@@ -1,0 +1,111 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "base": "dde46a2dd2cd93e32942a7f833fb29f41920cb9c",
+  "owner": "/root/p13_resume_runtime",
+  "author_mutated": false,
+  "runtime_tests": "UNRUN",
+  "patch_sha256": "81a672567b5deab05260d21767f1d3f340c34ec4c82e21beb0e5563381b54240",
+  "files": [
+    {
+      "path": "src/trader/adapters/base/transport/protocol.py",
+      "before_sha256": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293",
+      "before_git_blob": "9bee875d18f067c4e90144ebeb4394a186c85790",
+      "after_sha256": "24a03d6ca94f79ebc863c4ec057050f65a6e7896ff8452cf420b6513fe35100a",
+      "after_git_blob": "bba5bcdb50fc86ddc5eaa4e96128ddce1c682c46"
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "before_sha256": "8ff7f89e599d591d4f5a7e6119f66d9c690c6e257cbd1479f5b878514f9eb4c3",
+      "before_git_blob": "13487c2c64c1d7c8b2e1305e510bb5f5bdfecb8f",
+      "after_sha256": "53f88cd71a51a5a9e9f90a032198b170d27e714b6b5fd8625ffba9b7f6051b48",
+      "after_git_blob": "b74db26d3fcf6ebfb65a736095afb679fddee0a7"
+    },
+    {
+      "path": "src/trader/adapters/paper/transport_spy.py",
+      "before_sha256": "15e96880ee527481aaeb35d92c058608f3781fac920561f2613a494ccf3d7ec6",
+      "before_git_blob": "fdcfdbd0aa25faa68930cb69f6e263274b4007d9",
+      "after_sha256": "613f3ef54d413fcfc433f142a438123f58f3dbece5e947a30e1f257179cfe953",
+      "after_git_blob": "d1c083086a465a6db9e0cd6cf2306644184bb292"
+    },
+    {
+      "path": "tests/contract/transport/test_attempt_observation.py",
+      "before_sha256": null,
+      "before_git_blob": null,
+      "after_sha256": "a620e0e45085d13a6c9933e8167f4dcd5a0613ae690d132c774190b93d7e1f2e",
+      "after_git_blob": "9c776d44d4a72d148711c04ea8d844fae2ad28ff"
+    }
+  ],
+  "scope": "original physical transport; task-local operation attribution; no role closes shared resource",
+  "named_hunks": {
+    "src/trader/adapters/base/transport/protocol.py": [
+      "neutral HttpAttemptObserver lifecycle/metadata port",
+      "safe HttpObservationError DATA",
+      "HttpAttemptObservation metadata delivery"
+    ],
+    "src/trader/adapters/base/transport/httpx2_transport.py": [
+      "imports only",
+      "send original body inside observation",
+      "observe_attempts/_observed_attempt optional metadata binding",
+      "send_in_session original body inside observation"
+    ],
+    "src/trader/adapters/paper/transport_spy.py": [
+      "imports only",
+      "TransportSpy.observe_native",
+      "legacy record delegates to bounded metadata append",
+      "NativeSpySession and task-local NativeSpyOperation"
+    ],
+    "tests/contract/transport/test_attempt_observation.py": [
+      "new loopback causal controls; UNRUN"
+    ]
+  },
+  "invocation_shapes": [
+    "capture = spy.observe_native(shared_original_httpx2_transport)",
+    "owned = capture.operation(actual_role, clock=original_clock, deadline_ns=original_deadline, operation=actual_component_operation)",
+    "result = await owned.run()  # inline actual caller context; original component owns its loan/session cleanup",
+    "capture.close()  # observation only, after source operations settle; original resource owner closes physical transport"
+  ],
+  "diagnostic_boundary": "exception_type/event only; no raw observer exception/args/traceback/context; original wire exceptions untouched",
+  "native_binding": "OPEN; needs P6 release and original source composition, never inferred from unit role tags",
+  "composition_limits": [
+    "The transport is shared by bundle/source/parts; binding an observer does not replace or acquire ownership of that resource.",
+    "Tasks created before a ContextVar role scope do not acquire that later scope. They remain unattributed; this invalidates zero evidence rather than assigning the last/global role.",
+    "The actual root/session owner must install capture before relevant workers start and encompass their real operation/session/retirement lifetime, or provide its original supported attribution seam. Startup returning alone does not prove a background-worker lifetime ended.",
+    "NativePaperClockBundle._invoke creates a loan task in the caller context. Its original loan/session checks and quiesce remain unchanged; observation supplies no clock, phase, mode, financial or caller authority.",
+    "PAPER/SHADOW/CALIBRATION attribution needs genuine original consumers; absent consumers remain UNKNOWN. Unit operation scopes are not native source or mode evidence."
+  ],
+  "minimal_owner_callsite_requirement": {
+    "owner": "P6 original production/session composition",
+    "path": "src/trader/sys/service/execution_bootstrap.py",
+    "method": "ProductionExecutionBootstrap.runtime",
+    "available_point": "After the original create_transport/self._http assignment around lines693-700, before BinanceNativeClockParts at712 and the _read_paper_public task at787",
+    "required_behavior": "Install capture on the SAME http object before worker creation; establish actual source-operation scopes through the original root/session owner, retaining existing clock/budgets and native quiesce/reap. Do not invent generic-market roles or close the shared transport at a partial role boundary.",
+    "applied": false
+  },
+  "predecessor_manifest_sha256": "8ffedad782ef577fd4b379d35b1bf0f0753781e72061e33fcd359a10423c7a3b",
+  "predecessor_patch_sha256": "d945d957ac633cd2e9cfd06ad13dd6b0805acee535240b13114d0b3fb28f9337",
+  "source_review": "Same integrated reviewer found early audit correctly refuses absent role coverage; test expectation corrected only. Review terminal pending.",
+  "late_attach_coverage": "Original _in_flight > 0 seeds a sticky constant diagnostic; P13 synchronizes it immediately, before the first scoped operation. Finishing the old send cannot turn this observation into complete zero-HTTP evidence.",
+  "source_import_execution": false,
+  "child_processes_created": false,
+  "compile": "PASS",
+  "original_httpx_methods_unchanged": [
+    "__init__",
+    "open_session",
+    "close_session",
+    "_drop_client",
+    "aclose",
+    "_guarded",
+    "_new_client",
+    "_exchange",
+    "_send_on",
+    "_collect",
+    "_to_fault"
+  ],
+  "prior_builder": {
+    "session_id": 21502,
+    "exit_code": 1,
+    "callsite": "build_proposal.py:344, unexpected Ruff check status; fixed.stderr empty",
+    "cancellation_requested": "write_stdin Ctrl-C; terminal cause not inferred from request"
+  },
+  "test_repair": "Before any scoped operation, incomplete legacy audit raises IncompleteTraceError. After the actual Shadow operation registers role coverage, its verdict remains UNKNOWN before and after old egress retires."
+}

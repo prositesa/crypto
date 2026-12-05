@@ -1,0 +1,27 @@
+{
+  "scope": "candidate-only original LE1 clipped-R unit bridge; no STRESS2/source acceptance",
+  "validation": {
+    "ast_compile": "2/2 PASS",
+    "ruff": "UNRUN",
+    "mypy": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "existing_source_changed": false,
+  "existing_evidence_before_sha256": "ed5e556ff5482297151bfc5a3df5036c1e33d0ded8f17f0e01a3a3fe78f184e8",
+  "supplier_contract_sha256": "25e73b7b82769fcf4695200886f7780e8de0c1332ecbd78c0ec071e6bd5a016d",
+  "patch_sha256": "f9524de5b5127f07c991594f1c2103e01adf5b339b65aa071e1a37a2d4a73eda",
+  "paths": [
+    {
+      "path": "src/trader_domain/paper_eprocess.py",
+      "before_sha256": null,
+      "after_sha256": "164a794726a537375edb77fb726f4ef5c25a636e856fa17fa6bff872897136c4",
+      "bytes": 2643
+    },
+    {
+      "path": "tests/unit/domain/test_paper_eprocess.py",
+      "before_sha256": null,
+      "after_sha256": "86712030480680db1642a81f38f4c184bdccfdbe1c4a325f0d45f293b48b2280",
+      "bytes": 5465
+    }
+  ]
+}

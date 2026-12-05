@@ -1,0 +1,133 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "dcd3de26ad30133703024e5655b22235781e3d0e98ea62a9fafdf81823e70c2c", "publication_id": "ea85a6918f5c5312f793606b5ebe8e67db62998b0b05d159500e44fa07b2ec94", "purpose": "SETTING_LEVERAGE"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1819, in test_original_ai_primary_reaches_ordinary_management_writer
+  |     _run_original_ai_management(tmp_path, monkeypatch, crossing_peer, capfd)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1810, in _run_original_ai_management
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1523, in scenario
+  |     execution_cases._owner_case(
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  |         tmp_path / "native", monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner),
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 140, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 131, in _owner_case
+    |     yield service, owner
+    |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1737, in scenario
+    |     await owner._observe_market(handle_deadline)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 602, in _observe_market
+    |     result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2181, in refresh_market
+    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2225, in _observe_market
+    |     raise NativePaperFinancialUnavailableError("PAPER_MARKET_BOUND_CALLER_REQUIRED")
+    | trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_BOUND_CALLER_REQUIRED
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 137, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 533, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 520, in _close
+    |     raise errors[0]
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 512, in _market_events
+    |     await self._observe_market(deadline)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 602, in _observe_market
+    |     result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2181, in refresh_market
+    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2273, in _observe_market
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2517, in _run_market
+    |     await self._complete_primary_observed(operation, outcome.value)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3904, in _complete_primary_observed
+    |     await self._observe_reception(completed, received)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3861, in _observe_reception
+    |     await runtime.require_native_protection().receive_market(delivery)
+    |   File "/work/src/trader/sys/service/paper_protection.py", line 508, in receive_market
+    |     await asyncio.shield(retained)
+    |   File "/work/src/trader/sys/service/paper_protection.py", line 544, in _run_market
+    |     await source_module.finish_market_stage(stage, captured)
+    |   File "/work/src/trader/sys/service/paper_protection_source.py", line 1341, in finish_market_stage
+    |     result = await paper.owner.run(lambda writer: method(paper, writer, capture))
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 328, in run
+    |     return await asyncio.wrap_future(self._submit_work(operation))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/sys/service/paper_protection_source.py", line 1341, in <lambda>
+    |     result = await paper.owner.run(lambda writer: method(paper, writer, capture))
+    |                                                   ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3061, in _publish_native_protection_checkpoint
+    |     return paper_protection.publish_checkpoint(self, writer, captured)
+    |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper_protection.py", line 2002, in publish_checkpoint
+    |     consumption = checkpoint_consumption_candidate(
+    |         paper, writer, checkpoint, captured, image, processing
+    |     )
+    |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1449, in observe
+    |     return original(paper, writer, checkpoint, captured, image, current)
+    |   File "/work/src/trader/store/repos/paper_protection.py", line 1616, in checkpoint_consumption_candidate
+    |     _check_delivery_owner_data(
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         paper, writer, record, data.saved, data.event_ordinal, image, current
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/store/repos/paper_protection.py", line 1577, in _check_delivery_owner_data
+    |     raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING")
+    | trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING
+    | P11-CHECKPOINT-IMAGEFACTS {"checkpoint_event_id":"862f5c9b7b56ad77fb6167b944bc23550b49c9d25030782b138ab5c2a2d71184","flags":{"cancels_owed":{},"close_owed":null,"closing":null,"depth":0,"extras":[],"retry_pending":false},"open_quantity":"0.002","origin_event_ordinal":0,"origin_publication_id":"4e25c864b08ed71da0c073baf0beca0dc5773971ccebff643626ecdffa563c4b","original_deadline_ns":28478198883775,"processing_saved_event_id":"795791ea71821fe7e3ec01fa1278e9c2c53e88d760b9305a30fec7f2b12fa5c3","processing_saved_sequence":67,"status":"UNKNOWN","trade_state":"UNKNOWN","unsettled":false}
+    +------------------------------------
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-CONFIGURATION-CORE {"closed": false, "configuration_pending": false, "configuration_started": true, "on_writer_thread": false, "scheduling_unknown": false, "write_jobs": 1}
+P11-NORMAL-CONFIGURATION-WRITER-WORK {"running_operations": ["ExecutionStoreRuntime.configuration_generation:230"], "writer_stack_before": ["connection.py:658:query", "migrate.py:172:require_full", "writer_thread.py:121:_work", "test_paper_management_origin.py:557:observed_work", "writer_thread.py:146:_admitted_work", "thread.py:73:run", "thread.py:86:run", "thread.py:119:_worker", "threading.py:1024:run", "threading.py:1082:_bootstrap_inner", "threading.py:1044:_bootstrap"]}
+P11-NORMAL-CONFIGURATION-OBSERVATION {"core_closed": false, "result": "MISSING", "same_clock": true, "same_core_owner": true, "within_original_deadline": true}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-CONFIGURATION-CORE {"closed": false, "configuration_pending": false, "configuration_started": true, "on_writer_thread": false, "scheduling_unknown": false, "write_jobs": 1}
+P11-NORMAL-CONFIGURATION-WRITER-WORK {"running_operations": ["NativeManagementJournalOwner.read_state.<locals>.<lambda>:584"], "writer_stack_before": ["connection.py:660:query", "audit_db.py:263:_verify_after", "audit_db.py:213:verify", "position_management.py:25:rows_with_heads", "management_runtime.py:151:_states", "management_runtime.py:169:_saved", "management_runtime.py:584:<lambda>", "writer_thread.py:127:_work", "test_paper_management_origin.py:557:observed_work", "writer_thread.py:146:_admitted_work", "thread.py:73:run", "thread.py:86:run", "thread.py:119:_worker", "threading.py:1024:run", "threading.py:1082:_bootstrap_inner", "threading.py:1044:_bootstrap"]}
+P11-NORMAL-CONFIGURATION-OBSERVATION {"core_closed": false, "result": "MISSING", "same_clock": true, "same_core_owner": true, "within_original_deadline": true}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+1 failed in 63.18s (0:01:03)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T17:42:54.392239+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 380076, "steps": {"snapshot": {"exit": 0, "seconds": 82.3, "tail": "{\"files\": 2922, \"directories\": 212, \"skipped\": 0}", "files": 2922, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 67.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "408ea14985c6cd27cf66cde0e17e1937c9d2ed869752fed01cc16c54d02a1fb7", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in test_original_ai_primary_reaches_ordinary_management_writer", "  |     _run_original_ai_management(tmp_path, monkeypatch, crossing_peer, capfd)", "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in _run_original_ai_management", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "  |     execution_cases._owner_case(", "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "  |         tmp_path / \"native\", monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner),", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     yield service, owner", "    |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "    |     await owner._observe_market(handle_deadline)", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "    |     result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "    |     raise NativePaperFinancialUnavailableError(\"PAPER_MARKET_BOUND_CALLER_REQUIRED\")", "    | trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_BOUND_CALLER_REQUIRED", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     await service.close()", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in close", "    |     await asyncio.shield(self._retirement)", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close", "    |     raise errors[0]", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _market_events", "    |     await self._observe_market(deadline)", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "    |     result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "    |     raise outcome.error", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _run_market", "    |     await self._complete_primary_observed(operation, outcome.value)", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _complete_primary_observed", "    |     await self._observe_reception(completed, received)", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_reception", "    |     await runtime.require_native_protection().receive_market(delivery)", "    |   File \"/work/src/trader/sys/service/paper_protection.py\", line N, in receive_market", "    |     await asyncio.shield(retained)", "    |   File \"/work/src/trader/sys/service/paper_protection.py\", line N, in _run_market", "    |     await source_module.finish_market_stage(stage, captured)", "    |   File \"/work/src/trader/sys/service/paper_protection_source.py\", line N, in finish_market_stage", "    |     result = await paper.owner.run(lambda writer: method(paper, writer, capture))", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in run", "    |     return await asyncio.wrap_future(self._submit_work(operation))", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run"]}], "skips": {}, "skip_ids": {}}}}}

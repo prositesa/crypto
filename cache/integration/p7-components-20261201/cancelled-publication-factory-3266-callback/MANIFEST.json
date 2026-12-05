@@ -1,0 +1,84 @@
+{
+  "base": "3266ee58b94d099367d23908d226bf24a1c220d7",
+  "witness": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "reference": "158424d44bcf6c56eda0935b23446f70a2d019a9",
+  "witness_stdout": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/QUAL-P7-GUARD-PUBLISHER-6EF3-B-XB-20261203.stdout.txt",
+  "witness_lines": [
+    [
+      812,
+      869
+    ],
+    [
+      1929,
+      1980
+    ]
+  ],
+  "witness_log_sha256": "078fcf3aff34dca7caffacf92add312ff436e5f08b0bb26f5b5e11b7bfe8223e",
+  "first_failure": "Legacy direct fixture does not supply the completed original Store result required by RiskEngine before STATE or DECISION",
+  "managed_scope": "One cancelled-publication test, shared real NativePaperService context and default-preserving existing factory passthrough",
+  "differing_witness_constructor_paths": [],
+  "patch_sha256": "8b253f2914fd84a44ebbd4c5442f1a1c971e0117fdb02ca0822fa59f40963552",
+  "artifacts": {
+    "tests/unit/service/test_paper_runtime.py": {
+      "before_sha256": "74b49d35b79195f83748bdd9417c533b8795f87636f908784eff2a9377416a3b",
+      "before_git_blob": "4b3f4f4456eb8530833d52413f33663f00c50b05",
+      "after_sha256": "340f6f755546b478784c52532a5ed52993074cd65bf61b5bdbe6c496635b8bc1",
+      "changed_top_level_definitions": [
+        "_native_source_runtime",
+        "test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit"
+      ]
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "before_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "before_git_blob": "0f98db3130c4007bdfa3456dbf6efcae92740704",
+      "after_sha256": "350539497a6de328dda521fd5aa886c3a09601192d7c8e827b09ae6ac2757af2",
+      "changed_top_level_definitions": [
+        "_factory_case"
+      ]
+    }
+  },
+  "observer_integration": "If the separate observer patch uses traceback.print_exception, retain that import in the combined source.",
+  "checks": {
+    "compile": "PASS",
+    "exact_original_callback_ast": "PASS",
+    "ruff_format": {
+      "status": "PASS",
+      "output": "2 files already formatted"
+    },
+    "ruff_lint": "NOT RERUN ON SUCCESSOR",
+    "strict_mypy": "NOT RERUN ON SUCCESSOR",
+    "runtime": "UNRUN"
+  },
+  "predecessor": {
+    "patch_sha256": "d297f1f09d4e3b05ac37e288e360b1bcdcb5e281aae2754102207d2ea7585117",
+    "manifest_sha256": "6806b327f10518c0edf2cf6f0efef899cd8879a4054f8a433ee60dff37193123",
+    "artifact_dir": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\cancelled-publication-factory-3266",
+    "static_results_apply_to_predecessor_bytes": true
+  },
+  "amendment": {
+    "description": "Restore the original completed-task traceback witness after create_task",
+    "frozen_original_callback_lines": [
+      594,
+      600
+    ],
+    "successor_callback_lines": [
+      655,
+      661
+    ],
+    "original_and_successor_callback_ast_sha256": "6c2e8450f0ad17720e6bbff13e22832315cd93cce765730299a00f49852ca4ef",
+    "callback_registrations_original_predecessor_successor": [
+      1,
+      0,
+      1
+    ],
+    "traceback_calls_original_predecessor_successor": [
+      1,
+      0,
+      1
+    ],
+    "insertion_only_reverses_to_exact_predecessor": true,
+    "runtime_predecessor_sha256": "26eed457bcf83ef078937a6554b5bf83ab0ffd7f7ed848ecda3c1a2d1bb2d042",
+    "runtime_successor_sha256": "340f6f755546b478784c52532a5ed52993074cd65bf61b5bdbe6c496635b8bc1",
+    "inputs_byte_identical_to_predecessor": true
+  }
+}

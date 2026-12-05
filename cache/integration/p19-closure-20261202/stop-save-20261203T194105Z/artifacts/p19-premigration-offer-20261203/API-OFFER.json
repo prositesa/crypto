@@ -1,0 +1,62 @@
+{
+  "head": "adf1ac7968281f02889df6a3a7fb44b5051aa7f2",
+  "base": "70e01ecde796dbb0820104586448a4cc9ba8960f",
+  "remote": "adf1ac7968281f02889df6a3a7fb44b5051aa7f2\trefs/heads/codex/p19-premigration-20261203",
+  "review": "PENDING_SAME_REVIEWER",
+  "behavior": "UNRUN",
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "claim": "Root1aa4aa961b8be8b956d8b5a37e229217b022a615; main967864b85835d28601dc4e25e9921f8913d4fffc",
+  "original_H": "ProductionExecutionBootstrap.prepare captures its existing startup deadline once; Runtime.open_existing_core forwards exactly deadline_ns and original opening cancellation Event to Writer.prepare_existing_core. SnapshotBudget uses that exact Clock/H/Event, with no new duration/default or renewal. Scheduled copy H is NOT supplied by this change.",
+  "registration": "Actual Path(settings.bootstrap.paths.backups_dir) and os.geteuid() from the original production prepare; optional library args preserve current-schema opens. A real pending migration without root context refuses before DDL.",
+  "algorithm": [
+    "After original native existing Core open and quick_check, observe the actual registered OLD SchemaFact. No Reader exists yet.",
+    "Only if the original Core migration registry has a version above that fact: retain original SQLiteSnapshotOwner/ SnapshotCycle bound to the actual Store/writer/source/old fact.",
+    "Use original before_change with explicit MIGRATION request and same startup H. No Daily or production Audit verification is invented: PRE_ACTIVATION performs the original quick_check path.",
+    "Close that startup-only Cycle on the same original Writer executor before migration. Keep actual completed results/request associations, errors and retirement debt on the retained Writer. No periodic producer/pool/timer is introduced.",
+    "Recheck original caller context/H, then run original migrate FULL transactions and fresh original NativeAuditPrefix. Any copy/cleanup/H/cancel failure blocks migration and Reader construction.",
+    "Original Runtime close sets the retained opening cancellation Event before waiting; actual fatal I/O continues through the already-qualified early Writer health latch. Unknown producer close debt refuses dependent Store retirement without retry."
+  ],
+  "named_hunks": {
+    "src/trader/store/writer_thread.py": [
+      "prepare_existing_core optional root/UID/original cancellation registration",
+      "_open_existing_core pending-only pre-DDL hook",
+      "_snapshot_before_migration startup-only original cycle/lifetime",
+      "_close refuses actual pre-migration retirement debt; existing close signals original cancellation"
+    ],
+    "src/trader/store/runtime.py": [
+      "_CoreOpening.cancelled retained Event",
+      "open_existing_core forwards root/UID/original Event",
+      "existing close signals Event before physical join"
+    ],
+    "src/trader/sys/service/execution_bootstrap.py": [
+      "prepare passes actual validated backup parent and effective process UID"
+    ]
+  },
+  "tests": [
+    "actual registered v4 source copied before v5 migration; copy remains v4 and original Audit chain independently readable in test",
+    "current v5 open copies nothing",
+    "pending migration without root refuses",
+    "copy completes then original H expires: result retained, v4 untouched",
+    "ordinary copy cancellation: no storage poison/migration",
+    "reported native fsync EIO before held cleanup: original health failed, old source and no Reader remain",
+    "actual directory-close failure retains original fatal custody and prevents migration"
+  ],
+  "still_OPEN": [
+    "SAME independent source review and official Linux affected qualification; no job launched by helper",
+    "Adapt Bootstrap.prepare hunk by content to actual P6 successor after its merge; do not transfer whole old app/Bootstrap carrier",
+    "Scheduled producer operation-H measurement/calibration/adoption and original pulse admission; no stub/default500/FUNCTIONAL/shutdown substitute",
+    "Whole-phase PAPER/order/durable/restart/native/release/deploy exits remain Root obligations"
+  ],
+  "unmodified": [
+    "Store",
+    "DatabaseFile",
+    "WriterLock",
+    "Connection",
+    "ReaderThread",
+    "migrate.py",
+    "SnapshotCycle/leaves",
+    "app.py",
+    "config registry or phase acceptance Booleans"
+  ]
+}

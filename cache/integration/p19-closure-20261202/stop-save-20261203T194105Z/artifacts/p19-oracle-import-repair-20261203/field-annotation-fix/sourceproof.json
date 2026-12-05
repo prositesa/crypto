@@ -1,0 +1,118 @@
+{
+  "status": "CANDIDATE_ONLY_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_d98_190_sha256": "d98ece9c039055981f31005c4366a867e8a92bf68e8cbd86b684a01ea7ef6a84",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "aa23855dfeb906bdad48462f9ea8f1d6bfeafd95a5cabc4b4c7521f26d325253",
+      "bytes": 146998
+    },
+    "candidate.patch": {
+      "sha256": "9a384bfe9a999b95d3b93c9d78f805df4f184a13b9eadfaecf79b11cc707213d",
+      "bytes": 22559
+    },
+    "field-annotation-fix.patch": {
+      "sha256": "58d6323e17f391759a346e85c53a19f869914d9c193e61f97d853332d4b02447",
+      "bytes": 4151
+    },
+    "reexport_controls.json": {
+      "sha256": "1a3659037df2dd5027b3054f3e85a9887727d51db64323e2c80ffdebcd9457c6",
+      "bytes": 1934594
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "ac47ddd77d425b44bf2573a7862225aa5bc090a1db733f30493aa6a339d3fece",
+      "bytes": 2966
+    }
+  },
+  "measured_review_cause": "The class forwarding branch omitted AnnAssign.annotation, including a valueless class field. An actual later class.__annotations__ read can evaluate the deferred factory and expose the proved symbolic Enum member to an alias mutation.",
+  "repair": {
+    "finite_annotation_values": "One local AST signature collector covers AnnAssign.annotation plus every method parameter/return slot. Both the class deferred-dependency collector and the actual-use analysis reuse it. No annotation or function is evaluated.",
+    "field_activation": "Class field annotations enter retained dependency analysis when the existing actual class-alias used bit is true. Fields with and without values are covered. Ordinary unused declarations and type-only consumers do not evaluate the deferred annotation.",
+    "future_strings": "Explicit from __future__ import annotations excludes annotation expression evaluation; concrete field values/defaults remain independently analyzed.",
+    "binding": "Actual class alias calls/stores/escapes continue to use the original full source_binding. The entire source_binding AST is unchanged from frozen d98."
+  },
+  "ast_scope": {
+    "only_changed_findings_helper": [
+      "source_reexport_safe"
+    ],
+    "new_local_helper": "source_reexport_safe.annotation_values",
+    "changed_old_local_helpers": [
+      "class_used",
+      "forwarded"
+    ],
+    "all_other_module_AST_identical_to_frozen_d98": "PASS",
+    "entire_source_binding_AST_unchanged": "PASS",
+    "controller_delta": "Only candidate and controls SHA256 literal pins changed."
+  },
+  "scope": {
+    "old190_case_objects_and_expectations_unchanged": true,
+    "actual905_full_map_values_strict_callback_and_old_test_source_unchanged": true,
+    "all_prior_packets_unchanged": true,
+    "no_function_or_annotationlib_interpreter": true,
+    "no_name_path_project_or_STOP_waiver": true,
+    "no_live_workflow_or_P12_frozen_tree_edits": true
+  },
+  "controls": {
+    "total": 204,
+    "preserved_prior": 190,
+    "added": 14,
+    "added_names": [
+      "deferred_valueless_class_field_annotation_actual_member_mutation",
+      "deferred_valueful_class_field_annotation_actual_member_mutation",
+      "deferred_valueless_class_field_unused_declaration_remains_valid",
+      "deferred_valueful_class_field_unused_declaration_remains_valid",
+      "deferred_class_field_is_not_executed_by_type_only_protocol_annotation",
+      "deferred_class_field_member_alias_actual_mutation_uses_original_binding",
+      "deferred_class_field_member_alias_stored_without_mutation_is_valid",
+      "explicit_future_string_valueless_field_annotation_does_not_call_factory",
+      "explicit_future_string_valueful_field_annotation_does_not_call_factory",
+      "explicit_future_field_string_does_not_hide_concrete_field_member",
+      "deferred_class_field_namespace_factory_actual_member_mutation",
+      "ordinary_uncalled_method_nested_field_annotation_is_not_executed",
+      "deferred_class_field_symbolic_member_annotation_is_retained",
+      "deferred_class_field_annotation_mapping_escape_uses_original_binding"
+    ],
+    "expected_positive_count": 81,
+    "expected_negative_count": 123,
+    "expectations": "Source expectations only; guard and controls remain UNRUN."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 790,
+    "old190_object_equality": "PASS",
+    "AST_scope": "PASS",
+    "controller_two_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "9a384bfe9a999b95d3b93c9d78f805df4f184a13b9eadfaecf79b11cc707213d",
+        "bytes": 22559,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "field-annotation-fix.patch",
+        "sha256": "58d6323e17f391759a346e85c53a19f869914d9c193e61f97d853332d4b02447",
+        "bytes": 4151,
+        "apply_check": "PASS"
+      }
+    ],
+    "ruff": "UNRUN on this exact child; Root original helper-binding/controller profiles required.",
+    "mypy": "UNRUN on this exact child; Root controller strict mypy required.",
+    "guard_controls": "UNRUN",
+    "actual35b_case277": "UNRUN",
+    "Linux_B_A": "UNRUN"
+  },
+  "history": {
+    "frozen_d98_sourceproof_sha256": "6cbb528be6f0cc156273c610bc3412e7030dfb4ee57306f96a68057544b6c91f",
+    "reported_d98_review": "Root same reviewer closed actual PowerAlive/Protocol and method-return annotation findings but left the class-field annotation sibling OPEN; no C0.",
+    "reported_d98_static": "Root reported correct helper F lint and controller full Ruff/format/strict-mypy PASS on exact d98 only. No historical result is relabelled as this successor result."
+  },
+  "remaining": {
+    "review": "Same independent reviewer must review the exact successor. C0 remains pending.",
+    "static": "Root correct workflow static profile required on these final bytes.",
+    "qualification": "P12 one composition owner preserves old359/current strict905 and qualifies this exact helper/controller in combined B then A only after B GREEN."
+  }
+}

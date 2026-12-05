@@ -1,0 +1,274 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/dash/test_promotion_http.py tests/unit/dash/test_promotion_custody.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_http.py::test_actual_paired_http_confirmation_is_component_data_and_survives_full_reopen", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[csrf]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[origin]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[extra]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[duplicate]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[wrong_challenge]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_http.py::test_observer_cancellation_retires_native_stream_and_keeps_completed_component_full", "kind": "failed", "fingerprint": "0c7e4e76492d1f6f02a564f68110a8a00c6777246a9b93df9199a94cf22f2d85", "lines": ["E   asyncio.exceptions.CancelledError", "E   trader.store.errors.StoreError: TRANSACTION_STATE: a transaction is already open"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_promotion_custody.py::test_legacy_missing_native_owner_returns_hold_without_enabling_durable_modes", "kind": "failed", "fingerprint": "a70f38f38a3e715f38d56442ee1f08616119dfe9c1531dd06b726e0dcf983555", "lines": ["E   trader_dash.core.PortalCoreRefusedError: PORTAL_CORE_READ_REFUSED"]}
+                                                              [100%]
+=================================== FAILURES ===================================
+_ test_actual_paired_http_confirmation_is_component_data_and_survives_full_reopen _
+tests/unit/dash/test_promotion_http.py:231: in test_actual_paired_http_confirmation_is_component_data_and_survives_full_reopen
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:228: in bounded
+    await run()
+tests/unit/dash/test_promotion_http.py:206: in run
+    application = app._framework(HTTP(security, client, producer))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/app.py:1278: in _framework
+    _held(condition=type(owner) in (_HTTP, _Runtime))
+src/trader_dash/app.py:110: in _held
+    raise PortalHTTPHeldError
+E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+_ test_original_http_or_challenge_refusal_reaches_no_component_full_record[csrf] _
+tests/unit/dash/test_promotion_http.py:298: in test_original_http_or_challenge_refusal_reaches_no_component_full_record
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:295: in bounded
+    await run()
+tests/unit/dash/test_promotion_http.py:267: in run
+    application = app._framework(HTTP(security, client, producer))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/app.py:1278: in _framework
+    _held(condition=type(owner) in (_HTTP, _Runtime))
+src/trader_dash/app.py:110: in _held
+    raise PortalHTTPHeldError
+E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+_ test_original_http_or_challenge_refusal_reaches_no_component_full_record[origin] _
+tests/unit/dash/test_promotion_http.py:298: in test_original_http_or_challenge_refusal_reaches_no_component_full_record
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:295: in bounded
+    await run()
+tests/unit/dash/test_promotion_http.py:267: in run
+    application = app._framework(HTTP(security, client, producer))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/app.py:1278: in _framework
+    _held(condition=type(owner) in (_HTTP, _Runtime))
+src/trader_dash/app.py:110: in _held
+    raise PortalHTTPHeldError
+E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+_ test_original_http_or_challenge_refusal_reaches_no_component_full_record[extra] _
+tests/unit/dash/test_promotion_http.py:298: in test_original_http_or_challenge_refusal_reaches_no_component_full_record
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:295: in bounded
+    await run()
+tests/unit/dash/test_promotion_http.py:267: in run
+    application = app._framework(HTTP(security, client, producer))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/app.py:1278: in _framework
+    _held(condition=type(owner) in (_HTTP, _Runtime))
+src/trader_dash/app.py:110: in _held
+    raise PortalHTTPHeldError
+E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+_ test_original_http_or_challenge_refusal_reaches_no_component_full_record[duplicate] _
+tests/unit/dash/test_promotion_http.py:298: in test_original_http_or_challenge_refusal_reaches_no_component_full_record
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:295: in bounded
+    await run()
+tests/unit/dash/test_promotion_http.py:267: in run
+    application = app._framework(HTTP(security, client, producer))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/app.py:1278: in _framework
+    _held(condition=type(owner) in (_HTTP, _Runtime))
+src/trader_dash/app.py:110: in _held
+    raise PortalHTTPHeldError
+E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+_ test_original_http_or_challenge_refusal_reaches_no_component_full_record[wrong_challenge] _
+tests/unit/dash/test_promotion_http.py:298: in test_original_http_or_challenge_refusal_reaches_no_component_full_record
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:295: in bounded
+    await run()
+tests/unit/dash/test_promotion_http.py:267: in run
+    application = app._framework(HTTP(security, client, producer))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/app.py:1278: in _framework
+    _held(condition=type(owner) in (_HTTP, _Runtime))
+src/trader_dash/app.py:110: in _held
+    raise PortalHTTPHeldError
+E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+_ test_observer_cancellation_retires_native_stream_and_keeps_completed_component_full _
+tests/unit/dash/test_promotion_http.py:101: in peer
+    yield client
+tests/unit/dash/test_promotion_http.py:321: in run
+    await ingress.observed.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/work/tests/unit/dash/test_promotion_http.py", line 101, in peer
+    yield client
+  File "/work/tests/unit/dash/test_promotion_http.py", line 321, in run
+    await ingress.observed.wait()
+  File "/usr/local/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/dash/test_promotion_http.py:334: in test_observer_cancellation_retires_native_stream_and_keeps_completed_component_full
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:331: in bounded
+    await run()
+tests/unit/dash/test_promotion_http.py:313: in run
+    async with peer(tmp_path / "core.sock", monkeypatch, ingress.receive) as client:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/dash/test_promotion_http.py:109: in peer
+    await asyncio.gather(*tasks)
+tests/unit/dash/test_promotion_http.py:83: in serve
+    await receiver(reader, writer)
+tests/unit/dash/test_promotion_http.py:171: in receive
+    sequence = await self.owner.run(lambda native: self.append(native, confirmation))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:171: in <lambda>
+    sequence = await self.owner.run(lambda native: self.append(native, confirmation))
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_http.py:149: in append
+    .append(
+src/trader/store/audit_db.py:208: in append
+    with self.handle.transaction():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/trader/store/connection.py:713: in transaction
+    raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
+E   trader.store.errors.StoreError: TRANSACTION_STATE: a transaction is already open
+_ test_legacy_missing_native_owner_returns_hold_without_enabling_durable_modes _
+tests/unit/dash/test_promotion_custody.py:174: in test_legacy_missing_native_owner_returns_hold_without_enabling_durable_modes
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_promotion_custody.py:172: in bounded
+    await run()
+tests/unit/dash/test_promotion_custody.py:159: in run
+    result = await client.approve_promotion(
+src/trader_dash/core.py:861: in approve_promotion
+    _require(
+src/trader_dash/core.py:73: in _require
+    raise PortalCoreRefusedError
+E   trader_dash.core.PortalCoreRefusedError: PORTAL_CORE_READ_REFUSED
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_promotion_http.py::test_actual_paired_http_confirmation_is_component_data_and_survives_full_reopen
+FAILED tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[csrf]
+FAILED tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[origin]
+FAILED tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[extra]
+FAILED tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[duplicate]
+FAILED tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[wrong_challenge]
+FAILED tests/unit/dash/test_promotion_http.py::test_observer_cancellation_retires_native_stream_and_keeps_completed_component_full
+FAILED tests/unit/dash/test_promotion_custody.py::test_legacy_missing_native_owner_returns_hold_without_enabling_durable_modes
+8 failed, 3 passed in 112.12s (0:01:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T19:02:37.860978+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 244044, "steps": {"snapshot": {"exit": 0, "seconds": 84.6, "tail": "{\"files\": 3086, \"directories\": 214, \"skipped\": 0}", "files": 3086, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 117.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_promotion_http.py::test_actual_paired_http_confirmation_is_component_data_and_survives_full_reopen", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}, {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[csrf]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}, {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[origin]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}, {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[extra]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}, {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[duplicate]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}, {"id": "tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[wrong_challenge]", "kind": "failed", "fingerprint": "373cfc0d9443e5d905a0b9f0fc2325d251844e3c6693acc1cd4b8baa0745807c", "lines": ["E   trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}, {"id": "tests/unit/dash/test_promotion_http.py::test_observer_cancellation_retires_native_stream_and_keeps_completed_component_full", "kind": "failed", "fingerprint": "0c7e4e76492d1f6f02a564f68110a8a00c6777246a9b93df9199a94cf22f2d85", "lines": ["E   asyncio.exceptions.CancelledError", "E   trader.store.errors.StoreError: TRANSACTION_STATE: a transaction is already open"]}, {"id": "tests/unit/dash/test_promotion_custody.py::test_legacy_missing_native_owner_returns_hold_without_enabling_durable_modes", "kind": "failed", "fingerprint": "a70f38f38a3e715f38d56442ee1f08616119dfe9c1531dd06b726e0dcf983555", "lines": ["E   trader_dash.core.PortalCoreRefusedError: PORTAL_CORE_READ_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/dash/test_promotion_http.py::test_actual_paired_http_confirmation_is_component_data_and_survives_full_reopen
+  - failed: tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[csrf]
+  - failed: tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[origin]
+  - failed: tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[extra]
+  - failed: tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[duplicate]
+  - failed: tests/unit/dash/test_promotion_http.py::test_original_http_or_challenge_refusal_reaches_no_component_full_record[wrong_challenge]
+  - failed: tests/unit/dash/test_promotion_http.py::test_observer_cancellation_retires_native_stream_and_keeps_completed_component_full
+  - failed: tests/unit/dash/test_promotion_custody.py::test_legacy_missing_native_owner_returns_hold_without_enabling_durable_modes
+RED DIAG-P16-PORTAL-F9A-XB-20261203: pytest-B: 9 finding(s)

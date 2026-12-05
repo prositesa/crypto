@@ -1,0 +1,94 @@
+--- a/tests/unit/service/test_brain_current_status.py
++++ b/tests/unit/service/test_brain_current_status.py
+@@ -811,7 +811,10 @@
+     owned_status_files: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    async def run() -> None:
++    completed_primary: LookupError | None = None
++
++    async def run() -> None:
++        nonlocal completed_primary
+         async with startup_data(
+             tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+         ) as value:
+@@ -847,8 +850,16 @@
+             assert value.runtime._status_context_failed
+             assert value.channel.sent.empty()
+             assert not value.runtime._status_completed
+-
+-    asyncio.run(run())
++            completed_primary = primary
++
++    with pytest.raises(LookupError) as cleanup:
++        asyncio.run(run())
++    if completed_primary is None:
++        raise cleanup.value
++    assert cleanup.value is completed_primary
++    cleanup_cause = cleanup.value.__cause__
++    assert isinstance(cleanup_cause, RuntimeRefusedError)
++    assert str(cleanup_cause) == "STATUS_CONTEXT_RETIREMENT_UNCONFIRMED"
+ 
+ 
+ def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe(
+@@ -1381,8 +1392,12 @@
+     monkeypatch: pytest.MonkeyPatch,
+     cause: str,
+ ) -> None:
+-    async def run() -> None:
++    completed_primary: LookupError | None = None
++
++    async def run() -> None:
++        nonlocal completed_primary
+         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
++            primary: LookupError | None = None
+             if cause == "forward_unknown":
+                 started = asyncio.Event()
+                 primary = install_forward_then_raise(value, monkeypatch, started)
+@@ -1419,8 +1434,16 @@
+             assert not value.runtime._status_completed
+             with pytest.raises((RuntimeRefusedError, ValueError)):
+                 current_denial_query(value, canonical_bytes(request_body))
+-
+-    asyncio.run(run())
++            completed_primary = primary
++
++    if cause != "forward_unknown":
++        asyncio.run(run())
++        return
++    with pytest.raises(LookupError) as cleanup:
++        asyncio.run(run())
++    if completed_primary is None:
++        raise cleanup.value
++    assert cleanup.value is completed_primary
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -1602,7 +1625,10 @@
+     owned_status_files: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    async def run() -> None:
++    completed_primary: LookupError | None = None
++
++    async def run() -> None:
++        nonlocal completed_primary
+         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+             started = asyncio.Event()
+             primary = install_forward_then_raise(value, monkeypatch, started)
+@@ -1621,8 +1647,13 @@
+             assert not value.runtime._status_busy(P)
+             assert len(value.owner._attempts) == 1
+             assert not value.runtime._status_completed
+-
+-    asyncio.run(run())
++            completed_primary = primary
++
++    with pytest.raises(LookupError) as cleanup:
++        asyncio.run(run())
++    if completed_primary is None:
++        raise cleanup.value
++    assert cleanup.value is completed_primary
+ 
+ 
+ def _operation_policy_for_factory(data: InstallationData, patch: pytest.MonkeyPatch) -> None:

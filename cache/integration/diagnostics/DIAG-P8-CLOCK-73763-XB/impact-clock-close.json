@@ -1,0 +1,68 @@
+{
+  "schema": "p8.clock-close-impact.v1",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "phase_accepted": false,
+  "label": "DIAG-P8-CLOCK-73763-XB",
+  "session": 81443,
+  "source": {
+    "head": "73763af398350e042657132cad8f069e20fbdf25",
+    "tree": "aa636979dc5791707fdf4f91f203e36bc4c4a5ac",
+    "clean_unchanged": true
+  },
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "deselected": 0,
+  "clock_cause": "Actual factory ClockBundle.close invalidates once; manual prior invalidate made two real restrictive publications. Use same original ClockBundle.quiesce before restrictive capture; original service retirement joins it idempotently. Production accounting already preserves latest.clock.",
+  "source_oracle": {
+    "all_original_assertions_preserved": 428,
+    "new_original_bundle_assertions": 2,
+    "same_clock_identity_assertion_preserved": true,
+    "production_delta": false,
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_paper_runtime.py"
+    ]
+  },
+  "static": {
+    "compile": 1,
+    "ruff": 1,
+    "format": 1,
+    "strict_mypy": 1,
+    "all": "PASS",
+    "windows_product_tests": 0
+  },
+  "reuse": {
+    "baseline": "6e319eb25c7686517aee95a7c51fbc5be17ad112",
+    "prior_label": "DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203",
+    "unaffected_passes": 4,
+    "old_archive_sha256": "55f77ec20164135153ba9deb0b9c14483afeb014cab9aae4973e2616ce148bf9",
+    "limit": "Four unaffected passes reused by exact single-test-function impact; not a six-case rerun or phase qualification."
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P8-CLOCK-73763-XB.zip",
+    "sha256": "f63ab9bc4f71f0bacd835d8e8b1a31d7d40a525b1fc37daf874095f9808658eb",
+    "bytes": 2806,
+    "members": [
+      "workflow/diagnostic.json",
+      "workflow/diagnostic.process.json",
+      "workflow/diagnostic.stderr.txt",
+      "workflow/diagnostic.stdout.txt",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json"
+    ],
+    "crc": "PASS"
+  },
+  "cleanup": {
+    "exact_owned_docker_query_exit": 0,
+    "exact_owned_docker_rows": [],
+    "verified_temporary_tools_removed": 2,
+    "generated_exact_tool_bytecode_removed": 2,
+    "remote_cleanup": false
+  },
+  "tools": {
+    "qualify": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889",
+    "receipt": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8",
+    "pregate": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  }
+}

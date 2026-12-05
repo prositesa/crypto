@@ -1,0 +1,17 @@
+{
+  "compile": 3,
+  "ruff": 0,
+  "format": 0,
+  "mypy": 0,
+  "mypy_args": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--strict",
+    "--follow-imports=normal",
+    "--no-incremental",
+    "--no-sqlite-cache",
+    "--cache-dir=NUL",
+    "src/trader_safebox/attestd/call_fault_execution.py",
+    "tests/safebox/attestd/test_tool_fault_primary_cleanup.py",
+    "tests/safebox/attestd/test_tool_fault_descriptor_cancellation.py"
+  ]
+}

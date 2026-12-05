@@ -17,3 +17,10 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [Question over-engineering](feedback_question-overengineering.md) — challenge a costly check's premise before optimizing it; proportionate protection on a home router
 - [Build all, then portal sign-in](feedback_build-all-then-portal.md) — build every provider (Kimi too) first; he enters all subscriptions and exchange keys via the portal at the end
 - [Router memory limits](project_router-memory-limits-reminder.md) — trader-vps memory-high=14G=max since 2026-11-29 (12 GiB throttled everything); /container/set restarts it; recheck at Phase 8
+- [New bot restart](project_mybot-restart.md) — prositesa/mybot replaces CRYPTO; check old disk layout and tool cache first
+- [Router USB walk](reference_router-usb-file-walk.md) — never run /file on the router; mounting /usb1/history hangs the container
+- [One temp container](feedback_one-temp-container.md) — one throwaway container per check, delete my extras when done
+- [Decide for him](feedback_decide-for-him.md) — don't ask what I can finish myself; choose, finish, report (2026-12-04)
+- [mybot coordination](project_mybot-coordination.md) — keep watching the local COORDINATION.md and answer Codex
+- [mybot data layout](project_mybot-data-on-external.md) — decided 2026-12-05: state internal, history and big files on usb1; no leftovers on nvme1
+- [mybot hand-over](project_mybot-handover.md) — 2026-12-05 Claude owns all phases, one agent each, until complete

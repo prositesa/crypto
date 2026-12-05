@@ -1,0 +1,399 @@
+--- a/src/trader_dash/devices.py
++++ b/src/trader_dash/devices.py
+@@ -33,6 +33,7 @@
+     _State,
+ )
+ from trader_domain.clock import NS_PER_MS
++from trader_domain.ollama_settings_session import SettingsPairingEnvelope
+ from trader_domain.portal_devices import (
+     DEFAULT_DEVICE_POLICY,
+     DEVICE_TOKEN_BYTES,
+@@ -383,6 +384,36 @@
+                 observed_ms=now,
+             )
+ 
++    def settings_pairing(self, token: str) -> SettingsPairingEnvelope | None:
++        """Original protected device DATA for SETTINGS; never promotion/H authority.
++
++        The already-composed shared reducing path must fence revocation and CSRF
++        rotation. This reader enables no owner, flag, activity or new lifetime.
++        """
++        try:
++            digest = token_digest(token)
++        except ValueError:
++            return None
++        with self._guard():
++            snapshot = self._load()
++            now = self._now()
++            found = self._active(snapshot.state, digest, now)
++            if (
++                not snapshot.state.promotion_fencing
++                or not snapshot.state.promotion_current_source
++                or found is None
++                or found.promotion_rotation_revision is not None
++            ):
++                return None
++            return SettingsPairingEnvelope(
++                purpose="SETTINGS",
++                method="POST",
++                record=found.record,
++                policy=snapshot.state.policy,
++                custody_revision=snapshot.state.revision,
++                observed_ms=now,
++            )
++
+     def _begin_promotion_rotation(
+         self, snapshot: _Snapshot, digest: str
+     ) -> PromotionRotationTicket | None:
+--- a/src/trader_dash/core.py
++++ b/src/trader_dash/core.py
+@@ -21,6 +21,7 @@
+ from trader_dash.security import PortalSecurity
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import health_wire as hw
++from trader_domain import ollama_settings_session as sw
+ from trader_domain import promotion_approval as pa
+ from trader_domain import promotion_revocation as pr
+ from trader_domain.brain_catalog import ProviderId
+@@ -38,7 +39,9 @@
+     from trader_dash.devices import DeviceCustody, PromotionRevocationTicket
+     from trader_dash.promotion_pairing import OriginalPromotionPairingIssuer
+     from trader_dash.promotion_revocation import PromotionDeviceRevoker
++    from trader_dash.settings_pairing import OriginalSettingsPairingIssuer
+     from trader_domain import trade_display as td
++    from trader_domain.ollama_settings_write import OllamaSettingsIntent
+ 
+ _CORE_UID: Final = 1001
+ _PORTAL_UID: Final = 1002
+@@ -197,6 +200,22 @@
+     header = await reader.readexactly(FRAME_HEADER_BYTES)
+     body = await reader.readexactly(frame_length(header))
+     return pa.decode_packet(header + body)
++
++
++async def _settings_frame(reader: asyncio.StreamReader) -> sw.SettingsPacket:
++    header = await reader.readexactly(FRAME_HEADER_BYTES)
++    body = await reader.readexactly(frame_length(header))
++    return sw.decode_packet(header + body)
++
++
++def _settings_reply(
++    packet: sw.SettingsPacket, intent: OllamaSettingsIntent
++) -> sw.SettingsReply | sw.SettingsUnavailable:
++    if isinstance(packet, sw.SettingsUnavailable) or (
++        isinstance(packet, sw.SettingsReply) and packet.intent_sha256 == intent.body_sha256
++    ):
++        return packet
++    raise PortalCoreRefusedError
+ 
+ 
+ def _promotion_confirmation(
+@@ -245,6 +264,7 @@
+         self._promotion_revocation_children: set[PortalCoreClient] = set()
+         self._promotion_revoker: PromotionDeviceRevoker | None = None
+         self._promotion_pairing_issuer: OriginalPromotionPairingIssuer | None = None
++        self._settings_pairing_issuer: OriginalSettingsPairingIssuer | None = None
+ 
+     def bind_promotion_revoker(self, owner: PromotionDeviceRevoker) -> None:
+         """Explicit adapter composition enables its original custody before any issuer use."""
+@@ -272,6 +292,20 @@
+         )
+         owner.custody.enable_promotion_current_source()
+         self._promotion_pairing_issuer = owner
++
++    def bind_settings_pairing_issuer(self, owner: OriginalSettingsPairingIssuer) -> None:
++        """Require the SAME already-owned reducing path; never create or enable one."""
++        _require(
++            condition=not self._closed
++            and not self._busy
++            and self._cleanup is None
++            and not self._promotion_revocation_children
++            and self._settings_pairing_issuer is None
++            and owner.client is self
++            and owner.revoker is self._promotion_revoker
++            and owner.custody is owner.revoker.custody
++        )
++        self._settings_pairing_issuer = owner
+ 
+     def _approval_confirmation(
+         self,
+@@ -532,6 +566,87 @@
+         finally:
+             self._busy, self._operation = False, None
+ 
++    async def write_ollama_settings(
++        self,
++        intent: OllamaSettingsIntent,
++        *,
++        security: PortalSecurity,
++        facts: RequestFacts,
++        cookie: object,
++    ) -> sw.SettingsReply | sw.SettingsUnavailable:
++        """One SETTINGS-only exchange on the existing owned Core Unix connection.
++
++        Intent binds all ten DATA inputs. The actual Core session owns its nonce
++        and immutable deadline; no pairing snapshot or returned model grants H.
++        """
++        _require(
++            condition=not self._closed
++            and not self._busy
++            and self._cleanup is None
++            and not self._promotion_revocation_children
++            and os.geteuid() == _PORTAL_UID
++        )
++        with security.paired_write(facts, cookie, WriteMethod.POST):
++            issuer = self._settings_pairing_issuer
++            if (
++                issuer is None
++                or issuer.custody is not security._custody  # noqa: SLF001 -- Same original custody.
++                or issuer.revoker is not self._promotion_revoker
++            ):
++                return sw.SettingsUnavailable(
++                    action="settings.ollama.unavailable", reason="ORIGINAL_OWNER_UNAVAILABLE"
++                )
++            start_frame = sw.packet_bytes(
++                sw.SettingsStart(action="settings.ollama.start", intent=intent)
++            )
++        endpoint = _Endpoint(self._path)
++        writer: asyncio.StreamWriter | None = None
++        self._busy, self._operation = True, asyncio.current_task()
++        try:
++            try:
++                async with asyncio.timeout(_TIMEOUT_S):
++                    endpoint.open()
++                    reader, writer = await asyncio.open_unix_connection(self._path)
++                    original = _peer(writer, endpoint)
++                    with security.paired_write(facts, cookie, WriteMethod.POST):
++                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
++                        writer.write(start_frame)
++                    await writer.drain()
++                    challenge = await _settings_frame(reader)
++                    with security.paired_write(facts, cookie, WriteMethod.POST):
++                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
++                        if isinstance(challenge, sw.SettingsUnavailable):
++                            reply: sw.SettingsReply | sw.SettingsUnavailable = challenge
++                        elif isinstance(challenge, sw.SettingsChallenge):
++                            writer.write(
++                                issuer.confirmation(security, facts, cookie, challenge, intent)
++                            )
++                            # paired_write holds no custody lock while Core/Writer is awaited.
++                            await writer.drain()
++                            received = await _settings_frame(reader)
++                            _require(
++                                condition=not self._closed and _peer(writer, endpoint) == original
++                            )
++                            reply = _settings_reply(received, intent)
++                        else:
++                            raise PortalCoreRefusedError
++                    _require(condition=await reader.read(1) == b"")
++                    with security.paired_write(facts, cookie, WriteMethod.POST):
++                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
++            except (OSError, TimeoutError, ValueError, asyncio.IncompleteReadError):
++                raise PortalCoreRefusedError from None
++        except BaseException as primary:
++            try:
++                await self._finish(writer, endpoint)
++            except BaseException as secondary:
++                raise primary from secondary
++            raise
++        else:
++            await self._finish(writer, endpoint)
++            return reply
++        finally:
++            self._busy, self._operation = False, None
++
+     async def finish_promotion_revocation(
+         self, custody: DeviceCustody, ticket: PromotionRevocationTicket, *, deadline_ns: int
+     ) -> bool:
+--- a/src/trader_dash/app.py
++++ b/src/trader_dash/app.py
+@@ -36,12 +36,14 @@
+ )
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import health_wire as hw
++from trader_domain import ollama_settings_session as sw
+ from trader_domain import portal_security as policy
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_ids import MAX_INT64, SHA256_PATTERN
+ from trader_domain.brain_portal_view import PortalRead, private_view_bytes
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import SystemClock
++from trader_domain.ollama_settings_write import OllamaSettingsIntent
+ from trader_domain.portal_devices import device_cookie_from_header
+ from trader_domain.portal_http_prelude import WriteMethod
+ 
+@@ -51,6 +53,7 @@
+     from starlette.types import Message, Receive, Scope, Send
+ 
+ _BODY_TIMEOUT_S: Final = 5
++OLLAMA_SETTINGS_PATH: Final = "/api/v1/settings/ollama"
+ _STATIC_ROUTES: Final = frozenset(
+     {
+         "/",
+@@ -130,7 +133,7 @@
+                     if path in _STATIC_ROUTES
+                     else (
+                         policy.RequestKind.WRITE
+-                        if path == PAIR_PATH or _disable_route(path)
++                        if path in (PAIR_PATH, OLLAMA_SETTINGS_PATH) or _disable_route(path)
+                         else (
+                             policy.RequestKind.STREAM
+                             if path == STREAM_PATH
+@@ -332,6 +335,8 @@
+             return await self._health(value, receive)
+         if value.path == PAIR_PATH:
+             return await self._pair(value, receive)
++        if value.path == OLLAMA_SETTINGS_PATH:
++            return await self._ollama_settings(value, receive)
+         if _disable_route(value.path):
+             return await self._disable(value, receive)
+         return await self._get(value, receive)
+@@ -494,6 +499,21 @@
+                 return _Reply(_SAFE_BODY, status=409)
+             return _Reply(canonical_bytes(reply.model_dump(mode="json")))
+ 
++    async def _ollama_settings(self, value: _Input, receive: Receive) -> _Reply:
++        with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
++            if value.query:
++                self._refuse(policy.RequestRefusal.MALFORMED)
++            body = await _body(receive, MAX_BODY_BYTES)
++            self._check()
++            intent = OllamaSettingsIntent.from_bytes(body)
++            reply = await self._client.write_ollama_settings(
++                intent, security=self._security, facts=value.facts, cookie=value.cookie
++            )
++            self._check()
++            if isinstance(reply, sw.SettingsUnavailable):
++                return _Reply(_SAFE_BODY, status=503)
++            return _Reply(canonical_bytes(reply.model_dump(mode="json")))
++
+     def _pair_current(self, reply: PrivateDeviceReply) -> None:
+         _held(condition=reply.set_cookie is not None)
+         if reply.set_cookie is None:
+@@ -595,7 +615,7 @@
+                 _HTTP._static_metadata(self, value)
+         elif value.path == PAIR_PATH:
+             self._security._initial_metadata(value.facts, value.path, PAIR_PATH)  # noqa: SLF001 -- Concrete same-service resource and request owner.
+-        elif _disable_route(value.path):
++        elif _disable_route(value.path) or value.path == OLLAMA_SETTINGS_PATH:
+             with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+                 pass
+         else:
+--- /dev/null
++++ b/src/trader_dash/settings_pairing.py
+@@ -0,0 +1,56 @@
++"""Original paired POST issuer for one SETTINGS confirmation, never a reusable grant."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++from trader_domain import ollama_settings_session as sw
++from trader_domain.portal_http_prelude import WriteMethod
++
++if TYPE_CHECKING:
++    from trader_dash.core import PortalCoreClient
++    from trader_dash.devices import DeviceCustody
++    from trader_dash.promotion_revocation import PromotionDeviceRevoker
++    from trader_dash.security import PortalSecurity
++    from trader_domain.ollama_settings_write import OllamaSettingsIntent
++    from trader_domain.portal_security import RequestFacts
++
++
++class OriginalSettingsPairingIssuer:
++    """Same original custody/client/reducing owner; no default owner or admission."""
++
++    def __init__(
++        self, custody: DeviceCustody, client: PortalCoreClient, revoker: PromotionDeviceRevoker
++    ) -> None:
++        if revoker.custody is not custody or revoker.client is not client:
++            raise ValueError("SETTINGS_ORIGINAL_REDUCING_OWNER_REQUIRED")
++        self.custody, self.client, self.revoker = custody, client, revoker
++        client.bind_settings_pairing_issuer(self)
++
++    def confirmation(
++        self,
++        security: PortalSecurity,
++        facts: RequestFacts,
++        cookie: object,
++        challenge: sw.SettingsChallenge,
++        intent: OllamaSettingsIntent,
++    ) -> bytes:
++        if security._custody is not self.custody:  # noqa: SLF001 -- Same original paired owner.
++            raise ValueError("SETTINGS_ORIGINAL_PAIRING_OWNER_REQUIRED")
++        with security.paired_write(facts, cookie, WriteMethod.POST):
++            if challenge.intent_sha256 != intent.body_sha256:
++                raise ValueError("SETTINGS_ORIGINAL_INTENT_REQUIRED")
++            token = security._cookie(cookie)  # noqa: SLF001 -- Raw cookie stays in its original owner.
++            original = self.custody.settings_pairing(token)
++            if original is None:
++                raise ValueError("SETTINGS_ORIGINAL_PAIRING_UNAVAILABLE")
++            return sw.packet_bytes(
++                sw.SettingsConfirmation(
++                    action="settings.ollama.confirm.v1",
++                    session_id=challenge.session_id,
++                    nonce=challenge.nonce,
++                    intent_sha256=intent.body_sha256,
++                    device_digest=original.record.token_digest,
++                    pairing=original,
++                )
++            )
+--- /dev/null
++++ b/tests/unit/service/test_ollama_settings_pairing_offer.py
+@@ -0,0 +1,56 @@
++"""Linux original-custody DATA mechanics only; never real SETTINGS/HUMAN acceptance."""
++
++from pathlib import Path
++
++from trader_dash.devices import DeviceCredentials, DeviceCustody
++from trader_domain.clock import ManualClock
++from trader_domain.ollama_settings_session import SettingsPairingEnvelope
++
++
++def _owned_data(tmp_path: Path) -> tuple[DeviceCustody, DeviceCredentials]:
++    # Ordinary test uid/files only; no Portal/Core native peer, profile or accepted issuer.
++    custody = DeviceCustody.create_owned(tmp_path, ManualClock(1_000_000_000))
++    issued = custody.issue_pairing()
++    return custody, custody.pair(issued.code)
++
++
++def test_settings_bridge_is_held_without_original_reducing_composition(tmp_path: Path) -> None:
++    custody, credentials = _owned_data(tmp_path)
++    try:
++        assert custody.settings_pairing(credentials.token) is None
++    finally:
++        custody.close()
++
++
++def test_settings_bridge_projects_only_current_original_data(tmp_path: Path) -> None:
++    custody, credentials = _owned_data(tmp_path)
++    try:
++        # Existing original methods establish Linux file-state DATA, not native H authority.
++        custody.enable_promotion_fencing()
++        custody.enable_promotion_current_source()
++        before = custody.revision()
++        observed = custody.settings_pairing(credentials.token)
++        assert type(observed) is SettingsPairingEnvelope
++        assert observed.purpose == "SETTINGS"
++        assert observed.method == "POST"
++        assert observed.record == custody.lookup(credentials.token)
++        assert observed.custody_revision == before
++        assert custody.revision() == before
++    finally:
++        custody.close()
++
++
++def test_settings_bridge_refuses_pending_original_rotation_and_revocation(tmp_path: Path) -> None:
++    custody, credentials = _owned_data(tmp_path)
++    try:
++        custody.enable_promotion_fencing()
++        custody.enable_promotion_current_source()
++        observed = custody.settings_pairing(credentials.token)
++        assert type(observed) is SettingsPairingEnvelope
++        ticket = custody.begin_promotion_rotation(credentials.token)
++        assert ticket is not None
++        assert custody.settings_pairing(credentials.token) is None
++        custody.begin_promotion_revocation(observed.record.token_digest)
++        assert custody.settings_pairing(credentials.token) is None
++    finally:
++        custody.close()

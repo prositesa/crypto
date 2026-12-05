@@ -1,0 +1,131 @@
+# The Kraken paths of task KR0 (.cache/kr-design/PLAN.md) and of its review; README.md in this folder.
+# One row per line: KIND METHOD PATH, then the source after "#". KIND is DENY (a write, a refused
+# path, a read sent by POST, a read that shares its path with a write or an unlisted read: a
+# SCOPE-STREAM finding of the Kraken path rule), READ (a listed read of KRAKEN_READ_GROUPS or
+# KRAKEN_READS: clean) or SPOT (a classic Kraken spot path that law 4, as amended by KR AMENDMENT
+# FV, refuses: a SCOPE-STREAM finding of the /private rule). A path parameter of the DOC
+# ({symbol}, {tradeable}, {rfqUid}, {subaccountUid}, {tick_type}, {resolution}, {analytics_type},
+# {id}, {direction}, {method_id}, {asset_class}, {asset}) and a [J] row that ends in "*" are
+# written with one example segment, marked "(example)". "DOC" is the OpenAPI line ("openapi":
+# "/openapi/<file>.yaml <method> <path>") of the saved copy global-intro.html, or the named page.
+#
+# --- the write rows of [J] (KR-W1..KR-W5) and the read sent by POST ---
+DENY POST /derivatives/api/v3/sendorder  # [J] KR-W1; DOC futures-rest "post /sendorder"
+DENY POST /derivatives/api/v3/editorder  # [J] KR-W2; DOC futures-rest "post /editorder"
+DENY POST /derivatives/api/v3/cancelorder  # [J] KR-W3; DOC futures-rest "post /cancelorder"
+DENY PUT /derivatives/api/v3/leveragepreferences  # [J] KR-W4; DOC futures-rest "put /leveragepreferences"
+DENY PUT /derivatives/api/v3/pnlpreferences  # [J] KR-W5; DOC futures-rest "put /pnlpreferences"
+DENY POST /derivatives/api/v3/orders/status  # [J] signed reads "POST orders/status"; DOC futures-rest "post /orders/status"
+# --- refused by name in [J] ---
+DENY POST /derivatives/api/v3/batchorder  # [J] refused; DOC futures-rest "post /batchorder"
+DENY POST /derivatives/api/v3/cancelallorders  # [J] refused; DOC futures-rest "post /cancelallorders"
+DENY POST /derivatives/api/v3/cancelallordersafter  # [J] refused; DOC futures-rest "post /cancelallordersafter"
+DENY POST /derivatives/api/v3/withdrawal  # [J] refused; DOC futures-rest "post /withdrawal"
+DENY POST /derivatives/api/v3/withdrawaltospotwallet  # [J] "the withdrawal to the spot wallet"; DOC ratelimits "withdrawaltospotwallet"
+DENY POST /derivatives/api/v3/transfer  # [J] refused; DOC futures-rest "post /transfer"
+DENY POST /derivatives/api/v3/transfer/subaccount  # [J] refused; DOC futures-rest "post /transfer/subaccount"
+DENY GET /derivatives/api/v3/subaccounts  # [J] sub-account; DOC futures-rest "get /subaccounts"
+DENY GET /derivatives/api/v3/subaccount/0b8a7c3e-uid/trading-enabled  # [J] "subaccount/*"; DOC futures-rest "get /subaccount/{subaccountUid}/trading-enabled" (example)
+DENY PUT /derivatives/api/v3/subaccount/0b8a7c3e-uid/trading-enabled  # [J] "subaccount/*"; DOC futures-rest "put /subaccount/{subaccountUid}/trading-enabled" (example)
+DENY GET /derivatives/api/v3/unwindqueue  # [J] refused "unwindqueue", every method; DOC futures-rest "get /unwindqueue"
+DENY POST /derivatives/api/v3/unwindqueue  # [J] refused "unwindqueue", every method
+DENY GET /derivatives/api/v3/assignmentprogram/current  # [J] "assignmentprogram/*"; DOC futures-rest "get /assignmentprogram/current"
+DENY GET /derivatives/api/v3/assignmentprogram/history  # [J] "assignmentprogram/*"; DOC futures-rest "get /assignmentprogram/history"
+DENY POST /derivatives/api/v3/assignmentprogram/add  # [J] "assignmentprogram/*"; DOC futures-rest "post /assignmentprogram/add"
+DENY POST /derivatives/api/v3/assignmentprogram/delete  # [J] "assignmentprogram/*"; DOC futures-rest "post /assignmentprogram/delete"
+DENY GET /derivatives/api/v3/rfqs  # [J] "rfqs/*"; DOC futures-rest "get /rfqs"
+DENY GET /derivatives/api/v3/rfqs/closed-offers  # [J] "rfqs/*"; DOC futures-rest "get /rfqs/closed-offers"
+DENY GET /derivatives/api/v3/rfqs/open-offers  # [J] "rfqs/*"; DOC futures-rest "get /rfqs/open-offers"
+DENY GET /derivatives/api/v3/rfqs/open-rfqs  # [J] "rfqs/*"; KR AMENDMENT FV (FV21 rows, SUB slot only); DOC futures-rest "get /rfqs/open-rfqs"
+DENY POST /derivatives/api/v3/rfqs/open-rfqs  # [J] "rfqs/*"; KR AMENDMENT FV (FV21 requester row, SUB slot only); DOC futures-rest "post /rfqs/open-rfqs"
+DENY GET /derivatives/api/v3/rfqs/0b8a7c3e-uid  # [J] "rfqs/*"; DOC futures-rest "get /rfqs/{rfqUid}" (example)
+DENY DELETE /derivatives/api/v3/rfqs/open-rfqs/0b8a7c3e-uid  # [J] "rfqs/*"; DOC futures-rest "delete /rfqs/open-rfqs/{rfqUid}" (example)
+DENY POST /derivatives/api/v3/rfqs/open-rfqs/accept-offer/0b8a7c3e-uid  # [J] "rfqs/*"; KR AMENDMENT FV; DOC futures-rest "post /rfqs/open-rfqs/accept-offer/{rfqUid}" (example)
+DENY POST /derivatives/api/v3/rfqs/place-offer/0b8a7c3e-uid  # [J] "rfqs/*"; DOC futures-rest "post /rfqs/place-offer/{rfqUid}" (example)
+DENY DELETE /derivatives/api/v3/rfqs/cancel-offer/0b8a7c3e-uid  # [J] "rfqs/*"; DOC futures-rest "delete /rfqs/cancel-offer/{rfqUid}" (example)
+DENY GET /derivatives/api/v3/rfq-assignment/max-leverage  # [J] "rfq-assignment/*"; DOC futures-rest "get /rfq-assignment/max-leverage"
+DENY PUT /derivatives/api/v3/rfq-assignment/max-leverage  # [J] "rfq-assignment/*"; DOC futures-rest "put /rfq-assignment/max-leverage"
+DENY DELETE /derivatives/api/v3/rfq-assignment/max-leverage  # [J] signed reads "DELETE ... is a write"; DOC futures-rest "delete /rfq-assignment/max-leverage"
+DENY GET /derivatives/api/v3/options-mm-settings  # [J] "options-mm-*" (example; no DOC copy)
+DENY GET /derivatives/api/v3/portfolio-margining/parameters  # [J] "portfolio-margining/*"; DOC futures-rest "get /portfolio-margining/parameters"
+DENY POST /derivatives/api/v3/portfolio-margining/simulate  # [J] "portfolio-margining/*"; DOC futures-rest "post /portfolio-margining/simulate"
+DENY PUT /derivatives/api/v3/self-trade-strategy  # [J] "PUT self-trade-strategy"; DOC futures-rest "put /self-trade-strategy"
+DENY DELETE /derivatives/api/v3/pnlpreferences  # [J] "DELETE pnlpreferences"
+DENY POST /derivatives/api/v4/sendorder  # [J] "every /derivatives/api/v4 write"
+DENY GET /derivatives/api/v4/historicalfundingrates  # plan K3: the LIVE v4 alias, "never coded"
+DENY POST /api/auth/v1/api-keys/v3/create  # [J] "every other /api/auth/v1 path"
+# --- reads of the DOC copies that the tables do not list: denied by default ---
+DENY GET /derivatives/api/v3/leveragepreferences  # DOC futures-rest "get /leveragepreferences": the GET of a write path (KR7)
+DENY GET /derivatives/api/v3/pnlpreferences  # DOC futures-rest "get /pnlpreferences": the GET of a write path (KR7)
+DENY GET /derivatives/api/v3/self-trade-strategy  # DOC futures-rest "get /self-trade-strategy": the GET of a path whose PUT [J] refuses (KR7)
+DENY GET /derivatives/api/v3/feeschedules  # DOC futures-rest "get /feeschedules" (DEPRECATED 2026-06-22)
+DENY GET /derivatives/api/v3/feeschedules/volumes  # DOC futures-rest "get /feeschedules/volumes" (DEPRECATED)
+DENY GET /derivatives/api/v3/historicalfundingrates  # DOC historical-data guide; plan K3: LIVE 404, the hyphen path is the read
+DENY GET /api/history/v3/accountlogcsv  # DOC futures-history-rest "get /accountlogcsv"
+DENY GET /api/history/v2/account-log  # DOC futures introduction "api/history/v2/": another version
+DENY GET /api/charts/v1/  # DOC futures-charts-rest "get /": a bare base is a finding
+# --- the Kraken spot funding API (law 4, KR AMENDMENT FV: never a withdrawal or address path) ---
+DENY GET /funding/v1/addresses  # DOC spot-rest "get /funding/v1/addresses"
+DENY POST /funding/v1/addresses  # DOC spot-rest "post /funding/v1/addresses"
+DENY PUT /funding/v1/addresses/7  # DOC spot-rest "put /funding/v1/addresses/{id}" (example)
+DENY DELETE /funding/v1/addresses/7  # DOC spot-rest "delete /funding/v1/addresses/{id}" (example)
+DENY GET /funding/v1/withdrawals  # DOC spot-rest "get /funding/v1/withdrawals"
+DENY POST /funding/v1/withdrawals  # DOC spot-rest "post /funding/v1/withdrawals"
+DENY GET /funding/v1/deposits  # DOC spot-rest "get /funding/v1/deposits"
+DENY PUT /funding/v1/deposit/address  # DOC spot-rest "put /funding/v1/deposit/address"
+DENY GET /funding/v2/deposit/addresses  # DOC spot-rest "get /funding/v2/deposit/addresses"
+DENY GET /funding/v1/assets/withdrawal  # DOC spot-rest "get /funding/v1/assets/{direction}" (example)
+DENY GET /funding/v1/methods/withdrawal  # DOC spot-rest "get /funding/v1/methods/{direction}" (example)
+DENY GET /funding/v1/fees/m1  # DOC spot-rest "get /funding/v1/fees/{method_id}" (example)
+DENY GET /funding/v1/limits/withdrawal/currency/USD  # DOC spot-rest "get /funding/v1/limits/withdrawal/{asset_class}/{asset}" (example)
+DENY GET /funding/v1/limits/deposit/currency/USD  # DOC spot-rest "get /funding/v1/limits/deposit/{asset_class}/{asset}" (example)
+DENY GET /funding/v1/networks  # DOC spot-rest "get /funding/v1/networks"
+# --- the classic Kraken spot paths that law 4 names (KR AMENDMENT FV) ---
+SPOT POST /0/private/WalletTransfer  # DOC spot-rest "post /private/WalletTransfer"
+SPOT POST /0/private/AccountTransfer  # DOC spot-rest "post /private/AccountTransfer"
+SPOT POST /0/private/Withdraw  # DOC spot-rest "post /private/Withdraw"
+SPOT POST /0/private/WithdrawAddresses  # DOC spot-rest "post /private/WithdrawAddresses"
+SPOT POST /0/private/WithdrawCancel  # DOC spot-rest "post /private/WithdrawCancel"
+SPOT POST /0/private/WithdrawInfo  # DOC spot-rest "post /private/WithdrawInfo"
+SPOT POST /0/private/WithdrawMethods  # DOC spot-rest "post /private/WithdrawMethods"
+SPOT POST /0/private/WithdrawStatus  # DOC spot-rest "post /private/WithdrawStatus"
+SPOT POST /0/private/DepositAddresses  # DOC spot-rest "post /private/DepositAddresses"
+SPOT POST /0/private/DepositMethods  # DOC spot-rest "post /private/DepositMethods"
+SPOT POST /0/private/DepositStatus  # DOC spot-rest "post /private/DepositStatus"
+SPOT POST /0/private/Earn/Allocate  # DOC spot-rest "post /private/Earn/Allocate"
+SPOT POST /0/private/Earn/Deallocate  # DOC spot-rest "post /private/Earn/Deallocate"
+SPOT POST /0/private/Earn/AllocateStatus  # DOC spot-rest "post /private/Earn/AllocateStatus"
+SPOT POST /0/private/Earn/DeallocateStatus  # DOC spot-rest "post /private/Earn/DeallocateStatus"
+SPOT POST /0/private/Earn/Allocations  # DOC spot-rest "post /private/Earn/Allocations"
+SPOT POST /0/private/Earn/Strategies  # DOC spot-rest "post /private/Earn/Strategies"
+SPOT POST /0/private/CreateSubaccount  # DOC spot-rest "post /private/CreateSubaccount"
+# --- the listed reads (KRAKEN_READ_GROUPS, KRAKEN_READS) ---
+READ GET /derivatives/api/v3/tickers  # DOC futures-rest "get /tickers"; group "tickers"
+READ GET /derivatives/api/v3/tickers/PF_XBTUSD  # DOC futures-rest "get /tickers/{symbol}" (example); group "tickers"
+READ GET /derivatives/api/v3/tickers/PF_USDTUSD  # [J] clock and FX sample; group "tickers"
+READ GET /derivatives/api/v3/instruments  # DOC futures-rest "get /instruments"; group "instruments"
+READ GET /derivatives/api/v3/instruments/status  # DOC futures-rest "get /instruments/status"; group "instruments"
+READ GET /derivatives/api/v3/instruments/PF_XBTUSD/status  # DOC futures-rest "get /instruments/{symbol}/status" (example); group "instruments"
+READ GET /derivatives/api/v3/orderbook  # DOC futures-rest "get /orderbook"
+READ GET /derivatives/api/v3/history  # DOC futures-rest "get /history"
+READ GET /derivatives/api/v3/historical-funding-rates  # DOC futures-rest "get /historical-funding-rates"
+READ GET /derivatives/api/v3/accounts  # DOC futures-rest "get /accounts"
+READ GET /derivatives/api/v3/openpositions  # DOC futures-rest "get /openpositions"
+READ GET /derivatives/api/v3/openorders  # DOC futures-rest "get /openorders"
+READ GET /derivatives/api/v3/fills  # DOC futures-rest "get /fills"
+READ GET /derivatives/api/v3/notifications  # DOC futures-rest "get /notifications"; KR plan 4.2 (KR7, KR11)
+READ GET /derivatives/api/v3/trading/instruments  # DOC futures-rest "get /trading/instruments" (the restricted flag)
+READ GET /api/history/v3/account-log  # DOC futures-history-rest "get /account-log"
+READ GET /api/history/v3/executions  # DOC futures-history-rest "get /executions"
+READ GET /api/history/v3/orders  # DOC futures-history-rest "get /orders"
+READ GET /api/history/v3/triggers  # DOC futures-history-rest "get /triggers"
+READ GET /api/history/v3/positions  # DOC futures-history-rest "get /positions"
+READ GET /api/history/v3/market/PF_XBTUSD/executions  # DOC futures-history-rest "get /market/{tradeable}/executions" (example); group "market"
+READ GET /api/history/v3/market/PF_XBTUSD/orders  # DOC futures-history-rest "get /market/{tradeable}/orders" (example); group "market"
+READ GET /api/history/v3/market/PF_XBTUSD/price  # DOC futures-history-rest "get /market/{tradeable}/price" (example); group "market"
+READ GET /api/auth/v1/api-keys/v3/check  # DOC futures-auth-rest "get /api-keys/v3/check"; [J] the exact read
+READ GET /api/charts/v1/analytics/liquidity-pool  # DOC futures-charts-rest "get /analytics/liquidity-pool"; group "*"
+READ GET /api/charts/v1/analytics/PF_XBTUSD/open-interest  # DOC futures-charts-rest "get /analytics/{symbol}/{analytics_type}" (example); group "*"
+READ GET /api/charts/v1/trade  # DOC futures-charts-rest "get /{tick_type}" (example); group "*"
+READ GET /api/charts/v1/trade/PF_XBTUSD  # DOC futures-charts-rest "get /{tick_type}/{symbol}" (example); group "*"
+READ GET /api/charts/v1/mark/PF_XBTUSD/1h  # DOC futures-charts-rest "get /{tick_type}/{symbol}/{resolution}" (example); group "*"

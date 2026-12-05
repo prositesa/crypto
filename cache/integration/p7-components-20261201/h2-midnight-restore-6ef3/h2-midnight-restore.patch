@@ -1,0 +1,50 @@
+diff --git a/tests/hardening/h2/test_power_cut.py b/tests/hardening/h2/test_power_cut.py
+index 140472c7e65d..25a055ff46ef 100644
+--- a/tests/hardening/h2/test_power_cut.py
++++ b/tests/hardening/h2/test_power_cut.py
+@@ -51,6 +51,7 @@
+ from trader_domain.outage_model import BootClass, classify_boot
+ from trader_domain.risk_book import RiskScope
+ from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_inputs import RealizedResult
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_state import (
+     DAY_NS,
+@@ -244,6 +245,13 @@
+         _income("REALIZED_PNL", "-30", midnight, "p-1"),  # exactly 00:00:00.000 of D+1
+         _income("COMMISSION", "-1", midnight + 10 * MINUTE_NS, "c-1"),
+     )
++    closed_at_midnight = RealizedResult(
++        event_id="closed-p-1",
++        book=RiskBook.SIMULATION,
++        venue=VenueId.BINANCE,
++        at_ns=midnight,
++        pnl_net=D(-31),  # The close p-1 and its allocated commission c-1.
++    )
+     committed: list[StateTransition] = []
+     loaded: list[tuple[str, bool, bool, bool, bool, tuple[str, ...]]] = []
+     restore_attempts: list[dict[str, object]] = []
+@@ -292,6 +300,7 @@
+             unrealized_now=D(-10),
+             unrealized_at_midnight=D(5),
+             income=rows,
++            realized_results=(closed_at_midnight,),
+         )
+ 
+     def load(at: int) -> StateTransition:
+@@ -330,9 +339,12 @@
+     assert state.status is StateStatus.RESTORED
+     assert state.day.day_key == midnight // DAY_NS  # today, by the exchange-corrected clock
+     assert state.ledger.equity == D(957)
+-    # The day start is 1003 (wallet 998 at 00:00 plus 5 unrealised): the loss booked at
+-    # exactly 00:00 counts against today's limit and never vanishes into a new baseline.
+-    assert state.day.loss(state.ledger.nav) == Fraction(46, 1003)
++    opening_equity = state.day.start_equity
++    assert opening_equity is not None
++    assert opening_equity == D(1003)  # Wallet 998 at 00:00 plus 5 unrealised.
++    assert state.day.loss(state.ledger.nav) == Fraction(31, 1003)
++    marked_drop = Fraction(opening_equity - state.ledger.equity) / Fraction(opening_equity)
++    assert marked_drop == Fraction(46, 1003)
+     assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))
+ 
+ 

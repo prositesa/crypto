@@ -1,0 +1,148 @@
+{
+  "status": "CANDIDATE_ONLY_UNREVIEWED_BEHAVIOR_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_static162_sha256": "8b8915f4b4c9cb379e6eb4f55abb130733751c5f7670861bba928fc248403ace",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "d98ece9c039055981f31005c4366a867e8a92bf68e8cbd86b684a01ea7ef6a84",
+      "bytes": 147184
+    },
+    "candidate.patch": {
+      "sha256": "bbab60413a552c5a06511864fdbee6b0ff92bebc0a2bdef94aa1b6f5dfb8eda1",
+      "bytes": 22746
+    },
+    "dependency-fix.patch": {
+      "sha256": "bf10da407733417e9525af6e68bee488b32f75fcf0352fb3e2b94d8c02d9c84d",
+      "bytes": 12508
+    },
+    "reexport_controls.json": {
+      "sha256": "87b8761d9db2613b1fb1ad25b2f317c8d473ffb52a9d2e67abe32a543a8204bf",
+      "bytes": 1922905
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "69db51aeaee5fefb1f328687d2147336c3fae671f2705dc065225a182c20df54",
+      "bytes": 2966
+    }
+  },
+  "measured_review_causes": [
+    "The valid actual905 PowerAlive/BaseModel class uses an outer external field_validator and innermost bare classmethod. Requiring the whole outer class to be plain and its method decorator stack to have length one overpropagated UNKNOWN into Protocol annotations.",
+    "Class forwarding omitted deferred method annotation dependencies. An actual later __annotations__ read can evaluate a factory returning the proved Enum member, and the original alias mutation proof must see that class dependency."
+  ],
+  "repair": {
+    "fresh_function_builtin_step": "Only a lexically unshadowed bare classmethod, staticmethod or property that is the innermost decorator of the actual fresh FunctionDef/AsyncFunctionDef receives the method-metadata proof. This step is independent of the enclosing class and outer decorators. Literal defaults/kwdefaults, no type parameters, and existing closed annotations remain required, except explicit __future__.annotations retains strings.",
+    "other_creation_effects": "Every other decorator, field call, default, base and metaclass expression remains separately analyzed. Actual implicit base/metaclass expressions enter the original optional class-call query; only the existing unshadowed builtin_base object/type primitive is newly reused there. No external BaseModel/pydantic/project name exemption was added.",
+    "deferred_method_metadata": "Without explicit future annotations, all method parameter kinds and the return annotation retain their reference/call dependencies. Explicit annotation metadata hooks retain UNKNOWN without interpreting hook bodies. Actual alias mutation/escape is still decided by the full original source_binding.",
+    "future_method_use": "A finite actual class-alias use analysis reuses assignment alias propagation and original source_local_escapes, excludes annotation ASTs and ordinary future bodies as immediate execution, and identifies actual call/store/escape or class-hook uses. The forwarding key carries this use bit. Only a real consumer activates future method dependency/unknown-call capability; body return values, branches and functions are never interpreted. This preserves the old162 stacked-identity/builtin actual-method-call negative and unused/type-only positives.",
+    "future_strings": "An explicit module-level from __future__ import annotations keeps annotation expressions as strings. It does not hide concrete defaults, hooks or other class-creation effects."
+  },
+  "scope": {
+    "no_function_or_annotation_interpreter": true,
+    "no_name_path_STOP_BaseModel_project_waiver": true,
+    "no_original_default_binding_semantic_change": true,
+    "all_old162_case_objects_and_expectations_unchanged": true,
+    "strict_actual905_map_533_entries_unchanged": true,
+    "all_earlier_packets_unchanged": true,
+    "no_live_workflow_or_P12_frozen_tree_edits": true
+  },
+  "ast_scope": {
+    "only_changed_findings_helpers": [
+      "source_binding",
+      "source_reexport_safe"
+    ],
+    "new_local_helper": "source_reexport_safe.class_used",
+    "default_source_binding_AST_unchanged_after_removing_optional_query_and_query_local_method_metadata": "PASS",
+    "all_other_original_source_binding_local_proofs_AST_unchanged": "PASS",
+    "all_other_module_AST_identical_to_frozen8b": "PASS"
+  },
+  "controls": {
+    "total": 190,
+    "preserved_prior": 162,
+    "added": 28,
+    "added_names": [
+      "innermost_builtin_metadata_is_independent_of_external_base_and_outer_decorator",
+      "external_outer_metadata_does_not_execute_ordinary_future_enum_body",
+      "fresh_builtin_step_does_not_prove_unknown_outer_decorator",
+      "unknown_inner_decorator_does_not_supply_a_fresh_builtin_input",
+      "local_base_hook_dependency_is_separate_from_fresh_method_metadata",
+      "unused_local_base_hook_class_remains_valid",
+      "local_metaclass_dependency_is_separate_from_fresh_method_metadata",
+      "unused_local_metaclass_binding_remains_valid",
+      "existing_builtin_base_primitive_preserves_valid_method_metadata",
+      "deferred_return_annotation_actual_read_then_member_mutation",
+      "deferred_return_annotation_unused_declaration_is_valid",
+      "deferred_annotation_member_alias_mutation_uses_original_binding",
+      "deferred_annotation_member_alias_stored_without_mutation_is_valid",
+      "deferred_annotation_mapping_escape_uses_original_binding",
+      "deferred_argument_annotation_actual_member_mutation",
+      "deferred_posonly_annotation_actual_member_mutation",
+      "deferred_kwonly_annotation_actual_member_mutation",
+      "deferred_vararg_annotation_actual_member_mutation",
+      "deferred_kwarg_annotation_actual_member_mutation",
+      "deferred_async_method_return_annotation_actual_member_mutation",
+      "deferred_symbolic_member_annotation_is_a_real_dependency",
+      "ordinary_uncalled_future_method_body_is_not_annotation_execution",
+      "explicit_future_string_return_annotation_read_does_not_call_factory",
+      "explicit_future_string_method_metadata_is_not_a_factory_call",
+      "explicit_future_strings_do_not_hide_concrete_default_capture",
+      "explicit_metadata_hook_dependency_actual_annotations_mutation",
+      "explicit_metadata_hook_unused_declaration_remains_valid",
+      "actual_frozen35b_905da_full_poweralive_protocol_dependency_context"
+    ],
+    "expected_positive_count": 74,
+    "expected_negative_count": 116,
+    "actual_context": "The last case embeds the exact unchanged strict905 module values and exact original35b test source; its strict callback refuses unresolved keys rather than defaulting them to None. The original P12 actual context/controls remain required and unchanged.",
+    "expectations": "Source expectations only; no behavior was executed."
+  },
+  "controller_delta": {
+    "candidate_and_controls_pins": "Updated to exact final source and190 control bytes.",
+    "strict_modules": "One optional bool TypedDict field and local callback assertion for the added exact actual905 context. Old162 source/expectations remain unchanged and their read callback result is unchanged."
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 734,
+    "old162_object_equality": "PASS",
+    "all_other_AST_scope": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "bbab60413a552c5a06511864fdbee6b0ff92bebc0a2bdef94aa1b6f5dfb8eda1",
+        "bytes": 22746,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "dependency-fix.patch",
+        "sha256": "bf10da407733417e9525af6e68bee488b32f75fcf0352fb3e2b94d8c02d9c84d",
+        "bytes": 12508,
+        "apply_check": "PASS"
+      }
+    ],
+    "ruff": "UNRUN on these exact bytes; Root approved original helper-binding/controller profiles required.",
+    "mypy": "UNRUN on these exact bytes; Root controller strict mypy required.",
+    "guard_controls": "UNRUN",
+    "actual35b_case277": "UNRUN",
+    "Linux_B_A": "UNRUN"
+  },
+  "operational_facts": {
+    "shell_launch_failure": "One CreateProcessWithLogonW failed:2 occurred before process creation. No script or behavior ran in that failed invocation. The bounded use delta was applied with the owned-file apply_patch tool; a subsequent narrow hash/compile invocation succeeded.",
+    "runtime_sessions": "No Linux/SSH/native/guard/control execution. All source-only shell sessions were awaited to terminal."
+  },
+  "annotation_authority": {
+    "root_verified_primary_sources": [
+      "https://docs.python.org/3.14/library/annotationlib.html",
+      "https://peps.python.org/pep-0649/"
+    ],
+    "used_fact": "Default Python3.14 annotation evaluation is deferred until access; explicit future annotations keeps string semantics. No older numeric annotationlib format examples were used."
+  },
+  "history": {
+    "frozen8b_sourceproof_sha256": "144280c45b1729ddbb01e180b7d10f7d190d13e8d7a91b7f9c3ed501e6ee3dc7",
+    "historical_results": "Historical exact-pin results remain unchanged; no old static, review or runtime result is relabelled as this successor result."
+  },
+  "remaining": {
+    "review": "The same independent reviewer must review this exact successor. C0 is not achieved.",
+    "static": "Root correct workflow helper-binding and controller profile must run on these final bytes.",
+    "qualification": "P12 one composition owner must preserve old359 plus old162 and qualify this helper/controller with strict actual905 context on the same combined B, then A only after B GREEN."
+  }
+}

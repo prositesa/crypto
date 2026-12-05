@@ -1,0 +1,1726 @@
+{
+  "exit": 1,
+  "diagnostics": [
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 105,
+        "row": 46
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 46
+      },
+      "message": "Line too long (104 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 46,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "TRY301",
+      "end_location": {
+        "column": 34,
+        "row": 94
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 17,
+        "row": 94
+      },
+      "message": "Abstract `raise` to an inner function",
+      "name": "raise-within-try",
+      "noqa_row": 94,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+    },
+    {
+      "cell": null,
+      "code": "TRY300",
+      "end_location": {
+        "column": 26,
+        "row": 95
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 13,
+        "row": 95
+      },
+      "message": "Consider moving this statement to an `else` block",
+      "name": "try-consider-else",
+      "noqa_row": 95,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+    },
+    {
+      "cell": null,
+      "code": "TRY300",
+      "end_location": {
+        "column": 47,
+        "row": 187
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader\\sys\\service\\paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 21,
+        "row": 187
+      },
+      "message": "Consider moving this statement to an `else` block",
+      "name": "try-consider-else",
+      "noqa_row": 187,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 54,
+        "row": 25
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader_domain\\calibration_reference.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Annotated",
+            "end_location": {
+              "column": 44,
+              "row": 12
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 26
+            },
+            "location": {
+              "column": 1,
+              "row": 25
+            }
+          },
+          {
+            "content": "    from trader_domain.exec_journal import DispatchRecord\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 40,
+        "row": 25
+      },
+      "message": "Move application import `trader_domain.exec_journal.DispatchRecord` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 25,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 46,
+        "row": 30
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader_domain\\calibration_reference.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Annotated",
+            "end_location": {
+              "column": 44,
+              "row": 12
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 31
+            },
+            "location": {
+              "column": 1,
+              "row": 30
+            }
+          },
+          {
+            "content": "    from trader_domain.venue_core import CoreFill, CoreFillAudit\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 38,
+        "row": 30
+      },
+      "message": "Move application import `trader_domain.venue_core.CoreFill` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 30,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 61,
+        "row": 30
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader_domain\\calibration_reference.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Annotated",
+            "end_location": {
+              "column": 44,
+              "row": 12
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 31
+            },
+            "location": {
+              "column": 1,
+              "row": 30
+            }
+          },
+          {
+            "content": "    from trader_domain.venue_core import CoreFill, CoreFillAudit\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 48,
+        "row": 30
+      },
+      "message": "Move application import `trader_domain.venue_core.CoreFillAudit` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 30,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 47,
+        "row": 31
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\src\\trader_domain\\calibration_reference.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "from typing import TYPE_CHECKING, Annotated",
+            "end_location": {
+              "column": 44,
+              "row": 12
+            },
+            "location": {
+              "column": 1,
+              "row": 12
+            }
+          },
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 32
+            },
+            "location": {
+              "column": 1,
+              "row": 31
+            }
+          },
+          {
+            "content": "    from trader_domain.venues import InstrumentKey\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 34,
+        "row": 31
+      },
+      "message": "Move application import `trader_domain.venues.InstrumentKey` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 31,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 109,
+        "row": 55
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 55
+      },
+      "message": "Line too long (108 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 55,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "FBT003",
+      "end_location": {
+        "column": 82,
+        "row": 76
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 77,
+        "row": 76
+      },
+      "message": "Boolean positional value in function call",
+      "name": "boolean-positional-value-in-call",
+      "noqa_row": 76,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+    },
+    {
+      "cell": null,
+      "code": "FBT003",
+      "end_location": {
+        "column": 46,
+        "row": 77
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 41,
+        "row": 77
+      },
+      "message": "Boolean positional value in function call",
+      "name": "boolean-positional-value-in-call",
+      "noqa_row": 77,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+    },
+    {
+      "cell": null,
+      "code": "FBT003",
+      "end_location": {
+        "column": 54,
+        "row": 133
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 50,
+        "row": 133
+      },
+      "message": "Boolean positional value in function call",
+      "name": "boolean-positional-value-in-call",
+      "noqa_row": 133,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+    },
+    {
+      "cell": null,
+      "code": "FBT003",
+      "end_location": {
+        "column": 88,
+        "row": 133
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 83,
+        "row": 133
+      },
+      "message": "Boolean positional value in function call",
+      "name": "boolean-positional-value-in-call",
+      "noqa_row": 133,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+    },
+    {
+      "cell": null,
+      "code": "FBT003",
+      "end_location": {
+        "column": 63,
+        "row": 138
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 58,
+        "row": 138
+      },
+      "message": "Boolean positional value in function call",
+      "name": "boolean-positional-value-in-call",
+      "noqa_row": 138,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 105,
+        "row": 153
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 153
+      },
+      "message": "Line too long (104 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 153,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 58,
+        "row": 169
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert ref.reasons == ()\n    assert ref.estimate is not None\n",
+            "end_location": {
+              "column": 1,
+              "row": 170
+            },
+            "location": {
+              "column": 1,
+              "row": 169
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 169
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 169,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 58,
+        "row": 198
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert observed.reasons\n    assert observed.estimate is None\n",
+            "end_location": {
+              "column": 1,
+              "row": 199
+            },
+            "location": {
+              "column": 1,
+              "row": 198
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 198
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 198,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 79,
+        "row": 219
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert result.estimate is not None\n    assert result.estimate.status == \"UNKNOWN\"\n",
+            "end_location": {
+              "column": 1,
+              "row": 220
+            },
+            "location": {
+              "column": 1,
+              "row": 219
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 219
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 219,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 77,
+        "row": 220
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert result.estimate.terms is None\n    assert result.model_quote_cost is None\n",
+            "end_location": {
+              "column": 1,
+              "row": 221
+            },
+            "location": {
+              "column": 1,
+              "row": 220
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 220
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 220,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 61,
+        "row": 238
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert joined.fill is None\n    assert joined.fill_audit is None\n",
+            "end_location": {
+              "column": 1,
+              "row": 239
+            },
+            "location": {
+              "column": 1,
+              "row": 238
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 238
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 238,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 88,
+        "row": 248
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert joined.fill is None\n    assert CostReferenceReason.RESULT_UNKNOWN in joined.reasons\n",
+            "end_location": {
+              "column": 1,
+              "row": 249
+            },
+            "location": {
+              "column": 1,
+              "row": 248
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 248
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 248,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 88,
+        "row": 250
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert missing.fill is None\n    assert CostReferenceReason.FILL_MISSING in missing.reasons\n",
+            "end_location": {
+              "column": 1,
+              "row": 251
+            },
+            "location": {
+              "column": 1,
+              "row": 250
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 250
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 250,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 86,
+        "row": 260
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert joined.fill is None\n    assert CostReferenceReason.FILL_MISSING in joined.reasons\n",
+            "end_location": {
+              "column": 1,
+              "row": 261
+            },
+            "location": {
+              "column": 1,
+              "row": 260
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 260
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 260,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 58,
+        "row": 271
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert ref.reasons == ()\n    assert ref.estimate is not None\n",
+            "end_location": {
+              "column": 1,
+              "row": 272
+            },
+            "location": {
+              "column": 1,
+              "row": 271
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 271
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 271,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 95,
+        "row": 272
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert ref.dispatch.side is Side.BUY\n    assert ref.inputs.request.side is PositionDirection.LONG\n",
+            "end_location": {
+              "column": 1,
+              "row": 273
+            },
+            "location": {
+              "column": 1,
+              "row": 272
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 272
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 272,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 95,
+        "row": 282
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert joined.fill is None\n    assert CostReferenceReason.FILL_CONTEXT_MISMATCH in joined.reasons\n",
+            "end_location": {
+              "column": 1,
+              "row": 283
+            },
+            "location": {
+              "column": 1,
+              "row": 282
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 282
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 282,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 58,
+        "row": 292
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert ref.reasons == ()\n    assert ref.estimate is not None\n",
+            "end_location": {
+              "column": 1,
+              "row": 293
+            },
+            "location": {
+              "column": 1,
+              "row": 292
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 292
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 292,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 61,
+        "row": 308
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\domain\\test_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert joined.fill is None\n    assert joined.fill_audit is None\n",
+            "end_location": {
+              "column": 1,
+              "row": 309
+            },
+            "location": {
+              "column": 1,
+              "row": 308
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 308
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 308,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 77,
+        "row": 29
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "from __future__ import annotations\n\nimport asyncio\nfrom contextlib import contextmanager\nfrom threading import Event\nfrom typing import TYPE_CHECKING\n\nimport pytest\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.domain.test_calibration_reference import (\n    DECISION_NS,\n    PAYLOAD_BYTES,\n    reference,\n    result_data,\n)\nfrom tests.unit.learn.runtime.test_calibration_custody import owner\nfrom trader.store.connection import WriterConnection\nfrom trader.store.writer_thread import WriterThread\nfrom trader.sys.service.paper_calibration_reference import (\n    PAPER_COST_REFERENCE_V1,\n    PaperCalibrationReferences,\n)\nfrom trader_domain.calibration_reference import (\n    CalibrationSourceCut,\n    CostReferenceReason,\n    ProspectiveCostReference,\n    join_cost_reference,\n    prepare_cost_reference,\n)\nfrom trader_domain.clock import NS_PER_MS, ManualClock\nfrom trader_domain.paper_ports import PaperSaved, PaperTransition\nfrom trader_domain.paper_results import PaperResultBatch, PaperResultQuality\n\n",
+            "end_location": {
+              "column": 1,
+              "row": 31
+            },
+            "location": {
+              "column": 1,
+              "row": 3
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 1,
+        "row": 3
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 3,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 112,
+        "row": 53
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 53
+      },
+      "message": "Line too long (111 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 53,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 57,
+        "row": 55
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "        assert type(audit) is int\n        assert type(steps) is int\n",
+            "end_location": {
+              "column": 1,
+              "row": 56
+            },
+            "location": {
+              "column": 1,
+              "row": 55
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 9,
+        "row": 55
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 55,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 102,
+        "row": 60
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 60
+      },
+      "message": "Line too long (101 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 60,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 68,
+        "row": 65
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert saved.reference == original\n    assert saved.audit_sequence > 0\n",
+            "end_location": {
+              "column": 1,
+              "row": 66
+            },
+            "location": {
+              "column": 1,
+              "row": 65
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 65
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 65,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 105,
+        "row": 72
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 72
+      },
+      "message": "Line too long (104 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 72,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 112,
+        "row": 74
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 74
+      },
+      "message": "Line too long (111 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 74,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 62,
+        "row": 75
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "        assert replay == saved\n        assert counts(reopened) == (1, 0)\n",
+            "end_location": {
+              "column": 1,
+              "row": 76
+            },
+            "location": {
+              "column": 1,
+              "row": 75
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 9,
+        "row": 75
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 75,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 107,
+        "row": 83
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 83
+      },
+      "message": "Line too long (106 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 83,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 84
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 84
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 84,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 102,
+        "row": 86
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 86
+      },
+      "message": "Line too long (101 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 86,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 66,
+        "row": 87
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert publisher.receipt == saved\n    assert counts(owner) == (1, 0)\n",
+            "end_location": {
+              "column": 1,
+              "row": 88
+            },
+            "location": {
+              "column": 1,
+              "row": 87
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 87
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 87,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 107,
+        "row": 93
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 93
+      },
+      "message": "Line too long (106 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 93,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 55,
+        "row": 95
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert replay == saved\n    assert counts(owner) == (1, 0)\n",
+            "end_location": {
+              "column": 1,
+              "row": 96
+            },
+            "location": {
+              "column": 1,
+              "row": 95
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 95
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 95,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 102,
+        "row": 105
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 105
+      },
+      "message": "Line too long (101 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 105,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 106,
+        "row": 126
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 126
+      },
+      "message": "Line too long (105 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 126,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 63,
+        "row": 136
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert publisher.receipt is None\n    assert not publisher.pending\n",
+            "end_location": {
+              "column": 1,
+              "row": 137
+            },
+            "location": {
+              "column": 1,
+              "row": 136
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 136
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 136,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 106,
+        "row": 147
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 147
+      },
+      "message": "Line too long (105 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 147,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 67,
+        "row": 157
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert publisher.receipt is not None\n    assert not publisher.pending\n",
+            "end_location": {
+              "column": 1,
+              "row": 158
+            },
+            "location": {
+              "column": 1,
+              "row": 157
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 157
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 157,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 107,
+        "row": 186
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 186
+      },
+      "message": "Line too long (106 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 186,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 61,
+        "row": 191
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert operation.completed\n    assert operation.result == saved\n",
+            "end_location": {
+              "column": 1,
+              "row": 192
+            },
+            "location": {
+              "column": 1,
+              "row": 191
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 191
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 191,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 69,
+        "row": 192
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert operation.error is caught.value\n    assert not operation.pending\n",
+            "end_location": {
+              "column": 1,
+              "row": 193
+            },
+            "location": {
+              "column": 1,
+              "row": 192
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 192
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 192,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 104,
+        "row": 202
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 202
+      },
+      "message": "Line too long (103 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 202,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 66,
+        "row": 204
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert publisher.receipt is saved\n    assert counts(owner) == (1, 0)\n",
+            "end_location": {
+              "column": 1,
+              "row": 205
+            },
+            "location": {
+              "column": 1,
+              "row": 204
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 204
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 204,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 107,
+        "row": 228
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 228
+      },
+      "message": "Line too long (106 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 228,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 91,
+        "row": 267
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "        assert operation.completed and operation.result == saved\n        assert not operation.pending\n",
+            "end_location": {
+              "column": 1,
+              "row": 268
+            },
+            "location": {
+              "column": 1,
+              "row": 267
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 9,
+        "row": 267
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 267,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 62,
+        "row": 282
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert model.reasons == ()\n    assert model.estimate is not None\n",
+            "end_location": {
+              "column": 1,
+              "row": 283
+            },
+            "location": {
+              "column": 1,
+              "row": 282
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 282
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 282,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 104,
+        "row": 284
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 284
+      },
+      "message": "Line too long (103 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 284,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 79,
+        "row": 287
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert operation.completed and operation.error is None\n    assert loaded == saved\n",
+            "end_location": {
+              "column": 1,
+              "row": 288
+            },
+            "location": {
+              "column": 1,
+              "row": 287
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 287
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 287,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 110,
+        "row": 297
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 297
+      },
+      "message": "Line too long (109 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 297,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 61,
+        "row": 307
+      },
+      "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\tests\\unit\\service\\test_paper_calibration_reference.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    assert joined.fill is None\n    assert joined.fill_audit is None\n",
+            "end_location": {
+              "column": 1,
+              "row": 308
+            },
+            "location": {
+              "column": 1,
+              "row": 307
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 5,
+        "row": 307
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 307,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    }
+  ]
+}

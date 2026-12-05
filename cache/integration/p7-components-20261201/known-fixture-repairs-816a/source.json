@@ -1,0 +1,32 @@
+{
+  "schema": "p7-known-fixture-repairs.v1",
+  "head": "3266ee58b94d099367d23908d226bf24a1c220d7",
+  "tree": "df2f3ac64e4db60487ecad497d2a0eff556a5514",
+  "base": "816a152cd50eb48ceba9b894dfcc397fba3f4e7e",
+  "branch": "codex/p7-known-fixture-repairs-816a-20261203",
+  "remote_head": "3266ee58b94d099367d23908d226bf24a1c220d7",
+  "source_status": "CLEAN",
+  "paths": [
+    "tests/architecture/test_tripwires.py",
+    "tests/hardening/h2/test_power_cut.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/service/test_brain_account_context_v3.py",
+    "tests/unit/service/canary_status_fixture.py",
+    "tests/unit/service/test_brain_canary_schedule.py",
+    "tests/unit/service/test_brain_current_status.py",
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/closure-plan.md"
+  ],
+  "production_source_changes": false,
+  "frozen_running_product": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "frozen_product_clean": true,
+  "checks": {
+    "compile": "PASS7",
+    "ruff_no_cache": "PASS7",
+    "ruff_format": "PASS7",
+    "mypy_strict_normal_no_incremental": "PASS7"
+  },
+  "prior_ruff_cache_failure": "EXIT2_OS_CACHE_ACCESS_DENIED; same rules passed with --no-cache",
+  "runtime": "UNRUN",
+  "phase_accepted": false
+}

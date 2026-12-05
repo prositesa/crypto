@@ -16,6 +16,7 @@ from tests.unit.config.test_e11_control_keys import DEFAULTS as PHASE_5_CONTROL_
 from tests.unit.config.test_execution_keys import DEFAULTS as PHASE_5_ENTRY_DEFAULTS
 from tests.unit.config.test_journal_keys import EXPECTED as PHASE_5_JOURNAL_DEFAULTS
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
+from tests.unit.config.test_learning_rollback_registry import LEARN_ROLLBACK_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
 from tests.unit.config.test_protection_keys import DEFAULTS as PHASE_5_PROTECTION_DEFAULTS
 from tests.unit.config.test_recon_keys import EXPECTED as PHASE_5_RECON_DEFAULTS
@@ -339,6 +340,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(PHASE_5_STREAM_DEFAULTS)  # Phase 5 task E9: typed in test_stream_keys.py
     covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # Phase 5 task E12: test_protection_keys.py
     covered |= set(PHASE_5_RECON_DEFAULTS)  # Phase 5 task E13: test_recon_keys.py
+    covered |= set(LEARN_ROLLBACK_DEFAULTS)  # Learning PLAN5.7/section7: eight H defaults.
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
         k.RUNTIME_HEARTBEAT_INTERVAL_S.name,

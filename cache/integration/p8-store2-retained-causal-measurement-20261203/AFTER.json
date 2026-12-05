@@ -1,0 +1,130 @@
+{
+  "state": "SEALED_NONQUALIFYING_DIAGNOSTIC_RED",
+  "created_utc": "2026-12-03T16:48:04.985329+00:00",
+  "label": "DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-store2-retained-causal-20261203",
+    "head": "6e319eb25c7686517aee95a7c51fbc5be17ad112",
+    "tree": "4c848346ea2d94775f0bde561c46992f42e26089",
+    "status_porcelain": []
+  },
+  "diagnostic": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203",
+    "leg": "B",
+    "target": "x86",
+    "router_reason": "",
+    "head": "6e319eb25c7686517aee95a7c51fbc5be17ad112",
+    "status_before": [],
+    "exit": 1,
+    "result_lines": [
+      "RED DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203: pytest-B: 3 finding(s)"
+    ],
+    "status_after": [],
+    "head_after": "6e319eb25c7686517aee95a7c51fbc5be17ad112"
+  },
+  "process": {
+    "pid": 190672,
+    "terminal": true,
+    "exit": 1
+  },
+  "tools": {
+    "qualify.py": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889",
+    "run_with_receipt.py": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+  },
+  "summary": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-store2-retained-causal-20261203\\.cache\\linux-gate\\DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203\\run-0001\\summary.json",
+    "sha256": "018ab641b968ea9eca6af03ebdc027451dc4138a98322c0b1a8f3766370f112f",
+    "verdict": "RED",
+    "report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 2,
+        "passed": 4
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+          "kind": "failed",
+          "fingerprint": "bcd9e951b5f1dc6bb29f1fd91a072674be481eb7fb4fe6c4c07582bd9a3b3ec6",
+          "lines": [
+            "E   assert _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) is _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPoli",
+            "E    +  where _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) = _Root(head='ed2b251b0b4b212baef6c5f6aed592bf6828b375f58fcae1f128f0e9f279f79a', books=mappingproxy(",
+            "E    +    where _Root(head='ed2b251b0b4b212baef6c5f6aed592bf6828b375f58fcae1f128f0e9f279f79a', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=3, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('10000'), refer",
+            "E    +      where _capture_root = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>._capture_root"
+          ]
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+          "kind": "failed",
+          "fingerprint": "f208786ccf755333ad5fac90dcf4885393415e22bf6876a83bf52db8c3b4243a",
+          "lines": [
+            "E   assert _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) is _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPoli",
+            "E    +  where _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) = _Root(head='e3562da780043784d4f3c2b1d8d42325cba181fd88546650ab648f1fcecd0fc4', books=mappingproxy(",
+            "E    +    where _Root(head='e3562da780043784d4f3c2b1d8d42325cba181fd88546650ab648f1fcecd0fc4', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=3, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('10000'), refer",
+            "E    +      where _capture_root = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>._capture_root"
+          ]
+        }
+      ],
+      "skips": {},
+      "skip_ids": {}
+    }
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203.zip",
+    "sha256": "55f77ec20164135153ba9deb0b9c14483afeb014cab9aae4973e2616ce148bf9",
+    "bytes": 56572,
+    "members": [
+      "workflow/diagnostic.json",
+      "workflow/diagnostic.process.json",
+      "workflow/diagnostic.stderr.txt",
+      "workflow/diagnostic.stdout.txt",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json"
+    ],
+    "member_count": 6,
+    "crc": "PASS",
+    "original_source_readback": "PASS"
+  },
+  "owned_cleanup": {
+    "query_command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203",
+      "--format",
+      "{{.ID}} {{.Status}}"
+    ],
+    "tool_output_chunk": "ca3859",
+    "exit": 0,
+    "rows": [],
+    "count": 0,
+    "scope": "exact owned label only",
+    "recorded_utc": "2026-12-03T16:49:28.523160+00:00"
+  },
+  "limits": [
+    "candidate-only",
+    "not qualification",
+    "no A or second job",
+    "no native or shared adoption"
+  ],
+  "actual_first_body_failure": {
+    "path": "tests/unit/service/test_paper_runtime.py",
+    "line": 897,
+    "predicate": "assert owner._capture_root().clock is restrictive",
+    "cases": [
+      "test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]"
+    ],
+    "observation": "Identity assertion fails. Printed actual and expected clocks both remain invalidated with empty samples; no production-cause classification is inferred.",
+    "cleanup_relation": "The earlier PAPER_RUNTIME_LIFETIME_CHANGED cleanup refusal no longer masks the test body; all three new retained-owner/error-identity controls passed.",
+    "no_claim": [
+      "no earlier body PASS inferred",
+      "no whole case or phase acceptance",
+      "no shared adoption",
+      "no changed clock or money guard"
+    ]
+  }
+}

@@ -1,0 +1,959 @@
+{
+  "status": "USER_STOPPED_SAVE_SYNC_ONLY",
+  "phase": "OPEN",
+  "source_publication": "NORMAL_PUSH_REMOTE_EXACT_ALREADY_OBSERVED",
+  "code": [
+    {
+      "branch": "claude/p08-lane",
+      "head": "cde1a1a84e92be14a2839a9f0f79dc76493f3f7d"
+    },
+    {
+      "branch": "codex/p8-h5-root-wire-20261203",
+      "head": "b1533e2f9bc48e305af4b91a235df13df2849fba"
+    },
+    {
+      "branch": "codex/p8-p16-borrowed-fence-20261203",
+      "head": "57fc61133fe131ddcdbd02619010d8d6e5b729dc"
+    },
+    {
+      "branch": "codex/p8-private-witness-root-closure-20261203",
+      "head": "021643ec49e79e28272149dec38e64c09f4eff9f"
+    },
+    {
+      "branch": "codex/p8-unsupported-work-hold-20261203",
+      "head": "dc585423a0b0f2d02b92c60201b3f9b2c6bcb09b"
+    },
+    {
+      "branch": "codex/p8-store2-retained-causal-20261203",
+      "head": "6e319eb25c7686517aee95a7c51fbc5be17ad112"
+    },
+    {
+      "branch": "codex/p8-store2-clock-close-causal-20261203",
+      "head": "73763af398350e042657132cad8f069e20fbdf25"
+    },
+    {
+      "branch": "codex/p8-h5-registration-20261203",
+      "head": "76e2c02c3f36542c9ddf8b6e543c2c39d3c3a771"
+    }
+  ],
+  "files": [
+    {
+      "path": "cache/full-static-f069/result.json",
+      "bytes": 292,
+      "sha256": "8376e20c01e92d7027734279f7f6e12e75be4b0573df6209587fa5ae4135f5bc"
+    },
+    {
+      "path": "cache/full-static-f069/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/full-static-f069/stdout.txt",
+      "bytes": 5392,
+      "sha256": "59f052c3ba6c815f86ff83980a5b507633e77399756a9f070e998db44043cbcb"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-CLOCK-73763-XB/diagnostic.json",
+      "bytes": 364,
+      "sha256": "4d1a62eb43355f9a97d7f1cc411c231a2686054db2bd7e7d048c4a85dc3d57a8"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-CLOCK-73763-XB/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "3378431fabdeaf0f40de28a113c71c15a7514291388c8f2f7a4aef19057c5a36"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-CLOCK-73763-XB/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-CLOCK-73763-XB/diagnostic.stdout.txt",
+      "bytes": 1242,
+      "sha256": "cb810b8d81ce47311b81238bb89881c2d4d6565168dff41503c06ed0c112439a"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-CLOCK-73763-XB/impact-clock-close.json",
+      "bytes": 2521,
+      "sha256": "b28cd27d0bb1d4ff8150eb3ead1fdfa1941dacfe674a3b9cff37cdbd4ddf5b48"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-A-XB-20261203/diagnostic.json",
+      "bytes": 400,
+      "sha256": "583f80b98fd6549dd6209a64da54241f84c0e6d09aec21fbd7a4f7aeadc8df9a"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-A-XB-20261203/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "f3dcb0e7fc9e4e44be116749c3cfc0a8ee40af493ae01076b763ffb7da9e2abb"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-A-XB-20261203/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-A-XB-20261203/diagnostic.stdout.txt",
+      "bytes": 1228,
+      "sha256": "b1df521e3fe803c18ef82058256d7ff306a6c0b585ceb6e6a49c3b53c2d68659"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-B-XB-20261203/diagnostic.json",
+      "bytes": 400,
+      "sha256": "55de82ab6a57126bd185e059ccb24c4e492a7b7b9e21909f6a3f447b2eee8e6e"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-B-XB-20261203/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "7c3bb48e0850d990f169ec471caf18604c5dde4201d2f2b52589cbd70bbce3d3"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-B-XB-20261203/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-HANDOFF-285-B-XB-20261203/diagnostic.stdout.txt",
+      "bytes": 1172,
+      "sha256": "5b3dea96aad988ac1eaad3135f00f4e1dc90c5b90ce34dcddbb5bc1cc1c2b33c"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-A-XB-20261203/diagnostic.json",
+      "bytes": 396,
+      "sha256": "b9344135ee5b114606fbc080a98537f7e31b03026015097e1e46b7bceeebe78c"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-A-XB-20261203/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "1ff281eaa3fa910f604faaf8465a3f7bc9d94afe94d16340429ef20ae88c662f"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-A-XB-20261203/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-A-XB-20261203/diagnostic.stdout.txt",
+      "bytes": 1199,
+      "sha256": "317ab014201d2c6ad6a21f267e3ef79777cda2aced7271f488b17c80dcb4d9c6"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-B-XB-20261203/diagnostic.json",
+      "bytes": 396,
+      "sha256": "1d29988e1adccecff461d555dde074330ae8b9564b586137dcfdeb0ae1d7f468"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-B-XB-20261203/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "e0ac9141bf1c14f2e5cfe96f23d13781df53a01c48cb1ea55c7586786f1cac47"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-B-XB-20261203/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-OLLAMA-WF47-5C74-B-XB-20261203/diagnostic.stdout.txt",
+      "bytes": 1198,
+      "sha256": "c50866d021cc03dff531a27890b5275955e52fd86ec863cd6941ae255150fb76"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-158424-B-XB-20261203/diagnostic.json",
+      "bytes": 402,
+      "sha256": "21d0ab18a153452d7f82b3b7ae7e78e0e358ef7ceb40c24e8429e4a5fac99686"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-158424-B-XB-20261203/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "d8cf1db36c37f94b087242c6becdf2aee38d65cf77343782fc0b3464b32f1454"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-158424-B-XB-20261203/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-158424-B-XB-20261203/diagnostic.stdout.txt",
+      "bytes": 21689,
+      "sha256": "2062f317d43e112fcf6a5db9f226da8c677c61c8cd57679473d9742b14e5c555"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203/diagnostic.json",
+      "bytes": 418,
+      "sha256": "71727c0b150e64e7a0a4c44927e46b35ba86bc0be625932de4c87e69d1f8c83f"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "105dc1720606c02649aa1671c749e2fe0bc28c3007e943d584ee256eae0b2103"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203/diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203/diagnostic.stdout.txt",
+      "bytes": 234855,
+      "sha256": "850edebdc70cd221f029cbb3687c4ba804b14c43f6e35893bcbbe2950a6a5abe"
+    },
+    {
+      "path": "cache/integration/p8-cross-delta-review-20261203/APPEND-PROPOSAL.json",
+      "bytes": 99615,
+      "sha256": "70171452166706cb1e572f3ee95d1876ba52d7efdfa3050860f6215d88d5ec4e"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/PRESERVATION.json",
+      "bytes": 661,
+      "sha256": "14d7caba747901970e2de09a02539cab6a254523ff64bb8861e473f02931ba25"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/SOURCE_FRAGMENTS.json",
+      "bytes": 6882,
+      "sha256": "7f606682b7376c5d7c9c46721af88beecf03d581079dd6d4b0deaa32fc8bac6d"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/SOURCE_PINS.json",
+      "bytes": 1658,
+      "sha256": "659464964bc33766384eb9d12dbecd787af67242c61f8a1138c8eb7487226926"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/SOURCE_RETURN.json",
+      "bytes": 7077,
+      "sha256": "c7f51c4e705411ce06cd8216047f5d47fbe71bc9744cd7d444b3bf9a21bd74c2"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/STOP_SAVE_READY_20261203.json",
+      "bytes": 10116,
+      "sha256": "8fa31c22dcb53d88e3f97ad318904809bb0bc0937074e257af492c79712bf2bb"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/before/pregate.py.txt",
+      "bytes": 57795,
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/before/qualify.py.txt",
+      "bytes": 112689,
+      "sha256": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/before/run_with_receipt.py.txt",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/build_candidate.py",
+      "bytes": 10964,
+      "sha256": "713b353ef86cead9268c284e0dc05b8ee99d82376d937e0e00f33bbfcda6c2c2"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/build_candidate_v2.py",
+      "bytes": 11194,
+      "sha256": "c58ed21b65bf6f913042f57f25dc135bf0d98cbb07ba18f1047ae76bd5864f08"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/build_candidate_v3.py",
+      "bytes": 11194,
+      "sha256": "9d7276d1b4fdba88a3d1f5148e0eb397a8393b042bf1800c128fda198c30ca59"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/candidate/pregate.py",
+      "bytes": 57795,
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/candidate/qualify.py",
+      "bytes": 175532,
+      "sha256": "ec95ccd9febbcb4d0b4e774cc084e558a12e844a9992dd8cb9fde04b443ab7cb"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/candidate/run_with_receipt.py",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/controls-formatted.py.txt",
+      "bytes": 13950,
+      "sha256": "ac020731fb3db43fecf5dc37919d668b1023722decaaefcba9449b123f88bde9"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/format-controls.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/grok-original-data-program.py.txt",
+      "bytes": 34146,
+      "sha256": "a5f2d937dedce4fdf3831c05f719ba7412e6be61494dfa35b224a472d36ae88f"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/local-functions.py.txt",
+      "bytes": 17802,
+      "sha256": "57ce926b53a7fd86bcaa0652da0c37eb7280ccb19d7054ccedbc8a1a42211c78"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/qualify-grok-original-data.patch",
+      "bytes": 68497,
+      "sha256": "5359525f6941b3dffdba752195351cb472978b6d0d8f5afe84d7cd39cd6a6ec8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/remote-tail.py.txt",
+      "bytes": 14997,
+      "sha256": "1b8afffd2ae45126a64da15c3215373e2126415012fe1457706052b60bb820df"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/ruff-controls-final.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/ruff-controls-final.stdout.txt",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/ruff-controls-first.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/ruff-controls-first.stdout.txt",
+      "bytes": 11719,
+      "sha256": "5d9a55b04c6eee81e937b6b163f5d00ac7ce573c3e227f853cf55b9b2b31db8f"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/test_grok_original_data_recovery.py.txt",
+      "bytes": 13631,
+      "sha256": "ca7f7d00ae10d37f6f9954723823403a010b9c76d90d24a943cee5de5d26dd06"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/SOURCE_FRAGMENTS.json",
+      "bytes": 6882,
+      "sha256": "7f606682b7376c5d7c9c46721af88beecf03d581079dd6d4b0deaa32fc8bac6d"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/before/pregate.py.txt",
+      "bytes": 57795,
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/before/qualify.py.txt",
+      "bytes": 112689,
+      "sha256": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/before/run_with_receipt.py.txt",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/candidate/pregate.py",
+      "bytes": 57795,
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/candidate/qualify.py",
+      "bytes": 176718,
+      "sha256": "7427aaf6771534be69365dcd4a5373c4aaf79bce95da5c85c85f96806731fa45"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/candidate/run_with_receipt.py",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/grok-original-data-program.py.txt",
+      "bytes": 34207,
+      "sha256": "d8287c5a3b0f44c9054df13a93845b33c57edc11ce590e300ed6a44e39eed64a"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/tests/unit/scaffold/support/grok_original_data_workflow/original-documents.json",
+      "bytes": 11512,
+      "sha256": "a78f01c073ae35b517b207928c1f375cdcb95cd1035695d0c83eb0b9e85e9085"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/tests/unit/scaffold/support/grok_original_data_workflow/qualify.py.txt",
+      "bytes": 176718,
+      "sha256": "7427aaf6771534be69365dcd4a5373c4aaf79bce95da5c85c85f96806731fa45"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/tests/unit/scaffold/support/grok_original_data_workflow/run_with_receipt.py.txt",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v2/tests/unit/scaffold/test_grok_original_data_recovery.py",
+      "bytes": 12374,
+      "sha256": "a905a9e88fa16fee2974f79cb619f2de4519680e306b3a40bc90492adc55055b"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/SOURCE_FRAGMENTS.json",
+      "bytes": 6882,
+      "sha256": "7f606682b7376c5d7c9c46721af88beecf03d581079dd6d4b0deaa32fc8bac6d"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/before/pregate.py.txt",
+      "bytes": 57795,
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/before/qualify.py.txt",
+      "bytes": 112689,
+      "sha256": "a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/before/run_with_receipt.py.txt",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/candidate/pregate.py",
+      "bytes": 57795,
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/candidate/qualify.py",
+      "bytes": 178107,
+      "sha256": "9874a1ee7afbac6d716949778cfb29b628ecb61275b7531aa942b7637ca0d230"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/candidate/run_with_receipt.py",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/grok-original-data-program.py.txt",
+      "bytes": 34635,
+      "sha256": "96ea3dac7a3a81b4b551243686fc795623827bbd23ae2f6e130b92f05d95f14a"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/tests/unit/scaffold/support/grok_original_data_workflow/original-documents.json",
+      "bytes": 11512,
+      "sha256": "a78f01c073ae35b517b207928c1f375cdcb95cd1035695d0c83eb0b9e85e9085"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/tests/unit/scaffold/support/grok_original_data_workflow/qualify.py.txt",
+      "bytes": 178107,
+      "sha256": "9874a1ee7afbac6d716949778cfb29b628ecb61275b7531aa942b7637ca0d230"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/tests/unit/scaffold/support/grok_original_data_workflow/run_with_receipt.py.txt",
+      "bytes": 51204,
+      "sha256": "d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/v3/tests/unit/scaffold/test_grok_original_data_recovery.py",
+      "bytes": 13950,
+      "sha256": "ac020731fb3db43fecf5dc37919d668b1023722decaaefcba9449b123f88bde9"
+    },
+    {
+      "path": "cache/integration/p8-grok-original-native-recovery-a7fc-20261203/workflow-controls.patch",
+      "bytes": 259657,
+      "sha256": "e2be541d663c740eb693e7b95344ac38bd2739d285db71c1d074a1286a04b30c"
+    },
+    {
+      "path": "cache/integration/p8-private-witness-root-closure-offer-20261203/SOURCE.json",
+      "bytes": 14512,
+      "sha256": "0bbe250999fa92bc201b20c2d81c4c0b9e9ef628e59290cb2a12db2b8f8220f6"
+    },
+    {
+      "path": "cache/integration/p8-private-witness-root-closure-offer-20261203/production-and-controls.patch",
+      "bytes": 69458,
+      "sha256": "d507a47ad931985bc63a1c449bbbba09c81507c84b0114a945b5f67e17030f53"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/grok-ad77-pregate/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/grok-ad77-pregate/stdout.log",
+      "bytes": 3767,
+      "sha256": "35c499060f75d0e8297cc03e733b23834834b36dea075aed926400c29f8e051e"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-cpu-56b20-scope-proposal-20261203/SCOPE_PROPOSAL.json",
+      "bytes": 25154,
+      "sha256": "d14a6f3cac91362bab3f506ae7da6ecb86cc2483ccf6c3e7c364d18c9cee99ee"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-cross-delta-review-stop-20261203/STOP-REVIEW.json",
+      "bytes": 3143,
+      "sha256": "87ccdf90d86187a8e88a2bed32d09985136a9b66a9d577634d3589e979924d1e"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-grok-root-review-ad77-20261203/CAS32-PROPOSAL.json",
+      "bytes": 7729,
+      "sha256": "1a08881e67d85cf28614ee910d0f2b8a7cfd2e47d8dab23baae5c88161801e60"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-current-settings-offer-20261203/CLAIM.json",
+      "bytes": 739,
+      "sha256": "5201fc343fca7ae86cfb4548a8c85f501777fd8c766e254760872c0172737289"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-current-settings-offer-20261203/SOURCE_RETURN.json",
+      "bytes": 11168,
+      "sha256": "e287db5d8a3fbd91439fbedd983fa3088c98fb5dec9441efc6a8676ec8a35e7e"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-current-settings-offer-20261203/ollama-current-settings.offer.patch",
+      "bytes": 25254,
+      "sha256": "8b31190c8168193d45f76873cf20b427289bb28bc2196644ee8eda483220bd7f"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-current-settings-offer-20261203/ollama_current_settings.py.txt",
+      "bytes": 9476,
+      "sha256": "c0933ba1642298d9f75cf66072a17a50a1c35c675503b0d2156fa6e10e49e03c"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-current-settings-offer-20261203/test_ollama_current_settings.py.txt",
+      "bytes": 15022,
+      "sha256": "a6f03e1ddfcc07c12db7fa472fcc409dcb5a892189f3f03c8bd477a0cdca2d5f"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/READY_P8_STOP_SAVE_20261203.json",
+      "bytes": 7807,
+      "sha256": "42d257bc6b0e21435f687a83228dbf3784f0fc41cc23ca948d2b02c6b222171b"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/SOURCE_RETURN.json",
+      "bytes": 9976,
+      "sha256": "e3e8025116074bbfbe64ae111ec91d8404146b510ddfc16b17f811faf4fbed7b"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/build-offer.py",
+      "bytes": 18758,
+      "sha256": "bf36915afd5babc5ac2e2ab3956490bd5ab39176e79d06bd9f60ad4034f6ab6c"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/inherited-root-publication.closed-parts.patch",
+      "bytes": 18420,
+      "sha256": "d7aa3306af84e3cc8747cc822d5832dfda98113860da11dc933d5fab920bc07e"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/inherited-root-publication.fixed-offer.patch",
+      "bytes": 18758,
+      "sha256": "210ab6cf32e643d87f1de9210d5a85ba2fb7480731c04eb0293d36bb79bc6c07"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/INPUTS.json",
+      "bytes": 1549,
+      "sha256": "343633dca821f86173131ebac713ebd99a227cf79eda40c6e371133a984505e2"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/STATIC_V3.json",
+      "bytes": 4687,
+      "sha256": "a40bf7c7c642b9d7c18e660746bc7fb2264fd34c2b7eec1fbe87d0b13666ebc0"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/mypy.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/mypy.stdout.txt",
+      "bytes": 44,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/ruff-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/ruff-check.stdout.txt",
+      "bytes": 5571,
+      "sha256": "913a4fc935b616db8af271f120dd4e28fc04b6af897d6c5bd2f088bb1fe7b3c7"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/ruff-format.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/ruff-format.stdout.txt",
+      "bytes": 5714,
+      "sha256": "b55f6f491b0765debb187c3d8686fd6a221d8cb5b550ee1c82e157a9d575fdb7"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/virtual-root/deploy/router/brain_ollama_server.py",
+      "bytes": 31379,
+      "sha256": "f9add56d89e2450c7409b0bfb78e1732999cd14d8da703f81b698aa3b470c9fe"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/virtual-root/deploy/router/brain_root_policy.py",
+      "bytes": 89032,
+      "sha256": "e8788565e190fd0883b1380185f44dd53fb75c25efb6ec3aaecc3f7536251508"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/virtual-root/deploy/router/brain_startup.py",
+      "bytes": 37458,
+      "sha256": "16024360f2445fc9df22cb489805a1206215b7ab42b171665780d86befbc2fce"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-inherited-fork-offer-20261203/static-v3-first-20261203/virtual-root/pyproject.toml",
+      "bytes": 41425,
+      "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/CLAIM.json",
+      "bytes": 535,
+      "sha256": "cb9b97e66064978c709da1a34a8feb31b761eddfc8dec17f3e45e5240dc9f3bf"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/SOURCE_RETURN.json",
+      "bytes": 13249,
+      "sha256": "80b4dcb215c28493da63bdf2512142c64687b4b62a37faa3c800d669fcb0fc60"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/before-open1-8e11acada953/ASSOCIATION.json",
+      "bytes": 776,
+      "sha256": "5c4cf95dd48fc985f4596c363735558be459d57526c72273eeea226d042094c7"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/before-open1-8e11acada953/SOURCE_RETURN.json",
+      "bytes": 10462,
+      "sha256": "afd5e4f1ee1032197938d320aec73e65ff6a4df19296ff6e1f22e13b2bb20bc1"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/before-open1-8e11acada953/ollama-settings-private-persistence.offer.patch",
+      "bytes": 24642,
+      "sha256": "9aabbf16d8a632b85de30c0f4f4f27270624d486f5232a69b2f01263e749b7bd"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/before-open1-8e11acada953/ollama_settings.py.txt",
+      "bytes": 11310,
+      "sha256": "8e11acada953bea8f6fac2ab947716a65be8cdabd49365008e4b9aa348681502"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/before-open1-8e11acada953/test_ollama_settings.py.txt",
+      "bytes": 12587,
+      "sha256": "f6e9df1dac184f982c691f6d4d527d9ec2e5d369eaebc96fd5e19846f25a017e"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/ollama-settings-private-persistence.offer.patch",
+      "bytes": 28346,
+      "sha256": "e417b9d7c6fc38972a18b095374adf10a12daa3e3d2bcf2df836046a0b98917a"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/ollama_settings.py.txt",
+      "bytes": 11625,
+      "sha256": "c18e45f5f9788781bd29f4d71c4d58be8aeeb7b7bd86b67ad194fb6105f16af9"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/open1-deadline.successor.patch",
+      "bytes": 5533,
+      "sha256": "4e51242374937d53893ff6a62f6ce50b4d9c54df346140b721a3323b876b1fa1"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-repository-offer-20261203/test_ollama_settings.py.txt",
+      "bytes": 15890,
+      "sha256": "e8888215e8589aa073695513be81dde4228e2b0fbf1dc072f6fc771c26e93bed"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/READY-STOP-SAVE.json",
+      "bytes": 1836,
+      "sha256": "2b393926681bcbaf7180247634d59963f37aafc88a0da74cabb253f78d945fd7"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/SOURCE_OFFER.json",
+      "bytes": 11547,
+      "sha256": "0c43905584b4b2087435d834bfbebfe1a7022f3be525245679d3f7ddaecfe1e6"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/aggregate-before-final.json",
+      "bytes": 3016,
+      "sha256": "bce270633983085dcfd4f88052ac703984909670485b57bc53a6054b314f8102"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/check_offer.py.txt",
+      "bytes": 10548,
+      "sha256": "580a2033c0bb8f804a0a7ad12f396abb90b058b8320214036aae1af80b8daa94"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/complete-settings.offer.patch",
+      "bytes": 76034,
+      "sha256": "9b1dac996d7737ee3117bcfd9c222022c4d1d7a43979100028b104d91a192e0f"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/core-registration-pins.json",
+      "bytes": 1123,
+      "sha256": "6dc16162d7c340e04d169cf45dee28b122b4fa68a5f335fda7edda6badd3b29f"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/core-registration.offer.patch",
+      "bytes": 20525,
+      "sha256": "ce71a97d918cb274c8cfe0748f173f45d32619f0f4097563a22a30d019f175f0"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/ollama_settings_session.py.txt",
+      "bytes": 20162,
+      "sha256": "056736e3c640270b746c126d30e37546450f09d85138686c6e6326db32015dd5"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/ollama_settings_session_wire.py.txt",
+      "bytes": 5843,
+      "sha256": "2ca11915d268f7fd38121ffcd3b5fdf81f23baa21fc13b4e8239786b4a3f5367"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/portal-child/portal-offer-metadata.json",
+      "bytes": 4454,
+      "sha256": "a2ee0703643f39c2910676bdf2322ed7aad8199f591b6b581fcac4e785a8caa8"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/portal-child/portal-settings-offer.patch",
+      "bytes": 17764,
+      "sha256": "ecd0d0bde1a2b15cc287a2068a4eb226541194fe93a72166f3c5a1d9eeaa4bfc"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/portal-child/portal-static.stdout.txt",
+      "bytes": 413,
+      "sha256": "f9aec3d94e9d3c31cda7b1de1402799c8ef5d16cd692c5f288dfc563940e5f7a"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/portal-child/settings_pairing.py.txt",
+      "bytes": 2457,
+      "sha256": "72ccb088e09bcf86b5a3511768f18eebc159e8bd003d9d1bda70ed62090ac55d"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/portal-child/test_settings_pairing.py.txt",
+      "bytes": 2384,
+      "sha256": "10ec0fff40392680491dd5153dbe403fa25576fd18187367eaae7b8345c7c73f"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/run_static_offer.py.txt",
+      "bytes": 1018,
+      "sha256": "a4ef973be5b1eea0f3df33b50423f50a714065b1ded26cad8aaf3a393db4a11e"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/static-history.json",
+      "bytes": 1379,
+      "sha256": "4ddd977578327f5ebc8f079b87f345ca175eba559f72b7d095861dad94caa08d"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/static-source-matrix.json",
+      "bytes": 3052,
+      "sha256": "b98c692d87478edf28b639c09eb468a1b0c81980961c6674f86b0d8b5132a599"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/static.stdout.txt",
+      "bytes": 874,
+      "sha256": "3e6c1dbfa6b25abc885ed185370a541e74e24f5c912d72c6b68118f580d6382a"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-ollama-settings-session-offer-20261203/test_ollama_settings_session.py.txt",
+      "bytes": 10510,
+      "sha256": "d4d36ef2332dd90490f71b33fe611662ad1ebe7c60ff9f33c641c67bd4908b4e"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-original-primitive-recovery-read-offer-20261203/OFFER.json",
+      "bytes": 5681,
+      "sha256": "1dba0be3dfde71a975ea0dcd30b511027d43d9a135d40fc003be9b3d8a58dcc5"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-original-primitive-recovery-read-offer-20261203/command.review-only.ps1.txt",
+      "bytes": 823,
+      "sha256": "e0bae798b32b6d150e26e40d04d690b2b7d382a0425596a17a0ff327aad58303"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-original-primitive-recovery-read-offer-20261203/original-fragments.json",
+      "bytes": 15122,
+      "sha256": "5ea6552391197e7725bce7d7cd21d3fb1b4c3d6d7a543f575cf40970ace5221d"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/stop-save-20261203/p8-original-primitive-recovery-read-offer-20261203/read-owner-fixed.py.txt",
+      "bytes": 15327,
+      "sha256": "e85f73889a0b72e1ab483ebccd665b03db5993f6d565a78c39f27685c9600482"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203-current/INTERRUPTED-B.json",
+      "bytes": 3417,
+      "sha256": "a11a761adc0b7b8e47bcec7aa501237519069eed4ee7de8d32d268e3e618f5ce"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203-current/PREPARED.json",
+      "bytes": 14424,
+      "sha256": "1d811f9b6fcaedde45c2ea09a738fc084c56e4387a9e93c9b8735be11470d040"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203-current/interrupted-B-snapshot/.cache/integration/qualifications/QUAL-P8-LOCAL-RESTART-DE629-B-XB/pregate.process.json",
+      "bytes": 49,
+      "sha256": "4368fb6f95408619d6e2bd3a1da1ab90fd795ec21ee9177fb9c2cbfff3a16db3"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203-current/interrupted-B-snapshot/.cache/integration/qualifications/QUAL-P8-LOCAL-RESTART-DE629-B-XB/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203-current/interrupted-B-snapshot/.cache/integration/qualifications/QUAL-P8-LOCAL-RESTART-DE629-B-XB/pregate.stdout.txt",
+      "bytes": 6356,
+      "sha256": "386754dc31ca64ee3d3384b085280e2d51ab920ea8d4918ccffea1bedc0ac622"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203-current/interrupted-B-snapshot/.cache/integration/qualifications/QUAL-P8-LOCAL-RESTART-DE629-B-XB/source.json",
+      "bytes": 8410,
+      "sha256": "9c700bdea0ac4033ace26dc8db15756493656eb4990b3941e84a9c3b1eb1e46d"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203-current/interrupted-B-snapshot/.cache/integration/receipts/QUAL-P8-LOCAL-RESTART-DE629-B-XB.json",
+      "bytes": 10777,
+      "sha256": "dd1c1e531d25128cd8c4ec41f714fa647f210d7a1ac9a40a62e55def548123a5"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203/LOCAL_TO_CANONICAL_PREPARE.json",
+      "bytes": 34223,
+      "sha256": "ff1198260451491d0007ba1214012e3ed2e48b1a70a88a5bf469d231c513413c"
+    },
+    {
+      "path": "cache/integration/p8-stop-save-20261203/USER_APPROVED_PREPARE_RESULT.json",
+      "bytes": 17038,
+      "sha256": "27f0cd4177ce28fbda1e4495e24fbeeeed26bbc3b7ca99c1b76292bd7de9808c"
+    },
+    {
+      "path": "cache/integration/p8-store2-causal-measurement-20261203/AFTER.json",
+      "bytes": 7528,
+      "sha256": "bbf994b282ab9f6c0faf2a36586dbabef73fa9ae402eb4217f6b9f62f076dc5c"
+    },
+    {
+      "path": "cache/integration/p8-store2-retained-causal-measurement-20261203/AFTER.json",
+      "bytes": 7194,
+      "sha256": "7202a6105f0194862db7c85c5811850d6f55d1d32909c8a01e7e8dad4ee2f0f9"
+    },
+    {
+      "path": "cache/integration/p8-unsupported-work-hold-offer-20261203/CONSTRUCTORS.json",
+      "bytes": 923,
+      "sha256": "11ec0fd066314905475ca1994db689d4f09f0ffe31226181d44be2122f62e450"
+    },
+    {
+      "path": "cache/integration/p8-unsupported-work-hold-offer-20261203/DELIVERY.json",
+      "bytes": 759,
+      "sha256": "24b5ed587e96c55b751f76d2794497b8bc84b747f1aefeb651f9edcfcda46d32"
+    },
+    {
+      "path": "cache/integration/p8-unsupported-work-hold-offer-20261203/SOURCE_PINS.json",
+      "bytes": 3191,
+      "sha256": "a16b80e5aa59486794d1ba39466967f4caac1ea4befa2b85eb27a353e470077b"
+    },
+    {
+      "path": "cache/integration/p8-unsupported-work-hold-offer-20261203/STATIC.json",
+      "bytes": 789,
+      "sha256": "15df84c74ab2977ca2d36b7e4f5fc0e170ec858c5631eb2239c58d5364f03d1e"
+    },
+    {
+      "path": "cache/integration/p8-unsupported-work-hold-offer-20261203/source.patch",
+      "bytes": 11832,
+      "sha256": "cb6f27ceef91eda3aa678737c0c48f367186a2989247beb1056ccbc32e69f92c"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P8-CPU-2A891-B-XB-20261203/pregate.process.json",
+      "bytes": 49,
+      "sha256": "49e0067f957efa32908bf072a719349e82721b8bae14f4982cbe6ae9101fe818"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P8-CPU-2A891-B-XB-20261203/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P8-CPU-2A891-B-XB-20261203/pregate.stdout.txt",
+      "bytes": 4596,
+      "sha256": "5c3487a47cea5e449896550842d0c7095b3efa407e23e414e9d70cffb5ddd172"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P8-CPU-2A891-B-XB-20261203/result.json",
+      "bytes": 4009,
+      "sha256": "9ad95340a02d927d0ed320ad23f8821744589117fbee81d7630b12d9b0ceecea"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P8-CPU-2A891-B-XB-20261203/source.json",
+      "bytes": 3775,
+      "sha256": "66dca7520d99926505c9e258d3beff24350efb79aeb6c9297d9f6d70ab93a235"
+    },
+    {
+      "path": "cache/integration/receipts/QUAL-P8-CPU-2A891-B-XB-20261203.json",
+      "bytes": 4438,
+      "sha256": "50a97821977d1f70d3ff528c0440e9667bf5a272f38fd2e8481f863bb97cb1c6"
+    },
+    {
+      "path": "cache/integration/receipts/QUAL-P8-CPU-2A891-B-XB-20261203.pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/receipts/QUAL-P8-CPU-2A891-B-XB-20261203.pregate.stdout.txt",
+      "bytes": 4596,
+      "sha256": "5c3487a47cea5e449896550842d0c7095b3efa407e23e414e9d70cffb5ddd172"
+    },
+    {
+      "path": "cache/integration/receipts/QUAL-P8-CPU-2A891-B-XB-20261203.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cache/integration/receipts/QUAL-P8-CPU-2A891-B-XB-20261203.stdout.txt",
+      "bytes": 201601,
+      "sha256": "67bdc642578b3ed4c8529b83ce0f5214601599a3def0db9f020bda4ec0242c8e"
+    },
+    {
+      "path": "cache/linux-gate/DIAG-P8-CLOCK-73763-XB/run-0001/pytest-B.log",
+      "bytes": 1147,
+      "sha256": "fb18c3a12106481c752f1193873a6953894a683a29f607d886de1c2aaca5243c"
+    },
+    {
+      "path": "cache/linux-gate/DIAG-P8-CLOCK-73763-XB/run-0001/summary.json",
+      "bytes": 786,
+      "sha256": "733eae86c6b22ceed87c8b215e3598b764a22b094f53d380a1c0842475a48edb"
+    },
+    {
+      "path": "cache/linux-gate/DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203/run-0001/pytest-B.log",
+      "bytes": 234458,
+      "sha256": "c7ad71e78f85656560f96f7830905808e85b4a9bf5f670d40c4b93f5f81f4fae"
+    },
+    {
+      "path": "cache/linux-gate/DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203/run-0001/summary.json",
+      "bytes": 4490,
+      "sha256": "018ab641b968ea9eca6af03ebdc027451dc4138a98322c0b1a8f3766370f112f"
+    },
+    {
+      "path": "cache/linux-gate/QUAL-P8-LOCAL-RESTART-DE629-B-XB/receipt.json",
+      "bytes": 10777,
+      "sha256": "dd1c1e531d25128cd8c4ec41f714fa647f210d7a1ac9a40a62e55def548123a5"
+    },
+    {
+      "path": "cache/linux-gate/QUAL-P8-LOCAL-RESTART-DE629-B-XB/run-0001/pytest-B.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "eligible_count": 178,
+  "eligible_bytes": 4423770,
+  "shared_sections": [
+    {
+      "path": "claude-memory/project_ai-trader-desktop.md",
+      "prefix": "- P8-CURRENT-20261203:",
+      "sha256": "ccb77de1a674f1c6b990d410ea4bcbe2a07dba418b149347ce7597896ed3225b",
+      "whole_file_sha256_at_cut": "72468b369e92774c20bf9d9888b2fc4f9533e41916d0ed8d12b7ff9eaa497564",
+      "foreign_updates": "preserve; verify own paragraph if whole-file advances"
+    }
+  ],
+  "exclusions": [
+    {
+      "path": ".cache/integration/run-logs/QUAL-P8-LOCAL-RESTART-DE629-B-XB-USER-STOP-PARTIAL.zip",
+      "sha256": "b36af499f93713f52c9fa0284beccc9f3aa1ae813e6b4b0e8437543b88a11869",
+      "reason": "original excluded ZIP suffix; local preserved"
+    },
+    {
+      "path": "all other original P8 ZIP/WHL/model bundles/protected/generated files",
+      "reason": "original policy unchanged; preserved locally, no all-upload claim"
+    }
+  ],
+  "interrupted_B": "Docker stopped exit0; original host result/terminal UNPROVEN, original frozen/source/locks retained; partial archive is NOT a qualification",
+  "native94773": "test3 namespace/files/locks HELD; no new remote cleanup or execution",
+  "review": "PAUSED/UNFINISHED; recovery OPEN1+OPEN2 unfixed, WORK review not done",
+  "sync_coordinator": "Root P6 01a23026-1bd4-70d2-86f2-55ad5d90a985; no P8 one-shot/watch",
+  "publication": "UNVERIFIED until original pass + named byte readback",
+  "manifest_self": "include this file as one additional named publication check"
+}

@@ -1,0 +1,44 @@
+{
+  "base": "148f1165e05cd2efa93b5e347228701ee43730d1",
+  "head": "3c9144186b0cf977a57d4e9154718fdf9ad1f026",
+  "tree": "cc75f8654a733180d98201c6e16683d2091662bc",
+  "scope": [
+    "src/trader_safebox/attestd/start_health.py",
+    "tests/support/paper_brain_policy.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "source_patch_sha256": "87927fdc94ce1d8e260bb44920da9ac555b15684bc03a1b7892ac029d4f159bf",
+  "source_patch_bytes": 2707,
+  "before_after": {
+    "src/trader_safebox/attestd/start_health.py": {
+      "before_sha256": "e4f95c605cabd76d30d60e6d7ac368c7ad776c6d8fcfbea2712e2029ba4f31d9",
+      "after_sha256": "fb1b95c387786ff935391630cc6bc9ecb8a2e67896b60073b1c30bbccc98c9c9"
+    },
+    "tests/support/paper_brain_policy.py": {
+      "before_sha256": "06f75811ad35d4075f0933fb3db6e3ac5e51057bb5b688d09570c1c39ba8f3ac",
+      "after_sha256": "c18ceb16f70141a6b0d5a381a5ec7a43ae9b1845be054f143aa83b431bb8b9c4"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "before_sha256": "1fe6cc1bf4cd492f8f8fb030599c89a62a3fd8eeeb24f57295e8cbf548913335",
+      "after_sha256": "1e55d7b60e8b18220e2f5498f418562c54d1d4bf0b8c08f94eefc81a4e4f292b"
+    }
+  },
+  "source_preservation": "start_health only 2 encoding literals; helper only same production predicate import+argument; one corresponding MF row, every other row and lock unchanged",
+  "static": {
+    "compile": 2,
+    "ruff_check": "PASS",
+    "format": "PASS",
+    "strict_normal_mypy": "PASS2; no incremental/sqlite cache"
+  },
+  "runtime": "UNRUN",
+  "review": "SAME integrated review pending",
+  "measured_before": {
+    "label": "QUAL-P9-NATIVE-RETIREMENT-888B-B-XB-20261203",
+    "source": "888b1fe3eb42b9511ddbea32980b22f4803527ae",
+    "archive_sha256": "ca534fb34849134d97e85d1f1474856821cf0f7329885cbac3237defd9316b7f",
+    "causes": [
+      "ENC-3 read_text encoding ascii",
+      "NEW-P5-RECOVERY-CASH-01 baseline OUTPUT_GUARD_UNAVAILABLE before target"
+    ]
+  }
+}

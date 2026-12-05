@@ -1,0 +1,226 @@
+"""Static artifact driver only: never imports or executes product modules/tests."""
+
+from __future__ import annotations
+
+import ast
+import difflib
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from mypy.build import BuildSource, build
+from mypy.errors import CompileError
+from mypy.main import process_options
+
+OUT = Path(__file__).resolve().parent
+ROOT = Path("C:/Users/NSDAA/CRYPTO/.cache/integration/p16-pairing-drain-20261203")
+BASE = "c5e6bf02c007459d0468bf992b328eef0b6c87e0"
+INTENT = "7bd00f4d65254fc3bc4f63781846624ef2e2f630"
+PERSISTENCE = OUT.parent / "p8-ollama-settings-repository-offer-20261203"
+VENV = "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe"
+WRITES: dict[str, str] = {}
+
+
+def write_artifact(path: Path, text: str) -> None:
+    relative = path.resolve().relative_to(OUT.resolve()).as_posix()
+    WRITES[relative] = text
+
+
+def finish(code: int, logs: list[str]) -> int:
+    print(json.dumps({"exit": code, "logs": logs, "writes": WRITES}))
+    return code
+
+
+def git(*args: str) -> bytes:
+    return subprocess.check_output(["git", "-C", str(ROOT), *args])
+
+
+def original(path: str) -> str:
+    return git("show", BASE + ":" + path).decode()
+
+
+def apply_patch(raw: str) -> dict[str, str]:
+    lines = raw.splitlines()
+    result: dict[str, str] = {}
+    index = 0
+    while index < len(lines):
+        if not lines[index].startswith("--- "):
+            index += 1
+            continue
+        old = lines[index][4:]
+        index += 1
+        assert lines[index].startswith("+++ ")
+        target = lines[index][4:].removeprefix("b/")
+        index += 1
+        before = [] if old == "/dev/null" else original(old.removeprefix("a/")).splitlines()
+        after: list[str] = []
+        cursor = 0
+        while index < len(lines) and not lines[index].startswith("--- "):
+            header = lines[index]
+            if not header.startswith("@@"):
+                assert not header.strip() or header.startswith("diff --git")
+                index += 1
+                continue
+            matched = re.fullmatch(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@.*", header)
+            assert matched
+            start = max(0, int(matched[1]) - 1)
+            after.extend(before[cursor:start])
+            cursor = start
+            consumed = produced = 0
+            index += 1
+            while index < len(lines) and not lines[index].startswith(("@@", "--- ", "diff --git")):
+                line = lines[index]
+                if not line or line.startswith("\\ No newline"):
+                    index += 1
+                    continue
+                kind, text = line[0], line[1:]
+                assert kind in (" ", "-", "+"), line
+                if kind in (" ", "-"):
+                    assert before[cursor] == text, (target, cursor, before[cursor], text)
+                    cursor += 1
+                    consumed += 1
+                if kind in (" ", "+"):
+                    after.append(text)
+                    produced += 1
+                index += 1
+            assert (consumed, produced) == (int(matched[2] or 1), int(matched[4] or 1))
+        after.extend(before[cursor:])
+        result[target] = "\n".join(after) + "\n"
+    return result
+
+
+def ruff(command: str, path: str, text: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [VENV, "-m", "ruff", command, "--no-cache", "--stdin-filename", path, "-"],
+        input=text, capture_output=True, text=True, encoding="utf-8", cwd=ROOT,
+    )
+
+
+def module(path: str) -> str:
+    return path.removeprefix("src/").removesuffix(".py").replace("/", ".")
+
+
+def functions(text: str) -> dict[str, ast.AST]:
+    output: dict[str, ast.AST] = {}
+
+    def walk(nodes: list[ast.stmt], prefix: str = "") -> None:
+        for node in nodes:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                output[prefix + node.name] = node
+            elif isinstance(node, ast.ClassDef):
+                walk(node.body, prefix + node.name + ".")
+
+    walk(ast.parse(text).body)
+    return output
+
+
+def main() -> int:
+    assert git("rev-parse", "HEAD").decode().strip() == BASE
+    assert git("status", "--porcelain") == b""
+    core = apply_patch((OUT / "core-registration.offer.patch").read_text(encoding="utf-8"))
+    portal = apply_patch((OUT / "portal-child/portal-settings-offer.patch").read_text(encoding="utf-8"))
+    parents = {
+        "src/trader_domain/ollama_settings_session.py": OUT / "ollama_settings_session_wire.py.txt",
+        "src/trader/sys/service/ollama_settings_session.py": OUT / "ollama_settings_session.py.txt",
+        "tests/unit/service/test_ollama_settings_session_offer.py": OUT / "test_ollama_settings_session.py.txt",
+    }
+    subjects = {**core, **portal, **{path: file.read_text(encoding="utf-8") for path, file in parents.items()}}
+    logs: list[str] = []
+    affected_core = "--affected-core" in sys.argv
+    previous = json.loads((OUT / "static-source-matrix.json").read_text(encoding="utf-8")) if affected_core else None
+    if previous is not None:
+        assert previous["mypy_errors"] == [] and previous["mypy_sources"] == 13
+        write_artifact(OUT / "aggregate-before-final.json", json.dumps(previous, indent=2) + "\n")
+    for path, text in tuple(subjects.items()):
+        if previous is not None and path != "src/trader/sys/service/ollama_settings_session.py":
+            assert hashlib.sha256(text.encode()).hexdigest() == previous["subjects"][path]["after_sha256"]
+            logs.append("REUSE exact compile/Ruff/format " + path)
+            continue
+        compile(text, path + "::UNAPPLIED", "exec")
+        formatted = ruff("format", path, text)
+        if formatted.returncode:
+            logs.append(formatted.stderr)
+            return finish(1, logs)
+        assert ast.dump(ast.parse(formatted.stdout)) == ast.dump(ast.parse(text)), path
+        if path in portal:
+            assert formatted.stdout == text, (path, "child frozen formatting changed")
+        elif path in parents:
+            write_artifact(parents[path], formatted.stdout)
+        subjects[path] = formatted.stdout
+        checked = ruff("check", path, formatted.stdout)
+        logs.extend([f"RUFF {path} EXIT {checked.returncode}", checked.stdout, checked.stderr])
+        if checked.returncode:
+            write_artifact(OUT / "static.stdout.txt", "\n".join(logs))
+            return finish(1, logs)
+    core_patch = "".join(
+        line for path in core for line in difflib.unified_diff(
+            original(path).splitlines(keepends=True), subjects[path].splitlines(keepends=True),
+            fromfile="a/" + path, tofile="b/" + path,
+        )
+    )
+    write_artifact(OUT / "core-registration.offer.patch", core_patch)
+    allowed = {
+        "src/trader/admin/api/api.py": set(),
+        "src/trader/sys/service/server.py": {
+            "CoreServer.__init__", "CoreServer._serve", "CoreServer._finish_close",
+            "CoreServer._promotion_revocation_frame", "CoreServer.bind_promotion_approval",
+        },
+        "src/trader/sys/service/admin_composition.py": {
+            "compose_admin", "_AdminLifetime.__init__", "_AdminLifetime._prepare",
+            "AdminServerFactory.__init__", "AdminServerFactory.__call__",
+        },
+    }
+    preservation = {}
+    for path in core:
+        old, after = functions(original(path)), functions(subjects[path])
+        changed = {name for name, node in old.items() if ast.dump(node) != ast.dump(after[name])}
+        assert changed <= allowed[path], (path, changed - allowed[path])
+        preservation[path] = {"old_functions_exact": len(old) - len(changed), "changed_named": sorted(changed)}
+    assert hashlib.sha256(git("show", BASE + ":src/trader/sys/service/promotion_revocation.py")).hexdigest() == "768a9959b6df7d01e123e7975a3006e31faa8faeabaf5555837a584620802075"
+    dependency = {
+        "src/trader_domain/ollama_settings_write.py": git("show", INTENT + ":src/trader_domain/ollama_settings_write.py").decode(),
+        "src/trader/store/repos/ollama_settings.py": (PERSISTENCE / "ollama_settings.py.txt").read_text(encoding="utf-8"),
+    }
+    _, options = process_options([
+        "--strict", "--no-incremental", "--cache-dir=nul",
+        "--config-file=" + str(ROOT / "pyproject.toml"),
+        str(ROOT / "src/trader_domain/portal_devices.py"),
+    ])
+    options.mypy_path = [str(ROOT / "src"), str(ROOT)] + [
+        str(ROOT / path) if not Path(path).is_absolute() else path for path in options.mypy_path
+    ]
+    typing_subjects = {**subjects, **dependency}
+    if previous is not None:
+        typing_subjects = {
+            path: typing_subjects[path] for path in (
+                "src/trader/sys/service/ollama_settings_session.py",
+                "src/trader_domain/ollama_settings_session.py", *dependency,
+            )
+        }
+    sources = [BuildSource(str(ROOT / path), module(path), text) for path, text in typing_subjects.items()]
+    try:
+        errors = build(sources=sources, options=options).errors
+    except CompileError as failure:
+        errors = failure.messages
+    logs.extend([f"COMPILE {1 if previous else len(subjects)} modules PASS in-memory; no product import/execution", f"MYPY {len(sources)} virtual modules", *errors])
+    if previous is not None:
+        logs.append("REUSE prior aggregate13 PASS for exact unchanged subjects/importers; only validated-reply construction moved inside FULL")
+    write_artifact(OUT / "static.stdout.txt", "\n".join(logs) + "\n")
+    patch = core_patch + (OUT / "portal-child/portal-settings-offer.patch").read_text(encoding="utf-8")
+    for path in parents:
+        patch += "".join(difflib.unified_diff([], subjects[path].splitlines(keepends=True), fromfile="/dev/null", tofile="b/" + path))
+    write_artifact(OUT / "complete-settings.offer.patch", patch)
+    matrix = {}
+    for path, text in subjects.items():
+        before = git("ls-tree", BASE, "--", path).decode().strip()
+        matrix[path] = {"before_blob": before.split()[2] if before else None, "after_sha256": hashlib.sha256(text.encode()).hexdigest()}
+    write_artifact(OUT / "static-source-matrix.json", json.dumps({"base": BASE, "subjects": matrix, "preservation": preservation, "compile": len(subjects), "mypy_sources": len(sources), "mypy_errors": errors, "limits": "UNAPPLIED, no product runtime/tests/imports or accepted H source"}, indent=2) + "\n")
+    assert git("status", "--porcelain") == b""
+    return finish(int(bool(errors)), logs)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

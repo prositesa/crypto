@@ -1,0 +1,162 @@
+{
+  "state": "FROZEN_RECEIVING_SOURCE_SAME_REVIEW_PENDING_RUNTIME_UNRUN",
+  "branch": "codex/p9-native-receiver-090",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-native-receiver-090",
+  "base": "0902633bfe61c9f22d69eeec3d10b284c6d07521",
+  "head": "db5a9d38fe455812c16769d316ffc94c8f661d73",
+  "tree": "5acae2726cc710f8e94802ce4c3e06be943cf81c",
+  "claim": "6156fcb35563096a77101026138e2a0bc1249764",
+  "before": "4c51d09acf0817782c93940fe9d280ec2f6b550a",
+  "donors": {
+    "PUB": "9830d574002bef6918016bf56b2128edb396c392 publisher exacte891",
+    "Actor": "72d7884d29aef89339b6bbd3b16ad0a20ad23ad5 namedhunks only; no wholef069 import",
+    "review_schema": "Exact existing f06980dbc07f148bc9b53f729eeba4d05990c988 schema-loop literal review.v2 exception; explicit Root release after constructor trace"
+  },
+  "items": [
+    {
+      "name": "source-four.patch",
+      "paths": [
+        "src/trader/sys/service/brain_account_context.py",
+        "deploy/router/brain_account_homes.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py"
+      ],
+      "bytes": 14992,
+      "sha256": "657a2d253d202ff23744a55c6a911f319829ad20108a397af0867e7fa65871b1"
+    },
+    {
+      "name": "controls-three.patch",
+      "paths": [
+        "tests/unit/brain/test_original_export_clamp.py",
+        "tests/unit/brain/test_original_timing_runtime.py",
+        "tests/unit/deploy/test_brain_call_deadline.py"
+      ],
+      "bytes": 31680,
+      "sha256": "880425c749ce89d32572d93c4550e248d035190d2b440d6faf596643301be8d9"
+    },
+    {
+      "name": "current-pins-three.patch",
+      "paths": [
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/deploy/test_image_context.py"
+      ],
+      "bytes": 3081,
+      "sha256": "bc1dce8798a527f564d654fd64630facac52750cd6fca8cf3d8cdbb079f0d507"
+    },
+    {
+      "name": "source-and-controls.patch",
+      "paths": [
+        "src/trader/sys/service/brain_account_context.py",
+        "deploy/router/brain_account_homes.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py",
+        "tests/unit/brain/test_original_export_clamp.py",
+        "tests/unit/brain/test_original_timing_runtime.py",
+        "tests/unit/deploy/test_brain_call_deadline.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/deploy/test_image_context.py"
+      ],
+      "bytes": 49753,
+      "sha256": "f9faeabda35135a22c4780f376351d85d1027f62c8985cb891a991f64ace91e2"
+    },
+    {
+      "name": "before-controls.patch",
+      "bytes": 34669,
+      "sha256": "43433b4d1124c06ea263dd9baad6bc2eb03a2f3c3e84fcef6d52942c784162d2"
+    }
+  ],
+  "rows": [
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "before_blob": "4cebc8e83bcd8962e4c7e3c4bea939e40f07418d",
+      "before_sha256": "dc62d5c110903a3ee14bd512bafc9ae54cabd0cd9ccb07470fc34bef031eecb5",
+      "after_blob": "be44ef38c0f654c06b0d67438cff127dadf1fae0",
+      "after_sha256": "79d6cd1e28d6aa27b178b5cf9909efca9568125654387e212f00c811a75c1268"
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "before_blob": "b1d234313bff8699f1a765b43be9bac258559d6b",
+      "before_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "after_blob": "3a93c3151ac269cbbf9f189ba06f0c6fb172d76c",
+      "after_sha256": "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "before_blob": "8b87bd694e190bc62dab7d38fb0763a996a882df",
+      "before_sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "after_blob": "4f888bb61615ca00f225382393cd464e1ec9f3e3",
+      "after_sha256": "22fb8815364fcb6b498f588c480a32679b3429650a3495a60ba173203b5d37ab"
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "before_blob": "566f881c233d026f4d4959598029c8f06dd65db0",
+      "before_sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "after_blob": "b7df1185e961eb8a5331f36a0893a42087ed1f5b",
+      "after_sha256": "3d5c6ba5ad25f9943608cb8c27d7771dc4d2d23470c3273011f0275f7d25b247"
+    },
+    {
+      "path": "tests/unit/brain/test_original_export_clamp.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "555657103ed7d2538c5fe84786c9a762fed190cb",
+      "after_sha256": "d8f7f7f49b9cb7d5e950b44bdda66fa528b7bdada0ae1c4fe89417079816decb"
+    },
+    {
+      "path": "tests/unit/brain/test_original_timing_runtime.py",
+      "before_blob": "39cefad03645af0f55852a5ac4361eaceeb0b696",
+      "before_sha256": "f69ac5ee7a74e1d203bdd18ccaa52906fc18472f0cd3d37a97f8f467a6b9dca7",
+      "after_blob": "437de8c4c0281fa849828af1f8ea3529480c4cc0",
+      "after_sha256": "a90d698fe9e9836e21477f0f60b73f441d4caa7c0d18b10ee72542a7b47a563e"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_call_deadline.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "563587670e5b8ae0bddec44a3acdfd628f52a833",
+      "after_sha256": "e13a8dbdf60f66322f0cfc8c49d1b738a1208ec752d256e25d7a99d51071de96"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "before_blob": "50ffdcbb71a695bafd101089335e2e2fbc03d0e6",
+      "before_sha256": "f2e48394474fa5acec0ee3ee6c0b09352b55686a87a1122977b0ef0e4e0fd7bf",
+      "after_blob": "97fb0ac58c9b7ce24f1102a3febf9858743630ce",
+      "after_sha256": "d8cbe164d8a73b99bb3e5bd806b1036812fda2bb7b28ebbbeb6697294e72a87e"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "before_blob": "b087bff3d02ebb75f72f5ae8a2f094086402c198",
+      "before_sha256": "ee6fcbf0a64b6f9cd6330cbb978368eea109963b3e13c92a3c91b5fbd4f3ab92",
+      "after_blob": "2956055bbbd3fea933becc7d0c293bf17b1ea535",
+      "after_sha256": "21b6443d2938e1e0c3777554575d01bbfbe63344eaf88ff9401dc4e13bc94703"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "before_blob": "c83aa17802630f6e20fef9ca22add519c4172e40",
+      "before_sha256": "b5cc2f9ddaa89ce234f50c0057d19087c693a0c4455c100b3109d6c486e29dfe",
+      "after_blob": "4b10cf711856463ae2aadf8a90ef733b2c604e68",
+      "after_sha256": "00cac9b72fe5d62ba69c3b9241e7002df8b5b1b30aebeb4e6476980598624e2e"
+    }
+  ],
+  "constructors": {
+    "publisher": "Existing CoreInvocationProducer.publish_invocation after actualINV append/fsync; exact physical original Plan+START/Opening hash lookup; original_call_window from same owner capture; actual current measured BOOT/ns+bracket; assess_owned_call_timing(plan.original_deadline,debit.dispatched) yields exact per-role cap; existing lifetime may only narrow it. No Core frame/publisher return/nonce/identity source change.",
+    "actor": "Same RootPolicy._bound_launch attaches AccountHomes resolved context; actual RootPolicy.verify_tree and _LeasedPolicy resolve/UIDACK/held lock/HOME custody retained; AccountHomes.call_deadline_ns rechecks same raw protected context/hash and current _stamp BOOT/ns; RootPolicy delegates; _launch_deadline narrows original integerns profile deadline before _spawn; old monitor/terminate/reap/stage cleanup bodies unchanged.",
+    "purpose": "All supported actual bound CALL contexts except existing STATUS path; VERSION/unbound/LOGIN/REMOVE unchanged. No purpose inferred from kind/schema/hash, no newformat/profile grant. Unsupported WORK/root context formats stay unsupported, not claimed adopted.",
+    "schema_gate": "Actual current deciders FINAL already contains review.v2; installed_table/from_paths copies current table and RootPolicy.__init__ previously applied only ^brain regex to allrows. Exact f069 consumer exception accepts that existing literal; regex/table/source/caps unchanged. Source-measured first veto; functional execution UNRUN.",
+    "embedded_child": "Current tests.unit.deploy.test_brain_account_homes._root_catalog_fixture412/_decode82/_row45 exist; actual AccountHomes with explicitly declared DATA KernelStamp10 and context1..100. Literal compiles only, no ROOT/Native/custody/provider acceptance. Initial mistaken linkage to absent scaffold module corrected without source workaround.",
+    "missing_file": "P6 test_linux_cli_install_control.py absent on current receiver; no wholefile copied. It is not product or embedded-control dependency. Paired current consumers are three existing files/seven exact literals."
+  },
+  "checks": {
+    "before": "compile/Ruff/format/strict normal10 PASS; BEFORE old deadline neutralfactor plus two matching helper literal rows retained; functional UNRUN",
+    "after": "compile/Ruff/format/strict normal10 PASS; no application/test imports or execution on Windows",
+    "preservation": "PRESERVATION.json SHA98174075d596f1a0b5ca82499d2223c370f8b05a85337ecc5fcfc89d1951f31b",
+    "functional_linux_native": "ALL UNRUN",
+    "review": "Exact frozen head sent to existing /root/p9_integrated_review_successor; no new stream/task spawned",
+    "whole_gate": "UNRUN; no admission borrowed"
+  },
+  "controls": "PUB3nodes/7cases +Actor4nodes/6cases (includes compile-only child) and one existing native-positive adapted to actual Cycle originalfactory; all27original assertion ASTs kept. No test imports a9 test_original_window_runtime or uses _slot_lifetime/Budget slot-release assertions. Existing nonnative Rig.compiled/ready defaults unchanged.",
+  "preservation": "Runtime/Budget/native framing/SafeBox/MF and all other production paths byte-exact090. CurrentSTATUS/SPAWN_FAILED extras deliberately excluded. Publisher only publish_invocation plus2newhelpers; RootHomes54oldfunctions, Policy83oldfunctions andHelper165oldfunctions unchanged except named schema constructor/serve expression.",
+  "open": "Expiry/admission/native actor deadline is not physical retirement/slot release. Actual terminal proof/carrier/retained Pending/late-noeffect/proof-aware Budget remains p9_retirement_bridge sole owner and OPEN. Native currentSTATUS/unsupportedRootformats not newly enabled. No phase/financial/native qualification claimed.",
+  "operations": "No Linux/Docker/SSH/native/test jobs, no paid/provider/signin/RouterOS, no Root shared source write. Public claim pushed before source; P8 sole official sync coordinator receives ordinary parent publication, no child sync competitor."
+}

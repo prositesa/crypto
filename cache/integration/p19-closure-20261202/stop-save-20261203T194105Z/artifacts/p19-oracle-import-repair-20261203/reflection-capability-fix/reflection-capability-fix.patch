@@ -1,0 +1,34 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -236,10 +236,14 @@
+                 reflective_names.update(item.asname or item.name for item in entry.names if item.name in reflection)
+             elif isinstance(entry, ast.Import):
+                 builtin_namespaces.update(item.asname or item.name for item in entry.names if item.name == "builtins")
++        if builtin_namespaces:
++            # Retain finite lexical namespace dependencies through Name aliases
++            # and projections; a bare namespace use is not itself reflection.
++            builtin_namespaces |= source_local_escapes(module, builtin_namespaces)
+         for entry in executed:
+-            if isinstance(entry, (ast.Assign, ast.AnnAssign)) and isinstance(entry.value, ast.Attribute):
+-                value = entry.value
+-                if value.attr in reflection and source_root(value) in builtin_namespaces:
++            if isinstance(entry, (ast.Assign, ast.AnnAssign)) and entry.value is not None:
++                if any(isinstance(value, ast.Attribute) and value.attr in reflection
++                       and source_root(value) in builtin_namespaces for value in ast.walk(entry.value)):
+                     reflective_names.update(bound_names(entry))
+         reflective_names |= source_local_escapes(module, reflective_names)
+         for entry in executed:
+@@ -251,11 +255,10 @@
+                 return None
+             if isinstance(entry, ast.Call):
+                 function = entry.func
+-                if (isinstance(function, ast.Attribute) and function.attr in reflection
+-                        and source_root(function) in builtin_namespaces):
+-                    return None
+                 parts = [function, *entry.args, *(value.value for value in entry.keywords)]
+                 if any(isinstance(value, ast.Name) and value.id in reflective_names
++                       or isinstance(value, ast.Attribute) and value.attr in reflection
++                       and source_root(value) in builtin_namespaces
+                        for part in parts for value in ast.walk(part)):
+                     return None
+         imports = {}

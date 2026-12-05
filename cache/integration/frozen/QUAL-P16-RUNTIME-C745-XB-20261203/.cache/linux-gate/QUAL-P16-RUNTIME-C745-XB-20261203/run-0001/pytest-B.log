@@ -1,0 +1,857 @@
+Looking in links: /run/si5-e18-tool-fixture/inputs/wheels
+Processing /run/si5-e18-tool-fixture/inputs/wheels/alembic-1.20.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 12))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/annotated_types-0.8.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 15))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/anyio-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 18))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 22))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 27))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/h11-0.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 31))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpcore2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 34))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpx2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 37))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/idna-3.20-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 40))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/mako-1.4.3-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 43))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 47))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pycparser-3.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 51))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic-2.13.5-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 54))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 58))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/sqlalchemy-2.1.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 63))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/truststore-0.10.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 67))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_extensions-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 70))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_inspection-0.4.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 73))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 77))
+Installing collected packages: websockets, typing-inspection, typing-extensions, truststore, sqlalchemy, pydantic-core, pydantic, pycparser, markupsafe, mako, idna, httpx2, httpcore2, h11, cryptography, cffi, anyio, annotated-types, alembic
+
+Successfully installed alembic-1.20.0 annotated-types-0.8.0 anyio-4.16.0 cffi-2.1.1 cryptography-50.0.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 mako-1.4.3 markupsafe-3.0.4 pycparser-3.0 pydantic-2.13.5 pydantic-core-2.46.5 sqlalchemy-2.1.3 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 websockets-17.2
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/hardening tests/integration/brain/test_core_runner_loopback.py tests/integration/execution tests/integration/service tests/security/test_live_unreachable.py tests/sim tests/support tests/unit/adapters/binance/test_license.py tests/unit/adapters/binance/test_trade_face.py tests/unit/adapters/bybit/test_settings_and_table.py tests/unit/adapters/okx/test_scope.py tests/unit/adapters/test_gate_face_send_window.py tests/unit/binance/test_parse_archive.py tests/unit/boundary/test_scope_kr_rule.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_paper_rule.py tests/unit/boundary/test_scope_rule.py tests/unit/boundary/test_scope_sim_rule.py tests/unit/boundary/test_support.py tests/unit/brain tests/unit/bus/test_outbox.py tests/unit/config tests/unit/control tests/unit/ctl tests/unit/domain tests/unit/execution tests/unit/lab tests/unit/learn/runtime/test_adapt_runtime.py tests/unit/learn/runtime/test_autopsy_ai.py tests/unit/learn/runtime/test_autopsy_native.py tests/unit/learn/runtime/test_autopsy_refs.py tests/unit/learn/runtime/test_gate_runtime.py tests/unit/learn/runtime/test_learning_runtime.py tests/unit/learn/runtime/test_learning_view.py tests/unit/learn/runtime/test_major_inputs.py tests/unit/learn/runtime/test_monitor_actions.py tests/unit/learn/runtime/test_observation_pages.py tests/unit/learn/runtime/test_paper_observations.py tests/unit/learn/runtime/test_retune_intake.py tests/unit/learn/runtime/test_rule_definition_retention.py tests/unit/learn/runtime/test_rule_version_custody.py tests/unit/learn/runtime/test_rule_version_provenance.py tests/unit/learn/runtime/test_training_deadline.py tests/unit/learn/runtime/test_training_runtime.py tests/unit/learn/support tests/unit/learn/test_adapt.py tests/unit/learn/test_learn_admission.py tests/unit/learn/test_learn_autopsy.py tests/unit/learn/test_learn_gate.py tests/unit/learn/test_learn_hypothesis.py tests/unit/learn/test_learn_major.py tests/unit/learn/test_learn_memory.py tests/unit/learn/test_learn_pack.py tests/unit/learn/test_learn_properties_adapt.py tests/unit/learn/test_learn_properties_authority.py tests/unit/learn/test_learn_properties_stats.py tests/unit/learn/test_learn_queue.py tests/unit/learn/test_learn_report.py tests/unit/learn/test_learn_rollback.py tests/unit/learn/test_learn_stage.py tests/unit/learn/test_learn_stage_variant_contract.py tests/unit/learn/test_learn_static.py tests/unit/learn/test_learning_amendments.py tests/unit/learn/test_record_base.py tests/unit/learn/test_records.py tests/unit/learn/test_retune_runtime.py tests/unit/learn/test_seq.py tests/unit/learn/test_stats.py tests/unit/learn/test_vocab.py tests/unit/learn/test_worlds.py tests/unit/marketdata tests/unit/paper tests/unit/position tests/unit/promo/test_approval_assessment.py tests/unit/promo/test_approval_effect.py tests/unit/promo/test_approval_owner.py tests/unit/promo/test_approval_proposal.py tests/unit/promo/test_catalogue.py tests/unit/promo/test_catalogue_port.py tests/unit/promo/test_core_desk.py tests/unit/promo/test_first_live_source.py tests/unit/promo/test_forward_cohort.py tests/unit/promo/test_lab_source.py tests/unit/promo/test_mode_view.py tests/unit/promo/test_monitor_pending.py tests/unit/promo/test_monitor_registration.py tests/unit/promo/test_original_bootstrap.py tests/unit/promo/test_original_owners.py tests/unit/promo/test_paper_source.py tests/unit/promo/test_policy_criterion_binding.py tests/unit/promo/test_promo_alloc.py tests/unit/promo/test_promo_criteria.py tests/unit/promo/test_promo_desk.py tests/unit/promo/test_promo_gate.py tests/unit/promo/test_promo_keys.py tests/unit/promo/test_promo_pin.py tests/unit/promo/test_promo_stage.py tests/unit/promo/test_promotion_operation_deadline.py tests/unit/promo/test_promotion_operations.py tests/unit/promo/test_promotion_policy.py tests/unit/promo/test_promotion_read_budget.py tests/unit/promo/test_promotion_repository.py tests/unit/promo/test_promotion_runtime.py tests/unit/promo/test_roster_bounds.py tests/unit/promo/test_strategy_lookup.py tests/unit/promo/test_strategy_registration.py tests/unit/recon/test_n13_related_context.py tests/unit/recon/test_recon_fakebinance.py tests/unit/risk tests/unit/service tests/unit/shadow tests/unit/sim tests/unit/store tests/unit/transport/test_sbox_client.py tests/unit/vault/test_names.py tests/unit/venues/test_non_ascii_symbols.py
+........................................................................ [  0%]
+........................................................................ [  0%]
+........F............................................................... [  0%]
+........................................................................ [  0%]
+..........F.F............................................F.............. [  0%]
+......................................F................................. [  0%]
+F...............................F....................................... [  1%]
+...............F........................................................ [  1%]
+........................................................................ [  1%]
+............F........................................................... [  1%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+.........................................F..F........................... [  2%]
+.............F.......................................................... [  2%]
+........................................................................ [  2%]
+.....................FF................................................. [  2%]
+.................................F...................................... [  2%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+.............................................................Timeout (0:02:00)!
+Thread 0x0000735665ffb6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000735666ffd6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007356667fc6c0 [fake-server-acc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 298 in accept
+  File "/work/tests/contract/transport/fake_server.py", line 471 in _accept_loop
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007356ccdb4380 [python] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 248 in next_line
+  File "/work/tests/unit/store/support.py", line 297 in read_line
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 105 in _recover
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 232 in run_original_simulation_campaign
+  File "/work/tests/hardening/h2/test_real_child_kill_loop.py", line 14 in test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+........... [  4%]
+........................................................................ [  4%]
+......................................................................F. [  4%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+....................................F................................... [  5%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+..........................................F............................. [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+.......................Timeout (0:02:00)!
+Thread 0x00007356ccdb4380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 455 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+................................................. [  6%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+............................................................P5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "NativePaperPlanUnavailableError"}]
+FP5_CP4S_TIMING {"cut_state": "SENT", "startup": {"bootstrap": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "closed": false, "deadline_ns": 19926762941477, "execution": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "market_tasks": [{"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, {"await_chain": ["_run_market:2501", "_new_market_operation:2423", "capture_source_async:4377", "_capture:667", "_observe:504", "collect:99", "_collect:86", "FutureIter"], "cancelled": false, "cancelling": 0, "done": false, "error": null, "stack": ["_run_market:2501"]}], "now_mono_ns": 19857478927206, "published_ready": true, "service": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "timing_count": 18, "timings": [{"event": "START", "mono_ns": 19828119912971, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 19828615438880, "phase": "effect_debt_read"}, {"event": "START", "mono_ns": 19834030785843, "phase": "primary_stage_finish"}, {"event": "RETURN", "mono_ns": 19834602605087, "phase": "primary_stage_finish"}, {"event": "START", "mono_ns": 19834602654275, "phase": "restart_result_metadata"}, {"event": "RETURN", "mono_ns": 19841374076865, "phase": "restart_result_metadata"}, {"event": "START", "mono_ns": 19847384273561, "phase": "execution_start"}, {"event": "START", "mono_ns": 19848668238146, "phase": "execution_public_keys"}, {"event": "RETURN", "mono_ns": 19850900711230, "phase": "execution_public_keys"}, {"event": "START", "mono_ns": 19850900732882, "phase": "execution_market"}, {"event": "START", "mono_ns": 19850916080715, "phase": "financial_market"}, {"event": "START", "mono_ns": 19855752542241, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 19856939703010, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 19857470190155, "phase": "financial_market"}, {"event": "RETURN", "mono_ns": 19857470257779, "phase": "execution_market"}, {"event": "RETURN", "mono_ns": 19857470287024, "phase": "execution_start"}, {"event": "START", "mono_ns": 19857470315430, "phase": "execution_market"}, {"event": "START", "mono_ns": 19857474965211, "phase": "financial_market"}]}}
+.P5_CP4S_TIMING {"cut_state": "OUTCOME", "startup": {"bootstrap": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "closed": false, "deadline_ns": 20004081657992, "execution": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "market_tasks": [{"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, {"await_chain": ["_run_market:2501", "_new_market_operation:2423", "capture_source_async:4377", "_capture:667", "_observe:504", "collect:99", "_collect:86", "FutureIter"], "cancelled": false, "cancelling": 0, "done": false, "error": null, "stack": ["_run_market:2501"]}], "now_mono_ns": 19931535595545, "published_ready": true, "service": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "timing_count": 18, "timings": [{"event": "START", "mono_ns": 19904951553139, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 19905542886342, "phase": "effect_debt_read"}, {"event": "START", "mono_ns": 19909367010408, "phase": "primary_stage_finish"}, {"event": "RETURN", "mono_ns": 19909918242373, "phase": "primary_stage_finish"}, {"event": "START", "mono_ns": 19909918283931, "phase": "restart_result_metadata"}, {"event": "RETURN", "mono_ns": 19913978212988, "phase": "restart_result_metadata"}, {"event": "START", "mono_ns": 19919904696375, "phase": "execution_start"}, {"event": "START", "mono_ns": 19921217998790, "phase": "execution_public_keys"}, {"event": "RETURN", "mono_ns": 19923413782530, "phase": "execution_public_keys"}, {"event": "START", "mono_ns": 19923413795316, "phase": "execution_market"}, {"event": "START", "mono_ns": 19923418018515, "phase": "financial_market"}, {"event": "START", "mono_ns": 19925297134506, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 19927170811655, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 19931530090848, "phase": "financial_market"}, {"event": "RETURN", "mono_ns": 19931530148548, "phase": "execution_market"}, {"event": "RETURN", "mono_ns": 19931530171843, "phase": "execution_start"}, {"event": "START", "mono_ns": 19931530192516, "phase": "execution_market"}, {"event": "START", "mono_ns": 19931533161590, "phase": "financial_market"}]}}
+.P5_CP4S_TIMING {"cut_state": "SENT", "startup": {"bootstrap": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "closed": false, "deadline_ns": 20082139779021, "execution": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "market_tasks": [{"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, {"await_chain": ["_run_market:2501", "_new_market_operation:2423", "capture_source_async:4377", "_capture:667", "_observe:504", "collect:99", "_collect:86", "FutureIter"], "cancelled": false, "cancelling": 0, "done": false, "error": null, "stack": ["_run_market:2501"]}], "now_mono_ns": 20013635986836, "published_ready": true, "service": {"await_chain": ["coroutine"], "cancelled": false, "cancelling": 0, "done": true, "error": "None", "stack": []}, "timing_count": 18, "timings": [{"event": "START", "mono_ns": 19985622864649, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 19986112072331, "phase": "effect_debt_read"}, {"event": "START", "mono_ns": 19990442821155, "phase": "primary_stage_finish"}, {"event": "RETURN", "mono_ns": 19991030944149, "phase": "primary_stage_finish"}, {"event": "START", "mono_ns": 19991030987229, "phase": "restart_result_metadata"}, {"event": "RETURN", "mono_ns": 19995315389513, "phase": "restart_result_metadata"}, {"event": "START", "mono_ns": 20003469473383, "phase": "execution_start"}, {"event": "START", "mono_ns": 20005637639667, "phase": "execution_public_keys"}, {"event": "RETURN", "mono_ns": 20007102869178, "phase": "execution_public_keys"}, {"event": "START", "mono_ns": 20007102881768, "phase": "execution_market"}, {"event": "START", "mono_ns": 20007110863008, "phase": "financial_market"}, {"event": "START", "mono_ns": 20011201766828, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 20012851939364, "phase": "effect_debt_read"}, {"event": "RETURN", "mono_ns": 20013629368327, "phase": "financial_market"}, {"event": "RETURN", "mono_ns": 20013629439075, "phase": "execution_market"}, {"event": "RETURN", "mono_ns": 20013629462486, "phase": "execution_start"}, {"event": "START", "mono_ns": 20013629484304, "phase": "execution_market"}, {"event": "START", "mono_ns": 20013632830022, "phase": "financial_market"}]}}
+.Timeout (0:02:00)!
+Thread 0x00007356a93fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007356a9bfd6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000735647fff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007356aa4fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007356477fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007356ccdb4380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/integration/service/test_p5_recorded_outage_recovery.py", line 557 in test_default_paper_marks_unreplayed_outage_and_excludes_affected_results
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+........ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+.............................................................F.......... [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+..........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 26%]
+FFFFF................................................................... [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+.........F..F........................................................... [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+...................................................................F.... [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 55%]
+.......FF........................F..............FFF..................... [ 55%]
+.................F.....FFFFFFFFF........................................ [ 55%]
+..F..................................................................... [ 55%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+...........................FFF.......................................... [ 56%]
+.............FFF........................................................ [ 56%]
+..F............................................FFFFF.................... [ 56%]
+................F........FF..FFFFF..........FF.....FFF.FFFF............. [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+.....................................................F.................. [ 57%]
+.....................................................................F.. [ 57%]
+...FFF...............F..................F............................... [ 57%]
+........................................................................ [ 57%]
+.FFFFFFFFFFF............................................................ [ 58%]
+.............................FF......................................... [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+..............................................................F......... [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+.....................FFFFFFFF........................................... [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+.................................................................FF..... [ 67%]
+........................................................................ [ 67%]
+........................................................F............... [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+.................FFFFFFFFFFF...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF. [ 68%]
+..F............FFFFF....F....F..FFF...................................FF [ 68%]
+FFFFFFFFFF................FFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFF [ 69%]
+FFFFFF....................FFF........................................... [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+......................FF...F............................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+..........FFFFFFFFFF.FFFFFFFFFFFFFFFFF.................................. [ 72%]
+.FFFFFFFFFFFFFFFFFFFF..FFFFFF..FFFFFFFFFFFFFF...FF.FFFFFFFFFFFFFFF...FFF [ 73%]
+FF...................................................................... [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+.................................................F...................... [ 92%]
+........................................................................ [ 93%]
+......................ACCOUNT-SIGNOUT-PHASE-OBSERVATION {"diagnostic_only":true,"events":[{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":1199,"phase":"admin.handle"},{"event":"call","line":1007,"phase":"admin.action"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"call","line":2364,"phase":"runtime.set_state"},{"event":"return","line":2393,"phase":"runtime.set_state"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"return","line":1079,"phase":"admin.action"},{"event":"return","line":1203,"phase":"admin.handle"},{"event":"call","line":1199,"phase":"admin.handle"},{"event":"call","line":1007,"phase":"admin.action"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":2364,"phase":"runtime.set_state"},{"event":"return","line":2393,"phase":"runtime.set_state"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"return","line":1079,"phase":"admin.action"},{"event":"return","line":1203,"phase":"admin.handle"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":1199,"phase":"admin.handle"},{"event":"call","line":1007,"phase":"admin.action"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":672,"phase":"operation.preflight"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"return","line":691,"phase":"operation.preflight"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"call","line":1187,"phase":"operation.prepare"},{"event":"call","line":1630,"phase":"runtime.revoke"},{"event":"call","line":1805,"phase":"runtime.finish_signin"},{"event":"call","line":2364,"phase":"runtime.set_state"},{"event":"return","line":2393,"phase":"runtime.set_state"},{"event":"return","line":1816,"phase":"runtime.finish_signin"},{"event":"return","line":1642,"phase":"runtime.revoke"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"return","line":1376,"phase":"operation.prepare"},{"event":"call","line":1469,"phase":"operation.publish"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"return","line":1524,"phase":"operation.publish"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"return","line":1079,"phase":"admin.action"},{"event":"return","line":1203,"phase":"admin.handle"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"}],"fixed_code_map":{"admin.action":{"bytecode_sha256":"e19a21e917b4b23c981084d69772e17f5eb9dc833dfcdfefbbda511e807a77d2","first_line":1007},"admin.handle":{"bytecode_sha256":"f8726b150e0b402a805ae5d444f844cab224859bd14b1fea795d55485f4a2727","first_line":1199},"context.current":{"bytecode_sha256":"77d6337d5d0f0232769cd2c5deaf45da4644cbc253abdc9e3e3c74b6a87c7574","first_line":865},"installation.check":{"bytecode_sha256":"ee2aba89334edc0edc0c668763bcc13911bced5da86ac88a0ecba9e1f9891682","first_line":222},"operation.need":{"bytecode_sha256":"986d6acebdfdb136cac5e2b53e733cb20b82391c4330dc27964bd8217c7c3d4e","first_line":65},"operation.preflight":{"bytecode_sha256":"b5621e6e4e62b7916f1a2ec599845dfb905c47221c182bb8cea6ebd0a751b561","first_line":672},"operation.prepare":{"bytecode_sha256":"38fc3c7892477b0df424d3914c872c7488ed262a89ca185fabde7fb75bd79d27","first_line":1187},"operation.publish":{"bytecode_sha256":"e05d4d64e48039d7bb1c40fe338916b19c713c74108784c7065a749e5352a654","first_line":1469},"runtime.context_retirement":{"bytecode_sha256":"f574edad9784a33720c743e84af52ae230691464de1d84db8d2f2b203d857890","first_line":804},"runtime.finish_signin":{"bytecode_sha256":"d18e1c2a09501275160ee49d952b2cfb2a25b089a500185763adb16e499800e0","first_line":1805},"runtime.revoke":{"bytecode_sha256":"92e1275414bb8e91bcd8fba91b4a7a871e1b3be882512bdf799e64b5f893197b","first_line":1630},"runtime.set_state":{"bytecode_sha256":"7e90b48fcc5f3a6945a1d12c6a763da890882daee50e1f11e6e4ef75ede84afa","first_line":2364},"settings.check":{"bytecode_sha256":"f64260eb15f20c6f2b48a583d697f9e5734eacca7f74ab472d2fd442009a5c08","first_line":565}},"format":"brain.account-signout.phase-observer.v1","overflow_unknown":false,"phase_accepted":false}
+.................................................. [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+.PREFIX16M-OBSERVATION {"EJ_construction_ns":506329231,"after_prefix":{"capacity":16777216,"device":2128,"end":563348,"format":"control.fallback.prefix.v1","head":"897e6bfbabdb93aadb801d4480b3d71c869a747938e29bf3d64f5d21737da03a","inode":298216,"seq":2049},"before_prefix":{"capacity":16777216,"device":2128,"end":563031,"format":"control.fallback.prefix.v1","head":"b5656b627effbb34e1661a7ebdd3e97df9ec217c304887b2d07468bb1909799c","inode":298216,"seq":2048},"capacity_bytes":16777216,"captured_product_timeout_ms":500,"clock":"SystemClock","contended_snapshot_ns":566250271,"declared_historical_rows":2048,"fallback_construction_ns":242685051,"fixture_prefix_bytes":563031,"fixture_prefix_sha256":"ace39bd8507692acf6c567a87767547b96e2281c4853028fea819382fcef4f96","format":"p5.control-prefix.read-observation.v1","guard_entry_ns":510194556,"history_loading":"PUBLIC DATA original codec batch, not per-note producer proof","machine":"x86_64","owner_uid":1000,"phase_accepted":false,"prefix_read_deadline_ns":null,"python":"3.14.8","setup_wait_ms":90000,"snapshot_ns":376104488,"software_approval":false,"spare_files":1,"stop_durable_note_returned":true,"stop_mutex_wait_ns":565944220,"stop_original_note_io_ns":395404999,"stop_total_ns":961349219,"structural_observation_complete":true,"suffix_ns":532438974,"timeout_purpose":"original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"}
+....................................................................... [ 94%]
+........................................................................ [ 94%]
+....................NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 849, "foreign_ignored": 198, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 18, "filename": "/work/src/trader/sys/service/paper_clock.py", "function": "run", "inclusive_s": 0.021935379, "recursive": 0, "self_s": 5.6641e-05}, {"calls": 18, "filename": "/work/src/trader/admin/ctl/clock_service.py", "function": "refresh_round", "inclusive_s": 0.021860245, "recursive": 0, "self_s": 4.7062000000000004e-05}, {"calls": 18, "filename": "/work/src/trader/admin/ctl/clock_service.py", "function": "_round", "inclusive_s": 0.021801054, "recursive": 0, "self_s": 0.00017721200000000002}, {"calls": 24, "filename": "/work/src/trader/risk/memory_store.py", "function": "probe_once", "inclusive_s": 0.02144497, "recursive": 0, "self_s": 0.00034981300000000003}, {"calls": 27, "filename": "/work/src/trader/adapters/binance/market_client.py", "function": "_get", "inclusive_s": 0.016320983, "recursive": 0, "self_s": 0.00017791900000000002}, {"calls": 27, "filename": "/work/src/trader/adapters/binance/client.py", "function": "get", "inclusive_s": 0.016126331, "recursive": 0, "self_s": 0.000121441}, {"calls": 24, "filename": "/work/src/trader_domain/clock.py", "function": "probe_once_async", "inclusive_s": 0.014893073000000001, "recursive": 0, "self_s": 6.795400000000001e-05}, {"calls": 24, "filename": "/work/src/trader/admin/ctl/clock_service.py", "function": "server_time_ms", "inclusive_s": 0.01452401, "recursive": 0, "self_s": 0.00011961300000000001}, {"calls": 24, "filename": "/work/src/trader/marketdata/clock_sync.py", "function": "server_time_ms", "inclusive_s": 0.014404397000000001, "recursive": 0, "self_s": 4.6448e-05}, {"calls": 24, "filename": "/work/src/trader/marketdata/restmeter.py", "function": "fetch_server_time", "inclusive_s": 0.014357949, "recursive": 0, "self_s": 5.9923e-05}, {"calls": 24, "filename": "/work/src/trader/adapters/binance/market_client.py", "function": "fetch_server_time", "inclusive_s": 0.014204973000000001, "recursive": 0, "self_s": 7.6043e-05}, {"calls": 11, "filename": "/work/src/trader/marketdata/session.py", "function": "_guard", "inclusive_s": 0.013918539, "recursive": 7, "self_s": 3.7287000000000004e-05}, {"calls": 6, "filename": "/work/src/trader/marketdata/session.py", "function": "job", "inclusive_s": 0.013814614000000001, "recursive": 3, "self_s": 1.8961e-05}, {"calls": 4, "filename": "/work/src/trader/marketdata/session.py", "function": "_run_universe", "inclusive_s": 0.013779507000000002, "recursive": 1, "self_s": 2.551e-05}, {"calls": 22, "filename": "/opt/venv/lib/python3.14/site-packages/httpx2/_client.py", "function": "send", "inclusive_s": 0.01318856, "recursive": 0, "self_s": 0.00011570000000000001}, {"calls": 27, "filename": "/work/src/trader/adapters/binance/client.py", "function": "_send", "inclusive_s": 0.013126998, "recursive": 0, "self_s": 9.5031e-05}, {"calls": 27, "filename": "/work/src/trader/adapters/base/transport/httpx2_transport.py", "function": "send", "inclusive_s": 0.013031967, "recursive": 0, "self_s": 0.00010595}, {"calls": 22, "filename": "/opt/venv/lib/python3.14/site-packages/httpx2/_client.py", "function": "_send_handling_auth", "inclusive_s": 0.012981003000000001, "recursive": 0, "self_s": 0.00014414700000000001}, {"calls": 22, "filename": "/opt/venv/lib/python3.14/site-packages/httpx2/_client.py", "function": "_send_handling_redirects", "inclusive_s": 0.012759302, "recursive": 0, "self_s": 6.3448e-05}, {"calls": 27, "filename": "/work/src/trader/adapters/base/transport/httpx2_transport.py", "function": "_guarded", "inclusive_s": 0.012602058000000001, "recursive": 0, "self_s": 0.000256551}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 59, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2939}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 67, "deallocator_events": 63, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+.........PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283144, "first_depth": {"E": 1796318990398, "T": 1796318990398, "U": 11781065283143, "pu": 11781065283142, "u": 11781065283144}, "limit": "82760", "previous_update_id": 11781065283142}
+..GENESIS-LEAF-DIAGNOSTIC {"aggregate_cap": 256, "aggregates": [{"inclusive_ns": 49388741, "leaf": "DERIVE_FINANCIAL", "maximum_ns": 28295572, "phase": "after-cut", "returned": 2, "role": "worker", "started": 2, "thread_id": 126814307464896}, {"inclusive_ns": 70845903, "leaf": "FINANCIAL_CODEC", "maximum_ns": 15596060, "phase": "after-cut", "returned": 32, "role": "worker", "started": 32, "thread_id": 126814307464896}, {"inclusive_ns": 7850154, "leaf": "POLICY_HASH", "maximum_ns": 3860147, "phase": "after-cut", "returned": 13, "role": "worker", "started": 13, "thread_id": 126814307464896}, {"inclusive_ns": 28406297, "leaf": "PROPOSE", "maximum_ns": 28406297, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 126814307464896}, {"inclusive_ns": 353917, "leaf": "PUBLISH_ECONOMIC", "maximum_ns": 353917, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 126814307464896}, {"inclusive_ns": 9969923, "leaf": "PUBLISH_FINANCIAL", "maximum_ns": 9969923, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 126814307464896}, {"inclusive_ns": 3418934, "leaf": "TRANSITION_DECODE", "maximum_ns": 3418934, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 126814307464896}, {"inclusive_ns": 3017280, "leaf": "TRANSITION_ENCODE", "maximum_ns": 1654407, "phase": "after-cut", "returned": 8, "role": "worker", "started": 8, "thread_id": 126814307464896}, {"inclusive_ns": 170771, "leaf": "STORE_GENERATION", "maximum_ns": 65202, "phase": "after-cut", "returned": 3, "role": "worker", "started": 3, "thread_id": 126815530116800}, {"inclusive_ns": 27036, "leaf": "STORE_GENERATION", "maximum_ns": 27036, "phase": "before-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 126815530116800}, {"inclusive_ns": 3404174, "leaf": "FINANCIAL_CODEC", "maximum_ns": 3404174, "phase": "pre-bootstrap", "returned": 1, "role": "worker", "started": 1, "thread_id": 126814307464896}, {"inclusive_ns": 782940, "leaf": "STORE_GENERATION", "maximum_ns": 623427, "phase": "pre-bootstrap", "returned": 3, "role": "worker", "started": 3, "thread_id": 126815530116800}], "grade": "BOUNDED_LEAF_DIAGNOSTIC_ONLY", "observer_overhead": "fixed-code callbacks and clock reads; inclusive nested times must not be summed", "open_calls": 0, "original_code_sha256": {"DERIVE_FINANCIAL": "f123eb4e35adabdfbd67ef052107b677467ff7a8a5e8382e9d27ba76a6039a58", "FINANCIAL_CODEC": "9d28c6792304faa8008645d92b7ee0126a571b82eaf17cdc1e9adffc234cf0f8", "POLICY_HASH": "cb6bd9bd4e86ae65040a6cabfdfcc1fb76b54f3cc82b1cb2c5dc1ce20b76e067", "PROPOSE": "590ff057d9747e908e9f431e1039fbb006111243d8bdfdaff17d593c4ad8abca", "PUBLISH_ECONOMIC": "453d05cdcc09e2835f7ea490ec5eae0c96087fae73e8153e64d8a84d023ab261", "PUBLISH_FINANCIAL": "794d0a33e331536569e7b68d98d304afd2e59be0d3620e6ff07099d3a31f6e79", "STORE_GENERATION": "d5998801a4a6213a6d3b5418582e10ac11eacdb49240d87b2c9c459bfa45a431", "TRANSITION_DECODE": "0c1e67d6b0e027bf79e083254b7bb729d2b61e4867a0304cf63575c657d2530e", "TRANSITION_ENCODE": "3f0c917edfa84951d1f237984e31bec8111511628f5e3b7d528adae87f3467fb"}, "stack_cap": 16}
+GENESIS-STAGE-DIAGNOSTIC {"cap": 256, "clock_origin_mono_ns": 27472955256627, "events": [{"elapsed_ns": 8330605, "event": "start", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 689225670, "event": "start", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 689250153, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 689824236, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 689883159, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 690488353, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 691570912, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 691941740, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 691975423, "event": "start", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 695019701, "event": "start", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 1093692503, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1093731965, "event": "return", "received_mono_ns": 27473564991509, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1294780767, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1294812474, "event": "return", "received_mono_ns": 27473564991509, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1294887851, "event": "return", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 1295014517, "event": "return", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 1297572179, "event": "return", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 1297630143, "event": "start", "role": "bootstrap-task", "stage": "CAPTURE"}, {"cut_mono_ns": 27474253020957, "cut_utc_ns": 1796319008764409452, "elapsed_ns": 1298224029, "event": "return", "role": "bootstrap-task", "stage": "CAPTURE"}, {"elapsed_ns": 1298256694, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1298596643, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1300076508, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1301227861, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1301745286, "event": "start", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 1301765642, "event": "start", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 1302509236, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1303549925, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1304138813, "event": "return", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 1306463273, "event": "start", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 1306521621, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1306892985, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1306903678, "event": "return", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 1306912515, "event": "start", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 1307954566, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1309504006, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1310052835, "event": "start", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 1310124639, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1311082420, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1311096992, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1311835822, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1313483705, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1314332063, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1314386786, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1315198554, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1315346788, "event": "return", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 1315360723, "event": "start", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 1315389977, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1315923131, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1317078806, "event": "return", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 1319079735, "event": "start", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 1319213344, "event": "start", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 1319881491, "event": "return", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 1319893112, "event": "return", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 1319942584, "event": "start", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 1319950357, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1321732045, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1367945274, "event": "return", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 1433556472, "event": "start", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 1433645283, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1434729042, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1434739423, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1436891850, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1436989687, "event": "return", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 1437148493, "event": "return", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 1437339153, "event": "start", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 1439028954, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1444643205, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1444970833, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1445735857, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1447594373, "event": "return", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 1447619084, "event": "return", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 1447641242, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1448437401, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1448447469, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1448918363, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1448932287, "event": "return", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 1449726648, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1450427689, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1728184340, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1970824625, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1979438281, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1980443605, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1982590872, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1983508451, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2152176432, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2154968215, "event": "return", "role": "worker", "stage": "SYNC"}], "grade": "BOUNDED_TIMING_DIAGNOSTIC_ONLY", "observer_end_elapsed_ns": 2226188623, "observer_overhead": "fixed-code callbacks and clock reads; inclusive diagnostic, not unprofiled performance", "original_code_sha256": {"AFTER_FULL": "3c698e77df90a59e0ac370e9eeb6ff8f198dfe1e71f21e935bd0fed172f5ecce", "BEFORE_FULL": "444a4a116fbcda8361f9b1c9d931eff60cfebf3ab210ad9cb74b6246fc5f26f3", "BOOTSTRAP": "d934a210d2bdd14adf57932c323a58177920eed093f57e1246cfc42ba93b8bd4", "CAPTURE": "aa662beeba42c84718063dbc85c6de47e03c983f516e8b1bdde75a3eadf489fd", "COMMIT": "7d7e54ff56e80c07bf6645a4b0236eb52477d86cff153b57b95d3263f9b611b1", "COMMIT_PENDING": "c9a95332f3ea4199d38a8d45c6066b0c96a18e7d1352d0660519e652f8bb2369", "CORE_GENERATION": "0b8daaa11b1ff7dc1afd425d412d24fd8255c091e661d8966059e916e7e5a8c2", "DATA_HTTP_GATE": "76e7732448e581a457b3f2b88dded891c61767e04dad607a34271bdd88bd2a94", "DRAIN": "f3a8d8ea6d89ff5094e05e16698cc9c98a6af699c464352cb550d06c26d5ccad", "ENROLL": "38e6876901023ac8e2db098e2deca59c13cdc50cd27e802ac0c78dc75eab9eab", "FINANCIAL_CAPTURE": "812f10512de055e290d505805bdbbcfb4f90639db8599a35a05a65dc667d072a", "GENESIS": "0dd5113b728beaa3dd3cfc40cde7391aed4af36179383ac2c66f09557cf7e48d", "HISTORY": "17e62076e5dd4e28e5647f4ffc8be7723d9bfb2d395177cd6eaf36fd4b1f8eae", "INSTALL": "803be2573f0b986b98fe5837db478786b7ee71922dff27985fdbe151a2c210f0", "LATEST": "fe6d6ca57e65e909726cd4ba55926e5bd37a098ac4e850247264d69e45c26f3d", "MARK_READ": "16b68d882fd953b0054f64ffe4fe82a8c2e0ea9740b5f02f097017376e0180d1", "PREPARE_COMMIT": "6c3393a5eef4a7459ed3ca572495285e59456d1a60fb4df2566b80ceded0f2e1", "REFRESH": "80da4bad5083b56bfae92ffdf0629565fe9464e0580a16458cd1668f790f7495", "SYNC": "56f900a2308c1bd26a83a69c2825dbc142f15a93591b5bac77ed4da955a49b9d", "VALIDATE": "91d3ea412375559e5adb8f04541455630c5d495d03e96ec90d5e413ed7801c5c"}, "probe_changes_schedule": false}
+....................F.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283183, "first_depth": {"E": 1796319186659, "T": 1796319186659, "U": 11781065283182, "pu": 11781065283181, "u": 11781065283183}, "limit": "82760", "previous_update_id": 11781065283181}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283141, "first_depth": {"E": 1796319223611, "T": 1796319223611, "U": 11781065283140, "pu": 11781065283139, "u": 11781065283141}, "limit": "82760", "previous_update_id": 11781065283139}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283168, "first_depth": {"E": 1796319259351, "T": 1796319259351, "U": 11781065283167, "pu": 11781065283166, "u": 11781065283168}, "limit": "82760", "previous_update_id": 11781065283166}
+................. [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+......PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283136, "first_depth": {"E": 1796320918271, "T": 1796320918271, "U": 11781065283135, "pu": 11781065283134, "u": 11781065283136}, "limit": "82760", "previous_update_id": 11781065283134}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283172, "first_depth": {"E": 1796320951410, "T": 1796320951410, "U": 11781065283171, "pu": 11781065283170, "u": 11781065283172}, "limit": "82760", "previous_update_id": 11781065283170}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283183, "first_depth": {"E": 1796320986708, "T": 1796320986708, "U": 11781065283182, "pu": 11781065283181, "u": 11781065283183}, "limit": "82760", "previous_update_id": 11781065283181}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283146, "first_depth": {"E": 1796321014017, "T": 1796321014017, "U": 11781065283145, "pu": 11781065283144, "u": 11781065283146}, "limit": "82760", "previous_update_id": 11781065283144}
+............................................................... [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+...................Timeout (0:02:00)!
+Thread 0x00007356ccdb4380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 216 in _cancel_all_tasks
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 72 in close
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 64 in __exit__
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 204 in run
+  File "/work/tests/unit/service/test_promotion_composition.py", line 124 in test_same_reducing_owner_dispatches_rotation_without_an_approval_owner
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

@@ -1,0 +1,67 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-PUBLIC-MARKET-ONE-XA-20261203",
+ "label": "QUAL-PUBLIC-MARKET-ONE-XA-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-PUBLIC-MARKET-ONE-XA-20261203",
+  "--",
+  "tests/unit/scaffold/test_binance_live_prune.py",
+  "tests/unit/scaffold/test_history_guard.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T19:17:56Z",
+  "head": "6a171d3957acae6cf2922f8a215de1a402a6e3ab",
+  "tree": "8b1046541d18183b7aeeab7b21b8a8d04e25155a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2771,
+  "tracked_index_sha256": "ae0e59ae49f764217ab8ab1d020c42cde137206fa7a2b3999f2a4e77ea073a96"
+ },
+ "after": null,
+ "scope": {
+  "base": "ae00e7e96079a90c146ef49d0420e623ccf98071",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_binance_live_prune.py",
+   "tests/unit/scaffold/test_history_guard.py",
+   "tests/unit/scaffold/test_public_market_reconcile.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_binance_live_prune.py",
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_binance_live_prune.py",
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+   ],
+   "pregate_stdout_sha256": "cfd08aeb898b8543656f2bb0a2c04695536f66b5a2a1809cda7b6cf9f57eb190",
+   "source_head": "6a171d3957acae6cf2922f8a215de1a402a6e3ab",
+   "source_tree": "8b1046541d18183b7aeeab7b21b8a8d04e25155a",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 170200
+}

@@ -1,0 +1,207 @@
+{
+  "status": "UNAPPLIED_COMPLETE_SOURCE_OFFER_STATIC_ONLY_NO_ACCEPTED_H_BINDING",
+  "base": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+  "tree": "c855edfae1a27987abd74681a03f2bddab0cc255",
+  "intent_source": "7bd00f4d65254fc3bc4f63781846624ef2e2f630",
+  "intent_immutable_source": "4dd39cd61fcc29ba0f1e074900adf49e6a1ca411",
+  "persistence_dependency": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\ollama_settings.py.txt",
+    "sha256": "c18e45f5f9788781bd29f4d71c4d58be8aeeb7b7bd86b67ad194fb6105f16af9",
+    "api": "_OllamaSettingsPersistence._pending inside SAME original owner.run/FULL; _Pending receipt is not completed until native transaction exits",
+    "not_ingress": "_prepare remains private DATA only, never authenticated SETTINGS ingress"
+  },
+  "subjects": {
+    "src/trader/admin/api/api.py": {
+      "before_blob": "996c4509dc4f9f3b8b8545c27ca1224e671f9d46",
+      "after_sha256": "0ccd76ed19eae5071f663fef0fc61467bf48b41bb42f95b3cd431c43968ea719"
+    },
+    "src/trader/sys/service/server.py": {
+      "before_blob": "a63da3870a630a41884330885d45e5827f6fa819",
+      "after_sha256": "030ac71aec5b1e9a2b107a62587425e40c9bb41ae36383c0a65986102c65324b"
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "before_blob": "08a5a4a4ab8c6b97cbc6a50916949a26f571c5f4",
+      "after_sha256": "c3a3552920c5df7ade5df8adf832987700d56c9d31509c77c368f00d03689cf6"
+    },
+    "src/trader_dash/devices.py": {
+      "before_blob": "cbf76531b526abb8701da15455660bf0b855b0f8",
+      "after_sha256": "637e59679a40733cdea3f8c12f60e0c04660cc44e98790e0df2cefb3e9e967d0"
+    },
+    "src/trader_dash/core.py": {
+      "before_blob": "40664734b0e71f9e126e3834fea9fed8b6d5b420",
+      "after_sha256": "821acb40bde68e948bc58239f0bfb5b061eaa2291d4711797378cf2a31b33f3f"
+    },
+    "src/trader_dash/app.py": {
+      "before_blob": "12ed7eefd7aed5f49d7907bec29e2c49810f5d12",
+      "after_sha256": "62720b86fe77284c41ae0b9b070dfd98aea7e56c77d2ced34401529a96f5acee"
+    },
+    "src/trader_dash/settings_pairing.py": {
+      "before_blob": null,
+      "after_sha256": "72ccb088e09bcf86b5a3511768f18eebc159e8bd003d9d1bda70ed62090ac55d"
+    },
+    "tests/unit/service/test_ollama_settings_pairing_offer.py": {
+      "before_blob": null,
+      "after_sha256": "10ec0fff40392680491dd5153dbe403fa25576fd18187367eaae7b8345c7c73f"
+    },
+    "src/trader_domain/ollama_settings_session.py": {
+      "before_blob": null,
+      "after_sha256": "2ca11915d268f7fd38121ffcd3b5fdf81f23baa21fc13b4e8239786b4a3f5367"
+    },
+    "src/trader/sys/service/ollama_settings_session.py": {
+      "before_blob": null,
+      "after_sha256": "056736e3c640270b746c126d30e37546450f09d85138686c6e6326db32015dd5"
+    },
+    "tests/unit/service/test_ollama_settings_session_offer.py": {
+      "before_blob": null,
+      "after_sha256": "d4d36ef2332dd90490f71b33fe611662ad1ebe7c60ff9f33c641c67bd4908b4e"
+    }
+  },
+  "existing_function_preservation": {
+    "src/trader/admin/api/api.py": {
+      "old_functions_exact": 23,
+      "changed_named": []
+    },
+    "src/trader/sys/service/server.py": {
+      "old_functions_exact": 73,
+      "changed_named": [
+        "CoreServer.__init__",
+        "CoreServer._finish_close",
+        "CoreServer._promotion_revocation_frame",
+        "CoreServer._serve",
+        "CoreServer.bind_promotion_approval"
+      ]
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "old_functions_exact": 15,
+      "changed_named": [
+        "AdminServerFactory.__call__",
+        "AdminServerFactory.__init__",
+        "_AdminLifetime.__init__",
+        "_AdminLifetime._prepare",
+        "compose_admin"
+      ]
+    }
+  },
+  "manifest_existing_row_hits": [],
+  "implemented": [
+    "Closed SETTINGS start/challenge/confirmation/result codec binds all10intentinputs; no promotion confirmation/model/admission reuse",
+    "Concrete NativeSettingsPairingFactory requires private actual Core exchange born from SAME connected writer/socket/peer, one nonce/deadline, immutable intent and current original device revision/expiry",
+    "SAME actual reducing-owner callback rechecked without I/O at original FULL effect/COMMIT points; no production fence/custody/ticker/queue/IPC constructor added",
+    "Publisher consumes actual un-serialized source INSIDE FULL, audits source-derived peer/session/device/revision/purpose/intent/acceptedUTC before HUMAN row DATA, calls original private_pending and rechecks before COMMIT; no rawnonce/cookie/CSRF audit",
+    "Original owner.run retained job caches actual completed result/error identities and drains caller cancellation; validation occurs before COMMIT, receipt returns only after COMMIT",
+    "Separately named DeviceCustody.settings_pairing reads SAME protected original primitives; PortalSecurity.paired_write(POST) and SAME existing client/revoker ownership, original Core Unix endpoint/peer/close",
+    "AdminPorts/AdminApi distinct write_ollama_settings plus actual CoreServer/native lifetime/serverfactory named registration OFFER, preserving generic UID handler",
+    "P7 independent binder/terminal dispatcher/physical-close ordering reused by content, with necessary P16 same-owner PROMO-only compatibility adaptation"
+  ],
+  "p7_reuse": {
+    "patch": "p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c/source.patch",
+    "sha256": "0e90e53d4cd1aa4c45fe7abfb78ca20f68c6e46458dd569dabcd5787c3baf641",
+    "causal": "3087096b fence corrections already in actual c5e6; unchanged rawSHA768a9959b6df7d01e123e7975a3006e31faa8faeabaf5555837a584620802075",
+    "narrowing": "Only exact promo.revoke.fence terminal family reaches old request_frame; no rotation decoding/dispatch added",
+    "adaptation": "PROMO-only binder registers SAME actual existing handler.revocations once via P7 binder; both registration orders refuse different instances, independent SETTINGS does not require promotion approval",
+    "registration_names": [
+      "CoreServer._promotion_revocations",
+      "CoreServer.bind_promotion_revocations",
+      "CoreServer._promotion_revocation_frame",
+      "CoreServer._finish_close"
+    ],
+    "real_owner_boundary": "SAME original runtime reducer must be supplied before core.sock starts. SETTINGS checks that registered instance without depending on a promotion approval port. No actual app binding is added."
+  },
+  "static": {
+    "compile": "11 in-memory modules PASS",
+    "ruff_format": "11 subjects PASS",
+    "strict_mypy": "13 virtual BuildSources PASS, actual pinned c5e6 Root dependencies; no product imports/execution",
+    "commands": "C:/Python314/python.exe -I -B <offer>/run_static_offer.py.txt; underlying canonical venv -I -B check_offer.py.txt, Ruff --no-cache via stdin, mypy --strict --no-incremental --cache-dir=nul with actualRoot pyproject/absolute search paths"
+  },
+  "controls": {
+    "core_nodes": [
+      "test_settings_start_binds_each_of_ten_explicit_intent_inputs",
+      "test_settings_wire_never_accepts_a_promotion_action",
+      "test_data_source_cannot_write_human_rows_on_the_real_core_writer",
+      "test_actual_unix_peer_metadata_is_not_human_settings_admission",
+      "test_original_writer_job_drains_cancel_and_retains_result_or_error_identity",
+      "test_independent_settings_reducing_scope_needs_no_promotion_admission",
+      "test_original_promotion_only_registers_its_same_reducing_owner_once",
+      "test_shared_reducing_owner_rejects_distinct_instance_with_the_same_clock",
+      "test_shared_reducing_owner_cannot_bind_after_the_real_core_socket_starts"
+    ],
+    "portal_nodes": [
+      "test_settings_bridge_is_held_without_original_reducing_composition",
+      "test_settings_bridge_projects_only_current_original_data",
+      "test_settings_bridge_refuses_pending_original_rotation_and_revocation"
+    ],
+    "declared_parameter_cases": 22,
+    "limits": "Original Core Writer/socket/reducing mechanics and owned-file DATA controls; no FakePeer/paired DTO is represented as real H acceptance; all pytest/Linux/native UNRUN"
+  },
+  "missing_actual_producer": "Trusted application registration must construct/reuse the ONE original runtime reducing/current-source owner and bind SAME CoreServer/Portal custody/client/revoker plus SETTINGS issuer. Current actual Runtime.lifespan/production_ports do not do this. Unbound/default paths remain HOLD. A defined factory/model/UID/audit marker is not that producer.",
+  "scope_boundary": "Ends after authenticated SETTINGS + original FULL publication. Does not implement applied current-H5 DB\u2192build_settings/currentgeneration/Root metadata/runtime_policy/IMAGE bridge; separate parent-owned DATA/current-auth source work. No snapshot/current-generation/historical-source relabelling.",
+  "not_changed": [
+    "Actual source/worktrees/Git branches or HANDOFF",
+    "P16 actual fence file/cutoff causes",
+    "RootPolicy/UIDS/SPECS/models/provider calls/bootstrap/credentials",
+    "R9/M59/current configuration readers/Root runtime policy/IMAGE compiler"
+  ],
+  "artifacts": {
+    "complete-settings.offer.patch": {
+      "bytes": 76034,
+      "sha256": "9b1dac996d7737ee3117bcfd9c222022c4d1d7a43979100028b104d91a192e0f"
+    },
+    "core-registration.offer.patch": {
+      "bytes": 20525,
+      "sha256": "ce71a97d918cb274c8cfe0748f173f45d32619f0f4097563a22a30d019f175f0"
+    },
+    "ollama_settings_session_wire.py.txt": {
+      "bytes": 5843,
+      "sha256": "2ca11915d268f7fd38121ffcd3b5fdf81f23baa21fc13b4e8239786b4a3f5367"
+    },
+    "ollama_settings_session.py.txt": {
+      "bytes": 20162,
+      "sha256": "056736e3c640270b746c126d30e37546450f09d85138686c6e6326db32015dd5"
+    },
+    "test_ollama_settings_session.py.txt": {
+      "bytes": 10510,
+      "sha256": "d4d36ef2332dd90490f71b33fe611662ad1ebe7c60ff9f33c641c67bd4908b4e"
+    },
+    "portal-child/portal-settings-offer.patch": {
+      "bytes": 17764,
+      "sha256": "ecd0d0bde1a2b15cc287a2068a4eb226541194fe93a72166f3c5a1d9eeaa4bfc"
+    },
+    "portal-child/settings_pairing.py.txt": {
+      "bytes": 2457,
+      "sha256": "72ccb088e09bcf86b5a3511768f18eebc159e8bd003d9d1bda70ed62090ac55d"
+    },
+    "portal-child/test_settings_pairing.py.txt": {
+      "bytes": 2384,
+      "sha256": "10ec0fff40392680491dd5153dbe403fa25576fd18187367eaae7b8345c7c73f"
+    },
+    "portal-child/portal-offer-metadata.json": {
+      "bytes": 4454,
+      "sha256": "a2ee0703643f39c2910676bdf2322ed7aad8199f591b6b581fcac4e785a8caa8"
+    },
+    "static.stdout.txt": {
+      "bytes": 874,
+      "sha256": "3e6c1dbfa6b25abc885ed185370a541e74e24f5c912d72c6b68118f580d6382a"
+    },
+    "static-source-matrix.json": {
+      "bytes": 3052,
+      "sha256": "b98c692d87478edf28b639c09eb468a1b0c81980961c6674f86b0d8b5132a599"
+    },
+    "check_offer.py.txt": {
+      "bytes": 10548,
+      "sha256": "580a2033c0bb8f804a0a7ad12f396abb90b058b8320214036aae1af80b8daa94"
+    },
+    "run_static_offer.py.txt": {
+      "bytes": 1018,
+      "sha256": "a4ef973be5b1eea0f3df33b50423f50a714065b1ded26cad8aaf3a393db4a11e"
+    },
+    "core-registration-pins.json": {
+      "bytes": 1123,
+      "sha256": "6dc16162d7c340e04d169cf45dee28b122b4fa68a5f335fda7edda6badd3b29f"
+    },
+    "static-history.json": {
+      "bytes": 1379,
+      "sha256": "4ddd977578327f5ebc8f079b87f345ca175eba559f72b7d095861dad94caa08d"
+    }
+  },
+  "child_static_association": "All five child aftertexts retained exactly; final aggregate strict-mypy13 PASS includes their real package names and actual c5e6 import closure."
+}

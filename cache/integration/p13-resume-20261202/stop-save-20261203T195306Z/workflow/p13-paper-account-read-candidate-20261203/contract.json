@@ -1,0 +1,40 @@
+{
+  "api": "async PaperRepository.account_page(scope, *, after_sequence=0, limit:int, cut:PaperAccountReadCut|None=None, max_source_bytes:int, max_frame_bytes:int, deadline_ns:int) -> PaperAccountPage",
+  "base": "e0408e76672adbe88349354d9f8ebc47257a6bdd",
+  "budgets": {
+    "deadline_ns": "Required unchanged original owner monotonic H: admission/queued start/SQLite progress/replay/decode/frame/final settlement.",
+    "max_frame_bytes": "Required positive caller bound on selected public canonical bytes, checked incrementally before combined frame allocation.",
+    "max_source_bytes": "Required positive caller bound on actual original audit/outbox/mirror payload prefix before raw read/replay. No physical DB/WAL/slack charge. Exact existing verification-start seam is pending owner review."
+  },
+  "cut": "Continuation compares relevant PAPER transition/financial/gap outbox source coordinates, financial hash/scope head/coverage; excludes unrelated delivery ACK audit advances.",
+  "excluded_transport": [
+    "FinancialCut.inputs",
+    "registered_authorities",
+    "execution permits/envelopes",
+    "PaperIntentContext",
+    "reservation ledger",
+    "profile/capital/dispatch internals"
+  ],
+  "format": "p13-paper-account-read-contract.v1",
+  "notifications": "No writer implemented. Proposed only original successful FULL -> retained caller invalidation with source refs; no execution ACK/timer/cursor use.",
+  "public_fields": [
+    "schema/book/scope cut and original nullable source references",
+    "asset-coordinate balances with original exact scalar or SCALAR_UNAVAILABLE/UNKNOWN",
+    "stored position quantity/entry/mark/leverage only",
+    "selected original order/fill rows with native quantity/asset coordinates",
+    "original result quality and gap cut references",
+    "explicit cursor/has_more and source byte accounting"
+  ],
+  "return_core_only": [
+    "original FinancialCut|None",
+    "original tuple[PaperResultBatch,...]",
+    "original AuditHead",
+    "PaperAccountFrame",
+    "canonical frame bytes"
+  ],
+  "source": "src/trader_domain/paper_account_read.py",
+  "source_sha256": "335ed9ad749ca71c17003347589acb760f4998f766e089dfbea4a7a9017dc72c",
+  "status": "L0_CONTRACT_COMPILED_ONLY; STORE_SOURCE_AND_BUDGET_SEAM_PENDING; REVIEW_PENDING; RUNTIME_UNRUN",
+  "transport": "PaperAccountFrame.payload only; never FinancialCut/transition serialization",
+  "uninitialized": "No GENESIS. Original configured scope may return FinancialCut=None, initialized=false, UNKNOWN. Unknown scope refuses."
+}

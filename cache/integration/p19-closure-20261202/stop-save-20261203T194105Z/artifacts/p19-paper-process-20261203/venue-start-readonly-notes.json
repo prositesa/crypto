@@ -1,0 +1,14 @@
+{
+  "state": "READONLY_AUDIT_PAUSED_FOR_ACTUAL_PROCESS_FAILURE",
+  "source": "958f6847f3c6cb059a8d7c045bdb1d857b21419c",
+  "facts": [
+    "VenueStartPorts has no production constructor call in src at this head.",
+    "RuntimeInputs._restore_inputs receives no registry/startup; RuntimeInputs.bind_startup is available but no original VenueStart producer is composed.",
+    "NativeReconRuntime creates genuine ReconStartLane at recon_runtime.py:2614.",
+    "NativeLocalStateSource requires DurableRiskPublication/OrderMachineRepository/AsyncOmsRuntime. _native_read_graph at2742 accepts configured BinanceReconReads only; directly substituting PaperVenue or NativePaperExecution is not an existing port.",
+    "Native PAPER graph is separate in paper_execution.py:250; actual NativePaperService/PaperFinancialSource/NativePaperRiskRepository and original ProtectionDesk are present. No equivalent S11 receipt may be invented from their RUNNING/RESTORED observations.",
+    "Actual verification success is ProtectionDesk._verify at1127-1131, after trade_step and before await _retire/_checkpoint; _trade_protected at exec_machine.py:3005 records evidence.observed_mono_ns.",
+    "No verified_utc/observed_utc protection stamp found in inspected checkpoint sources. Existing checkpoint owner methods at paper_protection_records.py:416/paper_protection_source.py:826/recon_runtime.py:1228 still need exact capture/lifetime audit before proposing a new port."
+  ],
+  "constraint": "Any new UTC/monotonic pair must be read from the same original corrected clock at the actual verification-success seam, never an offset applied later to old monotonic facts. No source writes or new policy."
+}

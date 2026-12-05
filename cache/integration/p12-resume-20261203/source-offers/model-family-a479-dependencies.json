@@ -1,0 +1,3287 @@
+{
+  "schema_version": 1,
+  "kind": "P12_MODEL_FAMILY_A479_DEPENDENCY_OFFER",
+  "status": "READ_ONLY_PINNED_STATIC_INVENTORY; RECEIVING_SOURCE_REVIEW_AND_RUNTIME_PENDING",
+  "source_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+  "source_base_head": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+  "receiver_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+  "scope": "Only actual normal imports of Core model_channel plus Core lab_runtime/backtest factories, expanding new/different project nodes and stopping at exact receiver bytes or exact existing imported definitions. No product imports/behavior/tests, no source/DTO/IPC/client clone, no TYPE_CHECKING hide or canonical tool writes. Node roles classify root reachability; edge syntax_role records the import statement itself, so a runtime-syntax edge inside a TYPE_CHECKING-only module is not a Core runtime requirement. Identity records are stored once in nodes_by_path; the named lists reference those exact identities.",
+  "minimal_model_family_module_replacements_in_addition_to_a479_primary_move": [
+    "src/trader/intel/chronos_client.py",
+    "src/trader/intel/chronos_cycle.py",
+    "src/trader/intel/model_client.py",
+    "src/trader/sys/service/backtest_channel.py",
+    "src/trader/sys/service/model_channel.py",
+    "src/trader_domain/chronos_forecast.py"
+  ],
+  "a479_primary_move_context": [
+    "src/trader/learn/lab/model_channel.py",
+    "src/trader/learn/lab/process.py",
+    "src/trader/learn/lab/runtime.py",
+    "src/trader/sys/service/backtest_channel.py",
+    "src/trader/sys/service/lab_runtime.py",
+    "src/trader/sys/service/model_channel.py"
+  ],
+  "unchanged_or_api_compatible_stops": [
+    "src/trader/intel/news_sentiment.py",
+    "src/trader/learn/lab/spool.py",
+    "src/trader/store/repos/lab.py",
+    "src/trader/sys/service/retained_job.py",
+    "src/trader_domain/candles.py",
+    "src/trader_domain/canonical_json.py",
+    "src/trader_domain/clock.py",
+    "src/trader_domain/contract_family.py",
+    "src/trader_domain/exchange_models.py",
+    "src/trader_domain/lab_ledger.py",
+    "src/trader_domain/lab_spec.py",
+    "src/trader_domain/lab_vocab.py",
+    "src/trader_domain/lab_worker.py",
+    "src/trader_domain/market_models.py",
+    "src/trader_domain/news_sentiment.py",
+    "src/trader_domain/risk_records.py",
+    "src/trader_domain/venues.py"
+  ],
+  "edges": [
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader/intel/chronos_client.py",
+      "module": "trader.intel.chronos_client",
+      "names": [
+        "ChronosClient"
+      ],
+      "scope": "",
+      "line": 21,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader/intel/chronos_cycle.py",
+      "module": "trader.intel.chronos_cycle",
+      "names": [
+        "ChronosCycle",
+        "ChronosCycleBudget",
+        "ChronosObservationSource",
+        "ChronosSeries",
+        "RetainedChronosCycle"
+      ],
+      "scope": "",
+      "line": 22,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader/intel/model_client.py",
+      "module": "trader.intel.model_client",
+      "names": [
+        "ModelClient"
+      ],
+      "scope": "",
+      "line": 29,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader/intel/news_sentiment.py",
+      "module": "trader.intel.news_sentiment",
+      "names": [
+        "NewsFilterBatch",
+        "NewsFilterCancelledError",
+        "NewsFilterError"
+      ],
+      "scope": "",
+      "line": 30,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader_domain/canonical_json.py",
+      "module": "trader_domain.canonical_json",
+      "names": [
+        "canonical_bytes",
+        "loads_strict"
+      ],
+      "scope": "",
+      "line": 35,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader_domain/chronos_forecast.py",
+      "module": "trader_domain.chronos_forecast",
+      "names": [
+        "MODEL_ID",
+        "MODEL_REVISION"
+      ],
+      "scope": "",
+      "line": 36,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "NS_PER_S",
+        "Clock"
+      ],
+      "scope": "",
+      "line": 37,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader_domain/news_sentiment.py",
+      "module": "trader_domain.news_sentiment",
+      "names": [
+        "ClassificationRequest",
+        "NewsAnalystDelivery",
+        "NewsBudget",
+        "NewsItem",
+        "SeenNews",
+        "SentimentModel",
+        "SentimentObservationAudit"
+      ],
+      "scope": "",
+      "line": 38,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader_domain/chronos_forecast.py",
+      "module": "trader_domain.chronos_forecast",
+      "names": [
+        "ChronosResultAudit"
+      ],
+      "scope": "",
+      "line": 112,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/model_channel.py",
+      "dependency": "src/trader_domain/lab_worker.py",
+      "module": "trader_domain.lab_worker",
+      "names": [
+        "WorkerRequest"
+      ],
+      "scope": "",
+      "line": 113,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/learn/lab/process.py",
+      "module": "trader.learn.lab.process",
+      "names": [
+        "FailedBacktestRun"
+      ],
+      "scope": "",
+      "line": 7,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/learn/lab/runtime.py",
+      "module": "trader.learn.lab.runtime",
+      "names": [
+        "LabBacktestRecovery",
+        "LabBacktestRuntime"
+      ],
+      "scope": "",
+      "line": 8,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/sys/service/backtest_channel.py",
+      "module": "trader.sys.service.backtest_channel",
+      "names": [
+        "ModelChannelBacktestOwner"
+      ],
+      "scope": "",
+      "line": 9,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/sys/service/retained_job.py",
+      "module": "trader.sys.service.retained_job",
+      "names": [
+        "RetainedJob"
+      ],
+      "scope": "",
+      "line": 10,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/learn/lab/model_channel.py",
+      "module": "trader.learn.lab.model_channel",
+      "names": [
+        "ChannelBudget"
+      ],
+      "scope": "",
+      "line": 15,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/learn/lab/process.py",
+      "module": "trader.learn.lab.process",
+      "names": [
+        "AdmittedRecipe",
+        "FileLabDiagnostics"
+      ],
+      "scope": "",
+      "line": 16,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/learn/lab/spool.py",
+      "module": "trader.learn.lab.spool",
+      "names": [
+        "FileLabSpool"
+      ],
+      "scope": "",
+      "line": 17,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader/store/repos/lab.py",
+      "module": "trader.store.repos.lab",
+      "names": [
+        "RegisteredBatch"
+      ],
+      "scope": "",
+      "line": 18,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "Clock"
+      ],
+      "scope": "",
+      "line": 19,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/lab_runtime.py",
+      "dependency": "src/trader_domain/lab_worker.py",
+      "module": "trader_domain.lab_worker",
+      "names": [
+        "WorkerRequest"
+      ],
+      "scope": "",
+      "line": 20,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/intel/chronos_client.py",
+      "dependency": "src/trader/intel/model_client.py",
+      "module": "trader.intel.model_client",
+      "names": [
+        "ModelClientError",
+        "_ModelTransport"
+      ],
+      "scope": "",
+      "line": 11,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_client.py",
+      "dependency": "src/trader_domain/canonical_json.py",
+      "module": "trader_domain.canonical_json",
+      "names": [
+        "canonical_bytes"
+      ],
+      "scope": "",
+      "line": 12,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_client.py",
+      "dependency": "src/trader_domain/chronos_forecast.py",
+      "module": "trader_domain.chronos_forecast",
+      "names": [
+        "MODEL_ID",
+        "MODEL_REVISION",
+        "ChronosRequest",
+        "ChronosResultAudit",
+        "ChronosWorkerReady",
+        "ForecastOutcome"
+      ],
+      "scope": "",
+      "line": 13,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_client.py",
+      "dependency": "src/trader_domain/news_sentiment.py",
+      "module": "trader_domain.news_sentiment",
+      "names": [
+        "ModelWorkerFault"
+      ],
+      "scope": "",
+      "line": 21,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_client.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "Clock"
+      ],
+      "scope": "",
+      "line": 27,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/intel/chronos_cycle.py",
+      "dependency": "src/trader_domain/candles.py",
+      "module": "trader_domain.candles",
+      "names": [
+        "Timeframe"
+      ],
+      "scope": "",
+      "line": 16,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_cycle.py",
+      "dependency": "src/trader_domain/chronos_forecast.py",
+      "module": "trader_domain.chronos_forecast",
+      "names": [
+        "MAX_CONTEXT",
+        "MAX_HORIZON",
+        "ChronosObservation",
+        "ChronosRequest",
+        "ChronosResultAudit",
+        "closed_context",
+        "nonnegative_int"
+      ],
+      "scope": "",
+      "line": 17,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_cycle.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "NS_PER_S"
+      ],
+      "scope": "",
+      "line": 26,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_cycle.py",
+      "dependency": "src/trader_domain/contract_family.py",
+      "module": "trader_domain.contract_family",
+      "names": [
+        "ContractFamily"
+      ],
+      "scope": "",
+      "line": 27,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_cycle.py",
+      "dependency": "src/trader_domain/venues.py",
+      "module": "trader_domain.venues",
+      "names": [
+        "InstrumentKey"
+      ],
+      "scope": "",
+      "line": 28,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/chronos_cycle.py",
+      "dependency": "src/trader/intel/chronos_client.py",
+      "module": "trader.intel.chronos_client",
+      "names": [
+        "ChronosClient"
+      ],
+      "scope": "",
+      "line": 33,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/intel/chronos_cycle.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "Clock"
+      ],
+      "scope": "",
+      "line": 34,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/intel/model_client.py",
+      "dependency": "src/trader/intel/news_sentiment.py",
+      "module": "trader.intel.news_sentiment",
+      "names": [
+        "NewsSentimentPrefilter"
+      ],
+      "scope": "",
+      "line": 16,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/model_client.py",
+      "dependency": "src/trader_domain/canonical_json.py",
+      "module": "trader_domain.canonical_json",
+      "names": [
+        "canonical_bytes",
+        "loads_strict"
+      ],
+      "scope": "",
+      "line": 17,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/model_client.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "NS_PER_S"
+      ],
+      "scope": "",
+      "line": 18,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/model_client.py",
+      "dependency": "src/trader_domain/news_sentiment.py",
+      "module": "trader_domain.news_sentiment",
+      "names": [
+        "LogitObservation",
+        "ModelWorkerFault",
+        "ModelWorkerReady",
+        "model_worker_response_from_record",
+        "observation_audit"
+      ],
+      "scope": "",
+      "line": 19,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/intel/model_client.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "Clock"
+      ],
+      "scope": "",
+      "line": 30,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/intel/model_client.py",
+      "dependency": "src/trader_domain/news_sentiment.py",
+      "module": "trader_domain.news_sentiment",
+      "names": [
+        "ClassificationRequest",
+        "NewsBudget",
+        "SentimentModel",
+        "SentimentObservationAudit"
+      ],
+      "scope": "",
+      "line": 31,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader_domain/chronos_forecast.py",
+      "dependency": "src/trader_domain/candles.py",
+      "module": "trader_domain.candles",
+      "names": [
+        "Candle",
+        "CandleKind",
+        "CandleSource",
+        "Timeframe"
+      ],
+      "scope": "",
+      "line": 25,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader_domain/chronos_forecast.py",
+      "dependency": "src/trader_domain/canonical_json.py",
+      "module": "trader_domain.canonical_json",
+      "names": [
+        "canonical_bytes"
+      ],
+      "scope": "",
+      "line": 26,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader_domain/chronos_forecast.py",
+      "dependency": "src/trader_domain/contract_family.py",
+      "module": "trader_domain.contract_family",
+      "names": [
+        "ContractFamily",
+        "QuantityUnit",
+        "quantity_unit_of"
+      ],
+      "scope": "",
+      "line": 27,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader_domain/chronos_forecast.py",
+      "dependency": "src/trader_domain/exchange_models.py",
+      "module": "trader_domain.exchange_models",
+      "names": [
+        "DECIMAL_MAX_DIGITS",
+        "DECIMAL_MAX_EXPONENT",
+        "to_decimal"
+      ],
+      "scope": "",
+      "line": 28,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader_domain/chronos_forecast.py",
+      "dependency": "src/trader_domain/market_models.py",
+      "module": "trader_domain.market_models",
+      "names": [
+        "MAX_INT64"
+      ],
+      "scope": "",
+      "line": 29,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader_domain/chronos_forecast.py",
+      "dependency": "src/trader_domain/venues.py",
+      "module": "trader_domain.venues",
+      "names": [
+        "InstrumentKey"
+      ],
+      "scope": "",
+      "line": 30,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader/learn/lab/spool.py",
+      "module": "trader.learn.lab.spool",
+      "names": [
+        "_private_directory",
+        "_publish",
+        "_read_at"
+      ],
+      "scope": "",
+      "line": 24,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "NS_PER_S"
+      ],
+      "scope": "",
+      "line": 25,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader_domain/lab_ledger.py",
+      "module": "trader_domain.lab_ledger",
+      "names": [
+        "FailedTrial"
+      ],
+      "scope": "",
+      "line": 26,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader_domain/lab_spec.py",
+      "module": "trader_domain.lab_spec",
+      "names": [
+        "JobSpec"
+      ],
+      "scope": "",
+      "line": 27,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader_domain/lab_vocab.py",
+      "module": "trader_domain.lab_vocab",
+      "names": [
+        "LabModel",
+        "Nanoseconds",
+        "Ref"
+      ],
+      "scope": "",
+      "line": 28,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader_domain/lab_worker.py",
+      "module": "trader_domain.lab_worker",
+      "names": [
+        "Descriptor",
+        "PositiveBound",
+        "WorkerOutput",
+        "WorkerRequest"
+      ],
+      "scope": "",
+      "line": 29,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader_domain/risk_records.py",
+      "module": "trader_domain.risk_records",
+      "names": [
+        "Sha256Hex"
+      ],
+      "scope": "",
+      "line": 30,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader/learn/lab/spool.py",
+      "module": "trader.learn.lab.spool",
+      "names": [
+        "FileLabSpool"
+      ],
+      "scope": "",
+      "line": 36,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/process.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "Clock"
+      ],
+      "scope": "",
+      "line": 37,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/runtime.py",
+      "dependency": "src/trader/learn/lab/process.py",
+      "module": "trader.learn.lab.process",
+      "names": [
+        "AdmittedRecipe",
+        "BacktestDeadlines",
+        "CancellationSignal",
+        "FailedBacktestRun",
+        "LabBacktestRunError",
+        "LabBacktestTransport",
+        "RuntimeBacktestOwner"
+      ],
+      "scope": "",
+      "line": 17,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/learn/lab/runtime.py",
+      "dependency": "src/trader/learn/lab/model_channel.py",
+      "module": "trader.learn.lab.model_channel",
+      "names": [
+        "ChannelBudget"
+      ],
+      "scope": "",
+      "line": 31,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/runtime.py",
+      "dependency": "src/trader/learn/lab/process.py",
+      "module": "trader.learn.lab.process",
+      "names": [
+        "FileLabDiagnostics"
+      ],
+      "scope": "",
+      "line": 32,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/runtime.py",
+      "dependency": "src/trader/learn/lab/spool.py",
+      "module": "trader.learn.lab.spool",
+      "names": [
+        "FileLabSpool"
+      ],
+      "scope": "",
+      "line": 33,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/runtime.py",
+      "dependency": "src/trader/store/repos/lab.py",
+      "module": "trader.store.repos.lab",
+      "names": [
+        "RegisteredBatch"
+      ],
+      "scope": "",
+      "line": 34,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/runtime.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "Clock"
+      ],
+      "scope": "",
+      "line": 35,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/runtime.py",
+      "dependency": "src/trader_domain/lab_worker.py",
+      "module": "trader_domain.lab_worker",
+      "names": [
+        "WorkerRequest"
+      ],
+      "scope": "",
+      "line": 36,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/backtest_channel.py",
+      "dependency": "src/trader/learn/lab/process.py",
+      "module": "trader.learn.lab.process",
+      "names": [
+        "BacktestDeadlines",
+        "BacktestOwnerCloseError",
+        "BacktestOwnerOpenError",
+        "CancellationSignal",
+        "ModelRetired",
+        "ModelStarted",
+        "OpenedBacktest",
+        "WorkerPipeConsumer"
+      ],
+      "scope": "",
+      "line": 18,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/backtest_channel.py",
+      "dependency": "src/trader/sys/service/model_channel.py",
+      "module": "trader.sys.service.model_channel",
+      "names": [
+        "BacktestChannelOwner",
+        "_close_fds",
+        "_remaining",
+        "_settle"
+      ],
+      "scope": "",
+      "line": 28,
+      "syntax_role": "runtime"
+    },
+    {
+      "importer": "src/trader/sys/service/backtest_channel.py",
+      "dependency": "src/trader/learn/lab/model_channel.py",
+      "module": "trader.learn.lab.model_channel",
+      "names": [
+        "ChannelBudget"
+      ],
+      "scope": "",
+      "line": 34,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/backtest_channel.py",
+      "dependency": "src/trader/learn/lab/process.py",
+      "module": "trader.learn.lab.process",
+      "names": [
+        "RegisteredJobInputs"
+      ],
+      "scope": "",
+      "line": 35,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/backtest_channel.py",
+      "dependency": "src/trader_domain/clock.py",
+      "module": "trader_domain.clock",
+      "names": [
+        "Clock"
+      ],
+      "scope": "",
+      "line": 36,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/sys/service/backtest_channel.py",
+      "dependency": "src/trader_domain/lab_worker.py",
+      "module": "trader_domain.lab_worker",
+      "names": [
+        "WorkerRequest"
+      ],
+      "scope": "",
+      "line": 37,
+      "syntax_role": "type-check"
+    },
+    {
+      "importer": "src/trader/learn/lab/model_channel.py",
+      "dependency": "src/trader_domain/lab_vocab.py",
+      "module": "trader_domain.lab_vocab",
+      "names": [
+        "INT64_MAX"
+      ],
+      "scope": "",
+      "line": 5,
+      "syntax_role": "runtime"
+    }
+  ],
+  "package_initializers": [
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/__init__.py",
+        "present": true,
+        "blob": "bc496e2f30db54808e8dc62a7fe06d2c77888c7c",
+        "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+        "bytes": 301
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/__init__.py",
+        "present": true,
+        "blob": "bc496e2f30db54808e8dc62a7fe06d2c77888c7c",
+        "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+        "bytes": 301
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/sys/__init__.py",
+        "present": true,
+        "blob": "241868a623e329c841b5358eb9beddd3105ee445",
+        "sha256": "717181d992489901cec20b6f6e4ae9a220a76d3c04be41580be3c639cc502a82",
+        "bytes": 314
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/sys/__init__.py",
+        "present": true,
+        "blob": "241868a623e329c841b5358eb9beddd3105ee445",
+        "sha256": "717181d992489901cec20b6f6e4ae9a220a76d3c04be41580be3c639cc502a82",
+        "bytes": 314
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/sys/service/__init__.py",
+        "present": true,
+        "blob": "abb05fef30101a9de989eb9e71c973356d6eff38",
+        "sha256": "16f876fe7463ead40900b5d06aadb9791cf44b260e1acdca6c30b62c7a1cd7d0",
+        "bytes": 240
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/sys/service/__init__.py",
+        "present": true,
+        "blob": "abb05fef30101a9de989eb9e71c973356d6eff38",
+        "sha256": "16f876fe7463ead40900b5d06aadb9791cf44b260e1acdca6c30b62c7a1cd7d0",
+        "bytes": 240
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/intel/__init__.py",
+        "present": true,
+        "blob": "b48f4d1b488ae0a8d8fb8fa3fc67498553910950",
+        "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+        "bytes": 252
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/intel/__init__.py",
+        "present": true,
+        "blob": "b48f4d1b488ae0a8d8fb8fa3fc67498553910950",
+        "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+        "bytes": 252
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/__init__.py",
+        "present": true,
+        "blob": "d9f61ef6e7b8b2872f8900f1f4831916b97fdfc4",
+        "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+        "bytes": 443
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/__init__.py",
+        "present": true,
+        "blob": "d9f61ef6e7b8b2872f8900f1f4831916b97fdfc4",
+        "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+        "bytes": 443
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/learn/__init__.py",
+        "present": true,
+        "blob": "7b2412b9150745b078f58074c3d021cf44775bf2",
+        "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+        "bytes": 291
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/learn/__init__.py",
+        "present": true,
+        "blob": "7b2412b9150745b078f58074c3d021cf44775bf2",
+        "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+        "bytes": 291
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/learn/lab/__init__.py",
+        "present": true,
+        "blob": "8018098df468579e5c66214b1a0f9ebf82bc20ce",
+        "sha256": "58dffe8970779a480b7cb13f3d8f57750283a9480bc4d979c5ced444eea073f7",
+        "bytes": 165
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/learn/lab/__init__.py",
+        "present": true,
+        "blob": "8018098df468579e5c66214b1a0f9ebf82bc20ce",
+        "sha256": "58dffe8970779a480b7cb13f3d8f57750283a9480bc4d979c5ced444eea073f7",
+        "bytes": 165
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/store/__init__.py",
+        "present": true,
+        "blob": "020193b549b91145e45883db0964f84f601f2df5",
+        "sha256": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+        "bytes": 2804
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/store/__init__.py",
+        "present": true,
+        "blob": "020193b549b91145e45883db0964f84f601f2df5",
+        "sha256": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+        "bytes": 2804
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/store/repos/__init__.py",
+        "present": true,
+        "blob": "66c0a8748c6c44a256cbab22a99cb9ca761d57aa",
+        "sha256": "8924b3255c71f0c3e649cc6b1628577b94dbd2cca7320669e0fdcb18c8552d88",
+        "bytes": 85
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/store/repos/__init__.py",
+        "present": true,
+        "blob": "66c0a8748c6c44a256cbab22a99cb9ca761d57aa",
+        "sha256": "8924b3255c71f0c3e649cc6b1628577b94dbd2cca7320669e0fdcb18c8552d88",
+        "bytes": 85
+      },
+      "same_bytes_or_same_namespace": true,
+      "requires_attention": false
+    }
+  ],
+  "unresolved_project_imports": [],
+  "dynamic_import_calls_in_expanded_normal_nodes": [],
+  "worker_image_only": [
+    {
+      "source": {
+        "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+        "path": "src/trader_lab/model_worker.py",
+        "present": true,
+        "blob": "5ef7cec7f167ee79ad8441d075c0a8d939040821",
+        "sha256": "4a1d064ed9713337bb123935009bdebeae2840119ea8751a03c2921bb8623eb4",
+        "bytes": 13173
+      },
+      "in_a479": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_lab/model_worker.py",
+        "present": false
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_lab/model_worker.py",
+        "present": false
+      },
+      "role": "WORKER_IMAGE_ONLY_NOT_CORE_IMPORT_EDGE",
+      "project_imports": [
+        {
+          "module": "trader_domain.canonical_json",
+          "names": [
+            "canonical_bytes",
+            "loads_strict"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 20
+        },
+        {
+          "module": "trader_domain.chronos_forecast",
+          "names": [
+            "MODEL_ID",
+            "MODEL_REVISION",
+            "ChronosRequest",
+            "ChronosWorkerReady"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 21
+        },
+        {
+          "module": "trader_domain.clock",
+          "names": [
+            "SystemClock"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 27
+        },
+        {
+          "module": "trader_domain.news_sentiment",
+          "names": [
+            "ClassificationRequest",
+            "ModelWorkerFault",
+            "ModelWorkerReady",
+            "SentimentModel",
+            "observation_audit"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 28
+        },
+        {
+          "module": "trader_lab.chronos",
+          "names": [
+            "ChronosAdapter",
+            "LocalManifest",
+            "RuntimeWheel"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 35
+        },
+        {
+          "module": "trader_lab.chronos",
+          "names": [
+            "CpuBackend"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 36
+        },
+        {
+          "module": "trader_lab.finbert",
+          "names": [
+            "CpuBackend",
+            "SentimentFile",
+            "SentimentLocalManifest"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 37
+        },
+        {
+          "module": "trader_domain.clock",
+          "names": [
+            "Clock"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 43
+        },
+        {
+          "module": "trader_lab.chronos",
+          "names": [
+            "Backend"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 44
+        }
+      ],
+      "external_imports": [
+        {
+          "module": "argparse",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 11
+        },
+        {
+          "module": "os",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 12
+        },
+        {
+          "module": "stat",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "sys",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "contextlib",
+          "names": [
+            "redirect_stdout"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 15
+        },
+        {
+          "module": "enum",
+          "names": [
+            "StrEnum"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 16
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 17
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING",
+            "Final"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 18
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Callable",
+            "Sequence"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 40
+        },
+        {
+          "module": "typing",
+          "names": [
+            "BinaryIO"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 41
+        }
+      ],
+      "normal_import_edge_from_offered_core": false,
+      "adoption": "Not part of the normal P15 Core import patch. Physical Root IMAGE callable/model/assets/runtime/source installation remains separate and unproved."
+    },
+    {
+      "source": {
+        "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+        "path": "src/trader_lab/chronos.py",
+        "present": true,
+        "blob": "97cc456be37c7d37f4d08f1053d6f360070cbd5c",
+        "sha256": "4b5da7450e5740fceb813845c1841736c541e5b733824566cfdfcd4fd46b7ac5",
+        "bytes": 17942
+      },
+      "in_a479": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_lab/chronos.py",
+        "present": false
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_lab/chronos.py",
+        "present": false
+      },
+      "role": "WORKER_IMAGE_ONLY_NOT_CORE_IMPORT_EDGE",
+      "project_imports": [
+        {
+          "module": "trader_domain.canonical_json",
+          "names": [
+            "canonical_bytes"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 26
+        },
+        {
+          "module": "trader_domain.chronos_forecast",
+          "names": [
+            "LIBRARY_SHA256",
+            "LIBRARY_VERSION",
+            "MAX_CONTEXT",
+            "MAX_HORIZON",
+            "MODEL_BYTES",
+            "MODEL_ID",
+            "MODEL_REVISION",
+            "MODEL_SHA256",
+            "QUANTILES",
+            "STAT_QUANTUM",
+            "ChronosForecast",
+            "ChronosRequest",
+            "ForecastOutcome",
+            "ForecastStatus",
+            "nonnegative_int",
+            "sha256_text"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 27
+        },
+        {
+          "module": "trader_domain.exchange_models",
+          "names": [
+            "DECIMAL_MAX_EXPONENT"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 45
+        }
+      ],
+      "external_imports": [
+        {
+          "module": "hashlib",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 15
+        },
+        {
+          "module": "json",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 16
+        },
+        {
+          "module": "math",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 17
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Callable",
+            "Sequence"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 18
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 19
+        },
+        {
+          "module": "decimal",
+          "names": [
+            "Context",
+            "Decimal"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 20
+        },
+        {
+          "module": "importlib",
+          "names": [
+            "import_module",
+            "metadata"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 21
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 22
+        },
+        {
+          "module": "threading",
+          "names": [
+            "Lock"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 23
+        },
+        {
+          "module": "typing",
+          "names": [
+            "Final",
+            "Protocol",
+            "cast"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 24
+        }
+      ],
+      "normal_import_edge_from_offered_core": false,
+      "adoption": "Not part of the normal P15 Core import patch. Physical Root IMAGE callable/model/assets/runtime/source installation remains separate and unproved."
+    },
+    {
+      "source": {
+        "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+        "path": "src/trader_lab/finbert.py",
+        "present": true,
+        "blob": "419fc0fcbff09a8481b95f5ecb9f100916c6e9f9",
+        "sha256": "78f1dc103917f6c6d58bfd1df3cfbc4c41b092eca8f2cff4a603ab9708e53243",
+        "bytes": 17895
+      },
+      "in_a479": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_lab/finbert.py",
+        "present": false
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_lab/finbert.py",
+        "present": false
+      },
+      "role": "WORKER_IMAGE_ONLY_NOT_CORE_IMPORT_EDGE",
+      "project_imports": [
+        {
+          "module": "trader_domain.canonical_json",
+          "names": [
+            "canonical_bytes"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 21
+        },
+        {
+          "module": "trader_domain.news_sentiment",
+          "names": [
+            "ClassificationRequest",
+            "LogitObservation",
+            "SentimentModel"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 22
+        },
+        {
+          "module": "trader_lab.chronos",
+          "names": [
+            "CPU_TORCH_VERSION",
+            "RuntimeWheel"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 23
+        }
+      ],
+      "external_imports": [
+        {
+          "module": "hashlib",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "json",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 15
+        },
+        {
+          "module": "decimal",
+          "names": [
+            "Decimal"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 16
+        },
+        {
+          "module": "importlib",
+          "names": [
+            "import_module",
+            "metadata"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 17
+        },
+        {
+          "module": "threading",
+          "names": [
+            "Lock"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 18
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING",
+            "Final",
+            "Protocol",
+            "cast"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 19
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Callable",
+            "Mapping",
+            "Sequence"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 26
+        },
+        {
+          "module": "contextlib",
+          "names": [
+            "AbstractContextManager"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 27
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 28
+        }
+      ],
+      "normal_import_edge_from_offered_core": false,
+      "adoption": "Not part of the normal P15 Core import patch. Physical Root IMAGE callable/model/assets/runtime/source installation remains separate and unproved."
+    }
+  ],
+  "original_affected_controls": [
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "tests/unit/lab/test_chronos_channel.py",
+        "present": true,
+        "blob": "7d717c0373c7a7330d967d97cc693b4d45fd3a90",
+        "sha256": "43cd4d138c17a79ab1e1d12a24dfcd847712b4797bcbb38b62323d83a4f1ff15",
+        "bytes": 36153
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "tests/unit/lab/test_chronos_channel.py",
+        "present": false
+      },
+      "test_functions": [
+        "test_actual_root_fd_borrow_settles_same_session_before_retention_and_ack",
+        "test_failed_mandatory_retention_keeps_completed_data_without_transport_ack",
+        "test_expired_cleanup_still_retains_actual_data_and_finishes_local_handles_without_ack",
+        "test_numeric_header_is_closed_and_bound_to_original_root_profile",
+        "test_original_root_identity_refuses_the_unprivileged_fixture_endpoint",
+        "test_root_proof_cannot_clear_actual_read_transport_close_failure",
+        "test_failed_client_construction_closes_actual_writer_before_session_retirement",
+        "test_cancellation_keeps_the_completed_pipe_response_and_same_session_cleanup",
+        "test_none_finish_during_actual_source_collection_does_not_release_the_owner",
+        "test_public_quiesce_observes_the_same_finish_after_waiter_cancellation",
+        "test_public_quiesce_preserves_the_original_finish_failure",
+        "test_expiry_inside_retention_bridge_never_starts_blocking_callback_or_acks"
+      ],
+      "static_literal_case_count": 17,
+      "unknown_parameter_shapes": [],
+      "runtime": "UNRUN",
+      "compile": "PASS"
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "tests/unit/sys/service/test_backtest_channel.py",
+        "present": true,
+        "blob": "f7f762533e9779e8bc4669c495edfc5b71dc2af2",
+        "sha256": "9d0b57a61cc3de4c604178419febcfed635740f5c084a3f0b26c925ff89e365c",
+        "bytes": 34072
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "tests/unit/sys/service/test_backtest_channel.py",
+        "present": true,
+        "blob": "ddba33b48aa003ecce63e440ceac8b69971ff98e",
+        "sha256": "eb9d3ced9bb6bb5c28a397899a6042aca99f5953e5896e7771ad7124031a2ab9",
+        "bytes": 34020
+      },
+      "test_functions": [
+        "test_fin_channel_imports_when_the_optional_p12_protocol_is_absent",
+        "test_two_input_rights_are_sent_once_even_after_blocking_and_partial_frame",
+        "test_original_channel_adapter_reaches_existing_durable_failure_and_actual_pipe_eof",
+        "test_local_close_failure_cannot_be_cleared_by_root_proof_or_recovery",
+        "test_undelivered_consumer_close_failure_remains_unknown_on_later_close",
+        "test_birth_cannot_be_upgraded_to_uid_or_readiness_or_changed_bounds",
+        "test_interrupted_open_retains_late_birth_and_only_its_actual_terminal_proof",
+        "test_fin_opened_constructor_and_original_retirement_wire_remain_unchanged"
+      ],
+      "static_literal_case_count": 15,
+      "unknown_parameter_shapes": [],
+      "runtime": "UNRUN",
+      "compile": "PASS"
+    },
+    {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "tests/unit/service/test_lab_runtime_factory.py",
+        "present": true,
+        "blob": "d9c8e5e27ab759aaed3c8677b46131e63eadf301",
+        "sha256": "c6c75e1c0792c385b087258f3e5d4b4bcf49ebca101568f90c28113b4fa307c9",
+        "bytes": 4035
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "tests/unit/service/test_lab_runtime_factory.py",
+        "present": false
+      },
+      "test_functions": [
+        "test_unused_runtime_close_preserves_the_original_recipe",
+        "test_factory_keeps_binding_between_two_actual_recipe_captures"
+      ],
+      "static_literal_case_count": 2,
+      "unknown_parameter_shapes": [],
+      "runtime": "UNRUN",
+      "compile": "PASS"
+    }
+  ],
+  "source_history": [
+    {
+      "path": "src/trader/intel/chronos_client.py",
+      "identities": {
+        "P10_original": {
+          "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+          "path": "src/trader/intel/chronos_client.py",
+          "present": true,
+          "blob": "464ad9b16e85b318bf1d273169d4de6a65d417f9",
+          "sha256": "b17ec320527eb49b0d3a704a44dcdc003083be3260f1aad66a5523a724cf159e",
+          "bytes": 4166
+        },
+        "public_quiesce": {
+          "from_head": "64993db8beeb1d616056109fed1671592d07ecdf",
+          "path": "src/trader/intel/chronos_client.py",
+          "present": true,
+          "blob": "464ad9b16e85b318bf1d273169d4de6a65d417f9",
+          "sha256": "b17ec320527eb49b0d3a704a44dcdc003083be3260f1aad66a5523a724cf159e",
+          "bytes": 4166
+        },
+        "absolute_deadline_repair": {
+          "from_head": "d776f15913673ea6c11e3324f1930fdb1c2be100",
+          "path": "src/trader/intel/chronos_client.py",
+          "present": true,
+          "blob": "464ad9b16e85b318bf1d273169d4de6a65d417f9",
+          "sha256": "b17ec320527eb49b0d3a704a44dcdc003083be3260f1aad66a5523a724cf159e",
+          "bytes": 4166
+        },
+        "a479": {
+          "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+          "path": "src/trader/intel/chronos_client.py",
+          "present": true,
+          "blob": "464ad9b16e85b318bf1d273169d4de6a65d417f9",
+          "sha256": "b17ec320527eb49b0d3a704a44dcdc003083be3260f1aad66a5523a724cf159e",
+          "bytes": 4166
+        }
+      }
+    },
+    {
+      "path": "src/trader/intel/chronos_cycle.py",
+      "identities": {
+        "P10_original": {
+          "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+          "path": "src/trader/intel/chronos_cycle.py",
+          "present": true,
+          "blob": "1af5b2591fd8ea2d8d9e56f0b9c5f08c121d67b6",
+          "sha256": "ac23a59ecda285756539840b8b29dafd88f0ddfbba47aad9923260e5cf79ccf5",
+          "bytes": 16671
+        },
+        "public_quiesce": {
+          "from_head": "64993db8beeb1d616056109fed1671592d07ecdf",
+          "path": "src/trader/intel/chronos_cycle.py",
+          "present": true,
+          "blob": "6df477ea7d023d0285fdfb4e51c1a91389815634",
+          "sha256": "63d2de7b7d2713ff56e93ee7cbac202184307e30a4214dba9b9f37950f5c8644",
+          "bytes": 17099
+        },
+        "absolute_deadline_repair": {
+          "from_head": "d776f15913673ea6c11e3324f1930fdb1c2be100",
+          "path": "src/trader/intel/chronos_cycle.py",
+          "present": true,
+          "blob": "6df477ea7d023d0285fdfb4e51c1a91389815634",
+          "sha256": "63d2de7b7d2713ff56e93ee7cbac202184307e30a4214dba9b9f37950f5c8644",
+          "bytes": 17099
+        },
+        "a479": {
+          "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+          "path": "src/trader/intel/chronos_cycle.py",
+          "present": true,
+          "blob": "6df477ea7d023d0285fdfb4e51c1a91389815634",
+          "sha256": "63d2de7b7d2713ff56e93ee7cbac202184307e30a4214dba9b9f37950f5c8644",
+          "bytes": 17099
+        }
+      }
+    },
+    {
+      "path": "src/trader/intel/model_client.py",
+      "identities": {
+        "P10_original": {
+          "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+          "path": "src/trader/intel/model_client.py",
+          "present": true,
+          "blob": "aa86edd82a5bd6b186efe5d1dd1831a76c2c1401",
+          "sha256": "0cb04776a4b9cb42008ea5408c961ae4a6785d28857accb48e9a2742e2d73617",
+          "bytes": 16665
+        },
+        "public_quiesce": {
+          "from_head": "64993db8beeb1d616056109fed1671592d07ecdf",
+          "path": "src/trader/intel/model_client.py",
+          "present": true,
+          "blob": "aa86edd82a5bd6b186efe5d1dd1831a76c2c1401",
+          "sha256": "0cb04776a4b9cb42008ea5408c961ae4a6785d28857accb48e9a2742e2d73617",
+          "bytes": 16665
+        },
+        "absolute_deadline_repair": {
+          "from_head": "d776f15913673ea6c11e3324f1930fdb1c2be100",
+          "path": "src/trader/intel/model_client.py",
+          "present": true,
+          "blob": "aa86edd82a5bd6b186efe5d1dd1831a76c2c1401",
+          "sha256": "0cb04776a4b9cb42008ea5408c961ae4a6785d28857accb48e9a2742e2d73617",
+          "bytes": 16665
+        },
+        "a479": {
+          "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+          "path": "src/trader/intel/model_client.py",
+          "present": true,
+          "blob": "aa86edd82a5bd6b186efe5d1dd1831a76c2c1401",
+          "sha256": "0cb04776a4b9cb42008ea5408c961ae4a6785d28857accb48e9a2742e2d73617",
+          "bytes": 16665
+        }
+      }
+    },
+    {
+      "path": "src/trader/sys/service/model_channel.py",
+      "identities": {
+        "P10_original": {
+          "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+          "path": "src/trader/sys/service/model_channel.py",
+          "present": true,
+          "blob": "0804ef17f063a962c3a63379bbdd3b6e793f4383",
+          "sha256": "c1dc55f31c4476da18f9d747626c111f146278f72c560663ccab11e62064f5cf",
+          "bytes": 28644
+        },
+        "public_quiesce": {
+          "from_head": "64993db8beeb1d616056109fed1671592d07ecdf",
+          "path": "src/trader/sys/service/model_channel.py",
+          "present": true,
+          "blob": "8f8e7a242f1ddec71981c51ec18d92a00936cfe3",
+          "sha256": "ed1cef50c0daf83a33f2f58e78367b2c0171b5f1f50a19e62cb62fe8cb7a7373",
+          "bytes": 64993
+        },
+        "absolute_deadline_repair": {
+          "from_head": "d776f15913673ea6c11e3324f1930fdb1c2be100",
+          "path": "src/trader/sys/service/model_channel.py",
+          "present": true,
+          "blob": "1678248dfddb6e321a6844fbf3281efb635deccd",
+          "sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+          "bytes": 65245
+        },
+        "a479": {
+          "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+          "path": "src/trader/sys/service/model_channel.py",
+          "present": true,
+          "blob": "1678248dfddb6e321a6844fbf3281efb635deccd",
+          "sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+          "bytes": 65245
+        }
+      }
+    },
+    {
+      "path": "src/trader_domain/chronos_forecast.py",
+      "identities": {
+        "P10_original": {
+          "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+          "path": "src/trader_domain/chronos_forecast.py",
+          "present": true,
+          "blob": "03fe217d40a323f5754cac827404c9e54d0339aa",
+          "sha256": "f6ae30505e4bd1a67ab5763c0b0b0aee190f2b99f3eb1f3f3859b4a3a2e88478",
+          "bytes": 25937
+        },
+        "public_quiesce": {
+          "from_head": "64993db8beeb1d616056109fed1671592d07ecdf",
+          "path": "src/trader_domain/chronos_forecast.py",
+          "present": true,
+          "blob": "03fe217d40a323f5754cac827404c9e54d0339aa",
+          "sha256": "f6ae30505e4bd1a67ab5763c0b0b0aee190f2b99f3eb1f3f3859b4a3a2e88478",
+          "bytes": 25937
+        },
+        "absolute_deadline_repair": {
+          "from_head": "d776f15913673ea6c11e3324f1930fdb1c2be100",
+          "path": "src/trader_domain/chronos_forecast.py",
+          "present": true,
+          "blob": "03fe217d40a323f5754cac827404c9e54d0339aa",
+          "sha256": "f6ae30505e4bd1a67ab5763c0b0b0aee190f2b99f3eb1f3f3859b4a3a2e88478",
+          "bytes": 25937
+        },
+        "a479": {
+          "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+          "path": "src/trader_domain/chronos_forecast.py",
+          "present": true,
+          "blob": "03fe217d40a323f5754cac827404c9e54d0339aa",
+          "sha256": "f6ae30505e4bd1a67ab5763c0b0b0aee190f2b99f3eb1f3f3859b4a3a2e88478",
+          "bytes": 25937
+        }
+      }
+    }
+  ],
+  "protected_core_comparison_to_receiver": {
+    "_Control": {
+      "whole_definition_ast_identical": true,
+      "unchanged_methods": [
+        "connect",
+        "_read",
+        "close",
+        "_frame",
+        "terminal_if_ready",
+        "send_rights",
+        "send",
+        "receive",
+        "__init__"
+      ],
+      "changed_methods": [],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    "_ProcessSession": {
+      "whole_definition_ast_identical": false,
+      "unchanged_methods": [
+        "retire",
+        "close",
+        "_proof"
+      ],
+      "changed_methods": [
+        "disposal_ready",
+        "_dispose_local",
+        "__init__"
+      ],
+      "added_methods": [
+        "_take_pipe_file",
+        "attach_client"
+      ],
+      "removed_methods": []
+    },
+    "_Session": {
+      "whole_definition_ast_identical": false,
+      "unchanged_methods": [
+        "__init__"
+      ],
+      "changed_methods": [
+        "attach"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    "_opened": {
+      "whole_definition_ast_identical": true
+    },
+    "ModelChannelOwner": {
+      "whole_definition_ast_identical": false,
+      "unchanged_methods": [
+        "_abandon",
+        "process",
+        "close",
+        "_process",
+        "retained"
+      ],
+      "changed_methods": [
+        "disposal_ready",
+        "__init__"
+      ],
+      "added_methods": [],
+      "removed_methods": [
+        "_cleanup_resources"
+      ]
+    },
+    "RetainedModelBatch": {
+      "whole_definition_ast_identical": true,
+      "unchanged_methods": [],
+      "changed_methods": [],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    "_Opened": {
+      "whole_definition_ast_identical": true,
+      "unchanged_methods": [],
+      "changed_methods": [],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    "BacktestChannelOwner": {
+      "whole_definition_ast_identical": true,
+      "unchanged_methods": [
+        "disposal_ready",
+        "terminal",
+        "retire",
+        "close",
+        "take_pipes",
+        "_retain_birth",
+        "_dispose",
+        "open",
+        "__init__"
+      ],
+      "changed_methods": [],
+      "added_methods": [],
+      "removed_methods": []
+    }
+  },
+  "evidence_reuse_limits": [
+    "RetainedJob bytes are already identical at P15; no copy or new acceptance credit needed.",
+    "News sentiment2, WorkerRequest and listed exact-byte stops remain receiver-owned unchanged source; no broad copy offered.",
+    "FailedTrial/JobSpec/RegisteredBatch stops preserve receiver whole modules only when the actually imported definition is AST-identical. Receiving strict/static/native checks remain required.",
+    "_Control/_opened/_Opened/RetainedModelBatch/BacktestChannelOwner are exact receiver AST matches. _ProcessSession/_Session.attach/ModelChannelOwner have real shared lifetime/FD-disposal repairs and are not covered by blanket old5source3Fin result reuse.",
+    "The current Core blob equals d776 and protected a479/8dcc context; Cycle equals64993 with the public same-finish quiesce. New transport/client/forecast bytes equal original P10 7d.",
+    "Worker/image source exists at P10 7d but is absent at a479. This does not block normal Core imports, and does not prove installed Root profiles/callable/NoNet/CPU dependencies/model assets/model inference/native readiness."
+  ],
+  "same_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p12-resume-20261202\\review-current.json",
+    "bytes": 161290,
+    "sha256": "c5133fa78a0ebc7ce7092faf899f2cccf2aa0fb57ea331e0e2cbf303a86272f0",
+    "review_id": "P12-INTEGRATED-E4DE-20261202",
+    "global_verdict": "CHANGES_REQUIRED",
+    "phase_acceptance": false,
+    "scope_warning": "Current canonical global verdict is not whole-family C0/runtime acceptance. Original scoped records are retained; later dependency reception still needs SAME review.",
+    "associations": [
+      {
+        "json_pointer": "/current_source_association/source_commits/7",
+        "record": {
+          "head": "64993db8beeb1d616056109fed1671592d07ecdf",
+          "scope": [
+            "src/trader/sys/service/model_channel.py",
+            "src/trader/intel/chronos_cycle.py",
+            "tests/unit/lab/test_chronos_channel.py"
+          ],
+          "verdict": "CHANGES_REQUIRED_NEW_RETENTION_DEADLINE_FINDING",
+          "finding": "P12-CHRONOS-CLEANUP-ORDER",
+          "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+          "blobs": {
+            "core": "8f8e7a242f1ddec71981c51ec18d92a00936cfe3",
+            "cycle": "6df477ea7d023d0285fdfb4e51c1a91389815634",
+            "controls": "fdfee4b9b71d9b57f731d1cfd7ac0a9825164c72"
+          },
+          "basis": "Retained actual operation -> public same-finish quiescence -> same-session disposal ordering blocks the original concurrent-close counterexample. Caller observers keep original cleanup deadline and cannot cancel settlement; completed/error/local custody and persistence debt remain explicit. Original shared Control/Backtest/Fin wire and original nine Cycle methods are preserved.",
+          "runtime_validation": "Sixteen Unix cases UNRUN; no Root/image/model call or runtime/adoption claim.",
+          "historical_scoped_verdict": "C0_SOURCE_ONLY for cleanup-order repair; source history preserved",
+          "current_open_finding": "P12-CHRONOS-RETENTION-DEADLINE",
+          "reopening_basis": "Original cleanup-order repair remains SOURCE_ADDRESSED_PENDING_RUNTIME. Separate unbounded external retention after original bridge timeout is OPEN; runtime UNRUN."
+        }
+      },
+      {
+        "json_pointer": "/current_source_association/source_commits/17",
+        "record": {
+          "head": "ec91b72f89ec2ba6f77574bbd432ced66fef35f0",
+          "scope": [
+            "src/trader/sys/service/model_channel.py",
+            "tests/unit/sys/service/test_chronos_channel.py"
+          ],
+          "verdict": "C0_SCOPED_SOURCE_ONLY",
+          "finding": "P12-CHRONOS-RETENTION-DEADLINE",
+          "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+          "basis": "External retention receives the SAME original cleanup-deadline admission and timeout after session settlement; expiry inside bridge cannot start unbounded persistence. Actual record/unretained custody and previous public-quiesce ordering remain preserved. Only named _retain_cycle method changes from exact parent AST.",
+          "association": {
+            "head": "ec91b72f89ec2ba6f77574bbd432ced66fef35f0",
+            "parent": "4aaa15b61ac55714a49a88adb075014fe56f4d59",
+            "source_sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+            "controls_sha256": "43cd4d138c17a79ab1e1d12a24dfcd847712b4797bcbb38b62323d83a4f1ff15",
+            "blobs": {
+              "src/trader/sys/service/model_channel.py": "1678248dfddb6e321a6844fbf3281efb635deccd",
+              "tests/unit/sys/service/test_chronos_channel.py": "7d717c0373c7a7330d967d97cc693b4d45fd3a90"
+            },
+            "changed_source_methods": [
+              "ChronosChannelOwner._retain_cycle"
+            ],
+            "ast_parse": "PASS"
+          },
+          "runtime_validation": "UNRUN; saved paused P10 source offer, not Root adoption/native/Torch/phase evidence."
+        }
+      },
+      {
+        "json_pointer": "/current_source_association/source_commits/34",
+        "record": {
+          "head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+          "base": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+          "verdict": "C0_SCOPED_SOURCE_ONLY",
+          "scope": [
+            "src/trader/learn/lab/model_channel.py:unchanged ChannelBudget",
+            "src/trader/learn/lab/process.py:RuntimeBacktestOwner structural protocol",
+            "src/trader/learn/lab/runtime.py:injected original owner/retained-operation factories",
+            "src/trader/sys/service/backtest_channel.py:exact original bridge move",
+            "src/trader/sys/service/lab_runtime.py:actual Core factories",
+            "tests/unit/lab/test_lab_runtime.py",
+            "tests/unit/lab/test_lab_runtime_recovery.py",
+            "tests/unit/service/test_lab_runtime_factory.py",
+            "tests/unit/sys/service/test_backtest_channel.py"
+          ],
+          "basis": "The original blocking ModelChannelBacktestOwner is moved unchanged to Core service; LAB retains its unchanged immutable ChannelBudget and consumes structural owner/retained-operation factory ports. Actual Core factories capture the same original clock/path/request/budget/wait and bind the same ModelChannelBacktestOwner/RetainedJob at the original allocation/start cuts. Constructor registered-job/UTC/recipe/deadline validation remains before operation resources. Recipe duplication, original cancellation signal, worker-only transport, same-loop guards, retained completed/error state, shielded cleanup, physical reap and independent local disposal debt stay in their original lifetime bodies. No Root launcher/pool, borrowed-FD authority, deadline renewal or Root-ACK disposal shortcut is added.",
+          "independent_preservation": {
+            "source_proof_path": ".cache/p12-model-family-runtime-e4de/.cache/p12-model-family-source-proof.json",
+            "source_proof_sha256": "4b68b355c8343b503e83c0b44fcce08055acb39fe3ca585044d40f50fde0f598",
+            "all_nine_Git_files_match_proof": true,
+            "original_bridge_class_AST_exact": true,
+            "ChannelBudget_AST_exact": true,
+            "original_lifetime_methods_AST_exact": 22,
+            "unchanged_core_bytes": {
+              "src/trader/sys/service/model_channel.py": {
+                "bytes": 65245,
+                "sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+                "blob": "1678248dfddb6e321a6844fbf3281efb635deccd"
+              },
+              "src/trader/sys/service/retained_job.py": {
+                "bytes": 5935,
+                "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+                "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06"
+              }
+            }
+          },
+          "files": {
+            "src/trader/learn/lab/model_channel.py": {
+              "bytes": 693,
+              "sha256": "ae3bf4bd2a65a3c3470dd0abd6c37ca25fa453783fd81f687526a319c456b757",
+              "blob": "12ce1bb58dcc466cf665d468b485a352f88038f8"
+            },
+            "src/trader/learn/lab/process.py": {
+              "bytes": 51174,
+              "sha256": "66531e5ffaef92ef950ec3cf82ee43a94373f98a7d5ae9bd5285daefb35b1d6c",
+              "blob": "faab4fcb706eb4ee8abdd6ae5a9910f15d2f5db2"
+            },
+            "src/trader/learn/lab/runtime.py": {
+              "bytes": 17555,
+              "sha256": "7cbde913856df9c9f9b5f861d19192ba00d0b13fc35bf0e4e5b49abbc562c884",
+              "blob": "253281794a9a52ab9b0d426bdb08e7f574b88d7f"
+            },
+            "src/trader/sys/service/backtest_channel.py": {
+              "bytes": 12547,
+              "sha256": "1c4f7fa1cbcd90299f2324913792b3c7836fbf96518e04312ecd81d855ee818b",
+              "blob": "672b830071107c0469903e8cb8c290248c669752"
+            },
+            "src/trader/sys/service/lab_runtime.py": {
+              "bytes": 2324,
+              "sha256": "547abf593603d019c0a2b16de4a60c44c6ad01dbdafff0d57bf9856ab0640696",
+              "blob": "8d65492d952fb414e581cf3a7617de606d605abc"
+            },
+            "tests/unit/lab/test_lab_runtime.py": {
+              "bytes": 12362,
+              "sha256": "0596a65bc767ee846a0a0f5411f077f33afe9dcc8d32055ae03212169d7e2f9e",
+              "blob": "5e75d738b2e973f0d50d7af1e17f166cf35ae952"
+            },
+            "tests/unit/lab/test_lab_runtime_recovery.py": {
+              "bytes": 15142,
+              "sha256": "7a6d34bcb6afa66e1bce567c78cbc85feff91536fa2718b0403f12646f90c134",
+              "blob": "f65c1caa28b7f07bde05fd4c837a8be2cbf1ecf1"
+            },
+            "tests/unit/service/test_lab_runtime_factory.py": {
+              "bytes": 4035,
+              "sha256": "c6c75e1c0792c385b087258f3e5d4b4bcf49ebca101568f90c28113b4fa307c9",
+              "blob": "d9c8e5e27ab759aaed3c8677b46131e63eadf301"
+            },
+            "tests/unit/sys/service/test_backtest_channel.py": {
+              "bytes": 34072,
+              "sha256": "9d0b57a61cc3de4c604178419febcfed635740f5c084a3f0b26c925ff89e365c",
+              "blob": "f7f762533e9779e8bc4669c495edfc5b71dc2af2"
+            }
+          },
+          "controls_reviewed": "New genuine factory controls close an unused runtime while keeping the original recipe FD/evidence unchanged, and refuse a request bound to a different actual admitted recipe without destroying either source. Existing runtime/recovery/channel control migrations are narrow factory/module/static-type rebinding per the exact owner proof; original lifetime AST preservation was independently verified.",
+          "runtime_validation": "UNRUN. Owner Ruff/format/strict9 PASS only. Independent source/constructor/guard/control and exact Git/hash/AST inspection, with no product import/test/SQL/native/runtime execution.",
+          "known_open_scope": "Actual Core caller/pipeline/native resource qualification and whole phase PAPER/durable/restart proof remain required; the move/factory seam and unchanged old source do not grant new execution/disposal or phase acceptance."
+        }
+      }
+    ],
+    "historical_snapshot_note": "Root identifies earlier132201B/8f4f8c4... and later e75... snapshots of this SAME canonical review. No full historical self-hash was supplied or reconstructed here; the current full read/hash and preserved actual scoped records above are the verified association."
+  },
+  "p10_original_source_c0_ownership": {
+    "handoff_source": {
+      "from_head": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+      "path": "docs/HANDOFF.md",
+      "present": true,
+      "blob": "72f0e8ee306e6fdb8d1487f18f0fd0f063792c76",
+      "sha256": "82fd9cae5ce4383a5f3545fcfc15ae78e667095d6d2339306f6e390532e3c7c4",
+      "bytes": 101584
+    },
+    "row": "| Phase 10 | Root Codex e4de / win-naji | claude/p10-op2 / PR45; codex/p10-l0-current-e4de | RESUMED through final closure under P10-FULL-CLOSURE-TEST5-20261202; new native checks use test5 after x86. Current claims/first defect above; one remaining list in lane report. RESULT: reviewed P11-origin 7482638ece3d plus FAST03 common-READ composition are SOURCE_C0; product/native tests and qualification remain OPEN. NEXT CANDIDATE CLAIM (Root e4de / win-naji): helper p10_reconcile is the sole P10 OP4 writer from immutable P6 offer 994965f09655a9ee4dff3dd381f8c275c4733f70, in NEW codex/p10-op4-native-e4de, limited to src/trader/marketdata/ingest.py FrameIngest.handle original StreamFrame/IngestSource/Receipt and actual ClockOffsetSnapshot into the SAME EventBroker, original incomplete_keys/sequence/reconnect/PublishOutcome sticky GAP before DATA and existing hot/warm/pin cap50. Exact hunks require constructor/port read and Root ACK before source edits; no second hub/queue/REST/trading pipe or CandleStore/on_kline/bookTop/timing/cap change. Root additionally owns NEW src/trader/agent/brain/news_materials.py and tests/unit/brain/test_news_materials.py for P9-released structured-only news/compiler prototype on P9-owned caller hunks; no raw sidecar/publication constructor or Cycle/journal write takeover. Chronos result: codex/p10-chronos-runtime-e4de from immutable09daeec2a2 contains strict full-Candle/original-receipt codecs and manifest codec, one fixed FinBERT/Chronos worker loop and shared original transport lifetime, numeric per-cycle retention and the reviewed completed-response/cancellation repair. SAME integrated review SOURCE_C0/CLOSED0 for exact10 source/test paths; affected Ruff/mypy/compile passed;23 new direct test functions (30 static cases) UNRUN. Root/P12 serving and P9 original-source/numeric-pack binding, model two-FIFO NoNet, actual CPU dependency locks/assets and x86/native runtime qualification remain OPEN; no phase acceptance. |",
+    "verdict_use": "Original owner-reported SOURCE_C0 for exact P10 component bytes; full receiving dependency-delta review remains pending. No runtime/phase transfer."
+  },
+  "checks": {
+    "bounded_normal_nodes": 27,
+    "normal_edges": 67,
+    "compile": "All visited module bytes, pinned tests and listed worker source compile in memory; no execution.",
+    "unresolved_project_edges": 0,
+    "source_receiver_same_stop": "Exact Git blob/byte identities recorded.",
+    "metadata_only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p12-resume-20261203\\source-offers\\model-family-a479-dependencies.json",
+    "product_source_writes": false,
+    "product_imports": false,
+    "tests_or_jobs_launched": false,
+    "linux_native_runtime": "UNRUN",
+    "whole_phase_or_model_family_runtime_C0": false
+  },
+  "remaining": [
+    "SAME receiving review of the exact model-family dependency delta, including actual shared _ModelTransport/lifetime changes.",
+    "P15 content adoption of the offered immutable originals while preserving unrelated source and existing shared-module bodies.",
+    "Affected strict/static and official x86/native controls on the actual composed receiver source, including the17 original Chronos Unix cases and required Fin/lifetime safety.",
+    "Actual Root IMAGE profiles/callable/UID/GID/FD closure/NoNet/dependencies/model assets/runtime availability remain independently open."
+  ],
+  "nodes_by_path": {
+    "src/trader/intel/chronos_client.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/intel/chronos_client.py",
+        "present": true,
+        "blob": "464ad9b16e85b318bf1d273169d4de6a65d417f9",
+        "sha256": "b17ec320527eb49b0d3a704a44dcdc003083be3260f1aad66a5523a724cf159e",
+        "bytes": 4166
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/intel/chronos_client.py",
+        "present": false
+      },
+      "roles": [
+        "runtime",
+        "type-check"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 9
+        },
+        {
+          "module": "asyncio",
+          "names": [],
+          "role": "type-check",
+          "scope": "",
+          "line": 24
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Awaitable",
+            "Callable"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 25
+        }
+      ]
+    },
+    "src/trader/intel/chronos_cycle.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/intel/chronos_cycle.py",
+        "present": true,
+        "blob": "6df477ea7d023d0285fdfb4e51c1a91389815634",
+        "sha256": "63d2de7b7d2713ff56e93ee7cbac202184307e30a4214dba9b9f37950f5c8644",
+        "bytes": 17099
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/intel/chronos_cycle.py",
+        "present": false
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "asyncio",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 11
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 12
+        },
+        {
+          "module": "enum",
+          "names": [
+            "StrEnum"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING",
+            "Protocol"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Awaitable",
+            "Callable"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 31
+        }
+      ]
+    },
+    "src/trader/intel/model_client.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/intel/model_client.py",
+        "present": true,
+        "blob": "aa86edd82a5bd6b186efe5d1dd1831a76c2c1401",
+        "sha256": "0cb04776a4b9cb42008ea5408c961ae4a6785d28857accb48e9a2742e2d73617",
+        "bytes": 16665
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/intel/model_client.py",
+        "present": true,
+        "blob": "81818e09149e1a0b5f5ed490f9c8f3771216c291",
+        "sha256": "c1e10e258a50752c2de451ec38139b2024eebde75043b1b62b6f54fff10b968a",
+        "bytes": 14277
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "asyncio",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 11
+        },
+        {
+          "module": "abc",
+          "names": [
+            "ABC",
+            "abstractmethod"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 12
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass",
+            "field"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Awaitable",
+            "Callable"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 28
+        }
+      ]
+    },
+    "src/trader/intel/news_sentiment.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/intel/news_sentiment.py",
+        "present": true,
+        "blob": "829e082d2040b912a71a49b78c98296e92a0edbc",
+        "sha256": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
+        "bytes": 17670
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/intel/news_sentiment.py",
+        "present": true,
+        "blob": "829e082d2040b912a71a49b78c98296e92a0edbc",
+        "sha256": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
+        "bytes": 17670
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader/learn/lab/model_channel.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/learn/lab/model_channel.py",
+        "present": true,
+        "blob": "12ce1bb58dcc466cf665d468b485a352f88038f8",
+        "sha256": "ae3bf4bd2a65a3c3470dd0abd6c37ca25fa453783fd81f687526a319c456b757",
+        "bytes": 693
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/learn/lab/model_channel.py",
+        "present": true,
+        "blob": "f345251833fe8748f867e6fb078f3d237154bf46",
+        "sha256": "6456ae7ba9671715de2f00c36f60807a8af1785e3e5480ceb9a32bfefeca8823",
+        "bytes": 13099
+      },
+      "roles": [
+        "type-check"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 3
+        }
+      ]
+    },
+    "src/trader/learn/lab/process.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/learn/lab/process.py",
+        "present": true,
+        "blob": "faab4fcb706eb4ee8abdd6ae5a9910f15d2f5db2",
+        "sha256": "66531e5ffaef92ef950ec3cf82ee43a94373f98a7d5ae9bd5285daefb35b1d6c",
+        "bytes": 51174
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/learn/lab/process.py",
+        "present": true,
+        "blob": "1d5de0cb33177e615051d6e0861cbbd3149a716f",
+        "sha256": "2304388732e88bb8f9745ea1acdc229e41fa1815e461cf7de0a9cc48947d70fe",
+        "bytes": 50967
+      },
+      "roles": [
+        "runtime",
+        "type-check"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "fcntl",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 11
+        },
+        {
+          "module": "hashlib",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 12
+        },
+        {
+          "module": "os",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "selectors",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "stat",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 15
+        },
+        {
+          "module": "threading",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 16
+        },
+        {
+          "module": "asyncio",
+          "names": [
+            "CancelledError"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 17
+        },
+        {
+          "module": "contextlib",
+          "names": [
+            "contextmanager",
+            "suppress"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 18
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass",
+            "replace"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 19
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING",
+            "Literal",
+            "Protocol",
+            "Self"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 20
+        },
+        {
+          "module": "pydantic",
+          "names": [
+            "Field",
+            "model_validator"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 22
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Iterator"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 33
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 34
+        }
+      ]
+    },
+    "src/trader/learn/lab/runtime.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/learn/lab/runtime.py",
+        "present": true,
+        "blob": "253281794a9a52ab9b0d426bdb08e7f574b88d7f",
+        "sha256": "7cbde913856df9c9f9b5f861d19192ba00d0b13fc35bf0e4e5b49abbc562c884",
+        "bytes": 17555
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/learn/lab/runtime.py",
+        "present": true,
+        "blob": "3f84872fdbf81f86cd6d8277fc75589a108127e2",
+        "sha256": "84724b95b1cb1b8d50197f663cb6bf8c794fb8f374236fd55258b72c8bab42e1",
+        "bytes": 16422
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "asyncio",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 12
+        },
+        {
+          "module": "os",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "contextlib",
+          "names": [
+            "suppress"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING",
+            "Protocol"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 15
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Callable"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 28
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 29
+        }
+      ]
+    },
+    "src/trader/learn/lab/spool.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/learn/lab/spool.py",
+        "present": true,
+        "blob": "a4b61281ab9f54b285da49d480418abaf482272c",
+        "sha256": "834e365c464c6d82523564aeb28ff501320113bd3633daab0ca74a5fa1e17b3a",
+        "bytes": 17419
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/learn/lab/spool.py",
+        "present": true,
+        "blob": "a4b61281ab9f54b285da49d480418abaf482272c",
+        "sha256": "834e365c464c6d82523564aeb28ff501320113bd3633daab0ca74a5fa1e17b3a",
+        "bytes": 17419
+      },
+      "roles": [
+        "runtime",
+        "type-check"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader/store/repos/lab.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/store/repos/lab.py",
+        "present": true,
+        "blob": "d28eac2b830315f686f5a578862632ad657006e4",
+        "sha256": "9e9465ed1ffb7d1cee8b71d46e3f24557419d7b2b4ea7ab0f8b52c7b97a772c4",
+        "bytes": 55254
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/store/repos/lab.py",
+        "present": true,
+        "blob": "7da6737c8a990d9f4d1c226a2aaae266e1af5d83",
+        "sha256": "eef8ea4f82c4f1a0abefec062995af8a47867dbfc5dea4a9555b99fff1d3cc89",
+        "bytes": 40276
+      },
+      "roles": [
+        "type-check"
+      ],
+      "same_bytes": false,
+      "stop": "EXISTING_RECEIVER_IMPORTED_DEFINITIONS_AST_IDENTICAL",
+      "same_imported_definitions": [
+        "RegisteredBatch"
+      ],
+      "adoption": "Preserve receiver whole module; no older full-file copy offered."
+    },
+    "src/trader/sys/service/backtest_channel.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/sys/service/backtest_channel.py",
+        "present": true,
+        "blob": "672b830071107c0469903e8cb8c290248c669752",
+        "sha256": "1c4f7fa1cbcd90299f2324913792b3c7836fbf96518e04312ecd81d855ee818b",
+        "bytes": 12547
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/sys/service/backtest_channel.py",
+        "present": false
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "asyncio",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 11
+        },
+        {
+          "module": "os",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 12
+        },
+        {
+          "module": "selectors",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "threading",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "contextlib",
+          "names": [
+            "suppress"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 15
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 16
+        },
+        {
+          "module": "concurrent.futures",
+          "names": [
+            "Future"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 31
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 32
+        }
+      ]
+    },
+    "src/trader/sys/service/lab_runtime.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/sys/service/lab_runtime.py",
+        "present": true,
+        "blob": "8d65492d952fb414e581cf3a7617de606d605abc",
+        "sha256": "547abf593603d019c0a2b16de4a60c44c6ad01dbdafff0d57bf9856ab0640696",
+        "bytes": 2324
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/sys/service/lab_runtime.py",
+        "present": false
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 5
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 13
+        }
+      ]
+    },
+    "src/trader/sys/service/model_channel.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/sys/service/model_channel.py",
+        "present": true,
+        "blob": "1678248dfddb6e321a6844fbf3281efb635deccd",
+        "sha256": "e123b6bfb4799ae8e5ecf8543a7283797655c21c62aa0883f3ae79b512861167",
+        "bytes": 65245
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/sys/service/model_channel.py",
+        "present": true,
+        "blob": "ba67455b00b5e0d034bfb43fdcd7d8634cff6efe",
+        "sha256": "5317456858edaf39d6e2d7bfa50f261dea2b89ee7a4021c5fba222c1678baac7",
+        "bytes": 43587
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "array",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 11
+        },
+        {
+          "module": "asyncio",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 12
+        },
+        {
+          "module": "fcntl",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 13
+        },
+        {
+          "module": "os",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 14
+        },
+        {
+          "module": "socket",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 15
+        },
+        {
+          "module": "stat",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 16
+        },
+        {
+          "module": "struct",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 17
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass",
+            "replace"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 18
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING",
+            "Final",
+            "Literal",
+            "Protocol"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 19
+        },
+        {
+          "module": "collections.abc",
+          "names": [
+            "Awaitable",
+            "Callable",
+            "Sequence"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 108
+        },
+        {
+          "module": "pathlib",
+          "names": [
+            "Path"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 109
+        },
+        {
+          "module": "typing",
+          "names": [
+            "BinaryIO"
+          ],
+          "role": "type-check",
+          "scope": "",
+          "line": 110
+        }
+      ]
+    },
+    "src/trader/sys/service/retained_job.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader/sys/service/retained_job.py",
+        "present": true,
+        "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+        "bytes": 5935
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader/sys/service/retained_job.py",
+        "present": true,
+        "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+        "bytes": 5935
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/candles.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/candles.py",
+        "present": true,
+        "blob": "6ecf65fc13eb195add6480270224ddc1249cc7ef",
+        "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+        "bytes": 46179
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/candles.py",
+        "present": true,
+        "blob": "6ecf65fc13eb195add6480270224ddc1249cc7ef",
+        "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+        "bytes": 46179
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/canonical_json.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/canonical_json.py",
+        "present": true,
+        "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+        "bytes": 10559
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/canonical_json.py",
+        "present": true,
+        "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+        "bytes": 10559
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/chronos_forecast.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/chronos_forecast.py",
+        "present": true,
+        "blob": "03fe217d40a323f5754cac827404c9e54d0339aa",
+        "sha256": "f6ae30505e4bd1a67ab5763c0b0b0aee190f2b99f3eb1f3f3859b4a3a2e88478",
+        "bytes": 25937
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/chronos_forecast.py",
+        "present": false
+      },
+      "roles": [
+        "runtime",
+        "type-check"
+      ],
+      "same_bytes": false,
+      "external_imports": [
+        {
+          "module": "hashlib",
+          "names": [],
+          "role": "runtime",
+          "scope": "",
+          "line": 17
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 18
+        },
+        {
+          "module": "decimal",
+          "names": [
+            "Decimal"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 19
+        },
+        {
+          "module": "enum",
+          "names": [
+            "StrEnum"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 20
+        },
+        {
+          "module": "fractions",
+          "names": [
+            "Fraction"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 21
+        },
+        {
+          "module": "itertools",
+          "names": [
+            "pairwise"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 22
+        },
+        {
+          "module": "typing",
+          "names": [
+            "Final",
+            "cast"
+          ],
+          "role": "runtime",
+          "scope": "",
+          "line": 23
+        }
+      ]
+    },
+    "src/trader_domain/clock.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/clock.py",
+        "present": true,
+        "blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "bytes": 47659
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/clock.py",
+        "present": true,
+        "blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "bytes": 47659
+      },
+      "roles": [
+        "runtime",
+        "type-check"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/contract_family.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/contract_family.py",
+        "present": true,
+        "blob": "93c89598b864afaa39108850c533b98dcd903231",
+        "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+        "bytes": 30353
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/contract_family.py",
+        "present": true,
+        "blob": "93c89598b864afaa39108850c533b98dcd903231",
+        "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+        "bytes": 30353
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/exchange_models.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/exchange_models.py",
+        "present": true,
+        "blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+        "bytes": 30007
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/exchange_models.py",
+        "present": true,
+        "blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+        "bytes": 30007
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/lab_ledger.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/lab_ledger.py",
+        "present": true,
+        "blob": "e495ec2713000503fff0254810b95c3bacb5f968",
+        "sha256": "63c3b14632a2e01e241c5f5b770d771bc05294d4e84ba14318704d5cdb7130f4",
+        "bytes": 14629
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/lab_ledger.py",
+        "present": true,
+        "blob": "83f2c1c96373d5ab3a0e1323cb1a5ae561737a83",
+        "sha256": "0d99710d5fa2cb4abe023beb4a9277c39cbf94e49caaef4e2814a9ec3fb4a9c8",
+        "bytes": 15191
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "stop": "EXISTING_RECEIVER_IMPORTED_DEFINITIONS_AST_IDENTICAL",
+      "same_imported_definitions": [
+        "FailedTrial"
+      ],
+      "adoption": "Preserve receiver whole module; no older full-file copy offered."
+    },
+    "src/trader_domain/lab_spec.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/lab_spec.py",
+        "present": true,
+        "blob": "003f41a4a802acfc4df3d68ea8aa5fb3e8356dd8",
+        "sha256": "3cf0d5262eaeea0c4b2fa907cbfaf5c47095e001dee046080aff0bc21431b58d",
+        "bytes": 4099
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/lab_spec.py",
+        "present": true,
+        "blob": "36ab2b05149d4c8350bff86248dc8d342284905c",
+        "sha256": "d14f646f9d981eb568cf1f7e66a8e38cd3a294ff07c29526e42890ae1e9a4fa6",
+        "bytes": 3353
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": false,
+      "stop": "EXISTING_RECEIVER_IMPORTED_DEFINITIONS_AST_IDENTICAL",
+      "same_imported_definitions": [
+        "JobSpec"
+      ],
+      "adoption": "Preserve receiver whole module; no older full-file copy offered."
+    },
+    "src/trader_domain/lab_vocab.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/lab_vocab.py",
+        "present": true,
+        "blob": "f505f3d38a47c1ea06afd380ad984b88da986405",
+        "sha256": "0aac6411dd31859a00f27d4306992f12d361e204ea8e77b2a97453bb82100522",
+        "bytes": 5277
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/lab_vocab.py",
+        "present": true,
+        "blob": "f505f3d38a47c1ea06afd380ad984b88da986405",
+        "sha256": "0aac6411dd31859a00f27d4306992f12d361e204ea8e77b2a97453bb82100522",
+        "bytes": 5277
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/lab_worker.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/lab_worker.py",
+        "present": true,
+        "blob": "06f2d8d7bb66d0baccd26883dc24ad1ad1d89da4",
+        "sha256": "bcc9965a4cff5cd65e73ddc24097c72b3f771d01b4ad6a307dcd03756a18dc28",
+        "bytes": 5025
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/lab_worker.py",
+        "present": true,
+        "blob": "06f2d8d7bb66d0baccd26883dc24ad1ad1d89da4",
+        "sha256": "bcc9965a4cff5cd65e73ddc24097c72b3f771d01b4ad6a307dcd03756a18dc28",
+        "bytes": 5025
+      },
+      "roles": [
+        "runtime",
+        "type-check"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/market_models.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/market_models.py",
+        "present": true,
+        "blob": "2773aaed42ccb6ee786861a6ffbdb98fc40b4818",
+        "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+        "bytes": 36255
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/market_models.py",
+        "present": true,
+        "blob": "2773aaed42ccb6ee786861a6ffbdb98fc40b4818",
+        "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+        "bytes": 36255
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/news_sentiment.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/news_sentiment.py",
+        "present": true,
+        "blob": "a2d2d76bb901b3fc9d65e8d4a4114edf327e2e08",
+        "sha256": "460da8f932588fca5fff0763830a8da6d2702f3de79c156f3f9e3278f0684ba4",
+        "bytes": 32210
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/news_sentiment.py",
+        "present": true,
+        "blob": "a2d2d76bb901b3fc9d65e8d4a4114edf327e2e08",
+        "sha256": "460da8f932588fca5fff0763830a8da6d2702f3de79c156f3f9e3278f0684ba4",
+        "bytes": 32210
+      },
+      "roles": [
+        "runtime",
+        "type-check"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/risk_records.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/risk_records.py",
+        "present": true,
+        "blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+        "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+        "bytes": 20909
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/risk_records.py",
+        "present": true,
+        "blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+        "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+        "bytes": 20909
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    },
+    "src/trader_domain/venues.py": {
+      "source": {
+        "from_head": "a479e7e6ba735ef804130385fc623e3f6789ad13",
+        "path": "src/trader_domain/venues.py",
+        "present": true,
+        "blob": "bbb41210490f0d85055231eceeb67df734ab639f",
+        "sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6",
+        "bytes": 18772
+      },
+      "receiver": {
+        "from_head": "5077505d11f136917cf69c5ec2b437b878634a1b",
+        "path": "src/trader_domain/venues.py",
+        "present": true,
+        "blob": "bbb41210490f0d85055231eceeb67df734ab639f",
+        "sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6",
+        "bytes": 18772
+      },
+      "roles": [
+        "runtime"
+      ],
+      "same_bytes": true,
+      "stop": "EXACT_RECEIVER_BYTES"
+    }
+  }
+}

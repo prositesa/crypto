@@ -1,0 +1,228 @@
+{
+  "src/trader_domain/brain_records.py": {
+    "RecordedClockObservationV1": {
+      "line": 488,
+      "end_line": 516
+    },
+    "AiDispatchRecord": {
+      "line": 719,
+      "end_line": 758
+    },
+    "AiDispatchRecordV2": {
+      "line": 999,
+      "end_line": 1048
+    },
+    "AiDispatchRecordV3": {
+      "line": 3272,
+      "end_line": 3314
+    },
+    "AiDispatchRecordV4": {
+      "line": 3501,
+      "end_line": 3593
+    },
+    "AiCallRecord": {
+      "line": 865,
+      "end_line": 937
+    },
+    "AiCallRecordV2": {
+      "line": 1127,
+      "end_line": 1194
+    },
+    "AiCallRecordV3": {
+      "line": 3317,
+      "end_line": 3347
+    },
+    "BrainAdminRecord": {
+      "line": 2146,
+      "end_line": 2178
+    },
+    "BrainAdminRecordV2": {
+      "line": 2181,
+      "end_line": 2230
+    },
+    "ProviderStateRecord": {
+      "line": 2115,
+      "end_line": 2143
+    }
+  },
+  "src/trader/agent/brain/duration_projection.py": {
+    "DurationProjection": {
+      "line": 68,
+      "end_line": 167
+    },
+    "DurationProjection.upper_bound": {
+      "line": 110,
+      "end_line": 119
+    },
+    "DurationProjection.lower_bound": {
+      "line": 121,
+      "end_line": 123
+    },
+    "DurationProjection.age_lower": {
+      "line": 125,
+      "end_line": 132
+    },
+    "DurationProjection.ready_mono": {
+      "line": 134,
+      "end_line": 143
+    },
+    "DurationProjection.parked": {
+      "line": 145,
+      "end_line": 167
+    }
+  },
+  "src/trader/agent/brain/budget.py": {
+    "CallBudget.__init__": {
+      "line": 285,
+      "end_line": 316
+    },
+    "CallBudget._now": {
+      "line": 331,
+      "end_line": 355
+    },
+    "CallBudget.reserve": {
+      "line": 574,
+      "end_line": 658
+    },
+    "CallBudget._owned_observation": {
+      "line": 687,
+      "end_line": 704
+    },
+    "CallBudget._reserve_owned": {
+      "line": 874,
+      "end_line": 936
+    },
+    "CallBudget._occupied_owned": {
+      "line": 745,
+      "end_line": 752
+    },
+    "CallBudget._windows_owned": {
+      "line": 830,
+      "end_line": 872
+    },
+    "CallBudget._cadence_owned": {
+      "line": 784,
+      "end_line": 828
+    },
+    "CallBudget.view_observed": {
+      "line": 482,
+      "end_line": 505
+    }
+  },
+  "src/trader/agent/brain/accounts.py": {
+    "AccountBook.live_current": {
+      "line": 512,
+      "end_line": 585
+    }
+  },
+  "src/trader/agent/brain/runtime.py": {
+    "BrainRuntime.__init__": {
+      "line": 1155,
+      "end_line": 1228
+    },
+    "BrainRuntime.capture_clock_observation": {
+      "line": 1993,
+      "end_line": 2007
+    },
+    "BrainRuntime.current_account_prefix": {
+      "line": 2009,
+      "end_line": 2019
+    },
+    "BrainRuntime.decision_routes_for_opening": {
+      "line": 2021,
+      "end_line": 2042
+    },
+    "BrainRuntime._decision_routes": {
+      "line": 2047,
+      "end_line": 2110
+    },
+    "BrainRuntime._queued_observation": {
+      "line": 3250,
+      "end_line": 3261
+    },
+    "BrainRuntime._ordinary_budget_clock": {
+      "line": 4841,
+      "end_line": 4870
+    },
+    "BrainRuntime._activation": {
+      "line": 2289,
+      "end_line": 2309
+    },
+    "BrainRuntime._eligible_state": {
+      "line": 3435,
+      "end_line": 3462
+    },
+    "BrainRuntime._prepare": {
+      "line": 3284,
+      "end_line": 3421
+    },
+    "BrainRuntime._budget_refusal": {
+      "line": 3263,
+      "end_line": 3282
+    },
+    "BrainRuntime._pump": {
+      "line": 3568,
+      "end_line": 3698
+    },
+    "BrainRuntime.receive": {
+      "line": 3978,
+      "end_line": 4154
+    },
+    "BrainRuntime._probe": {
+      "line": 4156,
+      "end_line": 4186
+    },
+    "BrainRuntime._set_state": {
+      "line": 4209,
+      "end_line": 4248
+    },
+    "BrainRuntime._state": {
+      "line": 4250,
+      "end_line": 4319
+    },
+    "BrainRuntime._complete_call": {
+      "line": 5018,
+      "end_line": 5060
+    }
+  },
+  "src/trader/agent/brain/routing.py": {
+    "live_decision_seat_state": {
+      "line": 113,
+      "end_line": 131
+    }
+  },
+  "src/trader/agent/brain/discussion_engine.py": {
+    "DiscussionEngine.__init__": {
+      "line": 433,
+      "end_line": 485
+    },
+    "DiscussionEngine._routes": {
+      "line": 660,
+      "end_line": 727
+    },
+    "DiscussionEngine._run": {
+      "line": 1139,
+      "end_line": 1217
+    }
+  },
+  "src/trader/sys/service/brain_admin.py": {
+    "BrainAdmin._write_request": {
+      "line": 860,
+      "end_line": 909
+    },
+    "BrainAdmin._activate": {
+      "line": 1181,
+      "end_line": 1245
+    }
+  },
+  "src/trader/sys/service/brain_status_current.py": {
+    "CoreStatusCurrentProducer._startup_selection": {
+      "line": 257,
+      "end_line": 290
+    },
+    "CoreStatusCurrentProducer.check_completed_startup": {
+      "line": 490,
+      "end_line": 511
+    }
+  }
+}

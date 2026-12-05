@@ -1,0 +1,28 @@
+{
+  "base": "958f6847f3c6cb059a8d7c045bdb1d857b21419c",
+  "offer": "fa61e223b686724824447f76f87fee598af7cbcb",
+  "branch": "codex/p19-ejournal-20261203",
+  "scope": "exact EJ source/test pair only",
+  "diff": {"files": 2, "insertions": 279, "deletions": 33},
+  "static": {
+    "sha256_matches_offer": "PASS: 2 files",
+    "ast_and_compile": "PASS: 2 files",
+    "embedded_children": 0,
+    "ruff_check_no_cache": "PASS",
+    "ruff_format_check_no_cache": "PASS: 2 files already formatted",
+    "mypy_strict_follow_imports_silent_no_incremental_cache_dir_nul": "PASS: 2 source files",
+    "git_diff_check": "PASS"
+  },
+  "affected_scope_cases": 22,
+  "selectors": [
+    "tests/unit/execution/test_ejournal.py::test_constructor_sync_failure_is_terminal_and_retires_every_owned_descriptor",
+    "tests/unit/execution/test_ejournal.py::test_constructor_sync_cancellation_retires_every_owned_descriptor",
+    "tests/unit/execution/test_ejournal.py::test_constructor_preserves_cancellation_and_every_cleanup_error",
+    "tests/unit/execution/test_ejournal.py::test_preallocated_spare_is_adopted_when_new_active_allocation_is_full"
+  ],
+  "runtime": "UNRUN",
+  "qualification": "UNRUN",
+  "linux_jobs_launched": 0,
+  "product_imported_or_executed": false,
+  "pins": "compile-proof.json"
+}

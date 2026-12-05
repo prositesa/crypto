@@ -1,0 +1,264 @@
+{
+  "base": "ac6e6eb4536fb7c09f214868fe4fb63a82a6143f",
+  "checks": {
+    "compile": 29,
+    "linux": "UNRUN",
+    "native": "UNRUN",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "runtime": "UNRUN",
+    "strict_mypy": 29
+  },
+  "claim_head": "8952caeb37f504a95870fa6440a40f4dbbc7abc5",
+  "format": "p14-entry-native-integration-source.v1",
+  "preservation_proofs": {
+    "src/trader/learn/record/entry.py": {
+      "whole_file_unchanged_from_base": true
+    },
+    "src/trader/learn/runtime.py": {
+      "changed_old_methods": [
+        "_DeadlineOutbox.acknowledge"
+      ],
+      "lost": [],
+      "old_methods": 22
+    },
+    "src/trader/store/connection.py": {
+      "whole_file_unchanged_from_base": true
+    },
+    "src/trader/store/repos/learn_entry.py": {
+      "changed_old_methods": [],
+      "lost": [],
+      "old_methods": 17
+    },
+    "src/trader/store/repos/paper.py": {
+      "changed_old_methods": [
+        "PaperRepository._publish_native_decision"
+      ],
+      "lost": [],
+      "old_methods": 143
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "changed_old_methods": [
+        "PaperRiskEvent._original_plan_models",
+        "PaperRiskEvent.origin_bindings"
+      ],
+      "lost": [],
+      "old_methods": 116
+    },
+    "src/trader/store/writer_thread.py": {
+      "whole_file_unchanged_from_base": true
+    },
+    "src/trader/sys/service/learning.py": {
+      "exact_unchanged_prerequisite": "423acd03cd7a685240b9e11c245de1e25d4a2a0b"
+    },
+    "src/trader/sys/service/learning_resources.py": {
+      "exact_unchanged_prerequisite": "423acd03cd7a685240b9e11c245de1e25d4a2a0b"
+    },
+    "src/trader/sys/service/paper_execution.py": {
+      "changed_old_methods": [
+        "NativePaperExecution.__init__",
+        "NativePaperExecution._close",
+        "NativePaperExecution._retain"
+      ],
+      "lost": [],
+      "old_methods": 43
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "changed_old_methods": [
+        "NativePaperService.__init__",
+        "NativePaperService._close",
+        "NativePaperService._start",
+        "NativePaperService.close",
+        "NativePaperService.start",
+        "_service_quote_inputs"
+      ],
+      "lost": [],
+      "old_methods": 34
+    },
+    "src/trader_domain/learn_entry.py": {
+      "whole_file_unchanged_from_base": true
+    },
+    "src/trader_domain/paper_protection.py": {
+      "changed_old_methods": [],
+      "lost": [],
+      "old_methods": 8
+    },
+    "src/trader_domain/plan_records.py": {
+      "changed_old_methods": [],
+      "lost": [],
+      "old_methods": 4
+    },
+    "src/trader_domain/risk_intent.py": {
+      "changed_old_methods": [
+        "TradeIntent._shaped_for_its_action"
+      ],
+      "lost": [],
+      "old_methods": 34
+    },
+    "tests/unit/service/test_learning_resources.py": {
+      "exact_unchanged_prerequisite": "423acd03cd7a685240b9e11c245de1e25d4a2a0b"
+    },
+    "tests/unit/service/test_native_learning.py": {
+      "exact_unchanged_prerequisite": "423acd03cd7a685240b9e11c245de1e25d4a2a0b"
+    }
+  },
+  "scope_exclusions": [
+    "app/bootstrap/multi-borrower retirement hooks",
+    "writer_thread.py/new7008 budget source",
+    "HUMAN issuer",
+    "derived_budget_class/fast_budget consumers",
+    "financial formulas/producers",
+    "native/LIVE permission"
+  ],
+  "source_diff_sha256": "acbb35d3b89cc5cd14d85f35bc3befaaca5a2408850a2009001cc8b3957be933",
+  "source_files": [
+    {
+      "bytes": 9661,
+      "path": "src/trader/learn/record/recovery.py",
+      "sha256": "d9f8b56f078cf5c2f6b3598faf8ab52d74982fe02bd68f11c210a75cf9375f27"
+    },
+    {
+      "bytes": 19883,
+      "path": "src/trader/learn/runtime.py",
+      "sha256": "f0c890336c9b20c723d2afec2f921555ec9d16e33ced5e77e472dde446907654"
+    },
+    {
+      "bytes": 7511,
+      "path": "src/trader/store/repos/events.py",
+      "sha256": "fbe163eb6bfb5353bde8c70c951bef7c6c3a48a338e4bfbddab24afe9e2586e3"
+    },
+    {
+      "bytes": 34987,
+      "path": "src/trader/store/repos/learn_entry.py",
+      "sha256": "a01b062c54d0a92e99167b2a3634d0a433b80716e1b8bea625cb5c9a26291011"
+    },
+    {
+      "bytes": 233443,
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "585951393cbc280287aa2c7c6bc1d90fedb3dc6a61b4902ff5a24c23b5bad9f9"
+    },
+    {
+      "bytes": 8387,
+      "path": "src/trader/store/repos/paper_entry_used.py",
+      "sha256": "c09c93192a2da0666c30be67a4c477241a172eec353345b8fa66772f42d91ba7"
+    },
+    {
+      "bytes": 181169,
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "a531f367c9802224a8f5878066fdaa457541819ef6fee5a91bb1f3b0e218ee0d"
+    },
+    {
+      "bytes": 5283,
+      "path": "src/trader/sys/service/learning.py",
+      "sha256": "241c2493f5ddc0585e7e82058e680894bd2a6ea8cd92a9379991a6bd7d3bf968"
+    },
+    {
+      "bytes": 2431,
+      "path": "src/trader/sys/service/learning_resources.py",
+      "sha256": "61994c60789c39a784ce4015cab7f6d016c0e23c87ab0abbbb282367942cd829"
+    },
+    {
+      "bytes": 7876,
+      "path": "src/trader/sys/service/paper_entry.py",
+      "sha256": "8c8a0496dfa8df5c7467cf0f53adf454d7f22f073f9b7e078039a36faa3b93d3"
+    },
+    {
+      "bytes": 4273,
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "sha256": "daf1a974dc29d30bac6e839202101b371c0bbb1e7b2d1f98e21e11a97ddc5d35"
+    },
+    {
+      "bytes": 18641,
+      "path": "src/trader/sys/service/paper_entry_recovery.py",
+      "sha256": "2e372310244fe48718fc392363a216576bd3a2373968e653603b0006fcb6bed4"
+    },
+    {
+      "bytes": 14194,
+      "path": "src/trader/sys/service/paper_entry_used.py",
+      "sha256": "42c0aeb3c875e96b6ba38d84d8efe7b9e443d451b1ab99e67014cb1669d66372"
+    },
+    {
+      "bytes": 39378,
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "e70a61a9fb447d4582d8fb2d1a84a91ca27783bde3637c61405a577609ec4ff8"
+    },
+    {
+      "bytes": 33818,
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "71bf4efce112fd384dcb04a2127525b1e4d127e1ff1ad804ddbe931b7969e5de"
+    },
+    {
+      "bytes": 17439,
+      "path": "src/trader_domain/paper_protection.py",
+      "sha256": "3dcd5669b855ebaf7e97d19c078cb2c79204a852df2a3302b597397177bc7192"
+    },
+    {
+      "bytes": 4700,
+      "path": "src/trader_domain/plan_fire.py",
+      "sha256": "08c08b87d9ae00c3a7b4f10d3d2f6c73c9e18b498d555a1bc95645a65110e84e"
+    },
+    {
+      "bytes": 3145,
+      "path": "src/trader_domain/plan_intent.py",
+      "sha256": "a2dc2420711a85322cc0a8cfaba616cc2b655116176f693684cdbbe1981fa8c1"
+    },
+    {
+      "bytes": 11277,
+      "path": "src/trader_domain/plan_records.py",
+      "sha256": "2c6eec8a4823c34959beaa9293be46785cb231157068618e31cbbecab412ebcc"
+    },
+    {
+      "bytes": 1819,
+      "path": "src/trader_domain/plan_stage_use.py",
+      "sha256": "a96f48874e0feaeb6f6aedd4c44b9f3b3ebf9754a3cf1a6879b92b29475ad241"
+    },
+    {
+      "bytes": 449,
+      "path": "src/trader_domain/promotion_approval.py",
+      "sha256": "ca4a96a5fadb45e03014f708588b761c63a4db89d57dce0e94d385e8f1354a54"
+    },
+    {
+      "bytes": 2584,
+      "path": "src/trader_domain/promotion_mode.py",
+      "sha256": "f28954feef161f6d844a7101f8a0bb10e03db868913cfd4d69607d3f3a575b2f"
+    },
+    {
+      "bytes": 39615,
+      "path": "src/trader_domain/risk_intent.py",
+      "sha256": "b90edb4abd84573f3056301da209d443c812a74cdfae31a780566432917c3ee0"
+    },
+    {
+      "bytes": 2576,
+      "path": "tests/unit/service/test_learning_resources.py",
+      "sha256": "5662e4990a47330e05375184a4dcd324588ebe44589896333a70fcf3d236e679"
+    },
+    {
+      "bytes": 7645,
+      "path": "tests/unit/service/test_native_learning.py",
+      "sha256": "a0f366af97407ca7a7cbd5a0e56dc9befac1143bb27f79112e1726f448947b85"
+    },
+    {
+      "bytes": 19845,
+      "path": "tests/unit/service/test_paper_entry_recovery.py",
+      "sha256": "f07b1dd47e73c34ca8a622be8b92286e6ea79428042882049f71e99553d8ce7b"
+    },
+    {
+      "bytes": 36303,
+      "path": "tests/unit/service/test_paper_entry_used.py",
+      "sha256": "eb7c7599dd73eb2fb6d5ec99aa758d5449af72fb7da0edad7c46a59da144d3f1"
+    },
+    {
+      "bytes": 3093,
+      "path": "tests/unit/store/test_paper_entry_models.py",
+      "sha256": "d413d00e5b29de505b396382ebbaef98ba488330f10d24ae026c56b41fc04d72"
+    },
+    {
+      "bytes": 20261,
+      "path": "tests/unit/store/test_paper_entry_used.py",
+      "sha256": "14ad525098c72b1ed2397b160dc78fa17301b1864b2d78eda735b776816662ee"
+    }
+  ],
+  "staged_tree": "9476c68f9acae79764863e663f55ef51e76fca5c",
+  "status": "SOURCE_STATIC_PASS_REVIEW_PENDING",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p14-entry-native-integration-20261203"
+}

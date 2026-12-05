@@ -1,0 +1,33 @@
+{
+  "review": "SAME_INTEGRATED_SOURCE_REVIEW_EXTENSION",
+  "verdict": "CLOSED0",
+  "scope": "ORDINARY_V3_PROTECTED_PUBLICATION",
+  "source": "13643cf6a4b48c385b9c7435a46064ab1414154a",
+  "source_patch_sha256": "020b8bfe3abc5073b5875330b81d1df93e943db2e55e9814393a600637aa7dce",
+  "manifest_sha256": "bccd2c190ebb71ddfe1c53812f0874563c7e4b455b41a3a32f59fa9ff485a02b",
+  "readback": {
+    "publisher_sha256": "1aac6aff98a1229e902f1d6294736f499510d879a54905fb576d704442b8100c",
+    "direct_control_sha256": "dce9cd8f9092282ce88c1d3b8a1a6020cbcda265699643a4c76f288009d38e11",
+    "existing_manifest_pin_consumer": false
+  },
+  "verified": [
+    "The same physical journal binds START or Candidate/Opening, Plan, Dispatch and INV before protected publication.",
+    "The current native boot and time namespace match the original window. Expiry is the earlier of the per-role original monotonic cap and the existing publication lifetime.",
+    "Existing protected publication checks current identity and unexpired time before atomic rename and after fsync and readback. Refusal prevents frame send and does not certify retirement.",
+    "The legacy, management and probe publication path is unchanged.",
+    "The declared controls use the real frame, persisted context and SafeBox decoder. The forward-clock control requires a real send before accepting the separately owned Runtime caller expiry."
+  ],
+  "measured_before": {
+    "source": "58c57661b81af527891abaa0c1ef75c797524845",
+    "archive_sha256": "25b583cece8fcd57a885dc8b591f3902034bc2c8b99cc57a63b06f193b9c7a7d",
+    "original_cap_ms": 2020,
+    "permit_expiry_ms": 2022,
+    "occupied_slots_at_cap": 0
+  },
+  "static_evidence": "Reused author compile, Ruff, format and strict normal-import type checks, bound by the exact manifest.",
+  "linux_runtime": "UNRUN",
+  "native_runtime": "UNRUN",
+  "actor_retirement": "OPEN",
+  "retained_pending_and_budget": "OPEN",
+  "phase_acceptance": false
+}

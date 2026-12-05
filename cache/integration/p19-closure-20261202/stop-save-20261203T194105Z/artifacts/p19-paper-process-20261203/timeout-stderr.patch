@@ -1,0 +1,27 @@
+diff --git a/tests/integration/service/test_p19_paper_process_recovery.py b/tests/integration/service/test_p19_paper_process_recovery.py
+index 56a6f063a8..cae73685d4 100644
+--- a/tests/integration/service/test_p19_paper_process_recovery.py
++++ b/tests/integration/service/test_p19_paper_process_recovery.py
+@@ -18,6 +18,7 @@ import sys
+ import traceback
+ from contextlib import contextmanager
+ from pathlib import Path
++from subprocess import TimeoutExpired
+ from types import CodeType
+ from typing import TYPE_CHECKING
+ 
+@@ -732,6 +733,14 @@ class _Backend:
+                     assert select.select([self.pidfd], [], [], 0)[0] == [self.pidfd]
+                 self.joined = True
+             except BaseException as error:  # noqa: BLE001 -- Preserve child output and actual cleanup failures.
++                if isinstance(error, TimeoutExpired) and error.stderr is not None:
++                    retained = (
++                        error.stderr[:_FRAME_BYTES]
++                        .decode("utf-8", errors="backslashreplace")
++                        .encode("ascii", "backslashreplace")
++                        .decode("ascii")
++                    )
++                    error.add_note("retained owned PAPER backend stderr:\n" + retained)
+                 failures.append(error)
+         try:
+             await asyncio.to_thread(self.owner.close)

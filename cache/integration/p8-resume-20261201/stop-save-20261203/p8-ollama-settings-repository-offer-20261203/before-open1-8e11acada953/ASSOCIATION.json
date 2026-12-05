@@ -1,0 +1,11 @@
+{
+  "status": "HISTORICAL_SOURCE_OPEN1",
+  "finding": "Prepared job could submit to original Writer after immutable deadline before operation callback checked it.",
+  "files": {
+    "ollama_settings.py.txt": "8e11acada953bea8f6fac2ab947716a65be8cdabd49365008e4b9aa348681502",
+    "test_ollama_settings.py.txt": "f6e9df1dac184f982c691f6d4d527d9ec2e5d369eaebc96fd5e19846f25a017e",
+    "ollama-settings-private-persistence.offer.patch": "9aabbf16d8a632b85de30c0f4f4f27270624d486f5232a69b2f01263e749b7bd",
+    "SOURCE_RETURN.json": "afd5e4f1ee1032197938d320aec73e65ff6a4df19296ff6e1f22e13b2bb20bc1"
+  },
+  "source_fix_scope": "Fresh same immutable deadline inside original owned task immediately before owner.run; no intervening await; two actual real-Writer fixture controls."
+}

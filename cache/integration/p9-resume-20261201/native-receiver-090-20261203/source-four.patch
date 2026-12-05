@@ -1,0 +1,309 @@
+diff --git a/deploy/router/brain_account_homes.py b/deploy/router/brain_account_homes.py
+index b1d234313b..3a93c3151a 100644
+--- a/deploy/router/brain_account_homes.py
++++ b/deploy/router/brain_account_homes.py
+@@ -976,6 +976,29 @@ class AccountHomes:
+         ):
+             raise AccountError("ACCOUNT_CONTEXT_CHANGED")
+ 
++    def call_deadline_ns(self, context: AccountContext, ceiling_ns: int) -> int:
++        """Narrow an existing bound CALL to the same protected absolute expiry."""
++        self.check_context(context)
++        if context.mode != "CALL" or context.kind == "STATUS":
++            raise AccountHeldError("ACCOUNT_CALL_CONTEXT_REQUIRED")
++        stamp = self._stamp()
++        current = decode_context(
++            context.raw,
++            provider=context.provider,
++            account_id=context.account_id,
++            mode=context.mode,
++            kind=context.kind,
++            model=context.model,
++            reference=context.reference,
++            sha256=context.sha256,
++            stamp=stamp,
++        )
++        if current != context:
++            raise AccountError("ACCOUNT_CALL_CONTEXT_CHANGED")
++        if type(ceiling_ns) is not int or not stamp.monotonic_ns < ceiling_ns <= _MAX_INTEGER:
++            raise AccountHeldError("ACCOUNT_CALL_DEADLINE_EXPIRED")
++        return min(ceiling_ns, cast("int", context.values["expires_mono_ns"]))
++
+     def status_remaining_ms(self, context: AccountContext) -> int:
+         if type(context) is not AccountContext or (context.mode, context.kind, context.model) != (
+             "CALL",
+diff --git a/deploy/router/brain_root_policy.py b/deploy/router/brain_root_policy.py
+index 8b87bd694e..4f888bb616 100644
+--- a/deploy/router/brain_root_policy.py
++++ b/deploy/router/brain_root_policy.py
+@@ -93,7 +93,7 @@ _RELEASE_ROOT: Final = Path("/opt/brain-sb")
+ _BIN_ROOT: Final = Path("/data/bin")
+ _HOME_ROOT: Final = Path("/home/ai")
+ _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
+-_PRODUCTION_HOME_SHA: Final = "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
++_PRODUCTION_HOME_SHA: Final = "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2"
+ _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
+ _PRODUCTION_PROBE_SHA: Final = "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1"
+ _PRODUCTION_MODULE_MODE: Final = 0o555
+@@ -991,7 +991,9 @@ class RootPolicy:
+         if any(list(ids) != sorted(set(ids)) for ids in self.schemas.values()):
+             raise helper.HelperError("approved schema ids must be sorted and unique")
+         if any(
+-            _SCHEMA.fullmatch(item) is None for ids in self.schemas.values() for item in ids
++            item != "review.v2" and _SCHEMA.fullmatch(item) is None
++            for ids in self.schemas.values()
++            for item in ids
+         ) or any(self.schemas[name] for name in ("STATUS", "VERSION")):
+             raise helper.HelperError("approved schema rows refused")
+ 
+@@ -1250,6 +1252,23 @@ class RootPolicy:
+             protocol_version=self.protocol_version,
+         )
+ 
++    def original_call_deadline_ns(self, launch: helper.Launch, ceiling_ns: int) -> int:
++        """Borrow the same current protected CALL owner; never mint an expiry."""
++        self._current()
++        owner, context = self.account_homes, launch.account_context
++        if owner is None or context is None or launch.mode != "CALL" or launch.kind == "STATUS":
++            raise helper.HeldError("native CALL account owner required")
++        try:
++            # The actual _bound_launch/verify_tree path retains this same
++            # AccountContext; its owner rereads and decodes it here before use.
++            original = cast("accounts.AccountContext", context)
++            deadline = owner.call_deadline_ns(original, ceiling_ns)
++        except (accounts.AccountError, OSError):
++            raise helper.HeldError("CALL context unavailable before spawn") from None
++        if type(deadline) is not int:
++            raise helper.HeldError("CALL owner did not return integer nanoseconds")
++        return deadline
++
+     def status_timeout(self, launch: helper.Launch) -> int:
+         owner, context = self.account_homes, launch.account_context
+         if (
+diff --git a/deploy/router/brain_spawn_helper.py b/deploy/router/brain_spawn_helper.py
+index 566f881c23..b7df1185e9 100644
+--- a/deploy/router/brain_spawn_helper.py
++++ b/deploy/router/brain_spawn_helper.py
+@@ -240,6 +240,12 @@ class RootPolicy(Protocol):
+     def render(self, launch: Launch, paths: RunPaths) -> Invocation: ...
+ 
+ 
++class CallDeadlineOwner(Protocol):
++    """The actual Root/leased policy producer, never a caller verification flag."""
++
++    def original_call_deadline_ns(self, launch: Launch, ceiling_ns: int) -> int: ...
++
++
+ @dataclass(frozen=True, slots=True)
+ class Exit:
+     reason: str
+@@ -1571,7 +1577,7 @@ def _serve_connection(  # noqa: C901, PLR0912, PLR0915 -- Retain legacy supervis
+             launch,
+             paths,
+             invocation,
+-            _now(clock) + _status_launch_timeout(policy, launch, timeout) * _MILLISECONDS,
++            _launch_deadline(policy, launch, clock, timeout),
+         )
+         exchange.child = child
+         _ready(child, connection, clock)
+@@ -1616,6 +1622,20 @@ def _status_result(policy: RootPolicy, launch: Launch, result: Exit) -> Exit:
+     return result
+ 
+ 
++def _launch_deadline(policy: RootPolicy, launch: Launch, clock: ClockPort, ceiling_ms: int) -> int:
++    """Original integer-nanosecond launch deadline; no new clock or timeout."""
++    deadline = _now(clock) + _status_launch_timeout(policy, launch, ceiling_ms) * _MILLISECONDS
++    if launch.mode != "CALL" or launch.kind == "STATUS" or launch.account_context is None:
++        return deadline
++    # Both actual constructor paths implement this explicit producer port:
++    # RootPolicy and its original _LeasedPolicy. No generic RootPolicy protocol
++    # widening, caller flag, attribute census or fallback deadline is involved.
++    selected = cast("CallDeadlineOwner", policy).original_call_deadline_ns(launch, deadline)
++    if type(selected) is not int or not _now(clock) < selected <= deadline:
++        raise HeldError("protected CALL deadline unavailable before spawn")
++    return selected
++
++
+ def _status_launch_timeout(policy: RootPolicy, launch: Launch, ceiling: int) -> int:
+     if launch.mode == "CALL" and launch.kind == "STATUS":
+         return _status_timeout(policy, launch, ceiling)
+@@ -2296,6 +2316,18 @@ class _LeasedPolicy:
+             raise HeldError("STATUS requires its acknowledged held UID and HOME lease")
+         _require_lock(self.descriptor)
+ 
++    def original_call_deadline_ns(self, launch: Launch, ceiling_ns: int) -> int:
++        if (
++            self.descriptor is None
++            or self.acknowledged_uid != launch.cli_uid
++            or self.control is not None
++            or self.home_custody is None
++            or self.home_custody is not launch.home_custody
++        ):
++            raise HeldError("CALL deadline requires its original acknowledged UID/HOME lease")
++        _require_lock(self.descriptor)
++        return cast("CallDeadlineOwner", self.policy).original_call_deadline_ns(launch, ceiling_ns)
++
+     def status_timeout(self, launch: Launch) -> int:
+         self._status_custody(launch)
+         ceiling = launch.timeout_ms
+diff --git a/src/trader/sys/service/brain_account_context.py b/src/trader/sys/service/brain_account_context.py
+index 4cebc8e83b..be44ef38c0 100644
+--- a/src/trader/sys/service/brain_account_context.py
++++ b/src/trader/sys/service/brain_account_context.py
+@@ -54,10 +54,14 @@ from trader_domain.brain_records import (
+     AiInvocationRecordV4,
+     BrainAdminRecord,
+     BrainAdminRecordV2,
++    CandidateRecord,
+     CheckpointRecord,
+     CheckpointRecordV2,
++    CycleStartedRecordV3,
+     DayAnchorRecord,
++    EpisodeOpenedRecord,
+     ExchangeTimingV1,
++    GateVerdict,
+     JournalEntry,
+     ManagementReviewRecord,
+     ManagementReviewRecordV2,
+@@ -1410,6 +1414,10 @@ class AccountContextPublisher:
+                 issued, expires, identity, coordinator_fields = self._coordinator_export_context(
+                     frame, dispatch, invocation, entries
+                 )
++            elif isinstance(debit, AiDispatchRecordV3):
++                issued, expires, identity = self._ordinary_export_context(
++                    frame, dispatch, invocation, entries
++                )
+             elif horizon is None:
+                 issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
+                 identity = self._measured()
+@@ -1464,6 +1472,130 @@ class AccountContextPublisher:
+         except (OSError, ValueError, RuntimeError):
+             raise _held() from None
+ 
++    def _ordinary_export_context(
++        self,
++        frame: NativeBrainInvocation,
++        dispatch: JournalEntry,
++        invocation: JournalEntry,
++        entries: tuple[JournalEntry, ...],
++    ) -> tuple[int, int, ContextIdentity]:
++        """Limit the unchanged protected export to its actual original role cap."""
++        debit, record = dispatch.record, invocation.record
++        if (
++            not isinstance(frame, BrainInvocationV2)
++            or not isinstance(frame.request, BrainCallRequest)
++            or not isinstance(debit, AiDispatchRecordV3)
++            or not isinstance(record, AiInvocationRecordV3)
++        ):
++            raise _held()
++        plans = [e for e in entries if e.record_hash == debit.planned_record_hash]
++        if len(plans) != 1 or not isinstance(plans[0].record, AiCallPlannedRecord):
++            raise _held()
++        plan = plans[0].record
++        _require(
++            condition=plan.coordinator_work is None
++            and plan.request == frame.request
++            and (plan.provider_id, plan.episode_id, plan.symbol, plan.round_no, plan.attempt)
++            == (debit.provider_id, debit.episode_id, debit.symbol, debit.round_no, debit.attempt)
++            and entries.index(plans[0]) < entries.index(dispatch) < entries.index(invocation)
++        )
++        window = self._ordinary_scope_window(frame, plan, plans[0], entries)
++        timing = assess_owned_call_timing(
++            plan.original_deadline, debit.dispatched, original_window=window
++        )
++        origin = plan.original_deadline.origin.observation
++        captured = self.capture_completion_clock()
++        if (
++            timing.state is not CallTimingState.IN_WINDOW
++            or timing.deadline_mono_ns is None
++            or origin is None
++            or debit.dispatched.observation is None
++            or captured is None
++        ):
++            raise _held()
++        bracket, boot, namespace = captured
++        identity = self._measured()
++        cap = timing.deadline_mono_ns
++        issued = bracket.monotonic_after_ns
++        expires = min(cap, bracket.monotonic_before_ns + _LIFETIME_NS)
++        _require(
++            condition=(window.boot_id, window.time_namespace)
++            == (boot, namespace)
++            == (identity.boot_id, identity.time_namespace)
++            and window.issued_mono_ns == origin.monotonic_ns
++            and window.issued_mono_ns
++            <= debit.dispatched.observation.monotonic_ns
++            <= bracket.monotonic_before_ns
++            <= issued
++            < expires
++            <= cap
++            <= window.expires_mono_ns
++        )
++        return issued, expires, identity
++
++    @staticmethod
++    def _ordinary_scope_window(
++        frame: BrainInvocationV2,
++        plan: AiCallPlannedRecord,
++        planned: JournalEntry,
++        entries: tuple[JournalEntry, ...],
++    ) -> OriginalCallWindowV1:
++        """Read the same physically preceding START/opening already named by the plan."""
++        starts = [e for e in entries if e.record_hash == plan.started_record_hash]
++        if len(starts) != 1 or not isinstance(starts[0].record, CycleStartedRecordV3):
++            raise _held()
++        start = starts[0].record
++        parent = start.original_call_window
++        if parent is None:
++            raise _held()
++        _require(
++            condition=entries.index(starts[0]) < entries.index(planned)
++            and (start.cycle_id, start.pack_sha256, start.pack_ref)
++            == (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref)
++        )
++        if plan.episode_id is None:
++            _require(
++                condition=frame.context.scope_record_hash == starts[0].record_hash
++                and plan.provider_id in start.providers
++                and plan.original_deadline == start.forecast_deadline
++            )
++            return parent
++        openings = [e for e in entries if e.record_hash == plan.episode_opened_record_hash]
++        if len(openings) != 1 or not isinstance(openings[0].record, EpisodeOpenedRecord):
++            raise _held()
++        opening = openings[0].record
++        candidates = [e for e in entries if e.record_hash == opening.candidate_record_hash]
++        if len(candidates) != 1 or not isinstance(candidates[0].record, CandidateRecord):
++            raise _held()
++        candidate = candidates[0].record
++        window = opening.original_call_window
++        if window is None:
++            raise _held()
++        _require(
++            condition=entries.index(starts[0])
++            < entries.index(candidates[0])
++            < entries.index(openings[0])
++            < entries.index(planned)
++            and opening.started_record_hash == starts[0].record_hash
++            and frame.context.scope_record_hash == candidates[0].record_hash
++            and candidate.verdict is GateVerdict.CANDIDATE
++            and (opening.cycle_id, opening.episode_id, opening.symbol, opening.pack_sha256)
++            == (plan.request.cycle_id, plan.episode_id, plan.symbol, plan.request.pack_sha256)
++            and (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
++            == (plan.request.cycle_id, plan.episode_id, plan.symbol, plan.request.pack_ref)
++            and plan.original_deadline.origin
++            == opening.deadline.origin
++            == start.forecast_deadline.origin
++            and plan.original_deadline.deadline_exch_ms <= opening.deadline.deadline_exch_ms
++            and plan.original_deadline.deadline_utc_ns <= opening.deadline.deadline_utc_ns
++            and plan.provider_id
++            in opening.original_routing.to_routing().chains.get(plan.request.role, ())
++            and window.issued_mono_ns == parent.issued_mono_ns
++            and (window.boot_id, window.time_namespace) == (parent.boot_id, parent.time_namespace)
++            and window.expires_mono_ns <= parent.expires_mono_ns
++        )
++        return window
++
+     def _work_export_context(
+         self,
+         frame: WorkInvocationV2,

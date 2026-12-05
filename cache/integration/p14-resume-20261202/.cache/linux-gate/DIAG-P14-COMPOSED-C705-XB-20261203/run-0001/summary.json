@@ -1,0 +1,734 @@
+{
+ "label": "DIAG-P14-COMPOSED-C705-XB-20261203",
+ "head": "c7055eb026be851e55a789ddff8672f86284eed4",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_actual_paper_stop_publishes_one_completion_in_checkpoint_full",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_cancel_after_native_completion_retention_retries_in_same_process",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_completion_append_sqlite_rollback_leaves_no_half_checkpoint_or_event",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_reopened_original_paper_database_preserves_completion_once",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation",
+  "failed: tests/unit/learn/runtime/test_learning_service.py::test_startup_drains_existing_original_events_with_one_admission_and_no_new_queue",
+  "failed: tests/unit/learn/runtime/test_learning_service.py::test_actual_held_close_waits_for_new_commit_wake_and_preserves_its_original_cursor",
+  "failed: tests/unit/learn/runtime/test_learning_service.py::test_continuation_expiry_keeps_original_deadline_and_remaining_durable_work",
+  "failed: tests/unit/learn/runtime/test_learning_view.py::test_oversized_run_yields_metadata_then_cursor_continues_without_loading_its_tree",
+  "failed: tests/unit/learn/runtime/test_learning_view.py::test_page_budget_stops_before_the_unreturned_raw_row_and_resume_loses_nothing",
+  "failed: tests/unit/learn/runtime/test_learning_view_deadline.py::test_normal_learning_center_interrupts_native_sql_at_its_original_deadline",
+  "failed: tests/unit/learn/runtime/test_learning_view_deadline.py::test_supported_sync_page_keeps_the_original_parent_token_and_sql_permissions",
+  "failed: tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_parent_and_child_deadlines_interrupt_sql_without_replacing_the_parent[child-earlier]",
+  "failed: tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_parent_and_child_deadlines_interrupt_sql_without_replacing_the_parent[parent-earlier]",
+  "failed: tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_parent_and_child_deadlines_interrupt_sql_without_replacing_the_parent[tie]",
+  "failed: tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_page_checks_original_horizon_after_actual_commit_cleanup",
+  "failed: tests/unit/learn/runtime/test_learning_view_deadline.py::test_learning_center_stops_after_first_original_projection_crosses_horizon",
+  "failed: tests/unit/learn/runtime/test_memory_learning.py::test_actual_later_paper_gap_excludes_an_old_complete_training_snapshot",
+  "failed: tests/unit/learn/runtime/test_observation_audit_cut.py::test_later_actual_paper_gap_still_filters_original_core_membership_and_foreign_cut_is_refused",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_actual_factory_registration_joins_specific_original_bytes_without_a_current_grant",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_reopen_reads_the_original_registration_and_specific_retained_source",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_missing_native_identity_and_rv_prefix_are_not_converted_or_minted[missing_strategy@v1.0#00000000]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_missing_native_identity_and_rv_prefix_are_not_converted_or_minted[rule-version]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_native_registration_does_not_supply_an_absent_expected_code_definition",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_an_independent_factory_definition_cannot_replace_registered_metadata[strategy-id]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_an_independent_factory_definition_cannot_replace_registered_metadata[major]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_an_independent_factory_definition_cannot_replace_registered_metadata[minor]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_original_factory_content_must_match_both_retained_rule_and_registered_full_hash[source-pin]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_original_factory_content_must_match_both_retained_rule_and_registered_full_hash[categorical-selection]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_registered_external_definition_is_not_promoted_to_implemented_code[one-minute]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_registered_external_definition_is_not_promoted_to_implemented_code[short]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_registered_external_definition_is_not_promoted_to_implemented_code[other-operation]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_pending_join_requires_the_actual_transaction_and_same_owned_writer",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_original_deadline_interrupts_the_actual_native_registration_query",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_pending_join_preserves_the_callers_original_physical_read_lease",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible[False]",
+  "failed: tests/unit/learn/runtime/test_registered_rules.py::test_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible[True]",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_scoped_rollback_preserves_later_unrelated_effect_and_commits_original_ack",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_raw_utc_backstep_keeps_the_original_full_rollback_and_raw_timestamp",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_full_or_unknown_freeze_preserves_the_pending_original_action[FULL]",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_full_or_unknown_freeze_preserves_the_pending_original_action[REVERT_TO_BASELINE]",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_full_or_unknown_freeze_preserves_the_pending_original_action[None]",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_hard_rollback_still_acts_under_an_actual_stored_pin",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_pin_arriving_after_soft_request_holds_without_acknowledging_it",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_duplicate_original_request_cannot_inverse_twice_or_advance_epoch_budget",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_sqlite_failure_of_ack_rolls_back_set_pointer_event_and_ack_together",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_cancel_after_actual_full_retains_effect_ack_and_installs_the_committed_view",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_original_database_reopen_preserves_the_scoped_effect_and_idempotent_ack",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_clear_input_after_actual_ack_cannot_reopen_the_rolled_back_variant",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_partial_effect_receipt_keeps_cost_request_pending_and_prevents_second_inverse",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_component_chain_reverses_actual_commits_with_equal_effect_utc_and_raw_clock_step[equal-utc]",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_component_chain_reverses_actual_commits_with_equal_effect_utc_and_raw_clock_step[backstepped-utc]",
+  "failed: tests/unit/learn/test_entry_projection.py::test_a_marketable_worst_price_does_not_become_a_planned_entry"
+ ],
+ "started_utc": "2026-12-03T09:59:50.963555+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 447280,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 82.4,
+   "tail": "{\"files\": 2929, \"directories\": 217, \"skipped\": 0}",
+   "files": 2929,
+   "directories": 217,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 524.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 54,
+     "passed": 302
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_actual_paper_stop_publishes_one_completion_in_checkpoint_full",
+      "kind": "failed",
+      "fingerprint": "a744282e5c3cfef043c7f22aa9eaf01c379f4ce74005aec0b81cd19114dc8d92",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_cancel_after_native_completion_retention_retries_in_same_process",
+      "kind": "failed",
+      "fingerprint": "a744282e5c3cfef043c7f22aa9eaf01c379f4ce74005aec0b81cd19114dc8d92",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_completion_append_sqlite_rollback_leaves_no_half_checkpoint_or_event",
+      "kind": "failed",
+      "fingerprint": "e78a8d8a5da2ccb6562a4c57065e4dc3f447525803dde7be3327e507de775ab5",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'trade completion FULL rollback'",
+       "E     Actual message: 'PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED'"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_reopened_original_paper_database_preserves_completion_once",
+      "kind": "failed",
+      "fingerprint": "a744282e5c3cfef043c7f22aa9eaf01c379f4ce74005aec0b81cd19114dc8d92",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover",
+      "kind": "failed",
+      "fingerprint": "a744282e5c3cfef043c7f22aa9eaf01c379f4ce74005aec0b81cd19114dc8d92",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation",
+      "kind": "failed",
+      "fingerprint": "a744282e5c3cfef043c7f22aa9eaf01c379f4ce74005aec0b81cd19114dc8d92",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_service.py::test_startup_drains_existing_original_events_with_one_admission_and_no_new_queue",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_service.py::test_actual_held_close_waits_for_new_commit_wake_and_preserves_its_original_cursor",
+      "kind": "failed",
+      "fingerprint": "0fc6623e2a9908c09c1bba90c11594c82ad29f93ce09653e4b1003ffe704dbe3",
+      "lines": [
+       "E   AssertionError: assert None == 'd1350ec2ba65d411bfbbdad7d952c77a6b89410177362368f5a0134e89c88178'",
+       "E    +  where None = RecordProgress(through=1, recorded=(), excluded=(), held_event_id=None, hold_reason=None).held_event_id",
+       "E    +    where RecordProgress(through=1, recorded=(), excluded=(), held_event_id=None, hold_reason=None) = LearningBatch(training=RecordProgress(through=1, recorded=(), excluded=(), held_event_id=None, hold_reason=None), autopsy_through=0, reviewed=(), skipped_budget=(), not_selected=(), excluded_autopsy=(), holds=(LearningHold(reason='LEARNING_ADAPT_BOOK_UNAVAILABLE', event_id=None, example_id=N"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_service.py::test_continuation_expiry_keeps_original_deadline_and_remaining_durable_work",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view.py::test_oversized_run_yields_metadata_then_cursor_continues_without_loading_its_tree",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view.py::test_page_budget_stops_before_the_unreturned_raw_row_and_resume_loses_nothing",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view_deadline.py::test_normal_learning_center_interrupts_native_sql_at_its_original_deadline",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view_deadline.py::test_supported_sync_page_keeps_the_original_parent_token_and_sql_permissions",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_parent_and_child_deadlines_interrupt_sql_without_replacing_the_parent[child-earlier]",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_parent_and_child_deadlines_interrupt_sql_without_replacing_the_parent[parent-earlier]",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_parent_and_child_deadlines_interrupt_sql_without_replacing_the_parent[tie]",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view_deadline.py::test_sync_page_checks_original_horizon_after_actual_commit_cleanup",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_view_deadline.py::test_learning_center_stops_after_first_original_projection_crosses_horizon",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_memory_learning.py::test_actual_later_paper_gap_excludes_an_old_complete_training_snapshot",
+      "kind": "failed",
+      "fingerprint": "62d1203692ce9951fb11e385195da61277f0205e6587d63f2c7ae7ad680f4067",
+      "lines": [
+       "E   AssertionError: assert (MemorySource(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000000', trade_id='trade', trade_intent_id='intent', decision_id='decision', book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), origin=<TrainingOrigin.RULE: 'RULE'>, lineage_id='line",
+       "E",
+       "E     Left contains one more item: MemorySource(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000000', trade_id='tra...169331ffcd2ec'), pass1_ref=None, checkpoint_sha256=None, review_sha256=None, autopsy_availability='CURRENT_CHECKPOINT')",
+       "E",
+       "E     Full diff:",
+       "E     - ()",
+       "E     + (",
+       "E     +     MemorySource(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000000', trade_id='trade', trade_intent_id='intent', decision_id='decision', book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), origin=<TrainingOrigin.RULE: 'RULE'>, lineage_id='lineage', plan_id='p",
+       "E     + )"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_observation_audit_cut.py::test_later_actual_paper_gap_still_filters_original_core_membership_and_foreign_cut_is_refused",
+      "kind": "failed",
+      "fingerprint": "4b59f0f4e0d9af252e6b27ef56b43febade64349eb8e67111515c3a8d687eb4a",
+      "lines": [
+       "E   AssertionError: assert (AuditedPaperObservation(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000001', trade_id='original-audited-trade-1', trade_intent_id='intent', decision_id='decision', book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), origin=<TrainingOrigin.R",
+       "E",
+       "E     Left contains one more item: AuditedPaperObservation(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000001', tr...s_source_ref=None), core_training_audit_sequence=1, strategy_version_id='original-strategy-version-distinct-from-rule')",
+       "E",
+       "E     Full diff:",
+       "E     - ()",
+       "E     + (",
+       "E     +     AuditedPaperObservation(observation=PaperObservation(schema_version=1, example_id='tex_00000000000000000000000001', trade_id='original-audited-trade-1', trade_intent_id='intent', decision_id='decision', book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), origin=<TrainingOrigin.RULE: 'RULE'>, li",
+       "E     + )"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_actual_factory_registration_joins_specific_original_bytes_without_a_current_grant",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_reopen_reads_the_original_registration_and_specific_retained_source",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_missing_native_identity_and_rv_prefix_are_not_converted_or_minted[missing_strategy@v1.0#00000000]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_missing_native_identity_and_rv_prefix_are_not_converted_or_minted[rule-version]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_native_registration_does_not_supply_an_absent_expected_code_definition",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_an_independent_factory_definition_cannot_replace_registered_metadata[strategy-id]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_an_independent_factory_definition_cannot_replace_registered_metadata[major]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_an_independent_factory_definition_cannot_replace_registered_metadata[minor]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_original_factory_content_must_match_both_retained_rule_and_registered_full_hash[source-pin]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_original_factory_content_must_match_both_retained_rule_and_registered_full_hash[categorical-selection]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_registered_external_definition_is_not_promoted_to_implemented_code[one-minute]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_registered_external_definition_is_not_promoted_to_implemented_code[short]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_registered_external_definition_is_not_promoted_to_implemented_code[other-operation]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_pending_join_requires_the_actual_transaction_and_same_owned_writer",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_original_deadline_interrupts_the_actual_native_registration_query",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_pending_join_preserves_the_callers_original_physical_read_lease",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible[False]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_registered_rules.py::test_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible[True]",
+      "kind": "failed",
+      "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d",
+      "lines": [
+       "async def functions are not natively supported.",
+       "You need to install a suitable plugin for your async framework, for example:",
+       "  - anyio",
+       "  - pytest-asyncio",
+       "  - pytest-tornasync",
+       "  - pytest-trio",
+       "  - pytest-twisted"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_scoped_rollback_preserves_later_unrelated_effect_and_commits_original_ack",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_raw_utc_backstep_keeps_the_original_full_rollback_and_raw_timestamp",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_full_or_unknown_freeze_preserves_the_pending_original_action[FULL]",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_full_or_unknown_freeze_preserves_the_pending_original_action[REVERT_TO_BASELINE]",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_full_or_unknown_freeze_preserves_the_pending_original_action[None]",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_hard_rollback_still_acts_under_an_actual_stored_pin",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_pin_arriving_after_soft_request_holds_without_acknowledging_it",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_duplicate_original_request_cannot_inverse_twice_or_advance_epoch_budget",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_sqlite_failure_of_ack_rolls_back_set_pointer_event_and_ack_together",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_cancel_after_actual_full_retains_effect_ack_and_installs_the_committed_view",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_original_database_reopen_preserves_the_scoped_effect_and_idempotent_ack",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_clear_input_after_actual_ack_cannot_reopen_the_rolled_back_variant",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_partial_effect_receipt_keeps_cost_request_pending_and_prevents_second_inverse",
+      "kind": "failed",
+      "fingerprint": "c8044a97ce1e5bc22377a81b481530961ed501ccce7830502f54938153595b31",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for RegisterInput",
+       "E   policies.rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_component_chain_reverses_actual_commits_with_equal_effect_utc_and_raw_clock_step[equal-utc]",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_component_chain_reverses_actual_commits_with_equal_effect_utc_and_raw_clock_step[backstepped-utc]",
+      "kind": "failed",
+      "fingerprint": "237826887c5ae1cbff6d3c85dedb01e34c685deb6d157a36ca3f8bbd954a2442",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for GatePolicies",
+       "E   rollback",
+       "E     Input should be an instance of RollbackPolicy [type=dataclass_exact_type, input_value={'policy_hash': 'ba9dd30f...e_max': Decimal('0.30')}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_entry_projection.py::test_a_marketable_worst_price_does_not_become_a_planned_entry",
+      "kind": "failed",
+      "fingerprint": "4094fbed549c63c4d8b01d6674915f4f9327bb5919b797cab2c2edcaa5826e3e",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quant",
+       "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

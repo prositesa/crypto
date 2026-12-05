@@ -1,0 +1,47 @@
+{
+  "base": "b33b7c34cce3ef647670a5e3194d564adaba794f",
+  "source_sha256": "feaad3e1d2194be7cc85147f154ef35b2a585221f6967c5215ff3011e54b25a9",
+  "compile": "PASS static only",
+  "old_function_AST_unchanged": true,
+  "one_new_case": "test_initial_full_completed_before_horizon_retains_result_for_late_observer",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/integration/service/test_p19_startup_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format_check": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/integration/service/test_p19_startup_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "tests/integration/service/test_p19_startup_horizon.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN"
+}

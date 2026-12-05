@@ -1,0 +1,54 @@
+{
+  "subject_head": "c3e648a6f50fc6f5957a425494abdbca3f7444e7",
+  "subject_tree": "affe57a3d025920182d8227cb01cdc19b735dec7",
+  "base": "2b121b4dc534d533db5ce5c91f527807cdda968a",
+  "status": "READY_FOR_OWNER_ADOPTION",
+  "scope": "tests/unit/scaffold/test_p17_workflow_controls.py",
+  "packet_manifest_sha256": "c847c7d6da6c44d45e392b383a3f30ce955db389e5008b87d2c17ebd63e27901",
+  "source_review": "SAME_REVIEW_CLOSED0",
+  "full_pregate_exit": 0,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "legs": [
+    {
+      "label": "QUAL-P17-WORKFLOW-C3E6-XB-20261203",
+      "leg": "B",
+      "passed": 1,
+      "pytest_seconds": 33.6,
+      "archive_sha256": "8159176f6651ddcdb33cc0c9cd903fc6c6977a15f6d82247d6eb487c6357f134",
+      "receipt_sha256": "87d34074862c1b8aa18591d736bc9276188797649f4abfcf26ae783714e025ad",
+      "zip_members_crc_verified": 12,
+      "raw_log_copies_exact": 4,
+      "archived_receipts_exact": 2,
+      "frozen_removed": true
+    },
+    {
+      "label": "QUAL-P17-WORKFLOW-C3E6-XA-20261203",
+      "leg": "A",
+      "passed": 1,
+      "pytest_seconds": 34.77,
+      "archive_sha256": "a4bd62d8097a8879e3de5da84ad4db795e53871bce7daed0dec0525becb9f469",
+      "receipt_sha256": "cb32cc4447208e08ee3d14359d4d453bad79c8aa1aa5d90c4806230222003451",
+      "zip_members_crc_verified": 12,
+      "raw_log_copies_exact": 4,
+      "archived_receipts_exact": 2,
+      "frozen_removed": true
+    }
+  ],
+  "raw_pregate_vs_scope_hash": "Raw CRLF files preserved. Original run_logged.read_text computes the scope digest from logical LF text; exact in-memory conversion verified.",
+  "docker_label_zero_independent_evidence": {
+    "checked_utc": "2026-12-03T15:32:05.552324+00:00",
+    "scope": "exact original trader.linux-gate.label filter; read-only; no cleanup",
+    "counts": [
+      {
+        "label": "QUAL-P17-WORKFLOW-C3E6-XB-20261203",
+        "count": 0
+      },
+      {
+        "label": "QUAL-P17-WORKFLOW-C3E6-XA-20261203",
+        "count": 0
+      }
+    ]
+  },
+  "product_node_browser_native_acceptance": false,
+  "canonical_tool_adoption": false
+}

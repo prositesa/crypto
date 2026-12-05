@@ -1,0 +1,48 @@
+{
+  "scope": "CACHE_ONLY test fixture proposal for owner review. Source UNAPPLIED. Runtime UNRUN.",
+  "source": {
+    "frozen_head": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+    "physical_head_before": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+    "physical_head_after": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+    "pinned_git_blobs": {
+      "tests/hardening/h2/test_power_cut.py": "140472c7e65d8e59486b8616d2cdce16bd457090",
+      "tests/unit/recon/test_midnight_rebuild.py": "e05da1ad9075b4e16de6708a7a51717012528b78",
+      "src/trader/recon/recovery.py": "1d15308cb3d51b5f99933551d7c8a58e132b7f6c",
+      "src/trader_domain/risk_state.py": "440bb689d1ff56d331322d0ae98f3f839a620d90",
+      "src/trader_domain/risk_inputs.py": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+      "docs/spec/readme-answers.md": "59fb367168c59fb1f441623e705db209ead141de",
+      "pyproject.toml": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb"
+    }
+  },
+  "candidate_git_blob": "25a055ff46ef5df1191c875c8b8a79a9fc44ff00",
+  "candidate_sha256": "c12abb828df04990efb9670381eaa1ef2481f740e54df75704e3e42c6ad5e11c",
+  "patch_sha256": "cee0a058c526a50b128fe73c202c3b09dfef0224dd5770dc27d5497e65d0b905",
+  "recorded_red": {
+    "run": "B14201",
+    "fingerprint": "f1f40b01cf634c609af48899e982e9aa9e291645299627e77cf7e6c33458fa4b",
+    "node": "tests/hardening/h2/test_power_cut.py::test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock",
+    "first_refusal": "src/trader/recon/recovery.py:247 and :357. Non-FLOW income and missing typed closed-quantity realization keep restore UNRESTORED."
+  },
+  "pinned_contract": {
+    "risk_source_commit": "69a843812acd7ab83e413fb644dba01eec1e7c0b",
+    "decision": "docs/spec/readme-answers.md:83, :2578-2579, :2799. Closed trade results net of allocated fees and funding, per venue.",
+    "positive": "tests/unit/recon/test_midnight_rebuild.py:119. Same original cash amounts and 31/1003 realized loss; this H2 case retains the existing exact-midnight booking boundary.",
+    "negative": "tests/unit/recon/test_midnight_rebuild.py:131. Missing realized_results retains UNRESTORED, blocks risk increases and permits reductions.",
+    "constructor": "src/trader_domain/risk_inputs.py:1940. Declared H2 SIMULATION/BINANCE close at exact midnight. The existing p-1 close (-30) plus allocated c-1 commission (-1) yields -31; prior day f-1 funding (-2) remains independent income.",
+    "marked_equity": "Open wallet 998 plus open unrealised 5 gives 1003. Current wallet 967 less open mark 10 gives 957. Marked drop (1003 - 957)/1003 = 46/1003 independently of realized daily loss."
+  },
+  "static": {
+    "git_apply_check": "PASS",
+    "compile": "PASS",
+    "python": "3.14.6",
+    "ruff_lint": {
+      "status": "PASS",
+      "output": "All checks passed!"
+    },
+    "ruff_format_check": {
+      "status": "PASS",
+      "output": ""
+    },
+    "ruff_version": "ruff 0.16.10"
+  }
+}

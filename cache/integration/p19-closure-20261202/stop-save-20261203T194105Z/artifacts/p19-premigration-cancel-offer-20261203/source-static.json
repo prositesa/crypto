@@ -1,0 +1,33 @@
+{
+  "head": "4a82ce4ecaca7bbc1585569844cc8a6731351c68",
+  "base": "adf1ac7968281f02889df6a3a7fb44b5051aa7f2",
+  "tree": "40b51b0cbec69264543bb70d480fc6a0980b3699",
+  "branch": "codex/p19-premigration-cancel-20261203",
+  "review_issue": "SAME adf OPEN1: late original cancellation after before_change/physical close",
+  "production_change": "one same budget.check after physical Cycle retirement before original caller check and DDL",
+  "files": [
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "bytes": 28242,
+      "sha256": "197a25374dd424917efa1935400a51cc7bf53ad06768062b2f3bfa58e3df4c11"
+    },
+    {
+      "path": "tests/unit/store/test_premigration_snapshot.py",
+      "bytes": 12175,
+      "sha256": "4793148ac459d3e518dab8ddb5a0ab94a76881b7e040b1a27b357b1c3f5f641d"
+    }
+  ],
+  "compile": "PASS2 whole child file included",
+  "ruff": "PASS2",
+  "format_actual": "PASS2",
+  "strict_mypy": "PASS2 --strict --follow-imports=silent --no-incremental --cache-dir nul",
+  "test_cases": 8,
+  "new_case": "late_cancel paired with original late_deadline; completed copy retained, v4/no Reader/no poison, actual joined owner",
+  "behavior": "UNRUN",
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "patch_sha256": "165b026e2a0c0f30e3ab2fd506505888ada23e4bd18f1cf7a193999f4314f33c",
+  "patch_bytes": 3232,
+  "status": "",
+  "other_source_unchanged": true
+}

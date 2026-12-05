@@ -1,0 +1,191 @@
+--- a/src/trader/store/connection.py
++++ b/src/trader/store/connection.py
+@@ -581,6 +581,32 @@
+         self._retire_transaction_budget()
+         return error
+ 
++    @staticmethod
++    def _raise_transaction_error(
++        error: BaseException,
++        budget_error: BaseException | None,
++        *,
++        cleanup_error: BaseException | None = None,
++    ) -> None:
++        if budget_error is None:
++            return
++        interrupted = (
++            isinstance(error, sqlite3.Error)
++            and getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_INTERRUPT
++        )
++        errors = (
++            [budget_error]
++            if error is budget_error or interrupted
++            else [budget_error, error]
++        )
++        if cleanup_error is not None:
++            errors.append(cleanup_error)
++        if len(errors) == 1:
++            if errors[0] is error:
++                return
++            raise errors[0] from None
++        raise BaseExceptionGroup("transaction budget and original failure", errors) from None
++
+     def check_transaction_budget(self) -> None:
+         """Restrict only the actual transaction, never grant SQL or financial access."""
+         if self._transaction_error is not None:
+@@ -856,9 +882,9 @@
+                     conn.execute("ROLLBACK").close()
+             except sqlite3.Error as rollback_error:
+                 self._health_error(rollback_error)
++                self._raise_transaction_error(error, budget_error, cleanup_error=rollback_error)
+                 raise
+-            if budget_error is not None:
+-                raise budget_error from None
++            self._raise_transaction_error(error, budget_error)
+             raise
+         finally:
+             self._in_transaction = False
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -4161,7 +4161,8 @@
+                 None if economic is None else source.economic_predecessor(self, economic, writer)
+             )
+             try:
+-                with writer.transaction(check=check):
++                transaction = writer.transaction() if check is None else writer.transaction(check=check)
++                with transaction:
+                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
+             except BaseException:
+                 self._trust = None
+--- a/tests/unit/paper/test_gap_reconstruction.py
++++ b/tests/unit/paper/test_gap_reconstruction.py
+@@ -239,7 +239,7 @@
+             assert engine.frame is not None
+             assert engine.frame.bids == engine.frame.asks == ()
+             assert source.calls == ["contract", "mark"]
+-            r.owner.call(lambda writer: AuditLog(writer, r.clock).verify())
++            r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+             r.restart()
+             assert r.repo.latest(r.settings.scope) == saved
+             recovered = r.repo.latest(r.settings.scope)
+@@ -636,7 +636,7 @@
+                     with pytest.raises(TimeoutError, match="PAPER_COMMIT_DEADLINE"):
+                         await caller
+                     assert r.repo.latest(r.settings.scope) == cut.saved
+-                    r.owner.call(lambda writer: AuditLog(writer, r.clock).verify())
++                    r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+             finally:
+                 release.set()
+                 if blocker is not None:
+@@ -671,7 +671,7 @@
+                 writer.execute("INSERT INTO deadline_probe(value) VALUES(?)", (8,))
+             assert writer.query("SELECT value FROM deadline_probe") == [(8,)]
+ 
+-        r.owner.call(operation)
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+ 
+ @pytest.mark.parametrize("nested", [False, True])
+@@ -735,7 +735,7 @@
+                 writer.execute("INSERT INTO deadline_progress(value) VALUES(?)", (8,))
+             assert writer.query("SELECT value FROM deadline_progress") == [(8,)]
+ 
+-        r.owner.call(operation)
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+ 
+ 
+ def test_transaction_h_preserves_original_read_authorizer_and_retirement(tmp_path: Path) -> None:
+@@ -757,4 +757,92 @@
+                 writer.execute("INSERT INTO deadline_authorizer(value) VALUES(?)", (8,))
+             assert writer.query("SELECT value FROM deadline_authorizer") == [(7,), (8,)]
+ 
+-        r.owner.call(operation)
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++def test_original_commit_keeps_writer_only_transaction_instrumentation(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        with original_rig(tmp_path / "paper") as r:
++            calls: list[str] = []
++            original = WriterConnection.transaction
++
++            @contextmanager
++            def pause(writer: WriterConnection) -> Iterator[None]:
++                with original(writer):
++                    yield
++                calls.append("actual FULL returned")
++
++            monkeypatch.setattr(WriterConnection, "transaction", pause)
++            value = order(r.settings.profiles[0])
++            await r.venue.submit_order(
++                DispatchToken(value.dispatch_key), value, deadline_ns=horizon(r)
++            )
++            saved = r.repo.latest(r.settings.scope)
++            assert saved is not None
++            assert calls
++            engine = saved.transition.state.engines[0]
++            assert (engine.quantity, engine.entry_price, engine.wallet) == (
++                D(1), D(101), D("99999.9495")
++            )
++            r.owner.call(lambda writer: AuditLog(writer, r.clock).verify(), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("kind", ["body", "cleanup", "cancel"])
++def test_observed_h_does_not_hide_distinct_body_cleanup_or_cancel(
++    tmp_path: Path, kind: str
++) -> None:
++    with original_rig(tmp_path / "paper") as r:
++        deadline = horizon(r)
++        budget_error = TimeoutError("actual observed transaction H")
++        distinct: BaseException
++        if kind == "cancel":
++            distinct = asyncio.CancelledError("actual caller cancellation after H")
++        elif kind == "cleanup":
++            distinct = OSError("actual owned cleanup failed after H")
++        else:
++            distinct = RuntimeError("actual body failed after H")
++
++        def check() -> None:
++            if r.clock.monotonic_ns() >= deadline:
++                raise budget_error
++
++        @contextmanager
++        def owned_cleanup() -> Iterator[None]:
++            try:
++                yield
++            finally:
++                if kind == "cleanup":
++                    raise distinct
++
++        def operation(writer: WriterConnection) -> None:
++            before = writer.query("SELECT COUNT(*) FROM audit_log")
++            count = before[0][0]
++            assert type(count) is int
++
++            def append(action: str) -> None:
++                AuditLog(writer, r.clock).append_pending(action, {"case": kind}, r.repo.context)
++
++            def staged() -> None:
++                with writer.transaction(check=check):
++                    append("P13_DEADLINE_ERROR_STAGED")
++                    with owned_cleanup():
++                        r.clock.advance_ns(deadline - r.clock.monotonic_ns())
++                        with pytest.raises(TimeoutError) as observed:
++                            writer.check_transaction_budget()
++                        assert observed.value is budget_error
++                        if kind != "cleanup":
++                            raise distinct
++
++            with pytest.raises(BaseExceptionGroup) as caught:
++                staged()
++            assert caught.value.exceptions == (budget_error, distinct)
++            assert writer.query("SELECT COUNT(*) FROM audit_log") == before
++            with writer.transaction():
++                append("P13_AFTER_DEADLINE_ERROR")
++            assert writer.query("SELECT COUNT(*) FROM audit_log") == [(count + 1,)]
++            AuditLog(writer, r.clock).verify()
++
++        r.owner.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)

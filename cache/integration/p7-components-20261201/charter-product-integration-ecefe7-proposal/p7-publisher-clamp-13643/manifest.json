@@ -1,0 +1,118 @@
+{
+  "base": "13643cf6a4b48c385b9c7435a46064ab1414154a",
+  "previous_source_equal": "a4ff2cd04588e65bdd576a2bb4d20c236201471f",
+  "donor": "9830d574002bef6918016bf56b2128edb396c392",
+  "donor_patch_sha256": "d0da4a37f3c35215a2ee9a1e111cc983c20545870771c3cf5fa6e68ed2f83e5f",
+  "source": {
+    "src/trader/sys/service/brain_account_context.py": {
+      "before": {
+        "sha256": "c126c930229fbbff4bc95f5f1629e5a5e1ae94ce4081ba755006e06f4cf63853",
+        "bytes": 77095,
+        "git_blob": "fc39821ea6f3f60b4a0532103721a2806f77cbd8"
+      },
+      "after": {
+        "sha256": "1aac6aff98a1229e902f1d6294736f499510d879a54905fb576d704442b8100c",
+        "bytes": 83316,
+        "git_blob": "3f8fc68c17ca0cfafa3b4f647c46626460030310"
+      }
+    },
+    "tests/unit/brain/test_p7_publisher_clamp.py": {
+      "before": null,
+      "after": {
+        "sha256": "dce9cd8f9092282ce88c1d3b8a1a6020cbcda265699643a4c76f288009d38e11",
+        "bytes": 8697,
+        "git_blob": "87c882fff30d26841f12196b92aeade5f5ff334d"
+      }
+    }
+  },
+  "source_patch": {
+    "sha256": "020b8bfe3abc5073b5875330b81d1df93e943db2e55e9814393a600637aa7dce",
+    "bytes": 17124,
+    "git_blob": "5532443721af1b732d2b0aeb6387585e907ee4c7"
+  },
+  "static_context_inputs": {
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c",
+      "bytes": 174404,
+      "git_blob": "49a864624b5cf55ccabcf766668f4336784da87c"
+    },
+    "src/trader/agent/brain/call_timing.py": {
+      "sha256": "f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf",
+      "bytes": 4643,
+      "git_blob": "df66dde45a067768846fdc0c2a033bfe5d91169b"
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+      "bytes": 141329,
+      "git_blob": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a"
+    },
+    "src/trader_safebox/attestd/accounts.py": {
+      "sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+      "bytes": 31537,
+      "git_blob": "f1c8a32e659269779d6dacc88df705d00672368b"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "sha256": "69e4b219b9a23ab3728110e19efba91eedd582cf171eac5460fd2b99eec351ce",
+      "bytes": 57087,
+      "git_blob": "d65f20a88d23ef6ec1a91537644db5687c65f12b"
+    },
+    "tests/unit/service/paper_v3_fixture.py": {
+      "sha256": "c4de6a7e6b64b70bf19f35a7626a7a68e9e2f4b6f55590419588525141bc33b8",
+      "bytes": 40312,
+      "git_blob": "7b1d32ba57b74aeeba9f2513e517860753f7b7b5"
+    },
+    "tests/unit/brain/test_original_window_p7_owner.py": {
+      "sha256": "8fd950d84880355121dd467c9c4e5b0003bc378c29392cad3dfd80c318d70441",
+      "bytes": 13930,
+      "git_blob": "ea2deb7a8eeb10a35fc62285af12b28cd3f8a7c0"
+    }
+  },
+  "controls": {
+    "path": "tests/unit/brain/test_p7_publisher_clamp.py",
+    "test": "test_original_forecast_export_uses_its_immutable_native_cap",
+    "cases": [
+      "rollback",
+      "forward",
+      "mono-expired"
+    ],
+    "comparison": "Same actual P7 forecast-window factory, START/compiler/Plan/dispatch/INV and original SafeBox protected DATA decode. Publisher-time clock inputs only; account custody/actual execution and slot release are not a credit.",
+    "prior_measured_58c": "58c57661b81af527891abaa0c1ef75c797524845",
+    "prior_scope": "Publisher-only test uses the same allowed rollback inputs; 58c measured active permit at cap plus zero logical slots on isolated earlier scope. This candidate does not fix physical retirement or Budget.",
+    "forward": "Requires a true outgoing native frame and still-valid protected permit 1ms inside its original cap despite wall turn. Only the separately owned outstanding caller's fixed DEADLINE_ELAPSED may follow actual publication; other original refusals surface."
+  },
+  "checks": {
+    "apply_check": "PASS readonly exact two paths",
+    "compile": "PASS2",
+    "ruff": "PASS2",
+    "format": "PASS2",
+    "mypy_strict_normal": "PASS2 and final test-only PASS1; subsequent formatting AST exact",
+    "mypy_reports": {
+      "mypy.stdout": {
+        "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+        "bytes": 44,
+        "git_blob": "be039eab13f26906e9936ceb482063d5cade6436"
+      },
+      "mypy.stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "mypy-final-test.stdout": {
+        "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+        "bytes": 43,
+        "git_blob": "7df7328cfcc9aac186481be267e27a28345d2911"
+      },
+      "mypy-final-test.stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    "initial_diagnostics_retained": "Candidate two-file projection initially needed real package ancestry; test statement/import/assert markup fixed. No type/lint suppression introduced.",
+    "source_review": "PENDING",
+    "linux_runtime": "UNRUN",
+    "native": "UNRUN"
+  },
+  "consumer_scope": "Existing package discovery and closed P6 trade-portal source export already include actual file and imports. No matching current MF path/hash; original hardware/runtime and historical pins unchanged.",
+  "unapplied": true
+}

@@ -1,0 +1,86 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/domain/test_core_pool_projection.py tests/unit/store/test_promotion_migration.py tests/unit/store/test_e4_migrate.py tests/unit/domain/test_lab_stats_constant_series.py tests/unit/domain/test_core_snapshot_detach.py tests/unit/domain/test_guard_facts_wire.py tests/unit/domain/test_paper_steps_wire.py tests/unit/domain/test_core_fast_projection.py tests/unit/lab/test_stats_golden.py tests/unit/lab/test_stats_properties.py tests/safebox/test_wire_codec.py tests/safebox/test_wire_parity.py tests/unit/paper/test_financial_root.py tests/unit/paper/test_financial_restart.py tests/unit/paper/test_financial_guard.py tests/unit/paper/test_financial_schema_adapters.py
+.........................................F..........FF.................. [ 14%]
+......F.............................................F................... [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+........................................................................ [ 85%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+_ test_native_high_precision_constants_keep_original_mean_display_and_zero_variance[1234567890123456789012345678901234567890-1.234567890123456789012345678901235E+39] _
+tests/unit/domain/test_lab_stats_constant_series.py:56: in test_native_high_precision_constants_keep_original_mean_display_and_zero_variance
+    moments = raw_moments(rows)
+              ^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_stats.py:82: in raw_moments
+    rows = _values(statistical_values(values, max_values=MAX_SERIES))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_stats.py:63: in _values
+    return tuple(to_decimal(native_decimal(value)) for value in values)
+           ^^^^^
+src/trader_domain/lab_stats.py:63: in <genexpr>
+    return tuple(to_decimal(native_decimal(value)) for value in values)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exchange_models.py:95: in to_decimal
+    raise ValueError("number out of range")
+E   ValueError: number out of range
+_ test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e12-1000000000000] _
+tests/unit/domain/test_core_snapshot_detach.py:52: in test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen
+    engine, clock = core(_native_profile(cap_text))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/domain/test_core_snapshot_detach.py:39: in _native_profile
+    return VenueProfile.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+_ test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e13-10000000000000] _
+tests/unit/domain/test_core_snapshot_detach.py:52: in test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen
+    engine, clock = core(_native_profile(cap_text))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/domain/test_core_snapshot_detach.py:39: in _native_profile
+    return VenueProfile.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+_ test_external_fields_cannot_be_defaulted_or_discarded["venues":{-"zz_extra":1,"venues":{] _
+tests/unit/domain/test_paper_steps_wire.py:109: in test_external_fields_cannot_be_defaulted_or_discarded
+    with pytest.raises(ValueError, match="discarded, defaulted or altered fields"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'discarded, defaulted or altered fields'
+E     Actual message: 'recorded embedded JSON uses its original canonical bytes'
+______ test_official_json_text_decodes_but_native_text_cannot_be_rescued _______
+tests/unit/lab/test_stats_golden.py:78: in test_official_json_text_decodes_but_native_text_cannot_be_rescued
+    pbo_cscv((row,), minimum_candidates=1, cash_dominance_max=D("0.5"))
+src/trader_domain/lab_stats.py:326: in pbo_cscv
+    folds = tuple(_cscv_fold(scores, part) for part in combinations(range(blocks), blocks // 2))
+            ^^^^^
+src/trader_domain/lab_stats.py:326: in <genexpr>
+    folds = tuple(_cscv_fold(scores, part) for part in combinations(range(blocks), blocks // 2))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_stats.py:285: in _cscv_fold
+    is_mean = {key: _mean(tuple(row[i] for i in inside)) for key, row in scores.items()}
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_stats.py:67: in _mean
+    return sum(values, D(0)) / len(values)
+           ^^^^^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'decimal.Decimal' and 'str'
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_lab_stats_constant_series.py::test_native_high_precision_constants_keep_original_mean_display_and_zero_variance[1234567890123456789012345678901234567890-1.234567890123456789012345678901235E+39]
+FAILED tests/unit/domain/test_core_snapshot_detach.py::test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e12-1000000000000]
+FAILED tests/unit/domain/test_core_snapshot_detach.py::test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e13-10000000000000]
+FAILED tests/unit/domain/test_paper_steps_wire.py::test_external_fields_cannot_be_defaulted_or_discarded["venues":{-"zz_extra":1,"venues":{]
+FAILED tests/unit/lab/test_stats_golden.py::test_official_json_text_decodes_but_native_text_cannot_be_rescued
+5 failed, 499 passed in 56.24s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T19:07:11.502051+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 179444, "steps": {"snapshot": {"exit": 0, "seconds": 108.0, "tail": "{\"files\": 3085, \"directories\": 219, \"skipped\": 0}", "files": 3085, "directories": 219, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 59.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 499}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_lab_stats_constant_series.py::test_native_high_precision_constants_keep_original_mean_display_and_zero_variance[1234567890123456789012345678901234567890-1.234567890123456789012345678901235E+39]", "kind": "failed", "fingerprint": "a1642609ec2a635bb289ec707a8ed3d10949667ec2e8f968d56851728a165a84", "lines": ["E   ValueError: number out of range"]}, {"id": "tests/unit/domain/test_core_snapshot_detach.py::test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e12-1000000000000]", "kind": "failed", "fingerprint": "a55a449aa510a4a166f6d2cbf2a69c620ccf3b445ae752ee493a92324e07a1eb", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/domain/test_core_snapshot_detach.py::test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e13-10000000000000]", "kind": "failed", "fingerprint": "a55a449aa510a4a166f6d2cbf2a69c620ccf3b445ae752ee493a92324e07a1eb", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/domain/test_paper_steps_wire.py::test_external_fields_cannot_be_defaulted_or_discarded[\"venues\":{-\"zz_extra\":1,\"venues\":{]", "kind": "failed", "fingerprint": "19a4f52ca4ce68277228f53cf11fd0a538a2fe62ff166dec3fceb9709eb32935", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'discarded, defaulted or altered fields'", "E     Actual message: 'recorded embedded JSON uses its original canonical bytes'"]}, {"id": "tests/unit/lab/test_stats_golden.py::test_official_json_text_decodes_but_native_text_cannot_be_rescued", "kind": "failed", "fingerprint": "306d77150356cecd71035bea7e95043499266d380b479e506192cdee13d255cd", "lines": ["E   TypeError: unsupported operand type(s) for +: 'decimal.Decimal' and 'str'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/domain/test_lab_stats_constant_series.py::test_native_high_precision_constants_keep_original_mean_display_and_zero_variance[1234567890123456789012345678901234567890-1.234567890123456789012345678901235E+39]
+  - failed: tests/unit/domain/test_core_snapshot_detach.py::test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e12-1000000000000]
+  - failed: tests/unit/domain/test_core_snapshot_detach.py::test_native_profile_decimal_survives_snapshot_copy_and_canonical_reopen[1e13-10000000000000]
+  - failed: tests/unit/domain/test_paper_steps_wire.py::test_external_fields_cannot_be_defaulted_or_discarded["venues":{-"zz_extra":1,"venues":{]
+  - failed: tests/unit/lab/test_stats_golden.py::test_official_json_text_decodes_but_native_text_cannot_be_rescued
+RED DIAG-P12-NATIVE-REPAIRS-F1A7-XB-20261203: pytest-B: 6 finding(s)

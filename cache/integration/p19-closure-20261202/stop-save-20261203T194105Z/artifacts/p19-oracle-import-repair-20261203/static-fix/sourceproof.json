@@ -1,0 +1,100 @@
+{
+  "status": "CANDIDATE_ONLY_UNREVIEWED_RUNTIME_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_f20d162_sha256": "f20d77697331e8df89fe98f64ec8e81307eb7c1e42d54242c480a9b87e67ee87",
+  "prior_af137_sha256": "af6375ba2eb6e902901e61d6c5ce004a4d444f640769af2553a87f28ba3b32c7",
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "files": {
+    "candidate.py": {
+      "sha256": "8b8915f4b4c9cb379e6eb4f55abb130733751c5f7670861bba928fc248403ace",
+      "bytes": 141929
+    },
+    "candidate.patch": {
+      "sha256": "d7f3a4516d51f47007bd5760c1b36579f3431398d2b1d5364c6e81654f2e4ec7",
+      "bytes": 17419
+    },
+    "star-call-fix.patch": {
+      "sha256": "fe3b50d122a93c5992c33cea6fa8f5d727edb567e681e71024c2c4b6eb5e13d0",
+      "bytes": 5028
+    },
+    "static-fix.patch": {
+      "sha256": "d58fd4a75bbba4867252566566ffd4970995268dee636c66d7d7057eda49cc53",
+      "bytes": 415
+    },
+    "reexport_controls.json": {
+      "sha256": "12f28e2fc98019df057e122189ebc50ae08050da9ae51afd5389e78907b9e3cd",
+      "bytes": 111976
+    },
+    "test_p19_oracle_reexports.py": {
+      "sha256": "be19fdc289b9660fbf0e9ccb606c5f5d7277f7d462ad3cd1c7047c786ba7f5f5",
+      "bytes": 2717
+    }
+  },
+  "measured_static_cause": {
+    "reported_by": "Root correct original workflow helper-binding profile: ruff check --isolated --select F --no-cache",
+    "finding": "F841 unused local parent assigned from ref.rsplit, inherited from the prior candidate.",
+    "candidate_before_line": 1134,
+    "containing_helper": "key",
+    "removed_statement": "parent = ref.rsplit('.', 1)[0]",
+    "fix": "Delete only that unused assignment; no functional metadata expansion."
+  },
+  "ast_scope": {
+    "only_change_from_frozen_f20d162": "One deleted unused Assign node in key. After that exact node is removed, the full old and new module ASTs are identical.",
+    "full_module_ast_equality_after_one_deleted_assignment": "PASS",
+    "helper_count_unchanged": true,
+    "controller_delta": "Exactly one candidate SHA256 literal replacement; controls pin and other controller bytes unchanged."
+  },
+  "retained_scope": {
+    "functional_successor_sourceproof_sha256": "32bb364a81072409e820f5894e8112bd9e3711689b14403551f226e06eeaff70",
+    "functional_successor_status": "The prior f20d packet remains immutable and unreviewed/runtime UNRUN. Its default-UNKNOWN, narrow method metadata and original-binding-first scope are unchanged.",
+    "no_functional_metadata_expansion": true,
+    "controls_162_bytes_and_objects_unchanged": true,
+    "parent6923_and_actual905_bytes_unchanged": true,
+    "all_earlier_packets_unchanged": true
+  },
+  "source_only_checks": {
+    "candidate_compile": "PASS",
+    "controller_compile": "PASS",
+    "fixture_source_compile": "PASS",
+    "fixture_source_text_count": 566,
+    "controls_bytes_and_object_equality": "PASS",
+    "single_assignment_only_AST_delta": "PASS",
+    "controller_one_pin_only_delta": "PASS",
+    "patch_apply_checks": [
+      {
+        "path": "candidate.patch",
+        "sha256": "d7f3a4516d51f47007bd5760c1b36579f3431398d2b1d5364c6e81654f2e4ec7",
+        "bytes": 17419,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "star-call-fix.patch",
+        "sha256": "fe3b50d122a93c5992c33cea6fa8f5d727edb567e681e71024c2c4b6eb5e13d0",
+        "bytes": 5028,
+        "apply_check": "PASS"
+      },
+      {
+        "path": "static-fix.patch",
+        "sha256": "d58fd4a75bbba4867252566566ffd4970995268dee636c66d7d7057eda49cc53",
+        "bytes": 415,
+        "apply_check": "PASS"
+      }
+    ],
+    "ruff": "UNRUN on this exact child; Root will run the approved helper-binding and controller profiles.",
+    "mypy": "UNRUN on this exact child; Root will run controller strict mypy.",
+    "guard_controls": "UNRUN",
+    "actual35b_case277": "UNRUN",
+    "linux_B_A": "UNRUN"
+  },
+  "history": {
+    "previous_f20d_sourceproof_sha256": "32bb364a81072409e820f5894e8112bd9e3711689b14403551f226e06eeaff70",
+    "reported_af137_static": "Root reported controller Ruff/format/strict-mypy PASS and one helper F841. Those checks apply only to Root exact historical AF137 receiver, not this successor.",
+    "wrong_profile": "The inherited whole-untyped-helper product strict-profile failures remain outside this narrow correction; no helper reformat, annotation or refactor was attempted."
+  },
+  "remaining": {
+    "review": "Same independent reviewer must review the exact final child. No C0 claim.",
+    "static": "Root correct workflow helper-binding and controller checks are still required on these final bytes.",
+    "qualification": "Root and P12 one composition owner must preserve old359 and current strict905 context and qualify combined B then A only after B GREEN.",
+    "runtime": "No guard, control, product, Linux, SSH or native execution occurred during this child correction."
+  }
+}

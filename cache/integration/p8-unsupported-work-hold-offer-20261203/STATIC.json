@@ -1,0 +1,31 @@
+{
+  "compile": {
+    "files": 2,
+    "exit": 0
+  },
+  "ruff": {
+    "files": 2,
+    "exit": 0
+  },
+  "format": {
+    "files": 2,
+    "exit": 0
+  },
+  "strict_mypy": {
+    "files": 6,
+    "exit": 0,
+    "stdout": "Success: no issues found in 6 source files"
+  },
+  "new_control_cases": 3,
+  "functional": "UNRUN",
+  "linux_ssh_native_qualify_sync_launches": 0,
+  "source_review": "PENDING_SAME_EXISTING_REVIEWER",
+  "initial_new_control_issues_fixed": [
+    "import ordering",
+    "one simple statement per pytest.raises",
+    "literal DECISION purpose",
+    "non-None actual pack binding",
+    "use original stdlib heapq module directly"
+  ],
+  "ruff_autofix_write_warning": "Access denied; exact suggested import edit applied through workspace editor; subsequent read-only checks pass"
+}

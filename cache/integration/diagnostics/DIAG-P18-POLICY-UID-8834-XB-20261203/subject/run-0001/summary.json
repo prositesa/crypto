@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P18-POLICY-UID-8834-XB-20261203",
+ "head": "883402265317a6e76dc60a245600b05db872fc5d",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/safebox/test_p18_binance_uid.py::test_original_builder_admits_exact_uid_get_and_documented_weight[BN-R-ACCOUNT-UID]"
+ ],
+ "started_utc": "2026-12-03T16:02:36.749883+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 114164,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 132.7,
+   "tail": "{\"files\": 3193, \"directories\": 220, \"skipped\": 0}",
+   "files": 3193,
+   "directories": 220,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 19.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 116
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/safebox/test_p18_binance_uid.py::test_original_builder_admits_exact_uid_get_and_documented_weight[BN-R-ACCOUNT-UID]",
+      "kind": "failed",
+      "fingerprint": "c3d81af2ab340b4d0fcf017266d4792b40c6fad96c502cffe30770c3552843e2",
+      "lines": [
+       "E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>",
+       "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

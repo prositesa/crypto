@@ -1,0 +1,95 @@
+{
+  "schema": "p7.default-export-scope-linux-controls-plan.v1",
+  "status": "FROZEN_AWAITING_EXPLICIT_GO",
+  "scope": "Private workflow selector controls only. No product, phase acceptance or native test.",
+  "source_controller_review": "Parent confirmed SAME C0 for exactly the pinned source/controller packet.",
+  "packet": {
+    "root": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-components-20261201/default-export-scope-816a",
+    "manifest": {
+      "bytes": 7510,
+      "sha256": "b45ec89646b022182a87ef3db10242f023b20e31cc5518dfe7c38eda0ec83fff"
+    },
+    "source_patch_sha256": "528964be137cb7a0a58586fefd27b3720c1e1ba491d4764c2281fe97966f645e",
+    "candidate_sha256": "dfac643998c4e1b711fa6e2da94ace44dd37849d106460686e1531d2c9b82673",
+    "controller_filename": "default_export_scope_controls.py",
+    "controller_sha256": "e9b3b94db2b7c5e3cbc4bdb158c9635df903a97822deaeafb65091cdca14e995",
+    "staged_external": {
+      "existing/browser_scope_controls.py": {
+        "bytes": 10286,
+        "sha256": "aad20e1f86aa6953baef04cc2996394bf7e2f3b1585ddd947c5533ec9f46711c"
+      },
+      "existing/p5_venue_controls.py": {
+        "bytes": 11589,
+        "sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b"
+      },
+      "existing/self_oracle_guard.py": {
+        "bytes": 72462,
+        "sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
+      },
+      "existing/strict_projection_guard.py": {
+        "bytes": 17364,
+        "sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210"
+      },
+      "existing/fence_guard.py": {
+        "bytes": 21816,
+        "sha256": "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
+      }
+    }
+  },
+  "old_driver": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/run_linux_controls.py",
+    "bytes": 5465,
+    "sha256": "a5c49eb1f12490990fd5a065e5bf0d844837b5386a6615e458500e0111b956f2"
+  },
+  "old_terminal_result": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/result.json",
+    "bytes": 4808,
+    "sha256": "2bf89dc0ca22de2f64873a7003b21d07886c3d8e60bab7ec538529625a025db3",
+    "status": "PASS9",
+    "seconds": 14.67
+  },
+  "original_timeout_evidence": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-browser-20261202/common-builder-proposal/p5-row1612-enum-linux-controls/result.json",
+    "bytes": 2360,
+    "sha256": "def75bb9ac50fdefc4bd6687378bb7d2e97f485e2d0310ca22b69931d10895ae",
+    "timeout_ms_from_FUNCTIONAL_JOURNAL_WAIT_MS": 90000
+  },
+  "driver": {
+    "bytes": 6780,
+    "sha256": "beb4b23605f0f2cb64a5b2fd64a0f6376c03700c773bbe8fb6f803c835305495"
+  },
+  "patch": {
+    "bytes": 7074,
+    "sha256": "c4cd849ff711999642eed5152b28cda3bb1c08fecc37bcb7a5cbe32fb64789cf"
+  },
+  "canonical_before_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+  "scope_cases": [
+    "unchanged",
+    "actual-export-change-adds-original-test",
+    "unrelated-same-basename",
+    "dedup-existing-direct-io-consumer",
+    "retains-independent-existing-b",
+    "changed-export-refuses-deleted-consumer",
+    "deletion-with-no-export-change"
+  ],
+  "success_marker": "DEFAULT-EXPORT-PREGATE-SCOPE-CONTROLS PASS 7 OWNED_CLEANUP",
+  "expected_future_run": {
+    "command_after_explicit_go": "C:/Python314/python.exe -I -B C:/Users/NSDAA/CRYPTO/.cache/integration/p7-components-20261201/default-export-scope-816a-linux-controls/run_linux_controls.py",
+    "run_once": true,
+    "required_absent_outputs": [
+      "stdout.txt",
+      "stderr.txt",
+      "result.json"
+    ],
+    "container": "p7-default-export-scope-816a-01a23028-20261203",
+    "scope_label": "default-export-pregate-scope",
+    "image": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+    "preserve_original": "Linux/amd64, offline network none, readonly packet/root, cap-drop ALL, NNP, uid/gid1000, 1GiB/1CPU, owned tmpfs, exact original inspect/debt/cleanup.",
+    "no_auto_launch_or_adoption": true
+  },
+  "static": {
+    "compile": "Windows driver source compilation only, PASS",
+    "proof": "Reverse exactly all ten listed adaptations recovers the approved raw driver. AST confirms inspect_container, subprocess calls, identity/output/timeout/cleanup symbols unchanged. Only controller path differs inside Docker command AST.",
+    "controller_runtime": "UNRUN"
+  }
+}

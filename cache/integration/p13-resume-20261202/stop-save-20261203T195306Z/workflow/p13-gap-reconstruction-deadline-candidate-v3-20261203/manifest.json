@@ -1,0 +1,95 @@
+{
+  "status": "CANDIDATE_UNAPPLIED_PENDING_SAME_REVIEW",
+  "supersedes": {
+    "directory": "p13-gap-reconstruction-candidate-v2-20261203",
+    "manifest_sha256": "90280c1d4420bc67bd8062598f0d3cd724058a4f0d170b407e84df88fe39bfbd",
+    "patch_sha256": "e96c838b4dff2f681a20ebb7e7c42287e392b6bd89403842ab2ed8312df34568",
+    "review": "CHANGES_REQUIRED P2 missing original Writer admission/SQL/final preCOMMIT H; kept immutable"
+  },
+  "source_release": "Root GO following Claude standing release main02c076f31f; cache-only named hunks, no AUTHOR/carrier application",
+  "inventory": {
+    "P6": "958f6847f3c6cb059a8d7c045bdb1d857b21419c",
+    "P11": "6e5831dc2628310ac8f5445b5d9c6a93e9b9440c",
+    "P14": "cc496a6e67da2384549d71930f04f71612e69145",
+    "P17_PR271": "5a86f8c152480e5c27e92e9a51b045c9cf3a0cb4",
+    "P19_PR275": "27f4c200672fe36b46d3c2b853086be9495e64a1",
+    "overlap": "P17 connection narrow_read_budget41 exact local, result/native receipt and read_snapshot hunks disjoint; P19 configure/open/ReaderConnection hunks disjoint; no actual concurrent transaction/commit function hunk"
+  },
+  "files": {
+    "src/trader/store/connection.py": {
+      "before_sha256": "ede9038c81527919d030793772c872147303c08d4e0c873f9458dfb86bd67a29",
+      "before_blob": "c4e4947aac32b51d2b319ff2f3724cc6beea4527",
+      "after_sha256": "d7f02aedc29f6ac41f30e40bbaf034c7b57757bbe6b02174de1a42a7dc485a2a",
+      "after_blob": "abeb3ab985ee766f2b6566c421e6f3ecfd5a363e"
+    },
+    "src/trader/store/repos/paper.py": {
+      "before_sha256": "7876a0243be93b5894c76791c3c38f22d99c307e0f44cc1c824e1fe5e132c5e0",
+      "before_blob": "88a46b97689c43a45cb888eb7e83087de9f3f552",
+      "after_sha256": "2c22a77d543ed5b0ffd86ee3fc4ccc1d6a26704bbe7b679ec8e29de48410e9f2",
+      "after_blob": "699b9f9c1664759c1cea33d5b1bb23942aeb3910"
+    },
+    "src/trader/adapters/paper/gap_replay.py": {
+      "before_sha256": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+      "before_blob": "979e655389f8ac67b65cc074d25f2ee533f390fd",
+      "after_sha256": "2de43a772129628bc9ea8db22404e11932cb3283007b153dbd343d109a753196",
+      "after_blob": "4bab670e8bbaa17b7fcd20a3c9575a40aefe363c"
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "before_sha256": "a85a246714cb6c686fb942d086d27680d89d208894cef8f0fc0e98469ef1786a",
+      "before_blob": "6db0e0fac5f2f648b000994853fd6b3c3528eb39",
+      "after_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "after_blob": "d8ebe02ca58b2fb6e302dcf92ac7977cdb4fc4c0"
+    },
+    "tests/unit/paper/test_gap_reconstruction.py": {
+      "before_sha256": null,
+      "before_blob": null,
+      "after_sha256": "be83344c4c6f1ef844da2b285c1fa84c7481c090983f22cc8333e60b5ac49d69",
+      "after_blob": "9df63bfc8fc0b9708588d4ee2d4213c0ec576ded"
+    }
+  },
+  "patch_sha256": "737613a73eeecbae7b21ef35853588ba99ade80576fa6fd770cd91308e2c2a2f",
+  "abi": {
+    "PaperRepository": "commit_with_deadline(transition,*,deadline_ns)->PaperSaved; H documented in actual owner.clock domain; legacy commit signature unchanged delegates original common body",
+    "WriterConnection": "transaction(*,check:Callable[[],None]|None=None); no caller clock identity gate, SQL permission, default timer or new writer",
+    "P13": "Same reconstruct_gap request; optional structural capability required before history/money. Legacy Store implementors remain compatible for old calls. Native Source still explicitly unsupported"
+  },
+  "deadline_and_lifetime": {
+    "admission": "same actual owner.clock callback before queue and at first Writer job instruction",
+    "begin_sql": "before BEGIN, after BEGIN, every query/execute/executemany plus native SQL progress1000 original step interval",
+    "nested_reads": "original read policy/token/authorizer/narrow behavior unchanged; same transaction H checked and original progress restored on read retirement",
+    "commit": "final adjacent H check then retire callback/progress BEFORE admitted physical COMMIT; postFULL source accounting/original receipt never vetoed by Writer lateH",
+    "late_ack": "owned shield/common commit and monotone install complete before outer expiry/cancellation propagated; actual receipt retained by same original Store",
+    "quality": "INCOMPLETE unchanged, no NativeData clear, FM2/partial-minute unsupported"
+  },
+  "preservation": {
+    "original_repo_commit_body_restored_exact_by_removing_only_H_hooks_and_new_optional_parameter": true,
+    "other_repo_method_asts_exact": 101,
+    "other_writer_method_asts_exact": 30,
+    "entire_reader_connection_ast_exact": true,
+    "other_venue_method_asts_exact": 80,
+    "pure_transition_no_await_no_mutable_saved_revision": true,
+    "WriterAuthorizer_and_SQL_schema_body_changes": false,
+    "writerthread_changes": false,
+    "PFS_native_route_changes": false,
+    "author_beforepins_unchanged": true
+  },
+  "static": {
+    "compile": "PASS5",
+    "ruff_original_namespace": "PASS5",
+    "format": "PASS5",
+    "mypy_shadow": "PASS5; source4 shadowed, new cache test direct, no AUTHOR placeholder",
+    "tests": "UNRUN",
+    "SQL_runtime_network_Docker_SSH_native": "NOT_EXECUTED"
+  },
+  "tests": {
+    "functions": 15,
+    "cases": 20,
+    "added_causal_controls": "real Writer blocked queue expired before money; actual staged SQL expiration before COMMIT rollback; SQL progress interruption inside native execute with/without nested read; original read authorizer and unbounded legacy retirement preserved; all previous actual FULL/reply reorder/cancel/expiry cases use real new bounded port"
+  },
+  "open_dependencies": [
+    "P6 native original GAP_REPLAY retained-work/clock/history/funding prepared route; current _MarketOperation route only MARKET and unchanged. No native dispatch/acceptance provided.",
+    "Production original complete funding-window producer attachment; None remains unavailable.",
+    "P6 quality-resolution bound to actual replay FULL; no clear applied.",
+    "FM2/partial-minute reconstruction remains explicitly unsupported."
+  ]
+}

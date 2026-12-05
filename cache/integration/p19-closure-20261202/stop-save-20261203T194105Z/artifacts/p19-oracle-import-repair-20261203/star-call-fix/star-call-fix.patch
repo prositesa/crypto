@@ -1,0 +1,69 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -748,6 +748,30 @@
+             # class shape. No general call or namespace-import exception is granted.
+             return any(isinstance(definition, ast.ClassDef) and call in definition.decorator_list
+                        and trusted_dataclass(call, definition) for definition in executed)
++
++        def method_metadata(definition, expression):
++            # Bare stdlib descriptors wrap this actual method without evaluating
++            # its future body. Lexical builtin identity and closed creation data
++            # are required; a spelling, arbitrary field call or stack is no proof.
++            if (not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef))
++                    or len(definition.decorator_list) != 1
++                    or not builtin_name(expression, {"classmethod", "staticmethod", "property"})):
++                return False
++            classes = [value for value in source_executed(entry) if isinstance(value, ast.ClassDef)]
++            if (not isinstance(entry, ast.ClassDef)
++                    or any(value.keywords or value.type_params
++                           or any(not builtin_base(base) for base in value.bases) for value in classes)):
++                return False
++            defaults = [*definition.args.defaults,
++                        *(value for value in definition.args.kw_defaults if value is not None)]
++            if any(not isinstance(value, ast.Constant)
++                   or type(value.value) not in {str, bytes, int, float, bool, type(None)} for value in defaults):
++                return False
++            parameters = [*definition.args.posonlyargs, *definition.args.args, *definition.args.kwonlyargs]
++            parameters += [value for value in (definition.args.vararg, definition.args.kwarg) if value is not None]
++            annotations = [value.annotation for value in parameters if value.annotation is not None]
++            annotations += [definition.returns] if definition.returns is not None else []
++            return not definition.type_params and all(closed_annotation(value) for value in annotations)
+ 
+         for child in executed:
+             if isinstance(child, ast.ImportFrom) and any(item.name == "*" for item in child.names):
+@@ -801,7 +825,8 @@
+                               and class_call in definition.decorator_list), None)
+             if decorated is not None:
+                 proved = (identity_decorator(class_call)
+-                          or isinstance(decorated, ast.ClassDef) and trusted_dataclass(class_call, decorated))
++                          or isinstance(decorated, ast.ClassDef) and trusted_dataclass(class_call, decorated)
++                          or method_metadata(decorated, class_call))
+             else:
+                 proved = (isinstance(class_call, ast.Call) and class_call in created
+                           and len(class_call.args) == 1 and not class_call.keywords
+@@ -939,9 +964,10 @@
+                 return class_callable(binding.value, tree, seen | {root})
+             if binding is not None:
+                 return True
+-            # A class-local or otherwise unresolved binding is not a proved
+-            # builtin; uncalled future bodies still never enter the call list.
+-            return any(root in bound_names(value) for value in ast.walk(tree))
++            # Absence of a finite binding never proves a callable unrelated.
++            # Star or other unproved namespace bindings may supply this name;
++            # the original binding/query proof must classify the actual call.
++            return True
+ 
+         def forwarded(ref, namespace=False, seen=frozenset()):
+             if ref is None:
+@@ -1013,6 +1039,11 @@
+                                 hit, safe, unproved = forwarded(module_name + "." + reference.id, False, seen)
+                                 unavailable, captured_class = False, False
+                                 if unproved and not hit:
++                                    # A star may supply this field reference too;
++                                    # keep namespace uncertainty, never resolve it.
++                                    unknown |= any(isinstance(node, ast.ImportFrom)
++                                                   and any(item.name == "*" for item in node.names)
++                                                   for node in executed)
+                                     target = source_reference(reference, module_name)
+                                     if target and "." in target:
+                                         target_module = target.rsplit(".", 1)[0]

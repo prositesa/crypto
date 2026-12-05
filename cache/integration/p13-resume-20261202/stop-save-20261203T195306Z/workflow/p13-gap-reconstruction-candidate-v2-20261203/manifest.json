@@ -1,0 +1,79 @@
+{
+  "status": "CANDIDATE_UNAPPLIED_PENDING_INTEGRATED_REVIEW",
+  "supersedes": {
+    "directory": "p13-gap-reconstruction-candidate-20261203",
+    "manifest_sha256": "85196c41d09fec0cabd4445c91e040f2ea623e35789c79ad454d1d2ca7f09ce1"
+  },
+  "files": {
+    "src/trader/adapters/paper/gap_replay.py": {
+      "before_sha256": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+      "before_blob": "979e655389f8ac67b65cc074d25f2ee533f390fd",
+      "after_sha256": "fbb74540fbae77fed1aa7fe251df10a65d03212f97c302041e57299646dfa427",
+      "after_blob": "c9e317035d59584f54c9d0e530d3c150963f8038"
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "before_sha256": "a85a246714cb6c686fb942d086d27680d89d208894cef8f0fc0e98469ef1786a",
+      "before_blob": "6db0e0fac5f2f648b000994853fd6b3c3528eb39",
+      "after_sha256": "e2a6261eeb674f750a455f883eb44a0aac354192bfbd774186a5de82601d2ad6",
+      "after_blob": "3ce3ee0dc62f979bf8a3dce69126b7f3b34c8cc1"
+    },
+    "tests/unit/paper/test_gap_reconstruction.py": {
+      "before_sha256": null,
+      "before_blob": null,
+      "after_sha256": "d5f76b0b445601a8a18ba0fe32fd6b1ffd8653093b4038df600fc64b209b2c64",
+      "after_blob": "d1337e0b5676ec96064db2b2d5b3b40b6296ae69"
+    }
+  },
+  "patch_sha256": "e96c838b4dff2f681a20ebb7e7c42287e392b6bd89403842ab2ed8312df34568",
+  "scope": "P5 legacy synthetic PAPER whole-minute OHLC reconstruction on SAME PaperVenue using original loader/GapReplayCore/Store FULL; never clears INCOMPLETE or NativeData continuity",
+  "abi": {
+    "method": "PaperVenue.reconstruct_gap(request:PaperGapReconstruction, history:PaperGapHistoryLoader, funding:PaperGapFundingSource, *, deadline_ns:int)->PaperSaved",
+    "request": "saved:PaperSaved, window:PaperGapRange, bounds:GapReplayBounds",
+    "bounds": "max_bars/max_pages/max_rows/max_funding_prints: positive explicit int",
+    "funding": "read(window, *, deadline_ns, max_prints)->PaperGapFundingHistory|None; original complete actual requested input or unknown; no inferred absence"
+  },
+  "protection": {
+    "same_immutable_deadline": "Original market.clock; one asyncio.timeout for history/funding; budget checks per page/row and before dispatch/after acknowledged install",
+    "history_io_lock": false,
+    "full_io_lock": false,
+    "cash_math_changes": false,
+    "store_or_schema_changes": false,
+    "quality_or_continuity_clear": false,
+    "duplicate": "Original saved returned before new H/clock/history/funding checks; no reinstall",
+    "concurrency": "Pure transition receives explicit cut revision; original Store CAS; common original commit; monotone current actual Store/cache comparison before synchronous install; one pending commit per same identity",
+    "cancellation": "Owned shield settles original FULL/ACK/install then propagates cancellation; errors retained; physical receipt remains in original Store"
+  },
+  "open_owner_ports": [
+    "P6 native GAP_REPLAY retained Source operation/lease/financial prepare/ACK/install binding is not implemented by current Source and explicitly refused",
+    "P6 original Writer-side caller absolute deadline binding for legacy Store commit is absent; before-dispatch and after-ACK checks are not claimed as inside-Writer enforcement",
+    "P6 durable quality resolution bound to original replay FULL remains absent; all affected results stay INCOMPLETE",
+    "Genuine original funding complete-window producer attachment remains required for production; None explicitly unavailable",
+    "FM2/partial-minute replay not proved and explicitly unsupported; no OHLC-to-AGG/L2 claim"
+  ],
+  "static": {
+    "compile": "PASS3",
+    "ruff_original_namespaces": "PASS3",
+    "format": "PASS3",
+    "mypy_shadow": "PASS3; existing source2 shadowed, new cache test typechecked directly; no AUTHOR placeholder created",
+    "existing_venue_methods_ast_unchanged_except_init_and_persist": 80,
+    "transition_has_no_await_or_mutable_saved_read": true,
+    "events_stamp_no_self_mutation_or_io": true,
+    "author_source_before_pins_unchanged": true,
+    "tests": "UNRUN",
+    "runtime_sql_network_jobs": "NOT_EXECUTED"
+  },
+  "test_functions": [
+    "test_same_venue_adverse_fill_is_full_before_reply_and_survives_reopen",
+    "test_actual_funding_then_stop_and_gap_quality_remain_durable_incomplete",
+    "test_completed_duplicate_replays_before_expired_clock_or_history",
+    "test_missing_or_bounded_inputs_never_commit_money",
+    "test_fresh_cut_conflict_after_history_does_not_overwrite_new_live_state",
+    "test_history_cancellation_closes_owned_read_without_state_change",
+    "test_partial_original_processed_minute_refuses_before_history",
+    "test_fm2_original_profile_is_not_downgraded_to_ohlc",
+    "test_full_reply_order_never_reinstalls_older_gap_over_newer_current_cache",
+    "test_cancel_after_actual_full_finishes_owned_install_then_propagates",
+    "test_expiry_after_actual_full_retains_install_and_original_replay"
+  ],
+  "test_cases": 15
+}

@@ -1,0 +1,130 @@
+{
+ "label": "DIAG-P14-CLOSE-COMPILED-35873B-XB-20261203",
+ "head": "35873bdfe256089dad4b39b67dd090f5779da1fa",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation",
+  "failed: tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[True]",
+  "failed: tests/unit/store/test_paper_protection_checkpoint.py::test_actual_native_stop_child_flattens_and_matches_reducing_fill_data",
+  "failed: tests/unit/store/test_learn_entry.py::test_original_data_has_one_specific_audit_and_survives_real_full_reopen",
+  "failed: tests/unit/store/test_learn_entry.py::test_completed_replay_after_expiry_returns_same_bytes_and_changed_source_is_conflict",
+  "failed: tests/unit/store/test_learn_entry.py::test_same_original_concurrent_retries_share_one_actual_core_publication",
+  "failed: tests/unit/learn/runtime/test_entry_used_receiver.py::test_cancelled_observer_settles_actual_full_crossing_its_original_horizon"
+ ],
+ "started_utc": "2026-12-03T13:06:05.197982+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 1175276,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 89.0,
+   "tail": "{\"files\": 2946, \"directories\": 217, \"skipped\": 0}",
+   "files": 2946,
+   "directories": 217,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 445.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 48
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover",
+      "kind": "failed",
+      "fingerprint": "febc38681b32dea0ddbf4a44395543addd388b43ed0fed388a5f397927489793",
+      "lines": [
+       "E   assert not True",
+       "E    +  where True = <trader.execution.protection.ProtectionDesk object at 0x?>._checkpoint_failed",
+       "E    +    where <trader.execution.protection.ProtectionDesk object at 0x?> = _Owner(records=<trader.sys.service.paper_protection_records.NativePaperProtectionRecords object at 0x?>, binding=_ProtectionBinding(source=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>, records=<trader.sys.service.paper_protection_records.NativePaperProtectionRecords object at 0x?>, ",
+       "E    +      where _Owner(records=<trader.sys.service.paper_protection_records.NativePaperProtectionRecords object at 0x?>, binding=_ProtectionBinding(source=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>, records=<trader.sys.service.paper_protection_records.NativePaperProtectionRecords object at 0x?>, prices=<trader.sys.service.paper_contract_prices.NativePape",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation",
+      "kind": "failed",
+      "fingerprint": "3d31674652e457de0059aa2ac5da526c6aa82591398d81ceeb7a7a200b9b8fc3",
+      "lines": [
+       "E   assert not True",
+       "E    +  where True = <function has_pending at 0x?>(<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>)",
+       "E    +    where <function has_pending at 0x?> = paper_protection_source.has_pending",
+       "E    +    and   <trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?> = InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinanc",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_protection_operation.py::test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settles[True]",
+      "kind": "failed",
+      "fingerprint": "f8f18f6ebf6ab95bc6324822d4b88fd1dbc2f7a1e62ee6f1a6a7852b28fa117e",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_paper_protection_checkpoint.py::test_actual_native_stop_child_flattens_and_matches_reducing_fill_data",
+      "kind": "failed",
+      "fingerprint": "a744282e5c3cfef043c7f22aa9eaf01c379f4ce74005aec0b81cd19114dc8d92",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_entry.py::test_original_data_has_one_specific_audit_and_survives_real_full_reopen",
+      "kind": "failed",
+      "fingerprint": "938205ae081f2327acbe1e50993403ca22ebea335eca44304a90eaba6fc32bfd",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: ENTRY_USED_SOURCE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_entry.py::test_completed_replay_after_expiry_returns_same_bytes_and_changed_source_is_conflict",
+      "kind": "failed",
+      "fingerprint": "938205ae081f2327acbe1e50993403ca22ebea335eca44304a90eaba6fc32bfd",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: ENTRY_USED_SOURCE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_learn_entry.py::test_same_original_concurrent_retries_share_one_actual_core_publication",
+      "kind": "failed",
+      "fingerprint": "938205ae081f2327acbe1e50993403ca22ebea335eca44304a90eaba6fc32bfd",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: ENTRY_USED_SOURCE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_entry_used_receiver.py::test_cancelled_observer_settles_actual_full_crossing_its_original_horizon",
+      "kind": "failed",
+      "fingerprint": "938205ae081f2327acbe1e50993403ca22ebea335eca44304a90eaba6fc32bfd",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: ENTRY_USED_SOURCE_BINDING_CHANGED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

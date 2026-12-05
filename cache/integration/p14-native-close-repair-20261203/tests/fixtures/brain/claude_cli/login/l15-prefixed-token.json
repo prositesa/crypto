@@ -1,0 +1,25 @@
+{
+ "scenario": "L15",
+ "provider": "claude_cli",
+ "title": "a token with a known vendor prefix on the screen",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "the token is a slot: stored literally it would match the corpus token shape; no Claude login transcript exists (CLAUDE_SPEC.unverified: login_url_hosts, paste_prompts and success_detector are not captured, B6 login transcript)",
+ "input": {
+  "pty_lines": [
+   "Your token: {token_prefixed}"
+  ],
+  "slots": [
+   "token_prefixed"
+  ]
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": null,
+  "refused_host": null,
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": true,
+  "success": false
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "label": "DIAG-P18-MAIL-NOKEY-6D3-XB-20261203",
+ "head": "6d3acf20e208f6461266f12df5dd7d9d40719bb1",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/security/test_audit_native_mail.py",
+  "collect: tests/security/test_audit_runtime_lifetime_r2.py",
+  "collect: tests/security/test_audit_production_constructor.py",
+  "failed: tests/security/test_audit_runtime_binding.py::test_publication_waits_for_original_preflight_then_daily_anchor_uses_same_writer"
+ ],
+ "started_utc": "2026-12-03T18:31:40.848743+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 250508,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 109.1,
+   "tail": "{\"files\": 3206, \"directories\": 220, \"skipped\": 0}",
+   "files": 3206,
+   "directories": 220,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 7.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 136.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 3,
+     "failed": 1,
+     "passed": 151
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/security/test_audit_native_mail.py",
+      "kind": "collect",
+      "fingerprint": "cba60d797c4b17762e2be7829f5f9e3d882ce82ec7c0de06d0c99037870eee9b",
+      "lines": [
+       "'asyncio' not found in `markers` configuration option"
+      ]
+     },
+     {
+      "id": "tests/security/test_audit_runtime_lifetime_r2.py",
+      "kind": "collect",
+      "fingerprint": "cba60d797c4b17762e2be7829f5f9e3d882ce82ec7c0de06d0c99037870eee9b",
+      "lines": [
+       "'asyncio' not found in `markers` configuration option"
+      ]
+     },
+     {
+      "id": "tests/security/test_audit_production_constructor.py",
+      "kind": "collect",
+      "fingerprint": "cba60d797c4b17762e2be7829f5f9e3d882ce82ec7c0de06d0c99037870eee9b",
+      "lines": [
+       "'asyncio' not found in `markers` configuration option"
+      ]
+     },
+     {
+      "id": "tests/security/test_audit_runtime_binding.py::test_publication_waits_for_original_preflight_then_daily_anchor_uses_same_writer",
+      "kind": "failed",
+      "fingerprint": "75693a98343f5601ae204af8a44de94fc3965779e986443229d1026772739e06",
+      "lines": [
+       "E   trader_safebox.ledger.LedgerError: ledger unavailable"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

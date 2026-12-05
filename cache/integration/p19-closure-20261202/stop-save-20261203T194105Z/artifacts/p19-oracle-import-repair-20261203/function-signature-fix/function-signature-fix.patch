@@ -1,0 +1,25 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -1246,6 +1246,22 @@
+                             if hit or unproved:
+                                 tracked.add(alias)
+                     unknown |= name in source_local_escapes(tree, tracked)
++                    strings = any(isinstance(value, ast.ImportFrom) and value.module == "__future__" and not value.level
++                                  and any(item.name == "annotations" for item in value.names) for value in tree.body)
++                    signatures = annotation_values(entry, annotations=not strings or bool(used & 2), type_thunks=True)
++                    for expression in signatures:
++                        for value in ast.walk(expression):
++                            if used & 2 and isinstance(value, ast.Constant) and isinstance(value.value, str):
++                                # An actual consumer can evaluate forward-ref
++                                # strings; retain UNKNOWN without parsing text.
++                                unknown = True
++                            elif isinstance(value, ast.Name) and isinstance(value.ctx, ast.Load):
++                                hit, safe, unproved = forwarded(module_name + "." + value.id, False, seen)
++                                found |= hit
++                                stable &= safe
++                                unknown |= hit or unproved and value.id in tracked
++                            elif isinstance(value, ast.Call) and class_callable(value.func, tree):
++                                unknown = True
+                 elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef)):
+                     if isinstance(entry, ast.TypeAlias) and alias_binding(tree, name) is not entry:
+                         return False, False, True

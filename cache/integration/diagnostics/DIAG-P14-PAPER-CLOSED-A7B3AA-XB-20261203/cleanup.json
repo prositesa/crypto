@@ -1,0 +1,19 @@
+{
+ "label": "DIAG-P14-PAPER-CLOSED-A7B3AA-XB-20261203",
+ "terminal": true,
+ "exit": 1,
+ "head": "a7b3aa20e4b773724ff0213f99bf90490c050085",
+ "source_clean_and_unchanged": true,
+ "owned_docker_query": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P14-PAPER-CLOSED-A7B3AA-XB-20261203",
+  "--format",
+  "{{.ID}} {{.Names}} {{.Status}}"
+ ],
+ "owned_docker_remaining": 0,
+ "native_or_ssh_launched": false,
+ "frozen_worktree": "not created by original diagnostic mode"
+}

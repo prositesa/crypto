@@ -1,0 +1,102 @@
+[
+  {
+    "id": "H5SELF-KILL",
+    "group": "H5SELF",
+    "fault": "the upper bound made exclusive (an assertion in the call phase kills it)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "value <= LIMIT",
+    "replacement": "value < LIMIT",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-RAISE",
+    "group": "H5SELF",
+    "fault": "the out-of-range refusal removed (pytest.raises reports DID NOT RAISE)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "raise ValueError(f\"{value} is outside 0..{LIMIT}\")",
+    "replacement": "pass",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_a_negative_value_is_refused"]
+  },
+  {
+    "id": "H5SELF-NOOP",
+    "group": "H5SELF",
+    "fault": "a replacement equal to its anchor (no mutation at all)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "0 <= value",
+    "replacement": "0 <= value",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-IMPORT",
+    "group": "H5SELF",
+    "fault": "a mutant whose module no longer imports",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "LIMIT: Final = 10",
+    "replacement": "LIMIT: Final = 10\nimport tests.hardening.h5.fixtures.absent_h5_module",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-SURVIVE",
+    "group": "H5SELF",
+    "fault": "the lower bound widened (the designated test only reads the upper bound)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "0 <= value",
+    "replacement": "-1 <= value",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-RUNTIME",
+    "group": "H5SELF",
+    "fault": "a mutant that raises TypeError in the call phase (no assertion fails)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "return 0 <= value <= LIMIT",
+    "replacement": "return 0 <= value <= None",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-SETUP",
+    "group": "H5SELF",
+    "fault": "a mutant that only fails the designated test's fixture (setup phase)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "value <= LIMIT",
+    "replacement": "value <= LIMIT - 1",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_fixture_hands_out_the_limit"]
+  },
+  {
+    "id": "H5SELF-AMBIGUOUS",
+    "group": "H5SELF",
+    "fault": "an anchor that occurs many times (the child plugin refuses it)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "value",
+    "replacement": "amount",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-TIMEOUT",
+    "group": "H5SELF",
+    "fault": "a mutant that hangs the designated test past the child's timeout",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "return 0 <= value <= LIMIT",
+    "replacement": "return __import__(\"time\").sleep(600) or 0 <= value <= LIMIT",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-BASELINE",
+    "group": "H5SELF",
+    "fault": "a harmless comment added (the designated test fails on demand on a counted run)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "LIMIT: Final = 10",
+    "replacement": "LIMIT: Final = 10  # H5 self-test baseline row",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_holds_until_a_counted_run"]
+  }
+]

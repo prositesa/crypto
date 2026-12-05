@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P11-TTL-REVIEW-BEFORE-A820-XB-20261203",
+ "head": "81a37a77c9d97609b8a4303487140503d13be863",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_entry_cancel_review_causals.py::test_original_cancel_result_read_bounds_writer_queue_and_drains_owned_read",
+  "failed: tests/unit/service/test_entry_cancel_review_causals.py::test_created_cancel_bookkeeping_survives_actual_primary_progress_before_restart"
+ ],
+ "started_utc": "2026-12-03T19:14:37.886289+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 359644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 100.7,
+   "tail": "{\"files\": 2926, \"directories\": 212, \"skipped\": 0}",
+   "files": 2926,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 61.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_entry_cancel_review_causals.py::test_original_cancel_result_read_bounds_writer_queue_and_drains_owned_read",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_entry_cancel_review_causals.py::test_created_cancel_bookkeeping_survives_actual_primary_progress_before_restart",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

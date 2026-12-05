@@ -14,9 +14,7 @@ from tests.unit.learn.runtime import test_gate_runtime as gate_cases
 from tests.unit.learn.runtime.test_gate_runtime import owner
 from trader.learn.gate.models import (
     FeatureUse,
-    GatePolicies,
     MonitorInput,
-    RegisterInput,
     run_identity,
 )
 from trader.learn.gate.runtime import ChangeGate
@@ -27,10 +25,8 @@ from trader.store.repos.learn_training import LearnTrainingRepository
 from trader.store.repos.learn_view import LearnViewRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
-from trader_domain.learn_admission import AdmissionCandidate, AdmissionScope
 from trader_domain.learn_gate import DAY_NS
-from trader_domain.learn_queue import QueueEntry
-from trader_domain.learn_stage import EvidenceBook, PreRegistration, Stage
+from trader_domain.learn_stage import EvidenceBook, Stage
 
 if TYPE_CHECKING:
     from trader.learn.gate.models import GateResult
@@ -64,37 +60,24 @@ def _page(
 
 def _register(owner: WriterThread, ordinal: int, *, features: int = 0) -> GateResult:
     original = gate_cases.registration()
-    policies = GatePolicies(
-        **(
-            original.policies.model_dump()
-            | {
-                "trigger_features": tuple(
-                    FeatureUse(name=f"actual-fixture-feature-{i:05}", classification="OBSERVED")
-                    for i in range(features)
-                )
-            }
-        )
+    policies = original.policies.model_copy(
+        update={
+            "trigger_features": tuple(
+                FeatureUse(name=f"actual-fixture-feature-{i:05}", classification="OBSERVED")
+                for i in range(features)
+            )
+        }
     ).bind()
     lineage = f"original-lineage-{ordinal}"
-    prereg = PreRegistration(
-        **(
-            original.prereg.model_dump()
-            | {"lineage_id": lineage, "policy_hash": policies.content_hash}
-        )
+    prereg = original.prereg.model_copy(
+        update={"lineage_id": lineage, "policy_hash": policies.content_hash}
     )
-    scope = AdmissionScope(
-        **(original.entry.candidate.scope.model_dump() | {"lineage_id": lineage})
+    scope = original.entry.candidate.scope.model_copy(update={"lineage_id": lineage})
+    candidate = original.entry.candidate.model_copy(update={"scope": scope})
+    entry = original.entry.model_copy(
+        update={"candidate": candidate, "proposal_id": "prp_" + str(ordinal).zfill(26)}
     )
-    candidate = AdmissionCandidate(**(original.entry.candidate.model_dump() | {"scope": scope}))
-    entry = QueueEntry(
-        **(
-            original.entry.model_dump()
-            | {"candidate": candidate, "proposal_id": "prp_" + str(ordinal).zfill(26)}
-        )
-    )
-    payload = RegisterInput(
-        **(original.model_dump() | {"entry": entry, "prereg": prereg, "policies": policies})
-    )
+    payload = original.model_copy(update={"entry": entry, "prereg": prereg, "policies": policies})
     source = gate_cases.original(
         payload,
         input_id=f"original-registration-{ordinal}",

@@ -1,0 +1,70 @@
+{
+ "label": "QUAL-P10-SCOUT-XB-R1-20261203",
+ "head": "9e998e823eb445c2aa4d00f6a96da379416057a6",
+ "base": "aa495ee517306913a11108afaaffc81d2c21eb8d",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-scout-e4de",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-SCOUT-XB-R1-20261203",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 389576,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P10-SCOUT-XB-R1-20261203.json",
+ "before": {
+  "utc": "2026-12-03T13:41:21Z",
+  "head": "9e998e823eb445c2aa4d00f6a96da379416057a6",
+  "tree": "e4bcadd2d61bc7c4a5190a98abcc0b4dfa30cf26",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3028,
+  "tracked_index_sha256": "f75354696db901029d0a270acdc8cd1cecfea09909571ab7e14380dbb13ca188"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/unit/scout/test_engine.py",
+   "tests/unit/scout/test_link.py",
+   "tests/unit/scout/test_main.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/unit/scout/test_engine.py",
+   "tests/unit/scout/test_link.py",
+   "tests/unit/scout/test_main.py"
+  ],
+  "pregate_stdout_sha256": "90d4b547b74b0562cd6f53b4a7339da6504cb5a398b3de8d1b4dbe8c8df90bbd",
+  "source_head": "9e998e823eb445c2aa4d00f6a96da379416057a6",
+  "source_tree": "e4bcadd2d61bc7c4a5190a98abcc0b4dfa30cf26",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/scout/test_engine.py",
+  "tests/unit/scout/test_link.py",
+  "tests/unit/scout/test_main.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-03T16:04:56Z",
+  "head": "9e998e823eb445c2aa4d00f6a96da379416057a6",
+  "tree": "e4bcadd2d61bc7c4a5190a98abcc0b4dfa30cf26",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3028,
+  "tracked_index_sha256": "f75354696db901029d0a270acdc8cd1cecfea09909571ab7e14380dbb13ca188"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P10-SCOUT-XB-R1-20261203.zip",
+ "archive_sha256": "8b67f424fe71d34b44db80d38bf2654aa3bdc68a221760844ef334fcd51fbac4",
+ "worktree_removed": true,
+ "exit": 1
+}

@@ -1,0 +1,115 @@
+{
+  "base": "8a744dee620f00f8476701808014631f7811a9a5",
+  "product_diff_empty": true,
+  "old_controls_equal": {
+    "tests/unit/brain/test_pre_final_clock.py": {
+      "equal": true,
+      "sha256": "87cdb534598c3ed227121c970e1b0ead291d4ec07749459b1ba145e27dae212f"
+    },
+    "tests/unit/brain/test_post_submit_scope_cleanup.py": {
+      "equal": true,
+      "sha256": "652cb99c4feb3a10e78ef55557cf0e8f22d54af1c135b6afeab751dfe20f8b05"
+    },
+    "tests/unit/brain/test_owned_budget_clock.py": {
+      "equal": true,
+      "sha256": "ff41e81208b10c781c50f0c0e14ea67bd4e994f9da80bf9ec9af0ce3487b1131"
+    },
+    "tests/unit/brain/test_live_account_prefix.py": {
+      "equal": true,
+      "sha256": "527c87e33909f032baa919f867f8e7db52401df684d8b4e6d220af90d1af955f"
+    }
+  },
+  "minimum_causal_file_selectors": [
+    "tests/unit/brain/test_pre_final_clock.py",
+    "tests/unit/brain/test_post_submit_scope_cleanup.py",
+    "tests/unit/brain/test_owned_budget_clock.py",
+    "tests/unit/brain/test_live_account_prefix.py",
+    "tests/unit/brain/test_mixed_quota_prefix.py"
+  ],
+  "declared_nodes": {
+    "tests/unit/brain/test_pre_final_clock.py": [
+      {
+        "name": "test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_correction",
+        "declared_count": 4,
+        "literal_ids": null
+      }
+    ],
+    "tests/unit/brain/test_post_submit_scope_cleanup.py": [
+      {
+        "name": "test_actual_postsubmit_identity_read_refusal_joins_original_request_and_keeps_results",
+        "declared_count": 1,
+        "literal_ids": null
+      }
+    ],
+    "tests/unit/brain/test_owned_budget_clock.py": [
+      {
+        "name": "test_actual_final_quota_cannot_be_reopened_by_forward_wall",
+        "declared_count": 2,
+        "literal_ids": null
+      },
+      {
+        "name": "test_original_current_clock_absence_holds_before_final_debit",
+        "declared_count": 2,
+        "literal_ids": null
+      },
+      {
+        "name": "test_all_rolling_windows_and_original_charges_rebuild_without_wall_refund",
+        "declared_count": 1,
+        "literal_ids": null
+      },
+      {
+        "name": "test_none_clock_metadata_keeps_original_record_lines_and_no_backfill",
+        "declared_count": 1,
+        "literal_ids": null
+      },
+      {
+        "name": "test_legacy_unknown_age_never_gets_current_boot_or_utc_ramp_credit",
+        "declared_count": 1,
+        "literal_ids": null
+      },
+      {
+        "name": "test_unfinished_legacy_probe_still_blocks_owned_final_after_wall_and_reopen",
+        "declared_count": 1,
+        "literal_ids": null
+      }
+    ],
+    "tests/unit/brain/test_live_account_prefix.py": [
+      {
+        "name": "test_live_activation_survives_wall_rollback_and_asof_api_stays_historical",
+        "declared_count": 1,
+        "literal_ids": null
+      },
+      {
+        "name": "test_live_finite_published_reset_does_not_mature_from_early_clear_or_wall",
+        "declared_count": 1,
+        "literal_ids": null
+      },
+      {
+        "name": "test_live_unknown_reset_changes_only_on_original_nonquota_transition",
+        "declared_count": 1,
+        "literal_ids": null
+      },
+      {
+        "name": "test_original_human_24h_switch_guard_is_not_waived_by_live_reader",
+        "declared_count": 1,
+        "literal_ids": null
+      }
+    ],
+    "tests/unit/brain/test_mixed_quota_prefix.py": [
+      {
+        "name": "test_published_reset_in_either_quota_scope_holds_after_both_early_clears",
+        "declared_count": 2,
+        "literal_ids": [
+          "provider-finite",
+          "account-finite"
+        ]
+      }
+    ]
+  },
+  "new_nodes": [
+    "tests/unit/brain/test_mixed_quota_prefix.py::test_published_reset_in_either_quota_scope_holds_after_both_early_clears[provider-finite]",
+    "tests/unit/brain/test_mixed_quota_prefix.py::test_published_reset_in_either_quota_scope_holds_after_both_early_clears[account-finite]"
+  ],
+  "functional": "ALL_UNRUN",
+  "total_declared_cases": 19
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P14-CUSTODY-CC496-XB-20261203",
+ "head": "cc496a6e67da2384549d71930f04f71612e69145",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T11:54:50.405653+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 178732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.4,
+   "tail": "{\"files\": 2935, \"directories\": 217, \"skipped\": 0}",
+   "files": 2935,
+   "directories": 217,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 66.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 342
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

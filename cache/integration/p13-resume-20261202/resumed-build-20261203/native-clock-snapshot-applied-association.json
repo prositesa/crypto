@@ -1,0 +1,33 @@
+{
+  "base": "d8d9e148866de74379064ddbd12b554c62be661e",
+  "candidate_manifest": "667c41a601951195f4d982fc614d072454634b214ac10d2cf0d976bc27195379",
+  "review": "SAME integrated CLOSED0 exact2",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "actual_sha256": "59158f84a661cae5767410f0a761a1c224bce175a0a5295cae624f23b6af7c56"
+    },
+    {
+      "path": "tests/unit/service/test_paper_clock_snapshot.py",
+      "actual_sha256": "09b6f50d61ffa57032047055dcd0a17b269f440ff63a48e997acac747196b1b1"
+    }
+  ],
+  "compile": {
+    "exit": 0,
+    "files": 2
+  },
+  "candidate_ruff": {
+    "exit": 0,
+    "files": 2
+  },
+  "candidate_format": {
+    "exit": 0,
+    "files": 2
+  },
+  "mypy": {
+    "exit": 0,
+    "files": 2,
+    "session": 36298
+  },
+  "runtime": "UNRUN; actual native RAW Source composition remains pending"
+}

@@ -1,0 +1,45 @@
+{
+  "base": "9a2c4bea3dde989fcce0b85ba94b6cb238a892d1",
+  "before": [
+    {
+      "path": "src/trader/store/snapshots.py",
+      "bytes": 27442,
+      "sha256": "94ab3aed8ab3e660d5b32ec88afb05a5a8078e49aa433bc572d1752986c5f6cd"
+    },
+    {
+      "path": "src/trader/store/snapshot_cycle.py",
+      "bytes": 12071,
+      "sha256": "0d34895a909429391791aef7762561d0da21748058021d598b93560238ccaf7b"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_cycle.py",
+      "bytes": 12273,
+      "sha256": "1daec8ca4e0f5b3aabcc388f16950b6976c8a8c03c1e8c3f9ebb377da70bd0c0"
+    }
+  ],
+  "after": [
+    {
+      "path": "src/trader/store/snapshots.py",
+      "bytes": 28248,
+      "sha256": "c4ae66b5a4ea37175c9a671b99e78124a5a0aea00b6b4c600cac0a16a7afe092"
+    },
+    {
+      "path": "src/trader/store/snapshot_cycle.py",
+      "bytes": 12643,
+      "sha256": "86df68e32aea2e194b0c452d0e01f23a462853be3a30c776faa62e5087ca36ed"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_cycle.py",
+      "bytes": 14392,
+      "sha256": "156a65a137ad29928e5b01ee6191640c4b0dfe1ee8b00bd4d83d1b738210b5f0"
+    }
+  ],
+  "patch_sha256": "b71f5a2babffd0c79b687606f8ab369582d57fc76c3843dd6f7d6cf0aab72a36",
+  "patch_bytes": 9279,
+  "compile_ast": "PASS actual3files",
+  "declared_cases": 13,
+  "behavior": "UNRUN_WINDOWS",
+  "static": "AwaitRootapprovedRuffformat/check/mypy; defaultvenvprior30sTIMEOUTs reaped",
+  "review": "SAMEreviewinitialoneOPEN repaired-source-only, awaitingrecheck",
+  "source_scope": "SnapshotCompletion outputslot;create_snapshot optionaldefaultNone completion setonlyafterfinalpublishsync;cyclefreshslotretainsoriginaloutput/requestonphysicalclosefailure;Directory/_Descriptorcloseunchanged"
+}

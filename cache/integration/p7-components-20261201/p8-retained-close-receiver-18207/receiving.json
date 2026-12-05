@@ -1,0 +1,127 @@
+{
+  "applied_code_commit": "b6eb347f2c87f3b96697c76e574316ee06c171bb",
+  "clock_test_source_provenance": {
+    "bounded_existing_test_body_exact_patch": true,
+    "donor_diff_base": "6e319eb25c7686517aee95a7c51fbc5be17ad112",
+    "donor_immediate_parent": "ab1676c3accf43d406123a9d92c10eb256fa9cce",
+    "donor_successor": "73763af398350e042657132cad8f069e20fbdf25",
+    "effect": "Use the actual owning Clock bundle quiesce/release_ready and retain original restrictive Clock assertions.",
+    "foreign_test_acceptance_transferred": false,
+    "p8_impact_report": {
+      "relative_path": "integration/diagnostics/DIAG-P8-CLOCK-73763-XB/impact-clock-close.json",
+      "sha256": "b28cd27d0bb1d4ff8150eb3ead1fdfa1941dacfe674a3b9cff37cdbd4ddf5b48"
+    },
+    "p8_reported_affected_clock_scope": {
+      "archive_crc_verified_members": 6,
+      "archive_sha256_prefix": "f63ab9bc",
+      "pass": 2,
+      "subject": "73763af398350e042657132cad8f069e20fbdf25"
+    },
+    "p8_reported_prior_control_scope": {
+      "fail": 2,
+      "pass": 4,
+      "subject": "6e319eb25c7686517aee95a7c51fbc5be17ad112"
+    }
+  },
+  "current_doc_descendant": {
+    "head": "fda4e76f23ff6e3b3b4f9d97f31aea43fe30f568",
+    "tree": "71a702d4ab6fa341b73febdac687125e50a3b14f"
+  },
+  "current_source_bytes_match_code_and_diagnostic": true,
+  "diagnostic_source": "f6b9c9424d4b84f999f4c0b9bd9ba5310a56240a",
+  "format_only_receiver_change": {
+    "both_original_task_trace_callbacks_preserved": true,
+    "new_lines": [
+      742,
+      744
+    ],
+    "old_lines": [
+      742,
+      742
+    ],
+    "one_102_character_repeated_InvalidCommit_context_line_wrapped": true,
+    "path": "tests/unit/service/test_paper_runtime.py",
+    "whole_test_module_ast_identical_after_format_only": true
+  },
+  "immutable_receiver_packet": {
+    "clock-test-successor-73763.patch": {
+      "bytes": 1125,
+      "git_blob": "5e4bc7273237d8dff5cff3a719843e12fc7cb66e",
+      "sha256": "14b8bcd9283697ab9daedd2179d7166e836f247413cca5c123154c09dcdf1cd9"
+    },
+    "manifest.json": {
+      "bytes": 4231,
+      "git_blob": "3872403f9903cf55ff950ff06e395013fdd74c97",
+      "sha256": "1281f7faf63d07cda569d8c5d5cfdd3f9c524e747125c6163bf8c8293860e9e5"
+    },
+    "receiver-test-retention.patch": {
+      "bytes": 10814,
+      "git_blob": "28b5738a0360bed43bb95a7805f0e27df14bfb66",
+      "sha256": "348245eb7c60b03d25313aef21c5dc66763c02eb3664352b7b2b480cf706f836"
+    }
+  },
+  "ordinary_receiver_qualification": {
+    "pass_claim": false,
+    "session": 97196,
+    "source": "fda4e76f23ff6e3b3b4f9d97f31aea43fe30f568",
+    "state_at_association": "RUNNING"
+  },
+  "original_source_review": {
+    "current_append_artifact_sha256": "483d1f3e42f84942c2e689a1243bd91b1ad42c421471be16d717dab11f8dfc34",
+    "exact_retained_close_review_row_still_matches": true,
+    "frozen_associated_sha256": "69f8d24eb5fb21931013ccbd6cfabf0ab5f462f66e69198f2c50b3b6840bb647",
+    "production_scope": "src/trader/sys/service/paper_entry.py",
+    "same_original_review": true
+  },
+  "production_offer": {
+    "bytes": 582,
+    "exact_reviewed_receiver_postimage": true,
+    "sha256": "ed1857d030ca6bae82eceb79196fbae666a92246e0b47654b2a1b0554df6efb1"
+  },
+  "receiver_exact_diagnostic": {
+    "archive_crc_verified_members": 6,
+    "archive_sha256": "db2663210e9259c4b15321f7a95ea4757ef3e050c4e33264d8e216414a4c34a2",
+    "failed": 0,
+    "owned_docker_remaining": 0,
+    "pass": 3,
+    "qualification": false,
+    "raw_members_match": true,
+    "selectors": 2,
+    "session": 53781,
+    "source": "f6b9c9424d4b84f999f4c0b9bd9ba5310a56240a",
+    "source_clean_unchanged": true
+  },
+  "receiver_static": {
+    "final_clock_test_compile_ruff_format": "PASS",
+    "normal_strict_changed_clock_test": {
+      "exit": 0,
+      "files": 1,
+      "session": 12215
+    },
+    "normal_strict_original_three": {
+      "exit": 0,
+      "files": 3,
+      "session": 19935
+    },
+    "three_paths_compile_ruff_format": "PASS"
+  },
+  "recipient_association_base": "18207fbc90f1798a1c25b4d3c332a5a3dbc38a3d",
+  "schema": "p7-retained-paper-close-receiving.v1",
+  "source_files": {
+    "src/trader/sys/service/paper_entry.py": {
+      "bytes": 7760,
+      "git_blob": "28ccfe6d0ec21599b2643ce16271f2f906650dfb",
+      "sha256": "ad1a5a1a4473cb59736e3a13bf8a9a1071714f83445a9bbd7536ac32c498f4d6"
+    },
+    "tests/unit/service/test_paper_entry_retained_close.py": {
+      "bytes": 5788,
+      "git_blob": "157594253adfa58708af775a20a1b1d54521eaf0",
+      "sha256": "2f40a22754f7972ac1b0e24f60dc7cab6ab731acd2211f3c198622cf8ddf9736"
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "bytes": 95462,
+      "git_blob": "92648e47c70c050a7ace6fcf8f1b46888b5c88f1",
+      "sha256": "009221f1ed237150d8ed78b443d48959738dadf7db11d1b41ee400ed4adb1368"
+    }
+  }
+}

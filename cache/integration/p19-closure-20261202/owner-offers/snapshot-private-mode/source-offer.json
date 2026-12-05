@@ -1,0 +1,37 @@
+{
+  "base": "5dc3fe5a015099b6196a9e6e66c6b90b86d135e5",
+  "head": "b2b03e91d225d04de235e18385576928b4ebc891",
+  "files": {
+    "src/trader/store/snapshots.py": {
+      "blob": "f77ff31c5a09d92815ac21434e20bd53786bcac1",
+      "sha256": "2d3d3086cabb5ab4ff72fe0512d05678321b91d489b48918394b04f413710d31"
+    },
+    "tests/unit/store/test_snapshot_cycle.py": {
+      "blob": "7bafc7011debab887be2882dd7cf9cf0a8f232f0",
+      "sha256": "549d3b7ad2654fa46ae871abb5c2241d88704fb22512a030b8131d688389fe6c"
+    }
+  },
+  "patch_sha256": "86b6423e5f077d74ecccc22d0ebc39b36db2c016d114bcd84ddf4b2dc1299306",
+  "review": "SAME_INTEGRATED_REVIEW_CLOSED0",
+  "static": "compile/Ruff(no-cache)/format/strict-mypy PASS",
+  "actual_diagnostic": {
+    "label": "DIAG-P19-SNAPSHOT-B2B03E91-X86-B-20261203",
+    "target": "x86",
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "terminal": true,
+    "exit": 0,
+    "outcomes": {
+      "passed": 53
+    },
+    "source_before_after_clean": true
+  },
+  "accepted_qualification": "NONE",
+  "native": "UNRUN",
+  "adopted_into_claude": "NO",
+  "phase": "OPEN",
+  "prior_diagnostic": {
+    "label": "DIAG-P19-SNAPSHOT-5DC3FE5A-X86-B-20261203",
+    "passed": 50,
+    "failed": 3
+  }
+}

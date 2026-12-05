@@ -1,0 +1,21 @@
+{
+  "base": "621f1b679fd691c2f465fa42449604d7073c066d",
+  "head": "cffec0cf2b1e812fd1aaa9edd9547f52099513ed",
+  "remote_head": "cffec0cf2b1e812fd1aaa9edd9547f52099513ed",
+  "file": "tests/integration/service/test_p19_paper_process_recovery.py",
+  "source_sha256": "32d82ec660861664fb889aebc3fe02dd31413860b20650f8ce1ee837f6ee96c7",
+  "blob": "bc6edefab0a13db58a34b6e95011912ec209b4e2",
+  "patch_sha256": "f35146ef7c711b0873b5bcb141d1cf389b44a7e7d013f415ce9032c10cd2aa3e",
+  "child": [
+    {
+      "sha256": "aed4fcc1d330d2fd43e9d19680b83002ef99b4b7da139fa4589f643061111646",
+      "bytes": 1467,
+      "compile": "PASS"
+    }
+  ],
+  "static": "AST/module+childcompile/Ruff/format/strictmypy1/diff-check PASS",
+  "behavior": "UNRUN_SUCCESSOR",
+  "prior_actual_diagnostic": "DIAG-P19-PAPER-PROCESS-621F1B67-X86-B-20261203: 1FAIL, preframe EOF and cleanup SIGTERM truncated child exception; no intended kill boundary reached",
+  "measured_repair": "Before channel close flush original traceback with capture_locals=False and bounded ASCII text; observed preframe EOF retains the already-running run_owned timer/result before owner.stop. No new timeout or accepted SIGTERM; original native assertions and lifecycle calls preserved by normalized AST.",
+  "product_delta": []
+}

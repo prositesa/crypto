@@ -1,0 +1,49 @@
+{
+  "scope": "CACHE_ONLY single Admin test proposal. Product and frozen test source UNAPPLIED. Runtime UNRUN.",
+  "source_head": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "pinned_git_blobs": {
+    "tests/unit/brain/test_admin.py": "0c085528f79446e6982506bac529049c3e647017",
+    "tests/unit/brain/test_journal.py": "b3020b78a843b0c58fd9d62925be0725ee0a240a",
+    "src/trader/agent/brain/journal.py": "f033a429673ab8b0dec9836a634ae6553fb9f0dc",
+    "src/trader_domain/brain_records.py": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+    "src/trader/sys/service/brain_admin.py": "21a468b5480b903fc901f6b5598995d91b72380e",
+    "src/trader_domain/brain_adminwire.py": "4f6aae650fee6eaa909779390b8befc6712bf059",
+    "pyproject.toml": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb"
+  },
+  "candidate_git_blob": "33893c434cfe9391a02ed236d500c420cdf3b3e6",
+  "candidate_sha256": "cc25e7ccd18da9acc2615ef94a521caf1089080c13129b943b74720c5835550a",
+  "patch_sha256": "20801b91706971173d05fd110ae81da40740b57e841369c4dae2a61b42578c00",
+  "recorded_red": {
+    "run": "B14201",
+    "fingerprint": "bac80bc13bb6a838f3e69ea3b32ea4d15a68d3c56b7fb7f12f1d4437f56e25c6",
+    "test": "tests/unit/brain/test_admin.py::test_human_paper_selection_is_bound_to_actual_reopened_settings",
+    "actual": "First legal append contributes the day anchor and one command event; old raw-count assertion expected the full list to increase by one."
+  },
+  "source_cause": {
+    "fresh_owned_fixture": "tests/unit/brain/test_admin.py:75 and :1001",
+    "journal": "src/trader/agent/brain/journal.py:199 and :356. A first append opens the daily file, appends its owned anchor, then appends the caller event.",
+    "command": "src/trader/sys/service/brain_admin.py:1008-1053. The one HUMAN CYCLE_SET event supplies the single persisted settings record hash.",
+    "noop_wire": "src/trader/sys/service/brain_admin.py:901 and :1020. The same effective digest returns CURRENT and bypasses append/publication.",
+    "reused_controls": [
+      "tests/unit/brain/test_journal.py:369",
+      "tests/unit/brain/test_admin.py:494"
+    ],
+    "assertions": "Preserve refused LIVE and historical prefix, then only the typed linked anchor and original HUMAN PAPER record. Preserve APPLIED, revision, hashes, first generation, same-file reopen and PREDICT_ONLY deselection. Verify the repeated PAPER command emits CURRENT with identical record/digest/generation and physical settings bytes."
+  },
+  "static": {
+    "compile": "PASS",
+    "python": "3.14.6",
+    "git_apply_check": "PASS",
+    "ruff": {
+      "version": "ruff 0.16.10",
+      "lint": {
+        "status": "PASS",
+        "output": "All checks passed!"
+      },
+      "format": {
+        "status": "PASS",
+        "output": ""
+      }
+    }
+  }
+}

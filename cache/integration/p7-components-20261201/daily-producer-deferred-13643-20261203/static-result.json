@@ -1,0 +1,31 @@
+{
+  "classification": "HOST_STATIC_NONQUALIFYING",
+  "affected_targets": [
+    "src/trader/sys/service/brain.py",
+    "tests/unit/service/test_p7_daily_tail_controls.py"
+  ],
+  "compile": {
+    "targets": 2,
+    "exit": 0
+  },
+  "ruff": {
+    "targets": 2,
+    "exit": 0
+  },
+  "strict_normal_mypy": {
+    "targets": 2,
+    "incremental": false,
+    "exit": 0,
+    "session": 65783,
+    "result": "Success: no issues found in 2 source files"
+  },
+  "freeze_compile": {
+    "targets": 13,
+    "exit": 0
+  },
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\daily-producer-deferred-13643-20261203\\mypy-cache",
+  "unaffected": "eleven byte-identical parent files retain prior association",
+  "functional": "ALL_UNRUN",
+  "linux": "UNRUN",
+  "native": "UNRUN"
+}

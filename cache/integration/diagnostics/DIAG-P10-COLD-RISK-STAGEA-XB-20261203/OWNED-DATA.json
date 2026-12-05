@@ -1,0 +1,89 @@
+{
+  "actual_result": {
+    "deselected": 0,
+    "exit": 0,
+    "expected0_and_absolute_credential_scan": "Original test reached PASS; no import/cache-scan weakening",
+    "machine": "x86_64",
+    "outcomes": {
+      "passed": 1
+    },
+    "python": "3.14.8",
+    "skips": {}
+  },
+  "archive": null,
+  "archive_crc": "NOT_AVAILABLE: original DIAG route created no ZIP; no synthetic archive/receipt made",
+  "cause_limit": "Original B failure was NOT reproduced; no inner cause emitted by the final assertion. Do not infer an empty unavailable list or claim the old cause fixed.",
+  "files": [
+    {
+      "bytes": 3083,
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P10-COLD-RISK-STAGEA-XB-20261203\\owned-run\\run-0001\\pytest-B.log",
+      "exact_bytes_verified": true,
+      "sha256": "c4c3aa867e076dee2821a9d9d9da1785c7e196c25f8994de0f3b17da41fee52d",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-cold-risk-observer-e4de\\.cache\\linux-gate\\DIAG-P10-COLD-RISK-STAGEA-XB-20261203\\run-0001\\pytest-B.log"
+    },
+    {
+      "bytes": 799,
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P10-COLD-RISK-STAGEA-XB-20261203\\owned-run\\run-0001\\summary.json",
+      "exact_bytes_verified": true,
+      "sha256": "be46df225d9d858f75bcc475c032f365ad5b091e6f44b024c01d5bf7fbe94422",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-cold-risk-observer-e4de\\.cache\\linux-gate\\DIAG-P10-COLD-RISK-STAGEA-XB-20261203\\run-0001\\summary.json"
+    }
+  ],
+  "formal_receipt": null,
+  "jobs_started": "Exactly one official cold-case DIAG; no A/BUILD/native or second diagnostic",
+  "label": "DIAG-P10-COLD-RISK-STAGEA-XB-20261203",
+  "old40801": "UNKNOWN/HELD unchanged",
+  "old_B": "P10-CONTAINER-OWNERSHIP-XB-20261203 remains RED (2280PASS/5FAIL/1 approvedSKIP); prefix assertions repaired separately; no retroactive result change",
+  "original_metadata": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P10-COLD-RISK-STAGEA-XB-20261203\\diagnostic.json",
+    "sha256": "769052ca90550344f11f3f1d934da7318d7a1b1953aa9863010b91ca86cdaeaa",
+    "unchanged": true
+  },
+  "owned_cleanup": {
+    "client_exit": 0,
+    "errors": [],
+    "id": "90f98180d369bda655320e539658177de12ffeecc0b80540cdba577b124c1130",
+    "output_complete": true,
+    "physical": [
+      {
+        "exit": 0,
+        "id": "90f98180d369bda655320e539658177de12ffeecc0b80540cdba577b124c1130",
+        "operation": "inspect",
+        "stderr": "",
+        "stdout": "90f98180d369bda655320e539658177de12ffeecc0b80540cdba577b124c1130 false 0\n"
+      },
+      {
+        "exit": 0,
+        "id": "90f98180d369bda655320e539658177de12ffeecc0b80540cdba577b124c1130",
+        "operation": "rm",
+        "stderr": "",
+        "stdout": "90f98180d369bda655320e539658177de12ffeecc0b80540cdba577b124c1130\n"
+      },
+      {
+        "exit": 0,
+        "id": "90f98180d369bda655320e539658177de12ffeecc0b80540cdba577b124c1130",
+        "operation": "ps",
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "retired": true,
+    "stage": "retired",
+    "stop_errors": [],
+    "timed_out": false
+  },
+  "qualification_or_phase_accepted": false,
+  "schema": "P10_COLD_RISK_DIAGNOSTIC_OWNED_DATA_V1",
+  "source": {
+    "cold_test_sha256": "174d1cb05a5b1203150c9f584c3ac281ea3fd14154a9bdb4d3199457f5b5b98b",
+    "embedded_child_sha256": "7bb54bebb27fdc924dcf6bcfc10acb393f416d282b32ff64e7c327da137b13ef",
+    "head": "3900cf2c13d64259367623b3488db553a1ce2b04",
+    "head_after": "3900cf2c13d64259367623b3488db553a1ce2b04",
+    "status_after": [],
+    "status_before": [],
+    "tree": "21cf7d8e872a753a013ca3e90029d39ee40146f7"
+  },
+  "source_worktree": "Retained unchanged; no temporary frozen-worktree-removal claim",
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "workflow_live_write": false
+}

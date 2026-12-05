@@ -1,0 +1,81 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-SCOUT-XB-R1-20261203",
+ "label": "QUAL-P10-SCOUT-XB-R1-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P10-SCOUT-XB-R1-20261203",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/scout/test_engine.py",
+  "tests/unit/scout/test_link.py",
+  "tests/unit/scout/test_main.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T13:43:51Z",
+  "head": "9e998e823eb445c2aa4d00f6a96da379416057a6",
+  "tree": "e4bcadd2d61bc7c4a5190a98abcc0b4dfa30cf26",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3028,
+  "tracked_index_sha256": "f75354696db901029d0a270acdc8cd1cecfea09909571ab7e14380dbb13ca188"
+ },
+ "after": {
+  "utc": "2026-12-03T16:04:49Z",
+  "head": "9e998e823eb445c2aa4d00f6a96da379416057a6",
+  "tree": "e4bcadd2d61bc7c4a5190a98abcc0b4dfa30cf26",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3028,
+  "tracked_index_sha256": "f75354696db901029d0a270acdc8cd1cecfea09909571ab7e14380dbb13ca188"
+ },
+ "scope": {
+  "base": "aa495ee517306913a11108afaaffc81d2c21eb8d",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/unit/scout/test_engine.py",
+   "tests/unit/scout/test_link.py",
+   "tests/unit/scout/test_main.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/unit/scout/test_engine.py",
+    "tests/unit/scout/test_link.py",
+    "tests/unit/scout/test_main.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/unit/scout/test_engine.py",
+    "tests/unit/scout/test_link.py",
+    "tests/unit/scout/test_main.py"
+   ],
+   "pregate_stdout_sha256": "90d4b547b74b0562cd6f53b4a7339da6504cb5a398b3de8d1b4dbe8c8df90bbd",
+   "source_head": "9e998e823eb445c2aa4d00f6a96da379416057a6",
+   "source_tree": "e4bcadd2d61bc7c4a5190a98abcc0b4dfa30cf26",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P10-SCOUT-XB-R1-20261203: pytest-B: 31 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 705604
+}

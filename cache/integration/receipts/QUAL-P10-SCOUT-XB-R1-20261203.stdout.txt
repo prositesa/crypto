@@ -1,0 +1,1000 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/hardening tests/unit/scout/test_engine.py tests/unit/scout/test_link.py tests/unit/scout/test_main.py
+..................................F..................................... [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+......F..........................................F...................... [ 12%]
+................................................................F....... [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+......................................................................F. [ 21%]
+....F................................................................... [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........F..F..F........................................F................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+.............................................................F.......... [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+.................Timeout (0:02:00)!
+Thread 0x000070cb537fe6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070cb527fc6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070cb52ffd6c0 [fake-server-acc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 298 in accept
+  File "/work/tests/contract/transport/fake_server.py", line 471 in _accept_loop
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070cbafa3a380 [python] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 248 in next_line
+  File "/work/tests/unit/store/support.py", line 297 in read_line
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 151 in _kill
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 214 in run_original_simulation_campaign
+  File "/work/tests/hardening/h2/test_real_child_kill_loop.py", line 14 in test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+....................................................... [ 60%]
+........................................................................ [ 63%]
+..........................F............................................. [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+.Timeout (0:02:00)!
+Thread 0x000070cbafa3a380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 451 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+F...................F.F...........F.................................... [ 87%]
+........................................................................ [ 89%]
+...................................................Timeout (0:02:00)!
+Thread 0x000070cbafa3a380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 455 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+F.................... [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.................................................FFFF...FFF.....F..F.... [ 99%]
+...F........FF                                                           [100%]
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/unit/scout/test_main.py ________________
+'asyncio' not found in `markers` configuration option
+=================================== FAILURES ===================================
+___ test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter ___
+tests/architecture/test_ctl_risk_scope.py:501: in test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+    code, loaded = _runtime_probe(
+tests/architecture/test_ctl_risk_scope.py:463: in _runtime_probe
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "<string>", line 12, in <module>
+E         assert result_code==0,(result_code,out,err,wiring.results)
+E                ^^^^^^^^^^^^^^
+E     AssertionError: (4, '', 'error: unexpected TypeError; nothing was stored or sent\n', [])
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', "import json, sys\nsys.path[:0] = ['/work/src', '/work']\nresult_code = 0\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n\nprint('CTL_RISK_CLOSURE=' + json.dumps([result_code, sorted(sys.modules)]))\n"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    assert result_code==0,(result_code,out,err,wiring.results)\n           ^^^^^^^^^^^^^^\nAssertionError: (4, \'\', \'error: unexpected TypeError; nothing was stored or sent\\n\', [])\n').returncode
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:187: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 913 files, 9872 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle KEPT
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database KEPT
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports BROKEN
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans BROKEN
+E     AR-P-11: position management imports only its own package and L0 ports KEPT
+E     
+E     Contracts: 31 kept, 2 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-P-10: intelligence imports only its own package and L0 ports
+E     ---------------------------------------------------------------
+E     
+E     trader.intel is not allowed to import trader.marketdata:
+E     
+E     -   trader.intel.scan_projection -> trader.marketdata.state (l.23)
+E     
+E     
+E     OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.
+E     
+E     AR-P-10: only the service composes intelligence and plans
+E     ---------------------------------------------------------
+E     
+E     trader.agent.brain.news_materials is not allowed to import trader.intel.news_sentiment:
+E     
+E     -   trader.agent.brain.news_materials -> trader.intel.news_sentiment (l.17)
+E     
+E     
+E     OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'BROKEN', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'BROKEN', 'AR-P-11: position management imports only its own package and L0 ports': 'KEPT'}, files=913, edges=9872, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 913 files, 9872 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports BROKEN\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans BROKEN\nAR-P-11: position management imports only its own package and L0 ports KEPT\n\nContracts: 31 kept, 2 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-10: intelligence imports only its own package and L0 ports\n---------------------------------------------------------------\n\ntrader.intel is not allowed to import trader.marketdata:\n\n-   trader.intel.scan_projection -> trader.marketdata.state (l.23)\n\n\nOP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.\n\nAR-P-10: only the service composes intelligence and plans\n---------------------------------------------------------\n\ntrader.agent.brain.news_materials is not allowed to import trader.intel.news_sentiment:\n\n-   trader.agent.brain.news_materials -> trader.intel.news_sentiment (l.17)\n\n\nOP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+_ test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service _
+tests/architecture/test_import_contracts.py:453: in test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+    assert any(
+E   AssertionError: trader.sys.scout
+E   assert False
+E    +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x70cbaafa67a0>)
+_____ test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier ______
+tests/architecture/test_import_contracts.py:1050: in test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+    assert any(
+E   AssertionError: trader.sys.scout
+E   assert False
+E    +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x70cba32fec50>)
+______________ test_every_import_respects_the_process_boundaries _______________
+tests/architecture/test_process_boundaries.py:121: in test_every_import_respects_the_process_boundaries
+    assert [finding.render() for finding in findings] == []
+E   AssertionError: assert ['src/trader_lab/chronos.py:291 [IMP-3] torch: no installed distribution provides it', 'src/trader_lab/chronos.py:292 [IMP-3] transformers: no installed distribution provides it', 'src/trader_lab/chronos.py:293 [IMP-3] chronos: no installed distribution provides it', 'src/trader_lab/chronos.py:294 [IMP-3] safetensors: no installed distribution provides it', 'src/trader_lab/finbert.py:279 [IMP-3] torch: no installed distribution provides it', 'src/trader_lab/finbert.py:280 [IMP-3] transformers: no installed distribution provides it', 'src/trader_lab/finbert.py:281 [IMP-3] safetensors: no installed distribution provides it'] == []
+E     
+E     Left contains 7 more items, first extra item: 'src/trader_lab/chronos.py:291 [IMP-3] torch: no installed distribution provides it'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_lab/chronos.py:291 [IMP-3] torch: no installed distribution '
+E     +     'provides it',
+E     +     'src/trader_lab/chronos.py:292 [IMP-3] transformers: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader_lab/chronos.py:293 [IMP-3] chronos: no installed distribution '
+E     +     'provides it',
+E     +     'src/trader_lab/chronos.py:294 [IMP-3] safetensors: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader_lab/finbert.py:279 [IMP-3] torch: no installed distribution '
+E     +     'provides it',
+E     +     'src/trader_lab/finbert.py:280 [IMP-3] transformers: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader_lab/finbert.py:281 [IMP-3] safetensors: no installed '
+E     +     'distribution provides it',
+E     + ]
+_ test_the_domain_and_each_satellite_keep_their_boundary_on_their_own[trader_lab] _
+tests/architecture/test_process_boundaries.py:135: in test_the_domain_and_each_satellite_keep_their_boundary_on_their_own
+    assert [finding.render() for finding in findings] == []
+E   AssertionError: assert ['src/trader_lab/chronos.py:291 [IMP-3] torch: no installed distribution provides it', 'src/trader_lab/chronos.py:292 [IMP-3] transformers: no installed distribution provides it', 'src/trader_lab/chronos.py:293 [IMP-3] chronos: no installed distribution provides it', 'src/trader_lab/chronos.py:294 [IMP-3] safetensors: no installed distribution provides it', 'src/trader_lab/finbert.py:279 [IMP-3] torch: no installed distribution provides it', 'src/trader_lab/finbert.py:280 [IMP-3] transformers: no installed distribution provides it', 'src/trader_lab/finbert.py:281 [IMP-3] safetensors: no installed distribution provides it'] == []
+E     
+E     Left contains 7 more items, first extra item: 'src/trader_lab/chronos.py:291 [IMP-3] torch: no installed distribution provides it'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_lab/chronos.py:291 [IMP-3] torch: no installed distribution '
+E     +     'provides it',
+E     +     'src/trader_lab/chronos.py:292 [IMP-3] transformers: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader_lab/chronos.py:293 [IMP-3] chronos: no installed distribution '
+E     +     'provides it',
+E     +     'src/trader_lab/chronos.py:294 [IMP-3] safetensors: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader_lab/finbert.py:279 [IMP-3] torch: no installed distribution '
+E     +     'provides it',
+E     +     'src/trader_lab/finbert.py:280 [IMP-3] transformers: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader_lab/finbert.py:281 [IMP-3] safetensors: no installed '
+E     +     'distribution provides it',
+E     + ]
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+tests/architecture/test_tripwires.py:363: in test_every_text_open_and_decode_names_utf8
+    assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E   AssertionError: assert ['src/trader/sys/service/model_channel.py:561 [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'] == []
+E     
+E     Left contains one more item: 'src/trader/sys/service/model_channel.py:561 [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/sys/service/model_channel.py:561 [ENC-2] os.fdopen(): mode is '
+E     +     'not a literal and no encoding is given',
+E     + ]
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+tests/architecture/test_tripwires.py:393: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   assert ['src/trader/plans/armings.py:136 [SCOPE-LATER] class ArmingBook', 'src/trader/plans/book.py:104 [SCOPE-LATER] class PlanBook', 'src/trader/plans/trigger.py:36 [SCOPE-LATER] class TriggerEngine', 'src/trader/sys/service/model_channel.py:15 [SCOPE-NET] imports socket', 'src/trader/sys/service/model_channel.py:265 [SCOPE-NET] calls sock_connect', 'src/trader/sys/service/model_channel.py:277 [SCOPE-NET] calls sock_sendall', 'src/trader/sys/service/model_channel.py:317 [SCOPE-NET] calls sock_sendall', "src/trader_domain/promotion_approval.py:133 [SCOPE-STREAM] literal 'POST'", "src/trader_domain/promotion_approval.py:145 [SCOPE-STREAM] literal 'POST'"] == []
+E     
+E     Left contains 9 more items, first extra item: 'src/trader/plans/armings.py:136 [SCOPE-LATER] class ArmingBook'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/plans/armings.py:136 [SCOPE-LATER] class ArmingBook',
+E     +     'src/trader/plans/book.py:104 [SCOPE-LATER] class PlanBook',
+E     +     'src/trader/plans/trigger.py:36 [SCOPE-LATER] class TriggerEngine',
+E     +     'src/trader/sys/service/model_channel.py:15 [SCOPE-NET] imports socket',
+E     +     'src/trader/sys/service/model_channel.py:265 [SCOPE-NET] calls '
+E     +     'sock_connect',
+E     +     'src/trader/sys/service/model_channel.py:277 [SCOPE-NET] calls '
+E     +     'sock_sendall',
+E     +     'src/trader/sys/service/model_channel.py:317 [SCOPE-NET] calls '
+E     +     'sock_sendall',
+E     +     "src/trader_domain/promotion_approval.py:133 [SCOPE-STREAM] literal 'POST'",
+E     +     "src/trader_domain/promotion_approval.py:145 [SCOPE-STREAM] literal 'POST'",
+E     + ]
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+tests/architecture/test_tripwires.py:448: in test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    assert _render(apply_grants(stream, allowed)) == []
+E   assert ["src/trader_domain/promotion_approval.py:133 [SCOPE-STREAM] literal 'POST'", "src/trader_domain/promotion_approval.py:145 [SCOPE-STREAM] literal 'POST'"] == []
+E     
+E     Left contains 2 more items, first extra item: "src/trader_domain/promotion_approval.py:133 [SCOPE-STREAM] literal 'POST'"
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     "src/trader_domain/promotion_approval.py:133 [SCOPE-STREAM] literal 'POST'",
+E     +     "src/trader_domain/promotion_approval.py:145 [SCOPE-STREAM] literal 'POST'",
+E     + ]
+_______________ test_packages_that_a_later_phase_owns_are_empty ________________
+tests/architecture/test_tripwires.py:1308: in test_packages_that_a_later_phase_owns_are_empty
+    assert _render(findings) == []
+E   AssertionError: assert ['trader/sys/scout/engine.py:1 [SCOPE-EMPTY] module in an empty package', 'trader/sys/scout/link.py:1 [SCOPE-EMPTY] module in an empty package', 'trader/sys/scout/main.py:1 [SCOPE-EMPTY] module in an empty package', 'trader_lab/chronos.py:1 [SCOPE-EMPTY] module in an empty package', 'trader_lab/finbert.py:1 [SCOPE-EMPTY] module in an empty package', 'trader_lab/model_worker.py:1 [SCOPE-EMPTY] module in an empty package'] == []
+E     
+E     Left contains 6 more items, first extra item: 'trader/sys/scout/engine.py:1 [SCOPE-EMPTY] module in an empty package'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'trader/sys/scout/engine.py:1 [SCOPE-EMPTY] module in an empty package',
+E     +     'trader/sys/scout/link.py:1 [SCOPE-EMPTY] module in an empty package',
+E     +     'trader/sys/scout/main.py:1 [SCOPE-EMPTY] module in an empty package',
+E     +     'trader_lab/chronos.py:1 [SCOPE-EMPTY] module in an empty package',
+E     +     'trader_lab/finbert.py:1 [SCOPE-EMPTY] module in an empty package',
+E     +     'trader_lab/model_worker.py:1 [SCOPE-EMPTY] module in an empty package',
+E     + ]
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader/sys/scout/engine.py:184 [VEN-1] unlisted branch in ScoutState.replace_universe', 'src/trader/sys/service/management_entry.py:312 [VEN-1] unlisted branch in protected_primary_trade'] == []
+E     
+E     Left contains 2 more items, first extra item: 'src/trader/sys/scout/engine.py:184 [VEN-1] unlisted branch in ScoutState.replace_universe'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/sys/scout/engine.py:184 [VEN-1] unlisted branch in '
+E     +     'ScoutState.replace_universe',
+E     +     'src/trader/sys/service/management_entry.py:312 [VEN-1] unlisted branch in '
+E     +     'protected_primary_trade',
+E     + ]
+_____ test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin _____
+tests/hardening/h3/test_tripwire_mutations.py:304: in test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+    tt.test_step_1b_scope_law_holds_in_src()  # the attacker's grant hides the finding
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/architecture/test_tripwires.py:393: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   assert ['src/trader/plans/armings.py:136 [SCOPE-LATER] class ArmingBook', 'src/trader/plans/book.py:104 [SCOPE-LATER] class PlanBook', 'src/trader/plans/trigger.py:36 [SCOPE-LATER] class TriggerEngine', 'src/trader/sys/service/model_channel.py:15 [SCOPE-NET] imports socket', 'src/trader/sys/service/model_channel.py:265 [SCOPE-NET] calls sock_connect', 'src/trader/sys/service/model_channel.py:277 [SCOPE-NET] calls sock_sendall', 'src/trader/sys/service/model_channel.py:317 [SCOPE-NET] calls sock_sendall', "src/trader_domain/promotion_approval.py:133 [SCOPE-STREAM] literal 'POST'", "src/trader_domain/promotion_approval.py:145 [SCOPE-STREAM] literal 'POST'"] == []
+E     
+E     Left contains 9 more items, first extra item: 'src/trader/plans/armings.py:136 [SCOPE-LATER] class ArmingBook'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/plans/armings.py:136 [SCOPE-LATER] class ArmingBook',
+E     +     'src/trader/plans/book.py:104 [SCOPE-LATER] class PlanBook',
+E     +     'src/trader/plans/trigger.py:36 [SCOPE-LATER] class TriggerEngine',
+E     +     'src/trader/sys/service/model_channel.py:15 [SCOPE-NET] imports socket',
+E     +     'src/trader/sys/service/model_channel.py:265 [SCOPE-NET] calls '
+E     +     'sock_connect',
+E     +     'src/trader/sys/service/model_channel.py:277 [SCOPE-NET] calls '
+E     +     'sock_sendall',
+E     +     'src/trader/sys/service/model_channel.py:317 [SCOPE-NET] calls '
+E     +     'sock_sendall',
+E     +     "src/trader_domain/promotion_approval.py:133 [SCOPE-STREAM] literal 'POST'",
+E     +     "src/trader_domain/promotion_approval.py:145 [SCOPE-STREAM] literal 'POST'",
+E     + ]
+_______________ test_run_row_is_killed_in_the_call_phase[M5-04] ________________
+tests/hardening/h5/test_mutation_round.py:80: in test_run_row_is_killed_in_the_call_phase
+    assert result.verdict == KILLED, result.describe()
+E   AssertionError: M5-04: BASELINE_RED (the baseline timed out)
+E     phase=before returncode=None timed_out=True failed_cases=0
+E     
+E   assert 'BASELINE_RED' == 'KILLED'
+E     
+E     - KILLED
+E     + BASELINE_RED
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03] ____________
+tests/hardening/h5/test_mutation_round.py:80: in test_run_row_is_killed_in_the_call_phase
+    assert result.verdict == KILLED, result.describe()
+E   AssertionError: NEW-E11-CF-03: BASELINE_RED (the baseline exited 1; tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),))
+E     phase=before returncode=1 timed_out=False failed_cases=10
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     ter_thread.WriterThread object at 0x7356cb6ca750>)
+E     parent = '64aa8e26c358264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2'
+E     decision = None
+E     dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...8264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+E     intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f..._id=None, budget_class=None, authority_size_factor=None, not_after_utc_ns=None, fire_ref_price=None, adapt_set_id=None)
+E     record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...quest_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c', tx2_boot_id='boot-1', sign_ts_ms=None)
+E     event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='82b90ab2f525093998d30053d66b049be1f86eced...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c')
+E     order = None
+E     prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7356caddcd50>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7356ca6af790>, _seal=<object object at 0x7356d2a17740>)
+E     
+E         def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+E             self,
+E             parent: str,
+E             decision: bytes | None,
+E             dispatch: bytes | None,
+E             intent: TradeIntent,
+E             record: DispatchRecord | None,
+E             event: ReservationEvent | None,
+E             order: OrderRecord | None = None,
+E             prepared: PreparedEntry | None = None,
+E         ) -> None:
+E             self._check()
+E             try:
+E                 self._publish_entry(
+E                     self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+E                 )
+E             except AuditWriteError:
+E                 raise
+E             except Exception as exc:
+E     >           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E     E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+E     
+E     src/trader/risk/durable_repository.py:197: AuditWriteError
+E     =========================== short test summary info ============================
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-host-reboot]
+E     10 failed in 26.03s
+E     
+E   assert 'BASELINE_RED' == 'KILLED'
+E     
+E     - KILLED
+E     + BASELINE_RED
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05] ____________
+tests/hardening/h5/test_mutation_round.py:80: in test_run_row_is_killed_in_the_call_phase
+    assert result.verdict == KILLED, result.describe()
+E   AssertionError: NEW-E11-CF-05: BASELINE_RED (the baseline exited 1; tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-host-reboot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),))
+E     phase=before returncode=1 timed_out=False failed_cases=10
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)
+E     ter_thread.WriterThread object at 0x72f55c10a750>)
+E     parent = '64aa8e26c358264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2'
+E     decision = None
+E     dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...8264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+E     intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f..._id=None, budget_class=None, authority_size_factor=None, not_after_utc_ns=None, fire_ref_price=None, adapt_set_id=None)
+E     record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...quest_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c', tx2_boot_id='boot-1', sign_ts_ms=None)
+E     event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='82b90ab2f525093998d30053d66b049be1f86eced...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c')
+E     order = None
+E     prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x72f5577c0d50>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x72f556f17810>, _seal=<object object at 0x72f55f3f3740>)
+E     
+E         def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+E             self,
+E             parent: str,
+E             decision: bytes | None,
+E             dispatch: bytes | None,
+E             intent: TradeIntent,
+E             record: DispatchRecord | None,
+E             event: ReservationEvent | None,
+E             order: OrderRecord | None = None,
+E             prepared: PreparedEntry | None = None,
+E         ) -> None:
+E             self._check()
+E             try:
+E                 self._publish_entry(
+E                     self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+E                 )
+E             except AuditWriteError:
+E                 raise
+E             except Exception as exc:
+E     >           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E     E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+E     
+E     src/trader/risk/durable_repository.py:197: AuditWriteError
+E     =========================== short test summary info ============================
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-same-kernel-boot]
+E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-host-reboot]
+E     10 failed in 25.10s
+E     
+E   assert 'BASELINE_RED' == 'KILLED'
+E     
+E     - KILLED
+E     + BASELINE_RED
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16] ____________
+tests/hardening/h5/test_mutation_round.py:80: in test_run_row_is_killed_in_the_call_phase
+    assert result.verdict == KILLED, result.describe()
+E   AssertionError: NEW-E11-CF-16: BASELINE_RED (the baseline exited 1; tests.unit.bus.test_outbox::test_consumer_failure_stops_before_ack_and_later_events did not pass: (('error', 'failed on setup with "pydantic_core._pydantic_core.ValidationError: 7 validation errors for TradeIntentRow\nlineage_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nplan_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nbudget_class\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nauthority_size_factor\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nnot_after_utc_ns\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nfire_ref_price\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nadapt_set_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"'),))
+E     phase=before returncode=1 timed_out=False failed_cases=1
+E     tests.unit.bus.test_outbox::test_consumer_failure_stops_before_ack_and_later_events: (('error', 'failed on setup with "pydantic_core._pydantic_core.ValidationError: 7 validation errors for TradeIntentRow\nlineage_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nplan_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nbudget_class\n  Extra input'),)
+E     ase_settings(tmp_path), wait_for_dead_holder=True)
+E             try:
+E                 value.journal.reserve(make_record())
+E     >           value.intents.receive(make_intent(book="LIVE"))
+E     
+E     tests/unit/bus/test_outbox.py:29: 
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     src/trader/store/repos/execution.py:403: in receive
+E         intent_row(intent, now(self.owner.clock))
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22',..._id=None, budget_class=None, authority_size_factor=None, not_after_utc_ns=None, fire_ref_price=None, adapt_set_id=None)
+E     timestamp = 1791504000000000000
+E     
+E         def intent_row(intent: TradeIntent, timestamp: int) -> TradeIntentRow:
+E             intent = intent_copy(intent)
+E             values = {name: getattr(intent, name) for name in TradeIntent.model_fields}
+E             for name in (
+E                 "origin",
+E                 "action",
+E                 "order_kind",
+E                 "time_in_force",
+E                 "margin_type_pref",
+E                 "timeframe",
+E                 "authority_kind",
+E             ):
+E                 value = values.pop(name)
+E                 values[name] = None if value is None else value.value
+E             for name in TradeIntentRow.money_fields:
+E                 values[name] = _money(getattr(intent, name))
+E             for name in ("sizing", "protection", "authority_scope"):
+E                 value = values.pop(name)
+E                 values[name + "_json"] = None if value is None else canonical_json(value)
+E             values["evidence_refs_json"] = canonical_json(values.pop("evidence_refs"))
+E             body = plain_object(intent)
+E     >       return TradeIntentRow.model_validate(
+E                 {
+E                     **values,
+E                     "venue_id": venue_of(intent.venue),
+E                     "intent_id": intent.intent_id,
+E                     "state": "RECEIVED",
+E                     "content_hash": content_hash(body),
+E                     "intent_json": canonical_json(body),
+E                     "revision": 1,
+E                     "ts_utc_ns": timestamp,
+E                 },
+E                 strict=True,
+E             )
+E     E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for TradeIntentRow
+E     E       lineage_id
+E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E     E       plan_id
+E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E     E       budget_class
+E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E     E       authority_size_factor
+E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E     E       not_after_utc_ns
+E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E     E       fire_ref_price
+E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E     E       adapt_set_id
+E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E     
+E     src/trader/store/repos/execution.py:94: ValidationError
+E     =========================== short test summary info ============================
+E     ERROR tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events
+E     1 error in 2.73s
+E     
+E   assert 'BASELINE_RED' == 'KILLED'
+E     
+E     - KILLED
+E     + BASELINE_RED
+______ test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01] _______
+tests/hardening/h5/test_mutation_round.py:80: in test_run_row_is_killed_in_the_call_phase
+    assert result.verdict == KILLED, result.describe()
+E   AssertionError: NEW-P5-RECOVERY-CASH-01: BASELINE_RED (after: the baseline exited 1; tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts did not pass: (('failure', 'trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED\nP5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "NativePaperFinancialUnavailableError"}]'),))
+E     phase=before returncode=0 timed_out=False failed_cases=0
+E     phase=mutant returncode=1 timed_out=False failed_cases=1
+E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'AssertionError: (\'PAPER_RECOVERY_CASH_JOIN_ACCEPTED_INVALID_HOLDS\', (\'missing_retained_hold\', \'mismatched_positive_amount\', \'mismatched_valid_paying_pool\'))\nassert not [\'missing_retained_hold\', \'mismatched_positive_amount\', \'mismatched_valid_paying_pool\']\nP5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "AssertionError"}]'),)
+E     sion=1, cut_json='{"a...locked=False, unified_wallet=None, pnl_usd_symbols=None), settlement_pool=None),), reference_equity=Fraction(10000, 1))
+E     
+E         def _cash_join_controls(
+E             observed: paper_recovery.NativePaperRecoveryObservation,
+E             projection: PaperNativeProjection,
+E         ) -> tuple[str, ...]:
+E             """Reject missing or economically mismatched hold DATA after real census.
+E         
+E             Keep the actual current reservation, native exposure and independently
+E             reconstructed cash requirement. No altered summary is installed or charged.
+E             """
+E             holds, requirements = observed.cash_holds, observed.cash_requirements
+E             assert len(holds) == 1
+E             hold = holds[0]
+E             assert isinstance(hold, CashHoldView)
+E             source = observed.history.risk
+E             assert source is not None
+E             original_source = source.model_dump_json()
+E             original_amount, original_pool = hold.native_amount, hold.paying_pool
+E         
+E             # Both altered values satisfy the real constructors' value contracts;
+E             # refusal must come from the original financial join, not a type fence.
+E             different_amount = hold.native_amount * 2
+E             assert different_amount.is_finite()
+E             assert different_amount > 0
+E             assert different_amount != hold.native_amount
+E             different_pool = replace(
+E                 hold.paying_pool, asset="USDC" if hold.paying_pool.asset != "USDC" else "USDT"
+E             )
+E             different_holds = (
+E                 ("missing_retained_hold", ()),
+E                 ("mismatched_positive_amount", (replace(hold, native_amount=different_amount),)),
+E                 ("mismatched_valid_paying_pool", (replace(hold, paying_pool=different_pool),)),
+E             )
+E             covers = paper_recovery._nonflat_covers(observed)
+E             accepted: list[str] = []
+E             for name, changed in different_holds:
+E                 try:
+E                     paper_recovery._nonflat_cash_join(
+E                         replace(observed, cash_holds=changed), projection, covers
+E                     )
+E                 except paper_recovery.NativePaperRecoveryHeldError as error:
+E                     assert error.args == ("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED",), (  # noqa: PT017 -- Collect all three returned money faults before failing the mutant.
+E                         name,
+E                         error.args,
+E                     )
+E                 else:
+E                     accepted.append(name)
+E             assert observed.cash_holds is holds
+E             assert observed.cash_requirements is requirements
+E             assert observed.cash_holds[0] is hold
+E             assert hold.native_amount == original_amount
+E             assert hold.paying_pool == original_pool
+E             assert source.model_dump_json() == original_source
+E             # One guard mutant must actually reach all three invalid financial inputs;
+E             # report the real accepted calls only after checking original cash custody.
+E     >       assert not accepted, ("PAPER_RECOVERY_CASH_JOIN_ACCEPTED_INVALID_HOLDS", tuple(accepted))
+E     E       AssertionError: ('PAPER_RECOVERY_CASH_JOIN_ACCEPTED_INVALID_HOLDS', ('missing_retained_hold', 'mismatched_positive_amount', 'mismatched_valid_paying_pool'))
+E     E       assert not ['missing_retained_hold', 'mismatched_positive_amount', 'mismatched_valid_paying_pool']
+E     E       P5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "AssertionError"}]
+E     
+E     tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:377: AssertionError
+E     ----------------------------- Captured stdout call -----------------------------
+E     P5-SEED-EFFECT-READ-START {"effects_window_ms": 90000, "old_shared_deadline_remaining_ms": 60897.564382, "protection_observation_ms": 11609.364099, "saved_read_ms": 68.320053, "settings_ms": 6446.422886, "submit_ms": 10977.841868}
+E     =========================== short test summary info ============================
+E     FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+E     1 failed in 90.97s (0:01:30)
+E     
+E     phase=after returncode=1 timed_out=False failed_cases=1
+E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED\nP5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "NativePaperFinancialUnavailableError"}]'),)
+E     ntent, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/sys/service/paper_execution.py:659: in submit
+E         return await self._retain(self._submit(intent, deadline_ns))
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/sys/service/paper_execution.py:634: in _retain
+E         result = await asyncio.shield(task)
+E                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/sys/service/paper_execution.py:676: in _submit
+E         return (await self._submit_result(intent, deadline_ns)).report
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/sys/service/paper_execution.py:682: in _submit_result
+E         result = await self._submit_captured_result(intent, deadline_ns)
+E                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/sys/service/paper_execution.py:697: in _submit_captured_result
+E         await self._observe_market(deadline_ns)
+E     src/trader/sys/service/paper_execution.py:578: in _observe_market
+E         result = await self._financial.observe_settings_market(
+E     src/trader/sys/service/paper_financial_source.py:2201: in observe_settings_market
+E         return await self._observe_market(runtime, deadline_ns=deadline_ns, route="SETTINGS")
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/sys/service/paper_financial_source.py:2272: in _observe_market
+E         raise outcome.error
+E     src/trader/sys/service/paper_financial_source.py:2501: in _run_market
+E         operation = await self._new_market_operation(pending)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     self = <trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x79b66c20be00>
+E     pending = _MarketPending(source=<weakref at 0x79b664738ae0; to 'trader.sys.service.paper_financial_source.NativePaperFinancialSo...tion=None, physical=None, installed=False, reaped=True, resources=None, proposed=None, primary=None), route='SETTINGS')
+E     
+E         async def _new_market_operation(self, pending: _MarketPending) -> _MarketOperation:
+E             _market_pending_current(self, pending)
+E             origin, _binding = _economic_bound(self)
+E             economic, caller, deadline, phase = (
+E                 pending.binding,
+E                 pending.caller,
+E                 pending.deadline_ns,
+E                 pending.phase,
+E             )
+E             resources = phase.resources
+E             if resources is None:
+E                 raise NativePaperFinancialUnavailableError("PAPER_MARKET_RETAINED_RESOURCES_REQUIRED")
+E             owner, engine, methods = _economic_actor(economic, source=self)
+E             repository = owner.repository
+E             snapshot = repository.read(RiskBook.PAPER)
+E             if snapshot is None:
+E                 raise NativePaperFinancialUnavailableError("PAPER_MARKET_ROOT_REQUIRED")
+E             read_source = await repository.capture_source_async(snapshot.stamp, deadline_ns=deadline)
+E             _market_pending_permission(self, pending)
+E             _economic_bound(self)
+E             _economic_actor(economic, source=self)
+E             _runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, configured = (
+E                 _runtime_capture(repository)
+E             )
+E             view = configured.capture()
+E             if view.activation is None or view.publication_id is None:
+E     >           raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E     E           trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+E     E           P5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "NativePaperFinancialUnavailableError"}]
+E     
+E     src/trader/sys/service/paper_financial_source.py:2432: NativePaperFinancialUnavailableError
+E     =========================== short test summary info ============================
+E     FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+E     1 failed in 26.91s
+E     
+E   assert 'BASELINE_RED' == 'KILLED'
+E     
+E     - KILLED
+E     + BASELINE_RED
+__________________ test_one_global_cap_is_not_four_venue_caps __________________
+tests/unit/scout/test_engine.py:110: in test_one_global_cap_is_not_four_venue_caps
+    assert len(body.rows) == 60
+E   AssertionError: assert 0 == 60
+E    +  where 0 = len(())
+E    +    where () = SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X000USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X001USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X002USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X003USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X004USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X005USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X006USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X007USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X008USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X009USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X010USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X011USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X012USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X013USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X014USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X015USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X016USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X017USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X018USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X019USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X000USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X001USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X002USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X003USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X004USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X005USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X006USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X007USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X008USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X009USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X010USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X011USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X012USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X013USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X014USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X015USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X016USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X017USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X018USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='X019USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X000USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X001USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X002USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X003USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X004USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X005USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X006USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X007USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X008USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X009USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X010USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X011USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X012USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X013USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X014USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X015USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X016USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X017USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X018USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='X019USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X000USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X001USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X002USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X003USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X004USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X005USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X006USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X007USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X008USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X009USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X010USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X011USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X012USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X013USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X014USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X015USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X016USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X017USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X018USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='X019USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False)), venues=(VenueClock(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, as_of_exch_ms=1800000000000, health=<ScoutHealth.AVAILABLE: 'AVAILABLE'>), VenueClock(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, as_of_exch_ms=1800000000000, health=<ScoutHealth.AVAILABLE: 'AVAILABLE'>), VenueClock(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, as_of_exch_ms=1800000000000, health=<ScoutHealth.AVAILABLE: 'AVAILABLE'>), VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000000000, health=<ScoutHealth.AVAILABLE: 'AVAILABLE'>)), breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None), families=(FamilyData(family=<ScanFamily.CRYPTO: 'CRYPTO'>, members=80, fresh=0, breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None)), FamilyData(family=<ScanFamily.TRADFI: 'TRADFI'>, members=0, fresh=0, breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None)))).rows
+__________ test_same_symbol_on_two_venues_keeps_both_original_prices ___________
+tests/unit/scout/test_engine.py:125: in test_same_symbol_on_two_venues_keeps_both_original_prices
+    assert {(row.key, row.close) for row in body.rows} == {
+E   AssertionError: assert set() == {(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), Decimal('1.000000000123456789')), (InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT'), Decimal('2'))}
+E     
+E     Extra items in the right set:
+E     (InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), Decimal('1.000000000123456789'))
+E     (InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT'), Decimal('2'))
+E     
+E     Full diff:
+E     + set()
+E     - {
+E     -     (
+E     -         InstrumentKey(
+E     -             segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+E     -             symbol='ALTUSDT',
+E     -         ),
+E     -         Decimal('2'),
+E     -     ),
+E     -     (
+E     -         InstrumentKey(
+E     -             segment=<ContractVenue.USD_M: 'USD_M'>,
+E     -             symbol='ALTUSDT',
+E     -         ),
+E     -         Decimal('1.000000000123456789'),
+E     -     ),
+E     - }
+_ test_a_venue_uses_its_own_offset_and_the_global_breadth_uses_all_fresh_rows __
+tests/unit/scout/test_engine.py:149: in test_a_venue_uses_its_own_offset_and_the_global_breadth_uses_all_fresh_rows
+    assert [row.key for row in body.rows] == [BINANCE]
+E   AssertionError: assert [] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')]
+E     
+E     Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     InstrumentKey(
+E     -         segment=<ContractVenue.USD_M: 'USD_M'>,
+E     -         symbol='ALTUSDT',
+E     -     ),
+E     - ]
+___ test_missing_venue_clock_never_borrows_publication_or_other_venue_clock ____
+tests/unit/scout/test_engine.py:162: in test_missing_venue_clock_never_borrows_publication_or_other_venue_clock
+    assert [row.key for row in body.rows] == [BINANCE]
+E   AssertionError: assert [] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')]
+E     
+E     Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     InstrumentKey(
+E     -         segment=<ContractVenue.USD_M: 'USD_M'>,
+E     -         symbol='ALTUSDT',
+E     -     ),
+E     - ]
+______ test_actual_gap_and_universe_retirement_clear_only_their_own_venue ______
+tests/unit/scout/test_engine.py:251: in test_actual_gap_and_universe_retirement_clear_only_their_own_venue
+    assert [row.key for row in body.rows] == [BYBIT]
+E   AssertionError: assert [] == [InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT')]
+E     
+E     Right contains one more item: InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT')
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     InstrumentKey(
+E     -         segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+E     -         symbol='ALTUSDT',
+E     -     ),
+E     - ]
+__________ test_universe_and_coordinates_detach_caller_owned_mappings __________
+tests/unit/scout/test_engine.py:269: in test_universe_and_coordinates_detach_caller_owned_mappings
+    assert len(body.rows) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = len(())
+E    +    where () = SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False),), venues=(VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000000000, health=<ScoutHealth.AVAILABLE: 'AVAILABLE'>),), breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None), families=(FamilyData(family=<ScanFamily.CRYPTO: 'CRYPTO'>, members=1, fresh=0, breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None)), FamilyData(family=<ScanFamily.TRADFI: 'TRADFI'>, members=0, fresh=0, breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None)))).rows
+____ test_unseen_members_remain_coverage_without_invented_price_or_breadth _____
+tests/unit/scout/test_engine.py:280: in test_unseen_members_remain_coverage_without_invented_price_or_breadth
+    assert len(body.rows) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = len(())
+E    +    where () = SnapshotBody(top_n=1, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT'), family=<ScanFamily.TRADFI: 'TRADFI'>, feature_state=<FeatureState.MISSING: 'MISSING'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False)), venues=(VenueClock(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, as_of_exch_ms=1800000000000, health=<ScoutHealth.AVAILABLE: 'AVAILABLE'>), VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000000000, health=<ScoutHealth.AVAILABLE: 'AVAILABLE'>)), breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None), families=(FamilyData(family=<ScanFamily.CRYPTO: 'CRYPTO'>, members=1, fresh=0, breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None)), FamilyData(family=<ScanFamily.TRADFI: 'TRADFI'>, members=1, fresh=0, breadth=BreadthData(rising=0, falling=0, known=0, share_rising=None)))).rows
+____ test_original_projection_roundtrips_in_one_canonical_big_endian_frame _____
+tests/unit/scout/test_link.py:58: in test_original_projection_roundtrips_in_one_canonical_big_endian_frame
+    assert len({row.key for row in restored.body.rows}) == 2
+E   assert 0 == 2
+E    +  where 0 = len(set())
+________ test_core_refuses_unknown_fields_at_every_transport_layer[row] ________
+tests/unit/scout/test_link.py:74: in test_core_refuses_unknown_fields_at_every_transport_layer
+    rows[0]["unknown"] = True
+    ^^^^^^^
+E   IndexError: list index out of range
+____________ test_noncanonical_or_duplicate_json_is_refused_at_core ____________
+tests/unit/scout/test_link.py:104: in test_noncanonical_or_duplicate_json_is_refused_at_core
+    with pytest.raises(ValueError, match=r"duplicate|Duplicate"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'duplicate|Duplicate'
+E     Actual message: 'a key occurs twice in one object'
+_____ test_real_payload_variant_and_instrument_joins_are_validated[venue] ______
+tests/unit/scout/test_link.py:172: in test_real_payload_variant_and_instrument_joins_are_validated
+    rows[0]["venue"] = "KRAKEN"
+    ^^^^^^^
+E   IndexError: list index out of range
+___ test_real_payload_variant_and_instrument_joins_are_validated[duplicate] ____
+tests/unit/scout/test_link.py:174: in test_real_payload_variant_and_instrument_joins_are_validated
+    rows.append(dict(rows[0]))
+                     ^^^^^^^
+E   IndexError: list index out of range
+=========================== short test summary info ============================
+ERROR tests/unit/scout/test_main.py - Failed: 'asyncio' not found in `markers...
+FAILED tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+FAILED tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/architecture/test_process_boundaries.py::test_the_domain_and_each_satellite_keep_their_boundary_on_their_own[trader_lab]
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+FAILED tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]
+FAILED tests/unit/scout/test_engine.py::test_one_global_cap_is_not_four_venue_caps
+FAILED tests/unit/scout/test_engine.py::test_same_symbol_on_two_venues_keeps_both_original_prices
+FAILED tests/unit/scout/test_engine.py::test_a_venue_uses_its_own_offset_and_the_global_breadth_uses_all_fresh_rows
+FAILED tests/unit/scout/test_engine.py::test_missing_venue_clock_never_borrows_publication_or_other_venue_clock
+FAILED tests/unit/scout/test_engine.py::test_actual_gap_and_universe_retirement_clear_only_their_own_venue
+FAILED tests/unit/scout/test_engine.py::test_universe_and_coordinates_detach_caller_owned_mappings
+FAILED tests/unit/scout/test_engine.py::test_unseen_members_remain_coverage_without_invented_price_or_breadth
+FAILED tests/unit/scout/test_link.py::test_original_projection_roundtrips_in_one_canonical_big_endian_frame
+FAILED tests/unit/scout/test_link.py::test_core_refuses_unknown_fields_at_every_transport_layer[row]
+FAILED tests/unit/scout/test_link.py::test_noncanonical_or_duplicate_json_is_refused_at_core
+FAILED tests/unit/scout/test_link.py::test_real_payload_variant_and_instrument_joins_are_validated[venue]
+FAILED tests/unit/scout/test_link.py::test_real_payload_variant_and_instrument_joins_are_validated[duplicate]
+29 failed, 2937 passed, 1 error in 8328.76s (2:18:48)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T13:44:26.325262+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 542656, "steps": {"snapshot": {"exit": 0, "seconds": 46.2, "tail": "{\"files\": 3029, \"directories\": 225, \"skipped\": 0}", "files": 3029, "directories": 225, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8336.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "failed": 29, "passed": 2937}, "deselected": 0, "failures": [{"id": "tests/unit/scout/test_main.py", "kind": "collect", "fingerprint": "cba60d797c4b17762e2be7829f5f9e3d882ce82ec7c0de06d0c99037870eee9b", "lines": ["'asyncio' not found in `markers` configuration option"]}, {"id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter", "kind": "failed", "fingerprint": "441f060b89d5f127aa8b1f141f8a73140067244d89fe94b221b91a90ded596f3", "lines": ["E   AssertionError: Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         assert result_code==0,(result_code,out,err,wiring.results)", "E                ^^^^^^^^^^^^^^", "E     AssertionError: (4, '', 'error: unexpected TypeError; nothing was stored or sent\\n', [])", "E", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    path."]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "6dc5b7a3af3669edbab0cff54d6048e43cb75cee793f2eb176294027a3dcf6f8", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 913 files, 9872 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle KEPT", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database KEPT", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports BROKEN", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans BROKEN", "E     AR-P-11: position management imports only its own package and L0 ports KEPT", "E", "E     Contracts: 31 kept, 2 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-P-10: intelligence imports only its own package and L0 ports", "E     ---------------------------------------------------------------", "E", "E     trader.intel is not allowed to import trader.marketdata:", "E", "E     -   trader.intel.scan_projection -> trader.marketdata.state (l.23)", "E", "E", "E     OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.", "E", "E     AR-P-10: only the service composes intelligence and plans", "E     ---------------------------------------------------------", "E", "E     trader.agent.brain.news_materials is not allowed to import trader.intel.news_sentiment:", "E", "E     -   trader.agent.brain.news_materials -> trader.intel.news_sentiment (l.17)", "E", "E", "E     OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.", "E", "E     LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_ctl\":", "E", "E   assert 1 == 0", "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service", "kind": "failed", "fingerprint": "1cb1e58ac2a1c1a31d026770efc22acdcebb15118fb6c024cd4bc9667cb071e4", "lines": ["E   AssertionError: trader.sys.scout", "E   assert False", "E    +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier", "kind": "failed", "fingerprint": "67d1b1aee6aac13d23947fe75f9608c4df5d2267e9d86e0022bb54a2c6a42acc", "lines": ["E   AssertionError: trader.sys.scout", "E   assert False", "E    +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "d3b4204b2b7b358e69eca6ee78456895a5bcfcec65aae98bd483c03f38b985a3", "lines": ["E   AssertionError: assert ['src/trader_lab/chronos.py:N [IMP-3] torch: no installed distribution provides it', 'src/trader_lab/chronos.py:N [IMP-3] transformers: no installed distribution provides it', 'src/trader_lab/chronos.py:N [IMP-3] chronos: no installed distribution provides it', 'src/trader_lab/chronos.py:N [IMP-3] safetensors: no installed distribution provides it', 'src/trader_lab/finbe", "E", "E     Left contains 7 more items, first extra item: 'src/trader_lab/chronos.py:N [IMP-3] torch: no installed distribution provides it'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_lab/chronos.py:N [IMP-3] torch: no installed distribution '", "E     +     'provides it',", "E     +     'src/trader_lab/chronos.py:N [IMP-3] transformers: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader_lab/chronos.py:N [IMP-3] chronos: no installed distribution '", "E     +     'provides it',", "E     +     'src/trader_lab/chronos.py:N [IMP-3] safetensors: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader_lab/finbert.py:N [IMP-3] torch: no installed distribution '", "E     +     'provides it',", "E     +     'src/trader_lab/finbert.py:N [IMP-3] transformers: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader_lab/finbert.py:N [IMP-3] safetensors: no installed '", "E     +     'distribution provides it',", "E     + ]"]}, {"id": "tests/architecture/test_process_boundaries.py::test_the_domain_and_each_satellite_keep_their_boundary_on_their_own[trader_lab]", "kind": "failed", "fingerprint": "d3b4204b2b7b358e69eca6ee78456895a5bcfcec65aae98bd483c03f38b985a3", "lines": ["E   AssertionError: assert ['src/trader_lab/chronos.py:N [IMP-3] torch: no installed distribution provides it', 'src/trader_lab/chronos.py:N [IMP-3] transformers: no installed distribution provides it', 'src/trader_lab/chronos.py:N [IMP-3] chronos: no installed distribution provides it', 'src/trader_lab/chronos.py:N [IMP-3] safetensors: no installed distribution provides it', 'src/trader_lab/finbe", "E", "E     Left contains 7 more items, first extra item: 'src/trader_lab/chronos.py:N [IMP-3] torch: no installed distribution provides it'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_lab/chronos.py:N [IMP-3] torch: no installed distribution '", "E     +     'provides it',", "E     +     'src/trader_lab/chronos.py:N [IMP-3] transformers: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader_lab/chronos.py:N [IMP-3] chronos: no installed distribution '", "E     +     'provides it',", "E     +     'src/trader_lab/chronos.py:N [IMP-3] safetensors: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader_lab/finbert.py:N [IMP-3] torch: no installed distribution '", "E     +     'provides it',", "E     +     'src/trader_lab/finbert.py:N [IMP-3] transformers: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader_lab/finbert.py:N [IMP-3] safetensors: no installed '", "E     +     'distribution provides it',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "93a194da8f81425439d0c7deefb1c1cde9857dd0771fa0ee4a1aeacaa4f3724f", "lines": ["E   AssertionError: assert ['src/trader/sys/service/model_channel.py:N [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'] == []", "E", "E     Left contains one more item: 'src/trader/sys/service/model_channel.py:N [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/sys/service/model_channel.py:N [ENC-2] os.fdopen(): mode is '", "E     +     'not a literal and no encoding is given',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "f465c9de346e7a9d43040b8b2f4535780270a6f6074539084da8079420ba40ce", "lines": ["E   assert ['src/trader/plans/armings.py:N [SCOPE-LATER] class ArmingBook', 'src/trader/plans/book.py:N [SCOPE-LATER] class PlanBook', 'src/trader/plans/trigger.py:N [SCOPE-LATER] class TriggerEngine', 'src/trader/sys/service/model_channel.py:N [SCOPE-NET] imports socket', 'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls sock_connect', 'src/trader/sys/service/model_channel.py:N [SCOPE-", "E", "E     Left contains 9 more items, first extra item: 'src/trader/plans/armings.py:N [SCOPE-LATER] class ArmingBook'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/plans/armings.py:N [SCOPE-LATER] class ArmingBook',", "E     +     'src/trader/plans/book.py:N [SCOPE-LATER] class PlanBook',", "E     +     'src/trader/plans/trigger.py:N [SCOPE-LATER] class TriggerEngine',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] imports socket',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_connect',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_sendall',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_sendall',", "E     +     \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\",", "E     +     \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\",", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "13c223f77633fd8e55921c72d4143db49306ca65a520b6a3d5bb5e702b418672", "lines": ["E   assert [\"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\", \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\"] == []", "E", "E     Left contains 2 more items, first extra item: \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\",", "E     +     \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\",", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty", "kind": "failed", "fingerprint": "20d9a8199c78c2aeda76d3b1bed602bdd55eda7f9f55eb94b158f9bed74cd3cc", "lines": ["E   AssertionError: assert ['trader/sys/scout/engine.py:N [SCOPE-EMPTY] module in an empty package', 'trader/sys/scout/link.py:N [SCOPE-EMPTY] module in an empty package', 'trader/sys/scout/main.py:N [SCOPE-EMPTY] module in an empty package', 'trader_lab/chronos.py:N [SCOPE-EMPTY] module in an empty package', 'trader_lab/finbert.py:N [SCOPE-EMPTY] module in an empty package', 'trader_lab/model_wor", "E", "E     Left contains 6 more items, first extra item: 'trader/sys/scout/engine.py:N [SCOPE-EMPTY] module in an empty package'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'trader/sys/scout/engine.py:N [SCOPE-EMPTY] module in an empty package',", "E     +     'trader/sys/scout/link.py:N [SCOPE-EMPTY] module in an empty package',", "E     +     'trader/sys/scout/main.py:N [SCOPE-EMPTY] module in an empty package',", "E     +     'trader_lab/chronos.py:N [SCOPE-EMPTY] module in an empty package',", "E     +     'trader_lab/finbert.py:N [SCOPE-EMPTY] module in an empty package',", "E     +     'trader_lab/model_worker.py:N [SCOPE-EMPTY] module in an empty package',", "E     + ]"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "94df778f148f374b8aa3e88f98f81e264e75ec22ac0c0e3db922c7221c23f9b9", "lines": ["E   AssertionError: assert ['src/trader/sys/scout/engine.py:N [VEN-1] unlisted branch in ScoutState.replace_universe', 'src/trader/sys/service/management_entry.py:N [VEN-1] unlisted branch in protected_primary_trade'] == []", "E", "E     Left contains 2 more items, first extra item: 'src/trader/sys/scout/engine.py:N [VEN-1] unlisted branch in ScoutState.replace_universe'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/sys/scout/engine.py:N [VEN-1] unlisted branch in '", "E     +     'ScoutState.replace_universe',", "E     +     'src/trader/sys/service/management_entry.py:N [VEN-1] unlisted branch in '", "E     +     'protected_primary_trade',", "E     + ]"]}, {"id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin", "kind": "failed", "fingerprint": "f465c9de346e7a9d43040b8b2f4535780270a6f6074539084da8079420ba40ce", "lines": ["E   assert ['src/trader/plans/armings.py:N [SCOPE-LATER] class ArmingBook', 'src/trader/plans/book.py:N [SCOPE-LATER] class PlanBook', 'src/trader/plans/trigger.py:N [SCOPE-LATER] class TriggerEngine', 'src/trader/sys/service/model_channel.py:N [SCOPE-NET] imports socket', 'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls sock_connect', 'src/trader/sys/service/model_channel.py:N [SCOPE-", "E", "E     Left contains 9 more items, first extra item: 'src/trader/plans/armings.py:N [SCOPE-LATER] class ArmingBook'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/plans/armings.py:N [SCOPE-LATER] class ArmingBook',", "E     +     'src/trader/plans/book.py:N [SCOPE-LATER] class PlanBook',", "E     +     'src/trader/plans/trigger.py:N [SCOPE-LATER] class TriggerEngine',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] imports socket',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_connect',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_sendall',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_sendall',", "E     +     \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\",", "E     +     \"src/trader_domain/promotion_approval.py:N [SCOPE-STREAM] literal 'POST'\",", "E     + ]"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]", "kind": "failed", "fingerprint": "6e3204a353defaec6bb2ba7f199ec17e1aab03330b2edbfe1a502333950598d9", "lines": ["E   AssertionError: M5-04: BASELINE_RED (the baseline timed out)", "E     phase=before returncode=None timed_out=True failed_cases=0", "E", "E   assert 'BASELINE_RED' == 'KILLED'", "E", "E     - KILLED", "E     + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03]", "kind": "failed", "fingerprint": "f64dbc57c43458a0f0a087c73ac8fdb826cee607b37b643e84cd1321fc2b2d40", "lines": ["E   AssertionError: NEW-E11-CF-03: BASELINE_RED (the baseline exited 1; tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journa", "E     phase=before returncode=1 timed_out=False failed_cases=10", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     ter_thread.WriterThread object at 0x?>)", "E     parent = '64aa8e26c358264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2'", "E     decision = None", "E     dispatch = b'{\"head\":\"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23\",\"ledger_items\":[[0,{\"binding\":{\"book\":\"LI...8264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2\",\"receipts\":[],\"records\":[],\"revision\":3,\"states\":null,\"step\":1}'", "E     intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f..._id=None, budget_class=None, authority_size_factor=None, not_after_utc_ns=None, fire_ref_price=None, adapt_set_id=None)", "E     record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...quest_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c', tx2_boot_id='boot-1', sign_ts_ms=None)", "E     event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='82b90ab2f525093998d30053d66b049be1f86eced...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c')", "E     order = None", "E     prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x?>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x?>, _seal=<object object at 0x?>)", "E", "E         def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.", "E             self,", "E             parent: str,", "E             decision: bytes | None,", "E             dispatch: bytes | None,", "E             intent: TradeIntent,", "E             record: DispatchRecord | None,", "E             event: ReservationEvent | None,", "E             order: OrderRecord | None = None,", "E             prepared: PreparedEntry | None = None,", "E         ) -> None:", "E             self._check()", "E             try:", "E                 self._publish_entry(", "E                     self._writer, parent, decision, dispatch, intent, record, event, order, prepared", "E                 )", "E             except AuditWriteError:", "E                 raise", "E             except Exception as exc:", "E     >           raise AuditWriteError(\"native FULL entry Store did not commit\") from exc", "E     E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit", "E", "E     src/trader/risk/durable_repository.py:N: AuditWriteError", "E     =========================== short test summary info ============================", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-host-reboot]", "E     10 failed in 26.03s", "E", "E   assert 'BASELINE_RED' == 'KILLED'", "E", "E     - KILLED", "E     + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05]", "kind": "failed", "fingerprint": "c02e85c3ef43c2489b87cac31f9fed9c7a452e9d0f019fc267845206bdb823f6", "lines": ["E   AssertionError: NEW-E11-CF-05: BASELINE_RED (the baseline exited 1; tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot] did not pass: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),); tests.unit.execution.test_crash_points::test_crash_at_every_journa", "E     phase=before returncode=1 timed_out=False failed_cases=10", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     tests.unit.execution.test_crash_points::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]: (('failure', 'trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit'),)", "E     ter_thread.WriterThread object at 0x?>)", "E     parent = '64aa8e26c358264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2'", "E     decision = None", "E     dispatch = b'{\"head\":\"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23\",\"ledger_items\":[[0,{\"binding\":{\"book\":\"LI...8264192c7dcdc4e8954b4a4d19efbc48a4e7ea34cf6783cce0dd2\",\"receipts\":[],\"records\":[],\"revision\":3,\"states\":null,\"step\":1}'", "E     intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f..._id=None, budget_class=None, authority_size_factor=None, not_after_utc_ns=None, fire_ref_price=None, adapt_set_id=None)", "E     record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...quest_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c', tx2_boot_id='boot-1', sign_ts_ms=None)", "E     event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='82b90ab2f525093998d30053d66b049be1f86eced...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c')", "E     order = None", "E     prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x?>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x?>, _seal=<object object at 0x?>)", "E", "E         def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.", "E             self,", "E             parent: str,", "E             decision: bytes | None,", "E             dispatch: bytes | None,", "E             intent: TradeIntent,", "E             record: DispatchRecord | None,", "E             event: ReservationEvent | None,", "E             order: OrderRecord | None = None,", "E             prepared: PreparedEntry | None = None,", "E         ) -> None:", "E             self._check()", "E             try:", "E                 self._publish_entry(", "E                     self._writer, parent, decision, dispatch, intent, record, event, order, prepared", "E                 )", "E             except AuditWriteError:", "E                 raise", "E             except Exception as exc:", "E     >           raise AuditWriteError(\"native FULL entry Store did not commit\") from exc", "E     E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit", "E", "E     src/trader/risk/durable_repository.py:N: AuditWriteError", "E     =========================== short test summary info ============================", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2a-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-2b-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-same-kernel-boot]", "E     FAILED tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-C-host-reboot]", "E     10 failed in 25.10s", "E", "E   assert 'BASELINE_RED' == 'KILLED'", "E", "E     - KILLED", "E     + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16]", "kind": "failed", "fingerprint": "fa57fcade28da25347dc275c18d1369dab88f590c7f13bf8a1edb445cfba8f00", "lines": ["E   AssertionError: NEW-E11-CF-16: BASELINE_RED (the baseline exited 1; tests.unit.bus.test_outbox::test_consumer_failure_stops_before_ack_and_later_events did not pass: (('error', 'failed on setup with \"pydantic_core._pydantic_core.ValidationError: 7 validation errors for TradeIntentRow\\nlineage_id\\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\\n  ", "E     phase=before returncode=1 timed_out=False failed_cases=1", "E     tests.unit.bus.test_outbox::test_consumer_failure_stops_before_ack_and_later_events: (('error', 'failed on setup with \"pydantic_core._pydantic_core.ValidationError: 7 validation errors for TradeIntentRow\\nlineage_id\\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbid", "E     ase_settings(tmp_path), wait_for_dead_holder=True)", "E             try:", "E                 value.journal.reserve(make_record())", "E     >           value.intents.receive(make_intent(book=\"LIVE\"))", "E", "E     tests/unit/bus/test_outbox.py:N:", "E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E     src/trader/store/repos/execution.py:N: in receive", "E         intent_row(intent, now(self.owner.clock))", "E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E     intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22',..._id=None, budget_class=None, authority_size_factor=None, not_after_utc_ns=None, fire_ref_price=None, adapt_set_id=None)", "E     timestamp = 1791504000000000000", "E", "E         def intent_row(intent: TradeIntent, timestamp: int) -> TradeIntentRow:", "E             intent = intent_copy(intent)", "E             values = {name: getattr(intent, name) for name in TradeIntent.model_fields}", "E             for name in (", "E                 \"origin\",", "E                 \"action\",", "E                 \"order_kind\",", "E                 \"time_in_force\",", "E                 \"margin_type_pref\",", "E                 \"timeframe\",", "E                 \"authority_kind\",", "E             ):", "E                 value = values.pop(name)", "E                 values[name] = None if value is None else value.value", "E             for name in TradeIntentRow.money_fields:", "E                 values[name] = _money(getattr(intent, name))", "E             for name in (\"sizing\", \"protection\", \"authority_scope\"):", "E                 value = values.pop(name)", "E                 values[name + \"_json\"] = None if value is None else canonical_json(value)", "E             values[\"evidence_refs_json\"] = canonical_json(values.pop(\"evidence_refs\"))", "E             body = plain_object(intent)", "E     >       return TradeIntentRow.model_validate(", "E                 {", "E                     **values,", "E                     \"venue_id\": venue_of(intent.venue),", "E                     \"intent_id\": intent.intent_id,", "E                     \"state\": \"RECEIVED\",", "E                     \"content_hash\": content_hash(body),", "E                     \"intent_json\": canonical_json(body),", "E                     \"revision\": 1,", "E                     \"ts_utc_ns\": timestamp,", "E                 },", "E                 strict=True,", "E             )", "E     E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for TradeIntentRow", "E     E       lineage_id", "E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E     E       plan_id", "E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E     E       budget_class", "E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E     E       authority_size_factor", "E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E     E       not_after_utc_ns", "E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E     E       fire_ref_price", "E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E     E       adapt_set_id", "E     E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E     E           For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E", "E     src/trader/store/repos/execution.py:N: ValidationError", "E     =========================== short test summary info ============================", "E     ERROR tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events", "E     1 error in 2.73s", "E", "E   assert 'BASELINE_RED' == 'KILLED'"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]", "kind": "failed", "fingerprint": "19eedcea9eb16851dea030529d5cc80786e5c8855761399e8d72faf592f0dce4", "lines": ["E   AssertionError: NEW-P5-RECOVERY-CASH-01: BASELINE_RED (after: the baseline exited 1; tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts did not pass: (('failure', 'trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED\\nP5-NONFLAT-RECOVERY-DEBT [{\"g", "E     phase=before returncode=0 timed_out=False failed_cases=0", "E     phase=mutant returncode=1 timed_out=False failed_cases=1", "E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'AssertionError: (\\'PAPER_RECOVERY_CASH_JOIN_ACCEPTED_INVALID_HOLDS\\', (\\'missing_retained_hold\\', \\'mismatched_positive_amount\\', \\'mismatched_valid_paying_pool\\'))\\nassert not [\\'missing_retained_hold\\', \\'mismatched_positive_amount\\', \\'mism", "E     sion=1, cut_json='{\"a...locked=False, unified_wallet=None, pnl_usd_symbols=None), settlement_pool=None),), reference_equity=Fraction(10000, 1))", "E", "E         def _cash_join_controls(", "E             observed: paper_recovery.NativePaperRecoveryObservation,", "E             projection: PaperNativeProjection,", "E         ) -> tuple[str, ...]:", "E             \"\"\"Reject missing or economically mismatched hold DATA after real census.", "E", "E             Keep the actual current reservation, native exposure and independently", "E             reconstructed cash requirement. No altered summary is installed or charged.", "E             \"\"\"", "E             holds, requirements = observed.cash_holds, observed.cash_requirements", "E             assert len(holds) == 1", "E             hold = holds[0]", "E             assert isinstance(hold, CashHoldView)", "E             source = observed.history.risk", "E             assert source is not None", "E             original_source = source.model_dump_json()", "E             original_amount, original_pool = hold.native_amount, hold.paying_pool", "E", "E             # Both altered values satisfy the real constructors' value contracts;", "E             # refusal must come from the original financial join, not a type fence.", "E             different_amount = hold.native_amount * 2", "E             assert different_amount.is_finite()", "E             assert different_amount > 0", "E             assert different_amount != hold.native_amount", "E             different_pool = replace(", "E                 hold.paying_pool, asset=\"USDC\" if hold.paying_pool.asset != \"USDC\" else \"USDT\"", "E             )", "E             different_holds = (", "E                 (\"missing_retained_hold\", ()),", "E                 (\"mismatched_positive_amount\", (replace(hold, native_amount=different_amount),)),", "E                 (\"mismatched_valid_paying_pool\", (replace(hold, paying_pool=different_pool),)),", "E             )", "E             covers = paper_recovery._nonflat_covers(observed)", "E             accepted: list[str] = []", "E             for name, changed in different_holds:", "E                 try:", "E                     paper_recovery._nonflat_cash_join(", "E                         replace(observed, cash_holds=changed), projection, covers", "E                     )", "E                 except paper_recovery.NativePaperRecoveryHeldError as error:", "E                     assert error.args == (\"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED\",), (  # noqa: PT017 -- Collect all three returned money faults before failing the mutant.", "E                         name,", "E                         error.args,", "E                     )", "E                 else:", "E                     accepted.append(name)", "E             assert observed.cash_holds is holds", "E             assert observed.cash_requirements is requirements", "E             assert observed.cash_holds[0] is hold", "E             assert hold.native_amount == original_amount", "E             assert hold.paying_pool == original_pool", "E             assert source.model_dump_json() == original_source", "E             # One guard mutant must actually reach all three invalid financial inputs;", "E             # report the real accepted calls only after checking original cash custody.", "E     >       assert not accepted, (\"PAPER_RECOVERY_CASH_JOIN_ACCEPTED_INVALID_HOLDS\", tuple(accepted))", "E     E       AssertionError: ('PAPER_RECOVERY_CASH_JOIN_ACCEPTED_INVALID_HOLDS', ('missing_retained_hold', 'mismatched_positive_amount', 'mismatched_valid_paying_pool'))", "E     E       assert not ['missing_retained_hold', 'mismatched_positive_amount', 'mismatched_valid_paying_pool']", "E     E       P5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NOT_REACHED\", \"type\": \"AssertionError\"}]", "E", "E     tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:N: AssertionError", "E     ----------------------------- Captured stdout call -----------------------------", "E     P5-SEED-EFFECT-READ-START {\"effects_window_ms\": 90000, \"old_shared_deadline_remaining_ms\": 60897.564382, \"protection_observation_ms\": 11609.364099, \"saved_read_ms\": 68.320053, \"settings_ms\": 6446.422886, \"submit_ms\": 10977.841868}", "E     =========================== short test summary info ============================", "E     FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts", "E     1 failed in 90.97s (0:01:30)", "E", "E     phase=after returncode=1 timed_out=False failed_cases=1", "E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED\\nP5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NOT_REACHED\", \"type\": \"NativePaperFinancialUnavailableError\"}", "E     ntent, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     src/trader/sys/service/paper_execution.py:N: in submit", "E         return await self._retain(self._submit(intent, deadline_ns))", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     src/trader/sys/service/paper_execution.py:N: in _retain"]}, {"id": "tests/unit/scout/test_engine.py::test_one_global_cap_is_not_four_venue_caps", "kind": "failed", "fingerprint": "1be97fea5f19be5f844b8d0cfa9c6d52331c826287f8fd03a5bb27c15a5c7d43", "lines": ["E   AssertionError: assert 0 == 60", "E    +  where 0 = len(())", "E    +    where () = SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='X000USDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, sy"]}, {"id": "tests/unit/scout/test_engine.py::test_same_symbol_on_two_venues_keeps_both_original_prices", "kind": "failed", "fingerprint": "f80dd18dade52b0056df697c3209fb46d69bf1c1440ef772c7df1873ea96b5bd", "lines": ["E   AssertionError: assert set() == {(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), Decimal('1.000000000123456789')), (InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT'), Decimal('2'))}", "E", "E     Extra items in the right set:", "E     (InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), Decimal('1.000000000123456789'))", "E     (InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT'), Decimal('2'))", "E", "E     Full diff:", "E     + set()", "E     - {", "E     -     (", "E     -         InstrumentKey(", "E     -             segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>,", "E     -             symbol='ALTUSDT',", "E     -         ),", "E     -         Decimal('2'),", "E     -     ),", "E     -     (", "E     -         InstrumentKey(", "E     -             segment=<ContractVenue.USD_M: 'USD_M'>,", "E     -             symbol='ALTUSDT',", "E     -         ),", "E     -         Decimal('1.000000000123456789'),", "E     -     ),", "E     - }"]}, {"id": "tests/unit/scout/test_engine.py::test_a_venue_uses_its_own_offset_and_the_global_breadth_uses_all_fresh_rows", "kind": "failed", "fingerprint": "70167001109db9e924b65e61a5338da9419b7c1f9b99dc265544d88d35b87bf8", "lines": ["E   AssertionError: assert [] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')]", "E", "E     Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     InstrumentKey(", "E     -         segment=<ContractVenue.USD_M: 'USD_M'>,", "E     -         symbol='ALTUSDT',", "E     -     ),", "E     - ]"]}, {"id": "tests/unit/scout/test_engine.py::test_missing_venue_clock_never_borrows_publication_or_other_venue_clock", "kind": "failed", "fingerprint": "70167001109db9e924b65e61a5338da9419b7c1f9b99dc265544d88d35b87bf8", "lines": ["E   AssertionError: assert [] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')]", "E", "E     Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT')", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     InstrumentKey(", "E     -         segment=<ContractVenue.USD_M: 'USD_M'>,", "E     -         symbol='ALTUSDT',", "E     -     ),", "E     - ]"]}, {"id": "tests/unit/scout/test_engine.py::test_actual_gap_and_universe_retirement_clear_only_their_own_venue", "kind": "failed", "fingerprint": "c926f3565d7bd0f208a263d16bc1faaba11a851817e893f027a25a4bc2e5d5a7", "lines": ["E   AssertionError: assert [] == [InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT')]", "E", "E     Right contains one more item: InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT')", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     InstrumentKey(", "E     -         segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>,", "E     -         symbol='ALTUSDT',", "E     -     ),", "E     - ]"]}, {"id": "tests/unit/scout/test_engine.py::test_universe_and_coordinates_detach_caller_owned_mappings", "kind": "failed", "fingerprint": "b0b311a6aa99ea7f6254d179779c389295c0b059f4afc3647d9415b80196662a", "lines": ["E   AssertionError: assert 0 == 1", "E    +  where 0 = len(())", "E    +    where () = SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False),), venues=(VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000000000, health=<"]}, {"id": "tests/unit/scout/test_engine.py::test_unseen_members_remain_coverage_without_invented_price_or_breadth", "kind": "failed", "fingerprint": "e8e8d4280014d01db3039c69049151e44914ecb72669ee5632a016370130c229", "lines": ["E   AssertionError: assert 0 == 1", "E    +  where 0 = len(())", "E    +    where () = SnapshotBody(top_n=1, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='ALTUSDT'), family=<ScanFamily.TRADFI: 'TRADFI'>, feature_state=<FeatureState.MISSING: 'MISSING'>, clock_known=True, surge_context_known=False), Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily."]}, {"id": "tests/unit/scout/test_link.py::test_original_projection_roundtrips_in_one_canonical_big_endian_frame", "kind": "failed", "fingerprint": "8b254ad52eb9df5514c98ecd726bf748dbd783dfc74a7ccf024d992c445fdc2f", "lines": ["E   assert 0 == 2", "E    +  where 0 = len(set())"]}, {"id": "tests/unit/scout/test_link.py::test_core_refuses_unknown_fields_at_every_transport_layer[row]", "kind": "failed", "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42", "lines": ["E   IndexError: list index out of range"]}, {"id": "tests/unit/scout/test_link.py::test_noncanonical_or_duplicate_json_is_refused_at_core", "kind": "failed", "fingerprint": "ecee2dab3dc1689948f889365fb5b72e686cbb8981ae5ba54e2b65d6ffb244b9", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'duplicate|Duplicate'", "E     Actual message: 'a key occurs twice in one object'"]}, {"id": "tests/unit/scout/test_link.py::test_real_payload_variant_and_instrument_joins_are_validated[venue]", "kind": "failed", "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42", "lines": ["E   IndexError: list index out of range"]}, {"id": "tests/unit/scout/test_link.py::test_real_payload_variant_and_instrument_joins_are_validated[duplicate]", "kind": "failed", "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42", "lines": ["E   IndexError: list index out of range"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - collect: tests/unit/scout/test_main.py
+  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+  - failed: tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+  - failed: tests/architecture/test_process_boundaries.py::test_the_domain_and_each_satellite_keep_their_boundary_on_their_own[trader_lab]
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  - failed: tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+  - failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]
+  - failed: tests/unit/scout/test_engine.py::test_one_global_cap_is_not_four_venue_caps
+  - failed: tests/unit/scout/test_engine.py::test_same_symbol_on_two_venues_keeps_both_original_prices
+  - failed: tests/unit/scout/test_engine.py::test_a_venue_uses_its_own_offset_and_the_global_breadth_uses_all_fresh_rows
+  - failed: tests/unit/scout/test_engine.py::test_missing_venue_clock_never_borrows_publication_or_other_venue_clock
+  - failed: tests/unit/scout/test_engine.py::test_actual_gap_and_universe_retirement_clear_only_their_own_venue
+  - failed: tests/unit/scout/test_engine.py::test_universe_and_coordinates_detach_caller_owned_mappings
+  - failed: tests/unit/scout/test_engine.py::test_unseen_members_remain_coverage_without_invented_price_or_breadth
+  - failed: tests/unit/scout/test_link.py::test_original_projection_roundtrips_in_one_canonical_big_endian_frame
+  - failed: tests/unit/scout/test_link.py::test_core_refuses_unknown_fields_at_every_transport_layer[row]
+  - failed: tests/unit/scout/test_link.py::test_noncanonical_or_duplicate_json_is_refused_at_core
+  - failed: tests/unit/scout/test_link.py::test_real_payload_variant_and_instrument_joins_are_validated[venue]
+  - failed: tests/unit/scout/test_link.py::test_real_payload_variant_and_instrument_joins_are_validated[duplicate]
+RED QUAL-P10-SCOUT-XB-R1-20261203: pytest-B: 31 finding(s)

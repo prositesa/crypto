@@ -1,0 +1,1401 @@
+diff --git a/src/trader/agent/brain/expectancy.py b/src/trader/agent/brain/expectancy.py
+new file mode 100644
+index 0000000000..92c01fe104
+--- /dev/null
++++ b/src/trader/agent/brain/expectancy.py
+@@ -0,0 +1,154 @@
++"""Evaluate a complete original opportunity cohort in exact net R.
++
++This is an estimate over separately labelled financial outcomes, not a
++direction-probability formula. It does not submit orders or grant authority.
++An original-source adapter still has to prove prospective policy publication,
++complete outcome coverage and native financial provenance before admission.
++"""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from fractions import Fraction
++
++from trader_domain.brain_expectancy import (
++    ExpectancyCohortV1,
++    NetProfitOutcomeV1,
++    NetProfitTargetV1,
++    OutcomeStatus,
++    VoidPolicy,
++)
++
++
++class ExpectancyComparison(StrEnum):
++    UNKNOWN = "UNKNOWN"
++    BELOW = "BELOW_THRESHOLD"
++    AT_OR_ABOVE = "AT_OR_ABOVE_THRESHOLD"
++
++
++@dataclass(frozen=True, slots=True)
++class ExpectancyEstimate:
++    """Exact estimate and complete observed counts; no admission claim.
++
++    If the manifest itself is invalid, no outcome is counted. For a valid
++    manifest, all observed statuses and source refs are retained even when
++    one unresolved outcome makes the expected value UNKNOWN.
++    """
++
++    target_sha256: str
++    cohort_ref: str
++    case_count: int
++    included_count: int
++    not_filled_count: int
++    void_count: int
++    expected_r: Fraction | None
++    source_refs: tuple[str, ...]
++    reason: str | None
++
++    def compare(self, minimum_r: Decimal) -> ExpectancyComparison:
++        """Compare exactly; the caller supplies its actual HUMAN threshold."""
++        if not minimum_r.is_finite():
++            raise ValueError("minimum expected R must be finite")
++        if self.expected_r is None:
++            return ExpectancyComparison.UNKNOWN
++        return (
++            ExpectancyComparison.AT_OR_ABOVE
++            if self.expected_r >= Fraction(minimum_r)
++            else ExpectancyComparison.BELOW
++        )
++
++
++def expectancy_of(
++    target: NetProfitTargetV1,
++    cohort: ExpectancyCohortV1,
++    outcomes: tuple[NetProfitOutcomeV1, ...],
++) -> ExpectancyEstimate:
++    """Include every declared opportunity once, including never-filled costs.
++
++    Outcomes may arrive in any order. Duplicate/cross-target cases, absent
++    cases, unresolved financial facts or pending results yield UNKNOWN rather
++    than silently selecting a profitable/closed subset. VOID exclusion is
++    allowed only by the target's explicit predeclared rule.
++    """
++    target_sha = target.content_sha256()
++    values: list[Fraction] = []
++    refs: list[str] = []
++    not_filled = voids = 0
++
++    def result(reason: str | None) -> ExpectancyEstimate:
++        return ExpectancyEstimate(
++            target_sha,
++            cohort.cohort_ref,
++            len(cohort.case_refs),
++            len(values),
++            not_filled,
++            voids,
++            None if reason is not None else sum(values, Fraction()) / len(values),
++            tuple(refs),
++            reason,
++        )
++
++    ordered = _cohort_outcomes(target_sha, cohort, outcomes)
++    if isinstance(ordered, str):
++        return result(ordered)
++    reason = None
++    for outcome in ordered:
++        value = _outcome_value(target, cohort, outcome)
++        refs.append(outcome.source_ref)
++        if outcome.status is OutcomeStatus.VOID:
++            voids += 1
++        if outcome.status is OutcomeStatus.NOT_FILLED:
++            not_filled += 1
++        if isinstance(value, str):
++            if reason is None:
++                reason = value
++        elif value is not None:
++            values.append(value)
++    if reason is None and not values:
++        reason = "EXPECTANCY_NO_ELIGIBLE_OUTCOMES"
++    return result(reason)
++
++
++def _cohort_outcomes(
++    target_sha: str,
++    cohort: ExpectancyCohortV1,
++    outcomes: tuple[NetProfitOutcomeV1, ...],
++) -> tuple[NetProfitOutcomeV1, ...] | str:
++    if cohort.target_sha256 != target_sha:
++        return "EXPECTANCY_TARGET_MISMATCH"
++    if not cohort.case_refs:
++        return "EXPECTANCY_COHORT_EMPTY"
++    if len(set(cohort.case_refs)) != len(cohort.case_refs):
++        return "EXPECTANCY_COHORT_DUPLICATE"
++    by_case = {outcome.case_ref: outcome for outcome in outcomes}
++    if len(by_case) != len(outcomes):
++        return "EXPECTANCY_OUTCOME_DUPLICATE"
++    if set(by_case) != set(cohort.case_refs):
++        return "EXPECTANCY_COHORT_INCOMPLETE"
++    return tuple(by_case[case_ref] for case_ref in cohort.case_refs)
++
++
++def _outcome_value(
++    target: NetProfitTargetV1,
++    cohort: ExpectancyCohortV1,
++    outcome: NetProfitOutcomeV1,
++) -> Fraction | str | None:
++    if (
++        outcome.target_sha256 != cohort.target_sha256
++        or outcome.source_scope_ref != cohort.source_scope_ref
++        or outcome.basis is not target.basis
++        or outcome.currency != target.currency
++    ):
++        return "EXPECTANCY_OUTCOME_SCOPE_MISMATCH"
++    if outcome.status is OutcomeStatus.VOID:
++        return "EXPECTANCY_VOID_UNRESOLVED" if target.void_policy is VoidPolicy.HOLD else None
++    if outcome.status in (OutcomeStatus.PENDING, OutcomeStatus.UNKNOWN):
++        return "EXPECTANCY_OUTCOME_UNRESOLVED"
++    if (
++        outcome.missing_facts
++        or not outcome.component_refs
++        or outcome.net_pnl is None
++        or outcome.initial_risk is None
++    ):
++        return "EXPECTANCY_FINANCIAL_FACTS_UNAVAILABLE"
++    return Fraction(outcome.net_pnl) / Fraction(outcome.initial_risk)
+diff --git a/src/trader/agent/brain/prospective_expectancy.py b/src/trader/agent/brain/prospective_expectancy.py
+new file mode 100644
+index 0000000000..95fe02a346
+--- /dev/null
++++ b/src/trader/agent/brain/prospective_expectancy.py
+@@ -0,0 +1,344 @@
++"""All declared prospective cases over the original lab DATA/seal contracts.
++
++The original Core source must separately verify RegisteredBatch/registration
++Audit and each sealed trial origin before entry admission. A valid RunSeal or
++copied valid DATA is not that custody. Existing closed-episode-only results do
++not supply the missing prospective case-result record.
++"""
++
++from __future__ import annotations
++
++import hashlib
++from dataclasses import dataclass
++from decimal import Decimal
++from fractions import Fraction
++from typing import TYPE_CHECKING, Protocol
++
++from trader.agent.brain.expectancy import ExpectancyEstimate, expectancy_of
++from trader_domain.brain_expectancy import NetProfitOutcomeV1, OutcomeBasis, OutcomeStatus
++from trader_domain.risk_intent import RiskBook
++
++if TYPE_CHECKING:
++    from trader_domain.brain_expectancy_declaration import (
++        ProspectiveCaseClosureV1,
++        ProspectiveCaseSetV1,
++        ProspectiveCaseV1,
++    )
++    from trader_domain.lab_ledger import RunEntry
++    from trader_domain.lab_records import FinancialEpisodeRecord, LabRecord, RunSeal
++    from trader_domain.lab_spec import JobSpec, RunManifest
++    from trader_domain.learn_records import ExactRatio
++
++
++LAB_CASE_RECORD_KIND = "PROSPECTIVE_CASE_OUTCOME"
++"""Proposed original P12 record discriminator; P12 alone owns its admitted union."""
++
++
++class OriginalCaseClosureReader(Protocol):
++    """Pure projection supplied by the owner of that original admitted record.
++
++    No reader is implemented by guessing a completed trial or first episode.
++    The old 3357 LabRecord union has no such kind and therefore stays UNKNOWN.
++    """
++
++    def __call__(self, record: LabRecord) -> ProspectiveCaseClosureV1 | None: ...
++
++
++@dataclass(frozen=True, slots=True)
++class LabCaseResultData:
++    job: JobSpec
++    manifest: RunManifest
++    seal: RunSeal | None
++    records: tuple[LabRecord, ...]
++    source_ref: str
++    run_entry: RunEntry | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class ProspectiveOutcomes:
++    declaration: ProspectiveCaseSetV1
++    outcomes: tuple[NetProfitOutcomeV1, ...]
++    unmatched_result_refs: tuple[str, ...]
++
++    def estimate(self) -> ExpectancyEstimate:
++        return expectancy_of(
++            self.declaration.manifest.target, self.declaration.cohort(), self.outcomes
++        )
++
++
++def _refs(*groups: tuple[str, ...]) -> tuple[str, ...]:
++    return tuple(dict.fromkeys(ref for group in groups for ref in group))
++
++
++def _unknown(
++    declaration: ProspectiveCaseSetV1,
++    case: ProspectiveCaseV1,
++    reason: str,
++    *,
++    source_ref: str | None = None,
++    components: tuple[str, ...] = (),
++    missing_facts: tuple[str, ...] = (),
++    status: OutcomeStatus = OutcomeStatus.UNKNOWN,
++) -> NetProfitOutcomeV1:
++    return NetProfitOutcomeV1(
++        case_ref=case.case_ref,
++        target_sha256=declaration.manifest.target.content_sha256(),
++        source_scope_ref=declaration.manifest.source_scope_ref,
++        source_ref=case.case_ref if source_ref is None else source_ref,
++        status=status,
++        basis=OutcomeBasis.BACKTEST,
++        currency=declaration.manifest.target.currency,
++        net_pnl=None,
++        initial_risk=case.declared_risk.amount,
++        component_refs=_refs(
++            (
++                declaration.registration_source_ref,
++                case.source_pit_ref,
++                case.declared_risk.source_ref,
++            ),
++            components,
++        ),
++        missing_facts=_refs((reason,), missing_facts),
++    )
++
++
++def _decimal_cash(value: ExactRatio) -> Decimal | None:
++    """Preserve an exact finite native amount; never use display()/rounding."""
++    original = value.fraction()
++    denominator = original.denominator
++    twos = fives = 0
++    while denominator % 2 == 0:
++        denominator //= 2
++        twos += 1
++    while denominator % 5 == 0:
++        denominator //= 5
++        fives += 1
++    if denominator != 1:
++        return None
++    scale = max(twos, fives)
++    integer = original.numerator * 2 ** (scale - twos) * 5 ** (scale - fives)
++    digits = tuple(int(char) for char in str(abs(integer)))
++    return Decimal((int(integer < 0), digits, -scale))
++
++
++def _closure_matches(
++    declaration: ProspectiveCaseSetV1, case: ProspectiveCaseV1, closure: ProspectiveCaseClosureV1
++) -> bool:
++    manifest = declaration.manifest
++    return (
++        case in manifest.cases
++        and closure.case_manifest_sha256 == manifest.digest()
++        and closure.case_registration_source_ref == declaration.registration_source_ref
++        and closure.case_ref == case.case_ref
++        and closure.experiment_sha256 == manifest.experiment_sha256
++        and closure.job_sha256 == case.job_sha256
++        and closure.run_manifest_sha256 == case.run_manifest_sha256
++        and closure.target_sha256 == manifest.target.content_sha256()
++        and closure.source_scope_ref == manifest.source_scope_ref
++        and closure.data_manifest_sha256 == case.data_manifest_sha256
++        and closure.book is case.book is RiskBook.BACKTEST
++        and closure.hypothetical is case.hypothetical is True
++        and closure.execution_profile == case.execution_profile
++        and closure.declared_risk == case.declared_risk
++    )
++
++
++def _filled_components(
++    case: ProspectiveCaseV1,
++    closure: ProspectiveCaseClosureV1,
++    episode: FinancialEpisodeRecord | None,
++    currency: str,
++    cost_policy_ref: str,
++) -> tuple[str, ...] | None:
++    coverage = closure.coverage
++    if episode is None or coverage is None:
++        return None
++    document = episode.document
++    cash = _decimal_cash(document.native_cash_change)
++    if (
++        hashlib.sha256(episode.canonical_bytes()).hexdigest()
++        != closure.financial_episode_record_sha256
++        or document.job.digest() != case.job_sha256
++        or document.job.context.book is not RiskBook.BACKTEST
++        or not document.job.context.hypothetical
++        or document.profile.value != case.execution_profile
++        or document.cash_settlement_currency != currency
++        or cash is None
++        or cash != closure.native_net_cashflow
++        or document.entry_quantity.fraction() != Fraction(coverage.filled_quantity)
++        or document.cost_policy_ref != cost_policy_ref
++        or document.fee_source_ref is None
++        or document.funding_source_ref is None
++        or document.source_ref is None
++        or document.source_sha256 is None
++    ):
++        return None
++    return (document.fee_source_ref, document.funding_source_ref, document.source_ref)
++
++
++def outcome_from_case_closure(
++    declaration: ProspectiveCaseSetV1,
++    case: ProspectiveCaseV1,
++    closure: ProspectiveCaseClosureV1,
++    *,
++    episode: FinancialEpisodeRecord | None,
++) -> NetProfitOutcomeV1:
++    """Normalize matched case DATA only; this public function grants no custody.
++
++    FILLED uses the original native cash after posted costs. The denominator is
++    the case's prospectively frozen DECLARED risk, never the post-fill LR11
++    risk_unit/net_r. Missing FX/cost/horizon/partial-fill facts remain UNKNOWN.
++    """
++    components = closure.component_refs
++
++    def unknown(
++        reason: str, *, status: OutcomeStatus = OutcomeStatus.UNKNOWN
++    ) -> NetProfitOutcomeV1:
++        return _unknown(
++            declaration,
++            case,
++            reason,
++            source_ref=closure.source_ref,
++            components=components,
++            missing_facts=closure.missing_facts,
++            status=status,
++        )
++
++    if not _closure_matches(declaration, case, closure):
++        return unknown("CASE_DECLARATION_BINDING_UNAVAILABLE")
++    target = declaration.manifest.target
++    if closure.status in (OutcomeStatus.UNKNOWN, OutcomeStatus.PENDING):
++        return unknown("CASE_OUTCOME_UNRESOLVED", status=closure.status)
++    if closure.status is not OutcomeStatus.VOID:
++        coverage = closure.coverage
++        if (
++            coverage is None
++            or coverage.covered_from_ns > case.target_start_ns
++            or coverage.covered_through_ns < case.target_end_ns
++            or closure.cash_currency != target.currency
++            or target.cost_policy_ref not in components
++            or target.conversion_policy_ref not in components
++        ):
++            return unknown("CASE_COST_FX_OR_HORIZON_UNAVAILABLE")
++        components = _refs(
++            components,
++            (coverage.order_ref, coverage.audit_ref, coverage.horizon_source_ref),
++        )
++        if closure.status is OutcomeStatus.FILLED:
++            native_refs = _filled_components(
++                case, closure, episode, target.currency, target.cost_policy_ref
++            )
++            if native_refs is None:
++                return unknown("CASE_NATIVE_CASH_COST_OR_FILL_BINDING_UNAVAILABLE")
++            components = _refs(components, native_refs)
++        elif episode is not None:
++            return unknown("CASE_NOT_FILLED_HAS_EPISODE")
++    return NetProfitOutcomeV1(
++        case_ref=case.case_ref,
++        target_sha256=target.content_sha256(),
++        source_scope_ref=declaration.manifest.source_scope_ref,
++        source_ref=closure.source_ref,
++        status=closure.status,
++        basis=OutcomeBasis.BACKTEST,
++        currency=target.currency,
++        net_pnl=closure.native_net_cashflow,
++        initial_risk=case.declared_risk.amount,
++        component_refs=components,
++        missing_facts=closure.missing_facts,
++    )
++
++
++def _original_run_problem(case: ProspectiveCaseV1, result: LabCaseResultData) -> str | None:
++    result.manifest.require_job(result.job)
++    run = result.run_entry
++    if run is not None and run.job != result.job:
++        return "CASE_ORIGINAL_RUN_BINDING_MISMATCH"
++    if run is not None and run.kind != "RUN_COMPLETED":
++        return "CASE_RUN_FAILED" if run.kind == "RUN_FAILED" else "CASE_RUN_ABORTED"
++    seal = result.seal
++    if seal is None:
++        return "CASE_ORIGINAL_SEAL_UNAVAILABLE"
++    if (
++        result.job.digest() != case.job_sha256
++        or result.manifest.digest() != case.run_manifest_sha256
++        or (run is not None and run.seal_sha256 != seal.sha256)
++        or not seal.verify(result.job, result.manifest, result.records)
++    ):
++        return "CASE_ORIGINAL_SEAL_MISMATCH"
++    return None
++
++
++def _one_case(
++    declaration: ProspectiveCaseSetV1,
++    case: ProspectiveCaseV1,
++    result: LabCaseResultData,
++    reader: OriginalCaseClosureReader | None,
++) -> NetProfitOutcomeV1:
++    try:
++        problem = _original_run_problem(case, result)
++        if problem is not None:
++            return _unknown(declaration, case, problem, source_ref=result.source_ref)
++        records = [row for row in result.records if str(row.kind) == LAB_CASE_RECORD_KIND]
++        if reader is None or len(records) != 1:
++            return _unknown(
++                declaration,
++                case,
++                "PROSPECTIVE_CASE_RECORD_UNAVAILABLE",
++                source_ref=result.source_ref,
++            )
++        closure = reader(records[0])
++        if closure is None:
++            return _unknown(
++                declaration, case, "CASE_CLOSURE_UNAVAILABLE", source_ref=result.source_ref
++            )
++        episodes = [row for row in result.records if row.kind == "FINANCIAL_EPISODE"]
++        if len(episodes) > 1 or (
++            episodes and result.records.index(episodes[0]) >= result.records.index(records[0])
++        ):
++            return _unknown(
++                declaration,
++                case,
++                "CASE_EPISODE_CARDINALITY_OR_ORDER_UNAVAILABLE",
++                source_ref=result.source_ref,
++            )
++        return outcome_from_case_closure(
++            declaration, case, closure, episode=episodes[0] if episodes else None
++        )
++    except (ValueError, TypeError, ArithmeticError):
++        return _unknown(
++            declaration, case, "CASE_ORIGINAL_DATA_UNAVAILABLE", source_ref=result.source_ref
++        )
++
++
++def prospective_outcomes(
++    declaration: ProspectiveCaseSetV1,
++    results: tuple[LabCaseResultData, ...],
++    *,
++    read_case_closure: OriginalCaseClosureReader | None = None,
++) -> ProspectiveOutcomes:
++    """Produce exactly one outcome for EVERY declared case, including absent jobs.
++
++    Existing 3357 COMPLETED trials/closed financial episodes stay UNKNOWN: they
++    lack the original finite prospective case-result variant. P12 supplies its
++    real admitted projection after implementing that variant and publisher.
++    """
++    declared_jobs = {case.job_sha256 for case in declaration.manifest.cases}
++    extras = tuple(
++        result.source_ref for result in results if result.job.digest() not in declared_jobs
++    )
++    outcomes = []
++    for case in declaration.manifest.cases:
++        matches = tuple(result for result in results if result.job.digest() == case.job_sha256)
++        if extras:
++            outcome = _unknown(declaration, case, "UNDECLARED_CASE_RESULT", components=extras)
++        elif len(matches) != 1:
++            outcome = _unknown(
++                declaration,
++                case,
++                "CASE_RESULT_UNAVAILABLE" if not matches else "DUPLICATE_CASE_RESULT",
++                components=tuple(result.source_ref for result in matches),
++            )
++        else:
++            outcome = _one_case(declaration, case, matches[0], read_case_closure)
++        outcomes.append(outcome)
++    return ProspectiveOutcomes(declaration, tuple(outcomes), extras)
+diff --git a/src/trader_domain/brain_expectancy.py b/src/trader_domain/brain_expectancy.py
+new file mode 100644
+index 0000000000..9dbc2769d7
+--- /dev/null
++++ b/src/trader_domain/brain_expectancy.py
+@@ -0,0 +1,110 @@
++"""A separately versioned net-profit target and its outcome DATA.
++
++These values describe an evaluation. They are never an order authority, a
++financial ledger, or a substitute for the native writer's original records.
++The source adapter must obtain the complete declared cohort, including pending,
++never-filled and VOID cases, from the original prospective publication.
++"""
++
++from enum import StrEnum
++from typing import Annotated, Literal
++
++from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
++
++from trader_domain.brain_ids import EvidenceRef, Sha256Hex
++from trader_domain.canonical_json import canonical_sha256
++from trader_domain.risk_records import ExactDecimal
++
++
++class OutcomeBasis(StrEnum):
++    """Keep executed results and estimates in different cohorts."""
++
++    PAPER = "PAPER_EXECUTED"
++    LIVE = "LIVE_EXECUTED"
++    BACKTEST = "BACKTEST_ESTIMATE"
++    HYPOTHETICAL = "HYPOTHETICAL_ESTIMATE"
++
++
++class OutcomeStatus(StrEnum):
++    FILLED = "FILLED"
++    NOT_FILLED = "NOT_FILLED"
++    VOID = "VOID"
++    PENDING = "PENDING"
++    UNKNOWN = "UNKNOWN"
++
++
++class VoidPolicy(StrEnum):
++    HOLD = "HOLD"
++    EXCLUDE = "EXCLUDE_DECLARED"
++
++
++class _EvaluationData(BaseModel):
++    model_config = ConfigDict(frozen=True, strict=True, extra="forbid")
++
++
++class NetProfitTargetV1(_EvaluationData):
++    """Original policy identities, chosen before observing evaluation outcomes.
++
++    Each policy ref points to the original immutable publication, rather than
++    an LLM's probability or an entry/exit rule reconstructed at trade close.
++    The never-filled rule uses its actual net cashflows and original declared
++    risk; it does not assume that commissions or cancellation costs are zero.
++    """
++
++    schema_id: Literal["brain.net_profit_target.v1"] = Field(
++        default="brain.net_profit_target.v1", alias="schema"
++    )
++    protocol_ref: EvidenceRef
++    entry_policy_ref: EvidenceRef
++    fill_policy_ref: EvidenceRef
++    exit_policy_ref: EvidenceRef
++    cost_policy_ref: EvidenceRef
++    conversion_policy_ref: EvidenceRef
++    horizon_ns: Annotated[StrictInt, Field(gt=0)]
++    currency: Annotated[StrictStr, Field(min_length=1, max_length=32)]
++    basis: OutcomeBasis
++    not_filled_policy: Literal["NET_CASHFLOW_PER_DECLARED_RISK"]
++    void_policy: VoidPolicy
++
++    def content_sha256(self) -> str:
++        return canonical_sha256(self.model_dump(mode="json", by_alias=True))
++
++
++class ExpectancyCohortV1(_EvaluationData):
++    """The original finite opportunity manifest, not selected closed winners."""
++
++    cohort_ref: EvidenceRef
++    target_sha256: Sha256Hex
++    source_scope_ref: EvidenceRef
++    case_refs: tuple[EvidenceRef, ...]
++
++
++class NetProfitOutcomeV1(_EvaluationData):
++    """One original outcome; absent financial facts remain absent.
++
++    ``net_pnl`` is the native writer's trade-specific net cash result after
++    fees, funding and conversions; deposits, withdrawals and valuation-only
++    changes are excluded. Actual fill prices already incorporate
++    spread/slippage. No cost is subtracted a second time here. ``initial_risk``
++    is the original frozen risk unit, never a current reconstructed stop.
++    Source and component refs identify the original records; their syntax
++    alone proves neither durability nor acceptance.
++    """
++
++    case_ref: EvidenceRef
++    target_sha256: Sha256Hex
++    source_scope_ref: EvidenceRef
++    source_ref: EvidenceRef
++    status: OutcomeStatus
++    basis: OutcomeBasis
++    currency: Annotated[StrictStr, Field(min_length=1, max_length=32)]
++    net_pnl: ExactDecimal | None
++    initial_risk: ExactDecimal | None
++    component_refs: tuple[EvidenceRef, ...]
++    missing_facts: tuple[EvidenceRef, ...]
++
++    @model_validator(mode="after")
++    def _risk_unit(self) -> "NetProfitOutcomeV1":
++        if self.initial_risk is not None and self.initial_risk <= 0:
++            raise ValueError("initial risk is positive when present")
++        return self
+diff --git a/src/trader_domain/brain_expectancy_declaration.py b/src/trader_domain/brain_expectancy_declaration.py
+new file mode 100644
+index 0000000000..9b575dbbcb
+--- /dev/null
++++ b/src/trader_domain/brain_expectancy_declaration.py
+@@ -0,0 +1,304 @@
++"""Prospective case DATA for the original lab registration and result owners.
++
++One original registered case manifest declares the finite denominator before
++outcomes. These codecs describe bindings; they do not attest registration,
++execution, completeness or financial authority. The P12 owner must add its one
++case-result variant to the existing LabRecord/RunSeal path.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING, Annotated, Literal, Self
++
++from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
++
++from trader_domain.brain_expectancy import (
++    ExpectancyCohortV1,
++    NetProfitTargetV1,
++    OutcomeBasis,
++    OutcomeStatus,
++)
++from trader_domain.brain_ids import EvidenceRef, Sha256Hex
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
++from trader_domain.exchange_models import OrderStatus
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_records import ExactDecimal
++
++if TYPE_CHECKING:
++    from trader_domain.lab_ledger import Registration
++    from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
++
++
++class _CaseData(BaseModel):
++    model_config = ConfigDict(strict=True, frozen=True, extra="forbid", allow_inf_nan=False)
++
++    def canonical_bytes(self) -> bytes:
++        return canonical_bytes(self.model_dump(mode="json", by_alias=True))
++
++    def digest(self) -> str:
++        return canonical_sha256(self.model_dump(mode="json", by_alias=True))
++
++    @classmethod
++    def from_bytes(cls, raw: bytes) -> Self:
++        loads_strict(raw)
++        result = cls.model_validate_json(raw, strict=True)
++        if result.canonical_bytes() != raw:
++            raise ValueError("case DATA retains its original canonical bytes")
++        return result
++
++
++class DeclaredRiskV1(_CaseData):
++    """The prospectively frozen denominator, distinct from filled-trade risk."""
++
++    amount: Annotated[ExactDecimal, Field(gt=0)]
++    currency: Annotated[StrictStr, Field(min_length=1, max_length=32)]
++    source_ref: EvidenceRef
++    source_sha256: Sha256Hex
++
++
++class ProspectiveCaseV1(_CaseData):
++    case_ref: EvidenceRef
++    job_sha256: Sha256Hex
++    run_manifest_sha256: Sha256Hex
++    source_pit_ref: EvidenceRef
++    data_manifest_sha256: Sha256Hex
++    book: RiskBook
++    hypothetical: StrictBool
++    execution_profile: EvidenceRef
++    target_start_ns: Annotated[StrictInt, Field(ge=0)]
++    target_end_ns: Annotated[StrictInt, Field(gt=0)]
++    declared_risk: DeclaredRiskV1
++
++    @model_validator(mode="after")
++    def _interval(self) -> Self:
++        if self.book is not RiskBook.BACKTEST or not self.hypothetical:
++            raise ValueError("a lab case remains explicit hypothetical BACKTEST")
++        if self.target_start_ns >= self.target_end_ns:
++            raise ValueError("the original prospective target interval is nonempty")
++        return self
++
++
++class ProspectiveCaseManifestV1(_CaseData):
++    schema_id: Literal["brain.expectancy_case_manifest.v1"] = Field(
++        default="brain.expectancy_case_manifest.v1", alias="schema"
++    )
++    target: NetProfitTargetV1
++    experiment_sha256: Sha256Hex
++    original_registration_sha256: Sha256Hex
++    original_grid_sha256: Sha256Hex
++    original_grid_source_ref: EvidenceRef
++    source_scope_ref: EvidenceRef
++    cases: Annotated[tuple[ProspectiveCaseV1, ...], Field(min_length=1)]
++
++    @model_validator(mode="after")
++    def _finite_roster(self) -> Self:
++        if self.target.basis is not OutcomeBasis.BACKTEST:
++            raise ValueError("the lab adapter preserves BACKTEST_ESTIMATE")
++        refs = tuple(case.case_ref for case in self.cases)
++        if refs != tuple(sorted(set(refs))):
++            raise ValueError("all declared cases occur once in stable reference order")
++        if len({case.job_sha256 for case in self.cases}) != len(self.cases):
++            raise ValueError("one original job is one declared case, not a selected episode")
++        if len({case.run_manifest_sha256 for case in self.cases}) != len(self.cases):
++            raise ValueError("each case names its own original RunManifest")
++        for case in self.cases:
++            if (
++                case.target_end_ns - case.target_start_ns != self.target.horizon_ns
++                or case.declared_risk.currency != self.target.currency
++            ):
++                raise ValueError("each case retains its exact target horizon and risk currency")
++        return self
++
++
++class ProspectiveCaseSetV1(_CaseData):
++    """Reference to supplied original registration DATA, never a native receipt."""
++
++    manifest: ProspectiveCaseManifestV1
++    registration_source_ref: EvidenceRef
++    registration_source_sha256: Sha256Hex
++
++    @model_validator(mode="after")
++    def _document_binding(self) -> Self:
++        if self.registration_source_sha256 != self.manifest.digest():
++            raise ValueError("registration refers to the complete declared case document")
++        return self
++
++    def cohort(self) -> ExpectancyCohortV1:
++        return ExpectancyCohortV1(
++            cohort_ref=self.registration_source_ref,
++            target_sha256=self.manifest.target.content_sha256(),
++            source_scope_ref=self.manifest.source_scope_ref,
++            case_refs=tuple(case.case_ref for case in self.manifest.cases),
++        )
++
++
++@dataclass(frozen=True, slots=True)
++class OriginalCaseJob:
++    """Borrow the original types; no job/manifest grammar or copy is defined here."""
++
++    job: JobSpec
++    manifest: RunManifest
++    case: ProspectiveCaseV1
++
++
++def target_hypothesis_ref(target: NetProfitTargetV1) -> str:
++    return "brain.net_profit_target.v1:" + target.content_sha256()
++
++
++def prepare_case_manifest(
++    target: NetProfitTargetV1,
++    registration: Registration,
++    grid_source: RegistrationSource,
++    cases: tuple[OriginalCaseJob, ...],
++    *,
++    source_scope_ref: str,
++) -> ProspectiveCaseManifestV1:
++    """Match supplied originals without replacing the existing grid/rule hashes.
++
++    Native registration custody and membership in the registered grid remain
++    the existing P12 source owner's responsibility. The full separate case
++    document must be committed through that original owner before its jobs.
++    """
++    registration.require_jobs(tuple(original.job for original in cases))
++    experiment = registration.experiment
++    if experiment.hypothesis != target_hypothesis_ref(target):
++        raise ValueError("the actual ExperimentSpec hypothesis names this original target")
++    if grid_source.sha256 != experiment.grid_sha256:
++        raise ValueError("the existing grid source keeps its original ExperimentSpec hash")
++    for original in cases:
++        original.manifest.require_job(original.job)
++        if (
++            original.job.experiment != experiment
++            or original.case.job_sha256 != original.job.digest()
++            or original.case.run_manifest_sha256 != original.manifest.digest()
++            or original.case.data_manifest_sha256 != original.job.context.data_manifest_hash
++            or original.case.book is not original.job.context.book
++            or original.case.hypothetical is not original.job.context.hypothetical
++            or not experiment.window.start_ns
++            <= original.case.target_start_ns
++            < experiment.window.end_ns
++        ):
++            raise ValueError("case identities and original PIT starts match their actual jobs")
++    return ProspectiveCaseManifestV1(
++        target=target,
++        experiment_sha256=experiment.digest(),
++        original_registration_sha256=registration.digest(),
++        original_grid_sha256=experiment.grid_sha256,
++        original_grid_source_ref=grid_source.ref,
++        source_scope_ref=source_scope_ref,
++        cases=tuple(original.case for original in cases),
++    )
++
++
++def bind_case_registration_source(
++    manifest: ProspectiveCaseManifestV1, source: RegistrationSource
++) -> ProspectiveCaseSetV1:
++    if (
++        source.kind != "brain.expectancy_case_manifest.v1"
++        or source.document_json.encode("utf-8") != manifest.canonical_bytes()
++        or source.sha256 != manifest.digest()
++    ):
++        raise ValueError("the original registration source retains the entire case manifest")
++    return ProspectiveCaseSetV1(
++        manifest=manifest,
++        registration_source_ref=source.ref,
++        registration_source_sha256=source.sha256,
++    )
++
++
++class CaseClosureEvidenceV1(_CaseData):
++    """Original terminal-order, audit and horizon references, including partials."""
++
++    order_ref: EvidenceRef
++    order_sha256: Sha256Hex
++    order_status: OrderStatus
++    filled_quantity: Annotated[ExactDecimal, Field(ge=0)]
++    audit_ref: EvidenceRef
++    audit_sha256: Sha256Hex
++    horizon_source_ref: EvidenceRef
++    horizon_source_sha256: Sha256Hex
++    covered_from_ns: Annotated[StrictInt, Field(ge=0)]
++    covered_through_ns: Annotated[StrictInt, Field(ge=0)]
++    unreplayed_gap_refs: tuple[EvidenceRef, ...]
++
++    @model_validator(mode="after")
++    def _ordered(self) -> Self:
++        if self.covered_from_ns > self.covered_through_ns:
++            raise ValueError("original horizon coverage has ordered observations")
++        return self
++
++
++class ProspectiveCaseClosureV1(_CaseData):
++    """Proposed document for ONE new original P12 RunSeal record variant.
++
++    P12 owns that record/union/decoder and its producer. This document by itself
++    does not establish that it was in a seal or that the declared roster was
++    prospectively registered. Rejection, absence or aborted jobs are UNKNOWN.
++    """
++
++    schema_id: Literal["brain.expectancy_case_closure.v1"] = Field(
++        default="brain.expectancy_case_closure.v1", alias="schema"
++    )
++    case_manifest_sha256: Sha256Hex
++    case_registration_source_ref: EvidenceRef
++    case_ref: EvidenceRef
++    experiment_sha256: Sha256Hex
++    job_sha256: Sha256Hex
++    run_manifest_sha256: Sha256Hex
++    target_sha256: Sha256Hex
++    source_scope_ref: EvidenceRef
++    data_manifest_sha256: Sha256Hex
++    book: RiskBook
++    hypothetical: StrictBool
++    execution_profile: EvidenceRef
++    declared_risk: DeclaredRiskV1
++    status: OutcomeStatus
++    coverage: CaseClosureEvidenceV1 | None
++    cash_currency: Annotated[StrictStr, Field(min_length=1, max_length=32)]
++    native_net_cashflow: ExactDecimal | None
++    financial_episode_record_sha256: Sha256Hex | None
++    source_ref: EvidenceRef
++    component_refs: tuple[EvidenceRef, ...]
++    void_reason_ref: EvidenceRef | None
++    missing_facts: tuple[EvidenceRef, ...]
++
++    @model_validator(mode="after")
++    def _resolved_facts(self) -> Self:
++        if self.book is not RiskBook.BACKTEST or not self.hypothetical:
++            raise ValueError("the lab closure remains explicit hypothetical BACKTEST")
++        if self.status in (OutcomeStatus.FILLED, OutcomeStatus.NOT_FILLED):
++            coverage = self.coverage
++            if (
++                coverage is None
++                or coverage.order_status
++                in (OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED, OrderStatus.UNKNOWN)
++                or coverage.unreplayed_gap_refs
++                or self.native_net_cashflow is None
++                or self.cash_currency != self.declared_risk.currency
++                or not self.component_refs
++                or self.void_reason_ref is not None
++                or self.missing_facts
++            ):
++                raise ValueError(
++                    "a resolved case retains actual terminal/audit/cash/coverage facts"
++                )
++            if self.status is OutcomeStatus.FILLED:
++                if (
++                    coverage.filled_quantity <= 0
++                    or coverage.order_status is OrderStatus.REJECTED
++                    or self.financial_episode_record_sha256 is None
++                ):
++                    raise ValueError("FILLED includes actual positive partial/full fill closure")
++            elif (
++                coverage.filled_quantity != 0
++                or coverage.order_status is OrderStatus.FILLED
++                or self.financial_episode_record_sha256 is not None
++            ):
++                raise ValueError("NOT_FILLED is actual zero fills, never a selected closed episode")
++        elif self.status is OutcomeStatus.VOID:
++            if self.void_reason_ref is None:
++                raise ValueError("VOID requires its explicit original protocol reason")
++        elif not self.missing_facts:
++            raise ValueError("unresolved/pending cases retain their actual missing-fact reasons")
++        return self
+diff --git a/src/trader_domain/brain_ids.py b/src/trader_domain/brain_ids.py
+index 1bc4c8dec8..9e811df599 100644
+--- a/src/trader_domain/brain_ids.py
++++ b/src/trader_domain/brain_ids.py
+@@ -252,3 +252,6 @@ def pack_ref_of(pack_sha256: str) -> str:
+     """
+     digest = _matching(pack_sha256, _SHA256, name="pack_sha256")
+     return PACK_REF_PREFIX + digest[:PACK_REF_HEX_CHARS]
++
++
++EvidenceRef = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]
+diff --git a/tests/unit/brain/test_prospective_expectancy.py b/tests/unit/brain/test_prospective_expectancy.py
+new file mode 100644
+index 0000000000..642a1a972f
+--- /dev/null
++++ b/tests/unit/brain/test_prospective_expectancy.py
+@@ -0,0 +1,390 @@
++"""Prospective DATA contracts on actual P12 constructors, never native custody.
++
++These pure controls need the original P12 type closure; Root lacks that source
++at the initial receiving cut. Declared synthetic inputs grant no registration,
++seal custody, PAPER result or financial acceptance. Nothing is run on Windows.
++"""
++
++from __future__ import annotations
++
++import hashlib
++from decimal import Decimal
++from fractions import Fraction
++
++import pytest
++from pydantic import ValidationError
++
++from tests.unit.lab import make_job
++from tests.unit.lab.test_lab_financial_document import episode
++from trader.agent.brain.prospective_expectancy import (
++    LabCaseResultData,
++    outcome_from_case_closure,
++    prospective_outcomes,
++)
++from trader_domain.brain_expectancy import (
++    NetProfitTargetV1,
++    OutcomeBasis,
++    OutcomeStatus,
++    VoidPolicy,
++)
++from trader_domain.brain_expectancy_declaration import (
++    CaseClosureEvidenceV1,
++    DeclaredRiskV1,
++    OriginalCaseJob,
++    ProspectiveCaseClosureV1,
++    ProspectiveCaseSetV1,
++    ProspectiveCaseV1,
++    bind_case_registration_source,
++    prepare_case_manifest,
++    target_hypothesis_ref,
++)
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.exchange_models import OrderStatus
++from trader_domain.lab_financial_document import (
++    FinancialEpisodeMissing,
++    LabFinancialEpisodeDocument,
++)
++from trader_domain.lab_ledger import GridPoint, Registration, RunEntry
++from trader_domain.lab_records import FinancialEpisodeRecord, RunSeal, TrialRecord
++from trader_domain.lab_risk_unit import FilledOriginalRiskUnitCandidate, OriginalRiskUnitCandidate
++from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource, RunManifest
++from trader_domain.learn_records import ExactRatio
++
++D = Decimal
++CANCEL_CASH = D(-2)
++ZERO = D(0)
++
++
++def registered_cases(
++    count: int = 2, *, horizon_ns: int = 1000
++) -> tuple[ProspectiveCaseSetV1, tuple[OriginalCaseJob, ...]]:
++    target = NetProfitTargetV1(
++        protocol_ref="protocol:net-profit",
++        entry_policy_ref="policy:entry",
++        fill_policy_ref="policy:fill",
++        exit_policy_ref="policy:exit",
++        cost_policy_ref="policy:cost",
++        conversion_policy_ref="policy:fx",
++        horizon_ns=horizon_ns,
++        currency="USDT",
++        basis=OutcomeBasis.BACKTEST,
++        not_filled_policy="NET_CASHFLOW_PER_DECLARED_RISK",
++        void_policy=VoidPolicy.EXCLUDE,
++    )
++    points = tuple(
++        GridPoint(trial_ref=f"trial-{index}", parameters_sha256=str(index + 1) * 64)
++        for index in range(count)
++    )
++    grid_document = canonical_bytes([point.model_dump(mode="json") for point in points])
++    grid_source = RegistrationSource(
++        kind="GRID",
++        ref="grid:original",
++        document_json=grid_document.decode("utf-8"),
++        sha256=hashlib.sha256(grid_document).hexdigest(),
++    )
++    original = make_job()
++    experiment = ExperimentSpec.model_validate(
++        {
++            **original.experiment.model_dump(),
++            "hypothesis": target_hypothesis_ref(target),
++            "grid_sha256": grid_source.sha256,
++        }
++    )
++    registration = Registration(experiment=experiment, grid=points)
++    cases = []
++    for index, point in enumerate(points):
++        job = JobSpec(
++            experiment=experiment,
++            trial_ref=point.trial_ref,
++            parameters_sha256=point.parameters_sha256,
++            shard=0,
++            context=original.context,
++        )
++        manifest = RunManifest.for_job(job)
++        case = ProspectiveCaseV1(
++            case_ref=f"case:{index}",
++            job_sha256=job.digest(),
++            run_manifest_sha256=manifest.digest(),
++            source_pit_ref="pit:original-inputs",
++            data_manifest_sha256=job.context.data_manifest_hash,
++            book=job.context.book,
++            hypothetical=job.context.hypothetical,
++            execution_profile="BASE",
++            target_start_ns=0,
++            target_end_ns=target.horizon_ns,
++            declared_risk=DeclaredRiskV1(
++                amount=D(20), currency="USDT", source_ref="risk:declared", source_sha256="d" * 64
++            ),
++        )
++        cases.append(OriginalCaseJob(job, manifest, case))
++    declaration = prepare_case_manifest(
++        target, registration, grid_source, tuple(cases), source_scope_ref="scope:original-grid"
++    )
++    source = RegistrationSource(
++        kind="brain.expectancy_case_manifest.v1",
++        ref="registration:case-manifest",
++        document_json=declaration.canonical_bytes().decode("utf-8"),
++        sha256=declaration.digest(),
++    )
++    return bind_case_registration_source(declaration, source), tuple(cases)
++
++
++def closure(
++    declaration: ProspectiveCaseSetV1,
++    case: ProspectiveCaseV1,
++    status: OutcomeStatus,
++    *,
++    cash: Decimal | None = CANCEL_CASH,
++    quantity: Decimal = ZERO,
++    episode_sha256: str | None = None,
++    component_refs: tuple[str, ...] = ("policy:cost", "policy:fx", "cash:posted-original"),
++) -> ProspectiveCaseClosureV1:
++    return ProspectiveCaseClosureV1(
++        case_manifest_sha256=declaration.manifest.digest(),
++        case_registration_source_ref=declaration.registration_source_ref,
++        case_ref=case.case_ref,
++        experiment_sha256=declaration.manifest.experiment_sha256,
++        job_sha256=case.job_sha256,
++        run_manifest_sha256=case.run_manifest_sha256,
++        target_sha256=declaration.manifest.target.content_sha256(),
++        source_scope_ref=declaration.manifest.source_scope_ref,
++        data_manifest_sha256=case.data_manifest_sha256,
++        book=case.book,
++        hypothetical=case.hypothetical,
++        execution_profile=case.execution_profile,
++        declared_risk=case.declared_risk,
++        status=status,
++        coverage=CaseClosureEvidenceV1(
++            order_ref="order:original",
++            order_sha256="a" * 64,
++            order_status=OrderStatus.CANCELED,
++            filled_quantity=quantity,
++            audit_ref="audit:original-terminal",
++            audit_sha256="b" * 64,
++            horizon_source_ref="source:horizon",
++            horizon_source_sha256="c" * 64,
++            covered_from_ns=case.target_start_ns,
++            covered_through_ns=case.target_end_ns,
++            unreplayed_gap_refs=(),
++        ),
++        cash_currency="USDT",
++        native_net_cashflow=cash,
++        financial_episode_record_sha256=episode_sha256,
++        source_ref="closure:original",
++        component_refs=component_refs,
++        void_reason_ref="protocol:void-window" if status is OutcomeStatus.VOID else None,
++        missing_facts=("CASE_ABORTED",)
++        if status is OutcomeStatus.UNKNOWN
++        else ("CASE_PENDING",)
++        if status is OutcomeStatus.PENDING
++        else (),
++    )
++
++
++def filled_record(original: OriginalCaseJob) -> FinancialEpisodeRecord:
++    base = episode()
++    risk = OriginalRiskUnitCandidate.model_validate(
++        {
++            **base.original_risk.original.model_dump(),
++            "job_sha256": original.job.digest(),
++            "approved_quantity": D(2),
++        }
++    )
++    filled = FilledOriginalRiskUnitCandidate.model_validate(
++        {**base.original_risk.model_dump(), "original": risk}
++    )
++    newly_known = {
++        FinancialEpisodeMissing.FEE_SOURCE_REFERENCE,
++        FinancialEpisodeMissing.FUNDING_SOURCE_REFERENCE,
++        FinancialEpisodeMissing.COST_POLICY_REFERENCE,
++        FinancialEpisodeMissing.SOURCE_REFERENCE,
++        FinancialEpisodeMissing.SOURCE_SHA256,
++    }
++    document = LabFinancialEpisodeDocument.model_validate(
++        {
++            **base.model_dump(),
++            "job": original.job,
++            "original_risk": filled,
++            "fee_source_ref": "fee:posted-original",
++            "funding_source_ref": "funding:posted-original",
++            "cost_policy_ref": "policy:cost",
++            "source_ref": "source:native-cash",
++            "source_sha256": "e" * 64,
++            "missing_facts": tuple(
++                reason for reason in base.missing_facts if reason not in newly_known
++            ),
++        }
++    )
++    return FinancialEpisodeRecord(
++        experiment_ref=original.job.experiment.experiment_ref,
++        trial_ref=original.job.trial_ref,
++        sequence=1,
++        context=original.job.context,
++        document=document,
++    )
++
++
++def test_original_registration_covers_all_jobs_without_replacing_the_grid_hash() -> None:
++    declaration, cases = registered_cases()
++    assert declaration.manifest.original_grid_sha256 == cases[0].job.experiment.grid_sha256
++    assert declaration.manifest.target.content_sha256() in cases[0].job.experiment.hypothesis
++    assert tuple(case.case_ref for case in declaration.manifest.cases) == ("case:0", "case:1")
++    assert declaration.cohort().case_refs == ("case:0", "case:1")
++    points = tuple(
++        GridPoint(trial_ref=item.job.trial_ref, parameters_sha256=item.job.parameters_sha256)
++        for item in cases
++    )
++    document = canonical_bytes([point.model_dump(mode="json") for point in points])
++    source = RegistrationSource(
++        kind="GRID",
++        ref=declaration.manifest.original_grid_source_ref,
++        document_json=document.decode("utf-8"),
++        sha256=hashlib.sha256(document).hexdigest(),
++    )
++    registration = Registration(experiment=cases[0].job.experiment, grid=points)
++    with pytest.raises(ValueError, match="exact registered grid"):
++        prepare_case_manifest(
++            declaration.manifest.target,
++            registration,
++            source,
++            cases[:1],
++            source_scope_ref=declaration.manifest.source_scope_ref,
++        )
++    raw = declaration.canonical_bytes()
++    assert ProspectiveCaseSetV1.from_bytes(raw) == declaration
++    changed = {**declaration.manifest.model_dump(), "cases": (cases[0].case, cases[0].case)}
++    with pytest.raises(ValidationError, match="once"):
++        type(declaration.manifest).model_validate(changed)
++
++
++def test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_cash() -> None:
++    declaration, (original,) = registered_cases(1)
++    record = filled_record(original)
++    native = closure(
++        declaration,
++        original.case,
++        OutcomeStatus.FILLED,
++        cash=D(1),
++        quantity=D(1),
++        episode_sha256=record.digest(),
++    )
++    assert ProspectiveCaseClosureV1.from_bytes(native.canonical_bytes()) == native
++    assert native.coverage is not None
++    assert native.coverage.order_status is OrderStatus.CANCELED
++    with pytest.raises(ValidationError, match="cash"):
++        ProspectiveCaseClosureV1.model_validate(
++            {**native.model_dump(), "native_net_cashflow": None}
++        )
++    with pytest.raises(ValidationError):
++        ProspectiveCaseClosureV1.model_validate({**native.model_dump(), "accepted": True})
++
++
++def test_filled_case_uses_frozen_declared_risk_and_never_the_postfill_trade_r() -> None:
++    declaration, (original,) = registered_cases(1)
++    record = filled_record(original)
++    native = closure(
++        declaration,
++        original.case,
++        OutcomeStatus.FILLED,
++        cash=D(1),
++        quantity=D(1),
++        episode_sha256=record.digest(),
++    )
++    outcome = outcome_from_case_closure(declaration, original.case, native, episode=record)
++    assert outcome.status is OutcomeStatus.FILLED
++    assert outcome.basis is OutcomeBasis.BACKTEST
++    assert outcome.net_pnl == D(1)
++    assert outcome.initial_risk == D(20)
++    assert record.document.original_risk.risk_unit == ExactRatio(numerator=3, denominator=1)
++    assert Fraction(outcome.net_pnl) / Fraction(outcome.initial_risk) == Fraction(1, 20)
++    assert (
++        Fraction(outcome.net_pnl) / Fraction(outcome.initial_risk)
++        != record.document.net_r.fraction()
++    )
++
++
++def test_not_filled_retains_nonzero_native_cost_and_void_is_explicit() -> None:
++    declaration, (original,) = registered_cases(1)
++    native = closure(declaration, original.case, OutcomeStatus.NOT_FILLED, cash=D(-2))
++    outcome = outcome_from_case_closure(declaration, original.case, native, episode=None)
++    assert (outcome.status, outcome.net_pnl, outcome.initial_risk) == (
++        OutcomeStatus.NOT_FILLED,
++        D(-2),
++        D(20),
++    )
++    assert native.native_net_cashflow != 0
++    unknown = closure(declaration, original.case, OutcomeStatus.UNKNOWN, cash=None)
++    assert (
++        outcome_from_case_closure(declaration, original.case, unknown, episode=None).status
++        is OutcomeStatus.UNKNOWN
++    )
++    pending = closure(declaration, original.case, OutcomeStatus.PENDING, cash=None)
++    retained = outcome_from_case_closure(declaration, original.case, pending, episode=None)
++    assert retained.status is OutcomeStatus.PENDING
++    assert "CASE_PENDING" in retained.missing_facts
++    void = closure(declaration, original.case, OutcomeStatus.VOID, cash=None)
++    assert void.void_reason_ref == "protocol:void-window"
++
++
++def test_all_missing_failed_and_aborted_cases_remain_in_the_denominator() -> None:
++    declaration, cases = registered_cases()
++    aborted = RunEntry(kind="RUN_ABORTED", job=cases[0].job, seal_sha256=None)
++    failed = RunEntry(kind="RUN_FAILED", job=cases[1].job, seal_sha256=None)
++    results = tuple(
++        LabCaseResultData(original.job, original.manifest, None, (), f"run:{index}", run)
++        for index, (original, run) in enumerate(zip(cases, (aborted, failed), strict=True))
++    )
++    batch = prospective_outcomes(declaration, results)
++    assert tuple(outcome.case_ref for outcome in batch.outcomes) == declaration.cohort().case_refs
++    assert all(outcome.status is OutcomeStatus.UNKNOWN for outcome in batch.outcomes)
++    assert batch.outcomes[0].missing_facts == ("CASE_RUN_ABORTED",)
++    assert batch.outcomes[1].missing_facts == ("CASE_RUN_FAILED",)
++    assert batch.estimate().expected_r is None
++    missing = prospective_outcomes(declaration, ())
++    assert len(missing.outcomes) == len(cases)
++    assert all(outcome.status is OutcomeStatus.UNKNOWN for outcome in missing.outcomes)
++
++
++def test_a_valid_completed_old_runseal_with_one_episode_does_not_invent_case_closure() -> None:
++    declaration, (original,) = registered_cases(1)
++    record = filled_record(original)
++    trial = TrialRecord(
++        experiment_ref=original.job.experiment.experiment_ref,
++        trial_ref=original.job.trial_ref,
++        sequence=0,
++        context=original.job.context,
++        job_sha256=original.job.digest(),
++        outcome="COMPLETED",
++    )
++    records = (trial, record)
++    seal = RunSeal.build(original.job, original.manifest, records)
++    assert seal.verify(original.job, original.manifest, records)
++    run = RunEntry(kind="RUN_COMPLETED", job=original.job, seal_sha256=seal.sha256)
++    result = LabCaseResultData(original.job, original.manifest, seal, records, "run:original", run)
++    batch = prospective_outcomes(declaration, (result,))
++    assert len(batch.outcomes) == 1
++    assert batch.outcomes[0].status is OutcomeStatus.UNKNOWN
++    assert batch.outcomes[0].missing_facts == ("PROSPECTIVE_CASE_RECORD_UNAVAILABLE",)
++    assert batch.estimate().expected_r is None
++    duplicates = prospective_outcomes(declaration, (result, result))
++    assert duplicates.outcomes[0].missing_facts == ("DUPLICATE_CASE_RESULT",)
++
++
++def test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal() -> None:
++    declaration, (original,) = registered_cases(1)
++    native = closure(declaration, original.case, OutcomeStatus.NOT_FILLED)
++    assert native.coverage is not None
++    short = CaseClosureEvidenceV1.model_validate(
++        {**native.coverage.model_dump(), "covered_through_ns": original.case.target_end_ns - 1}
++    )
++    incomplete = ProspectiveCaseClosureV1.model_validate({**native.model_dump(), "coverage": short})
++    outcome = outcome_from_case_closure(declaration, original.case, incomplete, episode=None)
++    assert outcome.status is OutcomeStatus.UNKNOWN
++    assert outcome.net_pnl is None
++    crossed = ProspectiveCaseClosureV1.model_validate(
++        {**native.model_dump(), "case_manifest_sha256": "f" * 64}
++    )
++    assert (
++        outcome_from_case_closure(declaration, original.case, crossed, episode=None).status
++        is OutcomeStatus.UNKNOWN
++    )
+diff --git a/tests/unit/brain/test_prospective_expectancy_horizon.py b/tests/unit/brain/test_prospective_expectancy_horizon.py
+new file mode 100644
+index 0000000000..90ddf82d31
+--- /dev/null
++++ b/tests/unit/brain/test_prospective_expectancy_horizon.py
+@@ -0,0 +1,52 @@
++"""BEFORE: an unchanged closed episode cannot supply a cash cut after target H.
++
++Original P12 registration/job and financial document constructors are reused.
++This is declared DATA on the real interfaces, not native registration/custody.
++Venue REJECTED plus known zero fills/owned terminal/audit/horizon/cash may be
++NOT_FILLED under its declared policy; failed jobs are not that classification.
++"""
++
++from decimal import Decimal
++
++from tests.unit.brain.test_prospective_expectancy import closure, filled_record, registered_cases
++from trader.agent.brain.expectancy import expectancy_of
++from trader.agent.brain.prospective_expectancy import outcome_from_case_closure
++from trader_domain.brain_expectancy import OutcomeStatus
++
++
++def test_same_original_episode_after_declared_horizon_stays_unresolved() -> None:
++    # Freeze H and original experiment/job/manifest before observing its episode.
++    declaration, (original,) = registered_cases(1, horizon_ns=25)
++    case = original.case
++    assert (case.target_start_ns, case.target_end_ns) == (0, 25)
++    record = filled_record(original)
++    document = record.document
++    assert document.job == original.job
++    assert document.original_risk.original.job_sha256 == case.job_sha256
++    assert document.original_risk.original.decision_ns == 10
++    assert tuple(fill.exchange_ns for fill in document.fills) == (20, 30)
++    assert tuple(income.exchange_ns for income in document.funding) == (25,)
++    assert document.fills[-1].exchange_ns > case.target_end_ns
++    assert document.native_cash_change.fraction() == 1
++    artifact_refs = (record.digest(), document.source_ref)
++    assert artifact_refs[1] is not None
++    native = closure(
++        declaration,
++        case,
++        OutcomeStatus.FILLED,
++        cash=Decimal(1),
++        quantity=Decimal(1),
++        episode_sha256=record.digest(),
++        component_refs=(
++            "policy:cost",
++            "policy:fx",
++            "cash:posted-original",
++            record.digest(),
++            artifact_refs[1],
++        ),
++    )
++    outcome = outcome_from_case_closure(declaration, case, native, episode=record)
++    assert all(ref in outcome.component_refs for ref in artifact_refs)
++    assert outcome.status is OutcomeStatus.UNKNOWN
++    estimate = expectancy_of(declaration.manifest.target, declaration.cohort(), (outcome,))
++    assert estimate.expected_r is None

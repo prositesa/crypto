@@ -1,0 +1,92 @@
+{
+  "status": "CANDIDATE_UNAPPLIED_C0_PENDING_ROOT_CLI",
+  "supersedes": {
+    "directory": "p13-gap-reconstruction-deadline-candidate-v3-20261203",
+    "manifest_sha256": "483b8d9c5b6895feba65772ad3c29337aa668a59d901a3f15ae5f4ce321de369",
+    "review": "CHANGES_REQUIRED: P2 default transaction keyword compatibility and distinct error suppression; test-only unbounded new owner.call waits; v3 immutable"
+  },
+  "files": {
+    "src/trader/store/connection.py": {
+      "before_sha256": "ede9038c81527919d030793772c872147303c08d4e0c873f9458dfb86bd67a29",
+      "before_blob": "c4e4947aac32b51d2b319ff2f3724cc6beea4527",
+      "v3_sha256": "d7f02aedc29f6ac41f30e40bbaf034c7b57757bbe6b02174de1a42a7dc485a2a",
+      "after_sha256": "9cd39d3254a79c8dad242b19f12257f1c757883aed2b3e9cb5144f343e288d74",
+      "after_blob": "56bcb7f9c0b0cbe0d753e0104278fc74ff3f04f4"
+    },
+    "src/trader/store/repos/paper.py": {
+      "before_sha256": "7876a0243be93b5894c76791c3c38f22d99c307e0f44cc1c824e1fe5e132c5e0",
+      "before_blob": "88a46b97689c43a45cb888eb7e83087de9f3f552",
+      "v3_sha256": "2c22a77d543ed5b0ffd86ee3fc4ccc1d6a26704bbe7b679ec8e29de48410e9f2",
+      "after_sha256": "185981a0f50e67b1443143d13cb3b470d869fc89e774506fe7e8723d86a304ee",
+      "after_blob": "08d7cbf58560cba1cd0b7dada09d8153283b7093"
+    },
+    "src/trader/adapters/paper/gap_replay.py": {
+      "before_sha256": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+      "before_blob": "979e655389f8ac67b65cc074d25f2ee533f390fd",
+      "v3_sha256": "2de43a772129628bc9ea8db22404e11932cb3283007b153dbd343d109a753196",
+      "after_sha256": "2de43a772129628bc9ea8db22404e11932cb3283007b153dbd343d109a753196",
+      "after_blob": "4bab670e8bbaa17b7fcd20a3c9575a40aefe363c"
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "before_sha256": "a85a246714cb6c686fb942d086d27680d89d208894cef8f0fc0e98469ef1786a",
+      "before_blob": "6db0e0fac5f2f648b000994853fd6b3c3528eb39",
+      "v3_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "after_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "after_blob": "d8ebe02ca58b2fb6e302dcf92ac7977cdb4fc4c0"
+    },
+    "tests/unit/paper/test_gap_reconstruction.py": {
+      "before_sha256": null,
+      "before_blob": null,
+      "v3_sha256": "be83344c4c6f1ef844da2b285c1fa84c7481c090983f22cc8333e60b5ac49d69",
+      "after_sha256": "85730c50d3143b8586f101bd31d0b88a24128ab6090cf96da95a062c7cb215a6",
+      "after_blob": "1a120c30877459a9c647d1d1e1dc609f69392fe4"
+    }
+  },
+  "patch_sha256": "d79443daac76aadc7adfb468cba48e3a4e056e6e7b40b63e018eb3de95fc5b9a",
+  "delta_patch_sha256": "9627e3513bd2316c120beb4ad0036020e20db5673eb23a834f4386a0adf16a43",
+  "repair_scope": [
+    "Default _commit calls original writer.transaction() with no keywords; bounded callback branch alone passes check",
+    "Same budget error identity/native SQLITE_INTERRUPT propagation preserved; actual distinct body/cleanup/cancel grouped with budget; actual rollback failure included when budget exists",
+    "Every new actual owner.call wait supplies FUNCTIONAL_JOURNAL_WAIT_MS in ms; old product waits unchanged"
+  ],
+  "preservation": {
+    "v3_gap_and_venue_bytes_exact": true,
+    "all_v3_Writer_methods_except_transaction_ast_exact": true,
+    "all_v3_Repo_methods_except_commit_ast_exact": true,
+    "no_new_product_or_test_DDL_in_v4_delta": true,
+    "author_and_qualification_untouched": true,
+    "native_GAP_source_unchanged_unsupported": true,
+    "same_original_SQL_authorizer_health_rollback_and_admitted_preCOMMIT_FULL_rule": true
+  },
+  "static": {
+    "Path_AST_compile": "PASS5",
+    "Root_Ruff_format_mypy_CLI": "PENDING_ROOT_ONLY_NOT_RUN_BY_HELPER",
+    "tests_SQL_runtime_network_native": "UNRUN_NOT_EXECUTED"
+  },
+  "test_functions": [
+    "test_same_venue_adverse_fill_is_full_before_reply_and_survives_reopen",
+    "test_actual_funding_then_stop_and_gap_quality_remain_durable_incomplete",
+    "test_completed_duplicate_replays_before_expired_clock_or_history",
+    "test_missing_or_bounded_inputs_never_commit_money",
+    "test_fresh_cut_conflict_after_history_does_not_overwrite_new_live_state",
+    "test_history_cancellation_closes_owned_read_without_state_change",
+    "test_partial_original_processed_minute_refuses_before_history",
+    "test_fm2_original_profile_is_not_downgraded_to_ohlc",
+    "test_full_reply_order_never_reinstalls_older_gap_over_newer_current_cache",
+    "test_cancel_after_actual_full_finishes_owned_install_then_propagates",
+    "test_expiry_after_actual_full_retains_install_and_original_replay",
+    "test_expired_queued_gap_cannot_begin_money_full",
+    "test_original_sql_then_expiry_before_commit_rolls_back",
+    "test_original_sql_progress_remains_bound_after_nested_read",
+    "test_transaction_h_preserves_original_read_authorizer_and_retirement",
+    "test_original_commit_keeps_writer_only_transaction_instrumentation",
+    "test_observed_h_does_not_hide_distinct_body_cleanup_or_cancel"
+  ],
+  "test_cases": 24,
+  "owner_calls_bounded": 7,
+  "new_causal_controls": [
+    "Original writer-only transaction instrumentation wraps actual legacy PAPER nonzero order/FULL; no foreign fixture modified",
+    "Actual observed transaction H plus distinct body failure, owned cleanup failure or cancellation; original audit pending append rolls back and subsequent actual append/verification succeeds; no new DDL"
+  ],
+  "known_native_gap": "Current original NativePaperFinancialSource has no retained GAP_REPLAY route; explicit refusal remains. No quality clear or native acceptance."
+}

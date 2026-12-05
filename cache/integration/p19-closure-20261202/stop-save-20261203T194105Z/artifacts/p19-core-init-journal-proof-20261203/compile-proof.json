@@ -1,0 +1,27 @@
+{
+  "baseline": "72aa79f79bc1438cb4dd642124cd4c69cf7e3a24",
+  "compile": "PASS2+child1",
+  "pins": [
+    {
+      "path": "src/trader/store/database_file.py",
+      "sha256": "e058618e4a70f3153744485dc17dda6cb64be69be9d665faa1e528ef704a1345"
+    },
+    {
+      "path": "tests/unit/store/test_initial_core.py",
+      "sha256": "694af51a623b2092b36f36195bb10274525e498c684410a0be6d7fcd3a3d869b"
+    }
+  ],
+  "embedded_unchanged_from_baseline": "af93078226acb613aa919608d0bcfef8690ad8f6dcdbe15d6adc734b9eb36312",
+  "behavior": "UNRUN20",
+  "scope": "Only fixed initial Core sidecar helper + same direct test module; initial and postcreation recheck share that helper",
+  "selectors": [
+    "tests/unit/store/test_initial_core.py::test_initial_core_preserves_orphan_sqlite_history_without_opening_it",
+    "tests/unit/store/test_initial_core.py::test_initial_core_postcreation_journal_race_preserves_artifact_and_retires_custody"
+  ],
+  "unchanged_original_AST": [
+    "resolve_database_file",
+    "require_initial_core_path",
+    "sqlite_sidecar_paths"
+  ],
+  "cases": 20
+}

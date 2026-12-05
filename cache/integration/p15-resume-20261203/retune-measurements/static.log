@@ -1,0 +1,233 @@
+AST/COMPILE/FORMAT PASS src/trader_lab/retune_measurements.py
+RUFF src/trader_lab/retune_measurements.py exit=1
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> src\trader_lab\retune_measurements.py:13:29
+   |
+12 | from asyncio import CancelledError
+13 | from collections.abc import Callable
+   |                             ^^^^^^^^
+14 | from dataclasses import dataclass
+15 | from decimal import Decimal
+   |
+help: Move into type-checking block
+
+complex-structure: `_cpcv` is too complex (15 > 12)
+   --> src\trader_lab\retune_measurements.py:258:5
+    |
+258 | def _cpcv(
+    |     ^^^^^
+259 |     source: RetuneCandidateSources,
+260 |     design: CpcvDesign,
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader_lab\retune_measurements.py:258:5
+    |
+258 | def _cpcv(
+    |     ^^^^^
+259 |     source: RetuneCandidateSources,
+260 |     design: CpcvDesign,
+    |
+
+complex-structure: `_paired` is too complex (17 > 12)
+   --> src\trader_lab\retune_measurements.py:389:5
+    |
+389 | def _paired(
+    |     ^^^^^^^
+390 |     source: RetuneCandidateSources,
+391 |     status_quo: JobSpec,
+    |
+
+too-many-return-statements: Too many return statements (9 > 6)
+   --> src\trader_lab\retune_measurements.py:389:5
+    |
+389 | def _paired(
+    |     ^^^^^^^
+390 |     source: RetuneCandidateSources,
+391 |     status_quo: JobSpec,
+    |
+
+too-many-branches: Too many branches (16 > 12)
+   --> src\trader_lab\retune_measurements.py:389:5
+    |
+389 | def _paired(
+    |     ^^^^^^^
+390 |     source: RetuneCandidateSources,
+391 |     status_quo: JobSpec,
+    |
+
+complex-structure: `measure_retune_study` is too complex (16 > 12)
+   --> src\trader_lab\retune_measurements.py:482:5
+    |
+482 | def measure_retune_study(  # noqa: PLR0913 -- Distinct original registration, source, method and allocation facts.
+    |     ^^^^^^^^^^^^^^^^^^^^
+483 |     plan: RetuneStudyPlan,
+484 |     grid: RetuneGrid,
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> src\trader_lab\retune_measurements.py:482:5
+    |
+482 | def measure_retune_study(  # noqa: PLR0913 -- Distinct original registration, source, method and allocation facts.
+    |     ^^^^^^^^^^^^^^^^^^^^
+483 |     plan: RetuneStudyPlan,
+484 |     grid: RetuneGrid,
+    |
+
+too-many-statements: Too many statements (53 > 50)
+   --> src\trader_lab\retune_measurements.py:482:5
+    |
+482 | def measure_retune_study(  # noqa: PLR0913 -- Distinct original registration, source, method and allocation facts.
+    |     ^^^^^^^^^^^^^^^^^^^^
+483 |     plan: RetuneStudyPlan,
+484 |     grid: RetuneGrid,
+    |
+
+zip-without-explicit-strict: `zip()` without an explicit `strict=` parameter
+   --> src\trader_lab\retune_measurements.py:528:65
+    |
+526 |         or cscv_windows[0].start_ns != window.start_ns
+527 |         or cscv_windows[-1].end_ns != window.end_ns
+528 |         or any(left.end_ns != right.start_ns for left, right in zip(cscv_windows, cscv_windows[1:]))
+    |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+529 |     ):
+530 |         raise RetuneMeasurementError("RETUNE_MEASUREMENT_SYNCHRONIZED_WINDOWS_REQUIRED")
+    |
+help: Add explicit value for parameter `strict=`
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> src\trader_lab\retune_measurements.py:528:65
+    |
+526 |         or cscv_windows[0].start_ns != window.start_ns
+527 |         or cscv_windows[-1].end_ns != window.end_ns
+528 |         or any(left.end_ns != right.start_ns for left, right in zip(cscv_windows, cscv_windows[1:]))
+    |                                                                 ^^^
+529 |     ):
+530 |         raise RetuneMeasurementError("RETUNE_MEASUREMENT_SYNCHRONIZED_WINDOWS_REQUIRED")
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+Found 11 errors.
+No fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).
+
+FORMAT CHECK src/trader_lab/retune_measurements.py exit=0
+
+AST/COMPILE/FORMAT PASS tests/unit/lab/test_retune_measurements.py
+RUFF tests/unit/lab/test_retune_measurements.py exit=1
+typing-only-standard-library-import: Move standard library import `collections.abc.Sequence` into a type-checking block
+  --> tests\unit\lab\test_retune_measurements.py:11:29
+   |
+ 9 | from __future__ import annotations
+10 |
+11 | from collections.abc import Sequence
+   |                             ^^^^^^^^
+12 | from dataclasses import dataclass, replace
+13 | from decimal import Decimal, localcontext
+   |
+help: Move into type-checking block
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\lab\test_retune_measurements.py:154:5
+    |
+152 |         risk_unit=risk,
+153 |     )
+154 |     from trader_domain.lab_financial_document import FinancialEpisodeFill
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+155 |
+156 |     fills = (
+    |
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+
+FORMAT CHECK tests/unit/lab/test_retune_measurements.py exit=0
+
+MYPY NOT RUN DURING INITIAL RUFF MEASUREMENT
+LOG C:\Users\NSDAA\.codex\worktrees\2a0d\CRYPTO\.cache\p15-backtest-source\.cache\p15-retune-measurements-static.log
+
+AFFECTED REPAIR: extracted same source joins, retained initial Ruff RED; no runtime.
+AST/COMPILE/WHITESPACE PASS src/trader_lab/retune_measurements.py
+RUFF src/trader_lab/retune_measurements.py exit=1
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+   --> src\trader_lab\retune_measurements.py:425:19
+    |
+425 | def _pair_value(  # noqa: PLR0913 -- Both original jobs, paired source, window and immutable source index.
+    |                   ^^^^^^^^^^^^^^^
+426 |     pair: RetunePair,
+427 |     job: JobSpec,
+    |
+help: Remove unused `noqa` directive
+    |
+424 |
+    - def _pair_value(  # noqa: PLR0913 -- Both original jobs, paired source, window and immutable source index.
+425 + def _pair_value(
+426 |     pair: RetunePair,
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+   --> src\trader_lab\retune_measurements.py:515:21
+    |
+515 | def _check_inputs(  # noqa: PLR0913 -- Association of original independent registration and method inputs.
+    |                     ^^^^^^^^^^^^^^^
+516 |     plan: RetuneStudyPlan,
+517 |     grid: RetuneGrid,
+    |
+help: Remove unused `noqa` directive
+    |
+514 |
+    - def _check_inputs(  # noqa: PLR0913 -- Association of original independent registration and method inputs.
+515 + def _check_inputs(
+516 |     plan: RetuneStudyPlan,
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.
+
+FORMAT CHECK src/trader_lab/retune_measurements.py exit=0
+
+AST/COMPILE/WHITESPACE PASS tests/unit/lab/test_retune_measurements.py
+RUFF tests/unit/lab/test_retune_measurements.py exit=0
+All checks passed!
+
+FORMAT CHECK tests/unit/lab/test_retune_measurements.py exit=0
+
+STRICT MYPY NOT RUN: remaining measured Ruff findings
+
+AFFECTED CONTINUATION: only measured unused noqa comments removed; direct-test Ruff/format PASS reused.
+RUFF exit=0
+All checks passed!
+
+FORMAT CHECK exit=0
+
+AST/COMPILE/WHITESPACE 2 PASS
+STRICT MYPY 2 exit=1
+tests\unit\lab\test_retune_measurements.py:475: error: Module "trader_lab.retune_measurements" does not explicitly export attribute "bootstrap_estimate"  [attr-defined]
+
+Found 1 error in 1 file (checked 2 source files)
+
+
+CURRENT src/trader_lab/retune_measurements.py a7813f287fb6e5d20cf43c6afc6530cb16ad6669655cf8df27850b8f67b2f986
+CURRENT tests/unit/lab/test_retune_measurements.py 4a15f2ee77c21288dc84f6acb48bfbf116b65d40179c3d52ed23695c4b511f3a
+NO PRODUCT IMPORTS / PYTEST / RUNTIME / COMMIT / SYNC / SHARED SOURCE EDITS
+LOG C:\Users\NSDAA\.codex\worktrees\2a0d\CRYPTO\.cache\p15-backtest-source\.cache\p15-retune-measurements-static.log
+
+AFFECTED CONTINUATION: measured public-kernel spy typing and actual completed-component cancellation retention.
+AST/COMPILE/WHITESPACE PASS src/trader_lab/retune_measurements.py
+RUFF src/trader_lab/retune_measurements.py exit=0
+All checks passed!
+
+FORMAT CHECK src/trader_lab/retune_measurements.py exit=0
+
+AST/COMPILE/WHITESPACE PASS tests/unit/lab/test_retune_measurements.py
+RUFF tests/unit/lab/test_retune_measurements.py exit=0
+All checks passed!
+
+FORMAT CHECK tests/unit/lab/test_retune_measurements.py exit=0
+
+STRICT MYPY 2 exit=0
+Success: no issues found in 2 source files
+
+CURRENT src/trader_lab/retune_measurements.py 987ee60565c9e771cdd3ee0536098cc6ca5763e4f40004f42874be38dfbb7f46
+CURRENT tests/unit/lab/test_retune_measurements.py 3941ee42f88a27e0286ac86ca634b3a448d7621355a91642fabd063072619e1a
+NO PRODUCT IMPORTS / PYTEST / RUNTIME / COMMIT / SYNC / SHARED SOURCE EDITS
+LOG C:\Users\NSDAA\.codex\worktrees\2a0d\CRYPTO\.cache\p15-backtest-source\.cache\p15-retune-measurements-static.log

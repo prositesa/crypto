@@ -1,0 +1,42 @@
+{
+  "base": "428f61c1914a5e2ebf0f7e385d5891f1f6468047",
+  "claim": "4b76568e2e344d1c8ae528ab2e302044ca030748",
+  "head": "621f1b679fd691c2f465fa42449604d7073c066d",
+  "branch": "codex/p19-paper-process-20261203",
+  "remote_head": "621f1b679fd691c2f465fa42449604d7073c066d",
+  "status": "CLEAN",
+  "file": "tests/integration/service/test_p19_paper_process_recovery.py",
+  "blob": "d634cff172ae7d689f6a26adcc40082ae4581d9a",
+  "source_sha256": "f30aab2422fbab6a52f64e9a1324b30dc3760d04b7c194b09316e1a37eb1fe69",
+  "source_bytes": 31789,
+  "patch_sha256": "7f78f0ca350df7dc40f11b1d1e324a0acb863a6171c45ec1b0cb8cfa306d6038",
+  "net_changed_paths": [
+    "tests/integration/service/test_p19_paper_process_recovery.py"
+  ],
+  "production_delta": [],
+  "static": "AST/embedded-child/Ruff/format/strict-mypy1/diff-check PASS",
+  "behavior": "UNRUN_LINUX_ONLY",
+  "cases": 1,
+  "selector": "tests/integration/service/test_p19_paper_process_recovery.py::test_filled_protected_paper_survives_actual_backend_kill_without_resend",
+  "witness": "original GTC native fill/VERIFIED, physical PAPER census/read and Core/PAPER kernel locks alive at SIGKILL, held pidfd/owned join, same-file existing Core/native PAPER restart and original financial/machine/stop/cut observations",
+  "limits": [
+    "No S11 producer or phase acceptance",
+    "S12 metadata/context/service hunks absent from Core428",
+    "No realized closed-trade PnL/roundtrip claim",
+    "No IMAGE/PID1/installed UID/TLS/CLI init/physical router reboot claim"
+  ],
+  "missing_S12_offer": {
+    "source": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+    "existing_canonical_offer": "p19-closure-20261202/owner-offers/combined-source-offer.json",
+    "named_paths": [
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/store/repos/recovery_observation.py",
+      "src/trader_domain/recovery_record.py",
+      "src/trader_domain/power_evidence.py"
+    ],
+    "binding": "Actual owned PowerRecords before first heartbeat -> bind_recovery_power before start -> original retained operating STATE FULL -> same original Core writer metadata FULL/outbox under unchanged horizon/generation; original narrow metadata health context required separately, no fake S11/clock/gap facts."
+  }
+}

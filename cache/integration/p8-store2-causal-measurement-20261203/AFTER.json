@@ -1,0 +1,190 @@
+{
+  "state": "DIAGNOSTIC_TERMINAL_RED_NOT_QUALIFICATION",
+  "label": "DIAG-P8-STORE2-158424-B-XB-20261203",
+  "session": 1539,
+  "exit": 1,
+  "source": {
+    "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-store2-causal-20261203",
+    "head": "158424d44bcf6c56eda0935b23446f70a2d019a9",
+    "tree": "bb91bd83179959b2ea34ee69d858ec01d4837bda",
+    "clean": true,
+    "current_main": "2b121b4dc534d533db5ce5c91f527807cdda968a",
+    "main_delta": "HANDOFF/readme docs only",
+    "production_exact_to": "33cc67ecac5dfd424b40281c5e844a426df236dd",
+    "files": [
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "sha256": "e2e1a5521be899836e78bbe05e8edfd75e5bbffeee13138c746b487d9c192b8b",
+        "git_blob": "85eef4c47c48ce4c414d936fc86ba65c769ab94c",
+        "bytes": 93821
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_inputs.py",
+        "sha256": "350539497a6de328dda521fd5aa886c3a09601192d7c8e827b09ae6ac2757af2",
+        "git_blob": "0f7b1ad2d96ecbb585064f21dbb39121c00144ae",
+        "bytes": 23988
+      }
+    ]
+  },
+  "diagnostic": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P8-STORE2-158424-B-XB-20261203",
+    "leg": "B",
+    "target": "x86",
+    "router_reason": "",
+    "head": "158424d44bcf6c56eda0935b23446f70a2d019a9",
+    "status_before": [],
+    "exit": 1,
+    "result_lines": [
+      "RED DIAG-P8-STORE2-158424-B-XB-20261203: pytest-B: 5 finding(s)"
+    ],
+    "status_after": [],
+    "head_after": "158424d44bcf6c56eda0935b23446f70a2d019a9"
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P8-STORE2-158424-B-XB-20261203.zip",
+    "sha256": "4518fa205fd82f418b8f8c4e19decec57ffdce4ea921a40180f16fcb9f95b783",
+    "bytes": 6415,
+    "members": 6,
+    "crc": "PASS",
+    "member_names": [
+      "workflow/diagnostic.json",
+      "workflow/diagnostic.process.json",
+      "workflow/diagnostic.stderr.txt",
+      "workflow/diagnostic.stdout.txt",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json"
+    ]
+  },
+  "gate_summary": {
+    "label": "DIAG-P8-STORE2-158424-B-XB-20261203",
+    "head": "158424d44bcf6c56eda0935b23446f70a2d019a9",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]"
+    ],
+    "started_utc": "2026-12-03T14:39:49.916662+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 268860,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 87.9,
+        "tail": "{\"files\": 3140, \"directories\": 213, \"skipped\": 0}",
+        "files": 3140,
+        "directories": 213,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 100.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+              "kind": "failed",
+              "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+              "lines": [
+                "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+              "kind": "failed",
+              "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+              "lines": [
+                "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+              "kind": "failed",
+              "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+              "lines": [
+                "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 3
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+        "kind": "failed",
+        "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+        "lines": [
+          "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+        "kind": "failed",
+        "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+        "lines": [
+          "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+        "kind": "failed",
+        "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+        "lines": [
+          "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "native": "NOT_RUN",
+  "a_leg": "NOT_RUN",
+  "source_changes_during_run": false,
+  "owned_docker_cleanup": {
+    "command": "docker ps -a --filter label=trader.linux-gate.label=DIAG-P8-STORE2-158424-B-XB-20261203 --format <ID Status>",
+    "exit": 0,
+    "rows": [],
+    "count": 0,
+    "force_stop_or_cleanup": false,
+    "note": "Explicit final owned-label exit proof; no global Docker or foreign-job probe"
+  },
+  "visible_failure": {
+    "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+    "chain": [
+      "NativePaperService._close_service_execution",
+      "NativePaperExecution.drain/_close",
+      "paper_entry admission.close",
+      "_owner/_venue_handoff_owner",
+      "runtime.require_started_repository/require_current_metadata"
+    ],
+    "error": "PAPER_RUNTIME_LIFETIME_CHANGED",
+    "scope_limit": "This is the first visible common retirement exception. Earlier body assertions/results are not declared successful because original service cleanup can replace them with its explicit ExceptionGroup cause. No financial or lifetime guard was changed or waived."
+  },
+  "next_scope": "Read current P6 reducing admission-close ownership contract and preserve any earlier test-body failure identity; named production-owner release required before a production repair. No A or second job was started.",
+  "runtime_jobs_remaining": 0
+}

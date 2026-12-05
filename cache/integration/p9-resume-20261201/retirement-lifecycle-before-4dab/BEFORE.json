@@ -1,0 +1,97 @@
+{
+  "status": "TEST_ONLY_LIFECYCLE_BEFORE_READY_UNRUN",
+  "head": "4dab992ac8d7890b74afb485d4910ad549ff271f",
+  "tree": "e09f5096df97a08e0bbe4c1654555e0094046633",
+  "branch": "codex/p9-retirement-lifecycle-60c0",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-retirement-lifecycle-60c0",
+  "base": "60c0b1c3142c40fa82259be6c91bba7ce80f1eda",
+  "claim": "cd88adbd891c39a41c51b362969deda72fdae9b6",
+  "production_repair_pin": "30e869479d18fae6a456f60ef232044c98a8575f",
+  "server_raw_sha256": "644cd3aa9e79ba1c40da0583a9bba2bbef2b462093a511f8beec2f9b00f2d4ce",
+  "server_bytes": 46592,
+  "all_product_python_exact_base": true,
+  "old_manifest_rows_equal": true,
+  "manifest_new_row": "tests/safebox/attestd/test_native_completion_lifecycle.py",
+  "paths": [
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "before_sha256": "3d6ce7fc18a6d58b062f6cb156b1315451a96751c70aa91e8ab23a12bdc526b0",
+      "after_sha256": "ca34beaf806d1071b4c8fc2d8fa33909b00ebd20ad2f833e2f67a2de5b3928e9",
+      "after_bytes": 52003,
+      "blob": "532034934fd50f8d2b4e15dcbadcfbfbfe07746f"
+    },
+    {
+      "path": "tests/safebox/attestd/test_native_completion_lifecycle.py",
+      "before_sha256": null,
+      "after_sha256": "815c7b3d73f93cf7e70286a9e0b263cfe906bd03c3cb88a834b00a5d26d47f73",
+      "after_bytes": 12693,
+      "blob": "b5868c708b2820024c140e5428cec97a27974740"
+    }
+  ],
+  "original_nine_case_files": [
+    {
+      "path": "tests/safebox/attestd/test_native_completion_cancellation.py",
+      "raw_sha256": "3ed6789e43663f30b88eabf5769881ae2f211982fa55aa4e8a084d5bfeb94c12",
+      "all_functions_AST_and_bytes_unchanged": true
+    },
+    {
+      "path": "tests/unit/brain/test_native_completion_exchange.py",
+      "raw_sha256": "0892281bdfff65013c6c872c6ddf5c13bd5bf80a1470d0cc7f383d23a130998d",
+      "all_functions_AST_and_bytes_unchanged": true
+    }
+  ],
+  "new_selectors": [
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_repeated_handler_cancel_joins_child_cleanup_before_releasing_original_slot",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_escaping_child_cleanup_group_retains_both_original_error_identities",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_peer_eof_before_executed_return_does_not_fabricate_completion",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_cancel_during_actual_partial_send_does_not_append_second_completion_frame"
+  ],
+  "B": [
+    "tests/safebox/attestd/test_native_completion_cancellation.py::test_live_handler_cancellation_retains_actual_post_close_terminal_for_zero_fd_reply",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_repeated_handler_cancel_joins_child_cleanup_before_releasing_original_slot",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_escaping_child_cleanup_group_retains_both_original_error_identities",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_peer_eof_before_executed_return_does_not_fabricate_completion",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_cancel_during_actual_partial_send_does_not_append_second_completion_frame"
+  ],
+  "A_file_io_subset": [
+    "tests/safebox/attestd/test_native_completion_cancellation.py::test_live_handler_cancellation_retains_actual_post_close_terminal_for_zero_fd_reply",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_repeated_handler_cancel_joins_child_cleanup_before_releasing_original_slot",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_escaping_child_cleanup_group_retains_both_original_error_identities",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_actual_peer_eof_before_executed_return_does_not_fabricate_completion",
+    "tests/safebox/attestd/test_native_completion_lifecycle.py::test_cancel_during_actual_partial_send_does_not_append_second_completion_frame"
+  ],
+  "B_cases": 5,
+  "new_cases": 4,
+  "reuse": "FB844 eight passing real-client cases: exact file/function bytes; no new client product edits in30e",
+  "static": {
+    "compile": "PASS1",
+    "ruff": "PASS1",
+    "format": "PASS1",
+    "normal_strict_mypy": "PASS1 unchanged import closure; --no-incremental --no-sqlite-cache --cache-dir NUL",
+    "diff_check": "PASS"
+  },
+  "prior_actual_before": {
+    "source": "fb844edce6f3c4268bbd78d18e3f9bd9333b8a4a",
+    "session": 28812,
+    "terminal": "1FAILED/8PASS",
+    "pytest_s": 2.85,
+    "actual_first_cause": "live-handler cancellation after actual successful HelperSession.close produced data==b''",
+    "archive_sha256_prefix": "10d46e6f",
+    "new_scope_estimate_s": null,
+    "reason": "current5-case scope UNRUN; no guessed router time increment/new cap"
+  },
+  "lifecycle_hypotheses_not_runtime_observations": [
+    "Repeated original handler cancel during unshielded gather may cancel actual child cleanup barrier and lose original first cancellation identity/release slot early",
+    "Actual escaping BaseExceptionGroup(child CancelledError+cleanup OSError) may be discarded by gather(return_exceptions=True); must retain original handler cancellation and same cleanup OSError identities AFTER cleanup",
+    "Actual peerEOF before ExecutedCall return must not fabricate terminal proof or forced reply",
+    "Actual written partial frame prefix followed by cancel must not append a duplicate completion frame; original owned sealed FD must close"
+  ],
+  "authority": "Existing _HandlerCase explicit account/start_call unit grants only; actual HelperExecution, pipes, terminal decoder/EOF, successful close, handler Task.cancel, live socket IO and exception objects; no fake Task states/receipts/credentials, no native Root/financial acceptance",
+  "scheduler": "call_soon Event barrier and existing FUNCTIONAL_JOURNAL_WAIT_MS only; no sleeps/guessed timeout",
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "jobs": 0,
+  "sync_competitor": false,
+  "review": "same parent integrated reviewer; no new review agent",
+  "next": "ONE parent-managed official x86 DIAG cohort before any product repair"
+}

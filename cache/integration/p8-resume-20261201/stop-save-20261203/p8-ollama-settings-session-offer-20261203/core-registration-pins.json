@@ -1,0 +1,25 @@
+{
+  "base": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+  "scope": "UNAPPLIED_CURRENT_OFFER_AFTER_P7_OWNER_JOIN",
+  "subjects": {
+    "src/trader/admin/api/api.py": {
+      "before_blob": "996c4509dc4f9f3b8b8545c27ca1224e671f9d46",
+      "after_sha256": "0ccd76ed19eae5071f663fef0fc61467bf48b41bb42f95b3cd431c43968ea719"
+    },
+    "src/trader/sys/service/server.py": {
+      "before_blob": "a63da3870a630a41884330885d45e5827f6fa819",
+      "after_sha256": "030ac71aec5b1e9a2b107a62587425e40c9bb41ae36383c0a65986102c65324b"
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "before_blob": "08a5a4a4ab8c6b97cbc6a50916949a26f571c5f4",
+      "after_sha256": "c3a3552920c5df7ade5df8adf832987700d56c9d31509c77c368f00d03689cf6"
+    }
+  },
+  "compile": "3 in-memory existing modules PASS in aggregate11",
+  "strict_mypy": "Actual aggregate13 virtual modules PASS",
+  "patch": {
+    "bytes": 20525,
+    "sha256": "ce71a97d918cb274c8cfe0748f173f45d32619f0f4097563a22a30d019f175f0"
+  },
+  "authority": "No actual trusted application registration or H grant; owner source must be supplied, no default fence/custody"
+}

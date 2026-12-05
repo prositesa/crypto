@@ -1,0 +1,97 @@
+{
+  "format": "p7.native-paper-prefix-test-candidate.v1",
+  "scope": "CACHE_ONLY, source and runtime UNAPPLIED/UNRUN",
+  "source": {
+    "commit": "750d114d98a2c399f3818cac1213b8884d0ef05a",
+    "tree": "0ad61602fd81ceff2b20af256139bba35cc2e9aa",
+    "supporting_git_blobs": {
+      "pyproject.toml": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb",
+      "src/trader/agent/brain/runtime.py": "49a864624b5cf55ccabcf766668f4336784da87c",
+      "src/trader/sys/service/app.py": "fc0a59994b3a83738aaebb9e0cb26b1e4847f207",
+      "src/trader/sys/service/execution_bootstrap.py": "457de32fc28a490e91e77eff8941169e527772e7",
+      "src/trader/sys/service/paper_brain_authority.py": "d4f88da56c7b6c6673b3cd213b9346d431b44d0b",
+      "src/trader_domain/brain_records.py": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+      "tests/unit/service/brain_status_fixture.py": "537d807e425730d948bdfa47b9ddcba91233773a",
+      "tests/unit/service/paper_v3_fixture.py": "7b1d32ba57b74aeeba9f2513e517860753f7b7b5",
+      "tests/unit/service/test_paper_brain_authority.py": "ab7fddb59f0ca9cebc50f4cd5846c65da6a4dbcb"
+    }
+  },
+  "observation_contract": {
+    "fixture": "tests/unit/service/paper_v3_fixture.py::production_world(native_invocations=True, ai_book=PAPER), ::drive",
+    "declared_inputs": "Original owned STATUS and native-frame fixture DATA. Same original BrainRuntime, CoreInvocationProducer, committed SettingsFile and BrainJournal/PackStore authority reader.",
+    "accepted_subject": "DecisionRecordV3 with the original HUMAN PAPER FINAL origin, AiCallRecordV3 and V2 answer. The historic DecisionMode enum has only EARLY; the actual origin and authority reader distinguish PAPER FINAL.",
+    "checkpoint": "HUMAN -> START -> OPEN -> PLAN -> DEBIT -> native INVOCATION3 -> FINAL CALL3 -> Decision3 -> accepted_entry. Read checks do not append a replacement decision.",
+    "clock": "The fixture's original clock stays inside this component; no real Listing is used. Future actual Listing must reuse the exact SystemClock instance accepted by ProductionExecutionBootstrap._paper_listing.",
+    "existing_native_control": "tests/unit/service/test_paper_brain_authority.py::test_real_timed_producer_current_human_origin_returns_original_refs_without_second_writer already exercises the accepted reader on the native fixture. This scratch candidate retains the explicit physical HUMAN/START/OPEN/PLAN/DEBIT/INVOCATION/CALL/Decision ordering only for composing the eventual financial end-to-end test."
+  },
+  "unreached": {
+    "first_production_handoff": {
+      "evidence": "accepted_entry is a read API with no caller in src at 750d. It returns DecisionV2 plus the original Decision and FINAL JournalEntry objects; execution_bootstrap.py:359 and :386 require an already-built TradeIntent. app.py:802 only binds the existing authority reader.",
+      "owner": "P9's normal accepted-decision B17 supplier/mapper and original execution consumer. The separate standalone capture and P9 physical completion/qualification retain their existing owner/prerequisite status.",
+      "state": "UNREACHED"
+    },
+    "paper_order": "UNREACHED",
+    "durable_financial_full": "UNREACHED",
+    "same_physical_files_financial_restart": "UNREACHED"
+  },
+  "safety_and_provenance": {
+    "no_legacy_authority_fixture": true,
+    "no_fabricated_trade_intent": true,
+    "no_new_producer_or_owner_flag": true,
+    "no_product_or_git_write": true,
+    "actual_runtime": "UNRUN",
+    "phase_acceptance": "OPEN"
+  },
+  "candidate": {
+    "cache_file": "test_p7_normal_final_native_paper_prefix.py",
+    "intended_path": "tests/unit/service/test_p7_normal_final_native_paper_prefix.py",
+    "sha256": "d0f0936d3f822f766bec3b22ff8f00874175368df6723648a406318f10da5a48"
+  },
+  "static": {
+    "compile": {
+      "status": "PASS",
+      "version": "3.14.6"
+    },
+    "ruff": {
+      "version": "ruff 0.16.10",
+      "format": {
+        "status": "PASS",
+        "output": "1 file already formatted"
+      },
+      "lint": {
+        "status": "PASS",
+        "intended_project_test_path": "tests/unit/service/test_p7_normal_final_native_paper_prefix.py",
+        "diagnostics": []
+      },
+      "cache_path_only_observation": "Direct lint matches non-test rules because the cache path is outside tests/**. Intended-project-path lint used the same candidate bytes and original pyproject test rules."
+    },
+    "mypy_strict_normal": {
+      "status": "PASS",
+      "version": "mypy 2.4.0 (compiled: yes)",
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file",
+      "build": "LOG:  Build finished in 84.474 seconds with 1665 modules, and 0 errors",
+      "physical_head_before": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+      "physical_head_after": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+      "pin_equivalent_paths": [
+        "src",
+        "tests",
+        "pyproject.toml",
+        "scripts",
+        "tools"
+      ],
+      "cold_attempt_observation": "First 120-second capture timed out without output; the terminal verbose run completed with its own normal real cache, verified and removed."
+    },
+    "explicit_source_contract": {
+      "status": "PASS",
+      "checked": [
+        "fixture keyword compatibility",
+        "authority method arity",
+        "runtime binding",
+        "record field definitions",
+        "no substituted producer or financial owner"
+      ],
+      "matching_pinned_git_blobs": 9
+    }
+  }
+}

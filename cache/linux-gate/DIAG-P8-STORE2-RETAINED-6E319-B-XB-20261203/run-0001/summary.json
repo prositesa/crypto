@@ -1,0 +1,68 @@
+{
+ "label": "DIAG-P8-STORE2-RETAINED-6E319-B-XB-20261203",
+ "head": "6e319eb25c7686517aee95a7c51fbc5be17ad112",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+  "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]"
+ ],
+ "started_utc": "2026-12-03T16:30:19.777849+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 275676,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 141.9,
+   "tail": "{\"files\": 3141, \"directories\": 213, \"skipped\": 0}",
+   "files": 3141,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 9.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 123.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "kind": "failed",
+      "fingerprint": "bcd9e951b5f1dc6bb29f1fd91a072674be481eb7fb4fe6c4c07582bd9a3b3ec6",
+      "lines": [
+       "E   assert _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) is _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPoli",
+       "E    +  where _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) = _Root(head='ed2b251b0b4b212baef6c5f6aed592bf6828b375f58fcae1f128f0e9f279f79a', books=mappingproxy(",
+       "E    +    where _Root(head='ed2b251b0b4b212baef6c5f6aed592bf6828b375f58fcae1f128f0e9f279f79a', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=3, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('10000'), refer",
+       "E    +      where _capture_root = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>._capture_root"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+      "kind": "failed",
+      "fingerprint": "f208786ccf755333ad5fac90dcf4885393415e22bf6876a83bf52db8c3b4243a",
+      "lines": [
+       "E   assert _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) is _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPoli",
+       "E    +  where _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)) = _Root(head='e3562da780043784d4f3c2b1d8d42325cba181fd88546650ab648f1fcecd0fc4', books=mappingproxy(",
+       "E    +    where _Root(head='e3562da780043784d4f3c2b1d8d42325cba181fd88546650ab648f1fcecd0fc4', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=3, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('10000'), refer",
+       "E    +      where _capture_root = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>._capture_root"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

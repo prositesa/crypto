@@ -1,0 +1,129 @@
+{
+  "status": "FROZEN_V3_REVIEW_PENDING",
+  "author_unchanged": true,
+  "qualification_sessions_untouched": true,
+  "paths": [
+    {
+      "path": "src/trader/adapters/paper/feed.py",
+      "kind": "MODIFY",
+      "before_sha256": "b3bee1078e440e4695590f1f0eb29071770a19e62c7dc3c599508551ffc41834",
+      "after_sha256": "a1f584263a477ec0e13e955bbda67ec2ea6cc4e947cd232d5426003db72d78c6",
+      "after_bytes": 10645,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "kind": "MODIFY",
+      "before_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "after_sha256": "37e8f7e643c49c7c38f0eb7b7ec5a213c91b9f2004f4b784ad178f11c0900c9d",
+      "after_bytes": 92877,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "kind": "MODIFY",
+      "before_sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0",
+      "after_sha256": "2d98c21eb491a411a115c9e28393ce2dbab120486086bbc6c0f5eba19b251c92",
+      "after_bytes": 325773,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_trade.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "dfe8840fe5ecc46a85533b82675bf2a682c9d8384870350faef2c0f6363d75d2",
+      "after_bytes": 5891,
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "kind": "MODIFY",
+      "before_sha256": "dc0e157e0191f670574e291f01ac93c8292c5d8d729cac342fcdd38197527126",
+      "after_sha256": "d893abefabc1604570dd35559b069a1187eb0ae46e15f4ed6ce69ce351433dbf",
+      "after_bytes": 234043,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/paper/test_feed_capture.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "dcce8f6be344d6789caf6ab3584c8c3043bcc87656d1f232faee749f74e13706",
+      "after_bytes": 6377,
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_trade_capture.py",
+      "kind": "NEW",
+      "before_sha256": null,
+      "after_sha256": "91031fe60abfeec25a3a22c105fd4939c45eb57d2d930b8301bbb8524244c906",
+      "after_bytes": 49814,
+      "compile": "PASS"
+    }
+  ],
+  "patch_sha256": "14666d459cf92c890ab88b6fd51ca1b3657192ac9e1b5d93a759f38eee8bb32a",
+  "direct_test_functions": 21,
+  "expanded_direct_cases": 23,
+  "compile": "7 PASS",
+  "cli_statics": "UNRUN_ROOT_ONLY",
+  "runtime": "UNRUN_LINUX_ONLY",
+  "integrated_review": "PENDING_SAME_REVIEWER",
+  "changes_from_v2": [
+    "Measured route P2: legacy non-trade route validation remains early; new trade route checks run only after original bounded duplicate returns None, inside actual Source MarketPending. Old route predicate bodies extracted exactly once.",
+    "Source explicit immutable queue_policies tuple/BASE per actual key; defaultNone retains original v1 profile expression and original loader call shape; original profile factory/loan/seed/filters/fee/RTT/H protection reused. No caller profile or V1 history rewrite/fallback.",
+    "Measured provider fix: capture attaches to economic.owners.hub, the same currently bound hub installed by bind_entry into venue.market.view; historical origin.market hub is not used. Foreign hook on the bootstrap hub survives.",
+    "Genuine Source tests retain real initial Source/Core/Kernel/TX1/FULL and same-hub producer/reader, using explicitly synthetic RAW DATA and the actual owned clock snapshot export. No profile/scope/clock guard mock; no flat-route custody proxy."
+  ],
+  "association": {
+    "default_v1_profile_assignment_AST_exact": true,
+    "default_loader_call_AST_exact": true,
+    "bootstrap_AST_exact_and_preserves_foreign_target_hunks": true,
+    "new_operation_route_predicates_AST_exact_single_shared_body": true,
+    "all_old_Repo_methods_AST_exact": true,
+    "old_sync_operation_call_shape_AST_exact": true,
+    "same_original_async_Writer_run_and_read_budget_H": true,
+    "P2_v2_two_native_reads_preserved_bounded": true
+  },
+  "prerequisites": {
+    "factory3": {
+      "ref": "7feb7ff48285a7cad956039c4740f4bb14fcc206",
+      "source_C0_static3": "Parent verified",
+      "blobs": [
+        {
+          "path": "src/trader/sys/service/paper_profiles.py",
+          "sha256": "dc05377b0ae64c05640ae864b724cdbb499ff033cdd63bfae4bb5d646b5ea045"
+        },
+        {
+          "path": "src/trader/sys/service/native_paper_v2.py",
+          "sha256": "6d330d69dc7f7cd966c37c5b4fa8da7f705410c0a397a27e3547a9679103d59a"
+        },
+        {
+          "path": "tests/unit/service/test_native_paper_v2.py",
+          "sha256": "6bccc64aae43480569dc43e3376143610d631b7b266dc6c27932af71c48e276f"
+        }
+      ]
+    },
+    "clock_delegate": {
+      "packet": "p13-native-clock-snapshot-delegate-20261203",
+      "manifest_sha256": "667c41a601951195f4d982fc614d072454634b214ac10d2cf0d976bc27195379",
+      "paper_clock_after_sha256": "59158f84a661cae5767410f0a761a1c224bce175a0a5295cae624f23b6af7c56",
+      "behavior": "_ClockService._bundle._require_open then exact _original.offset_snapshot; actual sameowner.capture().snapshot, no now/refresh/new estimator",
+      "review": "ACTUALAUTHOR committed+pushed 54d22d8bd36eef15fef6b42c2e43062b7dfa9267; same integrated source C0 and compile/Ruff/format/mypy2 PASS (Parent verified)"
+    },
+    "raw_collector": "37f9851 exact original leaf, alias already author5250",
+    "raw_hooks": "4182f659 named original hooks bycontent; preserve P6 current session/COIN_M hunks",
+    "cas": "23a8e5b7b0fc64befeb4fa76b8188e41cbf59615 original frozen sourceC0/static3; exact Protocol ABI"
+  },
+  "P6_target_association": {
+    "ref": "958f6847f3c6cb059a8d7c045bdb1d857b21419c",
+    "constructor_vs_candidate_before_AST": "MATCH",
+    "bootstrap_foreign_delta": "two funding.validate-> _validate_current_funding calls, original helper delegates validate_current_period",
+    "preservation": "bootstrap unmodified here; apply named constructor/loader/route/provider hunks only after ordinary P6 composition, not wholefile overwrite",
+    "current_author_dependency": "validate_current_period absent in current paper_funding, so no incomplete foreign helper copied"
+  },
+  "known_open": [
+    "All new tests UNRUN. CLI Ruff/format/strictmypy7 remain Root-only.",
+    "Factory3/clock delegate are actual accepted source dependencies on author54d22; RAW collector/hooks/CAS still require their original named adoption before Linux runtime. Missing clock must stay CLOCK; no estimator/now fallback.",
+    "Explicit synthetic RAW fixtures qualify Source logic/custody/FULL only; they are not measured Binance transport/native performance acceptance.",
+    "Full H6/genuine2xSTRESS/paired states/funding/exposure/cost/closed-report maturity remain original owner dependencies; no financial math, second ledger, Scopeaxis or LIVE grant introduced."
+  ]
+}

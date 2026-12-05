@@ -1,0 +1,59 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "owner": "/root/p13_resume_runtime",
+  "base": "16b4dd70c32e3c838b33ce68160d75a7a95639c0",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/transport_spy.py",
+      "before_git_blob": "d1c083086a465a6db9e0cd6cf2306644184bb292",
+      "before_sha256": "613f3ef54d413fcfc433f142a438123f58f3dbece5e947a30e1f257179cfe953",
+      "after_git_blob": "f447b8d0feabbf2ed5a4542556ac4bb07f998a0e",
+      "after_sha256": "41488680b029564dbc76f6567bdd94502c557d15b809bcf9f012d5e03781998f"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "before_git_blob": "b7c06d03b8c5623cff2fbdd32bdcfafabf878c14",
+      "before_sha256": "d5f03b818063b8d40470bcc0707d58ec95b53666a38a72d07d169ccdd93e0d44",
+      "after_git_blob": "875a96352e25301d45a40990c2c925092051fc97",
+      "after_sha256": "f516dda70d4a6cb515e6c84b5b0370604b1277a45c72f1502f9781760dd20e3d"
+    },
+    {
+      "path": "tests/unit/service/test_phase13_native_parent_full_path.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_git_blob": "d09e40069d10dc55a13257339fe4877bedd2f9b6",
+      "after_sha256": "8e017043171833c2932e58116354055ee1acb4624ed585a12b41037c37201331"
+    },
+    {
+      "path": "tests/unit/service/test_phase13_native_parent_lifetimes.py",
+      "before_git_blob": null,
+      "before_sha256": null,
+      "after_git_blob": "62cc53a7534aa08d026fcfa999bc486d0c6d7562",
+      "after_sha256": "91aa549c012e0042a76a6b42eab47ec65f805f4bca5253af0cafa5c933ef3bb5"
+    }
+  ],
+  "patch_sha256": "d2eb534b5eaca9bb97b66d70e90913726a2460fadb6b442a0e9f732aaac6fd67",
+  "compile": "PASS4",
+  "statics": "UNRUN",
+  "runtime_tests": "UNRUN",
+  "source_import_execution": false,
+  "child_processes_created": false,
+  "legacy_class_ast_unchanged": [
+    "SpyOperation",
+    "SpyTransport",
+    "ObservedHttpTransport"
+  ],
+  "scope": "SAME NativeSpyOperation; shared task context; active binding ancestry only; actual original Bootstrap HTTP-close producer retires metadata; no Httpx/protocol/source-authority/clock/math changes",
+  "active_reference_cleanup": "NativeSpyOperation settlement removes scope from each binding, clears its binding list and drops its parent reference. Recorder retains no resource history, callbacks, operation results or raw exceptions.",
+  "controls": "One original default bootstrap/IOC/FULL/same-file reopen plus nine lifetime/context cases. Existing exact component cancellation and two late-attach controls remain required unaffected reuse; no extra campaign here.",
+  "source_manifest_sha256": "d1f7a64e222d1a06dda105a25fbbc383baefb974ef257f8f0c45e388979398cd",
+  "source_patch_sha256": "72118073408d956418e0de8502546a6ec2fa36ebcb7205c044283ee9c8ebc304",
+  "clock_contract": "Positive control uses the actual rig.clock is store.clock; the delegated original runtime receives that same clock. One original absolute caller H is passed to parent/prepare/submit/terminal. Original runtime and helper wait policies remain unchanged.",
+  "static_failure_receipt": "source-static-error.json; initial bounded child timeout is tool INFRA and format was not proven at cancellation; Root later exact-shape read found zero matching children, not formatting success",
+  "first_blockers": [
+    "All runtime controls are UNRUN; no positive/phase acceptance is inferred from source",
+    "Root must run the established direct CLI checks on these four frozen paths",
+    "Same integrated independent review is pending actual source/control composition"
+  ],
+  "frozen": true
+}

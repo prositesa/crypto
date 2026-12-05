@@ -1,0 +1,2093 @@
+diff --git a/src/trader/agent/brain/accounts.py b/src/trader/agent/brain/accounts.py
+index 99c207f0de..237547e640 100644
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -19,6 +19,7 @@ from __future__ import annotations
+ from dataclasses import dataclass, replace
+ from typing import TYPE_CHECKING, Final, cast
+ 
++from trader.agent.brain.duration_projection import DurationProjection
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader_domain.brain_ids import ACCOUNT_PREFIX, SIGNIN_SESSION_PREFIX
+ from trader_domain.brain_records import (
+@@ -41,6 +42,7 @@ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterable, Iterator
+ 
+     from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
++    from trader_domain.brain_records import RecordedClockObservationV1
+ 
+ type _Admin = BrainAdminRecord | BrainAdminRecordV2
+ _ADMIN_TYPES: Final = (BrainAdminRecord, BrainAdminRecordV2)
+@@ -507,6 +509,81 @@ class AccountBook:
+         history = self._activations.get(provider, ())
+         return history[-1] if history else None
+ 
++    def live_current(
++        self,
++        provider: ProviderId,
++        observation: RecordedClockObservationV1 | None = None,
++    ) -> Activation | None:
++        """Physical current selection, not a historical as-of or readiness grant.
++
++        An external QUOTA UTC label is not a proved reset axis. Waiting C13
++        requests with an unknown reset wait for an actual non-QUOTA transition.
++        A published reset does not mature from an early clear or a moving wall;
++        it still needs its original proved reset axis. BLOCKED
++        remains immediate. Historical current/_at are deliberately unchanged.
++        """
++        if observation is not None:
++            DurationProjection(self._entries, observation)
++        originals = {
++            activation.record_hash: activation for activation in self._activations.get(provider, ())
++        }
++        current: Activation | None = None
++        waiting: Activation | None = None
++        old_account: str | None = None
++        published_reset = False
++        states: dict[str | None, ProviderStateRecord] = {}
++
++        def parked(account: str) -> bool:
++            return any(
++                state.state is ProviderBookState.QUOTA
++                for key, state in states.items()
++                if key in {None, account}
++            )
++
++        for entry in self._entries:
++            record = entry.record
++            if isinstance(record, ProviderStateRecord) and record.provider_id is provider:
++                states[record.account_id] = record
++                if (
++                    waiting is not None
++                    and old_account is not None
++                    and not published_reset
++                    and not parked(old_account)
++                ):
++                    current = replace(waiting, effective_utc_ns=record.at_utc_ns)
++                    waiting, old_account = None, None
++            elif (
++                isinstance(record, _ADMIN_TYPES)
++                and record.provider_id is provider
++                and record.verb is AdminVerb.ACCOUNT_ACTIVATE
++            ):
++                activation = originals.get(entry.record_hash)
++                if activation is None:
++                    raise JournalBrokenError
++                # A later HUMAN request supersedes any still-pending switch.
++                waiting, old_account = None, None
++                published_reset = False
++                if (
++                    record.switch_reason is SwitchReason.BLOCKED
++                    or current is None
++                    or not parked(current.account_id)
++                ):
++                    current = replace(activation, effective_utc_ns=record.at_utc_ns)
++                else:
++                    waiting, old_account = activation, current.account_id
++                    quotas = [
++                        state
++                        for key, state in states.items()
++                        if key in {None, current.account_id}
++                        and state.state is ProviderBookState.QUOTA
++                    ]
++                    published_reset = all(state.until_utc_ns is not None for state in quotas)
++        if current is not None:
++            row = self.account(provider, current.account_id)
++            if row is None or row.removed_utc_ns is not None:
++                return None
++        return current
++
+     def current(self, provider: ProviderId, now: int) -> Activation | None:
+         """The activation in effect at ``now``; a superseded waiting switch never applies."""
+         return self._at(provider, now)[0]
+diff --git a/src/trader/agent/brain/budget.py b/src/trader/agent/brain/budget.py
+index 4234f215d7..581fd3b203 100644
+--- a/src/trader/agent/brain/budget.py
++++ b/src/trader/agent/brain/budget.py
+@@ -11,6 +11,7 @@ from dataclasses import dataclass
+ from typing import TYPE_CHECKING, Literal, overload
+ 
+ from trader.agent.brain.completion import ordinary_completion_matches, ordinary_native_invoked
++from trader.agent.brain.duration_projection import DurationProjection, DurationProjectionError
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.settings import BrainSettings, ProviderBudget
+ from trader_domain.brain_catalog import ProviderId, Role
+@@ -38,6 +39,7 @@ from trader_domain.brain_records import (
+     NativeAiDispatch,
+     ProviderBookState,
+     ProviderStateRecord,
++    RecordedClockObservationV1,
+     WorkDeclaredRecordV1,
+     read_entry,
+ )
+@@ -66,6 +68,7 @@ class BudgetRefusedError(RuntimeError):
+     def __init__(self, reason: BrainReason, retry_utc_ns: int | None = None) -> None:
+         self.reason = reason
+         self.retry_utc_ns = retry_utc_ns
++        self.retry_mono_ns: int | None = None
+         super().__init__(reason.value)
+ 
+ 
+@@ -287,12 +290,19 @@ class CallBudget:
+         *,
+         management_slot: Callable[[NativeAiDispatch, tuple[JournalEntry, ...]], SlotLifetime]
+         | None = None,
++        clock_observation: Callable[[], RecordedClockObservationV1 | None] | None = None,
++        ordinary_clock: Callable[
++            [AiDispatchRecordV3, tuple[JournalEntry, ...]], RecordedClockObservationV1 | None
++        ]
++        | None = None,
+     ) -> None:
+         if type(journal) is not BrainJournal or type(settings) is not BrainSettings:
+             raise ValueError("BRAIN_BUDGET_OWNER_REQUIRED")
+         self._journal = journal
+         self._clock = clock
+         self._management_slot = management_slot
++        self._clock_observation = clock_observation
++        self._ordinary_clock = ordinary_clock
+         self._settings = BrainSettings(
+             settings.budgets,
+             settings.enabled,
+@@ -318,8 +328,12 @@ class CallBudget:
+         )
+         self._settings = fresh
+ 
+-    def _now(self) -> int:
+-        utc, mono = _time(self._clock.now_utc_ns()), _time(self._clock.monotonic_ns())
++    def _now(self, captured: RecordedClockObservationV1 | None = None) -> int:
++        utc, mono = (
++            (_time(self._clock.now_utc_ns()), _time(self._clock.monotonic_ns()))
++            if captured is None
++            else (_time(captured.host_utc_ns), _time(captured.monotonic_after_ns))
++        )
+         if self._last_mono is not None and (
+             mono < self._last_mono or self._last_utc is None or utc < self._last_utc
+         ):
+@@ -465,6 +479,31 @@ class CallBudget:
+             self._cadence(provider, limits, entries, now),
+         )
+ 
++    def view_observed(
++        self, provider: ProviderId, observation: RecordedClockObservationV1
++    ) -> BudgetView:
++        """Same original counters at a supplied owner-observed prefix, no grant."""
++        try:
++            entries = self._journal.replay()
++            projection = DurationProjection(entries, observation)
++            dispatched, completed = _debits(entries)
++            calls = self._charge_entries(provider, entries, dispatched, completed)
++            counts = tuple(
++                sum((age := projection.age_lower(entry)) is None or age < window for entry in calls)
++                for window in (_HOUR_NS, 5 * _HOUR_NS, _DAY_NS, _WEEK_NS)
++            )
++            pending = sum(
++                row.provider_id is provider
++                for row, _ in self._occupied_owned(dispatched, completed)
++            )
++            cadence = self._cadence_owned(
++                provider, self._settings.budget(provider), entries, projection
++            )
++        except DurationProjectionError as error:
++            raise BudgetRefusedError(BrainReason.STALE_RESPONSE) from error
++        hour, five_hours, day, week = counts
++        return BudgetView(provider, hour, five_hours, day, week, pending, cadence)
++
+     def check_probe_availability(self, provider: ProviderId, account: str) -> None:
+         """Inspect original PROBE limits without admission or a durable effect.
+ 
+@@ -548,7 +587,13 @@ class CallBudget:
+             and type(held) is not AiDispatchRecordV4
+         ):
+             raise ValueError("NATIVE_DISPATCH_REQUIRED")
+-        now = self._now()
++        entries = self._journal.replay()
++        owned = self._owned_observation(held, entries)
++        if owned is not None:
++            original, owned_clock = owned
++            return self._reserve_owned(original, entries, owned_clock)
++        captured = self._clock_observation() if self._clock_observation else None
++        now = self._now(captured)
+         entries, dispatched, completed = self._ledger(now)
+         ordinary = (
+             self._management_slot(held, entries)
+@@ -568,6 +613,7 @@ class CallBudget:
+         held = type(record).model_validate(
+             {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
+         )
++        held = self._stamp_dispatch(held, entries, captured)
+         limits = self._settings.budget(held.provider_id)
+         if isinstance(held, AiDispatchRecordV4):
+             self._work_plan(held, entries)
+@@ -638,6 +684,257 @@ class CallBudget:
+         ):
+             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+ 
++    def _owned_observation(
++        self, held: NativeAiDispatch, entries: tuple[JournalEntry, ...]
++    ) -> tuple[AiDispatchRecordV3, RecordedClockObservationV1] | None:
++        if not isinstance(held, AiDispatchRecordV3) or held.coordinator_call_window is not None:
++            return None
++        state = (
++            self._management_slot(held, entries)
++            if self._management_slot is not None
++            else "LEGACY_UTC"
++        )
++        if state == "UNKNOWN":
++            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
++        if state != "LIVE":
++            return None
++        point = self._ordinary_clock(held, entries) if self._ordinary_clock else None
++        if point is None:
++            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
++        return held, point
++
++    @staticmethod
++    def _stamp_dispatch(
++        held: NativeAiDispatch,
++        entries: tuple[JournalEntry, ...],
++        captured: RecordedClockObservationV1 | None,
++    ) -> NativeAiDispatch:
++        if captured is None:
++            return held
++        if captured.prefix_hash != (entries[-1].record_hash if entries else GENESIS_HASH):
++            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
++        return type(held).model_validate(
++            {**held.model_dump(mode="python"), "clock_observation": captured}, strict=True
++        )
++
++    def _parked_owned(
++        self,
++        provider: ProviderId,
++        account: str,
++        entries: tuple[JournalEntry, ...],
++        projection: DurationProjection,
++    ) -> None:
++        states: dict[str | None, ProviderStateRecord] = {}
++        for entry in entries:
++            row = entry.record
++            if (
++                isinstance(row, ProviderStateRecord)
++                and row.provider_id is provider
++                and row.account_id in {None, account}
++            ):
++                states[row.account_id] = row
++        for row in states.values():
++            if projection.parked(row):
++                raise self._owned_refusal(
++                    BrainReason.QUOTA_EXHAUSTED
++                    if row.state is ProviderBookState.QUOTA
++                    else BrainReason.CLI_ERROR
++                )
++
++    @staticmethod
++    def _occupied_owned(
++        dispatched: dict[str, NativeAiDispatch], completed: dict[str, NativeAiCall]
++    ) -> tuple[tuple[NativeAiDispatch, SlotLifetime], ...]:
++        # Established completed contracts remain exactly _debits'. No unfinished
++        # debit is retired by a wall label or by a logical role/legacy expiry.
++        return tuple(
++            (debit, "UNKNOWN") for key, debit in dispatched.items() if key not in completed
++        )
++
++    @staticmethod
++    def _charge_entries(
++        provider: ProviderId,
++        entries: tuple[JournalEntry, ...],
++        dispatched: dict[str, NativeAiDispatch],
++        completed: dict[str, NativeAiCall],
++    ) -> tuple[JournalEntry, ...]:
++        charges: list[JournalEntry] = []
++        for entry in entries:
++            row = entry.record
++            if isinstance(
++                row, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiDispatchRecordV4)
++            ):
++                if row.provider_id is provider:
++                    charges.append(entry)
++            elif (
++                isinstance(row, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
++                and row.result.provider_id is provider
++                and row.request_id not in dispatched
++                and completed.get(row.request_id) == row
++            ):
++                charges.append(entry)
++        return tuple(charges)
++
++    @staticmethod
++    def _owned_refusal(reason: BrainReason, retry_mono_ns: int | None = None) -> BudgetRefusedError:
++        error = BudgetRefusedError(reason)
++        error.retry_mono_ns = retry_mono_ns
++        return error
++
++    def _cadence_owned(
++        self,
++        provider: ProviderId,
++        limits: ProviderBudget,
++        entries: tuple[JournalEntry, ...],
++        projection: DurationProjection,
++    ) -> int | None:
++        enabled = [
++            (index, entry)
++            for index, entry in enumerate(entries)
++            if isinstance(entry.record, BrainAdminRecord)
++            and entry.record.provider_id is provider
++            and entry.record.verb is AdminVerb.PROVIDER_ENABLE
++        ]
++        if not enabled:
++            return None
++        if not limits.ramp:
++            return self._settings.configured_cadence_s
++        enabled_index, origin = enabled[-1]
++        stage = 0
++        started = projection.upper_bound(origin)
++        for entry in entries[enabled_index + 1 :]:
++            row = entry.record
++            if (
++                isinstance(row, ProviderStateRecord)
++                and row.provider_id is provider
++                and row.state is ProviderBookState.QUOTA
++            ):
++                at = projection.upper_bound(entry)
++                before = projection.lower_bound(entry)
++                # Prove the full interval with quota-before minus enable-after.
++                # A later prefix can bound an old event's age, not its earliest
++                # occurrence; bracket uncertainty cannot accelerate the ramp.
++                if before is not None and started is not None and before >= started:
++                    _, stage = _ramp_stage(started, before, stage)
++                stage = max(0, stage - 1)
++                started = at
++        if started is not None:
++            if projection.current.monotonic_before_ns < started:
++                raise DurationProjectionError("MONOTONIC_RAMP_REGRESSED")
++            _, stage = _ramp_stage(started, projection.current.monotonic_before_ns, stage)
++        return max(
++            self._settings.configured_cadence_s,
++            (3600, 1800, self._settings.configured_cadence_s)[stage],
++        )
++
++    def _windows_owned(
++        self,
++        limits: ProviderBudget,
++        calls: tuple[JournalEntry, ...],
++        projection: DurationProjection,
++    ) -> None:
++        retries: list[int] = []
++        uncertain = False
++        caps = (
++            limits.max_calls_hour,
++            limits.max_calls_5h,
++            limits.max_calls_day,
++            limits.max_calls_week,
++        )
++        for cap, window in zip(caps, (_HOUR_NS, 5 * _HOUR_NS, _DAY_NS, _WEEK_NS), strict=True):
++            active = [
++                entry
++                for entry in calls
++                if (age := projection.age_lower(entry)) is None or age < window
++            ]
++            if cap == 0:
++                raise self._owned_refusal(BrainReason.PACING_DEFERRED)
++            if cap is not None and len(active) >= cap:
++                expiries = [projection.ready_mono(entry, window) for entry in active]
++                uncertain = uncertain or any(at is None for at in expiries)
++                known = sorted(at for at in expiries if at is not None)
++                if not uncertain:
++                    retries.append(known[len(active) - cap])
++        gap = limits.min_gap_s * NS_PER_S
++        if gap:
++            for entry in calls:
++                age = projection.age_lower(entry)
++                if age is None or age < gap:
++                    ready = projection.ready_mono(entry, gap)
++                    if ready is None:
++                        uncertain = True
++                    else:
++                        retries.append(ready)
++        if uncertain or retries:
++            raise self._owned_refusal(
++                BrainReason.PACING_DEFERRED,
++                None if uncertain else max(retries),
++            )
++
++    def _reserve_owned(
++        self,
++        held: AiDispatchRecordV3,
++        entries: tuple[JournalEntry, ...],
++        captured: RecordedClockObservationV1,
++    ) -> AiDispatchRecordV3:
++        """All original K18 checks over the same physical ledger and owned time."""
++        try:
++            projection = DurationProjection(entries, captured)
++            dispatched, completed = _debits(entries)
++            provider, account = held.provider_id, held.account_id
++            limits = self._settings.budget(provider)
++            if provider not in self._settings.enabled:
++                raise self._owned_refusal(BrainReason.DISABLED)
++            if held.request_id in dispatched or held.request_id in completed:
++                raise self._owned_refusal(BrainReason.PACING_DEFERRED)
++            self._parked_owned(provider, account, entries, projection)
++            calls = self._charge_entries(provider, entries, dispatched, completed)
++            self._windows_owned(limits, calls, projection)
++            pending = self._occupied_owned(dispatched, completed)
++            if (
++                len(pending) >= self._settings.max_concurrent_calls
++                or sum(row.provider_id is provider for row, _ in pending) >= limits.max_parallel
++            ):
++                # Native logical time does not imply physical retirement.
++                raise self._owned_refusal(BrainReason.SLOT_BUSY)
++            cadence = self._cadence_owned(provider, limits, entries, projection)
++            if cadence is None:
++                raise self._owned_refusal(BrainReason.DISABLED)
++            repair = _invalid_repair(held, dispatched, completed)
++            if held.role is Role.FORECASTER and held.attempt == 1 and not repair:
++                raise self._owned_refusal(BrainReason.PACING_DEFERRED)
++            forecasts = tuple(
++                entry
++                for entry in entries
++                if isinstance(
++                    entry.record,
++                    (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiDispatchRecordV4),
++                )
++                and entry.record.provider_id is provider
++                and entry.record.purpose is CallPurpose.DECISION
++                and entry.record.role is Role.FORECASTER
++            )
++            if held.role is Role.FORECASTER and not repair:
++                for entry in forecasts:
++                    age = projection.age_lower(entry)
++                    if age is None or age < cadence * NS_PER_S:
++                        raise self._owned_refusal(
++                            BrainReason.PACING_DEFERRED,
++                            projection.ready_mono(entry, cadence * NS_PER_S),
++                        )
++            native = AiDispatchRecordV3.model_validate(
++                {
++                    **held.model_dump(mode="python"),
++                    "at_utc_ns": captured.host_utc_ns,
++                    "clock_observation": captured,
++                },
++                strict=True,
++            )
++        except DurationProjectionError as error:
++            raise BudgetRefusedError(BrainReason.STALE_RESPONSE) from error
++        self._journal.append(native)
++        return native
++
+     @staticmethod
+     def _windows(limits: ProviderBudget, calls: tuple[int, ...], now: int) -> None:
+         caps = (
+diff --git a/src/trader/agent/brain/discussion_engine.py b/src/trader/agent/brain/discussion_engine.py
+index 1953527e18..60522228ea 100644
+--- a/src/trader/agent/brain/discussion_engine.py
++++ b/src/trader/agent/brain/discussion_engine.py
+@@ -42,6 +42,7 @@ from trader.agent.brain.routing import (
+     DISCUSSION_SEAT_ROLES,
+     DecisionRoute,
+     decision_seat_state,
++    live_decision_seat_state,
+ )
+ from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
+ from trader.agent.brain.timing import deadline_at_exchange, deadline_within
+@@ -108,7 +109,7 @@ from trader_domain.risk_intent import RiskBook
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Sequence
+ 
+-    from trader_domain.brain_records import OriginalSingleScopeV1
++    from trader_domain.brain_records import OriginalSingleScopeV1, RecordedClockObservationV1
+     from trader_domain.clock import Clock
+ 
+ _PERIOD_MS: Final = 900_000
+@@ -440,6 +441,11 @@ class DiscussionEngine:
+         exchange_ms: Callable[[], int],
+         load_pack: Callable[[str], EvidencePack | None],
+         policy: EnsemblePolicy,
++        original_routes: Callable[
++            [Role, str],
++            tuple[tuple[DecisionRoute, ...], RecordedClockObservationV1],
++        ]
++        | None = None,
+         routing: RoleRouting = DEFAULT_ROUTING,
+         drift_sigma: Decimal = DEFAULT_DRIFT_SIGMA,
+         final_book: RiskBook | None = None,
+@@ -447,6 +453,8 @@ class DiscussionEngine:
+     ) -> None:
+         if type(policy) is not EnsemblePolicy:
+             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
++        if original_routes is not None and not callable(original_routes):
++            raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
+         if not all(callable(port) for port in (marks, exchange_ms, load_pack)):
+             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
+         if type(cleanup_timeout_ms) is not int or not 1 <= cleanup_timeout_ms <= _MAX_CLEANUP_MS:
+@@ -461,6 +469,7 @@ class DiscussionEngine:
+         self._final_book = final_book
+         self.runtime, self.clock = runtime, clock
+         self._seats, self._prepare, self._marks = seats, prepare, marks
++        self._original_routes = original_routes
+         self._exchange, self._load, self._policy, self._routing = (
+             exchange_ms,
+             load_pack,
+@@ -654,6 +663,7 @@ class DiscussionEngine:
+         *,
+         original: RoleRouting | None = None,
+         single: OriginalSingleScopeV1 | None = None,
++        opening_record_hash: str | None = None,
+     ) -> tuple[RoleRouting, dict[ProviderId, SeatState], dict[tuple[Role, ProviderId], _Route]]:
+         accounts = AccountBook(entries)
+         now = self._utc()
+@@ -661,7 +671,27 @@ class DiscussionEngine:
+         states: dict[ProviderId, SeatState] = {}
+         chains: dict[Role, tuple[ProviderId, ...]] = {}
+         for role in DISCUSSION_SEAT_ROLES:
+-            for route in self._seats.decision_routes(role):
++            if opening_record_hash is None:
++                candidates = tuple(
++                    (
++                        route,
++                        decision_seat_state(accounts, route.provider_id, route.account_id, now),
++                    )
++                    for route in self._seats.decision_routes(role)
++                )
++            else:
++                if self._original_routes is None:
++                    raise DiscussionRefusedError("ORIGINAL_ROUTE_OWNER_UNAVAILABLE")
++                native_candidates, route_observation = self._original_routes(
++                    role, opening_record_hash
++                )
++                if route_observation.prefix_hash != entries[-1].record_hash:
++                    raise DiscussionRefusedError("DISCUSSION_ROUTE_PREFIX_CHANGED")
++                candidates = tuple(
++                    (route, live_decision_seat_state(accounts, route, route_observation))
++                    for route in native_candidates
++                )
++            for route, state in candidates:
+                 if single is not None and (
+                     not isinstance(route, DecisionRoute)
+                     or (
+@@ -683,7 +713,6 @@ class DiscussionEngine:
+                 key = (role, route.provider_id)
+                 if key in routes:
+                     raise DiscussionRefusedError("DISCUSSION_DUPLICATE_ROUTE")
+-                state = decision_seat_state(accounts, route.provider_id, route.account_id, now)
+                 if state is None:
+                     raise DiscussionRefusedError("DISCUSSION_ROUTE_ACCOUNT_REFUSED")
+                 routes[key] = _Route(route.provider_id, route.account_id, route.model_id)
+@@ -1142,6 +1171,11 @@ class DiscussionEngine:
+                 single=opened.original_single_scope
+                 if isinstance(opened, EpisodeOpenedRecord)
+                 else None,
++                opening_record_hash=opening.record_hash
++                if opening is not None
++                and isinstance(opened, EpisodeOpenedRecord)
++                and opened.original_call_window is not None
++                else None,
+             )
+             facts = pack.facts_of(episode.symbol)
+             mark = self._marks(episode.symbol)
+diff --git a/src/trader/agent/brain/duration_projection.py b/src/trader/agent/brain/duration_projection.py
+new file mode 100644
+index 0000000000..39e6d18ef4
+--- /dev/null
++++ b/src/trader/agent/brain/duration_projection.py
+@@ -0,0 +1,167 @@
++"""Duration bounds over the original journal; no clock, ledger or authority owner.
++
++Unknown history is never stamped with the current kernel. A later original
++observation can prove only a conservative lower bound on an earlier event's age.
++"""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++from trader_domain.brain_ids import MAX_INT64
++from trader_domain.brain_records import (
++    GENESIS_HASH,
++    AiCallRecord,
++    AiCallRecordV2,
++    AiCallRecordV3,
++    AiDispatchRecord,
++    AiDispatchRecordV2,
++    AiDispatchRecordV3,
++    AiDispatchRecordV4,
++    BrainAdminRecord,
++    BrainAdminRecordV2,
++    ProviderBookState,
++    ProviderStateRecord,
++)
++
++if TYPE_CHECKING:
++    from trader_domain.brain_records import JournalEntry, JournalRecord, RecordedClockObservationV1
++
++type ObservedRecord = (
++    AiCallRecord
++    | AiCallRecordV2
++    | AiCallRecordV3
++    | AiDispatchRecord
++    | AiDispatchRecordV2
++    | AiDispatchRecordV3
++    | AiDispatchRecordV4
++    | BrainAdminRecord
++    | BrainAdminRecordV2
++    | ProviderStateRecord
++)
++
++
++class DurationProjectionError(ValueError):
++    """The actual original observation/prefix cannot support a duration verdict."""
++
++
++def observation_of(record: JournalRecord) -> RecordedClockObservationV1 | None:
++    if isinstance(
++        record,
++        (
++            AiCallRecord,
++            AiCallRecordV2,
++            AiCallRecordV3,
++            AiDispatchRecord,
++            AiDispatchRecordV2,
++            AiDispatchRecordV3,
++            AiDispatchRecordV4,
++            BrainAdminRecord,
++            BrainAdminRecordV2,
++            ProviderStateRecord,
++        ),
++    ):
++        return record.clock_observation
++    return None
++
++
++class DurationProjection:
++    """One read of the same prefix, preserving every original debit/charge."""
++
++    def __init__(
++        self, entries: tuple[JournalEntry, ...], current: RecordedClockObservationV1
++    ) -> None:
++        self.current = current
++        self._entries = entries
++        self._positions = {entry.record_hash: index for index, entry in enumerate(entries)}
++        self._positions[GENESIS_HASH] = -1
++        if current.prefix_hash != (entries[-1].record_hash if entries else GENESIS_HASH):
++            raise DurationProjectionError("BUDGET_PREFIX_CHANGED")
++        # An observation of prefix j bounds only events at positions <= j.
++        # Suffix minima choose the earliest proved upper bound, never a new age.
++        bounds: list[int | None] = [None] * len(entries)
++        self._own: dict[str, int] = {}
++        self._before: dict[str, int] = {}
++        for index, entry in enumerate(entries):
++            point = observation_of(entry.record)
++            if point is None:
++                continue
++            prefix = self._positions.get(point.prefix_hash)
++            if prefix is None or prefix >= index:
++                raise DurationProjectionError("CLOCK_PREFIX_UNAVAILABLE")
++            if (point.boot_id, point.time_namespace) != (current.boot_id, current.time_namespace):
++                continue
++            if point.monotonic_after_ns > current.monotonic_before_ns:
++                raise DurationProjectionError("MONOTONIC_OBSERVATION_REGRESSED")
++            self._own[entry.record_hash] = point.monotonic_after_ns
++            self._before[entry.record_hash] = point.monotonic_before_ns
++            if prefix >= 0:
++                previous = bounds[prefix]
++                if previous is None or point.monotonic_after_ns < previous:
++                    bounds[prefix] = point.monotonic_after_ns
++        best: int | None = None
++        for index in range(len(bounds) - 1, -1, -1):
++            candidate = bounds[index]
++            if candidate is not None and (best is None or candidate < best):
++                best = candidate
++            bounds[index] = best
++        self._bounds = tuple(bounds)
++
++    def upper_bound(self, entry: JournalEntry) -> int | None:
++        """Upper MONO bound, not an assigned timestamp or boot for old history."""
++        own = self._own.get(entry.record_hash)
++        index = self._positions.get(entry.record_hash)
++        if index is None or index < 0:
++            raise DurationProjectionError("CLOCK_EVENT_UNAVAILABLE")
++        later = self._bounds[index]
++        if own is None:
++            return later
++        return own if later is None else min(own, later)
++
++    def lower_bound(self, entry: JournalEntry) -> int | None:
++        """Only an original event bracket proves its earliest MONO observation."""
++        return self._before.get(entry.record_hash)
++
++    def age_lower(self, entry: JournalEntry) -> int | None:
++        bound = self.upper_bound(entry)
++        if bound is None:
++            return None
++        elapsed = self.current.monotonic_before_ns - bound
++        if elapsed < 0:
++            raise DurationProjectionError("MONOTONIC_OBSERVATION_REGRESSED")
++        return elapsed
++
++    def ready_mono(self, entry: JournalEntry, duration_ns: int) -> int | None:
++        if duration_ns < 0:
++            raise DurationProjectionError("NEGATIVE_ORIGINAL_DURATION")
++        bound = self.upper_bound(entry)
++        if bound is None:
++            return None
++        ready = bound + duration_ns
++        if ready > MAX_INT64:
++            raise DurationProjectionError("ORIGINAL_DURATION_OVERFLOW")
++        return ready
++
++    def parked(self, row: ProviderStateRecord) -> bool:
++        """Vendor UTC reset labels do not establish an original reset axis."""
++        if row.state is ProviderBookState.QUOTA:
++            return True
++        if row.state is not ProviderBookState.ERROR:
++            return False
++        point = row.clock_observation
++        if point is None or row.until_utc_ns is None:
++            return True
++        if (point.boot_id, point.time_namespace) != (
++            self.current.boot_id,
++            self.current.time_namespace,
++        ):
++            return True
++        # ERROR is produced by Core's original relative cooldown equation with
++        # this same received point. No arbitrary vendor QUOTA reset is converted.
++        duration = row.until_utc_ns - point.host_utc_ns
++        if duration < 0:
++            raise DurationProjectionError("NEGATIVE_ORIGINAL_DURATION")
++        ready = point.monotonic_after_ns + duration
++        if ready > MAX_INT64:
++            raise DurationProjectionError("ORIGINAL_DURATION_OVERFLOW")
++        return self.current.monotonic_before_ns < ready
+diff --git a/src/trader/agent/brain/routing.py b/src/trader/agent/brain/routing.py
+index 8e236f9cc9..202868c8a0 100644
+--- a/src/trader/agent/brain/routing.py
++++ b/src/trader/agent/brain/routing.py
+@@ -20,6 +20,7 @@ from trader_domain.brain_pack import EvidencePack
+ 
+ if TYPE_CHECKING:
+     from trader.agent.brain.accounts import AccountBook
++    from trader_domain.brain_records import RecordedClockObservationV1
+ 
+ DISCUSSION_SEAT_ROLES: Final = (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
+ 
+@@ -107,3 +108,24 @@ def decision_seat_state(
+         return None
+     account = accounts.account(provider, account_id)
+     return None if account is None else SeatState(ready=True, plan=account.plan)
++
++
++def live_decision_seat_state(
++    accounts: "AccountBook", route: DecisionRoute, observed: "RecordedClockObservationV1"
++) -> SeatState | None:
++    """Join the current original native route to the same physical account prefix.
++
++    This is DATA eligibility, not readiness or invocation authority. The Runtime
++    caller separately owns original-scope/current-domain and status/canary checks.
++    """
++    active = accounts.live_current(route.provider_id, observed)
++    if active is None or (active.account_id, active.record_hash, active.generation) != (
++        route.account_id,
++        route.activation_sha256,
++        route.context_generation,
++    ):
++        return None
++    account = accounts.account(route.provider_id, route.account_id)
++    if account is None or account.removed_utc_ns is not None:
++        return None
++    return SeatState(ready=True, plan=account.plan)
+diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
+index 67e205cf07..149e6d810e 100644
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -28,6 +28,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifeti
+ from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
+ from trader.agent.brain.check import OutputCheck
+ from trader.agent.brain.completion import ordinary_native_binding
++from trader.agent.brain.duration_projection import DurationProjection, DurationProjectionError
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.management import ManagementReviewResults
+ from trader.agent.brain.providers_state import ProviderBook
+@@ -68,6 +69,7 @@ from trader_domain.brain_outputs import (
+ )
+ from trader_domain.brain_pack import EvidencePack, pack_bytes
+ from trader_domain.brain_records import (
++    GENESIS_HASH,
+     AiCallPlannedRecord,
+     AiCallPlannedRecordV2,
+     AiCallRecord,
+@@ -109,6 +111,7 @@ from trader_domain.brain_records import (
+     OriginalDeadlineV1,
+     ProviderBookState,
+     ProviderStateRecord,
++    RecordedClockObservationV1,
+     SecurityEventKind,
+     SecurityEventRecord,
+     WorkCheckedCompletionV1,
+@@ -354,6 +357,7 @@ class _Queued:
+     job: BrainJob
+     future: asyncio.Future[CallReceipt]
+     retry_utc_ns: int = 0
++    retry_mono_ns: int | None = None
+     charter_deadline_mono_ns: int | None = None
+     planned_record_hash: str | None = None
+     final_origin: FinalDecisionOrigin | None = None
+@@ -1171,7 +1175,12 @@ class BrainRuntime:
+         self._invocations: CoreInvocationProducer | None = None
+         self.book = ProviderBook(journal)
+         self.budget = CallBudget(
+-            journal, clock, settings, management_slot=self._management_slot_lifetime
++            journal,
++            clock,
++            settings,
++            management_slot=self._management_slot_lifetime,
++            clock_observation=self.capture_clock_observation,
++            ordinary_clock=self._ordinary_budget_clock,
+         )
+         self._specs, self._models = dict(specs), dict(models)
+         self._prompt_guard, self._charter = prompt_guard, charter_hash
+@@ -1981,7 +1990,63 @@ class BrainRuntime:
+         order = RoleRouting().chain(Role.FORECASTER, states)
+         return tuple(routes[provider] for provider in order)
+ 
++    def capture_clock_observation(self) -> RecordedClockObservationV1 | None:
++        """Capture the original event point using the SAME native publisher."""
++        prefix = self.journal.tip
++        captured = self._invocations.capture_completion_clock() if self._invocations else None
++        if captured is None:
++            return None
++        reading, boot, namespace = captured
++        return RecordedClockObservationV1(
++            monotonic_before_ns=reading.monotonic_before_ns,
++            host_utc_ns=reading.host_utc_ns,
++            monotonic_after_ns=reading.monotonic_after_ns,
++            boot_id=boot,
++            time_namespace=namespace,
++            prefix_hash=prefix,
++        )
++
++    def current_account_prefix(
++        self,
++    ) -> tuple[AccountBook, RecordedClockObservationV1]:
++        """The same actual native-observed physical prefix, never readiness."""
++        observed = self.capture_clock_observation()
++        if observed is None:
++            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
++        entries = self.journal.replay()
++        if observed.prefix_hash != (entries[-1].record_hash if entries else GENESIS_HASH):
++            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
++        return AccountBook(entries), observed
++
++    def decision_routes_for_opening(
++        self, role: Role, opening_record_hash: str
++    ) -> tuple[tuple[DecisionRoute, ...], RecordedClockObservationV1]:
++        entries = self.journal.replay()
++        opening = next((e for e in entries if e.record_hash == opening_record_hash), None)
++        if opening is None or not isinstance(opening.record, EpisodeOpenedRecord):
++            raise RuntimeRefusedError("ORIGINAL_CALL_SCOPE_UNAVAILABLE")
++        window = opening.record.original_call_window
++        if window is None:
++            raise RuntimeRefusedError("ORIGINAL_CALL_SCOPE_UNAVAILABLE")
++        self.original_opening_remaining(opening.record_hash, opening.record.deadline)
++        observed = self.capture_clock_observation()
++        if observed is None or (observed.boot_id, observed.time_namespace) != (
++            window.boot_id,
++            window.time_namespace,
++        ):
++            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
++        try:
++            routes = self._decision_routes(role, observed)
++        except DurationProjectionError as error:
++            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE") from error
++        return routes, observed
++
+     def decision_routes(self, role: Role) -> tuple[DecisionRoute, ...]:
++        return self._decision_routes(role, None)
++
++    def _decision_routes(
++        self, role: Role, observed: RecordedClockObservationV1 | None
++    ) -> tuple[DecisionRoute, ...]:
+         """Current candidates for a DECISION role, independent of budget pacing.
+ 
+         Reuse the original P9 route primitive against this runtime's actual
+@@ -2012,7 +2077,11 @@ class BrainRuntime:
+             except InstallationHeldError:
+                 continue
+             session = self._sessions.get(provider)
+-            current = accounts.current(provider, self.clock.now_utc_ns())
++            current = (
++                accounts.current(provider, self.clock.now_utc_ns())
++                if observed is None
++                else accounts.live_current(provider, observed)
++            )
+             model, spec = self._models.get((provider, group)), self._specs.get(provider)
+             if session is None or current is None or model is None or spec is None:
+                 continue
+@@ -2029,8 +2098,10 @@ class BrainRuntime:
+             ):
+                 continue
+             try:
+-                self._eligible_state(provider, native.account_id)
+-                activation, generation = self._activation(provider, native.account_id)
++                self._eligible_state(provider, native.account_id, observation=observed)
++                activation, generation = self._activation(
++                    provider, native.account_id, observation=observed
++                )
+                 routes.append(
+                     DecisionRoute(provider, native.account_id, model, activation, generation)
+                 )
+@@ -2215,9 +2286,19 @@ class BrainRuntime:
+             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
+         self._wake.set()
+ 
+-    def _activation(self, provider: ProviderId, account: str) -> tuple[str, int]:
++    def _activation(
++        self,
++        provider: ProviderId,
++        account: str,
++        *,
++        observation: RecordedClockObservationV1 | None = None,
++    ) -> tuple[str, int]:
+         book = AccountBook.of(self.journal)
+-        current = book.current(provider, self.clock.now_utc_ns())
++        current = (
++            book.current(provider, self.clock.now_utc_ns())
++            if observation is None
++            else book.live_current(provider, observation)
++        )
+         row = book.account(provider, account)
+         if (
+             current is None
+@@ -3166,6 +3247,40 @@ class BrainRuntime:
+             remaining = tuple(i for i in remaining if i.work_id != item.work_id)
+         return self.work_evidence(declaration_record_hash)
+ 
++    def _queued_observation(self, queued: _Queued) -> RecordedClockObservationV1 | None:
++        window = queued.original_call_window
++        if window is None:
++            return None
++        self._ordinary_remaining(queued.job.plan, window)
++        point = self.capture_clock_observation()
++        if point is None or (point.boot_id, point.time_namespace) != (
++            window.boot_id,
++            window.time_namespace,
++        ):
++            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
++        return point
++
++    def _budget_refusal(self, queued: _Queued, error: BudgetRefusedError) -> bool:
++        if error.retry_mono_ns is not None:
++            if (
++                queued.original_call_window is not None
++                and queued.charter_deadline_mono_ns is not None
++                and self.clock.monotonic_ns()
++                < error.retry_mono_ns
++                < queued.charter_deadline_mono_ns
++            ):
++                queued.retry_mono_ns = error.retry_mono_ns
++                queued.retry_utc_ns = 0
++                return False
++        elif (
++            error.retry_utc_ns is not None
++            and error.retry_utc_ns <= queued.job.request.deadline_utc_ns
++        ):
++            queued.retry_utc_ns = error.retry_utc_ns
++            return False
++        self._refuse(queued, error.reason.value)
++        return True
++
+     def _prepare(  # noqa: C901 -- One pre-debit recheck retains the closed ordinary, management and WORK branches.
+         self, queued: _Queued, *, charter: CharterDigest | None = None
+     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
+@@ -3183,11 +3298,12 @@ class BrainRuntime:
+             _STATUS_HOST_CAP, self.settings.max_concurrent_calls
+         ):
+             raise _StatusCapacityError
+-        self._eligible_state(provider, request.account_id)
++        observation = self._queued_observation(queued)
++        self._eligible_state(provider, request.account_id, observation=observation)
+         activation, generation = (
+             self._probe_context(provider, request.account_id)
+             if request.purpose is CallPurpose.PROBE
+-            else self._activation(provider, request.account_id)
++            else self._activation(provider, request.account_id, observation=observation)
+         )
+         group = (
+             "forecaster"
+@@ -3316,10 +3432,19 @@ class BrainRuntime:
+             )
+         }
+ 
+-    def _eligible_state(self, provider: ProviderId, account_id: str) -> None:
++    def _eligible_state(
++        self,
++        provider: ProviderId,
++        account_id: str,
++        *,
++        observation: RecordedClockObservationV1 | None = None,
++    ) -> None:
+         self.check_account_operation_idle(provider)
+         self.book.rebuild()
+         now = self.clock.now_utc_ns()
++        projection = (
++            None if observation is None else DurationProjection(self.journal.replay(), observation)
++        )
+         for account in (None, account_id):
+             state = self.book.state_record(provider, account)
+             if state is not None and state.state in {
+@@ -3332,7 +3457,7 @@ class BrainRuntime:
+                 state is not None
+                 and state.state is ProviderBookState.ERROR
+                 and state.until_utc_ns is not None
+-                and now < state.until_utc_ns
++                and (now < state.until_utc_ns if projection is None else projection.parked(state))
+             ):
+                 raise BudgetRefusedError(BrainReason.CLI_ERROR, state.until_utc_ns)
+ 
+@@ -3360,11 +3485,7 @@ class BrainRuntime:
+         except (InstallationHeldError, _StatusCapacityError):
+             return False
+         except BudgetRefusedError as error:
+-            if error.retry_utc_ns is not None and error.retry_utc_ns <= request.deadline_utc_ns:
+-                queued.retry_utc_ns = error.retry_utc_ns
+-                return False
+-            self._refuse(queued, error.reason.value)
+-            return True
++            return self._budget_refusal(queued, error)
+         except (RuntimeRefusedError, ValueError) as error:
+             if (
+                 queued.job.provider_id in self._installation_waiting
+@@ -3387,9 +3508,15 @@ class BrainRuntime:
+             self.book.rebuild()
+             previous = self.book.state_record(debit.provider_id, debit.account_id)
+             if previous is None or previous.state is not ProviderBookState.CHECKING:
++                observed_state = self.capture_clock_observation()
+                 self.journal.append(
+                     ProviderStateRecord(
+-                        at_utc_ns=self.clock.now_utc_ns(),
++                        at_utc_ns=(
++                            self.clock.now_utc_ns()
++                            if observed_state is None
++                            else observed_state.host_utc_ns
++                        ),
++                        clock_observation=observed_state,
+                         provider_id=debit.provider_id,
+                         account_id=debit.account_id,
+                         previous=None if previous is None else previous.state,
+@@ -3470,7 +3597,14 @@ class BrainRuntime:
+                         and queued.job.request.deadline_utc_ns < now
+                     ):
+                         self._refuse(queued, "DEADLINE_ELAPSED")
+-                    elif queued.retry_utc_ns > now or not await self._one(queued):
++                    elif (
++                        queued.retry_utc_ns > now
++                        or (
++                            queued.retry_mono_ns is not None
++                            and queued.retry_mono_ns > self.clock.monotonic_ns()
++                        )
++                        or not await self._one(queued)
++                    ):
+                         continue
+                     # New submissions may have changed the heap minimum during I/O.
+                     # The original row remained in this queue until its own retirement.
+@@ -3531,8 +3665,15 @@ class BrainRuntime:
+                     and (cap := self._ordinary_cap(pending)) is not None
+                     and cap > self.clock.monotonic_ns()
+                 ]
++                retry_now_mono = self.clock.monotonic_ns()
+                 waits = (
+-                    ordinary_waits
++                    [
++                        row[3].retry_mono_ns - retry_now_mono
++                        for row in self._queue
++                        if row[3].retry_mono_ns is not None
++                        and row[3].retry_mono_ns > retry_now_mono
++                    ]
++                    + ordinary_waits
+                     + ([max(0, min(deadlines) - now)] if deadlines else [])
+                     + [
+                         max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
+@@ -3844,13 +3985,23 @@ class BrainRuntime:
+             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+         self._output_guard_owner()
+         capturing = self._pending.get(result.request_id)
++        receipt_prefix = self.journal.tip
+         captured = (
+             self._invocations.capture_completion_clock()
+-            if self._invocations is not None
+-            and capturing is not None
+-            and self._native_management_pending(capturing)
++            if self._invocations is not None and capturing is not None
+             else None
+         )
++        clock_observation = None
++        if captured is not None:
++            reading, boot, namespace = captured
++            clock_observation = RecordedClockObservationV1(
++                monotonic_before_ns=reading.monotonic_before_ns,
++                host_utc_ns=reading.host_utc_ns,
++                monotonic_after_ns=reading.monotonic_after_ns,
++                boot_id=boot,
++                time_namespace=namespace,
++                prefix_hash=receipt_prefix,
++            )
+         received = self.observe_timing()
+         native = BrainCallResult.model_validate(
+             result.model_dump(mode="python", warnings="error"), strict=True
+@@ -3974,7 +4125,12 @@ class BrainRuntime:
+             {
+                 **management_fields,
+                 **timing_fields,
+-                "at_utc_ns": self.clock.now_utc_ns(),
++                "at_utc_ns": (
++                    self.clock.now_utc_ns()
++                    if clock_observation is None
++                    else clock_observation.host_utc_ns
++                ),
++                "clock_observation": clock_observation,
+                 "request_id": debit.request_id,
+                 "cycle_id": debit.cycle_id,
+                 "episode_id": debit.episode_id,
+@@ -3997,7 +4153,13 @@ class BrainRuntime:
+         )
+         return self._complete_call(pending, native, parsed, record)
+ 
+-    def _probe(self, pending: _Pending, result: BrainCallResult) -> bool:
++    def _probe(
++        self,
++        pending: _Pending,
++        result: BrainCallResult,
++        *,
++        clock_observation: RecordedClockObservationV1 | None = None,
++    ) -> bool:
+         good = False
+         if (
+             result.outcome is CallOutcome.OK
+@@ -4019,7 +4181,7 @@ class BrainRuntime:
+             if pending.debit.context_generation > 0:
+                 # Only a canary in an activation's context admits DECISION calls.
+                 self._canaries.add((result.provider_id, result.account_id, result.model))
+-            self._transition(result, ProviderBookState.OK)
++            self._transition(result, ProviderBookState.OK, clock_observation=clock_observation)
+             return True
+         return False
+ 
+@@ -4031,6 +4193,7 @@ class BrainRuntime:
+         until: int | None = None,
+         disabled: DisabledReason | None = None,
+         faults: int = 0,
++        clock_observation: RecordedClockObservationV1 | None = None,
+     ) -> None:
+         self._set_state(
+             result.provider_id,
+@@ -4040,9 +4203,10 @@ class BrainRuntime:
+             disabled=disabled,
+             cause=result.reason,
+             faults=faults,
++            clock_observation=clock_observation,
+         )
+ 
+-    def _set_state(
++    def _set_state(  # noqa: PLR0913 -- Original transition data plus its original received observation.
+         self,
+         provider: ProviderId,
+         account: str,
+@@ -4052,15 +4216,25 @@ class BrainRuntime:
+         disabled: DisabledReason | None = None,
+         cause: BrainReason | None = None,
+         faults: int = 0,
++        clock_observation: RecordedClockObservationV1 | None = None,
+     ) -> None:
+         """One PROVIDER_STATE record per TRANSITION, never one per failure or admin repeat."""
+         self.book.rebuild()
+         old = self.book.state_record(provider, account)
+         if old is not None and old.state is state:
+             return
++        if clock_observation is None and until is None:
++            # A previously computed expiry without its original event point
++            # cannot acquire a later bracket and a shorter relative cooldown.
++            clock_observation = self.capture_clock_observation()
+         self.journal.append(
+             ProviderStateRecord(
+-                at_utc_ns=self.clock.now_utc_ns(),
++                at_utc_ns=(
++                    self.clock.now_utc_ns()
++                    if clock_observation is None
++                    else clock_observation.host_utc_ns
++                ),
++                clock_observation=clock_observation,
+                 provider_id=provider,
+                 account_id=account,
+                 previous=None if old is None else old.state,
+@@ -4073,15 +4247,27 @@ class BrainRuntime:
+         )
+         self.book.rebuild()
+ 
+-    def _state(self, result: BrainCallResult) -> None:
++    def _state(
++        self,
++        result: BrainCallResult,
++        *,
++        clock_observation: RecordedClockObservationV1 | None = None,
++    ) -> None:
+         reason = result.reason
+         if reason is None:
+             return
+         effect = reason.state_effect
+         if effect is StateEffect.QUOTA:
+-            self._transition(result, ProviderBookState.QUOTA, until=result.quota_until_utc_ns)
++            self._transition(
++                result,
++                ProviderBookState.QUOTA,
++                until=result.quota_until_utc_ns,
++                clock_observation=clock_observation,
++            )
+         elif effect is StateEffect.SIGN_IN_NEEDED:
+-            self._transition(result, ProviderBookState.SIGN_IN_NEEDED)
++            self._transition(
++                result, ProviderBookState.SIGN_IN_NEEDED, clock_observation=clock_observation
++            )
+         elif effect is StateEffect.DISABLE:
+             disabled = {
+                 BrainReason.ACCOUNT_BLOCKED: DisabledReason.BLOCKED,
+@@ -4089,7 +4275,12 @@ class BrainRuntime:
+                 BrainReason.VERSION_MISMATCH: DisabledReason.VERSION,
+                 BrainReason.AUTH_METHOD_REFUSED: DisabledReason.AUTH_METHOD,
+             }.get(reason, DisabledReason.POLICY)
+-            self._transition(result, ProviderBookState.DISABLED, disabled=disabled)
++            self._transition(
++                result,
++                ProviderBookState.DISABLED,
++                disabled=disabled,
++                clock_observation=clock_observation,
++            )
+         elif effect is StateEffect.FAULT:
+             faults = 0
+             for entry in reversed(self.journal.replay()):
+@@ -4115,9 +4306,14 @@ class BrainRuntime:
+                 self._transition(
+                     result,
+                     ProviderBookState.ERROR,
+-                    until=self.clock.now_utc_ns()
++                    until=(
++                        self.clock.now_utc_ns()
++                        if clock_observation is None
++                        else clock_observation.host_utc_ns
++                    )
+                     + min(3600, 900 * 2 ** min(2, faults - _FAULT_TRIP)) * NS_PER_S,
+                     faults=faults,
++                    clock_observation=clock_observation,
+                 )
+         if effect is not StateEffect.NONE:
+             self._canaries.discard((result.provider_id, result.account_id, result.model))
+@@ -4642,6 +4838,37 @@ class BrainRuntime:
+             return "UNKNOWN"
+         return "LIVE" if timing.state is CallTimingState.IN_WINDOW else "UNKNOWN"
+ 
++    def _ordinary_budget_clock(
++        self, debit: AiDispatchRecordV3, entries: tuple[JournalEntry, ...]
++    ) -> RecordedClockObservationV1 | None:
++        if self._ordinary_admission(debit, entries) != "LIVE":
++            return None
++        plans = [
++            e.record
++            for e in entries
++            if e.record_hash == debit.planned_record_hash
++            and isinstance(e.record, AiCallPlannedRecord)
++        ]
++        if len(plans) != 1:
++            return None
++        try:
++            window = _saved_plan_window(entries, plans[0])
++            cap = self._original_cap(plans[0], window)
++            observed = self.capture_clock_observation()
++            if (
++                observed is None
++                or observed.prefix_hash != (entries[-1].record_hash if entries else GENESIS_HASH)
++                or (observed.boot_id, observed.time_namespace)
++                != (window.boot_id, window.time_namespace)
++                or debit.dispatched.observation is None
++                or observed.monotonic_before_ns < debit.dispatched.observation.monotonic_ns
++                or observed.monotonic_after_ns >= cap
++            ):
++                return None
++        except (RuntimeRefusedError, ValueError):
++            return None
++        return observed
++
+     def _management_slot_lifetime(  # noqa: PLR0911 -- Closed WORK lifetime precedes the unchanged legacy/management proof branches.
+         self, debit: NativeAiDispatch, entries: tuple[JournalEntry, ...]
+     ) -> SlotLifetime:
+@@ -4795,6 +5022,11 @@ class BrainRuntime:
+         parsed: Parsed | Abstain | None,
+         record: NativeAiCall,
+     ) -> CallReceipt:
++        clock_observation = (
++            record.clock_observation
++            if isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
++            else None
++        )
+         entry = self.journal.append(record)
+         refused = isinstance(record, AiCallRecordV4) or (
+             isinstance(record, AiCallRecordV5)
+@@ -4803,10 +5035,14 @@ class BrainRuntime:
+         if refused:
+             self._canaries.discard((native.provider_id, native.account_id, native.model))
+         if pending.debit.purpose is CallPurpose.PROBE:
+-            accepted = False if refused else self._probe(pending, native)
++            accepted = (
++                False
++                if refused
++                else self._probe(pending, native, clock_observation=clock_observation)
++            )
+             if pending.debit.output_schema_id == CANARY_SCHEMA_ID:
+                 self._record_canary_verdict(pending, entry, accepted=accepted)
+-        self._state(native)
++        self._state(native, clock_observation=clock_observation)
+         del self._pending[native.request_id]
+         if self._canary_event is not None:
+             self._canary_event.set()
+diff --git a/src/trader/sys/service/brain_admin.py b/src/trader/sys/service/brain_admin.py
+index 70c8126b63..bb3d754cdd 100644
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -882,8 +882,14 @@ class BrainAdmin:
+         ):
+             # Section 5.4: set before enable, and never unset while enabled.
+             raise ActionRefusedError("MODEL_REQUIRED")
++        observed_clock = self._runtime.capture_clock_observation()
+         record = BrainAdminRecord(
+-            at_utc_ns=self._runtime.clock.now_utc_ns(),
++            at_utc_ns=(
++                self._runtime.clock.now_utc_ns()
++                if observed_clock is None
++                else observed_clock.host_utc_ns
++            ),
++            clock_observation=observed_clock,
+             verb=native.verb,
+             actor="HUMAN",
+             device_id=native.device_id,
+@@ -1180,7 +1186,8 @@ class BrainAdmin:
+         account, reason = native.account_id, native.switch_reason
+         if account is None or reason is None:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+-        now = runtime.clock.now_utc_ns()
++        observed_clock = runtime.capture_clock_observation()
++        now = runtime.clock.now_utc_ns() if observed_clock is None else observed_clock.host_utc_ns
+         book = AccountBook.of(runtime.journal)
+         row = book.account(provider, account)
+         current, waiting = book.current(provider, now), book.waiting(provider, now)
+@@ -1205,6 +1212,7 @@ class BrainAdmin:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         candidate = BrainAdminRecord(
+             at_utc_ns=now,
++            clock_observation=observed_clock,
+             verb=AdminVerb.ACCOUNT_ACTIVATE,
+             actor="HUMAN",
+             device_id=native.device_id,
+diff --git a/src/trader/sys/service/brain_cycle.py b/src/trader/sys/service/brain_cycle.py
+index 9c07dbf9ee..61556c5038 100644
+--- a/src/trader/sys/service/brain_cycle.py
++++ b/src/trader/sys/service/brain_cycle.py
+@@ -216,6 +216,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
+             runtime,
+             runtime.clock,
+             seats=runtime,
++            original_routes=runtime.decision_routes_for_opening,
+             prepare=prepare_discussion,
+             marks=marks,
+             exchange_ms=exchange_ms,
+diff --git a/src/trader/sys/service/brain_status_current.py b/src/trader/sys/service/brain_status_current.py
+index 6c364345a6..30efbdcf59 100644
+--- a/src/trader/sys/service/brain_status_current.py
++++ b/src/trader/sys/service/brain_status_current.py
+@@ -10,8 +10,13 @@ import hashlib
+ from dataclasses import dataclass, replace
+ from typing import cast
+ 
+-from trader.agent.brain.accounts import AccountBook
+-from trader.agent.brain.runtime import BrainRuntime, CurrentStatusIntent, Session, StatusIntent
++from trader.agent.brain.runtime import (
++    BrainRuntime,
++    CurrentStatusIntent,
++    RuntimeRefusedError,
++    Session,
++    StatusIntent,
++)
+ from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
+ from trader.sys.service.brain_installation import decode_specs, installed_snapshot
+ from trader.sys.service.brain_installation_history import NativeHistory
+@@ -272,8 +277,11 @@ class CoreStatusCurrentProducer:
+         now = self._runtime.clock.now_utc_ns()
+         if type(now) is not int or not 0 <= now <= MAX_INT64:
+             raise StatusCurrentUnavailableError
+-        book = AccountBook.of(self._runtime.journal)
+-        active = book.current(session.provider_id, now)
++        try:
++            book, observed = self._runtime.current_account_prefix()
++            active = book.live_current(session.provider_id, observed)
++        except (RuntimeRefusedError, ValueError) as error:
++            raise StatusCurrentUnavailableError from error
+         if active is None or active.generation < 1:
+             raise StatusCurrentUnavailableError
+         account = book.account(session.provider_id, active.account_id)
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index c110bde19f..48d8d3c784 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -485,6 +485,37 @@ class RecordModel(BaseModel):
+     )
+ 
+ 
++class RecordedClockObservationV1(RecordModel):
++    """Original Core observation DATA; neither an expiry nor authority.
++
++    The prefix_hash is the actual same-journal prefix captured before the
++    observation. A later observation can bound an earlier untimed event; it
++    never assigns a timestamp or kernel lifetime to that historical event.
++    """
++
++    monotonic_before_ns: UtcNs
++    host_utc_ns: UtcNs
++    monotonic_after_ns: UtcNs
++    boot_id: Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")]
++    time_namespace: Annotated[
++        StrictStr, Field(pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
++    ]
++    prefix_hash: Sha256Hex
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        if self.monotonic_before_ns > self.monotonic_after_ns:
++            raise ValueError("recorded clock observation is reversed")
++        return self
++
++    def reading(self) -> ClockBracketRead:
++        return ClockBracketRead(
++            monotonic_before_ns=self.monotonic_before_ns,
++            host_utc_ns=self.host_utc_ns,
++            monotonic_after_ns=self.monotonic_after_ns,
++        )
++
++
+ class JournalRecord(RecordModel):
+     """Strict common record data; an exact native kind/model is still required by the owner.
+ 
+@@ -715,6 +746,10 @@ class AiDispatchRecord(BrainRecord):
+     context_sha256: Sha256Hex
+     deadline_utc_ns: UtcNs
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         _dispatch_scope_rules(self)
+@@ -853,6 +888,10 @@ class AiCallRecord(BrainRecord):
+     check_reason: BrainReason | None
+     check_message: MessageText | None
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         if self.output_schema_id == "review.v2":
+@@ -985,6 +1024,10 @@ class AiDispatchRecordV2(JournalRecord):
+     scope_kind: Literal["MANAGEMENT"]
+     scope: ManagementScopeV1
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         if type(self.v) is not int or type(self.round_no) is not int:
+@@ -1109,6 +1152,10 @@ class AiCallRecordV2(JournalRecord):
+         default=None, exclude_if=lambda value: value is None
+     )
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         if type(self.v) is not int or type(self.round_no) is not int:
+@@ -2078,6 +2125,10 @@ class ProviderStateRecord(BrainRecord):
+     cause: BrainReason | None
+     consecutive_faults: Count
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         if self.previous is self.state:
+@@ -2110,6 +2161,10 @@ class BrainAdminRecord(BrainRecord):
+     switch_reason: SwitchReason | None
+     code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         if (self.verb is AdminVerb.SIGNIN_CODE) != (self.code_chars is not None):
+@@ -2146,6 +2201,10 @@ class BrainAdminRecordV2(JournalRecord):
+     code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
+     plan: VendorPlan
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @field_validator("v", mode="before")
+     @classmethod
+     def _native_v2(cls, value: object) -> object:
+@@ -3239,6 +3298,10 @@ class AiDispatchRecordV3(JournalRecord):
+         default=None, exclude_if=lambda value: value is None
+     )
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         _dispatch_scope_rules(self)
+@@ -3274,6 +3337,10 @@ class AiCallRecordV3(JournalRecord):
+     dispatch_record_hash: Sha256Hex
+     received: ExchangeTimingV1
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         _existing_record_rules(self, AiCallRecord)
+@@ -3446,6 +3513,10 @@ class AiDispatchRecordV4(JournalRecord):
+     context_sha256: Sha256Hex
+     call_window: OriginalCallWindowV1
+ 
++    clock_observation: RecordedClockObservationV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
+     @property
+     def request_id(self) -> str:
+         return self.binding.request_id
+diff --git a/tests/unit/brain/test_live_account_prefix.py b/tests/unit/brain/test_live_account_prefix.py
+new file mode 100644
+index 0000000000..f53648a5b0
+--- /dev/null
++++ b/tests/unit/brain/test_live_account_prefix.py
+@@ -0,0 +1,93 @@
++"""Original HUMAN/C13 records; no canary, native readiness or financial grant.
++
++The original admin controller owns every ACCOUNT_ADD/ACTIVATE mutation. Provider
++state rows here are declared projection DATA, as in its existing C13 controls.
++"""
++
++from pathlib import Path
++
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.test_admin import owners
++from tests.unit.brain.test_admin_account_rules import state
++from tests.unit.brain.test_admin_accounts import activate, add, applied, refused
++from tests.unit.brain.test_budget import DAY, P
++from trader.agent.brain.accounts import AccountBook
++from trader_domain.brain_records import ProviderBookState
++from trader_domain.clock import NS_PER_S
++
++
++def test_live_activation_survives_wall_rollback_and_asof_api_stays_historical(
++    tmp_path: Path,
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
++        account = add(controller)
++        applied(activate(controller, account))
++        original = AccountBook.of(journal).current(P, clock.now_utc_ns())
++        assert original is not None
++        before = journal.replay()
++        clock.step_utc_ns(-DAY)
++        book = AccountBook.of(journal)
++        assert book.current(P, clock.now_utc_ns()) is None
++        live = book.live_current(P)
++        assert live is not None
++        assert (live.account_id, live.record_hash, live.generation) == (
++            account,
++            original.record_hash,
++            original.generation,
++        )
++        assert journal.replay() == before
++
++
++def test_live_finite_published_reset_does_not_mature_from_early_clear_or_wall(
++    tmp_path: Path,
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
++        first, second = add(controller), add(controller)
++        applied(activate(controller, first))
++        clock.advance_ns(DAY)
++        state(journal, clock, second, ProviderBookState.OK)
++        # Existing C13 duration, not a new operational timeout.
++        until = clock.now_utc_ns() + 100 * NS_PER_S
++        state(journal, clock, first, ProviderBookState.QUOTA, until=until)
++        assert applied(activate(controller, second)).state == "DEFERRED"
++        state(journal, clock, first, ProviderBookState.OK)
++        clock.step_utc_ns(DAY)
++        book = AccountBook.of(journal)
++        historical = book.current(P, clock.now_utc_ns())
++        assert historical is not None
++        assert historical.account_id == second
++        live = book.live_current(P)
++        assert live is not None
++        assert live.account_id == first
++
++
++def test_live_unknown_reset_changes_only_on_original_nonquota_transition(tmp_path: Path) -> None:
++    with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
++        first, second = add(controller), add(controller)
++        applied(activate(controller, first))
++        clock.advance_ns(DAY)
++        state(journal, clock, second, ProviderBookState.OK)
++        state(journal, clock, first, ProviderBookState.QUOTA)
++        assert applied(activate(controller, second)).state == "DEFERRED"
++        clock.step_utc_ns(-DAY)
++        live = AccountBook.of(journal).live_current(P)
++        assert live is not None
++        assert live.account_id == first
++        state(journal, clock, first, ProviderBookState.OK)
++        live = AccountBook.of(journal).live_current(P)
++        assert live is not None
++        assert live.account_id == second
++
++
++def test_original_human_24h_switch_guard_is_not_waived_by_live_reader(tmp_path: Path) -> None:
++    with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
++        first, second = add(controller), add(controller)
++        applied(activate(controller, first))
++        state(journal, clock, second, ProviderBookState.OK)
++        before = journal.replay()
++        refused(activate(controller, second), "SWITCH_TOO_SOON")
++        assert journal.replay() == before
++        active = AccountBook.of(journal).live_current(P)
++        assert active is not None
++        assert active.account_id == first
++        assert clock.now_utc_ns() == old.AT_NS
+diff --git a/tests/unit/brain/test_owned_budget_clock.py b/tests/unit/brain/test_owned_budget_clock.py
+new file mode 100644
+index 0000000000..545a6454f9
+--- /dev/null
++++ b/tests/unit/brain/test_owned_budget_clock.py
+@@ -0,0 +1,406 @@
++"""Owned duration accounting on actual Core producers; all native replies UNIT DATA.
++
++No provider/auth/native-actor grant follows. The original finite production driver
++creates every scope/Plan/debit/INV/export. Faults affect only the actual clock
++observation port or the actual configured quota, never journal clock fields.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import replace
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain import record_builders as old
++from tests.unit.brain import test_pre_final_clock as pre
++from tests.unit.brain.test_budget import P, debit, enabled, policy
++from tests.unit.brain.test_candidate_discussion_production import production_world
++from tests.unit.brain.test_original_window_producer import BracketClock
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Original native owner/file fixture.
++from trader.agent.brain.budget import CallBudget
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import CoreInvocationProducer
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_records import (
++    AiCallPlannedRecord,
++    AiCallRecord,
++    AiCallRecordV2,
++    AiCallRecordV3,
++    AiDispatchRecord,
++    AiDispatchRecordV2,
++    AiDispatchRecordV3,
++    AiDispatchRecordV4,
++    BrainAdminRecord,
++    JournalEntry,
++    RecordedClockObservationV1,
++    read_entry,
++)
++from trader_domain.brain_wire import BrainReason
++from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockBracketRead, ManualClock
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from tests.unit.brain.test_hb1_actual_producers import ProducerWorld
++    from trader.agent.brain.budget import BudgetView
++    from trader_domain.brain_catalog import ProviderId
++
++_NATIVE_DEBITS = (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiDispatchRecordV4)
++
++
++class ReadLatencyClock(BracketClock):
++    """Declared UNIT clock with one millisecond of real supplied bracket width."""
++
++    def read_bracket(self) -> ClockBracketRead:
++        before, utc = self.monotonic_ns(), self.now_utc_ns()
++        self.advance_ns(NS_PER_MS)
++        return ClockBracketRead(
++            monotonic_before_ns=before,
++            host_utc_ns=utc,
++            monotonic_after_ns=self.monotonic_ns(),
++        )
++
++
++def observed_view(
++    given: ProducerWorld, provider: ProviderId
++) -> tuple[RecordedClockObservationV1, BudgetView]:
++    point = given.runtime.capture_clock_observation()
++    assert point is not None
++    return point, given.runtime.budget.view_observed(provider, point)
++
++
++@pytest.mark.parametrize("constraint", ["hour", "gap"])
++def test_actual_final_quota_cannot_be_reopened_by_forward_wall(
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    constraint: str,
++) -> None:
++    step = pre._step_after_durable_advisors
++    charges_before: tuple[str, ...] = ()
++
++    def configure_after_original_risk(
++        given: ProducerWorld, move: pre.Move
++    ) -> tuple[JournalEntry, JournalEntry] | None:
++        nonlocal charges_before
++        result = step(given, move)
++        if result is None:
++            return None
++        entries = given.journal.replay()
++        charges_before = tuple(
++            e.record_hash for e in entries if isinstance(e.record, _NATIVE_DEBITS)
++        )
++        limits = []
++        for limit in given.runtime.settings.budgets:
++            count = sum(
++                isinstance(e.record, _NATIVE_DEBITS) and e.record.provider_id is limit.provider_id
++                for e in entries
++            )
++            limits.append(
++                replace(limit, max_calls_hour=count)
++                if constraint == "hour"
++                else replace(limit, min_gap_s=given.runtime.settings.configured_cadence_s)
++            )
++        given.runtime.budget.configure(replace(given.runtime.settings, budgets=tuple(limits)))
++        return result
++
++    monkeypatch.setattr(pre, "_step_after_durable_advisors", configure_after_original_risk)
++
++    async def run() -> None:
++        async with production_world(
++            tmp_path,
++            owned_status_files,
++            clock=BracketClock(old.AT_NS),
++            native_invocations=True,
++        ) as (given, cycle, pack, boundary):
++            result, finals, moved, _frames = await pre._drive_before_final(
++                given, cycle, owned_status_files, pack, boundary, "forward"
++            )
++            assert moved is not None
++            assert result.handoff_reason == BrainReason.PACING_DEFERRED.value
++            assert not finals
++            entries = given.journal.replay()
++            assert (
++                tuple(e.record_hash for e in entries if isinstance(e.record, _NATIVE_DEBITS))
++                == charges_before
++            )
++            assert any(
++                isinstance(e.record, AiCallPlannedRecord) and e.record.request.role is Role.FINAL
++                for e in entries
++            ), "quota refusal must follow actual original FINAL preparation"
++            assert not any(
++                isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FINAL
++                for e in entries
++            ), "a real cap/gap cannot be waived by a healthy original role window"
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("fault", ["missing", "other-domain"])
++def test_original_current_clock_absence_holds_before_final_debit(
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    fault: str,
++) -> None:
++    original_capture = CoreInvocationProducer.capture_completion_clock
++    step = pre._step_after_durable_advisors
++    armed = False
++    charges_before: tuple[str, ...] = ()
++
++    def observed(owner: CoreInvocationProducer) -> tuple[ClockBracketRead, str, str] | None:
++        value = original_capture(owner)
++        if not armed:
++            return value
++        if value is None or fault == "missing":
++            return None
++        reading, boot, namespace = value
++        changed = "00000000-0000-0000-0000-000000000000"
++        assert boot != changed
++        return reading, changed, namespace
++
++    def arm_after_original_risk(
++        given: ProducerWorld, move: pre.Move
++    ) -> tuple[JournalEntry, JournalEntry] | None:
++        nonlocal armed, charges_before
++        result = step(given, move)
++        if result is not None:
++            charges_before = tuple(
++                e.record_hash
++                for e in given.journal.replay()
++                if isinstance(e.record, _NATIVE_DEBITS)
++            )
++            armed = True
++        return result
++
++    monkeypatch.setattr(CoreInvocationProducer, "capture_completion_clock", observed)
++    monkeypatch.setattr(pre, "_step_after_durable_advisors", arm_after_original_risk)
++
++    async def run() -> None:
++        async with production_world(
++            tmp_path,
++            owned_status_files,
++            clock=BracketClock(old.AT_NS),
++            native_invocations=True,
++        ) as (given, cycle, pack, boundary):
++            nonlocal armed
++            try:
++                result, finals, moved, frames = await pre._drive_before_final(
++                    given, cycle, owned_status_files, pack, boundary, "baseline"
++                )
++                assert moved is not None
++                assert not finals
++                assert result.handoff_reason == "ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE"
++                assert all(role != "FINAL" for _call, _request, _kind, role in frames)
++                assert (
++                    tuple(
++                        e.record_hash
++                        for e in given.journal.replay()
++                        if isinstance(e.record, _NATIVE_DEBITS)
++                    )
++                    == charges_before
++                )
++            finally:
++                # Restore the real observation port before owner teardown, even on failure.
++                armed = False
++
++    asyncio.run(run())
++
++
++def test_all_rolling_windows_and_original_charges_rebuild_without_wall_refund(
++    tmp_path: Path,
++    owned_status_files: Path,
++) -> None:
++    clock = ReadLatencyClock(old.AT_NS)
++    retained: tuple[JournalEntry, ...] = ()
++    observed: RecordedClockObservationV1 | None = None
++    settings = None
++    provider = None
++
++    async def run() -> None:
++        nonlocal retained, observed, settings, provider
++        async with production_world(
++            tmp_path,
++            owned_status_files,
++            clock=clock,
++            native_invocations=True,
++        ) as (given, cycle, pack, boundary):
++            result, finals, moved, _frames = await pre._drive_before_final(
++                given, cycle, owned_status_files, pack, boundary, "baseline"
++            )
++            assert moved is not None
++            assert len(finals) == 1
++            assert len(result.decision_record_hashes) == 1
++            provider = finals[0].result.provider_id
++            settings = given.runtime.settings
++            point, baseline = observed_view(given, provider)
++            assert baseline.hour > 0
++            original = given.journal.replay()
++            # A whole-week host jump at zero MONO age cannot refund any window.
++            clock.step_utc_ns(604800 * NS_PER_S)
++            point, view = observed_view(given, provider)
++            assert view == baseline
++            last = max(
++                row.clock_observation.monotonic_after_ns
++                for e in original
++                if isinstance((row := e.record), _NATIVE_DEBITS)
++                and row.clock_observation is not None
++            )
++            final_debit = next(
++                e.record
++                for e in reversed(original)
++                if isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FINAL
++            )
++            final_point = final_debit.clock_observation
++            assert final_point is not None
++            assert final_point.monotonic_before_ns < final_point.monotonic_after_ns
++            # A UTC reading inside a nonzero bracket is not exactly mono-before.
++            clock.advance_ns(
++                final_point.monotonic_before_ns + 3600 * NS_PER_S - clock.monotonic_ns()
++            )
++            point, view = observed_view(given, provider)
++            assert view.hour >= 1
++            point, view = observed_view(given, provider)
++            assert point.monotonic_before_ns >= final_point.monotonic_after_ns + 3600 * NS_PER_S
++            assert view.hour == 0
++            for field, seconds in (
++                ("five_hours", 18000),
++                ("day", 86400),
++                ("week", 604800),
++            ):
++                clock.advance_ns(last + seconds * NS_PER_S - clock.monotonic_ns())
++                point, view = observed_view(given, provider)
++                assert getattr(view, field) == 0
++                assert given.journal.replay() == original
++            retained = original
++            observed = point
++
++    asyncio.run(run())
++    assert settings is not None
++    assert provider is not None
++    assert observed is not None
++    # Sequential reopen of the SAME original journal; no second live writer.
++    with BrainJournal.open(
++        tmp_path / "journal", clock, state_digest=provider_state_digest
++    ) as reopened:
++        assert reopened.replay() == retained
++        restored = CallBudget(reopened, clock, settings)
++        view = restored.view_observed(provider, observed)
++        assert (view.hour, view.five_hours, view.day, view.week) == (0, 0, 0, 0)
++        assert reopened.replay() == retained
++
++
++def test_none_clock_metadata_keeps_original_record_lines_and_no_backfill() -> None:
++    for record in old.sample_records().values():
++        original = JournalEntry.seal("0" * 64, record).line()
++        restored = read_entry(original)
++        assert restored.line() == original
++        if isinstance(record, (*_NATIVE_DEBITS, AiCallRecord, AiCallRecordV2, AiCallRecordV3)):
++            assert record.clock_observation is None
++            assert b'"clock_observation"' not in original
++
++
++def test_legacy_unknown_age_never_gets_current_boot_or_utc_ramp_credit(tmp_path: Path) -> None:
++    # Original B7 component DATA with no native invocation or authority claim.
++
++    clock = ManualClock(old.AT_NS)
++    settings = policy(ramp=True)
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        enabled(journal, clock)
++        original = CallBudget(journal, clock, settings)
++        charged = original.reserve(debit(clock))
++        assert charged.clock_observation is None
++        entries = journal.replay()
++        clock.step_utc_ns(604800 * NS_PER_S)
++        # Current observation DATA is not assigned to either historical record.
++        point = RecordedClockObservationV1(
++            monotonic_before_ns=clock.monotonic_ns(),
++            host_utc_ns=clock.now_utc_ns(),
++            monotonic_after_ns=clock.monotonic_ns(),
++            boot_id="01234567-0123-4567-89ab-0123456789ab",
++            time_namespace="kernel-global",
++            prefix_hash=journal.tip,
++        )
++        view = original.view_observed(P, point)
++        assert (view.hour, view.five_hours, view.day, view.week) == (1, 1, 1, 1)
++        assert view.effective_cadence_s == 3600
++        assert journal.replay() == entries
++        assert all(
++            row.clock_observation is None
++            for entry in entries
++            if isinstance((row := entry.record), (AiDispatchRecord, BrainAdminRecord))
++        )
++
++
++def test_unfinished_legacy_probe_still_blocks_owned_final_after_wall_and_reopen(
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    step = pre._step_after_durable_advisors
++    observed: RecordedClockObservationV1 | None = None
++    retained: tuple[JournalEntry, ...] = ()
++    settings = None
++    clock = BracketClock(old.AT_NS)
++    uncertain: AiDispatchRecord | None = None
++
++    def original_uncertain_charge(
++        given: ProducerWorld, move: pre.Move
++    ) -> tuple[JournalEntry, JournalEntry] | None:
++        nonlocal uncertain, settings
++        # An original fsynced B7 debit is deliberately not delivered or completed.
++        # This is ledger uncertainty DATA, not a claimed native actor/Probe success.
++        entries = given.journal.replay()
++        if uncertain is not None:
++            return step(given, move)
++        if not any(
++            isinstance(e.record, AiCallRecordV3) and e.record.role is Role.RISK for e in entries
++        ):
++            return step(given, move)
++        uncertain = given.runtime.budget.reserve(debit(given.clock, len(entries)))
++        settings = replace(given.runtime.settings, max_concurrent_calls=1)
++        given.runtime.budget.configure(settings)
++        return step(given, move)
++
++    monkeypatch.setattr(pre, "_step_after_durable_advisors", original_uncertain_charge)
++
++    async def run() -> None:
++        nonlocal observed, retained
++        async with production_world(
++            tmp_path,
++            owned_status_files,
++            clock=clock,
++            native_invocations=True,
++        ) as (given, cycle, pack, boundary):
++            result, finals, moved, _frames = await pre._drive_before_final(
++                given, cycle, owned_status_files, pack, boundary, "forward"
++            )
++            assert moved is not None
++            assert uncertain is not None
++            assert result.handoff_reason == BrainReason.SLOT_BUSY.value
++            assert not finals
++            assert given.clock.now_utc_ns() > uncertain.deadline_utc_ns
++            observed = given.runtime.capture_clock_observation()
++            assert observed is not None
++            assert given.runtime.budget.view_observed(P, observed).in_flight == 1
++            retained = given.journal.replay()
++            assert any(e.record == uncertain for e in retained)
++            assert not any(
++                isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FINAL
++                for e in retained
++            )
++
++    asyncio.run(run())
++    assert settings is not None
++    assert observed is not None
++    with BrainJournal.open(
++        tmp_path / "journal", clock, state_digest=provider_state_digest
++    ) as reopened:
++        assert reopened.replay() == retained
++        restored = CallBudget(reopened, clock, settings)
++        assert restored.view_observed(P, observed).in_flight == 1
++        assert reopened.replay() == retained

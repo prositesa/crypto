@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P11-SAME-SUBMIT-BEFORE-XB-20261203",
+ "head": "5bdc18410166db3b341041c8306ffc1ba0c00a38",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_management_submit_completion.py::test_same_submit_collects_original_tool_result_after_management_callback_fault"
+ ],
+ "started_utc": "2026-12-03T12:57:43.011111+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 260856,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 88.4,
+   "tail": "{\"files\": 2925, \"directories\": 212, \"skipped\": 0}",
+   "files": 2925,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 23.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_management_submit_completion.py::test_same_submit_collects_original_tool_result_after_management_callback_fault",
+      "kind": "failed",
+      "fingerprint": "a29a0f228ad776451bf013e704ce48ad38d3b695f404dff3489e2e836360c54d",
+      "lines": [
+       "E   trader.sys.service.management_facts.NativeManagementFactsUnavailableError: PAPER_MANAGEMENT_FACTS_SAME_OWNERS_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+  "head": "9f7b3fb0e9a5a24be3bb2a9835834f583d19cdbd",
+  "base": "origin/claude/p6-closure-20261203",
+  "merge_base": "f250ef428ad50fc6a49026c891cd94badbac4169",
+  "files": [
+    "deploy/router/sbox_release.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/trader_release.py",
+    "scripts/linux_cli_install_control.py",
+    "src/trader/admin/ctl/preflight/report.py",
+    "src/trader/admin/ctl/risk_render.py",
+    "tests/unit/ctl/test_market_commands.py",
+    "tests/unit/ctl/test_preflight_report.py",
+    "tests/unit/ctl/test_render.py",
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_release_activation.py",
+    "tests/unit/deploy/test_release_bootstrap.py",
+    "tests/unit/deploy/test_sbox_release.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py"
+  ],
+  "exit": 0,
+  "grade": "STATIC_MYPY_REPORT"
+}

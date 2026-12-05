@@ -1,0 +1,25 @@
+--- a/_wf/claude-85437152/pregate.py
++++ b/_wf/claude-85437152/pregate.py
+@@ -877,6 +877,22 @@
+         leg_a.add(browser_test)
+         io_files.extend(browser_inputs)
+     affected = sorted(a for a in affected if not any(a.startswith(b + "/") for b in affected if b != a))
++    # A source reader is required here only when the existing B plan already covers it.
++    if any(
++        p in py
++        and p.startswith(CODE_ROOTS)
++        and PRUNED_PARTS.isdisjoint(Path(p).parts)
++        for p in io_files
++    ):
++        for reader in (
++            "tests/architecture/test_source_text.py",
++            "tests/architecture/test_tripwires.py",
++        ):
++            if reader in tracked and any(
++                reader == parent or reader.startswith(parent + "/")
++                for parent in affected
++            ):
++                leg_a.add(reader)
+     leg_a = sorted(a for a in leg_a if not any(a.startswith(b + "/") for b in leg_a if b != a))
+     # 7 async fixture loops (lesson 41) over every tracked test-tree file, committed bytes
+     test_files = sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py"))

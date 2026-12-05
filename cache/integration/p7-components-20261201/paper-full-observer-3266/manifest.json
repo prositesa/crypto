@@ -1,0 +1,145 @@
+{
+  "after_observer_only": {
+    "bytes": 89252,
+    "git_blob": "8ecc14380a82c9ed32e2641a5c823acbd8683781",
+    "sha256": "1967793417d2c05c33dbf077ed4f1f296f09c6921e8e5e581b4779a6d3bbc127"
+  },
+  "before": {
+    "bytes": 85812,
+    "git_blob": "4b3f4f4456eb8530833d52413f33663f00c50b05",
+    "sha256": "74b49d35b79195f83748bdd9417c533b8795f87636f908784eff2a9377416a3b"
+  },
+  "controls": [
+    "Actual Store/service factory, native STATE predecessor, exact bound Runtime._publish and DECISION Work, original physical Writer transaction before its return.",
+    "Existing expiry defaults and bounded cancellation waits unchanged. Original same Task traceback callback retained once.",
+    "Independent outbox check, restrictive clock object/snapshot, pending debt before release, reaped work and receipt accounting, persisted digest/head/revision and closed-owner refusal.",
+    "Prior generic FULL helper remains byte-identical for the configuration observer."
+  ],
+  "donor": "158424d44bcf6c56eda0935b23446f70a2d019a9",
+  "donor_inputs": {
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "bytes": 23988,
+      "git_blob": "0f7b1ad2d96ecbb585064f21dbb39121c00144ae",
+      "sha256": "350539497a6de328dda521fd5aa886c3a09601192d7c8e827b09ae6ac2757af2"
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "bytes": 93821,
+      "git_blob": "85eef4c47c48ce4c414d936fc86ba65c769ab94c",
+      "sha256": "e2e1a5521be899836e78bbe05e8edfd75e5bbffeee13138c746b487d9c192b8b"
+    }
+  },
+  "measured_failure": {
+    "actual_guard": "src/trader/sys/service/paper_runtime.py:257",
+    "downstream_assertion": "tests/unit/service/test_paper_runtime.py:687",
+    "first_exception": "RuntimeError:PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED",
+    "line_ranges": {
+      "cancel": [
+        1981,
+        2016
+      ],
+      "expire": [
+        2017,
+        2052
+      ]
+    },
+    "receipt": "QUAL-P7-GUARD-PUBLISHER-6EF3-B-XB-20261203"
+  },
+  "original_failed_source": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "patch": {
+    "bytes": 9075,
+    "path": "observer-cases.patch",
+    "sha256": "6ea402c874f58e5f0395137fad02eef1b5f921c2e64623ee3d50cce3af521958"
+  },
+  "recipient": "3266ee58b94d099367d23908d226bf24a1c220d7",
+  "reports": {
+    "apply-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apply-check.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy-strict-normal.stdout.txt": {
+      "bytes": 44,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "ruff-format.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-format.stdout.txt": {
+      "bytes": 233,
+      "sha256": "1daf3c5c33e6cece84ee385556ea04333dabba060193768fe056f0b3c7448f6c"
+    },
+    "ruff.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "scope": {
+    "existing_parameters": [
+      "cancel",
+      "expire"
+    ],
+    "function": "test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock",
+    "path": "tests/unit/service/test_paper_runtime.py"
+  },
+  "source_contracts": {
+    "src/trader/risk/engine.py": {
+      "bytes": 106159,
+      "git_blob": "cd7058fdb6a7b4bbfd504fb2fb337a54597d7c35",
+      "sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a"
+    },
+    "src/trader/risk/native_paper.py": {
+      "bytes": 220639,
+      "git_blob": "b177f11bed438f1128d6daafb97b852915676f25",
+      "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "bytes": 20736,
+      "git_blob": "20e30b8e3061606d78c0a17a69a57b636a874983",
+      "sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "bytes": 37211,
+      "git_blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "bytes": 23832,
+      "git_blob": "0f98db3130c4007bdfa3456dbf6efcae92740704",
+      "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    }
+  },
+  "static": {
+    "apply_check": 0,
+    "compile": 0,
+    "format_overlay": 1,
+    "mypy_strict_normal_overlay": 0,
+    "ruff_overlay": 0
+  },
+  "status": "UNAPPLIED_RUNTIME_UNRUN",
+  "temporary_checked_overlay": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\paper-full-observer-3266",
+    "scope": "Actual donor shared imports and named factory bindings for static only; not part of the emitted patch.",
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "bytes": 23988,
+      "git_blob": "0f7b1ad2d96ecbb585064f21dbb39121c00144ae",
+      "sha256": "350539497a6de328dda521fd5aa886c3a09601192d7c8e827b09ae6ac2757af2"
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "bytes": 89953,
+      "git_blob": "b6183c7fcf54512eb99d447f77094a6752e842b0",
+      "sha256": "a36189d753795fbe7e77fae841224b03e5878eab13bd0abf9e58db8fb01a8b04"
+    }
+  }
+}

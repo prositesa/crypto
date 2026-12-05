@@ -1,0 +1,234 @@
+line-too-long: Line too long (109 > 100)
+  --> src\trader_safebox\attestd\call_fault_execution.py:54:101
+   |
+52 |             failure = ExecutionHeldError("session cleanup failed")
+53 |             if cancelled:
+54 |                 raise BaseExceptionGroup("session cancellation and cleanup", [*cancelled, failure]) from None
+   |                                                                                                     ^^^^^^^^^
+55 |             raise failure from None
+56 |         except BaseExceptionGroup as error:
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> src\trader_safebox\attestd\call_fault_execution.py:58:101
+   |
+56 |         except BaseExceptionGroup as error:
+57 |             if cancelled:
+58 |                 raise BaseExceptionGroup("session cancellation and cleanup", [*cancelled, error]) from None
+   |                                                                                                     ^^^^^^^
+59 |             raise
+60 |     if len(cancelled) == 1:
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+  --> tests\safebox\attestd\test_tool_fault_cancellation.py:50:43
+   |
+48 |         session = await super().open(call)
+49 |         # The exact transferred fixture cleanup task, never a fabricated completion.
+50 |         self.owner = session._completion  # noqa: SLF001
+   |                                           ^^^^^^^^^^^^^^
+51 |         return session
+   |
+help: Remove unused `noqa` directive
+   |
+49 |         # The exact transferred fixture cleanup task, never a fabricated completion.
+   -         self.owner = session._completion  # noqa: SLF001
+50 +         self.owner = session._completion
+51 |         return session
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\safebox\attestd\test_tool_fault_cancellation.py:90:9
+   |
+88 |         assert self.factory.finished.is_set()
+89 |         assert self.pool.snapshot().total == 0
+90 |         assert self.writer.data == b"" and self.events == []
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+   |
+89 |         assert self.pool.snapshot().total == 0
+   -         assert self.writer.data == b"" and self.events == []
+90 +         assert self.writer.data == b""
+91 +         assert self.events == []
+92 |
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:132:13
+    |
+130 |             state.handler.cancel("original caller")
+131 |             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+132 |             assert state.factory.work is not None and state.factory.work.cancelling() == 1
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+133 |             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+134 |             state.factory.release.set()
+    |
+help: Break down assertion into multiple parts
+    |
+131 |             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+    -             assert state.factory.work is not None and state.factory.work.cancelling() == 1
+132 +             assert state.factory.work is not None
+133 +             assert state.factory.work.cancelling() == 1
+134 |             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:133:13
+    |
+131 |             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+132 |             assert state.factory.work is not None and state.factory.work.cancelling() == 1
+133 |             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+134 |             state.factory.release.set()
+135 |             with pytest.raises(asyncio.CancelledError) as caught:
+    |
+help: Break down assertion into multiple parts
+    |
+132 |             assert state.factory.work is not None and state.factory.work.cancelling() == 1
+    -             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+133 +             assert state.pool.snapshot().total == 1
+134 +             assert not state.factory.finished.is_set()
+135 |             state.factory.release.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:138:13
+    |
+136 |                 await asyncio.wait_for(state.handler, _WAIT_S)
+137 |             assert caught.value.args == ("original caller",)
+138 |             assert len(state.trace.cancelled) == 1 and len(state.trace.cancelled[0].args) == 1
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+139 |             state.assert_finished_without_reply()
+    |
+help: Break down assertion into multiple parts
+    |
+137 |             assert caught.value.args == ("original caller",)
+    -             assert len(state.trace.cancelled) == 1 and len(state.trace.cancelled[0].args) == 1
+138 +             assert len(state.trace.cancelled) == 1
+139 +             assert len(state.trace.cancelled[0].args) == 1
+140 |             state.assert_finished_without_reply()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:156:13
+    |
+154 |             await asyncio.wait_for(state.trace.second.wait(), _WAIT_S)
+155 |             assert state.factory.work.cancelling() == 2
+156 |             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+157 |             state.factory.release.set()
+158 |             with pytest.raises(BaseExceptionGroup) as caught:
+    |
+help: Break down assertion into multiple parts
+    |
+155 |             assert state.factory.work.cancelling() == 2
+    -             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+156 +             assert state.pool.snapshot().total == 1
+157 +             assert not state.factory.finished.is_set()
+158 |             state.factory.release.set()
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:161:101
+    |
+159 |                 await asyncio.wait_for(state.handler, _WAIT_S)
+160 |             leaves = _leaves(caught.value)
+161 |             assert all(any(leaf is original for leaf in leaves) for original in state.trace.cancelled)
+    |                                                                                                     ^^
+162 |             assert state.trace.cancelled[1].args == (foreign,)
+163 |             state.assert_finished_without_reply()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:176:13
+    |
+174 |             state.handler.cancel("original caller")
+175 |             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+176 |             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+177 |             state.factory.release.set()
+178 |             with pytest.raises(BaseExceptionGroup) as caught:
+    |
+help: Break down assertion into multiple parts
+    |
+175 |             await asyncio.wait_for(state.trace.first.wait(), _WAIT_S)
+    -             assert state.pool.snapshot().total == 1 and not state.factory.finished.is_set()
+176 +             assert state.pool.snapshot().total == 1
+177 +             assert not state.factory.finished.is_set()
+178 |             state.factory.release.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:183:13
+    |
+181 |             assert any(leaf is state.trace.cancelled[0] for leaf in leaves)
+182 |             failures = [leaf for leaf in leaves if isinstance(leaf, ExecutionHeldError)]
+183 |             assert len(failures) == 1 and str(failures[0]) == "session cleanup failed"
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+184 |             assert failures[0].__cause__ is None
+185 |             assert "canary" not in str(caught.value)
+    |
+help: Break down assertion into multiple parts
+    |
+182 |             failures = [leaf for leaf in leaves if isinstance(leaf, ExecutionHeldError)]
+    -             assert len(failures) == 1 and str(failures[0]) == "session cleanup failed"
+183 +             assert len(failures) == 1
+184 +             assert str(failures[0]) == "session cleanup failed"
+185 |             assert failures[0].__cause__ is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_tool_fault_cancellation.py:199:13
+    |
+197 |             await asyncio.wait_for(factory.eof.wait(), _WAIT_S)
+198 |             await scheduler_turn()
+199 |             assert factory.owner is not None and factory.owner.cancel("actual owner stopped")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 |             with pytest.raises(asyncio.CancelledError):
+201 |                 await asyncio.wait_for(work, _WAIT_S)
+    |
+help: Break down assertion into multiple parts
+    |
+198 |             await scheduler_turn()
+    -             assert factory.owner is not None and factory.owner.cancel("actual owner stopped")
+199 +             assert factory.owner is not None
+200 +             assert factory.owner.cancel("actual owner stopped")
+201 |             with pytest.raises(asyncio.CancelledError):
+    |
+
+unnecessary-escaped-quote: [*] Unnecessary escape on inner quote character
+  --> tests\unit\brain\test_native_terminal_issuer.py:63:44
+   |
+61 | @pytest.mark.parametrize("reason", _REASONS)
+62 | @pytest.mark.parametrize("status", [0, 255 << 8, 9, 128 | 64])
+63 | @pytest.mark.parametrize("document", [b"", b'{"escaped":"a\\b\\\"c","unicode":"\\u0628"}'])
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+64 | def test_positive_issuer_bytes_equal_the_unchanged_core_mirror(
+65 |     reason: str, status: int, document: bytes
+   |
+help: Remove backslash
+   |
+62 | @pytest.mark.parametrize("status", [0, 255 << 8, 9, 128 | 64])
+   - @pytest.mark.parametrize("document", [b"", b'{"escaped":"a\\b\\\"c","unicode":"\\u0628"}'])
+63 + @pytest.mark.parametrize("document", [b"", b'{"escaped":"a\\b\\"c","unicode":"\\u0628"}'])
+64 | def test_positive_issuer_bytes_equal_the_unchanged_core_mirror(
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\brain\test_native_terminal_issuer.py:97:5
+   |
+95 |     assert data == _mirror(value, unavailable, code)
+96 |     parsed = NativeCallOutputCompletionV1.model_validate_json(data, strict=True)
+97 |     assert parsed.output_document is None and parsed.output_sha256 is None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+   |
+96 |     parsed = NativeCallOutputCompletionV1.model_validate_json(data, strict=True)
+   -     assert parsed.output_document is None and parsed.output_sha256 is None
+97 +     assert parsed.output_document is None
+98 +     assert parsed.output_sha256 is None
+99 |
+   |
+
+Found 14 errors.
+[*] 11 fixable with the `--fix` option.

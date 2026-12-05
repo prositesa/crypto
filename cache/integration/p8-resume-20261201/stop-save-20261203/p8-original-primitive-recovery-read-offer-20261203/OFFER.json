@@ -1,0 +1,124 @@
+{
+  "format": "p8.original-primitive-read-recovery-offer.v1",
+  "status": "PROPOSAL_ONLY_NOT_DISPATCHED_PARTIAL_ROOT_READ",
+  "not_historical_C621_command": true,
+  "scope": {
+    "host": "root@172.31.0.5",
+    "port": 22,
+    "target": "test3",
+    "run": "DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE--role-9b93e278f943cc04c952091c2add2abd",
+    "dev": 27,
+    "ino": 27674307,
+    "root_path": "/scratch/linux-gate-installed-role/DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE--role-9b93e278f943cc04c952091c2add2abd",
+    "free_runtime_selectors": false
+  },
+  "source": {
+    "format": "p8.original-primitives-fragments.v1",
+    "head": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+    "path": "scripts/linux_gate.py",
+    "blob": "3f22e6f752d0a17847e57ea5daf981a641065060",
+    "bytes": 541795,
+    "sha256": "b2e8b5d7f02b5b03a9c8253d2a4ca8e18e02ce2b4fe29429c479a04f3fae3c61",
+    "clean_assignment_gate_lines": [
+      6100,
+      6329
+    ],
+    "clean_bytes": 15786,
+    "clean_sha256": "173d4865383a46f731d06fa954909311df822f7cf4372874e68ddbdd1ca5ea51",
+    "namespace_assignment_gate_lines": [
+      5620,
+      5769
+    ]
+  },
+  "compile": "PASS_IN_MEMORY_ONLY_NO_EXECUTION_PROJECT_IMPORT_OR_TEST",
+  "original_AST_preservation": "All nine emitted helper definitions are independently AST-exact. The original private parent/run/creation identity, retired owner and uncertainty absence guards are copied unchanged. The additional native pidfd observation repeats only the original pidfd_open/select/close operations to expose a public state after that guard; it supplies no authority.",
+  "timer": "Original2s CLOCK_MONOTONIC timerfd unchanged. Checks are the original cooperative deadline, not a new hard kill/I-O timeout guarantee.",
+  "fd_retirement": "Original reversed-owned-FD close pattern; any close failure retains visible HOLD/debt and output follows retirement.",
+  "safe_read_scope": "Exact nonce root stat and public immutable bootstrap-owner, current boot/self native namespace, and that one known owner PID pidfd state only. No entry recursion, payload reads/hashes, credentials, cmdline/env/process census, signals, file modifications, lock changes, mounts or publication.",
+  "capture_boundary": {
+    "callable": "_ROOT_ROLE_CLEAN.capture(directory,prefix=\"\")",
+    "embedded_lines": [
+      246,
+      273
+    ],
+    "included_exact_fragment_only": true,
+    "invoked": false,
+    "obstruction": "Original capture root-checks/no-follows entries but can descend nested mounts; it does not prove foreign process/FD/cwd/root references or trusted entry birth, and it skips namespace-census.json. A fresh scan cannot become a birth/success census. No new mount/process census engine or ownership authority is added.",
+    "result_limit": "Whole-subtree stable metadata cannot safely be claimed from this root-only collector. All recursive-entry/foreign-reference/nested-mount/birth/creation-source facts remain HOLD; no cleanup may follow."
+  },
+  "predicate_mapping": [
+    {
+      "original_embedded_lines": [
+        153,
+        160
+      ],
+      "offered": "Root IDs/Python3.14.8; generic inputs replaced with one fixed run/dev27/ino27674307 and no arguments."
+    },
+    {
+      "original_embedded_lines": [
+        276,
+        298
+      ],
+      "offered": "Same2s timer and unchanged private parent/run O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC walk, root ownership/no group-other write/exact0700/dev+ino checks."
+    },
+    {
+      "original_embedded_lines": [
+        212,
+        244
+      ],
+      "offered": "Exact public owner canonical/schema/run/dev/ino/PID=PGID=session/boot/native namespace/native retired pidfd checks; unknown/liveness refuses."
+    },
+    {
+      "original_embedded_lines": [
+        301,
+        306
+      ],
+      "offered": "Same uncertainty absence guard; any marker keeps scope untouched."
+    },
+    {
+      "original_embedded_lines": [
+        246,
+        273
+      ],
+      "offered": "Capture source only, intentionally not called because the missing facts are not repaired by a new retrospective scan."
+    },
+    {
+      "original_embedded_lines": [
+        307,
+        366
+      ],
+      "offered": "Excluded entirely: census read/hash/use and all deletion/fsync/rmdir stages."
+    },
+    {
+      "original_embedded_lines": [
+        367,
+        375
+      ],
+      "offered": "Same owned FD retirement semantics with fixed public HOLD/debt output afterward."
+    }
+  ],
+  "transport": "Fixed Windows OpenSSH, port22, original8s connect and30/6 alive settings. StrictHostKeyChecking intentionally strengthened from accept-new to yes to avoid known-host writes. Existing agent/host trust only; this command text was not executed.",
+  "required_before_dispatch": [
+    "Root reviews exact offered command/program/pins and grants scoped read lease.",
+    "Existing original creation/unique-source/public-owner provenance must be independently accepted, never inferred from this report.",
+    "Any original owner/boot/ns/identity/uncertainty/FD failure stays HOLD; no alternative native/cleanup path.",
+    "Even reader exit0 means root metadata collected only; cleanup/native/qualification/phase flags remain false."
+  ],
+  "files": [
+    {
+      "name": "read-owner-fixed.py.txt",
+      "bytes": 15327,
+      "sha256": "e85f73889a0b72e1ab483ebccd665b03db5993f6d565a78c39f27685c9600482"
+    },
+    {
+      "name": "command.review-only.ps1.txt",
+      "bytes": 823,
+      "sha256": "e0bae798b32b6d150e26e40d04d690b2b7d382a0425596a17a0ff327aad58303"
+    },
+    {
+      "name": "original-fragments.json",
+      "bytes": 15122,
+      "sha256": "5ea6552391197e7725bce7d7cd21d3fb1b4c3d6d7a543f575cf40970ace5221d"
+    }
+  ]
+}

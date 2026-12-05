@@ -1,0 +1,61 @@
+{
+  "base": "0902633bfe61c9f22d69eeec3d10b284c6d07521",
+  "rows": [
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "before_sha256": "dc62d5c110903a3ee14bd512bafc9ae54cabd0cd9ccb07470fc34bef031eecb5",
+      "after_sha256": "79d6cd1e28d6aa27b178b5cf9909efca9568125654387e212f00c811a75c1268",
+      "changed": [
+        "AccountContextPublisher.publish_invocation"
+      ],
+      "new": [
+        "AccountContextPublisher._ordinary_export_context",
+        "AccountContextPublisher._ordinary_scope_window"
+      ],
+      "unchanged_functions": 63
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "before_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "after_sha256": "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2",
+      "changed": [],
+      "new": [
+        "AccountHomes.call_deadline_ns"
+      ],
+      "unchanged_functions": 54
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "before_sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "after_sha256": "22fb8815364fcb6b498f588c480a32679b3429650a3495a60ba173203b5d37ab",
+      "changed": [
+        "RootPolicy.__init__"
+      ],
+      "new": [
+        "RootPolicy.original_call_deadline_ns"
+      ],
+      "unchanged_functions": 83
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "before_sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "after_sha256": "3d5c6ba5ad25f9943608cb8c27d7771dc4d2d23470c3273011f0275f7d25b247",
+      "changed": [
+        "_serve_connection"
+      ],
+      "new": [
+        "CallDeadlineOwner.original_call_deadline_ns",
+        "_LeasedPolicy.original_call_deadline_ns",
+        "_launch_deadline"
+      ],
+      "unchanged_functions": 165
+    }
+  ],
+  "old_native_positive_assertions_retained": 27,
+  "paired_pins": "3 existing files /7 exact literal substitutions only",
+  "all_other_src_deploy": "byte-exact090; Runtime/Budget/native framing/SafeBox MF untouched",
+  "f069_extras": "Only exact review.v2 consumer exception released after actualconstructor diagnosis; currentSTATUS/SPAWN extras excluded",
+  "embedded_control": "Existing test_brain_account_homes._root_catalog_fixture412/_decode82/_row45 matched; native runtime UNRUN; missing scaffold file is not this dependency",
+  "runtime_linux_native": "UNRUN",
+  "source_audit_initial": "Expected shorthand _load name corrected to actual RootPolicy.__init__; source unchanged"
+}

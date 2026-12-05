@@ -1,0 +1,182 @@
+{
+ "label": "DIAG-P15-FIRE-PERIODIC-REPAIR-XB-20261203",
+ "head": "b27c3c0ce0724aa64f239ed7a11ca1c16668ffc5",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE]",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS]",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE]",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS]",
+  "failed: tests/unit/lab/test_report_marks.py::test_absent_native_frame_never_defaults_to_the_entry_or_child_fill",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger]"
+ ],
+ "started_utc": "2026-12-03T11:42:01.254924+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 187688,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 95.1,
+   "tail": "{\"files\": 3129, \"directories\": 225, \"skipped\": 0}",
+   "files": 3129,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 54.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 13,
+     "passed": 74
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE]",
+      "kind": "failed",
+      "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e",
+      "lines": [
+       "E   ValueError: snapshot request scope/key/authority changed",
+       "E   ValueError: snapshot request scope/key/authority changed"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS]",
+      "kind": "failed",
+      "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e",
+      "lines": [
+       "E   ValueError: snapshot request scope/key/authority changed",
+       "E   ValueError: snapshot request scope/key/authority changed"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE]",
+      "kind": "failed",
+      "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e",
+      "lines": [
+       "E   ValueError: snapshot request scope/key/authority changed",
+       "E   ValueError: snapshot request scope/key/authority changed"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS]",
+      "kind": "failed",
+      "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e",
+      "lines": [
+       "E   ValueError: snapshot request scope/key/authority changed",
+       "E   ValueError: snapshot request scope/key/authority changed"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_absent_native_frame_never_defaults_to_the_entry_or_child_fill",
+      "kind": "failed",
+      "fingerprint": "bab8e5aafaed92784381edad21c68e35fd9c1ed4bc4b4bcbc6466d9ff253c91e",
+      "lines": [
+       "E   ValueError: snapshot request scope/key/authority changed",
+       "E   ValueError: snapshot request scope/key/authority changed"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger]",
+      "kind": "failed",
+      "fingerprint": "f242432f9b4a6ce06de1090ce4a2faf70adcd8965e13e36f14189e229d458b0c",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'REPORT_MARK_.*BYTE_ALLOCATION'",
+       "E     Actual message: 'snapshot request scope/key/authority changed'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

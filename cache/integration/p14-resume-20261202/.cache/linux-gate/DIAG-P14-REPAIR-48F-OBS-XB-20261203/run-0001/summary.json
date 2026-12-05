@@ -1,0 +1,77 @@
+{
+ "label": "DIAG-P14-REPAIR-48F-OBS-XB-20261203",
+ "head": "53e96d1f056b0bcd9d581b909339ff0e81bd0b4c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_actual_paper_stop_publishes_one_completion_in_checkpoint_full",
+  "failed: tests/unit/learn/runtime/test_learning_service.py::test_actual_held_close_waits_for_new_commit_wake_and_preserves_its_original_cursor",
+  "failed: tests/unit/learn/runtime/test_scoped_rollback.py::test_pin_arriving_after_soft_request_holds_without_acknowledging_it"
+ ],
+ "started_utc": "2026-12-03T11:11:15.162088+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 356412,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 82.5,
+   "tail": "{\"files\": 2931, \"directories\": 217, \"skipped\": 0}",
+   "files": 2931,
+   "directories": 217,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 134.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 100
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_actual_paper_stop_publishes_one_completion_in_checkpoint_full",
+      "kind": "failed",
+      "fingerprint": "fcfe2715cae083daeeecfe3ab4ed3f44a7882fc4d7ea8279b886dd179340790b",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED",
+       "E   P14_ACTUAL_POSITION_JOIN {\"entry_client_ids\": [\"entP00WW4A1T5X0ECJJXQY75C88623ZY\"], \"fill_ids\": [[\"SIM-USD_M:BTCUSDT-1\", \"PAPERF-USD_M:BTCUSDT-1\"]], \"filled_quantity\": \"0.001\", \"fills\": [{\"client_id\": \"entP00WW4A1T5X0ECJJXQY75C88623ZY\", \"order_id\": \"SIM-USD_M:BTCUSDT-1\", \"quantity\": \"0.001\", \"side\": \"BUY\", \"trade_id\": \"PAPERF-USD_M:BTCUSDT-1\"}, {\"client_id\": \"stpP0006NS80VFXXV3X35FMW12EWW2ZM\","
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_learning_service.py::test_actual_held_close_waits_for_new_commit_wake_and_preserves_its_original_cursor",
+      "kind": "failed",
+      "fingerprint": "0fc6623e2a9908c09c1bba90c11594c82ad29f93ce09653e4b1003ffe704dbe3",
+      "lines": [
+       "E   AssertionError: assert None == 'd1350ec2ba65d411bfbbdad7d952c77a6b89410177362368f5a0134e89c88178'",
+       "E    +  where None = RecordProgress(through=1, recorded=(), excluded=(), held_event_id=None, hold_reason=None).held_event_id",
+       "E    +    where RecordProgress(through=1, recorded=(), excluded=(), held_event_id=None, hold_reason=None) = LearningBatch(training=RecordProgress(through=1, recorded=(), excluded=(), held_event_id=None, hold_reason=None), autopsy_through=0, reviewed=(), skipped_budget=(), not_selected=(), excluded_autopsy=(), holds=(LearningHold(reason='LEARNING_ADAPT_BOOK_UNAVAILABLE', event_id=None, example_id=N"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_scoped_rollback.py::test_pin_arriving_after_soft_request_holds_without_acknowledging_it",
+      "kind": "failed",
+      "fingerprint": "2b690ea14b0439a5f254025796440a37d39113142aa9f589f3a45e4e797d13fc",
+      "lines": [
+       "E   AssertionError: assert 'WAITING' == 'ROLLBACK_REQUIRED'",
+       "E",
+       "E     - ROLLBACK_REQUIRED",
+       "E     + WAITING"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

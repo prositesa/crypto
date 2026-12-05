@@ -1,0 +1,184 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/security/test_manual_audit_verify.py tests/security/test_audit_verification.py tests/security/test_audit_runtime_lifetime_r2.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/security/test_manual_audit_verify.py::test_each_manual_request_rechecks_the_complete_fresh_real_chain", "kind": "failed", "fingerprint": "46af761311f623c5e1943d55458a72be9916acbc791a62cf920473c713808787", "lines": ["E   assert [0, 1, 2, 3] == [0, 1, 2]", "E", "E     Left contains one more item: 3", "E", "E     Full diff:", "E       [", "E           0,", "E           1,", "E           2,", "E     +     3,", "E       ]"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/security/test_manual_audit_verify.py::test_actual_chain_integrity_failure_reaches_only_the_closed_observer", "kind": "failed", "fingerprint": "c0d0253ef6582dcfa80b6afaa149fc3d1d76e2ae9fbeff1cd78b3a90569184f2", "lines": ["E   AssertionError: assert [] == ['audit.verify']", "E", "E     Right contains one more item: 'audit.verify'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'audit.verify',", "E     - ]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/security/test_manual_audit_verify.py::test_cancelled_actual_integrity_failure_stays_visible_and_notifies_observer", "kind": "failed", "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37", "lines": ["E   assert False"]}
+..........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/security/test_audit_verification.py::test_external_tamper_is_not_a_successful_checkpoint", "kind": "failed", "fingerprint": "006a771ad161db13911cc3ca7609c17eca180c7d8c0fb541b3a4d278971efe8b", "lines": ["E   trader.store.migrate.MigrationError: SCHEMA_DEFINITION_CHANGED"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/security/test_audit_verification.py::test_cancelled_read_failure_remains_visible_and_does_not_publish_a_result", "kind": "failed", "fingerprint": "c7a1e9752baf66de2066ac6baaa181a2d9cba61db684f6557fb714a2b761950d", "lines": ["E   Failed: DID NOT RAISE VerificationBusyError"]}
+.......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/security/test_audit_runtime_lifetime_r2.py::test_original_client_gather_drains_and_reap_observes_one_sticky_actual_failure", "kind": "failed", "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37", "lines": ["E   assert False"]}
+                                              [100%]
+=================================== FAILURES ===================================
+_______ test_each_manual_request_rechecks_the_complete_fresh_real_chain ________
+tests/security/test_manual_audit_verify.py:130: in test_each_manual_request_rechecks_the_complete_fresh_real_chain
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/security/test_manual_audit_verify.py:101: in scenario
+    assert checked == [0, 1, 2]
+E   assert [0, 1, 2, 3] == [0, 1, 2]
+E     
+E     Left contains one more item: 3
+E     
+E     Full diff:
+E       [
+E           0,
+E           1,
+E           2,
+E     +     3,
+E       ]
+_____ test_actual_chain_integrity_failure_reaches_only_the_closed_observer _____
+tests/security/test_manual_audit_verify.py:243: in test_actual_chain_integrity_failure_reaches_only_the_closed_observer
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/security/test_manual_audit_verify.py:240: in scenario
+    assert seen == ["audit.verify"]
+E   AssertionError: assert [] == ['audit.verify']
+E     
+E     Right contains one more item: 'audit.verify'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'audit.verify',
+E     - ]
+_ test_cancelled_actual_integrity_failure_stays_visible_and_notifies_observer __
+tests/security/test_manual_audit_verify.py:289: in test_cancelled_actual_integrity_failure_stays_visible_and_notifies_observer
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/security/test_manual_audit_verify.py:274: in scenario
+    assert await asyncio.to_thread(entered.wait, WAIT_S)
+E   assert False
+_____________ test_external_tamper_is_not_a_successful_checkpoint ______________
+tests/security/test_audit_verification.py:151: in test_external_tamper_is_not_a_successful_checkpoint
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/security/test_audit_verification.py:146: in scenario
+    await verifier.run_due()
+src/trader/admin/audit/verification.py:137: in run_due
+    return await self._run(full=False, daily_day=day)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/audit/verification.py:165: in _run
+    head = await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:335: in read_snapshot
+    return await self._reader.run(operation, timeout_ms=timeout_ms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/reader_thread.py:66: in run
+    result, check = await asyncio.shield(wrapped)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/reader_thread.py:115: in _work
+    observed = observe_schema(reader, self._clock)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/migrate.py:153: in observe_schema
+    raise MigrationError("SCHEMA_DEFINITION_CHANGED")
+E   trader.store.migrate.MigrationError: SCHEMA_DEFINITION_CHANGED
+__ test_cancelled_read_failure_remains_visible_and_does_not_publish_a_result ___
+tests/security/test_audit_verification.py:240: in test_cancelled_read_failure_remains_visible_and_does_not_publish_a_result
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/security/test_audit_verification.py:233: in scenario
+    with pytest.raises(
+E   Failed: DID NOT RAISE VerificationBusyError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 AuditIntegrityError exception in shielded future
+future: <Task finished name='Task-66' coro=<WriterThread.read_snapshot() done, defined at /work/src/trader/store/writer_thread.py:330> exception=AuditIntegrityError('synthetic read failure')>
+Traceback (most recent call last):
+  File "/work/src/trader/store/writer_thread.py", line 335, in read_snapshot
+    return await self._reader.run(operation, timeout_ms=timeout_ms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/reader_thread.py", line 66, in run
+    result, check = await asyncio.shield(wrapped)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/store/reader_thread.py", line 133, in _work
+    result = operation(reader, check)
+  File "/work/src/trader/admin/audit/verification.py", line 160, in read
+    return audit.verify() if full else audit.verify_new()
+           ~~~~~~~~~~~~^^
+  File "/work/src/trader/store/audit_db.py", line 213, in verify
+    head = self._verify_after(AuditHead(self.database_name, 0, GENESIS_HASH))
+  File "/work/src/trader/store/audit_db.py", line 276, in _verify_after
+    checked = self._checked_row(expected, values)
+  File "/work/tests/security/test_audit_verification.py", line 205, in blocked
+    raise failure
+trader.store.audit_db.AuditIntegrityError: synthetic read failure
+_ test_original_client_gather_drains_and_reap_observes_one_sticky_actual_failure _
+tests/security/test_audit_runtime_lifetime_r2.py:269: in test_original_client_gather_drains_and_reap_observes_one_sticky_actual_failure
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/security/test_audit_runtime_lifetime_r2.py:205: in scenario
+    assert await asyncio.to_thread(entered.wait, WAIT_S)
+E   assert False
+=========================== short test summary info ============================
+FAILED tests/security/test_manual_audit_verify.py::test_each_manual_request_rechecks_the_complete_fresh_real_chain
+FAILED tests/security/test_manual_audit_verify.py::test_actual_chain_integrity_failure_reaches_only_the_closed_observer
+FAILED tests/security/test_manual_audit_verify.py::test_cancelled_actual_integrity_failure_stays_visible_and_notifies_observer
+FAILED tests/security/test_audit_verification.py::test_external_tamper_is_not_a_successful_checkpoint
+FAILED tests/security/test_audit_verification.py::test_cancelled_read_failure_remains_visible_and_does_not_publish_a_result
+FAILED tests/security/test_audit_runtime_lifetime_r2.py::test_original_client_gather_drains_and_reap_observes_one_sticky_actual_failure
+6 failed, 21 passed in 213.43s (0:03:33)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T19:15:44.101833+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 242116, "steps": {"snapshot": {"exit": 0, "seconds": 111.9, "tail": "{\"files\": 3206, \"directories\": 220, \"skipped\": 0}", "files": 3206, "directories": 220, "skipped": 0}, "install": {"exit": 0, "seconds": 9.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 218.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 21}, "deselected": 0, "failures": [{"id": "tests/security/test_manual_audit_verify.py::test_each_manual_request_rechecks_the_complete_fresh_real_chain", "kind": "failed", "fingerprint": "46af761311f623c5e1943d55458a72be9916acbc791a62cf920473c713808787", "lines": ["E   assert [0, 1, 2, 3] == [0, 1, 2]", "E", "E     Left contains one more item: 3", "E", "E     Full diff:", "E       [", "E           0,", "E           1,", "E           2,", "E     +     3,", "E       ]"]}, {"id": "tests/security/test_manual_audit_verify.py::test_actual_chain_integrity_failure_reaches_only_the_closed_observer", "kind": "failed", "fingerprint": "c0d0253ef6582dcfa80b6afaa149fc3d1d76e2ae9fbeff1cd78b3a90569184f2", "lines": ["E   AssertionError: assert [] == ['audit.verify']", "E", "E     Right contains one more item: 'audit.verify'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'audit.verify',", "E     - ]"]}, {"id": "tests/security/test_manual_audit_verify.py::test_cancelled_actual_integrity_failure_stays_visible_and_notifies_observer", "kind": "failed", "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37", "lines": ["E   assert False"]}, {"id": "tests/security/test_audit_verification.py::test_external_tamper_is_not_a_successful_checkpoint", "kind": "failed", "fingerprint": "006a771ad161db13911cc3ca7609c17eca180c7d8c0fb541b3a4d278971efe8b", "lines": ["E   trader.store.migrate.MigrationError: SCHEMA_DEFINITION_CHANGED"]}, {"id": "tests/security/test_audit_verification.py::test_cancelled_read_failure_remains_visible_and_does_not_publish_a_result", "kind": "failed", "fingerprint": "c7a1e9752baf66de2066ac6baaa181a2d9cba61db684f6557fb714a2b761950d", "lines": ["E   Failed: DID NOT RAISE VerificationBusyError"]}, {"id": "tests/security/test_audit_runtime_lifetime_r2.py::test_original_client_gather_drains_and_reap_observes_one_sticky_actual_failure", "kind": "failed", "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37", "lines": ["E   assert False"]}], "skips": {}, "skip_ids": {}}}}}

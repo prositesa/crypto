@@ -1,0 +1,237 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/promo/test_strategy_registration.py tests/unit/promo/test_strategy_lookup.py tests/unit/promo/test_forward_cohort.py tests/unit/domain/test_venue_data.py tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk tests/unit/lab/test_retune_measurements.py tests/unit/lab/test_core_metrics_completion.py tests/unit/store/test_lab_result_completion.py tests/unit/lab/test_retune_result.py tests/unit/store/test_lab_ingest_cut.py
+........................FF................FFFFFFFFF..................... [ 96%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published _
+tests/unit/promo/test_strategy_lookup.py:93: in test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published
+    asyncio.run(async_case(runtime))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_lookup.py:88: in async_case
+    runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == original
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_lookup.py:78: in read
+    found = _repository(runtime).find_definition_pending(
+            ^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_registration.py:106: in _repository
+    return StrategyRepository(runtime.core_writer, max_definition_bytes=bound)
+                              ^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+_______ test_lookup_keeps_real_short_id_collision_refusal_without_writes _______
+tests/unit/promo/test_strategy_lookup.py:124: in test_lookup_keeps_real_short_id_collision_refusal_without_writes
+    asyncio.run(async_case(runtime))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_lookup.py:121: in async_case
+    runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_lookup.py:113: in read
+    _repository(runtime).find_definition_pending(
+    ^^^^^^^^^^^^^^^^^^^^
+tests/unit/promo/test_strategy_registration.py:106: in _repository
+    return StrategyRepository(runtime.core_writer, max_definition_bytes=bound)
+                              ^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:170: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+src/trader/store/writer_thread.py:318: in call
+    raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+__ test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk ___
+tests/unit/lab/test_management_entry.py:31: in test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk
+    case = management_entry_case()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/management_case.py:1043: in management_entry_case
+    bounded, addressed, completed = _execute_entry(
+tests/unit/lab/management_case.py:646: in _execute_entry
+    finance = _finance(
+tests/unit/lab/management_case.py:546: in _finance
+    assert approval is not None, (
+           ^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (<VerdictDecision.REJECTED: 'REJECTED'>, (<RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>,), None, False, GateReport(codes=(<RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>,), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')))
+_ test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata _
+tests/unit/lab/test_retune_measurements.py:476: in test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata
+    value = ordinary_case()
+            ^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:455: in ordinary_case
+    return case(quantity=D(2), stop=D(90), exits_cash=RAW_EXITS_CASH, cost_ref="synthetic-math-2x")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+_ test_nonterminating_financial_ratios_survive_the_original_statistical_boundary _
+tests/unit/lab/test_retune_measurements.py:517: in test_nonterminating_financial_ratios_survive_the_original_statistical_boundary
+    value = case(
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+_ test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns __
+tests/unit/lab/test_retune_measurements.py:538: in test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns
+    value = ordinary_case()
+            ^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:455: in ordinary_case
+    return case(quantity=D(2), stop=D(90), exits_cash=RAW_EXITS_CASH, cost_ref="synthetic-math-2x")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+_____ test_missing_original_cost_source_keeps_numeric_evidence_unavailable _____
+tests/unit/lab/test_retune_measurements.py:565: in test_missing_original_cost_source_keeps_numeric_evidence_unavailable
+    value = case(quantity=D(2), stop=D(90), exits_cash=RAW_EXITS_CASH, cost_ref=None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+______ test_original_retune_role_ids_and_chronological_pairs_are_required ______
+tests/unit/lab/test_retune_measurements.py:576: in test_original_retune_role_ids_and_chronological_pairs_are_required
+    value = ordinary_case()
+            ^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:455: in ordinary_case
+    return case(quantity=D(2), stop=D(90), exits_cash=RAW_EXITS_CASH, cost_ref="synthetic-math-2x")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+___ test_sources_from_another_original_bundle_are_not_candidate_observations ___
+tests/unit/lab/test_retune_measurements.py:597: in test_sources_from_another_original_bundle_are_not_candidate_observations
+    value = ordinary_case()
+            ^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:455: in ordinary_case
+    return case(quantity=D(2), stop=D(90), exits_cash=RAW_EXITS_CASH, cost_ref="synthetic-math-2x")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+______ test_actual_observation_allocation_refuses_before_numeric_kernels _______
+tests/unit/lab/test_retune_measurements.py:613: in test_actual_observation_allocation_refuses_before_numeric_kernels
+    value = ordinary_case()
+            ^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:455: in ordinary_case
+    return case(quantity=D(2), stop=D(90), exits_cash=RAW_EXITS_CASH, cost_ref="synthetic-math-2x")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+________ test_cancellation_retains_current_completed_numeric_components ________
+tests/unit/lab/test_retune_measurements.py:624: in test_cancellation_retains_current_completed_numeric_components
+    value = ordinary_case()
+            ^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:455: in ordinary_case
+    return case(quantity=D(2), stop=D(90), exits_cash=RAW_EXITS_CASH, cost_ref="synthetic-math-2x")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/lab/test_retune_measurements.py:281: in case
+    plan = plan_retune_study(
+src/trader_domain/lab_retune_plan.py:332: in plan_retune_study
+    lineage = _require_lineage(lineage_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/lab_retune_plan.py:154: in _require_lineage
+    raise RetuneStudyPlanError(f"not a lineage id: {lineage_id[:ID_TEXT_MAX]!r}")
+E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'
+=========================== short test summary info ============================
+FAILED tests/unit/promo/test_strategy_lookup.py::test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published
+FAILED tests/unit/promo/test_strategy_lookup.py::test_lookup_keeps_real_short_id_collision_refusal_without_writes
+FAILED tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk
+FAILED tests/unit/lab/test_retune_measurements.py::test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata
+FAILED tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary
+FAILED tests/unit/lab/test_retune_measurements.py::test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns
+FAILED tests/unit/lab/test_retune_measurements.py::test_missing_original_cost_source_keeps_numeric_evidence_unavailable
+FAILED tests/unit/lab/test_retune_measurements.py::test_original_retune_role_ids_and_chronological_pairs_are_required
+FAILED tests/unit/lab/test_retune_measurements.py::test_sources_from_another_original_bundle_are_not_candidate_observations
+FAILED tests/unit/lab/test_retune_measurements.py::test_actual_observation_allocation_refuses_before_numeric_kernels
+FAILED tests/unit/lab/test_retune_measurements.py::test_cancellation_retains_current_completed_numeric_components
+11 failed, 64 passed in 40.32s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T15:23:39.610640+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 224760, "steps": {"snapshot": {"exit": 0, "seconds": 98.4, "tail": "{\"files\": 3155, \"directories\": 225, \"skipped\": 0}", "files": 3155, "directories": 225, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 43.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 64}, "deselected": 0, "failures": [{"id": "tests/unit/promo/test_strategy_lookup.py::test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/promo/test_strategy_lookup.py::test_lookup_keeps_real_short_id_collision_refusal_without_writes", "kind": "failed", "fingerprint": "19b9eae2ee7785831c9259cee4824bd0f12f9700fdb4fc03520dc53bc9bb9e6f", "lines": ["E   trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk", "kind": "failed", "fingerprint": "9038555404c63354e425f21b5b108a5b61e86fe3ad4ca9cb4b65dbdc1a466836", "lines": ["E   AssertionError: (<VerdictDecision.REJECTED: 'REJECTED'>, (<RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>,), None, False, GateReport(codes=(<RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>,), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')))"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_actual_path_assembly_exact_units_and_retune_roles_without_pattern_metadata", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_nonterminating_financial_ratios_survive_the_original_statistical_boundary", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_absent_fold_empty_group_and_unmatured_source_never_become_zero_returns", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_missing_original_cost_source_keeps_numeric_evidence_unavailable", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_original_retune_role_ids_and_chronological_pairs_are_required", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_sources_from_another_original_bundle_are_not_candidate_observations", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_actual_observation_allocation_refuses_before_numeric_kernels", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}, {"id": "tests/unit/lab/test_retune_measurements.py::test_cancellation_retains_current_completed_numeric_components", "kind": "failed", "fingerprint": "3512c9c3aba7c87396acc315d56327d4598a29802afbed131e2932fd28abc5dc", "lines": ["E   trader_domain.lab_retune_plan.RetuneStudyPlanError: not a lineage id: 'synthetic-math-lineage'"]}], "skips": {}, "skip_ids": {}}}}}

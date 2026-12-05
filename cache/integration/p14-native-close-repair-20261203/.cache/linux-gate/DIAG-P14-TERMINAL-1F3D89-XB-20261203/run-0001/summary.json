@@ -1,0 +1,70 @@
+{
+ "label": "DIAG-P14-TERMINAL-1F3D89-XB-20261203",
+ "head": "1f3d8929e85cb9c5d72c4b2883f002350f226ab4",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover",
+  "failed: tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation"
+ ],
+ "started_utc": "2026-12-03T14:06:33.057976+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 420284,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 93.0,
+   "tail": "{\"files\": 2946, \"directories\": 217, \"skipped\": 0}",
+   "files": 2946,
+   "directories": 217,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 171.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_post_commit_error_retains_actual_completion_and_closed_cover",
+      "kind": "failed",
+      "fingerprint": "a77e5e44244944d9694f93df75e81d1e46a71d44186ac376cda1f7649e56e944",
+      "lines": [
+       "E   AssertionError: ((_ReconcileDiagnostic(phase='enter', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='f6bdff6bb237982037fc37b8d83a70820543d7056e76b6993ba2e04bd35e4cae', event_ordinal=0, state='CLOSED', deadline_ns=15501597927852, observed_mono_ns=15413512262469, checkpoint_failed=True, generation=1, terminal=True, failed_before=False, generation_before=0, failed_generation=1, predec",
+       "E   assert not True",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_completed_publication.py::test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation",
+      "kind": "failed",
+      "fingerprint": "2e13c25663497e9cb2322b19d69d6f600a04a75c23ca705ae52c5790950e3dec",
+      "lines": [
+       "E   AssertionError: ((_ReconcileDiagnostic(phase='enter', trade_id='trd_J02WC314PP7HE3S7PNVZS58E0F', publication_id='63c41b141a645e3d43d3983b588829fd20e1f5cda090fbe9cf639579f03d1a8e', event_ordinal=0, state='CLOSED', deadline_ns=15542741519253, observed_mono_ns=15454376889994, checkpoint_failed=True, generation=2, terminal=True, failed_before=True, generation_before=1, failed_generation=2, predece",
+       "E   assert not True",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT",
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

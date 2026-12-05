@@ -1,0 +1,77 @@
+{
+  "format": "integrated-review-append-only-proposal.v1",
+  "operation": "append_followup_only_to_existing_integrated_review",
+  "status": "SOURCE_REVIEW_CLOSED0_PENDING_PARENT_CAS_ADOPTION",
+  "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\integrated-review-97df4d0d08.json",
+  "expected_before": {
+    "bytes": 230548,
+    "sha256": "d5bd2a0a7d6ede5d25a188159b49d422145e6339e531d0a03fece5a7408b0afb",
+    "followups": 31
+  },
+  "proposed_followup_number": 32,
+  "followup": {
+    "reviewed_utc": "2026-12-03T02:07:31.889218+00:00",
+    "reviewer": "/root/sync_retirement_execution; independent of Grok b14/3a92 and current ad77 production/test authors; author of unrelated UNAPPLIED fork offer is not reviewing that offer here",
+    "verdict": "CLOSED0_SOURCE_ONLY for Grok fixed descriptor integration into actual Root9174/current-main bootstrap; current ad77 runtime/Linux remains UNRUN",
+    "scope": "Actual b406 to ad77 three-path diff (Gate, direct router controls, owned HANDOFF row). Reuse unchanged Grok descriptor/control reads from reviews29/31; independently inspect the actual engine-aware receiving source and composition. No whole Root/P6 or fork-offer review is implied.",
+    "prior_review": {
+      "bytes": 230548,
+      "sha256": "d5bd2a0a7d6ede5d25a188159b49d422145e6339e531d0a03fece5a7408b0afb",
+      "followups": 31,
+      "all_prior_fields_and_followups_must_be_preserved": true
+    },
+    "source_findings": [],
+    "candidate": {
+      "head": "ad77d8cfc18ab9ab3aca5490862febf5c7c0310e",
+      "tree": "dcfd2b9bb119468691ee7d0c8dfbba4b7b829574",
+      "base": "b4063d1321c6009ad98322768b18ff10749d6f3b",
+      "branch": "codex/p8-grok-root-9174-20261203",
+      "actual_identity": "HEAD/tree/clean status independently observed and rechecked before writing this proposal. Gate/controls frozen during parent static pre-gate; reviewer made no checkout/source modifications."
+    },
+    "checked": {
+      "actual_protected_consumer": "Current embedded _ROOT_ROLE_START reads binding.json through its existing guarded reader and SHA binding at embedded577..580, then immutable role-payload.json and binding.role_manifest_sha256 at588..591. grok_payload_row consumes those actual objects in the existing non-engine payload branch. No new free file, manifest, provider or CLI selector is introduced.",
+      "closed_Grok_row": "The added function is AST-exact to the reviewed3a92 repair: only grok_cli-1.0.52-linux-x86.bundle.tar.gz,117883989 bytes,SHA592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e, with the exact role binding/Grok manifest formats, one matching row, independent exact-int size validation on binding and manifest, exact artifact keys and equality. Numerically equal manifest-only float remains refused. The new helper is not a general cap override.",
+      "engine_ABI_preserved": "Base rows_ok arguments rows/approved/engine remain in the same order with engine=False. New grok_row is appended as an optional parameter; actual integration calls it by keyword (the Python signature is not claimed keyword-only). Existing engine_large branch and unpack_engine_payload remain exact. unpack routes rows_ok using approved and grok_row=, leaving engine at its original False. The existing engine payload route still calls its separate original extractor and is unchanged.",
+      "default_source_Claude_caps": "Default/source/foreign rows remain32MiB and maximum20000 rows. Existing approved Claude descriptor, source/payload total caps, source/input formats, engine large-file pins/streaming and physical FD/cleanup behavior are unchanged. This is proved by the exact inverse AST association below; no cap or timer is widened.",
+      "whole_join_inverse_proof": "Outer module AST is exact b406 after excluding only the _ROOT_ROLE_START assignment. Inside START, only old rows_ok/unpack change and only grok_payload_row is added; no old function is missing. Removing precisely the new helper, final grok_row defaults/parameters, nested grok_large assignment/boolean term and the new grok_row call keywords reconstructs the ENTIRE b406 embedded AST exactly, including main engine/non-engine routing, read/hash/tar/link/file/census/timer/native ownership/cleanup controls. The inverse transformer is source analysis only and did not execute the candidate.",
+      "strict_extraction": "The existing actual unpack still closes path/type/duplicate/missing/unknown-member/link/sparse/size/digest handling and bounds each read by the already validated row. Only the one fixed Grok member gains its descriptor-specific size allowance. Source/default rows and engine payloads retain their independent original paths.",
+      "direct_control_preservation": "All236 prior top-level test/helper definitions remain present. Only _approved_bootstrap_metadata_functions changes its wanted set by adding grok_payload_row; removing that one string yields its exact old AST. All six added helper/test definitions are AST-exact3a92, including the independent JSON-object manifest-only float negative and source/default/foreign cap/fallback controls. No previous assertion or engine control is replaced. These definitions were read, not executed by this reviewer."
+    },
+    "source_pins": [
+      {
+        "head": "b4063d1321c6009ad98322768b18ff10749d6f3b",
+        "path": "scripts/linux_gate.py",
+        "bytes": 616336,
+        "sha256": "31fa31ca6a4edc8fa9d03e3ef4cad544220e18bbea1ae3a9ccf1902f5535a169"
+      },
+      {
+        "head": "b4063d1321c6009ad98322768b18ff10749d6f3b",
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "bytes": 249647,
+        "sha256": "4aaa464707a976a39e9dd0f7678efaa901cca8d2d1199f7b22b3940f15ac9deb"
+      },
+      {
+        "head": "ad77d8cfc18ab9ab3aca5490862febf5c7c0310e",
+        "path": "scripts/linux_gate.py",
+        "bytes": 617825,
+        "sha256": "b33014f855e87ddb08a7140394ca2155e1c9d2393f34a6d7febc6a520d41a4f7"
+      },
+      {
+        "head": "ad77d8cfc18ab9ab3aca5490862febf5c7c0310e",
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "bytes": 254719,
+        "sha256": "69e95c3ce498adbe61dfd59ed12d01f12a8b1469be0c9a5f1eaf1fb2aa7a808e"
+      }
+    ],
+    "runtime_evidence_boundary": {
+      "current_ad77": "No Linux or Native execution/qualification is credited. Parent reported full Windows static pre-gate session53119 RUNNING; this proposal does not poll, predict or substitute its terminal result.",
+      "old_component": "Existing followup31 already independently associates c677 component bytes with3a92 and an actual x86 DIAG30PASS/0skip/0deselect. That historical evidence is retained as component evidence and is not retagged as execution of ad77/current Root composition.",
+      "native94773": "Original UNKNOWN/refusal/frozen/target-held/locks and separate global-period disposition remain historical; this source review grants no native retry, namespace/files/locks cleanup, target release or phase acceptance."
+    },
+    "limits": [
+      "One append-only followup32 PROPOSAL for the same existing canonical review, written outside canonical at parent request. It has not been adopted/CAS-applied and does not replace/copy the existing review history.",
+      "No source/test/tool writes, project imports, Windows/Linux tests/jobs, SSH, sync, runtime or namespace probes, credentials/protected payload/large bundle reads, cleanup or new grants performed. Source/Git/AST reads plus this owned-cache proposal only.",
+      "No review/C0 of the author-owned inherited-fork offer is included. Its Kernel constructor/lifetime binding remains UNAPPLIED/UNBOUND and its own static results remain as separately recorded."
+    ]
+  }
+}

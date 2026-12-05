@@ -1,0 +1,26 @@
+{
+  "base": "b33b7c34cce3ef647670a5e3194d564adaba794f",
+  "head": "29bb7507eddba7e0c91b405a240ee9d033e91631",
+  "changed_paths": [
+    "src/trader/risk/native_paper.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_runtime.py"
+  ],
+  "unchanged_original_method_AST": {
+    "NativePaperWork.arm": "c23cee41fc6d0ba07821d60eb2a74b25ee54bca4d8f4e0ee787d7ae4d8ee1054",
+    "NativePaperWork._check_lifetime": "f89086dffb5d92b064461416a123f65d1a18f101389d993e6e940751058b20f5",
+    "NativePaperBackend.publish": "b4de10d54c00fdb84eb14362aadfc7810b3236b2108af6c6ce86f9a8561106f4",
+    "NativePaperFinancialSource.initial_state_unit": "29fa3738e94e31e46228c227df4a727ab5b6d049a8ad23ee5a4b3ef6c394e71b",
+    "NativePaperFinancialSource.restore_operating_state": "b27943773f007abafebae2b36590be4fdddb511e3e98d78c59156c3150ac67eb",
+    "NativePaperRuntime._publish": "52fb1faea092b6415fc4819e6ce20525457cc5901dba9e54f5845f0de9fced14",
+    "NativePaperRuntime._run": "2d195664d4c2dd55ec5a11bc6b162dd401502e9163def87bb5445487fec3af38",
+    "NativePaperRuntime._retire": "da2fa1827397d146e83a8427d97898c1437e2c02cb3f4eb1c9ed996cd4b46ada",
+    "NativePaperRuntime.restore_startup_risk": "fb42dba99a8f23d81e43d922d3c046d16c735929204ec080c6813d6caa5ddfa3"
+  },
+  "patch_sha256": "90d31bd6071db4cd731100aa9a62342d24adb24a2459feb7db8c8e5e75924e0e",
+  "static_sha256": "5bf2e145e83c2d5f99c58b3bfbacb16c6c1de53d4ce9df7d3057b7f7e7c5af54",
+  "runtime": "UNRUN; independent review and required completion-contract measurement pending",
+  "review_only": true,
+  "clean": true,
+  "no_post_return_rejection_added": true
+}

@@ -1,0 +1,27 @@
+{
+  "base": "3ca51c55968ef269717f3690a61e05c5fb21f3f7",
+  "source_sha256": "c3389c63fd5778eaaa2af7fd4ff0706fb2a48e9a06b450f1cbc6d1c07cfde8e8",
+  "module_compile": "PASS",
+  "embedded_children": [
+    {
+      "sha256": "aed4fcc1d330d2fd43e9d19680b83002ef99b4b7da139fa4589f643061111646",
+      "bytes": 1467,
+      "compile": "PASS"
+    }
+  ],
+  "formatter_AST": "UNCHANGED",
+  "all_original_lifecycle_and_parent_await_AST": "UNCHANGED",
+  "Backend_and_all_other_original_functions_AST": "UNCHANGED",
+  "actual_evidence": "DIAG-P19-PAPER-PROCESS-3CA51C55-X86-B-20261203: 1FAIL/152.05s; exactly orders[0].last_observed_mono_ns changed, row inventories 1/1+3/3+3/3, physical and public submit counts all0 after restart.",
+  "original_producer_cause": "Original startup receiver awaits query_order(reads, record, origin.clock, H); tools.query_order samples monotonic_ns after actual order_by_client_id, then emits QUERY evidence. Terminal _terminal_step preserves terminal state, writes cumulative quantity and max(old, actual observed). Measured cumulative quantity and every other field are unchanged; no rebase.",
+  "source_blobs": {
+    "src/trader/sys/service/paper_execution.py": "ed32e28d0eb3e1fdc56449429a7acd465047af03",
+    "src/trader/sys/service/paper_financial_source.py": "a1e583540dbdf5fdf69934d52670ea63d951db9a",
+    "src/trader/execution/tools.py": "50b9e46ec009a5bfa2acc700a6f7614b516a85bd",
+    "src/trader_domain/exec_machine.py": "36b2893da6f468734ecfc91b283d065c0320b283",
+    "src/trader/risk/native_paper.py": "b177f11bed438f1128d6daafb97b852915676f25"
+  },
+  "comparison": "Original TypeAdapter(OrderRecord), exact dispatch key and every other typed field; original last_observed watermark cannot regress, and changed value must lie within actual original restore runtime entry through observed machine snapshot, below same original H. Unchanged watermark allowed. Dispatches/states stay byte exact. Actual raw rows and native timestamps returned, never replaced by expected rows.",
+  "product_delta": [],
+  "behavior": "UNRUN_SUCCESSOR"
+}

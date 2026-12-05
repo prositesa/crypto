@@ -1,0 +1,154 @@
+{
+  "schema": "p10-owned-diagnostic-data-v1",
+  "label": "DIAG-P10-SCOUT-098D-XB-20261203",
+  "classification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL_RED",
+  "official_tool_session": 25808,
+  "official_process": {
+    "pid": 130296,
+    "terminal": true,
+    "exit": 1
+  },
+  "source": {
+    "head": "f1d27f72bfe5cc377573a8de0554b3db8df5f90f",
+    "tree": "7460c4b7a72e7af6a0e6b9eb5c28556efaae560e",
+    "before_status": [],
+    "after_head": "f1d27f72bfe5cc377573a8de0554b3db8df5f90f",
+    "after_status": [],
+    "root_source": "84a0275df8c36a563e7fa74edb0ef98cc02ded90",
+    "included_main": "cd93506c67666dbabf843a2fe6f06eac5dd12187",
+    "cohort_source": "3900cf2c13d64259367623b3488db553a1ce2b04",
+    "custody_receiving_commit": "7ac90817aea529c2210b5201ab9becd75a103917",
+    "pins": {
+      "tests/unit/scout/test_engine.py": "7359823533689c564c32a0113a1b29bdb5f8aa4bc5f5fdc69c928d423e21aaa2",
+      "tests/unit/scout/test_link.py": "a32284ddf91e647445c91f8c8e399f3499ef7b20713f7393ed76f870a3b3d8d5",
+      "tests/unit/scout/test_main.py": "b39449b45bc44a356fe61e08df85b87098a03cf999e74d8a27af7eba2952c5db",
+      "src/trader/sys/scout/engine.py": "ccb16e68816987cc0c7656be61851b0447f04e4f5a294cb3faa9045f72d8a90d",
+      "src/trader/sys/scout/link.py": "5438f89c8ae81538b03c1172c16f6dc1f76b9f02ca19da8266c545f549283a9a",
+      "src/trader/sys/scout/main.py": "753685c0dcfae51163738294a7a9ceb6cb1d89035ec4b589d18b505739ef0832",
+      "scripts/linux_gate.py": "25a81d8de43150aeddd9c40d41419b4db0d830b063a5ae3fcc85bb0a6dca6980",
+      "tests/architecture/test_tripwires.py": "ae5f30a6278055c1da10e894706d04ec4c64bd5dbb1d646f1d2c97c397601bdc",
+      "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "tests/unit/scaffold/test_container_ownership.py": "29860d150e71f15eaf9a8a340d3a0798c9cfe3032440625f5dcd2eecd0b8a799"
+    }
+  },
+  "scope": [
+    "tests/unit/scout/test_engine.py",
+    "tests/unit/scout/test_link.py",
+    "tests/unit/scout/test_main.py"
+  ],
+  "actual_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 2,
+      "passed": 46
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/scout/test_main.py::test_one_finite_one_hz_lifetime_preserves_deadlines_and_real_frames",
+        "kind": "failed",
+        "fingerprint": "87c2ce08a3f2f5fc6a221aef4016d856eccd8f5ee23ce004878014fb18e8e04b",
+        "lines": [
+          "E   AssertionError: assert 0 == 1",
+          "E    +  where 0 = len(())",
+          "E    +    where () = SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False),), venues=(VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000001000, health=<",
+          "E    +      where SnapshotBody(top_n=60, rows=(), coverage=(Coverage(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ScanFamily.CRYPTO: 'CRYPTO'>, feature_state=<FeatureState.INSUFFICIENT_DATA: 'INSUFFICIENT_DATA'>, clock_known=True, surge_context_known=False),), venues=(VenueClock(segment=<ContractVenue.USD_M: 'USD_M'>, as_of_exch_ms=1800000001000, health=<Sco"
+        ]
+      },
+      {
+        "id": "tests/unit/scout/test_main.py::test_cancellation_retains_completed_send_and_owns_repeated_cancel_cleanup",
+        "kind": "failed",
+        "fingerprint": "000c396334307ca951775ace744c69d3d7fdda68d22f2ffb0a100f4e0d224ccf",
+        "lines": [
+          "E   asyncio.exceptions.CancelledError"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "summary_findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/scout/test_main.py::test_one_finite_one_hz_lifetime_preserves_deadlines_and_real_frames",
+    "failed: tests/unit/scout/test_main.py::test_cancellation_retains_completed_send_and_owns_repeated_cancel_cleanup"
+  ],
+  "actual_custody": {
+    "cleanup_deadline": 1975578.4052176,
+    "client_exit": 1,
+    "client_forced": false,
+    "client_pid": 330476,
+    "errors": [],
+    "id": "a7c68fc5063752071a8ce2f98e45dbcec63b85ba82afe81d575a6ff56cd623ad",
+    "name": "trader-linux-slot-3",
+    "output_complete": true,
+    "physical": [
+      {
+        "exit": 0,
+        "id": "a7c68fc5063752071a8ce2f98e45dbcec63b85ba82afe81d575a6ff56cd623ad",
+        "operation": "inspect",
+        "stderr": "",
+        "stdout": "a7c68fc5063752071a8ce2f98e45dbcec63b85ba82afe81d575a6ff56cd623ad false 0\n"
+      },
+      {
+        "exit": 0,
+        "id": "a7c68fc5063752071a8ce2f98e45dbcec63b85ba82afe81d575a6ff56cd623ad",
+        "operation": "rm",
+        "stderr": "",
+        "stdout": "a7c68fc5063752071a8ce2f98e45dbcec63b85ba82afe81d575a6ff56cd623ad\n"
+      },
+      {
+        "exit": 0,
+        "id": "a7c68fc5063752071a8ce2f98e45dbcec63b85ba82afe81d575a6ff56cd623ad",
+        "operation": "ps",
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "processing_deadline": 1975458.4052176,
+    "result_complete": false,
+    "result_span": null,
+    "retired": true,
+    "spool_size": null,
+    "stage": "retired",
+    "stop_errors": [],
+    "timed_out": false
+  },
+  "custody_capture_limit": "The last raw custody marker is stage retired and still records result_complete=false/result_span=null; preserve those values. The separate actual official summary contains the completed48-case pytest report. No final result-complete marker is invented.",
+  "files": {
+    "diagnostic.json": {
+      "bytes": 394,
+      "sha256": "743e18c70a4080687e32833ae3c18c5b1660288b0ec572ea41669329895baa6b"
+    },
+    "diagnostic.process.json": {
+      "bytes": 49,
+      "sha256": "ab5048ad8a41c4caeaa5c7d89516ae74df829f315df8c470e05126bc76b33ea2"
+    },
+    "diagnostic.stdout.txt": {
+      "bytes": 497,
+      "sha256": "23225949d642f06606b67c8d66f4b4adcde316a8a32d82615e98c66fcbddfb86"
+    },
+    "diagnostic.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "owned-run/run-0001/pytest-B.log": {
+      "bytes": 11539,
+      "sha256": "8b8443b9547cf41fad580321996d7d1629a73290fc95a7e8a50f4c45522f3005"
+    },
+    "owned-run/run-0001/summary.json": {
+      "bytes": 2594,
+      "sha256": "9a2c4ee03632ec846e0bc354798e78ebe1cb4e391def8236cf38ff39f928744b"
+    }
+  },
+  "archive": {
+    "zip": "NOT_PRODUCED_BY_ORIGINAL_DIAGNOSTIC_ROUTE",
+    "crc": "NOT_APPLICABLE_NO_ZIP"
+  },
+  "limitations": [
+    "No qualifying B/A, full pre-gate GREEN, native, BUILD or phase claim follows.",
+    "Two exact test_main failures remain OPEN; no source repair or retry in this task.",
+    "The old40801 physical retirement remains UNKNOWN/HELD.",
+    "Target5 frozen candidate source was not changed."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "status": "FROZEN_SOURCE_REVIEW_PENDING_RUNTIME_UNRUN",
+  "source": "870bfa5ee85894e0c3a846c438f44421d415fcce",
+  "tree": "fe0537b440218ba9be8c467fdb8dcd2564cfe3e8",
+  "base": "5b235aadb9605fc3ac073f63cf760cef44d5b9a6",
+  "branch": "codex/p9-entry-inputs-5b-20261203",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-entry-inputs-5b-20261203",
+  "source_paths": [
+    "src/trader_domain/brain_entry_terms.py",
+    "src/trader/agent/brain/intent.py",
+    "src/trader/sys/service/brain_entry.py",
+    "src/trader/sys/service/brain_orders.py",
+    "src/trader/sys/service/brain.py",
+    "tests/unit/service/test_brain_entry.py"
+  ],
+  "checks": {
+    "compile_6": "PASS",
+    "ruff_6": "PASS",
+    "format_6": "PASS",
+    "mypy_strict_normal_8": "PASS",
+    "functional": "UNRUN",
+    "native": "UNRUN"
+  },
+  "selectors": [
+    "tests/unit/service/test_brain_entry.py::test_original_cohort_exact_threshold_and_basis_are_retained",
+    "tests/unit/service/test_brain_entry.py::test_unresolved_original_case_cannot_become_entry_expectancy",
+    "tests/unit/service/test_brain_entry.py::test_async_preparation_is_awaited_without_execution",
+    "tests/unit/service/test_brain_entry.py::test_original_native_entry_horizon_is_retained_before_missing_financial_handoff"
+  ],
+  "constructors": {
+    "native_inputs": "NativeBrainEntryPreparer(bootstrap,runtime,files,authorities,expectancy)",
+    "binding": "BrainService.bind_native_orders(bootstrap,expectancy)",
+    "expectancy": "EntryExpectancy(estimate,target,cohort,expected_value_r,configuration_generation,settings_sha256,source_refs,recomputed_risk_reward=None)",
+    "source": "async EntryExpectancySource.for_entry(answer,decision_entry,final_entry,pack) -> EntryExpectancy | None",
+    "neutral_terms": "trader_domain.brain_entry_terms.CapturedEntryTerms; original intent import re-exports the same object",
+    "prepared": "PreparedBrainEntry(intent,deadline_ns,entry_terms)"
+  },
+  "actual_reuse": [
+    "NativePaperService.preview_inputs.parts",
+    "paper_inputs._financial_owner(parts) original Source/Writer",
+    "origin.core.run(origin.store.configuration_generation) before and after source I/O",
+    "SAME CoreInvocationProducer.capture_completion_clock for current boot/namespace",
+    "authority original physical FINAL/Opening/START join, no new parser",
+    "SettingsFile.minimum_net_expectancy_r/current_digest fresh recheck",
+    "original common assess_owned_call_timing for original entry cap"
+  ],
+  "remaining": [
+    "Actual native prospective all-cases EV and recomputed net-RR source is Root-owned and missing; no default positive is supplied.",
+    "Final app factory callsite remains Root-owned/unbound until actual source is constructed.",
+    "Financial absolute-entry-horizon forwarding and PRIMARY/cancel lifetime are not yet implemented; real PreparedBrainEntry reaches explicit BRAIN_ENTRY_HORIZON_FORWARDING_UNAVAILABLE before submit_tool. Never silently use configured GTX TTL instead.",
+    "Current result transports preserve original terms on SAME retained operation and HOLD; no new worker, queue, consumption registry or financial writer.",
+    "Functional fixture supplier346 plus matching unit native-completion companion must be composed by Root before controls can reach genuine original FINAL; no Native/PAPER success claim.",
+    "Actual native SystemClock/Store/Writer and full PAPER/FULL/reopen remain unproved."
+  ],
+  "compatibility": [
+    "Original CapturedEntryTerms first six constructor fields remain with their old types; three optional native lifetime fields defaultNone.",
+    "Original intent module explicitly re-exports the neutral class, no cloned DATA type.",
+    "No prior CapturedEntryTerms JSON codec exists here; future financial outer None-omission and MANUAL V1 bytes remain receiver obligations.",
+    "Legacy synchronous prepare tuples remain supported only as the original contract; production native preparer returns PreparedBrainEntry with full facts.",
+    "No Runtime/Budget/wire/attestd/financial shared files changed; no independent sync/test job."
+  ]
+}

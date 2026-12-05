@@ -1,0 +1,234 @@
+--- a/tests/architecture/rules/exec_static.py
++++ b/tests/architecture/rules/exec_static.py
+@@ -289,6 +289,12 @@
+         ) | _block_exits(
+             statement.orelse, caught, resolver, aliases, active_original=active_original
+         )
++    if isinstance(statement, ast.TryStar) and any(
++        _block_exits(handler.body, None, resolver, aliases) != {"original"}
++        for handler in statement.handlers
++    ):
++        # A filtering handler can remove the original leaf while another leaf propagates.
++        return {"unknown"}
+     if isinstance(statement, ast.Try | ast.TryStar):
+         return _try_exits(
+             statement, caught, resolver, aliases, active_original=active_original
+@@ -322,10 +328,11 @@
+         active.add(False)
+     result: set[str] = set()
+     for handler in handlers:
++        bound = None if handler.name == caught else caught
+         for original in active:
+             result.update(
+                 _block_exits(
+-                    handler.body, caught, resolver, aliases, active_original=original
++                    handler.body, bound, resolver, aliases, active_original=original
+                 )
+             )
+     return result
+@@ -426,13 +433,16 @@
+     ):
+         caught = node.name
+         if caught is not None and any(
+-            isinstance(part, ast.Name)
+-            and part.id == caught
+-            and isinstance(part.ctx, ast.Store | ast.Del)
++            (
++                isinstance(part, ast.Name)
++                and part.id == caught
++                and isinstance(part.ctx, ast.Store | ast.Del)
++            )
++            or (isinstance(part, ast.ExceptHandler) and part.name == caught)
+             for statement in node.body
+             for part in ast.walk(statement)
+         ):
+-            caught = None  # A rebound name cannot prove the original error is grouped.
++            caught = None  # A rebound or shadowed name cannot identify the original error.
+         if not _finally_overrides(node, parents, caught, resolver, aliases) and _all_paths_reraise(
+             node.body, caught, resolver, aliases
+         ):
+--- a/tests/architecture/test_exec_static.py
++++ b/tests/architecture/test_exec_static.py
+@@ -1147,3 +1147,84 @@
+     )
+     assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, wrapped, ENGINE))
+ 
++
++
++_SHADOWED_CLEANUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise cleanup_error\n        except BaseException as error:\n            raise BaseExceptionGroup('cleanup only', [error, error])\n"
++
++_OUTER_BARE_SHADOW_SOURCE = 'def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            cleanup()\n        except ValueError as error:\n            recorded.append(error)\n        raise\n'
++
++_FILTERED_GROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise BaseExceptionGroup('both', [error, cleanup_error])\n        except* ValueError:\n            pass\n"
++
++_RERAISED_SUBGROUP_SOURCE = "def consume():\n    try:\n        raise work_error\n    except BaseException as error:\n        try:\n            raise BaseExceptionGroup('both', [error, cleanup_error])\n        except* ValueError:\n            raise\n"
++
++
++def _crash_from_fixture(source: str, namespace: dict[str, object]) -> BaseException:
++    compiled = compile(source, "<causal-crash-fixture>", "exec")
++    exec(compiled, namespace)
++    operation = namespace["consume"]
++    assert callable(operation)
++    with pytest.raises(BaseException) as failure:
++        operation()
++    return failure.value
++
++
++def test_a_shadowed_cleanup_name_cannot_stand_for_the_original_work_error() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _SHADOWED_CLEANUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (cleanup_error, cleanup_error)
++    assert work_error not in failure.exceptions
++    assert any(
++        row.rule == "EXC-1"
++        for row in scan_text(scan_exec_controls, _SHADOWED_CLEANUP_SOURCE, ENGINE)
++    )
++
++
++def test_outer_bare_raise_keeps_its_actual_error_after_a_shadowed_cleanup_binding() -> None:
++    work_error = RuntimeError("work")
++    cleanup_error = ValueError("reported cleanup")
++    recorded: list[BaseException] = []
++
++    def cleanup() -> None:
++        raise cleanup_error
++
++    failure = _crash_from_fixture(
++        _OUTER_BARE_SHADOW_SOURCE,
++        {"work_error": work_error, "cleanup": cleanup, "recorded": recorded},
++    )
++    assert failure is work_error
++    assert recorded == [cleanup_error]
++    assert scan_text(scan_exec_controls, _OUTER_BARE_SHADOW_SOURCE, ENGINE) == []
++
++
++def test_except_star_cannot_hide_a_removed_original_leaf_behind_a_remaining_error() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _FILTERED_GROUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.exceptions == (cleanup_error,)
++    assert failure.subgroup(ValueError) is None
++    assert any(
++        row.rule == "EXC-1"
++        for row in scan_text(scan_exec_controls, _FILTERED_GROUP_SOURCE, ENGINE)
++    )
++
++
++def test_except_star_that_reraises_every_selected_subgroup_keeps_both_errors() -> None:
++    work_error = ValueError("work")
++    cleanup_error = RuntimeError("cleanup")
++    failure = _crash_from_fixture(
++        _RERAISED_SUBGROUP_SOURCE,
++        {"work_error": work_error, "cleanup_error": cleanup_error},
++    )
++    assert isinstance(failure, BaseExceptionGroup)
++    assert failure.subgroup(ValueError) is not None
++    assert failure.subgroup(RuntimeError) is not None
++    assert scan_text(scan_exec_controls, _RERAISED_SUBGROUP_SOURCE, ENGINE) == []
+--- a/tests/architecture/test_venue_static.py
++++ b/tests/architecture/test_venue_static.py
+@@ -564,6 +564,24 @@
+     return True
+ 
+ 
++def _passive_refusal_raise(node: ast.Raise) -> bool:
++    """A plain exception construction cannot hide another executed operation."""
++    if node.exc is None:
++        return False
++    expressions = (
++        [node.exc.func, *node.exc.args, *(item.value for item in node.exc.keywords)]
++        if isinstance(node.exc, ast.Call)
++        else [node.exc]
++    )
++    if node.cause is not None:
++        expressions.append(node.cause)
++    return not any(
++        isinstance(item, ast.Call | ast.Await | ast.Yield | ast.YieldFrom | ast.NamedExpr)
++        for expression in expressions
++        for item in ast.walk(expression)
++    )
++
++
+ def _refusal_branches(tree: ast.Module) -> set[ast.Compare]:
+     """Unsupported alone must enter a non-routing, unconditional refusal body."""
+     names = enum_names(tree)
+@@ -575,7 +593,7 @@
+             and not node.orelse
+             and len(node.body) == 1
+             and isinstance(node.body[0], ast.Raise)
+-            and node.body[0].exc is not None
++            and _passive_refusal_raise(node.body[0])
+             and _refusal_reaches_caller(node, parents)
+         ):
+             found.update(_refusal_operands(node.test, names))
+@@ -1698,3 +1716,61 @@
+ def test_refusal_exemption_cannot_admit_unsupported_fallback_or_execution(source: str) -> None:
+     assert rules_of(scan_branches(ast.parse(source), "src/unregistered_finance.py")) == {"VEN-1"}
+ 
++
++
++_NESTED_WRITE_REFUSAL_SOURCE = 'def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError(execute_financial_write())\n'
++
++_PLAIN_CUSTOM_REFUSAL_SOURCE = "def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise PolicyRefusal('unsupported')\n"
++
++_AWAITED_WRITE_REFUSAL_SOURCE = 'async def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError(await execute_financial_write())\n'
++
++_CHAINED_WRITE_REFUSAL_SOURCE = "def inputs(segment):\n    if segment is not ContractVenue.USD_M:\n        raise ValueError('unsupported') from execute_financial_write()\n"
++
++
++def test_a_raise_expression_that_executes_a_write_is_not_a_preflight_refusal() -> None:
++    writes: list[str] = []
++
++    def execute_financial_write() -> str:
++        writes.append("executed")
++        return "after write"
++
++    namespace: dict[str, object] = {
++        "ContractVenue": ContractVenue,
++        "execute_financial_write": execute_financial_write,
++    }
++    compiled = compile(_NESTED_WRITE_REFUSAL_SOURCE, "<causal-venue-fixture>", "exec")
++    exec(compiled, namespace)
++    operation = namespace["inputs"]
++    assert callable(operation)
++    with pytest.raises(ValueError, match="after write"):
++        operation(ContractVenue.BYBIT_LINEAR)
++    assert writes == ["executed"]
++    assert rules_of(
++        scan_branches(ast.parse(_NESTED_WRITE_REFUSAL_SOURCE), "src/unregistered_finance.py")
++    ) == {"VEN-1"}
++
++
++def test_a_plain_custom_exception_constructor_remains_a_real_refusal() -> None:
++    class PolicyRefusal(Exception):
++        pass
++
++    namespace: dict[str, object] = {
++        "ContractVenue": ContractVenue,
++        "PolicyRefusal": PolicyRefusal,
++    }
++    compiled = compile(_PLAIN_CUSTOM_REFUSAL_SOURCE, "<causal-venue-fixture>", "exec")
++    exec(compiled, namespace)
++    operation = namespace["inputs"]
++    assert callable(operation)
++    with pytest.raises(PolicyRefusal, match="unsupported"):
++        operation(ContractVenue.BYBIT_LINEAR)
++    assert scan_branches(
++        ast.parse(_PLAIN_CUSTOM_REFUSAL_SOURCE), "src/unregistered_finance.py"
++    ) == []
++
++
++@pytest.mark.parametrize(
++    "source", [_AWAITED_WRITE_REFUSAL_SOURCE, _CHAINED_WRITE_REFUSAL_SOURCE]
++)
++def test_awaited_or_chained_execution_cannot_be_hidden_inside_a_refusal(source: str) -> None:
++    assert rules_of(scan_branches(ast.parse(source), "src/unregistered_finance.py")) == {"VEN-1"}

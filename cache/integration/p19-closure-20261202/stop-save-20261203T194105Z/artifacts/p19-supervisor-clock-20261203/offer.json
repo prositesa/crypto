@@ -1,0 +1,52 @@
+{
+  "head": "50cda2d4f2240cc9df9272ecac64d846e9666015",
+  "tree": "29b6a36fab3cc45c5b216f7caed45acddef4b923",
+  "source_base": "d56a15037082e17228744c44ae85d48036a64692",
+  "claim_original": "c6e65dae1c95ab7ca16967fc3d62edf7ca27cafa",
+  "claim_cherrypick": "cb62661586a83481ecfbe8a6885caf397d45cb25",
+  "patch_sha256": "d0ba10d640ed57801f88f935bfb51065316c871c598c56a7680967d31f5e04d2",
+  "paths": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "before_blob": "b43bba9aef86f7c1b434705bc40cb6a4534ef105",
+      "blob": "45a9ea1c3c42a3034876c3259c904b847acd1e4a",
+      "sha256": "2502b92c30dcfa3153c696457a53fe5aeb5c96b1f3125585e179ae24c3886c67"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "before_blob": "585182fbe963901fe423bfbb6d8e5e8b227a82c5",
+      "blob": "70f3b7e2dd0590df93a3833c6c24e1deb6d7df52",
+      "sha256": "d2564ba3bb4e1a11268d14c6990abc58c231debee8015a655c3aec0b23d5c062"
+    },
+    {
+      "path": "src/trader/sys/service/supervisor_clock.py",
+      "before_blob": null,
+      "blob": "2e51360a2dd7823a9d324512f0c229c7cc9c9113",
+      "sha256": "ecfebd8f39f509ea5836e7a65e15ca6876e771986ee10e1afeb0da210da9b695"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "before_blob": "1c4f09584064ce08950f4a931aad5ac7ec953a71",
+      "blob": "0ee75c27cb25ecb0c83371204af87a940787bf3c",
+      "sha256": "2d2f14f6ed38ab957b75c5d7a07952e29a2dc3ca8a027e821495bd5da2baab8b"
+    },
+    {
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "before_blob": "f301c5c96ccabe2d0784f1f587310dd90355e81a",
+      "blob": "eaa34d40129b5a390f6ef7dc18820da4f01e2519",
+      "sha256": "d72f7b46977b1be82de7208c5cd42076063ef8a31d16cdc04bd307dae9d44224"
+    },
+    {
+      "path": "tests/unit/service/test_supervisor_clock.py",
+      "before_blob": null,
+      "blob": "c07530042f3d900487367182f4fb6a60d7ac4d01",
+      "sha256": "a02d4a1cb9b72f97f6c15d459a1a5b872205e0d0d6ec4960e697644ab6f4e58c"
+    }
+  ],
+  "static": "Ruff check/format and AST6; all3 child programs compile; strict mypy --follow-imports=silent --no-incremental --cache-dir nul6; diff-check PASS",
+  "runtime": "UNRUN. No product execution/imports, Linux/SSH/probes/sync/deploy",
+  "review": "SAME integrated review requested; no C0/phase acceptance",
+  "api": "NativeSupervisorClock(original_clock).read(*, deadline_ns) -> SupervisorClockFloor(clock_mark, floor_utc_ns|None, sampled_mono_ns); Supervisor.clock_floor_utc_ns(); Supervisor.listen_clock(fixed SafeDirectory)",
+  "budget": "No6s/8s/30s selection or renewal; caller deadline/Clock only",
+  "preserved": "Exact source bodies: ServiceSpec, FD7, fork/exec, peer_allowed, _control_request, _ImageChannelPolicy, _channel_native, bootstrap/store-empty/core_groups. No live WIP/startup_binding changes"
+}

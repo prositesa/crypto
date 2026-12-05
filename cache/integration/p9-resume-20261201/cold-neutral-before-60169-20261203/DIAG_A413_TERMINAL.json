@@ -1,0 +1,174 @@
+{
+  "label": "DIAG-P9-COLD-NEUTRAL-A41365FC-BEFORE-XB",
+  "source": "a41365fca311ec1f0293fe0f5b39bacc0cbc7810",
+  "source_after": "a41365fca311ec1f0293fe0f5b39bacc0cbc7810",
+  "tracked_before_after_clean": true,
+  "qualifier_exit": 1,
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING; one actual selector; no automatic AFTER/A/native",
+  "pytest": {
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "skips": {},
+    "failures": [
+      {
+        "id": "tests/unit/brain/test_cold_snapshot_generation_order.py::test_retained_unobserved_cells_are_neutral_before_the_real_predecessor",
+        "kind": "failed",
+        "fingerprint": "8f582494820058cd6d6a26991a473972659552f5f569f8367e03a70c0e696522",
+        "lines": [
+          "E   AssertionError: assert (CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='haiku', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.600000000'), rows=2, eval_rows=0, gain_nats=None), CellCalibration(cell=ScoreCell(provide",
+          "E",
+          "E     At index 2 diff: CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.000000000'), rows=2, eval_rows=0, gain_nats=None) != CellCalibration(cell=ScoreCell(provider=<P",
+          "E",
+          "E     Full diff:",
+          "E       (",
+          "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='haiku', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.600000000'), rows=2, eval_rows=0, gain_nats=None),",
+          "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='haiku', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+          "E     -     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.IDENTITY: 'IDENTITY'>, n_eff=Decimal('2.000000000'), rows=2, eval_rows=0, gain_nats=None),",
+          "E     ?                                                                                                                                                                                                                                                              ^^^^ ^^^^^^^^^^^^^",
+          "E     +     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.000000000'), rows=2, eval_rows=0, gain_nats=None),",
+          "E     ?                                                                                                                                                                                                                                                             ++ ^^^^^^^ ^^",
+          "E     -     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.IDENTITY: 'IDENTITY'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+          "E     ?                                                                                                                                                                                                                                                               ^^^^ ^^^^^^^^^^^^^",
+          "E     +     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+          "E     ?                                                                                                                                                                                                                                                              ++ ^^^^^^^ ^^",
+          "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='sonnet', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0.780000000'), rows=0, eval_rows=0, gain_nats=None),",
+          "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='sonnet', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+          "E       )"
+        ]
+      }
+    ],
+    "pytest_seconds": "3.31",
+    "step_seconds": 6.0
+  },
+  "first_actual_cause": {
+    "path": "tests/unit/brain/test_cold_snapshot_generation_order.py",
+    "line": 506,
+    "stage": "full original known calibration-map equality; earlier full weight equality completed",
+    "observed": "Opus H1/H4 map source PRIOR instead of original IDENTITY",
+    "numerics_printed_unchanged": {
+      "a": "1",
+      "H1_n_eff": "2.000000000",
+      "H4_n_eff": "0E-9"
+    },
+    "not_claimed": "No numeric regression inferred; later neutral assertions are unreached."
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-COLD-NEUTRAL-A41365FC-BEFORE-XB.zip",
+    "bytes": 5199,
+    "sha256": "a93ce9c5615e1f2df62545b397a4cbcf9228344dd7c5336678ad452b0bc4d7ff",
+    "CRC": "PASS",
+    "members": [
+      {
+        "name": "workflow/diagnostic.json",
+        "bytes": 410,
+        "sha256": "52db2aef01229cb38c97dce584494540dde8674e2b4fae96247d2e851a5a5c8a",
+        "raw_match": true
+      },
+      {
+        "name": "workflow/diagnostic.process.json",
+        "bytes": 49,
+        "sha256": "678002b9af05c9d34d370f6f75d4f7f429ef4d04a7937b734a829b65d0b22f0a",
+        "raw_match": true
+      },
+      {
+        "name": "workflow/diagnostic.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_match": true
+      },
+      {
+        "name": "workflow/diagnostic.stdout.txt",
+        "bytes": 15712,
+        "sha256": "fab350acb6a6f49741376e4a7668ddafcceaf59c0a502c6de6cd755a9fe30b94",
+        "raw_match": true
+      },
+      {
+        "name": "linux-gate/run-0001/pytest-B.log",
+        "bytes": 15385,
+        "sha256": "94b9091c792297befab6d4f5abf46c1911f916f89293a783d416d90bf0f6ef78",
+        "raw_match": true
+      },
+      {
+        "name": "linux-gate/run-0001/summary.json",
+        "bytes": 6284,
+        "sha256": "ff2a4d8f6dc9f7a8f8c29ca23e6e2fee84062f82648c4c9ee5eee4044106418d",
+        "raw_match": true
+      }
+    ],
+    "all_raw_match": true
+  },
+  "owned_cleanup": {
+    "docker_filter": "label=trader.linux-gate.label=DIAG-P9-COLD-NEUTRAL-A41365FC-BEFORE-XB",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "owned_count": 0,
+    "frozen_checkout": "Diagnostic light path created none; original source checkout retained clean."
+  },
+  "gate": {
+    "started_utc": "2026-12-03T19:10:37.418652+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 121564,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 54.4,
+        "tail": "{\"files\": 2978, \"directories\": 209, \"skipped\": 0}",
+        "files": 2978,
+        "directories": 209,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 6.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_cold_snapshot_generation_order.py::test_retained_unobserved_cells_are_neutral_before_the_real_predecessor",
+              "kind": "failed",
+              "fingerprint": "8f582494820058cd6d6a26991a473972659552f5f569f8367e03a70c0e696522",
+              "lines": [
+                "E   AssertionError: assert (CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='haiku', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.600000000'), rows=2, eval_rows=0, gain_nats=None), CellCalibration(cell=ScoreCell(provide",
+                "E",
+                "E     At index 2 diff: CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.000000000'), rows=2, eval_rows=0, gain_nats=None) != CellCalibration(cell=ScoreCell(provider=<P",
+                "E",
+                "E     Full diff:",
+                "E       (",
+                "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='haiku', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.600000000'), rows=2, eval_rows=0, gain_nats=None),",
+                "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='haiku', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+                "E     -     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.IDENTITY: 'IDENTITY'>, n_eff=Decimal('2.000000000'), rows=2, eval_rows=0, gain_nats=None),",
+                "E     ?                                                                                                                                                                                                                                                              ^^^^ ^^^^^^^^^^^^^",
+                "E     +     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('2.000000000'), rows=2, eval_rows=0, gain_nats=None),",
+                "E     ?                                                                                                                                                                                                                                                             ++ ^^^^^^^ ^^",
+                "E     -     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.IDENTITY: 'IDENTITY'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+                "E     ?                                                                                                                                                                                                                                                               ^^^^ ^^^^^^^^^^^^^",
+                "E     +     CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='opus', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+                "E     ?                                                                                                                                                                                                                                                              ++ ^^^^^^^ ^^",
+                "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='sonnet', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0.780000000'), rows=0, eval_rows=0, gain_nats=None),",
+                "E           CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='sonnet', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=14400), as_of_ms=1792018980000, a=Decimal('1'), source=<CalibrationSource.PRIOR: 'PRIOR'>, n_eff=Decimal('0E-9'), rows=0, eval_rows=0, gain_nats=None),",
+                "E       )"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "prior_warm_archive_sha256": "c74bc2b413747b2753f232524462230a38f3067d2105206f6e554eac96b68756"
+}

@@ -1,0 +1,70 @@
+{
+  "status": "RECEIVER_ESCAPE_REVIEW_SUCCESSOR_UNREVIEWED_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_ebc9_sha256": "ebc9db34cb377127f9182ab463731e4257e41fe79b01e060a8cffc4480405bff",
+  "files": {
+    "candidate.py": "2796e557ba8c88f73943a8f2ead109556a273e8f0512c294981404749849b104",
+    "candidate.patch": "c8f1ec7b5019d1209e454f3154b1b4da975f2795bc32882d41303e117f3815d1",
+    "receiver-fix.patch": "7ebeb3fab0d75820210c8a11b26759b0a2aadf31c701794f6dc8e28bf172917a",
+    "reexport_controls.json": "8f3f674ac6d13dbeee96075eae8705c44314cbe3622b0648f458bc9d4d8ba439",
+    "test_p19_oracle_reexports.py": "cf839076bde85d676d5918fbd29926d6e8194cb3173c68648a72885f4ab46842"
+  },
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "measured_review_cause": "UNKNOWN secondary alias bound-call receiver is Call.func, not a Store/Del or explicit argument. Existing source_binding already rejects its actual mutation, but the touched admission never called that proof.",
+  "repair": "Finite Attribute Call.func receiver root is now an explicit escape. Existing binding proof retains refusal. To preserve ordinary closed @dc.dataclass metadata, only the EXACT class decorator passes the already-existing trusted_dataclass class-shape proof in the two tracked-decorator/Call checks; arbitrary calls and namespace imports gain no exemption.",
+  "star_import_boundary": "Original source_binding first ImportFrom-star rejection is AST IDENTICAL to6923. No relative/star target is resolved; secondary star imports remain an unproved binding and cannot obtain collection exemption.",
+  "ast_scope": {
+    "changed_vs_ebc9": [
+      "source_binding",
+      "source_reexport_safe"
+    ],
+    "changed_existing_vs_6923": [
+      "source_binding",
+      "source_collection"
+    ],
+    "added_vs_6923": [
+      "source_reexport_safe"
+    ],
+    "other_module_and_nested_asts": "IDENTICAL",
+    "controller_vs_591ad": "ONLY_TWO_PIN_VALUES_CHANGED"
+  },
+  "controls": {
+    "old69": "IDENTICAL_OBJECTS_AND_EXPECTATIONS; original packets untouched",
+    "new18": [
+      "relative_receiver_member_setattr",
+      "relative_receiver_member_delattr",
+      "relative_receiver_direct_member_alias_setattr",
+      "relative_receiver_namespace_member_setattr",
+      "relative_receiver_namespace_member_delattr",
+      "relative_receiver_uncalled_future_member_setter",
+      "relative_receiver_uncalled_future_namespace_setter",
+      "absolute_forwarded_receiver_member_setattr",
+      "absolute_forwarded_namespace_receiver_setattr",
+      "namespace_metadata_exact_closed_decorator_call",
+      "namespace_metadata_exact_closed_bare_decorator",
+      "namespace_metadata_descriptor_default_refused",
+      "namespace_metadata_custom_base_refused",
+      "namespace_metadata_factory_shadow_refused",
+      "namespace_metadata_non_decorator_factory_remains_unknown",
+      "secondary_absolute_star_binding_remains_unproved",
+      "secondary_relative_star_binding_remains_unproved",
+      "secondary_unused_relative_star_binding_remains_unproved"
+    ],
+    "total": 87,
+    "positive": 23,
+    "negative": 64
+  },
+  "source_only_checks": {
+    "compile": "PASS_HELPER_CONTROLLER_AND_ALL87_LITERAL_FIXTURES_NOEXECUTION",
+    "apply_check": "PASS6923_TO_CHILD_AND_EBC9_TO_CHILD",
+    "ruff": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "mypy": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "behavior": "UNRUN_WINDOWS_SOURCE_ONLY"
+  },
+  "history": {
+    "prior_ebc9_sourceproof_sha256": "943da3ddaa48e72b7aa8de3c31e8bc0a4335aa88996aaa32c3adaf0aa54a714c",
+    "prior_controller_sha256": "591ad597bafbb3b6ac549677d3a136bcb167652ab7270deaf6862eebc5b4b6c7",
+    "interpretation": "Every prior static/review identity is historical. No previous PASS is relabeled to this source/controller."
+  },
+  "composition": "SAME reviewer; P12 remains ONE isolated composer/pin owner. All original359/277 and new87 controls use ONE exact helper. Actual905da map/old expectations unchanged. No canonical/live adoption, source bypass or runtime job."
+}

@@ -1,0 +1,64 @@
+{
+ "label": "QUAL-P9-EV-HORIZON-FIX-B-XB-20261203",
+ "head": "ec2e635336dde511a638e0f4884d042e163ffac0",
+ "base": "f2c46144dd7e808873a314384eacda5e37200d7b",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-prospective-horizon-fix-f2c",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-EV-HORIZON-FIX-B-XB-20261203",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 190776,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.json",
+ "before": {
+  "utc": "2026-12-03T13:44:31Z",
+  "head": "ec2e635336dde511a638e0f4884d042e163ffac0",
+  "tree": "0651fbc125e06e6980ed3d45bf7b385a54575191",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3024,
+  "tracked_index_sha256": "2a36cda72056026d1dd2cf7a7f831e2c342da208228bbecf186a2468c9062840"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/unit/brain/test_prospective_expectancy.py",
+   "tests/unit/brain/test_prospective_expectancy_horizon.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/unit/brain/test_prospective_expectancy.py",
+   "tests/unit/brain/test_prospective_expectancy_horizon.py"
+  ],
+  "pregate_stdout_sha256": "46df26be568e067f0da4e42b519c7a97f925198735e77df17205e9cc72c40110",
+  "source_head": "ec2e635336dde511a638e0f4884d042e163ffac0",
+  "source_tree": "0651fbc125e06e6980ed3d45bf7b385a54575191",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/architecture",
+  "tests/unit/brain/test_prospective_expectancy.py",
+  "tests/unit/brain/test_prospective_expectancy_horizon.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-03T14:05:39Z",
+  "head": "ec2e635336dde511a638e0f4884d042e163ffac0",
+  "tree": "0651fbc125e06e6980ed3d45bf7b385a54575191",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3024,
+  "tracked_index_sha256": "2a36cda72056026d1dd2cf7a7f831e2c342da208228bbecf186a2468c9062840"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.zip",
+ "archive_sha256": "6d70d0c29feb7700c51d45de1b668fd55d60c8736566e3e331048772e0a01e81",
+ "worktree_removed": true,
+ "exit": 1
+}

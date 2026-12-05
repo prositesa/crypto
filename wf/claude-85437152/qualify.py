@@ -3,6 +3,9 @@
 
 qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3|test4|test5|test6|test7] [--base SHA]
 qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
+qualify.py SOURCE LABEL --leg B --dependency-resolve --target x86|test5
+    --resolver-image IMMUTABLE_ID --resolver-cutoff UTC
+Dependency resolution emits BUILD_DATA_ONLY, never a pytest/phase qualification.
 qualify.py SOURCE LABEL --leg B --target x86 --browser-case portal-claude [--base SHA]
 qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
 qualify.py SOURCE LABEL --leg B --target test2|test3 --native-case CASE [--focused-proof LABEL ...]
@@ -46,8 +49,52 @@ CANON = receipt.CANON
 NATIVE_COURIER_PAYLOADS = ("payload.tar.gz", "router-pack.tar.gz")
 
 
+def dependency_options(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
+    parser.add_argument(
+        "--dependency-resolve",
+        action="store_true",
+        help="one closed additive LAB dependency BUILD_DATA_ONLY operation",
+    )
+    parser.add_argument("--resolver-image", default="")
+    parser.add_argument("--resolver-cutoff", default="")
+    return parser
+
+
+def validate_dependency_options(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    receipt.valid_label(args.label)
+    if args.dependency_resolve:
+        incompatible = (
+            args.selectors,
+            args.diagnostic,
+            args.native_case,
+            args.browser_case,
+            args.native_batch,
+            args.join_native_batch,
+            args.focused_proof,
+            args.recover_native,
+            args.admit_native_recovery,
+            args.final_delta,
+            args.join_final_delta,
+            args.show_passing_output,
+            args.router_reason,
+            args.base,
+        )
+        if args.leg != "B" or args.target not in {"x86", "test5"} or any(incompatible):
+            parser.error(
+                "dependency build requires closed B/x86-or-test5 scope without other operations"
+            )
+        receipt.dependency_build_args(
+            args.label,
+            args.target,
+            args.resolver_image,
+            args.resolver_cutoff,
+        )
+    elif args.resolver_image or args.resolver_cutoff:
+        parser.error("resolver inputs belong only to --dependency-resolve")
+
+
 def options(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = dependency_options(argparse.ArgumentParser(description=__doc__))
     parser.add_argument("source", type=Path)
     parser.add_argument("label")
     parser.add_argument("--leg", required=True, choices=("A", "B"))
@@ -81,7 +128,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     split = values.index("--") if "--" in values else len(values)
     args = parser.parse_args(values[:split])
     args.selectors = values[split + 1 :]
-    receipt.valid_label(args.label)
+    validate_dependency_options(parser, args)
     if args.browser_case is not None and (
         args.leg != "B" or args.target != "x86" or split != len(values)
         or args.diagnostic or args.show_passing_output or args.router_reason
@@ -237,6 +284,8 @@ def archive_logs(  # noqa: C901, PLR0912, PLR0913
     *, native_logs: Path | None = None, native_summary_sha256: str | None = None,
     include_receipts: bool = True,
     browser_summary: tuple[str, str] | None = None,
+    dependency_summary: tuple[str, str] | None = None,
+    dependency_resolution: tuple[str, str] | None = None,
 ) -> tuple[Path, str]:
     """Reuse the finish_run/consolidation byte-readback and source-recheck discipline."""
     files = collected_logs(output, "workflow")
@@ -266,6 +315,9 @@ def archive_logs(  # noqa: C901, PLR0912, PLR0913
         raise RuntimeError("native summary changed after terminal validation")
     if browser_summary is not None and before.get(browser_summary[0]) != browser_summary[1]:
         raise RuntimeError("browser summary changed after terminal validation")
+    for binding in (dependency_summary, dependency_resolution):
+        if binding is not None and before.get(binding[0]) != binding[1]:
+            raise RuntimeError("dependency build output changed after terminal validation")
     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as saved:
         for name, path in files.items():
             saved.write(path, name)
@@ -499,6 +551,42 @@ def install_focused_proof(
             "NATIVE_CASE: approved install needs same-head focused x86 proof for " + "/".join(sorted(missing))
         )
     return established
+
+
+
+def dependency_resolve(
+    frozen: Path,
+    args: argparse.Namespace,
+    before: dict[str, Any],
+    output: Path,
+    data: dict[str, Any],
+) -> tuple[int, bool]:
+    """Original receipt/owned Gate launch; dependency output is never pytest qualification."""
+    arguments = receipt.dependency_build_args(
+        args.label, args.target, args.resolver_image, args.resolver_cutoff
+    )
+    data.update(
+        status="DEPENDENCY_BUILD_RUNNING",
+        qualification=receipt.DEPENDENCY_BUILD_QUALIFICATION,
+        pytest_leg_accepted=False,
+        phase_accepted=False,
+    )
+    data["leg_launched"] = "POSSIBLE_UNTIL_RECEIPT"
+    receipt.write_json(output / "source.json", data)
+    code, run = receipt.run_receipted(
+        frozen, args.label, arguments, expected=before, dependency_build=True
+    )
+    proof = run.get("dependency_build_result", {})
+    data.update(
+        run=run,
+        child_pid=run.get("child_pid"),
+        leg_launched=type(run.get("child_pid")) is int,
+        gate_exit=run["exit"],
+        dependency_build_result=proof,
+        status=proof.get("status", "DEPENDENCY_BUILD_UNPROVEN"),
+    )
+    receipt.write_json(output / "dependency-build.json", data)
+    return code, bool(proof.get("proven"))
 
 
 def native_case(
@@ -1577,7 +1665,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
             or before["head"] != source_id["head"]
         ):
             raise RuntimeError("frozen source not clean/detached at the pinned head")  # noqa: TRY301 -- Record refusal in the common preservation path.
-        if diagnostic_case:
+        if args.dependency_resolve:
+            data["pregate_status"] = "NOT_RUN_BUILD_DATA_ONLY"
+            code, can_remove = dependency_resolve(frozen, args, before, output, data)
+        elif diagnostic_case:
             data["pregate_status"] = "NOT_RUN_DIAGNOSTIC"
             code, can_remove = native_case(frozen, args, before, None, None, output, native_logs, data)
         else:
@@ -1647,6 +1738,17 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
             (browser_proof["summary_member"], browser_proof["summary_sha256"])
             if browser_proof.get("proven") else None
         )
+        build_proof = data.get("dependency_build_result", {})
+        build_bindings: dict[str, tuple[str, str]] = {}
+        if args.dependency_resolve and build_proof.get("proven"):
+            build_prefix = f"linux-gate/{build_proof['run']}"
+            build_bindings["dependency_summary"] = (
+                f"{build_prefix}/summary.json", build_proof["summary_sha256"]
+            )
+            if build_proof.get("resolution_sha256") is not None:
+                build_bindings["dependency_resolution"] = (
+                    f"{build_prefix}/resolution.json", build_proof["resolution_sha256"]
+                )
         archive, digest = archive_logs(
             output, frozen, args.label, labels,
             native_logs=native_run_dir,
@@ -1655,6 +1757,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
                 data["leg_launched"] is True or (native_logs is None and args.browser_case is None)
             ),
             **({"browser_summary": browser_summary} if browser_summary is not None else {}),
+            **build_bindings,
         )
         data.update(archive=str(archive), archive_sha256=digest)
         if created and can_remove:
@@ -1670,6 +1773,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         data.update(worktree_removed=False, preservation_error=f"{type(exc).__name__}: {exc}")
         if args.native_batch:
             data["status"] = "BATCH_PRESERVATION_UNPROVEN"
+        elif args.dependency_resolve:
+            data["status"] = "DEPENDENCY_BUILD_PRESERVATION_UNPROVEN"
         elif diagnostic_case:
             data["status"] = "DIAGNOSTIC_PRESERVATION_UNPROVEN"
         elif native_logs is not None:

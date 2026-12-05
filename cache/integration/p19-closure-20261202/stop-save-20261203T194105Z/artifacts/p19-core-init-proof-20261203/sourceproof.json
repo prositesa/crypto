@@ -1,0 +1,96 @@
+{
+  "head": "72aa79f79bc1438cb4dd642124cd4c69cf7e3a24",
+  "baseline": "70e01ecde796dbb0820104586448a4cc9ba8960f",
+  "branch": "codex/p19-core-init-20261203",
+  "remote_tracking_head": "72aa79f79bc1438cb4dd642124cd4c69cf7e3a24",
+  "clean": true,
+  "claim": "1aa4aa961b8be8b956d8b5a37e229217b022a615",
+  "currentP6": "f250ef428ad50fc6a49026c891cd94badbac4169",
+  "paths": [
+    {
+      "path": "src/trader/store/connection.py",
+      "sha256": "98b959a74c7891f4de15e21804c32cc4aa43a7f2d84b5d0fe4683a7a49fae326",
+      "git_blob": "5e2d96d1428c2bf3237097b4bf8b2deee537bfe6"
+    },
+    {
+      "path": "src/trader/store/database_file.py",
+      "sha256": "f5f8ceb3600400572cf4f616b7ab9199226187c249f255ea8f229401e09f03d1",
+      "git_blob": "4e17fbf4ebb7d5e6731e77fed9cd9cd466512369"
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "sha256": "2adc1b56e475ec75df09a47333cae01c3cc73f6e436fca1462539e8c338c03e2",
+      "git_blob": "7f28b4bd0bc5da80108c4ae9e0bfdb2912bfe915"
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "sha256": "5177c6d51e0e310986413b81523d5369fd5645703a9bdb7d1b24da41010949ce",
+      "git_blob": "12b71c180accfa9f82109366dc6e1a2e94c6a3ef"
+    },
+    {
+      "path": "src/trader/admin/ctl/core_init.py",
+      "sha256": "ef7d167adf8736bdeb3a884c1033525318365085cf12f97d4e4cb21004e25669",
+      "git_blob": "c1843a3a82331e1a00c3e219fde02c40a31ff88f"
+    },
+    {
+      "path": "tests/unit/store/test_initial_core.py",
+      "sha256": "d1d17f6ca9b7291c8b23b34f4cba7c06ea8ed7fc060e4b5cc658e7f57c500d2c",
+      "git_blob": "b24ce782186c7442e69c5143b9ab6ccc26b9ac68"
+    }
+  ],
+  "embedded": [
+    {
+      "name": "_CHILD",
+      "sha256": "af93078226acb613aa919608d0bcfef8690ad8f6dcdbe15d6adc734b9eb36312"
+    }
+  ],
+  "compile": "PASS6+child1",
+  "Ruff_check": "PASS6",
+  "Ruff_format": "PASS6",
+  "mypy_strict": "PASS6",
+  "review": "PENDING same integrated reviewer",
+  "behavior": "UNRUN18",
+  "selector": "tests/unit/store/test_initial_core.py",
+  "affected_original_controls": [
+    "tests/unit/store/test_existing_core_open.py",
+    "tests/unit/store/test_existing_core_terminal_io.py"
+  ],
+  "unchanged_original_AST": [
+    {
+      "path": "src/trader/store/connection.py",
+      "declaration": "ReaderConnection",
+      "AST_unchanged": true
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "declaration": "open_existing_core",
+      "AST_unchanged": true
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "declaration": "open_writer",
+      "AST_unchanged": true
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "declaration": "open_reader",
+      "AST_unchanged": true
+    },
+    {
+      "path": "src/trader/store/database_file.py",
+      "declaration": "resolve_database_file",
+      "AST_unchanged": true
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "declaration": "acquire",
+      "AST_unchanged": true
+    }
+  ],
+  "limits": [
+    "No entry/wrapper changes; actual f250 keyless-all preserved",
+    "CLI consumer OPEN: actual initialization horizon producer absent",
+    "No Linux/SSH/native/test7 jobs; no phase qualification credit",
+    "No Reader/WriterThread/migrate/runtime/bootstrap changes"
+  ]
+}

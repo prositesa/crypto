@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from decimal import Decimal
+from fractions import Fraction
 from typing import TYPE_CHECKING
 
 import pytest
@@ -17,7 +19,8 @@ from trader.store.errors import StoreError
 from trader.store.repos.learn_training import LearnTrainingRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
-from trader_domain.learn_observations import project_paper_observation
+from trader_domain.learn_observations import PaperObservation, project_paper_observation
+from trader_domain.learn_records import ShortfallInput, shortfall
 from trader_domain.paper_results import PaperResultBatch, PaperResultQuality
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_ports import DispatchToken
@@ -28,9 +31,99 @@ if TYPE_CHECKING:
 
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
+    from trader_domain.learn_records import TrainingExample
     from trader_domain.venue_models import VenueScope
 
 __all__ = ["owner"]
+
+
+def _observed_example(observed_pnl: Decimal | None) -> TrainingExample:
+    original = training_example()
+    data = ShortfallInput(
+        **(
+            original.execution.shortfall_input.model_dump()
+            | {
+                "observed_net_pnl": observed_pnl,
+                "observed_ledger_ref": "original-recurring-ledger"
+                if observed_pnl is not None
+                else None,
+            }
+        )
+    )
+    result = shortfall(data)
+    observed = result.observed_net_r
+    return external_example(
+        execution=original.execution.model_dump(mode="json")
+        | {"shortfall_input": data.model_dump(mode="json")},
+        outcome=original.outcome.model_dump(mode="json")
+        | {
+            "observed_pnl": None if observed_pnl is None else str(observed_pnl),
+            "observed_pnl_asset": None if observed_pnl is None else data.settlement_asset,
+            "net_r": None if observed is None else str(observed.display()),
+            "shortfall": result.model_dump(mode="json"),
+            "excluded_from_learning": observed_pnl is None,
+        },
+    )
+
+
+def test_original_stored_recurring_observed_ratio_survives_projection_and_page(
+    owner: WriterThread,
+) -> None:
+    repo = LearnTrainingRepository(owner)
+    saved = record(repo, _observed_example(Decimal(20)))
+    assert repo.get_training(saved.example.example_id) == saved
+    original = saved.example.outcome.shortfall.observed_net_r
+    assert original is not None
+    assert saved.example.outcome.shortfall.risk_unit.fraction() == 60
+    assert original.fraction() == Fraction(1, 3)
+    legacy = saved.example.outcome.net_r
+    assert legacy is not None
+    assert Fraction(legacy) != Fraction(1, 3)
+    observation = stored_paper_observation(saved, as_of_ns=saved.recorded_ns)
+    assert observation is not None
+    assert observation.net_r == legacy
+    assert observation.net_r_exact == original
+    assert observation.net_r_exact.fraction() == Fraction(1, 3)
+    page = repo.paper_observations_page_as_of(
+        deadline_ns=owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
+        book=RiskBook.PAPER,
+        as_of_ns=saved.recorded_ns,
+    )
+    assert page.observations == (observation,)
+    assert page.observations[0].net_r_exact == original
+    assert PaperObservation.from_bytes(observation.canonical_bytes()) == observation
+
+
+def test_missing_observed_ledger_does_not_substitute_economic_net_r(owner: WriterThread) -> None:
+    repo = LearnTrainingRepository(owner)
+    saved = record(repo, _observed_example(None))
+    assert saved.example.execution.shortfall_input.observed_net_pnl is None
+    assert saved.example.outcome.shortfall.observed_net_r is None
+    assert saved.example.outcome.shortfall.economic_net_r is not None
+    assert saved.example.outcome.net_r is None
+    assert repo.get_training(saved.example.example_id) == saved
+    assert stored_paper_observation(saved, as_of_ns=saved.recorded_ns) is None
+    page = repo.paper_observations_page_as_of(
+        deadline_ns=owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
+        book=RiskBook.PAPER,
+        as_of_ns=saved.recorded_ns,
+    )
+    assert page.observations == ()
+
+
+def test_legacy_observation_wire_omits_the_absent_exact_ratio(owner: WriterThread) -> None:
+    saved = record(LearnTrainingRepository(owner))
+    observation = stored_paper_observation(saved, as_of_ns=saved.recorded_ns)
+    assert observation is not None
+    original = loads_strict(observation.canonical_bytes())
+    assert isinstance(original, dict)
+    original.pop("net_r_exact")
+    legacy_bytes = canonical_bytes(original)
+    legacy = PaperObservation.from_bytes(legacy_bytes)
+    assert legacy.net_r_exact is None
+    assert legacy.net_r == observation.net_r
+    assert legacy.canonical_bytes() == legacy_bytes
+    assert "net_r_exact" not in legacy.model_dump(mode="json")
 
 
 def test_projection_keeps_original_identity_net_r_and_unavailable_stress(
@@ -213,7 +306,7 @@ def test_actual_gap_recheck_excludes_an_old_complete_snapshot(
             assert isinstance(clock, ManualClock)
             clock.advance_ns(paper.clock.now_utc_ns() - clock.now_utc_ns())
             repo = LearnTrainingRepository(owner)
-            example = training_example()
+            example = _observed_example(Decimal(20))
             source = {
                 "training_example": loads_strict(example.canonical_bytes()),
                 "paper_result_event_id": original.saved.event_id,
@@ -237,10 +330,17 @@ def test_actual_gap_recheck_excludes_an_old_complete_snapshot(
             )
             assert len(selected) == 1
             assert selected[0].paper_cut.event_id == original.saved.event_id
+            assert selected[0].net_r_exact is not None
+            assert selected[0].net_r_exact.fraction() == Fraction(1, 3)
+            assert selected[0].net_r is not None
+            assert Fraction(selected[0].net_r) != Fraction(1, 3)
             page = reader.paper_observations_page_as_of(
                 book=RiskBook.PAPER, as_of_ns=saved.recorded_ns, deadline_ns=observation_horizon
             )
             assert page.observations == selected
+            assert (
+                page.observations[0].net_r_exact == saved.example.outcome.shortfall.observed_net_r
+            )
             paper.restart()
             paper.repo.result_baseline()
             paper.clock.advance_ns(NS_PER_S)

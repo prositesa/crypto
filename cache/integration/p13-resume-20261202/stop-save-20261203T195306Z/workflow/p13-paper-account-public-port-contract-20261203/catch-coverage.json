@@ -1,0 +1,9 @@
+{
+  "audit": "audit_db.py::_verify_after catches AuditIntegrityError only around _checked_row; proposed raw admission is before query/outside latch. payload has no catch.",
+  "connection": "WriterConnection.query catches sqlite3.Error only. Existing H checks may retain original error; they do not convert this ValueError into AuditIntegrity.",
+  "consumer": "Public typed Budget/UnknownScope/CursorChanged handling must precede generic malformed ValueError. AuditIntegrity/Timeout remain original; no broad catch or string matching.",
+  "coverage": "STATIC_ACTUAL_SIX_HOOK_TO_ACCOUNT_PAGE_PATH; native runtime proof still OPEN",
+  "risk": "paper_risk.py::verify/_event have no wrapping catch. ValueError/TypeError conversion at check_primary_effect_completion:1488, v2:2010 and _check_risk:3172 surrounds pure supplied DATA/MemoryRiskGraph operations, no Writer/raw helper calls.",
+  "store": "paper.py::_sync:2752 and paper_risk.py replay_primary_effects/event:2296/2313 invalidate replay trust/index then re-raise the same BaseException; they do not quarantine as corruption. base.load_row/events.read_events/protection raw methods have no wrapping catch.",
+  "verbatim_ValueError_resource_policy": "No enclosing ValueError-to-AuditIntegrity catch was found around the six actual raw admission sites. Do not generalize to unrelated future call paths."
+}

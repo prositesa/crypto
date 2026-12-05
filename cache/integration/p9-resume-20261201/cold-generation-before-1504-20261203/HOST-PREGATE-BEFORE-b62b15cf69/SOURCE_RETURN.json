@@ -1,0 +1,52 @@
+{
+  "source_commit": "b6b8ad0addea290ba0b5d6d96d8b400e8ea448fa",
+  "source_tree": "8a0e2a1f1528a6bf75e0aa048403262cab149c86",
+  "base_product": "1504de52f9bfaaaef4090ad539865361a44e08ea",
+  "branch": "codex/p9-cold-generation-before-1504-20261203",
+  "scope": "TEST_ONLY_BEFORE",
+  "runtime": "UNRUN",
+  "source_review_issue": "OPEN1_UNMEASURED historical retained cells tied to current asof; no source repair",
+  "source_product_diff": "EMPTY src+pyproject+earlier9 direct cold cases, exact1504",
+  "new_test": "tests/unit/brain/test_cold_snapshot_generation_order.py",
+  "selector": "tests/unit/brain/test_cold_snapshot_generation_order.py::test_next_daily_successor_keeps_real_generation_order_not_model_name_order",
+  "raw_assert": "assert actual_successor.n_eff == immediate_predecessor_oracle.n_eff, ('sonnet must inherit the immediately preceding chronological haiku, not lexical opus', actual_successor.n_eff, immediate_predecessor_oracle.n_eff, actual_ages)",
+  "assert_line": 182,
+  "chronology": {
+    "models": [
+      "opus",
+      "haiku",
+      "sonnet"
+    ],
+    "opus_forecast_rows": 2,
+    "haiku_forecast_rows": 1,
+    "sonnet_forecast_rows": 0,
+    "sonnet_outcome_labels": 0,
+    "same_cli_version": "2.1.292",
+    "same_cli_major": 2,
+    "parent": "real DailySnapshots/WeightBook publication from original cycle_records/Answer records in real BrainJournal",
+    "successor": "original later cycle index after parent publication; no model/time mutation; no outcome",
+    "roster_port": "declared unit DATA at public WeightBook boundary; no Runtime ready/native/financial grant",
+    "oracle": "original score_books(...forecasts=None) over exact same prepublication journal prefix and actual next daily cut/policy",
+    "raw_assumption": "real forecast/label receipt ages order opus < haiku < sonnet, despite lexical haiku < opus < sonnet; unequal prior skills/counts"
+  },
+  "forbidden_operations": {
+    "linux_jobs": 0,
+    "native_jobs": 0,
+    "pytest": 0,
+    "source_repairs": 0,
+    "major_import_cycle_rewrites": 0,
+    "sync": 0,
+    "root_tracked_writes": 0
+  },
+  "host_static": {
+    "compile": "PASS1 builtins.compile no execution",
+    "ruff": "PASS1",
+    "format": "PASS1",
+    "mypy": "PASS1 --strict --follow-imports=normal --no-incremental --no-sqlite-cache --cache-dir=NUL"
+  },
+  "test_blob": "63f10aa72545670ba92ad72c7677c104465bcc91",
+  "test_sha256": "f9c72d4b9e02c6fe7c1030ab85555666d3abcf3bad66921cba87f5ea872d265d",
+  "test_bytes": 7743,
+  "patch_sha256": "79b13f5e63993ca31bcc507e725b09fb49e8c38bfe9c321593a7948c452211a5",
+  "patch_bytes": 8202
+}

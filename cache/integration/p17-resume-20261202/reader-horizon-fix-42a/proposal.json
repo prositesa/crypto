@@ -1,0 +1,100 @@
+{
+  "after": {
+    "src/trader/store/reader_thread.py": {
+      "bytes": 7096,
+      "sha256": "ab7bc5294190b556861656d6b35517a1c8ab31d9dc56105fbf9c71f343c44504"
+    },
+    "src/trader/store/repos/portal_recovery.py": {
+      "bytes": 13647,
+      "sha256": "3bbaa3ddcc260351f503efc1f095053b1db33477b4251c1d3af6ea42968cf0d8"
+    },
+    "src/trader/store/writer_thread.py": {
+      "bytes": 15895,
+      "sha256": "dd5bffc103c6825d814a2e71265fbc1547bb290ba83b19061b1669104e1994a0"
+    },
+    "tests/unit/store/test_portal_recovery_horizon.py": {
+      "bytes": 5195,
+      "sha256": "4038e6826e59a46eae99b23f2e19d18c738735253843236d30121298b54593e9"
+    },
+    "tests/unit/store/test_reader_horizon.py": {
+      "bytes": 9407,
+      "sha256": "1d8dcfc41760289ea7bd2b1a875491f7c924cfe872813419947ec879f0bb9682"
+    }
+  },
+  "before": {
+    "src/trader/store/reader_thread.py": {
+      "bytes": 7126,
+      "exists": true,
+      "sha256": "cacc08f94272b8741e6667b5477fee839a4f293581b0169da385be58fc00d375"
+    },
+    "src/trader/store/repos/portal_recovery.py": {
+      "bytes": 13677,
+      "exists": true,
+      "sha256": "3514ab7d49087ff68da45368b107b2d349c465496a517241df5f3814922323e9"
+    },
+    "src/trader/store/writer_thread.py": {
+      "bytes": 15917,
+      "exists": true,
+      "sha256": "1f82b91eb775d4943cae78c5ad29ab8d7af7d5c09c3e814986fb9b30870356b9"
+    },
+    "tests/unit/store/test_portal_recovery_horizon.py": {
+      "bytes": 0,
+      "exists": false,
+      "sha256": null
+    },
+    "tests/unit/store/test_reader_horizon.py": {
+      "bytes": 0,
+      "exists": false,
+      "sha256": null
+    }
+  },
+  "behavior": "UNRUN",
+  "checks": {
+    "src/trader/store/reader_thread.py": {
+      "compile": "PASS_NO_EXECUTION",
+      "format": "PASS_STDIN_ONLY",
+      "ruff": "All checks passed!\n",
+      "ruff_exit": 0
+    },
+    "src/trader/store/repos/portal_recovery.py": {
+      "compile": "PASS_NO_EXECUTION",
+      "format": "PASS_STDIN_ONLY",
+      "ruff": "All checks passed!\n",
+      "ruff_exit": 0
+    },
+    "src/trader/store/writer_thread.py": {
+      "compile": "PASS_NO_EXECUTION",
+      "format": "PASS_STDIN_ONLY",
+      "ruff": "All checks passed!\n",
+      "ruff_exit": 0
+    },
+    "tests/unit/store/test_portal_recovery_horizon.py": {
+      "compile": "PASS_NO_EXECUTION",
+      "format": "PASS_STDIN_ONLY",
+      "ruff": "All checks passed!\n",
+      "ruff_exit": 0
+    },
+    "tests/unit/store/test_reader_horizon.py": {
+      "compile": "PASS_NO_EXECUTION",
+      "format": "PASS_STDIN_ONLY",
+      "ruff": "All checks passed!\n",
+      "ruff_exit": 0
+    }
+  },
+  "patch": {
+    "bytes": 17495,
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p17-reader-horizon-proposal-20261203\\reader-horizon.patch",
+    "sha256": "15188d9f028cd92f4072fe7e69df8deff84b6dc2ea48f1cae2d71c0097073884"
+  },
+  "scope": "Only3format fixes to saved original H source plus2new causal test leaves. Original native SQL progress/authorizer, _work signature, admission/cancel/cleanup unchanged. No extra Thread/Store/clock/timing/permissions. Busy/open/config physical limits remain.",
+  "source_offer_sha256": "8ce1ac01b74f00ea79699b4f9bd591723fc775f7121e54885f749a0f87c85a6d",
+  "status": "PUBLIC_PATCH_ONLY_NO_PHASE17_SOURCE_WRITES_NO_RUNTIME",
+  "strict_mypy": "PENDING_ROOT_APPLIED_SOURCE",
+  "whitelist": [
+    "src/trader/store/reader_thread.py",
+    "src/trader/store/writer_thread.py",
+    "src/trader/store/repos/portal_recovery.py",
+    "tests/unit/store/test_reader_horizon.py",
+    "tests/unit/store/test_portal_recovery_horizon.py"
+  ]
+}

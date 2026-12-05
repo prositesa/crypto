@@ -1,0 +1,1271 @@
+{
+ "label": "DIAG-P15-FINANCE-PROJECTION-XB-20261203",
+ "head": "69096013f2335fcfefc7cfd0eb386d5fe208e5e8",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/lab/test_core_request_data_finance.py::test_actual_risk_dispatch_precedes_native_primary_and_stop_data",
+  "failed: tests/unit/lab/test_core_request_data_finance.py::test_native_and_authoritative_dispatch_reopen_in_their_original_separate_locations",
+  "failed: tests/unit/lab/test_core_request_data_finance.py::test_fresh_native_management_keeps_its_authoritative_request_after_snapshot_reopen",
+  "failed: tests/unit/lab/test_core_request_data_finance.py::test_legacy_unknown_dispatch_stays_omitted_and_cannot_invent_entry_authority",
+  "failed: tests/unit/lab/test_crp3_management.py::test_actual_first_fill_and_fixed_stop_ack_create_only_the_filled_profile_genesis",
+  "failed: tests/unit/lab/test_crp3_management.py::test_actual_native_close_retains_transition_and_has_no_positive_terminal_view",
+  "failed: tests/unit/lab/test_crp3_management.py::test_actual_legacy_unbound_trace_never_defaults_a_management_version",
+  "failed: tests/unit/lab/test_crp3_management.py::test_actual_delayed_fill_without_stop_ack_stays_unavailable_and_preserves_base",
+  "error: tests/unit/lab/test_episode_capture_flow.py::test_original_decision_precedes_acceptance_and_keeps_original_setup_fire_and_risk",
+  "error: tests/unit/lab/test_episode_capture_flow.py::test_initial_unfilled_source_and_actual_first_fill_source_remain_separate",
+  "error: tests/unit/lab/test_episode_capture_flow.py::test_total_job_source_usage_matches_public_native_collection_codec",
+  "failed: tests/unit/lab/test_episode_capture_flow.py::test_tiny_independent_source_cap_refuses_before_any_native_acceptance",
+  "error: tests/unit/lab/test_episode_capture_flow.py::test_exact_first_decision_boundary_retains_real_source_and_native_error_prefix",
+  "failed: tests/unit/lab/test_episode_capture_flow.py::test_close_seal_and_reopen_copy_episode_sources_and_original_financial_outputs",
+  "failed: tests/unit/lab/test_episode_capture_flow.py::test_legacy_none_cap_keeps_sources_absent_and_omits_optional_episode_wire",
+  "failed: tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[before-base-cancel]",
+  "failed: tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[before-base-deadline]",
+  "failed: tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-base-cancel]",
+  "failed: tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-base-deadline]",
+  "failed: tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-stress-cancel]",
+  "failed: tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-stress-deadline]",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_actual_closed_financial_rows_use_registered_batch_and_original_accepted_spec",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_later_legacy_missing_spec_preserves_earlier_sealed_profile_and_native_finance",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_actual_closed_partial_with_live_native_entry_remainder_stays_unbound",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_processing_stop_after_actual_next_document_keeps_the_previous_sealed_financial_prefix[deadline]",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_processing_stop_after_actual_next_document_keeps_the_previous_sealed_financial_prefix[cancel]",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_financial_serialization_stays_within_original_byte_bound_and_retains_prior_seal",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_actual_full_worker_envelope_keeps_base_and_visible_failure_through_original_pipe[budget]",
+  "failed: tests/unit/lab/test_financial_bundle.py::test_actual_full_worker_envelope_keeps_base_and_visible_failure_through_original_pipe[binding]",
+  "failed: tests/unit/lab/test_financial_document.py::test_actual_original_closure_values_and_global_native_rows_are_copied_verbatim",
+  "failed: tests/unit/lab/test_financial_document.py::test_actual_pair_metadata_is_explicit_and_is_not_derived_from_profile",
+  "failed: tests/unit/lab/test_financial_document.py::test_original_profile_and_admitted_lifecycle_are_required_without_cross_pairing",
+  "failed: tests/unit/lab/test_financial_document.py::test_original_document_roundtrips_in_bundle_and_seal_without_a_completed_report",
+  "failed: tests/unit/lab/test_financial_document.py::test_later_actual_episode_keeps_global_ledger_indices_separate_from_order_ordinals",
+  "failed: tests/unit/lab/test_generated_driver.py::test_actual_t2_fill_and_pending_order_publish_different_g3_facts",
+  "failed: tests/unit/lab/test_generated_driver.py::test_single_pass_retains_real_generated_fire_and_original_intent_before_input_failure[ordinary]",
+  "failed: tests/unit/lab/test_generated_driver.py::test_single_pass_retains_real_generated_fire_and_original_intent_before_input_failure[deadline]",
+  "failed: tests/unit/lab/test_generated_driver.py::test_single_pass_retains_real_generated_fire_and_original_intent_before_input_failure[cancel]",
+  "failed: tests/unit/lab/test_lab_risk_unit.py::test_lr11_denominator_uses_actual_partial_fill_quantity_and_original_plan_prices",
+  "error: tests/unit/lab/test_management_close.py::test_owner_planner_native_close_and_public_protection_cleanup",
+  "error: tests/unit/lab/test_management_close.py::test_original_management_source_seals_and_reopens_with_native_restart",
+  "error: tests/unit/lab/test_management_close.py::test_legacy_document_omits_absent_management_source",
+  "failed: tests/unit/lab/test_management_close.py::test_earlier_actual_close_and_new_request_survive_stop_before_second_native_call[cancel]",
+  "failed: tests/unit/lab/test_management_close.py::test_earlier_actual_close_and_new_request_survive_stop_before_second_native_call[deadline]",
+  "failed: tests/unit/lab/test_management_close.py::test_real_financial_budget_refusal_keeps_completed_first_profile",
+  "failed: tests/unit/lab/test_management_close.py::test_partial_keeps_original_steps_at_actual_financial_budget_refusal",
+  "failed: tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk",
+  "failed: tests/unit/lab/test_management_entry.py::test_generated_shell_uses_identical_original_risk_and_dispatch_on_actual_accounts",
+  "failed: tests/unit/lab/test_management_entry.py::test_only_actual_native_entry_fill_and_stop_ack_create_versioned_management_source",
+  "failed: tests/unit/lab/test_management_entry.py::test_actual_p4_refuses_unknown_quality_without_changing_original_samples",
+  "failed: tests/unit/lab/test_management_entry.py::test_original_processing_deadline_retains_completed_decisions_and_native_genesis",
+  "error: tests/unit/lab/test_management_partial_close.py::test_cancel_rechecks_the_flat_account_and_remaining_owned_entry",
+  "error: tests/unit/lab/test_management_partial_close.py::test_exact_original_cancel_request_follows_the_small_close_and_precedes_stop_cleanup",
+  "error: tests/unit/lab/test_management_partial_close.py::test_original_sealed_partial_episode_retains_prepared_intents_and_both_native_operations",
+  "failed: tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[cancel]",
+  "failed: tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[deadline]",
+  "error: tests/unit/lab/test_management_partial_close.py::test_actual_pending_close_advances_at_declared_print_before_original_gtx_deadline",
+  "error: tests/unit/lab/test_management_partial_close.py::test_async_close_uses_original_book_liquidity_before_processing_new_trade_data",
+  "error: tests/unit/lab/test_management_partial_close.py::test_queued_cancel_keeps_old_observation_and_identity_with_fresh_flat_p4_inputs",
+  "error: tests/unit/lab/test_management_risk.py::test_actual_closed_bar_channel_exit_uses_original_fill_and_factory",
+  "error: tests/unit/lab/test_management_risk.py::test_current_publication_retains_actual_missing_sources_and_original_observation_time",
+  "error: tests/unit/lab/test_management_risk.py::test_same_p4_approves_only_the_actual_owned_reduction_without_entry_context",
+  "error: tests/unit/lab/test_management_risk.py::test_original_kernel_refuses_a_different_trade_reference_without_native_mutation",
+  "error: tests/unit/lab/test_management_risk.py::test_original_current_boundary_refuses_an_earlier_real_bar_without_clock_rewrite",
+  "failed: tests/unit/lab/test_management_risk.py::test_processing_deadline_retains_the_returned_answer_and_native_prefix",
+  "error: tests/unit/lab/test_management_risk.py::test_original_management_decision_codec_and_public_class_identity",
+  "failed: tests/unit/lab/test_management_risk.py::test_entry_request_cannot_submit_a_management_decision_without_native_mutation",
+  "failed: tests/unit/lab/test_management_risk.py::test_actual_original_fixed_stop_terminal_has_no_positive_management_view",
+  "error: tests/unit/lab/test_management_risk.py::test_original_queue_partial_and_stop_ack_leave_a_real_entry_before_its_actual_deadline",
+  "error: tests/unit/lab/test_management_risk.py::test_partial_remainder_uses_the_original_deadline_and_a_book_cannot_invent_more_fills",
+  "error: tests/unit/lab/test_management_risk.py::test_original_partial_exit_factory_orders_close_then_cancel_and_same_p4_approves_both",
+  "error: tests/unit/lab/test_management_risk.py::test_original_p4_refuses_cancel_targeting_actual_protection_instead_of_entry",
+  "failed: tests/unit/lab/test_matched_finance.py::test_actual_fm2_prices_fees_and_original_arrival_are_booked_only_when_replay_reaches_them[T0]",
+  "failed: tests/unit/lab/test_matched_finance.py::test_actual_fm2_prices_fees_and_original_arrival_are_booked_only_when_replay_reaches_them[T1]",
+  "failed: tests/unit/lab/test_matched_finance.py::test_original_modeled_future_fill_does_not_change_the_next_real_pending_risk_projection",
+  "failed: tests/unit/lab/test_matched_finance.py::test_unreached_original_match_and_missing_recorded_identity_remain_visible_errors",
+  "failed: tests/unit/lab/test_matched_finance.py::test_original_closed_mark_bar_feeds_native_funding_with_separate_event_and_availability",
+  "error: tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[BASE]",
+  "error: tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[STRESS]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_missing_original_mark_capture_keeps_real_closed_cash_without_shortfall",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_a_late_enable_cannot_treat_a_later_frame_as_the_original_arrival",
+  "error: tests/unit/lab/test_shortfall_capture.py::test_foreign_commission_fact_needs_an_original_conversion",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[False]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[True]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[cancel]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[deadline]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[cancel]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[deadline]",
+  "failed: tests/unit/lab/test_shortfall_capture.py::test_actual_legacy_native_risk_and_financial_document_reopen_under_original_seal",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE]",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS]",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE]",
+  "failed: tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS]",
+  "failed: tests/unit/lab/test_report_marks.py::test_absent_native_frame_never_defaults_to_the_entry_or_child_fill",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival]",
+  "failed: tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger]",
+  "failed: tests/unit/lab/test_generated_worker.py::test_actual_generated_archive_channels_reach_worker_once_with_one_live_file_budget",
+  "failed: tests/unit/lab/test_generated_worker.py::test_generated_worker_retains_actual_base_prefix_and_finance_on_all_stops[deadline]",
+  "failed: tests/unit/lab/test_generated_worker.py::test_generated_worker_retains_actual_base_prefix_and_finance_on_all_stops[cancel]",
+  "failed: tests/unit/lab/test_generated_worker.py::test_generated_worker_retains_actual_base_prefix_and_finance_on_all_stops[error]",
+  "failed: tests/unit/lab/test_generated_worker.py::test_malformed_later_archive_keeps_actual_first_prefix_and_closes_reader",
+  "failed: tests/unit/lab/test_generated_worker.py::test_generated_missing_installed_root_refuses_without_data_selected_fallback",
+  "failed: tests/unit/lab/test_generated_worker.py::test_generated_source_allocations_are_checked_before_any_event_file_read[archive_as]",
+  "failed: tests/unit/lab/test_generated_worker.py::test_generated_source_allocations_are_checked_before_any_event_file_read[financial_bound]",
+  "failed: tests/unit/lab/test_generated_worker.py::test_actual_generated_partial_output_crosses_the_existing_bounded_pipe",
+  "failed: tests/unit/lab/test_reference_finance.py::test_actual_fees_and_pending_exposure_feed_independent_next_risk_decisions",
+  "failed: tests/unit/lab/test_reference_finance.py::test_original_funding_and_actual_stop_pnl_change_the_following_account",
+  "failed: tests/unit/lab/test_reference_finance.py::test_financial_recording_reuses_existing_canonical_types_without_new_intents",
+  "failed: tests/unit/lab/test_reference_finance.py::test_source_failure_retains_actual_financial_prefix_and_completed_decisions",
+  "failed: tests/unit/lab/test_reference_finance.py::test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_its_prefix[mono]",
+  "failed: tests/unit/lab/test_reference_finance.py::test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_its_prefix[utc]",
+  "failed: tests/unit/lab/test_reference_finance.py::test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_its_prefix[cancel]",
+  "failed: tests/unit/lab/test_reference_lifecycle.py::test_native_conditional_child_funding_and_posted_cash_form_one_actual_closed_quantity",
+  "failed: tests/unit/lab/test_reference_lifecycle.py::test_open_entry_has_no_closed_r_candidate_and_unbound_history_stays_explicit",
+  "failed: tests/unit/lab/test_reference_lifecycle_order.py::test_original_funding_prefix_precedes_its_native_liquidation_in_the_same_public_call",
+  "failed: tests/unit/lab/test_reference_lifecycle_order.py::test_missing_original_income_prefix_keeps_only_the_completed_pre_funding_entry",
+  "failed: tests/unit/lab/test_reference_lifecycle_order.py::test_later_missing_income_prefix_preserves_the_original_completed_episode",
+  "failed: tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[BACKTEST]",
+  "failed: tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[SIMULATION]"
+ ],
+ "started_utc": "2026-12-03T14:52:22.995900+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 255228,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 103.4,
+   "tail": "{\"files\": 3147, \"directories\": 225, \"skipped\": 0}",
+   "files": 3147,
+   "directories": 225,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 109.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "error": 26,
+     "failed": 99,
+     "passed": 223
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/lab/test_core_request_data_finance.py::test_actual_risk_dispatch_precedes_native_primary_and_stop_data",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_core_request_data_finance.py::test_native_and_authoritative_dispatch_reopen_in_their_original_separate_locations",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_core_request_data_finance.py::test_fresh_native_management_keeps_its_authoritative_request_after_snapshot_reopen",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_core_request_data_finance.py::test_legacy_unknown_dispatch_stays_omitted_and_cannot_invent_entry_authority",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_crp3_management.py::test_actual_first_fill_and_fixed_stop_ack_create_only_the_filled_profile_genesis",
+      "kind": "failed",
+      "fingerprint": "21bda27612b9e7aed2f99aa919e94e77acfb5b4f91b2891cfdcdc3a2ac4ee921",
+      "lines": [
+       "E   ValueError: not enough values to unpack (expected 1, got 0)"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_crp3_management.py::test_actual_native_close_retains_transition_and_has_no_positive_terminal_view",
+      "kind": "failed",
+      "fingerprint": "c49dbb22ec31ea62be38eb8b0d57fa210ac9d62deb5e55a7e62fdffc1c2f0d11",
+      "lines": [
+       "E   ValueError: not enough values to unpack (expected 2, got 0)"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_crp3_management.py::test_actual_legacy_unbound_trace_never_defaults_a_management_version",
+      "kind": "failed",
+      "fingerprint": "3359519e3cbad63a42c1d271b13ad65674ad3184218cbbe0b98e89071d150495",
+      "lines": [
+       "E   AssertionError: assert Decimal('0') > 0",
+       "E    +  where Decimal('0') = CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantit",
+       "E    +    where CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0."
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_crp3_management.py::test_actual_delayed_fill_without_stop_ack_stays_unavailable_and_preserves_base",
+      "kind": "failed",
+      "fingerprint": "f5d843e16a63294382bc5b3b38e56b21ddd43284eb3abe81ef9aa465ebab9c31",
+      "lines": [
+       "E   Failed: DID NOT RAISE RunnerExecutionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_capture_flow.py::test_original_decision_precedes_acceptance_and_keeps_original_setup_fire_and_risk",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_capture_flow.py::test_initial_unfilled_source_and_actual_first_fill_source_remain_separate",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_capture_flow.py::test_total_job_source_usage_matches_public_native_collection_codec",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_capture_flow.py::test_tiny_independent_source_cap_refuses_before_any_native_acceptance",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_capture_flow.py::test_exact_first_decision_boundary_retains_real_source_and_native_error_prefix",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_capture_flow.py::test_close_seal_and_reopen_copy_episode_sources_and_original_financial_outputs",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_capture_flow.py::test_legacy_none_cap_keeps_sources_absent_and_omits_optional_episode_wire",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[before-base-cancel]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[before-base-deadline]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-base-cancel]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-base-deadline]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-stress-cancel]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_episode_source_stop.py::test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix[after-stress-deadline]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_actual_closed_financial_rows_use_registered_batch_and_original_accepted_spec",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_later_legacy_missing_spec_preserves_earlier_sealed_profile_and_native_finance",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_actual_closed_partial_with_live_native_entry_remainder_stays_unbound",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_processing_stop_after_actual_next_document_keeps_the_previous_sealed_financial_prefix[deadline]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_processing_stop_after_actual_next_document_keeps_the_previous_sealed_financial_prefix[cancel]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_financial_serialization_stays_within_original_byte_bound_and_retains_prior_seal",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_actual_full_worker_envelope_keeps_base_and_visible_failure_through_original_pipe[budget]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_bundle.py::test_actual_full_worker_envelope_keeps_base_and_visible_failure_through_original_pipe[binding]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_document.py::test_actual_original_closure_values_and_global_native_rows_are_copied_verbatim",
+      "kind": "failed",
+      "fingerprint": "3e9cd45c9c3b97b692d6406fd5bb756e4f33ec118f87ff04aacca589951ad541",
+      "lines": [
+       "E   IndexError: tuple index out of range"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_document.py::test_actual_pair_metadata_is_explicit_and_is_not_derived_from_profile",
+      "kind": "failed",
+      "fingerprint": "3e9cd45c9c3b97b692d6406fd5bb756e4f33ec118f87ff04aacca589951ad541",
+      "lines": [
+       "E   IndexError: tuple index out of range"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_document.py::test_original_profile_and_admitted_lifecycle_are_required_without_cross_pairing",
+      "kind": "failed",
+      "fingerprint": "3e9cd45c9c3b97b692d6406fd5bb756e4f33ec118f87ff04aacca589951ad541",
+      "lines": [
+       "E   IndexError: tuple index out of range"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_document.py::test_original_document_roundtrips_in_bundle_and_seal_without_a_completed_report",
+      "kind": "failed",
+      "fingerprint": "3e9cd45c9c3b97b692d6406fd5bb756e4f33ec118f87ff04aacca589951ad541",
+      "lines": [
+       "E   IndexError: tuple index out of range"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_financial_document.py::test_later_actual_episode_keeps_global_ledger_indices_separate_from_order_ordinals",
+      "kind": "failed",
+      "fingerprint": "7b5758de151e721b80c9aae501e55d932a26f852a34a4ecc784c5607a6909d95",
+      "lines": [
+       "E   ValueError: dispatch retains the replay clock's original clock domains",
+       "E   trader_lab.runner.RunnerExecutionError: dispatch retains the replay clock's original clock domains"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_driver.py::test_actual_t2_fill_and_pending_order_publish_different_g3_facts",
+      "kind": "failed",
+      "fingerprint": "eabf031cec9de8e65395588d3428d75af7d7745f594de2b3e3e9eb621718c331",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = GuardUpdate(seq=0, exch_ms=1791619202000, receipt_ms=1791619202000, scope='BTCUSDT', guard=<GuardName.FLAT: 'FLAT'>, holds=True).holds",
+       "E    +    where GuardUpdate(seq=0, exch_ms=1791619202000, receipt_ms=1791619202000, scope='BTCUSDT', guard=<GuardName.FLAT: 'FLAT'>, holds=True) = OriginalFeatureAtBoundary(before_event=(1791619202000000000, 1, 'CRYPTO_PERPETUAL', 'BTCUSDT', 2, 'USD_M'), source_ref='ephemeral-position:abb1bf9ce0902671812072e82d11cba751af41ba4ea82644e88b43616b6a9900', available_ns=1791619202000000000, event=GuardUp"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_driver.py::test_single_pass_retains_real_generated_fire_and_original_intent_before_input_failure[ordinary]",
+      "kind": "failed",
+      "fingerprint": "1bb8a0a8a01e86ffe8f17ca1695bc3b31f4f8ba6548534fa04951829a388daad",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = isinstance(ValueError('actual financial prefix reached its caller-admitted allocation'), LookupError)",
+       "E    +    where ValueError('actual financial prefix reached its caller-admitted allocation') = RunnerExecutionError('actual financial prefix reached its caller-admitted allocation').cause"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_driver.py::test_single_pass_retains_real_generated_fire_and_original_intent_before_input_failure[deadline]",
+      "kind": "failed",
+      "fingerprint": "ef2e54bbcc130e81d6e10e24996883ce77c5d8d518f1cc6c26ba8a5703dc157a",
+      "lines": [
+       "E   ValueError: actual financial prefix reached its caller-admitted allocation",
+       "E   trader_lab.runner.RunnerExecutionError: actual financial prefix reached its caller-admitted allocation"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_driver.py::test_single_pass_retains_real_generated_fire_and_original_intent_before_input_failure[cancel]",
+      "kind": "failed",
+      "fingerprint": "ef2e54bbcc130e81d6e10e24996883ce77c5d8d518f1cc6c26ba8a5703dc157a",
+      "lines": [
+       "E   ValueError: actual financial prefix reached its caller-admitted allocation",
+       "E   trader_lab.runner.RunnerExecutionError: actual financial prefix reached its caller-admitted allocation"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_lab_risk_unit.py::test_lr11_denominator_uses_actual_partial_fill_quantity_and_original_plan_prices",
+      "kind": "failed",
+      "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a",
+      "lines": [
+       "E   assert None is not None"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_close.py::test_owner_planner_native_close_and_public_protection_cleanup",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_close.py::test_original_management_source_seals_and_reopens_with_native_restart",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_close.py::test_legacy_document_omits_absent_management_source",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_close.py::test_earlier_actual_close_and_new_request_survive_stop_before_second_native_call[cancel]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_close.py::test_earlier_actual_close_and_new_request_survive_stop_before_second_native_call[deadline]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_close.py::test_real_financial_budget_refusal_keeps_completed_first_profile",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_close.py::test_partial_keeps_original_steps_at_actual_financial_budget_refusal",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_original_m15_rule_fire_produces_the_sole_original_intent_before_risk",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_generated_shell_uses_identical_original_risk_and_dispatch_on_actual_accounts",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_only_actual_native_entry_fill_and_stop_ack_create_versioned_management_source",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_actual_p4_refuses_unknown_quality_without_changing_original_samples",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_entry.py::test_original_processing_deadline_retains_completed_decisions_and_native_genesis",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_cancel_rechecks_the_flat_account_and_remaining_owned_entry",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_exact_original_cancel_request_follows_the_small_close_and_precedes_stop_cleanup",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_original_sealed_partial_episode_retains_prepared_intents_and_both_native_operations",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[cancel]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_actual_pending_cancel_stop_retains_the_close_and_original_remaining_protection[deadline]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_actual_pending_close_advances_at_declared_print_before_original_gtx_deadline",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_async_close_uses_original_book_liquidity_before_processing_new_trade_data",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_partial_close.py::test_queued_cancel_keeps_old_observation_and_identity_with_fresh_flat_p4_inputs",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_actual_closed_bar_channel_exit_uses_original_fill_and_factory",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_current_publication_retains_actual_missing_sources_and_original_observation_time",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_same_p4_approves_only_the_actual_owned_reduction_without_entry_context",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_kernel_refuses_a_different_trade_reference_without_native_mutation",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_current_boundary_refuses_an_earlier_real_bar_without_clock_rewrite",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_processing_deadline_retains_the_returned_answer_and_native_prefix",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_management_decision_codec_and_public_class_identity",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_entry_request_cannot_submit_a_management_decision_without_native_mutation",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_actual_original_fixed_stop_terminal_has_no_positive_management_view",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_queue_partial_and_stop_ack_leave_a_real_entry_before_its_actual_deadline",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_partial_remainder_uses_the_original_deadline_and_a_book_cannot_invent_more_fills",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_partial_exit_factory_orders_close_then_cancel_and_same_p4_approves_both",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_management_risk.py::test_original_p4_refuses_cancel_targeting_actual_protection_instead_of_entry",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_matched_finance.py::test_actual_fm2_prices_fees_and_original_arrival_are_booked_only_when_replay_reaches_them[T0]",
+      "kind": "failed",
+      "fingerprint": "6d1d2376219fd890ef1275bcdc54cc7ae6e54c5bd65926fc9d12d8826e764bf3",
+      "lines": [
+       "E   ValueError: T0/T1 requires its actual FM2 result and registered profile tier",
+       "E   trader_lab.runner.RunnerExecutionError: T0/T1 requires its actual FM2 result and registered profile tier"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_matched_finance.py::test_actual_fm2_prices_fees_and_original_arrival_are_booked_only_when_replay_reaches_them[T1]",
+      "kind": "failed",
+      "fingerprint": "6d1d2376219fd890ef1275bcdc54cc7ae6e54c5bd65926fc9d12d8826e764bf3",
+      "lines": [
+       "E   ValueError: T0/T1 requires its actual FM2 result and registered profile tier",
+       "E   trader_lab.runner.RunnerExecutionError: T0/T1 requires its actual FM2 result and registered profile tier"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_matched_finance.py::test_original_modeled_future_fill_does_not_change_the_next_real_pending_risk_projection",
+      "kind": "failed",
+      "fingerprint": "6d1d2376219fd890ef1275bcdc54cc7ae6e54c5bd65926fc9d12d8826e764bf3",
+      "lines": [
+       "E   ValueError: T0/T1 requires its actual FM2 result and registered profile tier",
+       "E   trader_lab.runner.RunnerExecutionError: T0/T1 requires its actual FM2 result and registered profile tier"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_matched_finance.py::test_unreached_original_match_and_missing_recorded_identity_remain_visible_errors",
+      "kind": "failed",
+      "fingerprint": "0383c7223c64d5b1784dde9e5d3c78fdbaa00cc91bc88fb0e90ce3d730eeb750",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'has not reached replay time'",
+       "E     Actual message: 'T0/T1 requires its actual FM2 result and registered profile tier'"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_matched_finance.py::test_original_closed_mark_bar_feeds_native_funding_with_separate_event_and_availability",
+      "kind": "failed",
+      "fingerprint": "6d1d2376219fd890ef1275bcdc54cc7ae6e54c5bd65926fc9d12d8826e764bf3",
+      "lines": [
+       "E   ValueError: T0/T1 requires its actual FM2 result and registered profile tier",
+       "E   trader_lab.runner.RunnerExecutionError: T0/T1 requires its actual FM2 result and registered profile tier"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[BASE]",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_real_ready_and_trigger_operands_compile_once_without_price_substitution[STRESS]",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_missing_original_mark_capture_keeps_real_closed_cash_without_shortfall",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_a_late_enable_cannot_treat_a_later_frame_as_the_original_arrival",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_foreign_commission_fact_needs_an_original_conversion",
+      "kind": "error",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[False]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_actual_management_close_preserves_future_mark_data_without_reporting_it[True]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[cancel]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_retained_base_trigger_mark_survives_original_stop_before_stress_book[deadline]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[cancel]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_completed_economic_source_is_retained_before_the_next_processing_stop[deadline]",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+       "E   AssertionError"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_shortfall_capture.py::test_actual_legacy_native_risk_and_financial_document_reopen_under_original_seal",
+      "kind": "failed",
+      "fingerprint": "975627c85ceac05f2483788bc7cb2d980a868a5c2810219bb20f93a51a2136fa",
+      "lines": [
+       "E   pydantic.errors.PydanticUserError: `TypeAdapter[<class 'trader_lab.finance.ReferenceFinanceSnapshot'>]` is not fully defined; you should define `<class 'trader_lab.finance.ReferenceFinanceSnapshot'>` and all referenced types, then call `.rebuild()` on the instance.",
+       "E",
+       "E   For further information visit https://errors.pydantic.dev/2.13/u/class-not-fully-defined"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[BASE]",
+      "kind": "failed",
+      "fingerprint": "aadfc7c9562c91dfad18f7d4eede52c0aa71f424a4443f9d8ce2310108076b26",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRI"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_ready_capture_keeps_the_original_frame_and_dispatch[STRESS]",
+      "kind": "failed",
+      "fingerprint": "8c7e3b989c30891a8fb36c9c5b6c1fe73aa65ff39bc4e986fca1bad7f7c09d71",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRI"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[BASE]",
+      "kind": "failed",
+      "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67",
+      "lines": [
+       "E   StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_actual_native_stop_child_capture_keeps_its_trigger_frame[STRESS]",
+      "kind": "failed",
+      "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67",
+      "lines": [
+       "E   StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_absent_native_frame_never_defaults_to_the_entry_or_child_fill",
+      "kind": "failed",
+      "fingerprint": "aadfc7c9562c91dfad18f7d4eede52c0aa71f424a4443f9d8ce2310108076b26",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRI"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-arrival]",
+      "kind": "failed",
+      "fingerprint": "aadfc7c9562c91dfad18f7d4eede52c0aa71f424a4443f9d8ce2310108076b26",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRI"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[0-trigger]",
+      "kind": "failed",
+      "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67",
+      "lines": [
+       "E   StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-arrival]",
+      "kind": "failed",
+      "fingerprint": "aadfc7c9562c91dfad18f7d4eede52c0aa71f424a4443f9d8ce2310108076b26",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRI"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[-1-trigger]",
+      "kind": "failed",
+      "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67",
+      "lines": [
+       "E   StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-arrival]",
+      "kind": "failed",
+      "fingerprint": "aadfc7c9562c91dfad18f7d4eede52c0aa71f424a4443f9d8ce2310108076b26",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRI"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[True-trigger]",
+      "kind": "failed",
+      "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67",
+      "lines": [
+       "E   StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-arrival]",
+      "kind": "failed",
+      "fingerprint": "aadfc7c9562c91dfad18f7d4eede52c0aa71f424a4443f9d8ce2310108076b26",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.BACKTEST: 'BACKTEST'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', purpose=<DispatchPurpose.PRIMARY: 'PRI"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_report_marks.py::test_every_capture_requires_its_independent_admitted_source_bytes[1-trigger]",
+      "kind": "failed",
+      "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67",
+      "lines": [
+       "E   StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_actual_generated_archive_channels_reach_worker_once_with_one_live_file_budget",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_generated_worker_retains_actual_base_prefix_and_finance_on_all_stops[deadline]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_generated_worker_retains_actual_base_prefix_and_finance_on_all_stops[cancel]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_generated_worker_retains_actual_base_prefix_and_finance_on_all_stops[error]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_malformed_later_archive_keeps_actual_first_prefix_and_closes_reader",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_generated_missing_installed_root_refuses_without_data_selected_fallback",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_generated_source_allocations_are_checked_before_any_event_file_read[archive_as]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_generated_source_allocations_are_checked_before_any_event_file_read[financial_bound]",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_generated_worker.py::test_actual_generated_partial_output_crosses_the_existing_bounded_pipe",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_finance.py::test_actual_fees_and_pending_exposure_feed_independent_next_risk_decisions",
+      "kind": "failed",
+      "fingerprint": "2198e6aa5a2742676616d9a1b1bb134751af4031b7f8850d41afe6b6394dcf8a",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal(",
+       "E    +    where CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0."
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_finance.py::test_original_funding_and_actual_stop_pnl_change_the_following_account",
+      "kind": "failed",
+      "fingerprint": "199be0be53c8f6cda44194f499e1158897de1d9ff1f376f400a54adc094dd3d3",
+      "lines": [
+       "E   AssertionError: assert Decimal('0E-11') < 0",
+       "E    +  where Decimal('0E-11') = CoreIncome(transaction_id='f31bb21bc1bd10c053f41e699eaf52f83ed8069d3171db41d278d0a6686018e9', amount=Decimal('0E-11'), utc_ns=1791619202000000000, income_type='FUNDING_FEE', model_version=2, calibration='UNCALIBRATED', mark_state=None, fill_count_at_income=0).amount"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_finance.py::test_financial_recording_reuses_existing_canonical_types_without_new_intents",
+      "kind": "failed",
+      "fingerprint": "7e0b69e7f7861586484d3525c90bccdee306f6c41127c0b41b437d449bc1b206",
+      "lines": [
+       "E   pydantic_core._pydantic_core.PydanticSerializationError: Pydantic serializer warnings:",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, VenueSteps]` - serialized value may not be as expected [field_name='venues', input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, StepsPending]` - serialized value may not be as expected [field_name='pending', input_value=mappingproxy({}), input_type=mappingproxy])",
+       "E     PydanticSerializationUnexpectedValue(Expected `dict[enum, B3Steps]` - serialized value may not be as expected [field_name='b3', input_value=mappingproxy({}), input_type=mappingproxy])"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_finance.py::test_source_failure_retains_actual_financial_prefix_and_completed_decisions",
+      "kind": "failed",
+      "fingerprint": "7cc30c70c878f8ac086b8bbd26b1fd91b17a641099ceaa64c8fc5677a276c872",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = all(<generator object test_source_failure_retains_actual_financial_prefix_and_completed_decisions.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_finance.py::test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_its_prefix[mono]",
+      "kind": "failed",
+      "fingerprint": "f1ddb3409798305de39824e13169bbb61e3f5613213ecdf6b5a125be745522a1",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal(",
+       "E    +    where CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0."
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_finance.py::test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_its_prefix[utc]",
+      "kind": "failed",
+      "fingerprint": "f1ddb3409798305de39824e13169bbb61e3f5613213ecdf6b5a125be745522a1",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal(",
+       "E    +    where CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0."
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_finance.py::test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_its_prefix[cancel]",
+      "kind": "failed",
+      "fingerprint": "f1ddb3409798305de39824e13169bbb61e3f5613213ecdf6b5a125be745522a1",
+      "lines": [
+       "E   AssertionError: assert ()",
+       "E    +  where () = CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal(",
+       "E    +    where CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0."
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_lifecycle.py::test_native_conditional_child_funding_and_posted_cash_form_one_actual_closed_quantity",
+      "kind": "failed",
+      "fingerprint": "97e62ba03741a5eaeaef5d3cf414f11afb505b760bad7f87f5c4998c6a5ced35",
+      "lines": [
+       "E   assert 0 == 1",
+       "E    +  where 0 = len(())",
+       "E    +    where () = ReferenceLifecyclePrefix(closed=(), open_episode=None, consumed_boundaries=6, issues=()).closed"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_lifecycle.py::test_open_entry_has_no_closed_r_candidate_and_unbound_history_stays_explicit",
+      "kind": "failed",
+      "fingerprint": "6edbd64b40b70a07270452020b49a4b25faab6745992958a71a4ae1d66f245db",
+      "lines": [
+       "E   assert None is not None",
+       "E    +  where None = ReferenceLifecyclePrefix(closed=(), open_episode=None, consumed_boundaries=3, issues=()).open_episode"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_lifecycle_order.py::test_original_funding_prefix_precedes_its_native_liquidation_in_the_same_public_call",
+      "kind": "failed",
+      "fingerprint": "1dcb7f6d12d5b4634949ee8152c545daeeda7569517464409290b1616c67bc23",
+      "lines": [
+       "E   AssertionError: assert 0 == 2",
+       "E    +  where 0 = len(())",
+       "E    +    where () = CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decima",
+       "E    +      where CoreSnapshot(profile=VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_lifecycle_order.py::test_missing_original_income_prefix_keeps_only_the_completed_pre_funding_entry",
+      "kind": "failed",
+      "fingerprint": "ad3ed5aa3bfb51883ead59cb189808fd0862155053892fde5065d4f57b107585",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = ReferenceLifecyclePrefix(closed=(), open_episode=None, consumed_boundaries=3, issues=('NATIVE_FUNDING_FILL_PREFIX_MISSING',)).open_episode"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_reference_lifecycle_order.py::test_later_missing_income_prefix_preserves_the_original_completed_episode",
+      "kind": "failed",
+      "fingerprint": "2f8589297ce9f648914f72a16dc73149dbfea2c980123e3481dc80cf220cf1df",
+      "lines": [
+       "E   assert 0 == 1",
+       "E    +  where 0 = len(())",
+       "E    +    where () = ReferenceLifecyclePrefix(closed=(), open_episode=None, consumed_boundaries=5, issues=()).closed"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[BACKTEST]",
+      "kind": "failed",
+      "fingerprint": "0e6b7c80556d7d594bfd144b0528bd2a1a69fb6190364546bf95b77d1dff4759",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E     Value error, quantity capability must be explicitly supplied [type=value_error, input_value={'profile_id': 'E10-PUBLI...GTX'>), 'latency_ns': 0}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_venue_data.py::test_original_approved_entry_and_stop_survive_core_snapshot_recovery[SIMULATION]",
+      "kind": "failed",
+      "fingerprint": "0e6b7c80556d7d594bfd144b0528bd2a1a69fb6190364546bf95b77d1dff4759",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E     Value error, quantity capability must be explicitly supplied [type=value_error, input_value={'profile_id': 'E10-PUBLI...GTX'>), 'latency_ns': 0}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

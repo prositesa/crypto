@@ -1,0 +1,54 @@
+{
+  "base": "3d15d510ad1b487a506860218d5e5c042cbae174",
+  "witness": "6ef34d743dd49bc6d469bbe29fac853b30fa15ac",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-GUARD-PUBLISHER-6EF3-B-XB-20261203.zip",
+  "archive_sha256": "e25662497661a9c50d10dda2e7a818ead129fb0caaa7df271244ce1f28c997d6",
+  "archive_member": "linux-gate/run-0001/pytest-B.log",
+  "archive_member_sha256": "078fcf3aff34dca7caffacf92add312ff436e5f08b0bb26f5b5e11b7bfe8223e",
+  "archive_member_lines": [
+    1418,
+    1440
+  ],
+  "node": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+  "first_visible_failure": "_observe_original_runtime_exit finally -> _retire_failed_test_graph aggregate workers_retired False",
+  "prior_body": "UNKNOWN; failing finally can replace an earlier observation error",
+  "measured_fixture_gap": "Manual negative-witness cleanup omitted the separate charter.get NativeReadOpener required by workers_retired",
+  "actual_channel_cleanup_order": [
+    "_stream_opener",
+    "_read_opener",
+    "_status_opener",
+    "_charter_opener"
+  ],
+  "affected_path": "tests/unit/service/test_default_paper_bootstrap.py",
+  "before_sha256": "adeba2f6fd7eb3807769effa2ce3a7c13d166efe94a415727bd02d4baacee1d5",
+  "after_sha256": "a0d3987a8958551ae96ccc13da2c6af2a4da070aff75731ad3e3608d2e6401a5",
+  "patch_sha256": "fce3838548c5bbc512761254841b3b641703583860b968e66a45e77b1baf450c",
+  "proof": {
+    "test_bootstrap_and_channel_bytes_equal_original_witness": true,
+    "whole_module_ast_equal_without_added_tuple_member": true,
+    "same_existing_owner_close_and_unchanged_retirement_guards": true
+  },
+  "checks": {
+    "compile": "PASS",
+    "dry_apply": {
+      "returncode": 0,
+      "stderr": ""
+    },
+    "strict_mypy": {
+      "status": "PASS",
+      "scope": "One shadowed test file with normal imports from exact 3d15d5",
+      "output": "Success: no issues found in 1 source file",
+      "returncode": 0,
+      "worktree_head_after": "3d15d510ad1b487a506860218d5e5c042cbae174"
+    },
+    "runtime": "UNRUN",
+    "ruff_lint": {
+      "status": "PASS",
+      "output": "All checks passed!"
+    },
+    "ruff_format": {
+      "status": "PASS",
+      "output": "1 file already formatted"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "source_commit": "1504de52f9bfaaaef4090ad539865361a44e08ea",
+  "classification": "CONSTRUCTOR_TRACE_ONLY_NOT_RUNTIME_MEASUREMENT",
+  "test": "test_enable_after_original_empty_daily_keeps_knowledge_and_old_prefix",
+  "immutable_inputs": {
+    "cycle_boundary_ms": 1792000800000,
+    "initial_host_utc_ns": 1792001200000000000,
+    "cached_pack_as_of_ms": 1792001200000,
+    "original_daily_knowledge_as_of_ms": 1792001200000,
+    "original_daily_source_prefix": "actual prefix before original empty DAILY plan; exact original source_tip_hash retained",
+    "offset_ns": 0
+  },
+  "after_one_ms": {
+    "host_utc_ns": 1792001200001000000,
+    "bootstrap_payload_knowledge_as_of_ms": 1792001200000,
+    "bootstrap_roster_observed_exchange_ms": 1792001200001,
+    "bootstrap_plan_and_output_at_utc_ns": 1792001200001000000,
+    "bootstrap_output_published_exchange_ms": 1792001200001,
+    "actual_start_started_exchange_ms": 1792001200001,
+    "actual_start_at_utc_ns": 1792001200001000000,
+    "cached_pack_as_of_ms": 1792001200000
+  },
+  "actual_predicates": {
+    "pool_visibility_cut": "pool.py479-486 uses CycleStartedRecordV3.started.exchange_ms, not pack.as_of",
+    "batch_eligibility": "daily_snapshots._batch/snapshot_entries: complete visible actual output prefix; max(knowledge_asof,published_exchange)<=START cut",
+    "knowledge_cut": "pool.py512-515 snapshot.as_of_ms<=cycle.pack.as_of_exch_ms",
+    "record_cut": "pool.py512-515 record.at_utc_ns<=cycle.start.at_utc_ns",
+    "physical_prefix": "cycle.prefix ends before actual START, so all selected bootstrap outputs precede START"
+  },
+  "source_evaluation": {
+    "visibility": "max(1792001200000,1792001200001) <= 1792001200001",
+    "knowledge": "1792001200000 <= 1792001200000",
+    "record": "1792001200001000000 <= 1792001200001000000",
+    "first_forecast_expected_to_reach_original_pool": true
+  },
+  "correction": "Earlier inference that +1ms publication was compared against cached pack.asof was disproved by actual existing Pool code. The +1ms control is retained exactly in source1504. No Pool or test-oracle workaround applied. Actual Linux outcomes remain UNRUN.",
+  "source_refs": [
+    "tests/unit/brain/record_builders.py:166",
+    "tests/unit/brain/test_original_timing_runtime.py:78",
+    "tests/unit/brain/test_original_window_producer.py:34",
+    "tests/unit/brain/test_hb1_actual_producers.py:282",
+    "src/trader/agent/brain/pool.py:479"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "base": "7da38294b9484d3c2494606e170fee78fd5436ca",
+  "candidate_manifest_sha256": "19b08ad8399b4684a5c7146497bef376a413f18abe88ec10113971c2920396ff",
+  "source_review": "SAME integrated CLOSED0 exactV4 then AST-equivalent format3",
+  "files": [
+    {
+      "path": "src/trader/store/connection.py",
+      "candidate_sha256": "9cd39d3254a79c8dad242b19f12257f1c757883aed2b3e9cb5144f343e288d74",
+      "actual_sha256": "5ca4417f9155dd64dbe9c2e29453ff8b93a382d9514555209c8bb9edb4d86d08",
+      "format_ast_equal": true
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "candidate_sha256": "185981a0f50e67b1443143d13cb3b470d869fc89e774506fe7e8723d86a304ee",
+      "actual_sha256": "dc0e157e0191f670574e291f01ac93c8292c5d8d729cac342fcdd38197527126",
+      "format_ast_equal": true
+    },
+    {
+      "path": "src/trader/adapters/paper/gap_replay.py",
+      "candidate_sha256": "2de43a772129628bc9ea8db22404e11932cb3283007b153dbd343d109a753196",
+      "actual_sha256": "2de43a772129628bc9ea8db22404e11932cb3283007b153dbd343d109a753196",
+      "format_ast_equal": true
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "candidate_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "actual_sha256": "3e3eddd25027473bf7935cbee01d4eec6b9b9855099a644c318a66352192d74c",
+      "format_ast_equal": true
+    },
+    {
+      "path": "tests/unit/paper/test_gap_reconstruction.py",
+      "candidate_sha256": "85730c50d3143b8586f101bd31d0b88a24128ab6090cf96da95a062c7cb215a6",
+      "actual_sha256": "e40a3b5bbdaa7adf14ffa1508e205ff31d0a1b2f165ec870cb4faf6d1f4e9c29",
+      "format_ast_equal": true
+    }
+  ],
+  "functional": "24 cases UNRUN; NativeGAP unsupported",
+  "static": {
+    "compile": {
+      "exit": 0,
+      "files": 5
+    },
+    "ruff": {
+      "exit": 0,
+      "files": 5
+    },
+    "format": {
+      "exit": 0,
+      "files": 5
+    },
+    "mypy": {
+      "exit": 0,
+      "files": 5,
+      "session": 91739
+    }
+  }
+}

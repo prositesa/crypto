@@ -1,0 +1,42 @@
+--- a/tests/integration/paper/test_ladder_activation.py
++++ b/tests/integration/paper/test_ladder_activation.py
+@@ -43,7 +43,7 @@
+ from trader_domain.guard_wire import GuardFacts
+ from trader_domain.live_ladder import LadderThresholds
+ from trader_domain.risk_evaluate import evaluate
+-from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_ports import AuditWriteError
+ from trader_domain.risk_records import CapitalAllocationChanged, RiskEventRecord
+ from trader_domain.risk_reservations import empty_ledger
+@@ -187,9 +187,9 @@
+         runtime.close()
+ 
+ 
+-def _collector(current: HandoffRig) -> RiskCollector:
++def _collector(current: HandoffRig, intent: TradeIntent) -> RiskCollector:
+     world, repository = current.world, current.durable.repository
+-    intent, policy, inputs = world.intents[0], world.policy, world.inputs
++    policy, inputs = world.policy, world.inputs
+     case: FamilyCase = (intent, inputs, world.limits, world.state, world.derived, policy)
+     assert inputs.live_authorization is not None
+     assert policy.guard is None or isinstance(policy.guard, GuardFacts)
+@@ -217,10 +217,16 @@
+ ) -> None:
+     with native_machine_risk(tmp_path) as current:
+         _install(current)
+-        repository, intent = current.durable.repository, current.world.intents[0]
++        repository = current.durable.repository
++        intent = TradeIntent.model_validate(
++            {
++                **current.world.intents[0].model_dump(mode="json"),
++                "sizing": {"basis": "RISK_FRACTION", "value": "0.0015"},
++            }
++        )
+         snapshot = repository.read(RiskBook.LIVE)
+         assert snapshot is not None
+-        packet = asyncio.run(_bounded(_collector(current).collect(intent, snapshot.stamp)))
++        packet = asyncio.run(_bounded(_collector(current, intent).collect(intent, snapshot.stamp)))
+         assert packet.policy is not None
+         assert packet.limits is not None
+         assert packet.stage_a is not None

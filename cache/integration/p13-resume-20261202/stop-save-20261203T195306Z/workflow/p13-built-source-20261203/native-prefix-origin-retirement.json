@@ -1,0 +1,15 @@
+{
+  "scope": "Remove ONLY two defining-origin exactclass predicates perexplicitRule5",
+  "path": "src/trader/store/audit_db.py",
+  "before_sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c",
+  "after_sha256": "dc43707d1f2fcd3d0e7f9d84f26981b971b8b9091a64873435f5f66fca1fc80f",
+  "AST": "AllothernodesEXACT",
+  "preserved": [
+    "writer.audit_observer_owned",
+    "unboundNativeWriter.audit_connection_is_owned(owner,writer) checks !closed+actualconnection+OSthread",
+    "schema/WAL/hash/debt/fullverifier/readsnapshot rules"
+  ],
+  "cause": "baselineShadowHeldWriter refusedbeforeanysink/FULL/cancel dueexactclass",
+  "runtime": "UNRUN",
+  "review": "PENDING_SAME_INTEGRATED"
+}

@@ -1,0 +1,88 @@
+{
+  "format": "AST_EQUIVALENT13_PASS",
+  "semantic_source_edits": [
+    "paper_eprocess source/test: future annotations for type-only names",
+    "PFS._apply_market_observation: dedent else after unconditional return; exact expected AST"
+  ],
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/feed.py",
+      "before_sha256": "430c7d562a0eb18cc1c1322c4f523cdfb86cf8ccbb4c98696acbafbb0c98bad3",
+      "after_sha256": "430c7d562a0eb18cc1c1322c4f523cdfb86cf8ccbb4c98696acbafbb0c98bad3",
+      "changed": false
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "13ed408405963dcd706d274ee9062a609e83f256f19327d632a6e68f8f72f612",
+      "after_sha256": "13ed408405963dcd706d274ee9062a609e83f256f19327d632a6e68f8f72f612",
+      "changed": false
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "before_sha256": "b5ca2ab74c33609595eae5f4965470144995bbf285f4b7300562835b616f876a",
+      "after_sha256": "b5ca2ab74c33609595eae5f4965470144995bbf285f4b7300562835b616f876a",
+      "changed": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "1954681ca97c25898629b849de767825877effa9d000128cb2feefce65cc5ab3",
+      "after_sha256": "89e2ad2b65765ce719ae634e58496251a3465947e49c28a978d14349534bf17e",
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_trade.py",
+      "before_sha256": "fb76b33f5317e221a66a01e2468b3e7dbaa9ad078246a83be9bb37b649ec4a5b",
+      "after_sha256": "86151b5a6086fde8ba53ae8e1d24ee134f27255f90b49d308c4cf31ac659d145",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/paper/test_feed_capture.py",
+      "before_sha256": "518b0a0d1997c0db5c44ee9cf67ce71e48043e1225d5825d3fde939b4ef1426f",
+      "after_sha256": "518b0a0d1997c0db5c44ee9cf67ce71e48043e1225d5825d3fde939b4ef1426f",
+      "changed": false
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_trade_capture.py",
+      "before_sha256": "1e89ee98240394c502cc9d0cdc07489af2b6f4a06cd5a32af329517c45d40892",
+      "after_sha256": "b0e34d889bb82e9ae65426de5e6da312b624dfece5137ad9502f7e9008800420",
+      "changed": true
+    },
+    {
+      "path": "src/trader_domain/calibration_reference.py",
+      "before_sha256": "c95a29e0b450dc584f0e569223643b0b4fa3927077cd8961abb2b36e15d6922c",
+      "after_sha256": "723e10253c47151d49872725e6caa3a2361e7ce36ba039bd92df9a4786486fac",
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_calibration_reference.py",
+      "before_sha256": "94f12854dc508a6a0151da34533fc96d3d33ad17a1bf5783dc50a14c3ef11947",
+      "after_sha256": "21e07f65e67af959530466377d97326c895e56571e9b10d4a7c56d99b138394c",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/domain/test_calibration_reference.py",
+      "before_sha256": "e557423ca5e1d083c5cdf5529dbaa9400396364bbfe9dcc36bbc49cc60d7c44b",
+      "after_sha256": "8adc862b6a0464ec73d1cab372161f13d69fbe9b775bf07c2281743cacdfa8ec",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_paper_calibration_reference.py",
+      "before_sha256": "a43fd11d6225a7a59f684ffa40273f27ab2a22e9d598fb6e60f18e3769a557b7",
+      "after_sha256": "80ccee1b5a1faf97f94529e00692e15851264d7012240105278874de2bb89567",
+      "changed": true
+    },
+    {
+      "path": "src/trader_domain/paper_eprocess.py",
+      "before_sha256": "164a794726a537375edb77fb726f4ef5c25a636e856fa17fa6bff872897136c4",
+      "after_sha256": "fa1dc540b76a6029f34e482e277c47193bae6d73cb93bc1568b8c680afcf0f20",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/domain/test_paper_eprocess.py",
+      "before_sha256": "86712030480680db1642a81f38f4c184bdccfdbe1c4a325f0d45f293b48b2280",
+      "after_sha256": "c1eee25d873704758fb82499b375a6d83b2581aa7c453b34311f57c1b83866b5",
+      "changed": true
+    }
+  ],
+  "functional_tests": "UNRUN"
+}

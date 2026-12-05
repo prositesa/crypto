@@ -1,0 +1,186 @@
+{
+ "fx3": {
+  "plans": {
+   "pln_0HGQBTTT1TRFZDEY2S7JFEZF5J": "PUMP_REDUCE",
+   "pln_F83M5X0S22DTBX9Q85TE9C9BK7": "PUMP_LONG"
+  },
+  "shapes": {
+   "BTC_SHOCK": {
+    "decision_hash": "94f617f6e93d843e5762c5054a55742cf4f8eb71c75d0e34063cc64626d6df49",
+    "decisions": [
+     [
+      3338,
+      "pln_0HGQBTTT1TRFZDEY2S7JFEZF5J",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ],
+     [
+      3338,
+      "pln_F83M5X0S22DTBX9Q85TE9C9BK7",
+      "SKIP",
+      "G6_BTC_SHOCK",
+      "rv_test",
+      "as_test"
+     ]
+    ],
+    "events": 8378,
+    "t_ms": [
+     40176,
+     40176
+    ]
+   },
+   "RAMP": {
+    "decision_hash": "1b090388e8128c8d55823d378aee41b8c4c9e393de77f4d71f2cda37df410ae7",
+    "decisions": [
+     [
+      2838,
+      "pln_0HGQBTTT1TRFZDEY2S7JFEZF5J",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ],
+     [
+      2838,
+      "pln_F83M5X0S22DTBX9Q85TE9C9BK7",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ]
+    ],
+    "events": 5599,
+    "t_ms": [
+     55241,
+     55241
+    ]
+   },
+   "SPIKE_REVERT_2S": {
+    "decision_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "decisions": [],
+    "events": 2237,
+    "t_ms": []
+   },
+   "SPIKE_REVERT_2S_HOT": {
+    "decision_hash": "45c20cb030fa3819406e0821b9a4727f45e34bf2a329c8176e62166a775853f5",
+    "decisions": [
+     [
+      1485,
+      "pln_0HGQBTTT1TRFZDEY2S7JFEZF5J",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ],
+     [
+      1485,
+      "pln_F83M5X0S22DTBX9Q85TE9C9BK7",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ]
+    ],
+    "events": 3174,
+    "t_ms": [
+     40101,
+     40101
+    ]
+   },
+   "STEP": {
+    "decision_hash": "0cb4afc79b4054edcd2f4c2e2284e5dc24cb2c51e19252323bc4a5a63c3c2ebf",
+    "decisions": [
+     [
+      1527,
+      "pln_0HGQBTTT1TRFZDEY2S7JFEZF5J",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ],
+     [
+      1527,
+      "pln_F83M5X0S22DTBX9Q85TE9C9BK7",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ]
+    ],
+    "events": 4777,
+    "t_ms": [
+     40176,
+     40176
+    ]
+   },
+   "STEP_IN_WARMUP": {
+    "decision_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "decisions": [],
+    "events": 4457,
+    "t_ms": []
+   },
+   "THIN_BOOK_PUMP": {
+    "decision_hash": "f24ead5b33004335417c26e379f9185e1484f2d8040f05544f46c27a3ad030f2",
+    "decisions": [
+     [
+      1353,
+      "pln_0HGQBTTT1TRFZDEY2S7JFEZF5J",
+      "FIRE",
+      "",
+      "rv_test",
+      "as_test"
+     ],
+     [
+      1353,
+      "pln_F83M5X0S22DTBX9Q85TE9C9BK7",
+      "SKIP",
+      "G7_LIQUIDITY",
+      "rv_test",
+      "as_test"
+     ]
+    ],
+    "events": 3045,
+    "t_ms": [
+     40175,
+     40175
+    ]
+   },
+   "THIN_BOOK_WIDE": {
+    "decision_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "decisions": [],
+    "events": 3045,
+    "t_ms": []
+   }
+  }
+ },
+ "gt01": {
+  "decision_hash": "0cc6853004fca129a8a4c301857660a94ccf156e21eda29cff8d05ee438b951d",
+  "decisions": [
+   [
+    97,
+    "pln_0E53BBZ69NJNGNJ270BC8NHXRD",
+    "FIRE",
+    "",
+    "rv_test",
+    "as_test"
+   ],
+   [
+    175,
+    "pln_G2P5S413KB4HNEE94H7HBFBMH5",
+    "FIRE",
+    "",
+    "rv_test",
+    "as_test"
+   ]
+  ],
+  "events": 194
+ },
+ "gt09": {
+  "decision_hash": "3d4ccc7f3d5892f16c8b40e957a5b1e404376fca786c7bd2957cfe1ff36d7ef4",
+  "decisions": 43,
+  "fires": 23
+ },
+ "label": "SYNTHETIC (FX-3, G-T09) and CAPTURED (G-T01); the oracle's decisions only"
+}

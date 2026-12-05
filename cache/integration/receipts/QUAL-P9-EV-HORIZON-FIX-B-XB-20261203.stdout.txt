@@ -1,0 +1,706 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/unit/brain/test_prospective_expectancy.py tests/unit/brain/test_prospective_expectancy_horizon.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+..........F.F............................................F.............. [ 22%]
+......................................F................................. [ 26%]
+F...............................F....................................... [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+............F........................................................... [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+......................................F..F.............................. [ 62%]
+.............F.......................................................... [ 66%]
+........................................................................ [ 70%]
+.....................FF................................................. [ 75%]
+.................................F...................................... [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+FFFFFFFFF............F.................                                  [100%]
+=================================== FAILURES ===================================
+________ test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN] _________
+tests/architecture/test_import_contracts.py:175: in test_every_contract_names_its_rule_when_broken
+    assert guidance.strip(), "a broken contract must tell the developer which rule it protects"
+E   AssertionError: a broken contract must tell the developer which rule it protects
+E   assert ''
+E    +  where '' = <built-in method strip of str object at 0x7023fda01868>()
+E    +    where <built-in method strip of str object at 0x7023fda01868> = ''.strip
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:183: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 942 files, 10230 dependencies.
+E     ---------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle KEPT
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database KEPT
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans BROKEN
+E     AR-P-11: position management imports only its own package and L0 ports KEPT
+E     AR-P-12: tape ingestion imports only its own package and L0 ports KEPT
+E     AR-P-14: learning uses L0 ports and the existing Store, bus and configuration KEPT
+E     
+E     Contracts: 34 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-P-10: only the service composes intelligence and plans
+E     ---------------------------------------------------------
+E     
+E     trader.learn.lab.model_channel is not allowed to import trader.intel.chronos_client:
+E     
+E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.chronos_client (l.21)
+E     
+E     
+E     trader.learn.lab.runtime is not allowed to import trader.intel.chronos_client:
+E     
+E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.chronos_client (l.21)
+E     
+E     
+E     trader.learn.lab.model_channel is not allowed to import trader.intel.chronos_cycle:
+E     
+E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.chronos_cycle (l.22)
+E     
+E     
+E     trader.learn.lab.runtime is not allowed to import trader.intel.chronos_cycle:
+E     
+E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.chronos_cycle (l.22)
+E     
+E     
+E     trader.learn.lab.model_channel is not allowed to import trader.intel.model_client:
+E     
+E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.model_client (l.29)
+E     
+E     
+E     trader.learn.lab.runtime is not allowed to import trader.intel.model_client:
+E     
+E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.model_client (l.29)
+E     
+E     
+E     trader.learn.lab.model_channel is not allowed to import trader.intel.news_sentiment:
+E     
+E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.news_sentiment (l.30)
+E     
+E     
+E     trader.learn.lab.runtime is not allowed to import trader.intel.news_sentiment:
+E     
+E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)
+E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)
+E         trader.sys.service.model_channel -> trader.intel.news_sentiment (l.30)
+E     
+E     
+E     OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'BROKEN', 'AR-P-11: position management imports only its own package and L0 ports': 'KEPT', 'AR-P-12: tape ingestion imports only its own package and L0 ports': 'KEPT', 'AR-P-14: learning uses L0 ports and the existing Store, bus and configuration': 'KEPT'}, files=942, edges=10230, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 942 files, 10230 dependencies.\n---------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans BROKEN\nAR-P-11: position management imports only its own package and L0 ports KEPT\nAR-P-12: tape ingestion imports only its own package and L0 ports KEPT\nAR-P-14: learning uses L0 ports and the existing Store, bus and configuration KEPT\n\nContracts: 34 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-10: only the service composes intelligence and plans\n---------------------------------------------------------\n\ntrader.learn.lab.model_channel is not allowed to import trader.intel.chronos_client:\n\n-   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.chronos_client (l.21)\n\n\ntrader.learn.lab.runtime is not allowed to import trader.intel.chronos_client:\n\n-   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.chronos_client (l.21)\n\n\ntrader.learn.lab.model_channel is not allowed to import trader.intel.chronos_cycle:\n\n-   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.chronos_cycle (l.22)\n\n\ntrader.learn.lab.runtime is not allowed to import trader.intel.chronos_cycle:\n\n-   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.chronos_cycle (l.22)\n\n\ntrader.learn.lab.model_channel is not allowed to import trader.intel.model_client:\n\n-   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.model_client (l.29)\n\n\ntrader.learn.lab.runtime is not allowed to import trader.intel.model_client:\n\n-   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.model_client (l.29)\n\n\ntrader.learn.lab.model_channel is not allowed to import trader.intel.news_sentiment:\n\n-   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.news_sentiment (l.30)\n\n\ntrader.learn.lab.runtime is not allowed to import trader.intel.news_sentiment:\n\n-   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)\n    trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)\n    trader.sys.service.model_channel -> trader.intel.news_sentiment (l.30)\n\n\nOP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+_ test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service _
+tests/architecture/test_import_contracts.py:445: in test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+    assert any(
+E   AssertionError: trader.simulation
+E   assert False
+E    +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x7023f7b17d30>)
+_ test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin _
+tests/architecture/test_import_contracts.py:702: in test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin
+    assert set(contract["source_modules"]) == {
+E   AssertionError: assert {'trader.plans', 'trader.recon', 'trader.marketdata', 'trader.tools', 'trader.execution', 'trader.sys', 'trader.adapters', 'trader.learn', 'trader.obs', 'trader.positions', 'trader.store', 'trader.risk', 'trader.intel', 'trader.agent', 'trader.labdata', 'trader.bus', 'trader.config'} == {'trader.recon', 'trader.marketdata', 'trader.positions', 'trader.execution', 'trader.sys', 'trader.adapters', 'trader.learn', 'trader.plans', 'trader.intel', 'trader.agent', 'trader.tools', 'trader.obs', 'trader.store', 'trader.risk', 'trader.bus', 'trader.config'}
+E     
+E     Extra items in the left set:
+E     'trader.labdata'
+E     
+E     Full diff:
+E       {
+E           'trader.adapters',
+E           'trader.agent',
+E           'trader.bus',
+E           'trader.config',
+E           'trader.execution',
+E           'trader.intel',
+E     +     'trader.labdata',
+E           'trader.learn',
+E           'trader.marketdata',
+E           'trader.obs',
+E           'trader.plans',
+E           'trader.positions',
+E           'trader.recon',
+E           'trader.risk',
+E           'trader.store',
+E           'trader.sys',
+E           'trader.tools',
+E       }
+_____ test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier ______
+tests/architecture/test_import_contracts.py:1038: in test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+    assert any(
+E   AssertionError: trader.simulation
+E   assert False
+E    +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x7023f7b17e20>)
+__ test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container ___
+tests/architecture/test_import_contracts_sb.py:65: in test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container
+    assert unbound == CONTAINERS
+E   AssertionError: assert {'trader.admin', 'trader.adapters', 'trader.simulation', 'trader.adapters.base', 'trader'} == frozenset({'trader', 'trader.adapters.base', 'trader.admin', 'trader.adapters'})
+E     
+E     Extra items in the left set:
+E     'trader.simulation'
+E     
+E     Full diff:
+E     - frozenset({
+E     + {
+E           'trader',
+E           'trader.adapters',
+E           'trader.adapters.base',
+E           'trader.admin',
+E     - })
+E     +     'trader.simulation',
+E     + }
+______ test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures ______
+tests/architecture/test_plans_static.py:482: in test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+    assert findings == [], "\n".join(row.render() for row in findings)
+E   AssertionError: src/trader/positions/manager.py:166 [PLN-5] TradeIntent constructed outside its exact homes
+E     src/trader/positions/manager.py:470 [PLN-5] TradeIntent constructed outside its exact homes
+E   assert [Violation(path='src/trader/positions/manager.py', line=166, rule='PLN-5', detail='TradeIntent constructed outside its exact homes'), Violation(path='src/trader/positions/manager.py', line=470, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')] == []
+E     
+E     Left contains 2 more items, first extra item: Violation(path='src/trader/positions/manager.py', line=166, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     Violation(
+E     +         path='src/trader/positions/manager.py',
+E     +         line=166,
+E     +         rule='PLN-5',
+E     +         detail='TradeIntent constructed outside its exact homes',
+E     +     ),
+E     +     Violation(
+E     +         path='src/trader/positions/manager.py',
+E     +         line=470,
+E     +         rule='PLN-5',
+E     +         detail='TradeIntent constructed outside its exact homes',
+E     +     ),
+E     + ]
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+tests/architecture/test_tripwires.py:377: in test_every_text_open_and_decode_names_utf8
+    assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E   AssertionError: assert ['src/trader/sys/service/model_channel.py:561 [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'] == []
+E     
+E     Left contains one more item: 'src/trader/sys/service/model_channel.py:561 [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/sys/service/model_channel.py:561 [ENC-2] os.fdopen(): mode is '
+E     +     'not a literal and no encoding is given',
+E     + ]
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+tests/architecture/test_tripwires.py:407: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   AssertionError: assert ['src/trader/learn/lab/model_channel.py:13 [SCOPE-NET] imports selectors', 'src/trader/learn/lab/process.py:14 [SCOPE-NET] imports selectors', 'src/trader/sys/service/model_channel.py:15 [SCOPE-NET] imports socket', 'src/trader/sys/service/model_channel.py:265 [SCOPE-NET] calls sock_connect', 'src/trader/sys/service/model_channel.py:277 [SCOPE-NET] calls sock_sendall', 'src/trader/sys/service/model_channel.py:317 [SCOPE-NET] calls sock_sendall'] == []
+E     
+E     Left contains 6 more items, first extra item: 'src/trader/learn/lab/model_channel.py:13 [SCOPE-NET] imports selectors'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/learn/lab/model_channel.py:13 [SCOPE-NET] imports selectors',
+E     +     'src/trader/learn/lab/process.py:14 [SCOPE-NET] imports selectors',
+E     +     'src/trader/sys/service/model_channel.py:15 [SCOPE-NET] imports socket',
+E     +     'src/trader/sys/service/model_channel.py:265 [SCOPE-NET] calls '
+E     +     'sock_connect',
+E     +     'src/trader/sys/service/model_channel.py:277 [SCOPE-NET] calls '
+E     +     'sock_sendall',
+E     +     'src/trader/sys/service/model_channel.py:317 [SCOPE-NET] calls '
+E     +     'sock_sendall',
+E     + ]
+_______________ test_packages_that_a_later_phase_owns_are_empty ________________
+tests/architecture/test_tripwires.py:1322: in test_packages_that_a_later_phase_owns_are_empty
+    assert _render(findings) == []
+E   AssertionError: assert ['trader/simulation/recorded.py:1 [SCOPE-EMPTY] module in an empty package'] == []
+E     
+E     Left contains one more item: 'trader/simulation/recorded.py:1 [SCOPE-EMPTY] module in an empty package'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'trader/simulation/recorded.py:1 [SCOPE-EMPTY] module in an empty package',
+E     + ]
+__ test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions] __
+tests/architecture/test_tripwires.py:3804: in test_pure_url_parsing_stays_available_at_the_l0_boundary
+    assert scan_scope_law(ast.parse(source), f"src/{package}/parse_fixture.py") == []
+E   assert [Violation(path='src/trader/positions/parse_fixture.py', line=2, rule='SCOPE-URL', detail="literal 'https://example.test/path'")] == []
+E     
+E     Left contains one more item: Violation(path='src/trader/positions/parse_fixture.py', line=2, rule='SCOPE-URL', detail="literal 'https://example.test/path'")
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     Violation(
+E     +         path='src/trader/positions/parse_fixture.py',
+E     +         line=2,
+E     +         rule='SCOPE-URL',
+E     +         detail="literal 'https://example.test/path'",
+E     +     ),
+E     + ]
+___ test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata] ___
+tests/architecture/test_tripwires.py:3804: in test_pure_url_parsing_stays_available_at_the_l0_boundary
+    assert scan_scope_law(ast.parse(source), f"src/{package}/parse_fixture.py") == []
+E   assert [Violation(path='src/trader/labdata/parse_fixture.py', line=2, rule='SCOPE-URL', detail="literal 'https://example.test/path'")] == []
+E     
+E     Left contains one more item: Violation(path='src/trader/labdata/parse_fixture.py', line=2, rule='SCOPE-URL', detail="literal 'https://example.test/path'")
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     Violation(
+E     +         path='src/trader/labdata/parse_fixture.py',
+E     +         line=2,
+E     +         rule='SCOPE-URL',
+E     +         detail="literal 'https://example.test/path'",
+E     +     ),
+E     + ]
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader/labdata/recorded_batches.py:413 [VEN-1] unlisted branch in reconcile_recorded_bars', 'src/trader/labdata/recorded_batches.py:1124 [VEN-1] unlisted branch in _ratio', 'src/trader/labdata/recorded_batches.py:1207 [VEN-1] unlisted branch in _json_rows', 'src/trader/labdata/rest_backfill.py:267 [VEN-1] unlisted branch in FundingGap.__post_init__', 'src/trader_lab/finance.py:211 [VEN-1] unlisted branch in ReferenceFinanceInput.__post_init__'] == []
+E     
+E     Left contains 5 more items, first extra item: 'src/trader/labdata/recorded_batches.py:413 [VEN-1] unlisted branch in reconcile_recorded_bars'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/labdata/recorded_batches.py:413 [VEN-1] unlisted branch in '
+E     +     'reconcile_recorded_bars',
+E     +     'src/trader/labdata/recorded_batches.py:1124 [VEN-1] unlisted branch in '
+E     +     '_ratio',
+E     +     'src/trader/labdata/recorded_batches.py:1207 [VEN-1] unlisted branch in '
+E     +     '_json_rows',
+E     +     'src/trader/labdata/rest_backfill.py:267 [VEN-1] unlisted branch in '
+E     +     'FundingGap.__post_init__',
+E     +     'src/trader_lab/finance.py:211 [VEN-1] unlisted branch in '
+E     +     'ReferenceFinanceInput.__post_init__',
+E     + ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader/tools/gateway.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader/tools/gateway.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader/tools/gateway.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader/agent/scheduler.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader/agent/scheduler.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader/agent/scheduler.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tools.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tools.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader_harness/providers/claude/tools.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader_harness/providers/claude/tools.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader_harness/providers/claude/tools.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json'), Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')] == [Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     At index 0 diff: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json') != Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')
+E     Left contains one more item: Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')
+E     
+E     Full diff:
+E       [
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E           Violation(
+E               path='src/trader_shim/server.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader_shim/server.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader_shim/server.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader/config/loader.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader/config/loader.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader/config/loader.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader_ctl/limits.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader_ctl/limits.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader_ctl/limits.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader/risk/engine.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader/risk/engine.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader/risk/engine.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader/learn/governance.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader/learn/governance.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader/learn/governance.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py] _
+tests/architecture/test_working_limits_writers.py:1005: in test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists
+    assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E   AssertionError: assert [Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')] == [Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E     
+E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')
+E     
+E     Full diff:
+E       [
+E           Violation(
+E               path='src/trader_domain/risk_evaluate.py',
+E               line=9,
+E               rule='WLW-1',
+E               detail='set_risk_per_trade: copies working by model_copy',
+E           ),
+E           Violation(
+E               path='src/trader_domain/risk_evaluate.py',
+E               line=10,
+E               rule='WLW-3',
+E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E           ),
+E           Violation(
+E               path='src/trader_domain/risk_evaluate.py',
+E               line=11,
+E               rule='WLW-2',
+E               detail='set_risk_per_trade: names working as a string',
+E           ),
+E     +     Violation(
+E     +         path='src/trader_lab/risk_source.py',
+E     +         line=72,
+E     +         rule='WLW-3',
+E     +         detail='_aggregate: reaches RiskState.model_validate_json',
+E     +     ),
+E       ]
+____________________ test_only_r8_writes_the_working_limits ____________________
+tests/architecture/test_working_limits_writers.py:1127: in test_only_r8_writes_the_working_limits
+    assert [finding.render() for finding in findings] == []
+E   AssertionError: assert ['src/trader_lab/risk_source.py:72 [WLW-3] _aggregate: reaches RiskState.model_validate_json'] == []
+E     
+E     Left contains one more item: 'src/trader_lab/risk_source.py:72 [WLW-3] _aggregate: reaches RiskState.model_validate_json'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_lab/risk_source.py:72 [WLW-3] _aggregate: reaches '
+E     +     'RiskState.model_validate_json',
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+FAILED tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin
+FAILED tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+FAILED tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container
+FAILED tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+FAILED tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions]
+FAILED tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata]
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits
+23 failed, 1600 passed in 800.01s (0:13:20)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T13:50:48.311637+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 382688, "steps": {"snapshot": {"exit": 0, "seconds": 66.6, "tail": "{\"files\": 3025, \"directories\": 217, \"skipped\": 0}", "files": 3025, "directories": 217, "skipped": 0}, "install": {"exit": 0, "seconds": 4.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 804.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 23, "passed": 1600}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]", "kind": "failed", "fingerprint": "6f06cf9fa54bbdaa3c7cb2a4b9f6b9889bdf2699ea1da6501b8b71bc5243da32", "lines": ["E   AssertionError: a broken contract must tell the developer which rule it protects", "E   assert ''", "E    +  where '' = <built-in method strip of str object at 0x?>()", "E    +    where <built-in method strip of str object at 0x?> = ''.strip"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "3725399638b560ae8178a61fca39a3140267ce8f6cf4a4a9c18d11ec31b5f6db", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 942 files, 10230 dependencies.", "E     ---------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle KEPT", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database KEPT", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans BROKEN", "E     AR-P-11: position management imports only its own package and L0 ports KEPT", "E     AR-P-12: tape ingestion imports only its own package and L0 ports KEPT", "E     AR-P-14: learning uses L0 ports and the existing Store, bus and configuration KEPT", "E", "E     Contracts: 34 kept, 1 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-P-10: only the service composes intelligence and plans", "E     ---------------------------------------------------------", "E", "E     trader.learn.lab.model_channel is not allowed to import trader.intel.chronos_client:", "E", "E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)", "E         trader.sys.service.model_channel -> trader.intel.chronos_client (l.21)", "E", "E", "E     trader.learn.lab.runtime is not allowed to import trader.intel.chronos_client:", "E", "E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)", "E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)", "E         trader.sys.service.model_channel -> trader.intel.chronos_client (l.21)", "E", "E", "E     trader.learn.lab.model_channel is not allowed to import trader.intel.chronos_cycle:", "E", "E     -   trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)", "E         trader.sys.service.model_channel -> trader.intel.chronos_cycle (l.22)", "E", "E", "E     trader.learn.lab.runtime is not allowed to import trader.intel.chronos_cycle:", "E", "E     -   trader.learn.lab.runtime -> trader.learn.lab.model_channel (l.17)", "E         trader.learn.lab.model_channel -> trader.sys.service.model_channel (l.29)", "E         trader.sys.service.model_channel -> trader.intel.chronos_cycle (l.22)", "E"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service", "kind": "failed", "fingerprint": "7ceff8c469e8ee4e9fb65b0a398b9414f93717924532ce265172237c1469d9e6", "lines": ["E   AssertionError: trader.simulation", "E   assert False", "E    +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin", "kind": "failed", "fingerprint": "fff4dbc15354b7624024cb52bf9132e49e8777ced43958b46a94f718dadcf06a", "lines": ["E   AssertionError: assert {'trader.plans', 'trader.recon', 'trader.marketdata', 'trader.tools', 'trader.execution', 'trader.sys', 'trader.adapters', 'trader.learn', 'trader.obs', 'trader.positions', 'trader.store', 'trader.risk', 'trader.intel', 'trader.agent', 'trader.labdata', 'trader.bus', 'trader.config'} == {'trader.recon', 'trader.marketdata', 'trader.positions', 'trader.execution', 'trader", "E", "E     Extra items in the left set:", "E     'trader.labdata'", "E", "E     Full diff:", "E       {", "E           'trader.adapters',", "E           'trader.agent',", "E           'trader.bus',", "E           'trader.config',", "E           'trader.execution',", "E           'trader.intel',", "E     +     'trader.labdata',", "E           'trader.learn',", "E           'trader.marketdata',", "E           'trader.obs',", "E           'trader.plans',", "E           'trader.positions',", "E           'trader.recon',", "E           'trader.risk',", "E           'trader.store',", "E           'trader.sys',", "E           'trader.tools',", "E       }"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier", "kind": "failed", "fingerprint": "9879b214f2afb23ddbfa2b52e1bc24ee587e5b543e92e44065ed6458d81472cd", "lines": ["E   AssertionError: trader.simulation", "E   assert False", "E    +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container", "kind": "failed", "fingerprint": "634e0206aad80a8647a3d09ea3e94912f6ef4248211eb8e0054ed1193b338742", "lines": ["E   AssertionError: assert {'trader.admin', 'trader.adapters', 'trader.simulation', 'trader.adapters.base', 'trader'} == frozenset({'trader', 'trader.adapters.base', 'trader.admin', 'trader.adapters'})", "E", "E     Extra items in the left set:", "E     'trader.simulation'", "E", "E     Full diff:", "E     - frozenset({", "E     + {", "E           'trader',", "E           'trader.adapters',", "E           'trader.adapters.base',", "E           'trader.admin',", "E     - })", "E     +     'trader.simulation',", "E     + }"]}, {"id": "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures", "kind": "failed", "fingerprint": "c87206c90fc70042b7521ed87eb93b6a8a897c03a71c1307ed4d7f681ffc9c09", "lines": ["E   AssertionError: src/trader/positions/manager.py:N [PLN-5] TradeIntent constructed outside its exact homes", "E     src/trader/positions/manager.py:N [PLN-5] TradeIntent constructed outside its exact homes", "E   assert [Violation(path='src/trader/positions/manager.py', line=166, rule='PLN-5', detail='TradeIntent constructed outside its exact homes'), Violation(path='src/trader/positions/manager.py', line=470, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')] == []", "E", "E     Left contains 2 more items, first extra item: Violation(path='src/trader/positions/manager.py', line=166, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     Violation(", "E     +         path='src/trader/positions/manager.py',", "E     +         line=166,", "E     +         rule='PLN-5',", "E     +         detail='TradeIntent constructed outside its exact homes',", "E     +     ),", "E     +     Violation(", "E     +         path='src/trader/positions/manager.py',", "E     +         line=470,", "E     +         rule='PLN-5',", "E     +         detail='TradeIntent constructed outside its exact homes',", "E     +     ),", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "93a194da8f81425439d0c7deefb1c1cde9857dd0771fa0ee4a1aeacaa4f3724f", "lines": ["E   AssertionError: assert ['src/trader/sys/service/model_channel.py:N [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'] == []", "E", "E     Left contains one more item: 'src/trader/sys/service/model_channel.py:N [ENC-2] os.fdopen(): mode is not a literal and no encoding is given'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/sys/service/model_channel.py:N [ENC-2] os.fdopen(): mode is '", "E     +     'not a literal and no encoding is given',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "44802a064c1ca3eac0f8a78107da003fa8762ebb015da33c564d50c18a7ba637", "lines": ["E   AssertionError: assert ['src/trader/learn/lab/model_channel.py:N [SCOPE-NET] imports selectors', 'src/trader/learn/lab/process.py:N [SCOPE-NET] imports selectors', 'src/trader/sys/service/model_channel.py:N [SCOPE-NET] imports socket', 'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls sock_connect', 'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls sock_sendall', 'src/tra", "E", "E     Left contains 6 more items, first extra item: 'src/trader/learn/lab/model_channel.py:N [SCOPE-NET] imports selectors'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/learn/lab/model_channel.py:N [SCOPE-NET] imports selectors',", "E     +     'src/trader/learn/lab/process.py:N [SCOPE-NET] imports selectors',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] imports socket',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_connect',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_sendall',", "E     +     'src/trader/sys/service/model_channel.py:N [SCOPE-NET] calls '", "E     +     'sock_sendall',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty", "kind": "failed", "fingerprint": "22b7e18845327d203d150df8b0487c9cc21afc0418faf3ab46601995d3a38628", "lines": ["E   AssertionError: assert ['trader/simulation/recorded.py:N [SCOPE-EMPTY] module in an empty package'] == []", "E", "E     Left contains one more item: 'trader/simulation/recorded.py:N [SCOPE-EMPTY] module in an empty package'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'trader/simulation/recorded.py:N [SCOPE-EMPTY] module in an empty package',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions]", "kind": "failed", "fingerprint": "a3415e0ca4dc8e219fb02e758ffff43a5e73d8eca4905e8bd39745b193b3ed93", "lines": ["E   assert [Violation(path='src/trader/positions/parse_fixture.py', line=2, rule='SCOPE-URL', detail=\"literal 'https://example.test/path'\")] == []", "E", "E     Left contains one more item: Violation(path='src/trader/positions/parse_fixture.py', line=2, rule='SCOPE-URL', detail=\"literal 'https://example.test/path'\")", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     Violation(", "E     +         path='src/trader/positions/parse_fixture.py',", "E     +         line=2,", "E     +         rule='SCOPE-URL',", "E     +         detail=\"literal 'https://example.test/path'\",", "E     +     ),", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata]", "kind": "failed", "fingerprint": "cd295390344ace4bc5bb486e782e06c67f1c286c4206d5994347d4146b3dfd1e", "lines": ["E   assert [Violation(path='src/trader/labdata/parse_fixture.py', line=2, rule='SCOPE-URL', detail=\"literal 'https://example.test/path'\")] == []", "E", "E     Left contains one more item: Violation(path='src/trader/labdata/parse_fixture.py', line=2, rule='SCOPE-URL', detail=\"literal 'https://example.test/path'\")", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     Violation(", "E     +         path='src/trader/labdata/parse_fixture.py',", "E     +         line=2,", "E     +         rule='SCOPE-URL',", "E     +         detail=\"literal 'https://example.test/path'\",", "E     +     ),", "E     + ]"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "ca64f9517131b7455386bf453895b174439feac519272a88909830c574a93b8e", "lines": ["E   AssertionError: assert ['src/trader/labdata/recorded_batches.py:N [VEN-1] unlisted branch in reconcile_recorded_bars', 'src/trader/labdata/recorded_batches.py:N [VEN-1] unlisted branch in _ratio', 'src/trader/labdata/recorded_batches.py:N [VEN-1] unlisted branch in _json_rows', 'src/trader/labdata/rest_backfill.py:N [VEN-1] unlisted branch in FundingGap.__post_init__', 'src/trader_lab/finance.", "E", "E     Left contains 5 more items, first extra item: 'src/trader/labdata/recorded_batches.py:N [VEN-1] unlisted branch in reconcile_recorded_bars'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/labdata/recorded_batches.py:N [VEN-1] unlisted branch in '", "E     +     'reconcile_recorded_bars',", "E     +     'src/trader/labdata/recorded_batches.py:N [VEN-1] unlisted branch in '", "E     +     '_ratio',", "E     +     'src/trader/labdata/recorded_batches.py:N [VEN-1] unlisted branch in '", "E     +     '_json_rows',", "E     +     'src/trader/labdata/rest_backfill.py:N [VEN-1] unlisted branch in '", "E     +     'FundingGap.__post_init__',", "E     +     'src/trader_lab/finance.py:N [VEN-1] unlisted branch in '", "E     +     'ReferenceFinanceInput.__post_init__',", "E     + ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]", "kind": "failed", "fingerprint": "e277de74655dd799870cd7a237d1158006f0e9e0c965604a130baa8c744dd14e", "lines": ["E   AssertionError: assert [Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names wor", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader/tools/gateway.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader/tools/gateway.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader/tools/gateway.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]", "kind": "failed", "fingerprint": "e80a2a4bab9718b606c3aa08064957a066d08cb989edba310869f4450c1934e1", "lines": ["E   AssertionError: assert [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade: nam", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader/agent/scheduler.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader/agent/scheduler.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader/agent/scheduler.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]", "kind": "failed", "fingerprint": "7904dbe19e6a5791c9da7f5d1d70ca1b6de03a3461388dc4212234a45701e287", "lines": ["E   AssertionError: assert [Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tools.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_harness/providers/claude/tools.py', line=11, ", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader_harness/providers/claude/tools.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader_harness/providers/claude/tools.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader_harness/providers/claude/tools.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]", "kind": "failed", "fingerprint": "f9a3b72442ec348ea5ec2678eb69219aa8cd90d29da6408846c7866292d5ea33", "lines": ["E   AssertionError: assert [Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json'), Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.m", "E", "E     At index 0 diff: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json') != Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')", "E     Left contains one more item: Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')", "E", "E     Full diff:", "E       [", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E           Violation(", "E               path='src/trader_shim/server.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader_shim/server.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader_shim/server.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]", "kind": "failed", "fingerprint": "ed9359c89c059c057efca8cbc898a75ecfad14ce0c615b7559ce7faff09d66c7", "lines": ["E   AssertionError: assert [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names wor", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader/config/loader.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader/config/loader.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader/config/loader.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]", "kind": "failed", "fingerprint": "d3940df61a58ec66ff9b91407d9f5bbb48e5d4669a99306bd2902b2bd0ef1a67", "lines": ["E   AssertionError: assert [Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader_ctl/limits.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader_ctl/limits.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader_ctl/limits.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]", "kind": "failed", "fingerprint": "c540a09a3e5743ff29b16d191cd2744c9bab42aa549b5085763f42daccecd996", "lines": ["E   AssertionError: assert [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working a", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader/risk/engine.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader/risk/engine.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader/risk/engine.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]", "kind": "failed", "fingerprint": "f9351994be95dca0604bb3273148dc562127309f73f63091bc600caa273cd136", "lines": ["E   AssertionError: assert [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_trade: ", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader/learn/governance.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader/learn/governance.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader/learn/governance.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]", "kind": "failed", "fingerprint": "d4d1ba8d4327681493a0a96c84f719177aa46bf265571ba656cadf20728423f1", "lines": ["E   AssertionError: assert [Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk", "E", "E     Left contains one more item: Violation(path='src/trader_lab/risk_source.py', line=72, rule='WLW-3', detail='_aggregate: reaches RiskState.model_validate_json')", "E", "E     Full diff:", "E       [", "E           Violation(", "E               path='src/trader_domain/risk_evaluate.py',", "E               line=9,", "E               rule='WLW-1',", "E               detail='set_risk_per_trade: copies working by model_copy',", "E           ),", "E           Violation(", "E               path='src/trader_domain/risk_evaluate.py',", "E               line=10,", "E               rule='WLW-3',", "E               detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E           ),", "E           Violation(", "E               path='src/trader_domain/risk_evaluate.py',", "E               line=11,", "E               rule='WLW-2',", "E               detail='set_risk_per_trade: names working as a string',", "E           ),", "E     +     Violation(", "E     +         path='src/trader_lab/risk_source.py',", "E     +         line=72,", "E     +         rule='WLW-3',", "E     +         detail='_aggregate: reaches RiskState.model_validate_json',", "E     +     ),", "E       ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits", "kind": "failed", "fingerprint": "7e6b2e1ee92dfadde57856e37bb93c748e967add6c9dc55fbfc789e71134a02d", "lines": ["E   AssertionError: assert ['src/trader_lab/risk_source.py:N [WLW-3] _aggregate: reaches RiskState.model_validate_json'] == []", "E", "E     Left contains one more item: 'src/trader_lab/risk_source.py:N [WLW-3] _aggregate: reaches RiskState.model_validate_json'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_lab/risk_source.py:N [WLW-3] _aggregate: reaches '", "E     +     'RiskState.model_validate_json',", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+  - failed: tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin
+  - failed: tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+  - failed: tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container
+  - failed: tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+  - failed: tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions]
+  - failed: tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata]
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits
+RED QUAL-P9-EV-HORIZON-FIX-B-XB-20261203: pytest-B: 24 finding(s)

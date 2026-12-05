@@ -1,0 +1,464 @@
+{
+  "label": "QUAL-P9-EV-HORIZON-FIX-B-XB-20261203",
+  "qualifier_exit": 1,
+  "finished_utc": "2026-12-03T14:06:12.701083+00:00",
+  "stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\prospective-horizon-fix-f2c-20261203\\formal-B-qualifier.stdout.txt",
+  "stdout_bytes": 5382,
+  "stdout_sha256": "9e685369ff318037efe3145836ebe03087cc85d0a89511cea3b370a8ff2d5239",
+  "source_head_after": "ec2e635336dde511a638e0f4884d042e163ffac0",
+  "source_status_after": "",
+  "qualification_status": "RED",
+  "source": "ec2e635336dde511a638e0f4884d042e163ffac0",
+  "tree": "0651fbc125e06e6980ed3d45bf7b385a54575191",
+  "official_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-EV-HORIZON-FIX-B-XB-20261203\\result.json",
+  "official_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.json",
+  "before_after_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "original_frozen_removed": true,
+  "owned_docker_after": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=QUAL-P9-EV-HORIZON-FIX-B-XB-20261203",
+      "--format",
+      "{{.ID}} {{.Status}} {{.Names}}"
+    ],
+    "measured_exit": 0,
+    "measured_stdout": "",
+    "count": 0
+  },
+  "outcomes": {
+    "failed": 23,
+    "passed": 1600
+  },
+  "pytest_seconds": 800.01,
+  "gate_pytest_step_seconds": 804.7,
+  "first_failure": {
+    "id": "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]",
+    "kind": "failed",
+    "fingerprint": "6f06cf9fa54bbdaa3c7cb2a4b9f6b9889bdf2699ea1da6501b8b71bc5243da32",
+    "lines": [
+      "E   AssertionError: a broken contract must tell the developer which rule it protects",
+      "E   assert ''",
+      "E    +  where '' = <built-in method strip of str object at 0x?>()",
+      "E    +    where <built-in method strip of str object at 0x?> = ''.strip"
+    ]
+  },
+  "all_failure_ids": [
+    "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+    "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+    "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier",
+    "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container",
+    "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+    "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions]",
+    "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata]",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]",
+    "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits"
+  ],
+  "all_failure_fingerprints": {
+    "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]": "6f06cf9fa54bbdaa3c7cb2a4b9f6b9889bdf2699ea1da6501b8b71bc5243da32",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract": "3725399638b560ae8178a61fca39a3140267ce8f6cf4a4a9c18d11ec31b5f6db",
+    "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service": "7ceff8c469e8ee4e9fb65b0a398b9414f93717924532ce265172237c1469d9e6",
+    "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin": "fff4dbc15354b7624024cb52bf9132e49e8777ced43958b46a94f718dadcf06a",
+    "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier": "9879b214f2afb23ddbfa2b52e1bc24ee587e5b543e92e44065ed6458d81472cd",
+    "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container": "634e0206aad80a8647a3d09ea3e94912f6ef4248211eb8e0054ed1193b338742",
+    "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures": "c87206c90fc70042b7521ed87eb93b6a8a897c03a71c1307ed4d7f681ffc9c09",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8": "93a194da8f81425439d0c7deefb1c1cde9857dd0771fa0ee4a1aeacaa4f3724f",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src": "44802a064c1ca3eac0f8a78107da003fa8762ebb015da33c564d50c18a7ba637",
+    "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty": "22b7e18845327d203d150df8b0487c9cc21afc0418faf3ab46601995d3a38628",
+    "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions]": "a3415e0ca4dc8e219fb02e758ffff43a5e73d8eca4905e8bd39745b193b3ed93",
+    "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata]": "cd295390344ace4bc5bb486e782e06c67f1c286c4206d5994347d4146b3dfd1e",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded": "ca64f9517131b7455386bf453895b174439feac519272a88909830c574a93b8e",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]": "e277de74655dd799870cd7a237d1158006f0e9e0c965604a130baa8c744dd14e",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]": "e80a2a4bab9718b606c3aa08064957a066d08cb989edba310869f4450c1934e1",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]": "7904dbe19e6a5791c9da7f5d1d70ca1b6de03a3461388dc4212234a45701e287",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]": "f9a3b72442ec348ea5ec2678eb69219aa8cd90d29da6408846c7866292d5ea33",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]": "ed9359c89c059c057efca8cbc898a75ecfad14ce0c615b7559ce7faff09d66c7",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]": "d3940df61a58ec66ff9b91407d9f5bbb48e5d4669a99306bd2902b2bd0ef1a67",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]": "c540a09a3e5743ff29b16d191cd2744c9bab42aa549b5085763f42daccecd996",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]": "f9351994be95dca0604bb3273148dc562127309f73f63091bc600caa273cd136",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]": "d4d1ba8d4327681493a0a96c84f719177aa46bf265571ba656cadf20728423f1",
+    "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits": "7e6b2e1ee92dfadde57856e37bb93c748e967add6c9dc55fbfc789e71134a02d"
+  },
+  "failure_classification": "All23failureIDs are architecture. Existing named source/test blobs are unchanged from f2c; baseline runtime failure attribution is NOT established. No inherited-RED or phase acceptance inferred.",
+  "unchanged_failure_named_inputs": [
+    {
+      "path": "src/trader_lab/risk_source.py",
+      "blob_unchanged_from_before": "4ef9f0b1fe1024fe115b0953ab05900d9f5576d5"
+    },
+    {
+      "path": "pyproject.toml",
+      "blob_unchanged_from_before": "dd854da461c11e890b63a64e45e445bda4b1b40f"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "blob_unchanged_from_before": "d3a92d3044cd743fe58424a5d4bd974721924451"
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "blob_unchanged_from_before": "4f9d21dd70d21ceed4779d334b225d7bbc8dfd21"
+    }
+  ],
+  "direct_EV_cases": {
+    "count": 9,
+    "failed_ids": [],
+    "deselected": 0,
+    "skips": {},
+    "evidence": "Selected both direct files; complete original report has only23architecture failures, no skips/deselections; all9direct cases therefore passed.",
+    "native_financial_custody": "UNPROVEN_UNCHANGED; original admitted case-result variant/publisher still P12-owned/missing in3357"
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.zip",
+  "archive_bytes": 33287,
+  "archive_sha256": "6d70d0c29feb7700c51d45de1b668fd55d60c8736566e3e331048772e0a01e81",
+  "archive_members": 12,
+  "archive_CRC": "PASS_measured_once",
+  "retained_original_raw_match_members": [
+    "workflow/pregate.process.json",
+    "workflow/pregate.stderr.txt",
+    "workflow/pregate.stdout.txt",
+    "workflow/source.json",
+    "receipts/QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.json",
+    "receipts/QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.pregate.stderr.txt",
+    "receipts/QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.pregate.stdout.txt",
+    "receipts/QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.stderr.txt",
+    "receipts/QUAL-P9-EV-HORIZON-FIX-B-XB-20261203.stdout.txt"
+  ],
+  "linux_receipt_matches_archived_original": true,
+  "source_remote_match": true,
+  "A": "NOT_NEEDED_actual_original_PG_empty_scope",
+  "new_jobs_or_retries": 0,
+  "native_or_paid_or_sync": false,
+  "bounded_cause_inventory": {
+    "groups": [
+      {
+        "group": "missing_AR_P14_guidance",
+        "failure_ids": [
+          "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-14-LEARN]": "6f06cf9fa54bbdaa3c7cb2a4b9f6b9889bdf2699ea1da6501b8b71bc5243da32"
+        },
+        "actual_cause": "pyproject.toml:724-738 AR-P-14-LEARN omits broken_contract_guidance; test_import_contracts.py:173-175 reads that missing scalar and fails guidance.strip().",
+        "implicated_paths": [
+          "pyproject.toml",
+          "tests/architecture/test_import_contracts.py",
+          "tests/architecture/rules/contracts.py"
+        ],
+        "source_ownership": "P12 carrier includes the learning boundary; shared configuration/rule composition belongs P6/actual P12 owner.",
+        "decision_classification": "Diagnostic completeness, not an in-process donor fence; a missing explanation does not justify removing the actual import ban.",
+        "repair3_causal_reach": "This exact test reads only the unchanged config scalar; none of the three repaired files supplies it. The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "actual_AR_P10_indirect_import",
+        "failure_ids": [
+          "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract": "3725399638b560ae8178a61fca39a3140267ce8f6cf4a4a9c18d11ec31b5f6db"
+        },
+        "actual_cause": "Original learn.lab.model_channel -> sys.service.model_channel -> intel.chronos_client/chronos_cycle, and learn.lab.runtime through that same chain, violate existing ROOT-ONLY indirect import boundary.",
+        "implicated_paths": [
+          "src/trader/learn/lab/model_channel.py",
+          "src/trader/learn/lab/runtime.py",
+          "src/trader/sys/service/model_channel.py",
+          "src/trader/intel/chronos_client.py",
+          "src/trader/intel/chronos_cycle.py",
+          "pyproject.toml",
+          "tests/architecture/rules/contracts.py"
+        ],
+        "source_ownership": "P12 owns original model-channel/runtime; P10 owns Chronos supplier; P6 owns shared Root composition.",
+        "decision_classification": "Real process/composition boundary, kept. No ignore-import or broad source exemption is authorized.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "P5_source_frontier",
+        "failure_ids": [
+          "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service": "7ceff8c469e8ee4e9fb65b0a398b9414f93717924532ce265172237c1469d9e6"
+        },
+        "actual_cause": "The physical trader.simulation package is uncovered by P5_TRADE_FACE_SOURCES.",
+        "implicated_paths": [
+          "src/trader/simulation/recorded.py",
+          "pyproject.toml",
+          "tests/architecture/rules/contracts.py",
+          "tests/architecture/test_import_contracts.py"
+        ],
+        "source_ownership": "P12 introduced recorded simulation source into this carrier; shared frontier is P6-owned.",
+        "decision_classification": "Coverage of a real private trading/adapter boundary; not a runtime self-tamper registry.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "primitive_scope_oracle",
+        "failure_ids": [
+          "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin": "fff4dbc15354b7624024cb52bf9132e49e8777ced43958b46a94f718dadcf06a"
+        },
+        "actual_cause": "Configured primitive source list contains trader.labdata, but test_import_contracts.py expected set omits it.",
+        "implicated_paths": [
+          "pyproject.toml",
+          "tests/architecture/test_import_contracts.py",
+          "tests/architecture/rules/contracts.py"
+        ],
+        "source_ownership": "P12 labdata adoption and P6 shared primitive boundary.",
+        "decision_classification": "Paired source-list/oracle mismatch; preserve cipher/KDF prohibition and actual plugin scope.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "P10_source_frontier",
+        "failure_ids": [
+          "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier": "9879b214f2afb23ddbfa2b52e1bc24ee587e5b543e92e44065ed6458d81472cd"
+        },
+        "actual_cause": "The physical trader.simulation package is uncovered by P10_ROOT_ONLY_SOURCES.",
+        "implicated_paths": [
+          "src/trader/simulation/recorded.py",
+          "pyproject.toml",
+          "tests/architecture/rules/contracts.py",
+          "tests/architecture/test_import_contracts.py"
+        ],
+        "source_ownership": "P12 simulation carrier with P6 shared Root-only composition list.",
+        "decision_classification": "Real indirect composition coverage; cannot waive financial/process boundaries.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "SB03_source_coverage",
+        "failure_ids": [
+          "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container": "634e0206aad80a8647a3d09ea3e94912f6ef4248211eb8e0054ed1193b338742"
+        },
+        "actual_cause": "trader.simulation is neither an AR-SB-03 source/legacy holder nor one of the four declared CONTAINERS; actual unbound set has one extra package.",
+        "implicated_paths": [
+          "src/trader/simulation/recorded.py",
+          "tests/architecture/test_import_contracts_sb.py",
+          "tests/architecture/rules/contracts.py"
+        ],
+        "source_ownership": "P12 simulation source; P6 shared SafeBox signing/mail coverage.",
+        "decision_classification": "Real secret/signing boundary. Source-set bookkeeping is not a canceled in-process replacement fence.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "PLN5_intent_constructor",
+        "failure_ids": [
+          "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures": "c87206c90fc70042b7521ed87eb93b6a8a897c03a71c1307ed4d7f681ffc9c09"
+        },
+        "actual_cause": "Original positions/manager.py constructs TradeIntent at166 and470 outside exact existing TRADE_INTENT_HOMES.",
+        "implicated_paths": [
+          "src/trader/positions/manager.py",
+          "tests/architecture/rules/plans_static.py",
+          "tests/architecture/test_plans_static.py"
+        ],
+        "source_ownership": "P11 position-management source included in P12 carrier; P10 canonical plan/management constructor owner, P6 shared frontier.",
+        "decision_classification": "Financial intent construction/single-builder constraint is not automatically canceled by the self-replacement decision; preserve actual Risk/Source authority.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "ENC2_binary_mode",
+        "failure_ids": [
+          "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8": "93a194da8f81425439d0c7deefb1c1cde9857dd0771fa0ee4a1aeacaa4f3724f"
+        },
+        "actual_cause": "model_channel.py:558-561 passes typed Literal[rb,wb] parameter mode into os.fdopen; scanner sees a non-literal mode with no encoding. This actual API is BinaryIO; it is not an implicit locale text decode.",
+        "implicated_paths": [
+          "src/trader/sys/service/model_channel.py",
+          "tests/architecture/rules/encoding.py",
+          "tests/architecture/test_tripwires.py"
+        ],
+        "source_ownership": "P12 original model-channel lifetime owner; P6 shared encoding rule.",
+        "decision_classification": "Valid binary-mode construction versus static mode-literal recognizer; preserve explicit encoding on every actual text path. No source/guard fix performed.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "SCOPE_NET_original_model_transport",
+        "failure_ids": [
+          "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src": "44802a064c1ca3eac0f8a78107da003fa8762ebb015da33c564d50c18a7ba637"
+        },
+        "actual_cause": "Six original findings: selectors in learn.lab.model_channel/process; socket and sock_connect/sock_sendall in sys.service.model_channel lack named scope rows.",
+        "implicated_paths": [
+          "src/trader/learn/lab/model_channel.py",
+          "src/trader/learn/lab/process.py",
+          "src/trader/sys/service/model_channel.py",
+          "tests/architecture/rules/scope.py",
+          "tests/architecture/test_tripwires.py"
+        ],
+        "source_ownership": "P12 original model transport with P6 Root/socket capability composition.",
+        "decision_classification": "Actual socket/process capability boundary remains; local IPC intent alone is not a general networking grant.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "SCOPE_EMPTY_simulation",
+        "failure_ids": [
+          "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty": "22b7e18845327d203d150df8b0487c9cc21afc0418faf3ab46601995d3a38628"
+        },
+        "actual_cause": "trader/simulation/recorded.py has code while simulation is absent from the actual phase-package/module-home tables (P12 table explicitly opens other homes).",
+        "implicated_paths": [
+          "src/trader/simulation/recorded.py",
+          "tests/architecture/rules/scope.py",
+          "tests/architecture/test_tripwires.py"
+        ],
+        "source_ownership": "P12 recorded source; P6 shared phase/capability registration.",
+        "decision_classification": "Scope rule docs say it expires only through named owning-phase additions. It is not proven canceled by2249, whose subject is in-process replacement. No blanket exemption recommended.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "SCOPE_URL_pure_parser",
+        "failure_ids": [
+          "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions]",
+          "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata]"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/positions]": "a3415e0ca4dc8e219fb02e758ffff43a5e73d8eca4905e8bd39745b193b3ed93",
+          "tests/architecture/test_tripwires.py::test_pure_url_parsing_stays_available_at_the_l0_boundary[trader/labdata]": "cd295390344ace4bc5bb486e782e06c67f1c286c4206d5994347d4146b3dfd1e"
+        },
+        "actual_cause": "Two declared parser fixtures only use urllib.parse.urlparse on a literal URL in positions/labdata; scanner emits SCOPE-URL despite no network client.",
+        "implicated_paths": [
+          "tests/architecture/test_tripwires.py",
+          "tests/architecture/rules/scope.py"
+        ],
+        "source_ownership": "P11/P12 added pure-package fixtures; P6 shared URL/network rule.",
+        "decision_classification": "Pure URL parsing versus network capability distinction; preserve actual urllib.request/robotparser and network-client bans.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "VEN1_original_finite_branches",
+        "failure_ids": [
+          "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded": "ca64f9517131b7455386bf453895b174439feac519272a88909830c574a93b8e"
+        },
+        "actual_cause": "Five unlisted branches: recorded_batches.reconcile_recorded_bars (explicit USD-M rejection); _ratio/_json_rows (Bybit versus OKX native codecs); rest_backfill.FundingGap.__post_init__ (explicit USD-M-only refusal); finance.ReferenceFinanceInput.__post_init__ (explicit bounded USD-M/USDT BACKTEST profiles).",
+        "implicated_paths": [
+          "src/trader/labdata/recorded_batches.py",
+          "src/trader/labdata/rest_backfill.py",
+          "src/trader_lab/finance.py",
+          "tests/architecture/test_venue_static.py"
+        ],
+        "source_ownership": "P12 recorded data/reference-finance source; P6/MV shared venue rule.",
+        "decision_classification": "Real venue/source matching remains. Do not blindly require_binance_segment on Bybit codec or widen support while fixing named branch handling.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      },
+      {
+        "group": "WLW3_original_RiskState_constructor",
+        "failure_ids": [
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]",
+          "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits"
+        ],
+        "fingerprints": {
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]": "e277de74655dd799870cd7a237d1158006f0e9e0c965604a130baa8c744dd14e",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]": "e80a2a4bab9718b606c3aa08064957a066d08cb989edba310869f4450c1934e1",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]": "7904dbe19e6a5791c9da7f5d1d70ca1b6de03a3461388dc4212234a45701e287",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]": "f9a3b72442ec348ea5ec2678eb69219aa8cd90d29da6408846c7866292d5ea33",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]": "ed9359c89c059c057efca8cbc898a75ecfad14ce0c615b7559ce7faff09d66c7",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]": "d3940df61a58ec66ff9b91407d9f5bbb48e5d4669a99306bd2902b2bd0ef1a67",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]": "c540a09a3e5743ff29b16d191cd2744c9bab42aa549b5085763f42daccecd996",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]": "f9351994be95dca0604bb3273148dc562127309f73f63091bc600caa273cd136",
+          "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]": "d4d1ba8d4327681493a0a96c84f719177aa46bf265571ba656cadf20728423f1",
+          "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits": "7e6b2e1ee92dfadde57856e37bb93c748e967add6c9dc55fbfc789e71134a02d"
+        },
+        "actual_cause": "One _aggregate call RiskState.model_validate_json at src/trader_lab/risk_source.py:72 yields WLW-3. Nine seeded tests add _tree_findings to their planted snippets; final real-tree writer test makes ten failed nodes from this same original finding. _aggregate is synchronous; no lock/I/O violation is established here.",
+        "implicated_paths": [
+          "src/trader_lab/risk_source.py",
+          "src/trader_domain/risk_state.py",
+          "src/trader_domain/risk_evaluate.py",
+          "tests/architecture/test_working_limits_writers.py"
+        ],
+        "source_ownership": "P12 risk source; actual R8 working-limit writer/restore remains the original financial owner.",
+        "decision_classification": "P4 AMENDMENT6 working-limit origin is real protection preserved by2249. Do not disable WLW or replace JSON parse with R8.from_record, which requires verified RiskStateRecord and may mark RESTORED.",
+        "repair3_causal_reach": "The product repair has identical import AST to f2c and adds no forbidden construct named in this cause; test edits are outside src-only scans. Whole-tree scans enumerate the complete carrier, so byte equality/source separation does NOT establish an inherited runtime RED or waive this failure."
+      }
+    ],
+    "all23_ids_covered": true,
+    "comparison_file": "cause-input-blobs.json",
+    "comparison_sha256": "15aa8b1e503ea4532230f2b74d35fe95fee2de355ae92ccaa5de098824475e17",
+    "comparison_source_rules": "All actual implicated production paths and rule/test inputs were compared across3357/f2c/ec2/Root07d3; saved P6/current P12 refs are separate evidence, not runtime baselines.",
+    "cancellation_authority": {
+      "source": "docs/spec/readme-answers.md:2249 SIMPLIFY-SELF-TAMPER-FENCES-20261119",
+      "baseline": "docs/spec/simplification-baseline.md",
+      "scope": "Only in-process code/DATA replacement and associated donor/binding censuses are canceled. Money, working-limit writer/restore, external data, actual ownership/retirement, deadlines, secrets and OS/SafeBox protection remain. None of these23 measured rows demonstrates that canceled runtime subject by itself."
+    },
+    "repair_reach_proof": {
+      "product_import_AST_f2c_equals_ec2": true,
+      "whole_tree_census_still_reaches_full_P12_carrier": true,
+      "runtime_baseline_RED_attribution": "NOT_ESTABLISHED_NO_BASELINE_RUN",
+      "source_fix_or_guard_waiver_performed": false
+    },
+    "existing_successor_search": {
+      "P12_PR263_head": "8dcc2258f73e7bf6b2123af6ed57e6c930933973",
+      "P12_config_rule_test_and_flagged_paths": "Same implicated blobs as3357/f2c/ec2 except model_channel.py, whose only diff wraps existing Chronos retain in original cleanup deadline; does not alter import/fdopen/socket findings.",
+      "P6_saved_head": "29658010d52d519845eff652621948b4fd510f28",
+      "P6_state": "P12 runtime modules absent; changed encoding rule only adds strict ASCII ENC3 support, not measured binary mode ENC2. No existing fixed actual P6/P12 successor found for these causes in inspected pins.",
+      "Root07d3": "07d3decfd254a9c6c5efe5fe37b844f996811a24",
+      "Root_state": "All flagged P12/P11 runtime production modules absent; boundary configs omit their P11/P12/P14 additions. Absence is not a fixed successor or runtime GREEN. Do not copy older whole config/runtime files onto Root."
+    },
+    "direct9_evidence": {
+      "actual_selected_files": [
+        "tests/unit/brain/test_prospective_expectancy.py",
+        "tests/unit/brain/test_prospective_expectancy_horizon.py"
+      ],
+      "source_test_function_definitions": [
+        "tests/unit/brain/test_prospective_expectancy.py::test_original_registration_covers_all_jobs_without_replacing_the_grid_hash",
+        "tests/unit/brain/test_prospective_expectancy.py::test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_cash",
+        "tests/unit/brain/test_prospective_expectancy.py::test_filled_case_uses_frozen_declared_risk_and_never_the_postfill_trade_r",
+        "tests/unit/brain/test_prospective_expectancy.py::test_not_filled_retains_nonzero_native_cost_and_void_is_explicit",
+        "tests/unit/brain/test_prospective_expectancy.py::test_all_missing_failed_and_aborted_cases_remain_in_the_denominator",
+        "tests/unit/brain/test_prospective_expectancy.py::test_a_valid_completed_old_runseal_with_one_episode_does_not_invent_case_closure",
+        "tests/unit/brain/test_prospective_expectancy.py::test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal",
+        "tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_after_declared_horizon_stays_unresolved",
+        "tests/unit/brain/test_prospective_expectancy_horizon.py::test_same_original_episode_within_declared_horizon_preserves_native_cash"
+      ],
+      "source_defined_count": 9,
+      "per_passed_node_ids_recorded_by_report": false,
+      "collection_node_list_available_in_archive": false,
+      "official_outcomes": {
+        "failed": 23,
+        "passed": 1600
+      },
+      "official_deselected": 0,
+      "official_skips": {},
+      "official_failure_ids_only_architecture": true,
+      "conclusion": "All nine selected source-defined direct cases have no failure, skip or deselection; inferred success from complete official scope/report, not fabricated passed-ID records. Full qualification remains RED."
+    }
+  }
+}

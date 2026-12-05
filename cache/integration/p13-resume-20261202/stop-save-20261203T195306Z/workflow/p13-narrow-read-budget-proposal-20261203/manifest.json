@@ -1,0 +1,78 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "source_base": "dde46a2dd2cd93e32942a7f833fb29f41920cb9c",
+  "owner_offer": "c220b53c94f967fa7d1c7a81d000ee5539a51a7d",
+  "source_mutations": false,
+  "runtime_tests_sql_executed": false,
+  "release": "P6 bounded Core connection consumption pending",
+  "changes": [
+    {
+      "path": "src/trader/store/connection.py",
+      "before_blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+      "before_sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d",
+      "after_blob": "c4e4947aac32b51d2b319ff2f3724cc6beea4527",
+      "after_sha256": "ede9038c81527919d030793772c872147303c08d4e0c873f9458dfb86bd67a29",
+      "afterimage": "afterimages/src/trader/store/connection.py",
+      "composition": "one exact decorated method addition,41 delta lines"
+    },
+    {
+      "path": "src/trader/store/repos/learn_realism.py",
+      "before_blob": "4d11f6b1c7935b7b8ba42c66f8861b8433104aec",
+      "before_sha256": "bc68062bda6335392b9b6f29f02d864ee084c6d8f6ff09ebe3aef605d57c303e",
+      "after_blob": "2d368fc217ee4c18d648503b118776121ac294b9",
+      "after_sha256": "099ca7e714492d822caf061749bd5d6284270eb0f4b90b9ed48b09ff8bacd23a",
+      "afterimage": "afterimages/src/trader/store/repos/learn_realism.py",
+      "composition": "three exact read-context substitutions"
+    },
+    {
+      "path": "tests/unit/store/test_read_budget_narrow.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "4e289e1b35f83c0a8564694d113ff5f1f5f83549",
+      "after_sha256": "3c61e20798f8363a1a29883509801803f8351980395126e638be0db441adfab7",
+      "afterimage": "afterimages/tests/unit/store/test_read_budget_narrow.py",
+      "composition": "original paired test byte-exact,13 cases UNRUN"
+    }
+  ],
+  "preserved": [
+    "All old WriterConnection methods/imports, SQLite read-only authorizer/progress/transaction policy",
+    "Repo constructor, all SQL, exec_step expired replay, codec, hydration, writes/cancellation and all bodies outside3readscopes",
+    "Same original absolute child deadline with clock-only lambda, no recursion/renewal/new clock/default/writer/thread/db/schema"
+  ],
+  "original_paired_test": {
+    "path": "tests/unit/store/test_read_budget_narrow.py",
+    "case_count": 13,
+    "executed": false,
+    "origin": "c220b53c94f967fa7d1c7a81d000ee5539a51a7d"
+  },
+  "upstream_reference_only": {
+    "path": "tests/unit/store/test_learning_nested_deadlines.py",
+    "sha256": "5f551049a0a7f5f916bd3eb3062e334adcc634895d75955b6a8ac345c6e88124",
+    "reason": "25-case synchronous consumers explicitly exclude async realism; unavailable memory/registration fixture dependencies NOT proposed for adoption."
+  },
+  "qualification": "No runtime acceptance; affected existing LearnRealism read tests are separate from the13original Core controls.",
+  "patch_sha256": "1330aad1b0068f484e9d4e3875079ead8b17e7170dfa115a8cc52c0a8da2e78e",
+  "api": {
+    "constructor": "LearnRealismRepository(owner: WriterThread, *, max_step_bytes: int) [UNCHANGED]",
+    "new_method": "WriterConnection.narrow_read_budget(check: Callable[[], None]) -> Iterator[None] [original @contextmanager]",
+    "scopes": [
+      "LearnRealismRepository.step",
+      "LearnRealismRepository.observations_page",
+      "LearnRealismRepository.steps_page"
+    ],
+    "nested_child": "writer.narrow_read_budget(lambda: self._deadline(deadline_ns)) when original parent active; else original writer.read_budget(check)",
+    "clock_and_lifetime": "Same owner clock, caller absolute deadline unchanged; parent token/authorizer/progress handler retained."
+  },
+  "static": {
+    "ruff_check_3": "PASS",
+    "ruff_format_3": "PASS byte-exact stdout check",
+    "compile_3": "PASS no execution",
+    "ast_preservation": "PASS: remove new method / normalize only3context expressions restores entire original ASTs",
+    "patch_check": "PASS git apply --check --whitespace=error-all; not applied",
+    "mypy_shadow_3": "PASS with --follow-imports=silent --no-incremental --no-sqlite-cache --cache-dir nul",
+    "earlier_mypy_cache_attempt": "INTERNAL PermissionError WinError5 at SqliteMetadataStore/os.makedirs before type checking; no type failure, ACL/lock/config untouched",
+    "original_afterimages": "all3 exact c220 offer bytes",
+    "author_beforepins": "unchanged; proposed new test still absent",
+    "runtime_sql_pytest": "UNRUN"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "status": "STATIC_ONLY_NO_GUARD_PRODUCT_OR_CONTROL_EXECUTION",
+  "source_sha256": "00f75727375aeb533c65db8fc8586fc9c42a7579b99b82c9b619fbbad0b00eaf",
+  "controller_sha256": "385ed4701a29226ccc14b068625d9f23ec264ed94214eae1e799ac002cd5748c",
+  "results": [
+    {
+      "name": "helper_F_binding_only",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--isolated",
+        "--select",
+        "F",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\candidate.py"
+      ],
+      "stdin_source": null,
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "elapsed_seconds": 0.11620349995791912
+    },
+    {
+      "name": "controller_full_ruff",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_p19_oracle_reexports.py",
+        "-"
+      ],
+      "stdin_source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\test_p19_oracle_reexports.py",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "elapsed_seconds": 0.095762699842453
+    },
+    {
+      "name": "controller_actual_file_format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\test_p19_oracle_reexports.py"
+      ],
+      "stdin_source": null,
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": "",
+      "elapsed_seconds": 0.10937529988586903
+    },
+    {
+      "name": "controller_strict_mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-oracle-import-repair-20261203\\deferred-query-domain-fix\\test_p19_oracle_reexports.py"
+      ],
+      "stdin_source": null,
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": "",
+      "elapsed_seconds": 6.327439900022
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+diff --git a/tests/integration/service/test_p19_paper_process_recovery.py b/tests/integration/service/test_p19_paper_process_recovery.py
+index 297056d912..56a6f063a8 100644
+--- a/tests/integration/service/test_p19_paper_process_recovery.py
++++ b/tests/integration/service/test_p19_paper_process_recovery.py
+@@ -48,7 +48,8 @@ from trader_domain.exec_ids import DispatchPurpose
+ from trader_domain.exec_machine import OrderState
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_state import StateStatus
+-from trader_domain.venue_models import AlgoStatus, AlgoType
++from trader_domain.venue_models import AlgoRequest, AlgoStatus, AlgoType, OrderRequest
++from trader_domain.venue_ports import DispatchToken
+ 
+ if TYPE_CHECKING:
+     import subprocess
+@@ -170,30 +171,67 @@ def _send(channel: socket.socket, value: dict[str, object], horizon_ns: int) ->
+ 
+ 
+ @contextmanager
+-def _submissions(code: CodeType, label: str) -> Iterator[list[int]]:
+-    """Observe actual original PaperVenue calls; replace no method or outcome."""
++def _submissions() -> Iterator[dict[str, list[tuple[str, str, str]]]]:
++    """Separate public handoff/re-entry from the original pre-dedup write boundary."""
+     monitor = sys.monitoring
+     before = tuple(monitor.get_tool(index) for index in range(6))
+     tool = next(index for index, name in enumerate(before) if name is None)
+-    calls: list[int] = []
++    codes = {
++        PaperVenue.submit_order.__code__: "public_order",
++        PaperVenue.submit_algo.__code__: "public_algo",
++        PaperVenue._write.__code__: "write",
++    }
++    calls: dict[str, list[tuple[str, str, str]]] = {
++        name: [] for name in ("public_order", "public_algo", "order", "algo")
++    }
+ 
+     def entered(actual: CodeType, _offset: int) -> None:
+-        if actual is code:
+-            calls.append(1)
+-
+-    monitor.use_tool_id(tool, label)
++        kind = codes.get(actual)
++        if kind is None:
++            return
++        frame = sys._getframe(1)
++        assert frame.f_code is actual
++        if kind == "write":
++            operation = frame.f_locals["operation"]
++            assert isinstance(operation, str)
++            if operation == "SUBMIT_ORDER":
++                kind = "order"
++            elif operation == "SUBMIT_ALGO":
++                kind = "algo"
++            else:
++                return
++        else:
++            operation = "SUBMIT_ORDER" if kind == "public_order" else "SUBMIT_ALGO"
++        token, request = frame.f_locals["token"], frame.f_locals["request"]
++        assert isinstance(token, DispatchToken)
++        assert isinstance(request, (OrderRequest, AlgoRequest))
++        assert token.key == request.dispatch_key
++        calls[kind].append((operation, token.key.purpose.value, request.client_id))
++
++    monitor.use_tool_id(tool, "p19-paper-native-submissions")
+     callback = monitor.register_callback(tool, monitor.events.PY_START, entered)
+-    events = monitor.get_local_events(tool, code)
++    events = {code: monitor.get_local_events(tool, code) for code in codes}
+     try:
+-        monitor.set_local_events(tool, code, monitor.events.PY_START)
++        for code in codes:
++            monitor.set_local_events(tool, code, monitor.events.PY_START)
+         yield calls
+     finally:
+-        monitor.set_local_events(tool, code, events)
++        for code, previous in events.items():
++            monitor.set_local_events(tool, code, previous)
+         monitor.register_callback(tool, monitor.events.PY_START, callback)
+         monitor.free_tool_id(tool)
+         assert tuple(monitor.get_tool(index) for index in range(6)) == before
+ 
+ 
++def _submission_diagnostic(
++    observed: dict[str, list[tuple[str, str, str]]],
++) -> dict[str, object]:
++    return {
++        "counts": {kind: len(rows) for kind, rows in observed.items()},
++        "calls": {kind: tuple(rows) for kind, rows in observed.items()},
++    }
++
++
+ def _crossed_levels(value: object) -> dict[str, tuple[tuple[str, str], ...]]:
+     assert isinstance(value, dict)
+     result: dict[str, tuple[tuple[str, str], ...]] = {}
+@@ -260,9 +298,9 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+         pytest.MonkeyPatch.context() as patch,
+         original._one_listed_contract(rig),
+         filled._external_crossing(patch) as controlled,
+-        _submissions(PaperVenue.submit_order.__code__, "p19-paper-primary") as submissions,
+-        _submissions(PaperVenue.submit_algo.__code__, "p19-paper-protection") as protective,
++        _submissions() as observed_submissions,
+     ):
++        submissions, protective = observed_submissions["order"], observed_submissions["algo"]
+         if mode == "restore":
+             controlled.crossed = _crossed_levels(expected["peer_crossed"])
+         _stage("runtime-enter")
+@@ -371,8 +409,18 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                         ]
+                         assert stops
+                         assert verified_algo.request.client_id in stops
+-                        assert len(submissions) == 1
+-                        assert protective
++                        assert len(submissions) == 1, _submission_diagnostic(observed_submissions)
++                        assert submissions[0] == (
++                            "SUBMIT_ORDER",
++                            DispatchPurpose.PRIMARY.value,
++                            terminal.client_id,
++                        ), _submission_diagnostic(observed_submissions)
++                        assert protective, _submission_diagnostic(observed_submissions)
++                        assert (
++                            "SUBMIT_ALGO",
++                            verified_algo.request.dispatch_key.purpose.value,
++                            verified_algo.request.client_id,
++                        ) in protective, _submission_diagnostic(observed_submissions)
+                         assert controlled.crossed is not None
+                         paper_cut = _audit_cut(writer, clock)
+                         # Re-probe the original kernel lock without waiting on another
+@@ -466,8 +514,14 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                     "dispatch_states": _machine_rows(machine.dispatch_states),
+                 }
+                 assert machine_rows == {name: expected[name] for name in machine_rows}
+-                assert submissions == []
+-                assert protective == []
++                assert submissions == [], _submission_diagnostic(observed_submissions)
++                assert protective == [], _submission_diagnostic(observed_submissions)
++                assert observed_submissions["public_order"] == [], _submission_diagnostic(
++                    observed_submissions
++                )
++                assert observed_submissions["public_algo"] == [], _submission_diagnostic(
++                    observed_submissions
++                )
+                 assert _database_identities(settings) == expected["identities"]
+                 core_cut = await core.run(
+                     lambda writer: _audit_cut(writer, clock, expected.get("core"))
+@@ -490,8 +544,10 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
+                 }
+     result["submissions"] = len(submissions)
+     result["protective_submissions"] = len(protective)
+-    assert submissions == []
+-    assert protective == []
++    assert submissions == [], _submission_diagnostic(observed_submissions)
++    assert protective == [], _submission_diagnostic(observed_submissions)
++    assert observed_submissions["public_order"] == [], _submission_diagnostic(observed_submissions)
++    assert observed_submissions["public_algo"] == [], _submission_diagnostic(observed_submissions)
+     return result
+ 
+ 

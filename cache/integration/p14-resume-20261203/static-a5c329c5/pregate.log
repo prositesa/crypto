@@ -1,0 +1,20 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base origin/main merge-base 2b121b4dc, HEAD a5c329c5f, 217 changed files (203 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-a5c329c5f4-emz_z5if
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=15 head=a5c329c5f4
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1170: src/trader/execution/protection.py sha256=f60783930dafd18b46ead233ab91948d4cef41740b846ac0a27b4448c520063a verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1612: tests/unit/service/test_paper_runtime.py sha256=0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1680: src/trader/config/keys.py sha256=ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1681: src/trader/sys/service/paper_protection_records.py sha256=49bccf25d5d79a32917d7151db11140dab5ca259261425c1218e270c1a575d4a verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1682: src/trader/sys/service/paper_protection.py sha256=ba9b03f4044c3269ccfc99b72aad0f906618af534947b7901aa595089864b418 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1684: src/trader/sys/service/paper_financial_source.py sha256=9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1999: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2036: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2101: src/trader/store/repos/paper.py sha256=3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13 verified against the published P5 product
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1609: holds an earlier sha256 of src/trader/sys/service/paper_runtime.py (55d538088a58...), committed is 74b3b0efbedf...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1647: holds an earlier sha256 of src/trader/sys/service/paper_runtime.py (55d538088a58...), committed is 74b3b0efbedf...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1683: holds an earlier sha256 of src/trader/sys/service/paper_protection_source.py (a0d6ef79a687...), committed is aa3236c3bd96...

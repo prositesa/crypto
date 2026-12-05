@@ -1,0 +1,63 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -970,6 +970,18 @@
+             # the original binding/query proof must classify the actual call.
+             return True
+ 
++        def annotation_values(definition):
++            # One finite signature grammar covers class fields and every method
++            # parameter/return slot. It retains AST dependencies, not values.
++            if isinstance(definition, ast.AnnAssign):
++                return [definition.annotation]
++            if not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                return []
++            parameters = [*definition.args.posonlyargs, *definition.args.args, *definition.args.kwonlyargs]
++            parameters += [value for value in (definition.args.vararg, definition.args.kwarg) if value is not None]
++            return ([value.annotation for value in parameters if value.annotation is not None]
++                    + ([definition.returns] if definition.returns is not None else []))
++
+         def class_used(tree, name):
+             # Reuse the original finite alias/escape flow, but distinguish an
+             # actual call/store/escape from an unused type or future body.
+@@ -985,18 +997,8 @@
+                 if aliases == previous:
+                     break
+             aliases |= source_local_escapes(tree, aliases)
+-            annotations = set()
+-            for value in nodes:
+-                if isinstance(value, (ast.FunctionDef, ast.AsyncFunctionDef)):
+-                    parameters = [*value.args.posonlyargs, *value.args.args, *value.args.kwonlyargs]
+-                    parameters += [item for item in (value.args.vararg, value.args.kwarg) if item is not None]
+-                    expressions = [item.annotation for item in parameters if item.annotation is not None]
+-                    expressions += [value.returns] if value.returns is not None else []
+-                elif isinstance(value, ast.AnnAssign):
+-                    expressions = [value.annotation]
+-                else:
+-                    continue
+-                annotations.update(item for expression in expressions for item in ast.walk(expression))
++            annotations = {item for value in nodes for expression in annotation_values(value)
++                           for item in ast.walk(expression)}
+             for value in nodes:
+                 if value in annotations:
+                     continue
+@@ -1068,6 +1070,8 @@
+                                   and any(item.name == "annotations" for item in value.names) for value in tree.body)
+                     values, calls = [], []
+                     for active in source_executed(entry):
++                        if not strings and (not isinstance(active, ast.AnnAssign) or used):
++                            values.extend(annotation_values(active))
+                         if isinstance(active, (ast.Assign, ast.AnnAssign)) and active.value is not None:
+                             values.append(active.value)
+                         elif isinstance(active, ast.Expr):
+@@ -1076,11 +1080,6 @@
+                             values.extend([*active.decorator_list, *active.args.defaults,
+                                            *(value for value in active.args.kw_defaults if value is not None)])
+                             calls.extend(active.decorator_list)
+-                            if not strings:
+-                                parameters = [*active.args.posonlyargs, *active.args.args, *active.args.kwonlyargs]
+-                                parameters += [value for value in (active.args.vararg, active.args.kwarg) if value is not None]
+-                                values.extend(value.annotation for value in parameters if value.annotation is not None)
+-                                values.extend([active.returns] if active.returns is not None else [])
+                             if active.name in {"__annotations__", "__annotate__", "__annotate_func__"}:
+                                 # Explicit metadata hooks may run when annotations
+                                 # are actually read; do not interpret their bodies.

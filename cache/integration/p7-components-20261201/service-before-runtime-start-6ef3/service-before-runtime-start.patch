@@ -1,0 +1,139 @@
+diff --git a/tests/unit/service/canary_status_fixture.py b/tests/unit/service/canary_status_fixture.py
+index 1b3390dd472f..6c48e7fffc6f 100644
+--- a/tests/unit/service/canary_status_fixture.py
++++ b/tests/unit/service/canary_status_fixture.py
+@@ -241,7 +241,12 @@
+ 
+ @asynccontextmanager
+ async def rig(
+-    tmp_path: Path, owned_status_files: Path, *, model_set: bool = True, bind_owner: bool = True
++    tmp_path: Path,
++    owned_status_files: Path,
++    *,
++    model_set: bool = True,
++    bind_owner: bool = True,
++    start_owners: bool = True,
+ ) -> AsyncIterator[CodexRig]:
+     clock = ManualClock(old.AT_NS)
+     journal_dir = tmp_path / "journal"
+@@ -281,8 +286,9 @@
+                 owned_status_files,
+                 model_set=model_set,
+             )
+-            await runtime.start()
+-            owner.start()
++            if start_owners:
++                await runtime.start()
++                owner.start()
+             yield CodexRig(
+                 clock,
+                 journal,
+diff --git a/tests/unit/service/test_brain_canary_schedule.py b/tests/unit/service/test_brain_canary_schedule.py
+index 32eaca178ad7..2b1d88cd590d 100644
+--- a/tests/unit/service/test_brain_canary_schedule.py
++++ b/tests/unit/service/test_brain_canary_schedule.py
+@@ -79,10 +79,11 @@
+ 
+ 
+ @asynccontextmanager
+-async def _owner(rig: data.CodexRig) -> AsyncIterator[AutomaticCanaryOwner]:
++async def _owner(rig: data.CodexRig, *, start: bool = True) -> AsyncIterator[AutomaticCanaryOwner]:
+     owner = AutomaticCanaryOwner(rig.owner)
+     rig.admin.bind_canary_event(owner.event)
+-    owner.start()
++    if start:
++        owner.start()
+     try:
+         yield owner
+     finally:
+@@ -465,8 +466,8 @@
+ 
+     async def run() -> None:
+         async with (
+-            data.rig(tmp_path, owned_status_files) as rig,
+-            _owner(rig) as owner,
++            data.rig(tmp_path, owned_status_files, start_owners=False) as rig,
++            _owner(rig, start=False) as owner,
+         ):
+             pack_directory = tmp_path / "close-packs"
+             pack_directory.mkdir(mode=0o700)
+@@ -488,13 +489,16 @@
+                 PackPolicy((24, 32, 48, 30, 30)),
+                 market.parts.clock_service.exchange_time,
+             )
++            await rig.runtime.start()
++            rig.owner.start()
++            owner.start()
+             events = service._events
+             assert events is not None
+             automatic_task = owner._task
+             assert automatic_task is not None
+             # Use the defining production coroutine and its real bound Hub
+-            # subscription/cycle. Runtime is already started by the fixture;
+-            # no socket, fake waiter coroutine or feed readiness is supplied.
++            # subscription/cycle after the actual owners start. No socket,
++            # fake waiter coroutine or feed readiness is supplied.
+             market_task = asyncio.create_task(service._market_events())
+             service._event_task = market_task
+             # Actual protected-file corruption makes the original native
+diff --git a/tests/unit/service/test_brain_current_status.py b/tests/unit/service/test_brain_current_status.py
+index a0574ed34f72..3f4f91b213f8 100644
+--- a/tests/unit/service/test_brain_current_status.py
++++ b/tests/unit/service/test_brain_current_status.py
+@@ -281,7 +281,7 @@
+ 
+ 
+ @asynccontextmanager
+-async def startup_data(
++async def startup_data(  # noqa: PLR0913 -- Independent fixture options retain their original callers.
+     tmp_path: Path,
+     root: Path,
+     patch: pytest.MonkeyPatch,
+@@ -290,6 +290,7 @@
+     cleanup_debt: bool = False,
+     spec_data: ProviderSpec | None = None,
+     initial_release_data: dict[str, object] | None = None,
++    start_owners: bool = True,
+ ) -> AsyncIterator[StartupData]:
+     clock = ManualClock(old.AT_NS, NS_PER_S)
+     journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
+@@ -346,8 +347,9 @@
+             ),
+             channel,
+         )
+-        await runtime.start()
+-        owner.start()
++        if start_owners:
++            await runtime.start()
++            owner.start()
+         try:
+             yield StartupData(
+                 clock,
+@@ -667,8 +669,12 @@
+     automatic_primary: bool,
+ ) -> None:
+     async def run() -> None:
+-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
++        async with startup_data(
++            tmp_path, owned_status_files, monkeypatch, start_owners=False
++        ) as value:
+             service = _service(value)
++            await value.runtime.start()
++            value.owner.start()
+             primary, current_error, cleanup_error = (
+                 LookupError("automatic DATA primary"),
+                 OSError("current DATA secondary"),
+@@ -729,8 +735,12 @@
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def run() -> None:
+-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
++        async with startup_data(
++            tmp_path, owned_status_files, monkeypatch, start_owners=False
++        ) as value:
+             service = _service(value)
++            await value.runtime.start()
++            value.owner.start()
+             primary, cleanup = LookupError("startup DATA primary"), OSError("current DATA cleanup")
+             seen: list[str] = []
+ 

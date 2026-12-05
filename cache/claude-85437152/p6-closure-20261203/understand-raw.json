@@ -1,0 +1,1562 @@
+{
+ "maps": [
+  {
+   "area": "PR239 (codex/p6-risk-human-waits-20261130): the risk-limits and HUMAN-WAITS-ONLY prerequisite. Covers what it changes, its qualification history, the 371 failures, how far it lags main, and the shortest path to exact-head GREEN and a merge to main.",
+   "facts": [
+    {
+     "fact": "PR239 is OPEN and Draft. Head bb9a717de9 (2026-12-01 16:47 +0300), title 'P6 prerequisite: isolate venue loss accounting and automatic recovery'. 43 commits, 131 files, +17071/-1268. The handover had planned it as 'one change on main'. It grew into per-venue guard economics: new src/trader_safebox/guard/closed_results.py (1136 lines), economic_state.py (646), economic_metadata.py, day_rebuild.py; guard/shell.py +2985; paper_financial.py +644; paper_recovery.py +521; paper_financial_source.py +402; risk_state.py, risk_ceilings.py, resume_model.py, keys.py, defaults.export.toml, MANIFEST.toml, mail risk_notices; plus about 60 test files.",
+     "source": "gh pr view 239 --repo prositesa/crypto; git diff --stat b5653de059 origin/codex/p6-risk-human-waits-20261130"
+    },
+    {
+     "fact": "The decisions are implemented in source at bb9a. keys.py: max_risk_per_trade_fraction 0.005->0.10, max_open_positions 6->10, global and every family leverage ->50, daily_loss_fraction 0.02->0.20 (closed net results per venue), max_drawdown_fraction 0.10->0.25, drawdown_breach_action FLATTEN->BLOCK_ONLY. risk_state.py: total_loss_fraction .40 against a per-venue total_hwm_nav; TOTAL_LOSS is the only loss stop kept human-only. resume_model.py: _AUTOMATIC={ENGINE_FAULT, RECON_UNRESOLVED, LIQUIDATION}, with a comment naming HUMAN-WAITS-ONLY-20261127. Durable total-loss notices repeat every 6 hours (commit 929fcaa83f). The integrated review confirms the 24h flat-book cooldown and half size for 5 closed trades in RiskPolicy.",
+     "source": "git diff b5653de059 bb9a -- src/trader/config/keys.py src/trader_domain/resume_model.py; git grep total_hwm_nav bb9a -- src/trader_domain/risk_state.py; .cache/integration/p6-resume-20261130/integrated-review.md:21-23"
+    },
+    {
+     "fact": "The four decisions are on origin/main readme-answers: RISK-LIMITS-USER-20261127 (line 2569), TOTAL-LOSS-PER-VENUE-HWM-20261127 (2574), HUMAN-WAITS-ONLY-20261127 (2642), RISK-CALCULATIONS-PER-VENUE-20261130 (2790). P6-TO-CLAUDE-FULL-CLOSURE-20261203 (2926) is the latest. PR239's readme-answers has no section that main lacks, so the pregate decisions-on-main check is clear.",
+     "source": "git show origin/main:docs/spec/readme-answers.md; section comparison against bb9a"
+    },
+    {
+     "fact": "RISK-LIMITS-USER-20261127 requires the RISK_PORTFOLIO RK-L11 row to land with the code. PR239 does not change docs/RISK_PORTFOLIO.md, and main still has the old 'unrealized' RK-L11 text (line 151). The updated per-venue closed-net RK-L11 row exists only on the PR217 lineage (e7221ce7f4 merge, 4d726ddd90).",
+     "source": "git grep RK-L11 origin/main and origin/codex/p6-impact-repairs-20261203 -- docs/RISK_PORTFOLIO.md"
+    },
+    {
+     "fact": "How far PR239 lags main: merge-base b5653de059 (PR #250, 2026-12-01 14:33). It is 162 commits behind origin/main 636292117b and 43 ahead. Main changed 15 files since then. The only file both sides changed is docs/HANDOFF.md, and it is the only textual conflict (two conflict hunks of HANDOFF lines). Main's change to tests/unit/config/test_posture_and_phase_gate.py removes the 'single final whole workflow' oracle that failed on 52bf.",
+     "source": "git merge-base; git rev-list --count; git merge-tree b5653de059 origin/main bb9a; git grep 'single final whole workflow' origin/main"
+    },
+    {
+     "fact": "PR239 is already inside both later branches. bb9a is an ancestor of PR217 head 9174a9ebde and of codex/p6-impact-repairs-20261203 head 1406de5961 (merge-base with impact = bb9a). Impact also contains main up to 067f524561: it is only 3 commits behind main, all docs (HANDOFF and readme-answers). It also carries the fixture repairs 47d28035a6/0abb42f6cf, the offline alignment 49f02697b2/ca767e1f1a, f06980dbc0 and ec08ce1006. PR217 9174 is 38 behind main and lacks f069 and ec08.",
+     "source": "git merge-base --is-ancestor; git rev-list --count origin/codex/p6-impact-repairs-20261203..origin/main = 3"
+    },
+    {
+     "fact": "Qualification history, all on x86. P6-RISK-70B3415-XB: PREGATE_RED (ENC-3 'ascii' encoding in scripts/replay_archived_decision.py). P6-RISK-EA44AB8-XA: RED, A had 11 findings (10 failed in native paper primary-effect, query-lifecycle and store tests), archive run-logs/P6-RISK-EA44AB8-XA.zip. P6-RISK-EA44AB8-XB: interrupted, receipt still RUNNING/IDENTITY_UNPROVEN. QUAL-P6-REPAIR-13A92C-XA: PREGATE_RED (ruff format, 2 files). QUAL-P6-REPAIR-52BF72-XA: NOT_REQUIRED, because it ran with base ea44 and the required list was empty (exit 0); it is a delta, not an A run against main. No qualify run exists on bb9a.",
+     "source": ".cache/integration/qualifications/{P6-RISK-70B3415-XB,P6-RISK-EA44AB8-XA,QUAL-P6-REPAIR-13A92C-XA,QUAL-P6-REPAIR-52BF72-XA}/result.json; .cache/integration/receipts/P6-RISK-EA44AB8-XB.json"
+    },
+    {
+     "fact": "QUAL-P6-RISK-52BF72-XB: RED. 371 failed, 41912 passed, 1 skipped (SI5 latency, router-only), 1 deselected, 1 error, in 18182.71s (5h03m), against the 21600s pytest ceiling. Scope was 81 required paths, base de8d013a, pregate exit 0. Identity PROVEN_CLEAN_AND_UNCHANGED, frozen worktree removed, archive 1cc1419742ea39f681eab179e27b50e47f4ece5359fee1d92324983aaf99d535.",
+     "source": ".cache/integration/qualifications/QUAL-P6-RISK-52BF72-XB/result.json; .cache/integration/receipts/QUAL-P6-RISK-52BF72-XB.stdout.txt:9641"
+    },
+    {
+     "fact": "Measured classes of the 371+1 failures. (1) 112 first-errors are RiskVerdict 'an approval requires open raw gates' and 41 are GUARD_BLOCKED: test fixtures lack the new required per-venue guard facts realized_day_pnl_usd and total_hwm_nav, so the guard correctly blocks (fail-closed). (2) 7 RiskLimitSet 'rule 9' errors: family leverage 50 exceeds a fixture's lower global leverage. Oracles for leverage 50 vs 5 (test_exchange_commands) and 6->10 positions (test_book, r10_record_golden) are stale. (3) Real product drift: src/trader/admin/ctl/risk.py offline working steps are .10/.15 instead of .20/.25 and fast_by_venue is missing (test_risk_command). (4) 10 PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE/STORE_RESULT_REQUIRED fixture-startup failures. (5) Static checks: SCOPE-STREAM literals in guard/shell.py (tripwires, h3), shell.py imports calendar (frozen boundary), documentation hosts in closed_results.py (si5c), H5 anchors, import-linter origins, request_builders.",
+     "source": "QUAL-P6-RISK-52BF72-XB.stdout.txt FAILURES section, grouped with the scratchpad script classify.py; .cache/integration/p6-resume-20261130/risk-determinism-leaf-proof-01a23026.json"
+    },
+    {
+     "fact": "About 251 failures in 8 files (determinism 75, verify_independence 57, verify_gates 55, engine_limit_properties 23, r10_gate_contracts 14, guard_selection 13, engine_budget_controls 12, mutation_guards 2) were repaired test-only by 47d28035a6 and 0abb42f6cf. These sit on codex/p6-risk-fixture-repair-01a23026, built on 52bf plus claim commit dbce9e4015, NOT on PR239. Merging it into bb9a conflicts only on docs/HANDOFF.md. Diagnostics, all non-qualifying: DIAG-P6-RISK-FIXTURE-FIRST 330P/14F (dirty dbce), FOURTEEN-REPAIR 107P, DETERMINISM-REPAIR 78P (47d).",
+     "source": "git log/diff 52bf72685b..origin/codex/p6-risk-fixture-repair-01a23026; .cache/integration/diagnostics/DIAG-P6-RISK-{FIXTURE-FIRST,FOURTEEN-REPAIR,DETERMINISM-REPAIR}-01A23026"
+    },
+    {
+     "fact": "The product fix for class (3) is 49f02697b2 plus ca767e1f1a, 12 lines in src/trader/admin/ctl/risk.py plus test_risk_command.py and limits_user_example.json. It is on the PR217 lineage (contained in 9174), not on PR239. Its source review is CLOSED0, and DIAG ca767 passed the 2 failed controls (archive ce89a5e6...).",
+     "source": "git show --stat 49f02697b2 ca767e1f1a; integrated-review.md 'Offline guard working-profile alignment 49f / ca767'"
+    },
+    {
+     "fact": "PR217 9174 contains PR239 and 0abb. Its formal B130 run QUAL-P6-N13-JOIN-9174-XB was killed at the 21600s ceiling at 97% (exit 3). Its failure-progress lines still show about 60 PR239-origin failures: native_paper_prepared_entry 7, paper_runtime 6 plus 1 error, exchange_commands 6, families 4, reservation_factory 4, r10_mutation_controls 4, sizing 3, retry_observes_fresh 3, engine_app 3, oms_property_inputs 3, 2 each in records, paper_fee_model, inputs, hardening_bypass, engine_rules, engine_gate_properties, engine_evaluate, engine_budget_caps, cash_requirement and ctl paper_engine_end_to_end, plus about 15 single failures.",
+     "source": ".cache/integration/qualifications/QUAL-P6-N13-JOIN-9174-XB/result.json; receipts/QUAL-P6-N13-JOIN-9174-XB.stdout.txt LINUX-GATE-FAILURE-PROGRESS"
+    },
+    {
+     "fact": "Later test repairs, on the impact lineage only. f06980dbc0 adds realized_day_pnl_usd and total_hwm_nav to the strategies.py and test_engine_app helpers and fixes native_paper_prepared_entry. DIAG-P6-RISK-NATIVE-GUARD-F069-XB-20261203 ran 12 risk files: 384P/1F (clipped-entry), fixed in ec08ce1006 and e1c37a564f. DIAG-P6-PAPER-COMPLETE-START-F2A7 passed 3 paper_runtime nodes. Never re-measured after any repair: exchange_commands 6, families 4, sizing 3, retry_observes_fresh 3, oms_property_inputs 3, records/paper_fee_model/inputs/hardening_bypass/engine_rules/engine_budget_caps/paper_engine_end_to_end, about 10 singles, h5 mutation_round, and paper_runtime 3 plus the error.",
+     "source": "git show --stat f06980dbc0 ec08ce1006 43d40f19ab; diagnostics DIAG-P6-RISK-NATIVE-GUARD-F069-XB-20261203, DIAG-P6-PAPER-COMPLETE-START-F2A7-XB-20261203"
+    },
+    {
+     "fact": "Funding chain. The dcd65 interleaving finding (OPEN) was closed by 1cd55e0542 (DIAG 14P/2F, GENESIS sites). bb9a then applied the current-period rule at the 4 GENESIS consumption sites. DIAG-P6-PFS-GENESIS-CURRENT-AFTER-01A23026 passed 3 on clean bb9a (exit 0). No run-logs zip for that diagnostic was found.",
+     "source": "integrated-review.md lines 88-98; .cache/integration/diagnostics/DIAG-P6-PFS-GENESIS-CURRENT-AFTER-01A23026"
+    },
+    {
+     "fact": "Integrated source review of PR239 covers base a00e3c7c and head c3a1d8ec57. Its 7 material findings were CLOSED at delta 13a92c, and the funding finding at 1cd55e; bb9a is described. The review header says the exact merge candidate still requires a delta review.",
+     "source": ".cache/integration/p6-resume-20261130/integrated-review.md:1-48,88-98"
+    },
+    {
+     "fact": "Ownership. Codex 01a23026 saved and stopped at 4fa543f3ca/1406de5961; the report says work is paused until explicit resume. No Codex handover line exists on any ref. The only HANDOFF commit since 08:00 is Claude's request 636292117b (main HANDOFF line 145). P6-TO-CLAUDE-FULL-CLOSURE-20261203 forbids edits to PR239 or PR217 files before that line. Frozen worktree .cache/integration/frozen/P6-RISK-EA44AB8-XB (ea44) is still registered and locked.",
+     "source": "git log --all --since 2026-12-03 08:00 -- docs/HANDOFF.md; readme-answers:2928; .git/worktrees/P6-RISK-EA44AB8-XB/locked"
+    },
+    {
+     "fact": "The rules conflict on the merge route. HANDOVER-TO-CODEX.md step 1 says 'one change on main right after PR216 merges', then step 2 merges main into PR217; P6-TO-CLAUDE repeats that sequence. operations.md:70 (ONE-FINAL-TRAIN) says a phase's PRs merge only from one train carrier.",
+     "source": ".cache/claude-85437152/p6-remaining-20261129/HANDOVER-TO-CODEX.md:5-20; git show origin/main:docs/spec/operations.md:70"
+    },
+    {
+     "fact": "No PR239 test has run natively on test 172.31.0.3; all PR239 evidence is x86. The A subset against main (ea44 XA) had 36 paths and took about 64 minutes (02:21-03:25 UTC).",
+     "source": "qualifications/*/result.json target=x86; receipts/P6-RISK-EA44AB8-XA.json"
+    }
+   ],
+   "open_items": [
+    {
+     "item": "Codex 01a23026 handover line for PR239 and PR217 (P6-TO-CLAUDE precondition)",
+     "status": "NOT STARTED (requested by Claude at 636292117b; no reply on any ref)",
+     "remaining": "Codex writes one HANDOFF line: heads and worktrees, held runs and locks (including frozen P6-RISK-EA44AB8-XB), leases, open receipts and reviews, and RELEASED. Or the user explicitly waives the wait.",
+     "first_blocker": "Measured: no handover line on any ref since the decision commit 636292117b; Codex is stopped at 1406de5961.",
+     "depends_on": "Codex session or user word",
+     "user_only": false,
+     "source": "main docs/HANDOFF.md:145; readme-answers:2928"
+    },
+    {
+     "item": "Merge route: separate PR239 merge to main (recorded sequence) vs riding the single P6 final train with a containment close",
+     "status": "OPEN decision (rules conflict)",
+     "remaining": "Choose one. Separate route: about 5h x86 B plus about 1h A, a review delta and its own merge, then a near-trivial main->impact merge. Train route: one carrier, PR239 closed with containment proof, since bb9a is already inside PR217 and impact.",
+     "first_blocker": "HANDOVER-TO-CODEX step 1 and P6-TO-CLAUDE name 'PR239 on main first'; operations.md:70 says a phase's PRs merge only from one train.",
+     "depends_on": "User confirmation if the recorded sequence is changed",
+     "user_only": false,
+     "source": "HANDOVER-TO-CODEX.md:7-20; operations.md:70; readme-answers:2928"
+    },
+    {
+     "item": "Compose the exact PR239 carrier",
+     "status": "NOT STARTED",
+     "remaining": "(1) Ordinary merge of origin/main into PR239 (only the HANDOFF conflict). (2) Merge codex/p6-risk-fixture-repair-01a23026 (0abb, about 251 failures fixed; only the HANDOFF conflict). (3) Port the ctl/risk.py product hunk 49f02697b2+ca767e1f1a with test_risk_command.py and limits_user_example.json. (4) Port the RK-L11 row (and related RISK_PORTFOLIO risk-limit rows). (5) Port test-only repairs from the impact lineage that do not depend on PR217-only code: f06980dbc0 helpers, ec08ce1006/e1c37a564f reservation and default_paper_execution, 43d40f19ab/f2a7153b1a paper_runtime, 06c7cdc2d1 h2, 31f9128657 si5c, H5 anchors, frozen boundary, sbx_si7.",
+     "first_blocker": "Handover line (item 1). Several impact repairs interleave with PR217-only product code (guard/shell.py, recovered positions, native PAPER startup), so their portability is unmeasured.",
+     "depends_on": "Item 1 and the merge-route decision",
+     "user_only": false,
+     "source": "git merge-tree; git diff 52bf..0abb; git show --stat 49f02697b2 ca767e1f1a f06980dbc0 ec08ce1006"
+    },
+    {
+     "item": "Failures never re-measured after any repair",
+     "status": "RED/UNKNOWN",
+     "remaining": "About 43 failures in about 22 files still failed on PR217 9174 and no later diagnostic covers them: test_exchange_commands 6, test_families 4, test_sizing 3, test_retry_observes_fresh 3, test_oms_property_inputs 3, records/paper_fee_model/inputs/hardening_bypass/engine_rules/engine_budget_caps/ctl paper_engine_end_to_end 2 each, singles in r11_context_v2, r10_record_golden, paper_guard_source, native_client_reference, limit_set, kr12_composition, engine_boundaries, book, request_builders, plus h5 mutation_round and paper_runtime 3 plus 1 error. Most are likely stale oracles (leverage 50, 10 positions, new RiskInputs.realized_results field); each needs its measured cause.",
+     "first_blocker": "Not measured: no run on a composed carrier that includes 0abb, f069 and 49f. Next step is one x86 B DIAG of the failed files on the composed carrier.",
+     "depends_on": "Composed carrier",
+     "user_only": false,
+     "source": "receipts/QUAL-P6-N13-JOIN-9174-XB.stdout.txt failure-progress; DIAG-P6-RISK-NATIVE-GUARD-F069-XB-20261203"
+    },
+    {
+     "item": "Exact-head qualify.py B plus A subset for PR239 (x86)",
+     "status": "RED (last terminal B was 52bf: 371F/1E); A on the main base RED at ea44 (10F, repaired only in DIAG); no run on bb9a",
+     "remaining": "Pregate GREEN, then `qualify.py <PR239 worktree> <label> --leg B` with the default base (merge-base with origin/main), then the same with --leg A. Every previously failed test must pass, and the deselection and the SI5 router-only skip must be explained.",
+     "first_blocker": "The carrier is not composed (items 3-4). Measured risk: the 81-path B took 18182s against the 21600s pytest ceiling, and PR217's B130 was killed at that ceiling at 97%.",
+     "depends_on": "Items 3-4",
+     "user_only": false,
+     "source": "qualifications/QUAL-P6-RISK-52BF72-XB/result.json; receipts/P6-RISK-EA44AB8-XA.json"
+    },
+    {
+     "item": "Integrated review delta for the exact merge candidate",
+     "status": "Component-only (review CLOSED through 13a92c/1cd55e, bb9a described)",
+     "remaining": "Delta review of the main merge, the ctl/risk.py product hunk (already CLOSED0 on the PR217 lineage) and any production change found by item 4. Test-only and text-only parts need no review.",
+     "first_blocker": "The exact candidate head does not exist yet.",
+     "depends_on": "Item 5",
+     "user_only": false,
+     "source": "integrated-review.md:3,36,292-300"
+    },
+    {
+     "item": "Merge PR239 to main, then current main into PR217/impact",
+     "status": "NOT STARTED",
+     "remaining": "Mark PR239 ready; ordinary merge with --match-head-commit; check the merged tree; sync. Then merge main into impact/PR217; the PR239 content is already contained, so expect only HANDOFF and docs conflicts.",
+     "first_blocker": "Items 5 and 6 are not GREEN or closed.",
+     "depends_on": "Items 2, 5, 6",
+     "user_only": false,
+     "source": "gh pr view 239 (isDraft true, mergeable UNKNOWN)"
+    },
+    {
+     "item": "Cleanup of the interrupted ea44 B frozen worktree",
+     "status": "OPEN debt (RUNNING/IDENTITY_UNPROVEN, locked)",
+     "remaining": "The owner verifies terminality, archives and removes .cache/integration/frozen/P6-RISK-EA44AB8-XB through the official tool. Never break the lock.",
+     "first_blocker": "Owned by Codex until the handover line.",
+     "depends_on": "Item 1",
+     "user_only": false,
+     "source": "receipts/P6-RISK-EA44AB8-XB.json; .git/worktrees/P6-RISK-EA44AB8-XB/locked"
+    },
+    {
+     "item": "Native evidence of the risk limits and human waits on test (172.31.0.3)",
+     "status": "NOT STARTED (x86 only)",
+     "remaining": "Covered by the P6 final-train router run (full leg B plus the leg-A subset on the same frozen commit) and the PAPER start->order->durable->restart path.",
+     "first_blocker": "Final train not started; P6S-21 calibration and IMAGE are still open (Phase 6 report).",
+     "depends_on": "Merge route, PR217 completion",
+     "user_only": false,
+     "source": "docs/evidence/phase-6/report.md on impact branch"
+    }
+   ],
+   "next_steps": [
+    "Get Codex 01a23026's handover line, or an explicit user waiver, before any PR239 or PR217 edit (P6-TO-CLAUDE).",
+    "Put the merge-route choice to the user with costs: separate PR239 merge (about 6h x86 legs, a review delta, porting PR217-lineage repairs) or riding the single P6 final train with a containment close. Recommend the train route, because bb9a is already inside PR217 and impact and ONE-FINAL-TRAIN requires one carrier; otherwise keep the recorded sequence.",
+    "If the route is separate: on the PR239 branch, ordinary-merge origin/main (resolve docs/HANDOFF.md only), then merge origin/codex/p6-risk-fixture-repair-01a23026, then port 49f02697b2+ca767e1f1a (ctl/risk.py with its test and example json) and the RK-L11 RISK_PORTFOLIO row.",
+    "Port the test-only repairs f06980dbc0 (helpers), ec08ce1006/e1c37a564f, 43d40f19ab/f2a7153b1a, 06c7cdc2d1 and 31f9128657, plus the H5 anchors, where they apply without PR217-only code.",
+    "Run the full pre-gate, then one x86 B DIAG on the composed carrier covering every 52bf/9174 failed file. Classify each remaining failure by measured cause (stale oracle vs product) and fix.",
+    "Run exact-head qualify.py --leg B, then --leg A, with the default base; watch the 21600s ceiling and record the receipt and archive.",
+    "Close the review delta, mark PR239 ready, merge with --match-head-commit, check the merged tree, sync; then merge main into impact/PR217.",
+    "After the handover, have the owner retire the locked frozen P6-RISK-EA44AB8-XB worktree through the official tool."
+   ]
+  },
+  {
+   "area": "How the PR217 composition on codex/p6-impact-repairs-20261203 (head 1406de5961) compares with origin/main (636292117b); pending diagnostics; the formal B130 attempt; the path to one GREEN affected qualification; and whole-gate cost (read-only, as of 2026-12-03 08:57Z)",
+   "facts": [
+    {
+     "fact": "Ref heads: origin/main 636292117b (2026-12-03 11:27 +0300). Impact-repairs 1406de5961 (06:55 +0300). PR217 branch codex/p6-phase-join-01a20b61 9174a9ebde. PR239 bb9a717de9. On GitHub, PR217 is OPEN, Draft, head 9174a9ebde, mergeable UNKNOWN. PR239 is OPEN, Draft, CONFLICTING. No PR exists for codex/p6-impact-repairs-20261203.",
+     "source": "git rev-parse / git log -1; gh pr view 217 / 239; gh pr list --search head:codex/p6-impact-repairs-20261203 returned []"
+    },
+    {
+     "fact": "Impact-repairs merge-base with main is 067f524561 (2026-12-03 03:40). Main is only 3 commits ahead of it: b38b50b777 and 0024c71457 (P16 stop) and 636292117b (P6-TO-CLAUDE). All three are docs-only, touching HANDOFF and readme-answers. Main's growth since 2026-11-30 is already absorbed, including PR278 cursor/live-recorder-release (dba46f9196). The branch is 1418 commits ahead. Diff against the merge-base: 719 files, +195,396/-5,220.",
+     "source": "git merge-base; git rev-list --count; git log 067f524..origin/main; git diff --stat 067f524..1406de5961"
+    },
+    {
+     "fact": "A read-only legacy merge-tree of main into impact-repairs shows two files changed on both sides. Only docs/HANDOFF.md conflicts, in one block: the 'Phase 6 full closure' board row (Codex's USER_PAUSED row against main's Claude-owner row). docs/spec/readme-answers.md merges cleanly.",
+     "source": "git merge-tree 067f524 origin/codex/p6-impact-repairs-20261203 origin/main (scratchpad mt-impact-main.txt)"
+    },
+    {
+     "fact": "PR217 head 9174 is 38 main commits behind (merge-base 4530ef943e, 2026-12-02 19:10). Merging it with main conflicts in 3 files with 4 blocks: HANDOFF.md, readme-answers.md and tests/unit/config/test_posture_and_phase_gate.py. PR239 (merge-base b5653de059) is 162 commits behind main and conflicts only in HANDOFF.md.",
+     "source": "git merge-tree 4530ef9 PR217 origin/main; git merge-tree b5653de PR239 origin/main"
+    },
+    {
+     "fact": "P6S-11 (an ordinary merge of current main into PR217) is done in substance on the impact-repairs carrier but not on PR217 itself. PR217 history already holds repeated ordinary main merges (55d6ba3938, 38c43c022b, b6cd1378c8, ffa08092e9) and the PR216 merge 69fb46ff018b. The sequence step 'risk prerequisite on main first' is NOT done: bb9a717 is not on main, but it is an ancestor of both 9174 and 1406.",
+     "source": "git log --first-parent --merges PR217; git merge-base --is-ancestor bb9a717 (PR217 yes, main no)"
+    },
+    {
+     "fact": "The P6S-15..20 deletions are only partly done. Done: the AnyIO drafts and the one-shot retire tools (e2f713ae8c), Part B removed from SafeBox IMAGE init (1a2c2d1983; ADV12_PEERS, INIT_PIN_IDS and require_init_pins are absent), and P6C-8/9/10/11 (per the report). Still present: deploy/router/adv12_keyowner.py and adv12_pins.py with their tests, src/trader_safebox/gate/bench.py, tests/unit/deploy/test_si9_route_b_controls.py, scripts/deploy/build_si9b_no_healthcheck.py, scripts/deploy/{build,verify}_claude_bundle.py, src/trader/config/posture.py and deploy/router/to_docker_archive.py.",
+     "source": "git ls-tree origin/codex/p6-impact-repairs-20261203 (scratchpad tree-impact.txt); git log on the removed paths"
+    },
+    {
+     "fact": "'R3 import/reexport defect OPEN' is not PR217 code. R3 is a P12-owned packet for the shared pre-gate self-oracle/fence controller (Codex worktree .cache/p12-guard-r3*). Its tests (tests/unit/scaffold/test_p12_*_controller.py, test_p18_pregate_adoption_controller.py, test_p19_oracle_controller.py) are in neither the main tree nor the PR217 tree. Last run: QUAL-P12-R3FIX-5C510666-X86-B-20261203 RED, 359 passed / 1 failed. The failing check reported 'unpinned subject constant trader.sys.power.power_start.STOP_REASONS' because the guard does not resolve P19's pure module and its re-export (P19 context '35b'). P19 took on the bounded import/re-export semantic fix. The canonical tools are unchanged: pregate.py SHA 5ff22e45, qualify.py 1c77adb7, run_with_receipt.py 11b80bd4.",
+     "source": ".cache/integration/qualifications/QUAL-P12-R3FIX-5C510666-X86-B-20261203/result.json; receipts/QUAL-P12-R3FIX-5C510666-X86-B-20261203.stdout.txt; Codex transcript 01a23026-1bd4 (message from thread 01a235d8, about 2026-12-03T00:47Z); sha256sum _wf/claude-85437152/*.py"
+    },
+    {
+     "fact": "Formal B130 (QUAL-P6-N13-JOIN-9174-XB, head 9174, base 4530ef9, 130 selectors). Pre-gate GREEN (668 changed files; affected leg A would cover 138 paths). Leg B was killed at PYTEST_TIMEOUT_S 21600 (scripts/linux_gate.py:408) at 97%, gate_exit 3, identity PROVEN_CLEAN_AND_UNCHANGED, archive 410e69fd (44.8 MB). Wall time 16:56:48Z to 23:01:59Z. 232 failure-progress entries (231 failed, 1 error); the largest cluster is 77 'approved schema rows refused'. Roughly 53,264 outcomes had run, so the selection is about 54,900 items. The frozen worktree is still retained (worktree_removed false). Leg A was never run.",
+     "source": ".cache/integration/qualifications/QUAL-P6-N13-JOIN-9174-XB/result.json; receipts/QUAL-P6-N13-JOIN-9174-XB.json and .stdout.txt; frozen/.../run-0001/pytest-B.log"
+    },
+    {
+     "fact": "Coverage of B130 failures by later work: 107 of 232 are covered by later diagnostics (334f brain/review, f2a7 PAPER, f069 risk/rate, paper-lock-after). The other 125 have NOT been re-measured since 9174. Of those, 27 sit in test files changed since 9174 (13 test_safebox_init_custody, 8 test_adv12_pins, 4 test_paper_runtime, 1 venue_static, 1 h2/power_cut). 98 sit in unchanged test files (12 h5/test_mutation_round, 12 test_adv12_keyowner, 6 ctl/test_exchange_commands, 4 brain_clock_observer_lifecycle, 4 risk/test_families, plus others).",
+     "source": "scratchpad classify.py over receipts/QUAL-P6-N13-JOIN-9174-XB.stdout.txt and git diff --name-only 9174..1406"
+    },
+    {
+     "fact": "QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203 (64 selectors, base 296f1e46ed) was stopped by its owner at 19% (exit 3; archive 22d58a1d; frozen retained; CLOSED_OWNED_CANCELLED_KNOWN_FAILURE_NO_QUALIFICATION). It had measured 13 failures. None of the failing files changed between 2b8f and 1406, so these are still unrepaired: test_source_text MOJ-1 in tests/unit/domain/test_custody_inventory.py ('أ©' still present at head); test_tripwires e7, e8 and five shared_face_records cases; test_venue_static VEN-1 at src/trader_safebox/gate/verbs.py GateRead.__call__; h1 test_gate_path and test_mutations m09; h2 midnight power cut (loss Fraction 33/1003 against 46/1003); h3 secret_canary venue-echo.",
+     "source": "receipts/QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203.stdout.txt; p6-resume-20261130/rate-2b8f-known-failure-stop-20261203/*.json; git grep 'أ©' at 1406; git diff --stat 2b8f..1406"
+    },
+    {
+     "fact": "The six-case diagnostic DIAG-P6-RISK-FIFO-EC08-XB-20261203 was never started (rejected before CreateProcess). It has 4 selectors: three tests in tests/unit/risk/test_reservation_factory.py (clipped_entry, genuine_family_units, genuine_short) and test_default_paper_execution.py::test_actual_requests_keep_fifo_after_waiting_observer_is_cancelled, expected 6 cases. Head 1406 differs from ec08 only in docs, and from 9672 only in docs plus those two test files.",
+     "source": "Codex transcript 01a23026-1bd4 launch script (expected_head ec08ce1006); git diff --stat ec08..1406 and 9672..1406"
+    },
+    {
+     "fact": "The rate-cancel repair is diagnostically GREEN for head content. DIAG-P6-RATE-CANCEL-9672-XB passed 2, and test_rate_cancel_after_reply.py blob 138f2e69 is identical at 9672, ec08 and 1406. DIAG-P6-RATE-CUSTODY-DIRECT-F069 measured 324 passed / 2 failed before that repair. DIAG-P6-RISK-NATIVE-GUARD-F069 measured 384 passed / 1 failed (clipped entry); the ec08 fix for it is unmeasured.",
+     "source": ".cache/integration/diagnostics/DIAG-P6-RATE-CANCEL-9672-XB-20261203, DIAG-P6-RATE-CUSTODY-DIRECT-F069-XB-20261203, DIAG-P6-RISK-NATIVE-GUARD-F069-XB-20261203 (diagnostic.json/stdout)"
+    },
+    {
+     "fact": "PAPER three-node fixtures: DONE as a component diagnostic. DIAG-P6-PAPER-COMPLETE-START-F2A7-XB passed 3 of 3 (test_paper_runtime: risk_engine_refusal, decision_full_extends, order_path_refuses), archive f8407381. The test_paper_runtime.py blob 7af9f7b6 is unchanged at head, and no src file changed between f2a7 and 1406. Earlier 334f run: 157 passed / 3 failed; 43d4: 3 failed.",
+     "source": "diagnostics/DIAG-P6-PAPER-COMPLETE-START-F2A7-XB-20261203; git rev-parse blobs; git diff --name-only f2a7..1406"
+    },
+    {
+     "fact": "The f883 follow-up is already DONE (diagnostic), even though the report still calls it pending. DIAG-P6-PUBLIC-FIXTURE-F883-AFTER-01A23026 was GREEN, 5 passed in 4.50 s on f883f6d07b. The normal full pre-gate on f883 exited 0 (base 176e48d8, tool aa32d8f7).",
+     "source": ".cache/integration/diagnostics/DIAG-P6-PUBLIC-FIXTURE-F883-AFTER-01A23026/diagnostic.json; p6-resume-20261130/pregate-f883-normal-01a23026/result.json"
+    },
+    {
+     "fact": "VEN repair 14492c7b39 (primary_recovery, recon_runtime, recovered_management, recovered_primary, test_venue_static, test_primary_recovery) is contained in 9174 and in 1406. No affected B/A qualification on it is GREEN. In the incomplete B130, tests/unit/recon recorded no failure entries. The venue_static failure there was VEN-1 at adapters/binance/user_stream._decode_user_frame (later f605978643); a new VEN-1 at gate/verbs.py appeared at 2b8f.",
+     "source": "git show --stat 14492c7b39; B130 failure-progress list; 2b8f failure list"
+    },
+    {
+     "fact": "The latest full static on the composed line is RED: full-static f069 (719 changed files, 675 .py, 19m20s) failed only on 2 mypy errors at tests/unit/service/test_default_paper_execution.py:1665/1668. ec08 fixed them with an IntakeResult isinstance check; targeted strict mypy passed. No full pre-gate GREEN exists yet on ec08 or 1406.",
+     "source": ".cache/full-static-f069/result.json and stdout.txt; git show ec08ce1006"
+    },
+    {
+     "fact": "Two P6 WIP branches have not been composed into 1406. First, sync-backup/.../p6-release-schema-native-01a23026 c3cc59986f: native release Core schema witness for P6-07; linux_gate.py, linux_si9_root_control.py, test_linux_gate_router.py; +636/-42. Second, sync-wip/.../p6-default-ca-calendar-d551-01a23026 3e8f6fa2b0: default CA calendar/renewal; linux_default_ca_control.py, native_default_ca.py, default_ca_native_* tests; +634/-46. Other helper branches (stress, prepared, flat, 334f, 7f274, 2b8f) were composed by content; for example the reservation_factory blob 6c00bade matches.",
+     "source": "git branch -r --contains; git log 1406..<ref>; git diff --stat d551e8fb..<ref>"
+    },
+    {
+     "fact": "The branch's scripts/linux_gate.py is +9,667 lines against main, and linux_si9_root_control.py is +5,084. This is shared infrastructure, so merging it needs the HANDOFF announcement P6S-11 requires. The branch's readme-answers also carries the P6-FULL-CLOSURE-01a20b61-20261124 section twice, plus 2 duplicate lines (lines 2395/2405/2420/2421), where main has it once (2402).",
+     "source": "git diff --stat origin/main 1406 -- scripts/linux_gate.py scripts/linux_si9_root_control.py; git show <ref>:docs/spec/readme-answers.md | grep"
+    },
+    {
+     "fact": "Timing receipts. P5 x86 whole (P5-FINAL-B04924DE-20261130-X86, serial): B 59,384 items in 12,464.5 s (0.21 s/item), A 2,030 items in 386.7 s, wall 3 h 38 min. P5 native on test3: A 2,030 in 1,867.5 s; B in three serial shards, 22,005 / 20,198 / 16,853 items taking 8,615.8 / 12,861.6 / 12,878.5 s (34,356 s total, 0.58 s/item). PR239 QUAL-P6-RISK-52BF72-XB (81 selectors): 42,285 items in 18,182.71 s (0.43 s/item). B130 was about 0.39 s/item and overlapped other x86 runs: QUAL-P13-RUNTIME-XB 17:09-20:12Z, LIVE-RECORDER XB/XA 18:35-19:08Z, CAL-WORKFLOW 21:21-21:35Z, RATE-CUSTODY from 22:59Z. Pre-gate runs take about 19-20 min.",
+     "source": "qualifications/P5-FINAL-B04924DE-20261130-X86/runner-summary.json; receipts/P5-FINAL-B04924DE-20261130-NATIVE-*.stdout.txt; receipts/QUAL-P6-RISK-52BF72-XB.stdout.txt; overlap scan of qualifications/*/result.json"
+    },
+    {
+     "fact": "Test-function counts: P5 head b04924de 19,908 (giving 59,384 B items, about 2.98 items per function); main 20,051; PR217 9174 22,271; impact-repairs 1406 22,388. That puts the P6 whole leg B at about 66,800 items, and the B130 scope at about 82% of the whole suite.",
+     "source": "git grep -E 'def test_' -- tests | wc -l at each ref"
+    },
+    {
+     "fact": "Ownership: main's HANDOFF still has no handover line from Codex 01a23026 (the request is at line 145; the Claude Phase 6 row at line 196 says 'Handover from Codex pending'). readme-answers P6-TO-CLAUDE-FULL-CLOSURE-20261203 says Claude edits no PR217/PR239 file before that line. Codex's last P6 record is 1406de5961 at 03:55:56Z, so the AGENTS 6-hour stale-claim window would open at 09:55Z. Codex's branch row says no active owned job. Frozen QUAL-P6-N13-JOIN-9174-XB and QUAL-P6-RATE-CUSTODY-2B8F2B10-XB worktrees are still retained.",
+     "source": "git show origin/main:docs/HANDOFF.md lines 141/145/196; origin/main readme-answers 2026-12-03 section; impact-repairs HANDOFF line 262; ls .cache/integration/frozen"
+    }
+   ],
+   "open_items": [
+    {
+     "item": "Take ownership and set up a Claude carrier from 1406de5961 with current main merged in",
+     "status": "NOT STARTED",
+     "remaining": "After the handover, create Claude's own worktree and branch at 1406de5961, merge origin/main (3 docs commits; resolve the one HANDOFF Phase 6 row by taking main's Claude row) and remove the duplicate readme-answers lines. Then either fast-forward PR217 to it (9174 is an ancestor of 1406) or open a successor PR with a containment note.",
+     "first_blocker": "Codex 01a23026 has not written its handover line. The user decision forbids PR217/PR239 edits before it. The AGENTS 6-hour stale-claim window opens at 09:55Z, but the later, more specific user decision governs.",
+     "depends_on": "HANDOFF handover line, or user confirmation",
+     "user_only": false,
+     "source": "origin/main HANDOFF:145,196; readme-answers P6-TO-CLAUDE-FULL-CLOSURE-20261203; merge-tree result"
+    },
+    {
+     "item": "Decide where PR239 lands: on main first (approved order) or carried inside PR217",
+     "status": "OPEN (PR239 CONFLICTING; contained in PR217 and 1406)",
+     "remaining": "Option 1: merge PR239 first. That needs its own GREEN; the last full run, 52bf, was RED with 371 failed + 1 error, and only bb9's 3 affected controls passed. Option 2 (recommended): carry it in the PR217 train and close PR239 at the merge with `git merge-base --is-ancestor bb9a717 <merged>` proof. Record the choice in HANDOFF.",
+     "first_blocker": "PR239 has no GREEN qualification on its own head, and it conflicts with main in HANDOFF.md.",
+     "depends_on": "carrier setup",
+     "user_only": false,
+     "source": "receipts/QUAL-P6-RISK-52BF72-XB.stdout.txt; gh pr view 239; HANDOVER-TO-CODEX.md step 1"
+    },
+    {
+     "item": "Full pre-gate on the composed head",
+     "status": "NOT RUN on ec08/1406 (f069 RED with 2 mypy errors, now fixed)",
+     "remaining": "Run one qualify/pre-gate static pass (about 19-20 min) on the clean frozen composed head. Record the affected B and A selectors; B130 had 130 B paths and 138 A paths.",
+     "first_blocker": "Carrier not created yet.",
+     "depends_on": "carrier setup",
+     "user_only": false,
+     "source": ".cache/full-static-f069/stdout.txt; QUAL-P6-N13-JOIN-9174-XB.pregate.stdout.txt"
+    },
+    {
+     "item": "One x86 DIAG of all known failed nodes on the composed head",
+     "status": "NOT RUN",
+     "remaining": "Run in one leg-B diagnostic: the 6 ec08 cases, the 125 B130 failures with no measurement since 9174, and the 13 failures measured at 2b8f, about 144 nodes. Then repair only the measured causes, starting with the known ones: MOJ-1 in test_custody_inventory.py; VEN-1 at gate/verbs.py GateRead.__call__; tripwires e7/e8 and shared-face; h1 ×2; h2 midnight; h3 venue-echo; the 4 test_paper_runtime cancel/observer-loss failures, also RED on 52bf.",
+     "first_blocker": "Not launched. Causes are measured only for the 2b8f and B130 failure lines; the 125 B130 nodes may already be fixed by later source or rows (for example H5 anchors 78fde3489b, CLK 2fd11e9cef, VEN f605978643).",
+     "depends_on": "carrier setup; x86 Docker slot",
+     "user_only": false,
+     "source": "scratchpad classify.py output; receipts/QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203.stdout.txt"
+    },
+    {
+     "item": "Finish the P6S-16/17/18/20 deletions and dead code (approved DROP/DEFER)",
+     "status": "PARTIAL",
+     "remaining": "Delete adv12_keyowner.py and adv12_pins.py with their tests (20 B130 failures), gate/bench.py and the sbgk/bench test expectations (test_safebox_init_custody 13, test_si9_native_controls 1), and build/verify_claude_bundle.py. Delete posture.py, to_docker_archive.py and the COIN-M code under the dead-code row. MANIFEST rows and pins change in the same commit. Route B (P6S-18) is deleted only after P6S-27 carries the native Root init.",
+     "first_blocker": "Owner handover. A pins.json/pins_sha256 producer check must also be made for an empty PA-1 table (P6S-16 risk note).",
+     "depends_on": "carrier setup",
+     "user_only": false,
+     "source": "SIMPLIFY-PROPOSAL-P6.md P6S-15..20; tree-impact.txt; B130 failure list"
+    },
+    {
+     "item": "Compose or close the two P6 WIP branches not yet in 1406",
+     "status": "COMPONENT/WIP, unreviewed",
+     "remaining": "Release-schema-native witness c3cc59986f (P6-07) and default-CA calendar 3e8f6fa2b0 (CA renewal and the native942c flags). Each needs review, a pre-gate and focused legs. Both touch shared linux_gate.py / linux_si9_root_control.py or the CA scripts.",
+     "first_blocker": "No evidence they were reviewed or run. They branch from d551e8fb (older base).",
+     "depends_on": "carrier setup",
+     "user_only": false,
+     "source": "git log 1406..<ref>; git diff --stat d551e8fb..<ref>"
+    },
+    {
+     "item": "One GREEN affected qualification (focused B plus A subset) on the composed head",
+     "status": "RED/UNKNOWN (B130 killed at 97%; 2b8f stopped at 19%)",
+     "remaining": "After the repairs: a fresh frozen qualify run of affected leg B (about 55k items) plus affected leg A (138 paths, never run, size unknown). Because affected is about 82% of the whole suite, P6S-13 and operations.md allow the whole-gate form instead.",
+     "first_blocker": "Measured: B130 ran at about 0.39 s/item against P5's 0.21 s/item and hit the 21,600 s leg ceiling while other x86 jobs overlapped. The slowdown cause is not measured; running alone with recorded load is the measurement. Raising the budget is forbidden (rule 4).",
+     "depends_on": "pre-gate GREEN; failed-node DIAG GREEN",
+     "user_only": false,
+     "source": "QUAL-P6-N13-JOIN-9174-XB receipts; P5-FINAL-B04924DE-20261130-X86 runner-summary; scripts/linux_gate.py:408"
+    },
+    {
+     "item": "R3 import/re-export defect (shared self-oracle/fence controller)",
+     "status": "OPEN under P12/P19, not in PR217",
+     "remaining": "Nothing for P6 unless the canonical pregate.py is replaced. Check pregate.py SHA 5ff22e45 at each P6 pre-gate.",
+     "first_blocker": "Owned by P12/P19: QUAL-P12-R3FIX-5C510666 RED 359/1 (power_start.STOP_REASONS re-export).",
+     "depends_on": "P12/P19 owners",
+     "user_only": false,
+     "source": "qualifications/QUAL-P12-R3FIX-5C510666-X86-B-20261203/result.json; Codex transcript"
+    },
+    {
+     "item": "Native requalification on test (172.31.0.3)",
+     "status": "NOT STARTED",
+     "remaining": "After x86 GREEN: router A plus leg B in serial shards on test only (P6S-51's test3 option is gone; test3 now serves P8). Estimated at P5's native rate: A about 1,900 s; B about 38,900 s (about 10.8 h) in 3 or more shards, each under 21,600 s (qualify.py's native batch plan expects 4 parts).",
+     "first_blocker": "x86 GREEN not reached.",
+     "depends_on": "x86 affected/whole GREEN; test container running",
+     "user_only": false,
+     "source": "receipts/P5-FINAL-B04924DE-20261130-NATIVE-*; operations.md targets; _wf/claude-85437152/qualify.py:585-630"
+    }
+   ],
+   "next_steps": [
+    "Wait for Codex 01a23026's handover line on main HANDOFF. Its last P6 record is at 03:55:56Z, and the user decision bars PR217/PR239 edits before that line. Meanwhile stay read-only.",
+    "Create Claude's own worktree and branch at 1406de5961. Merge origin/main: one conflict block (the HANDOFF Phase 6 row; take main's Claude row) and drop the duplicate readme-answers lines. Write a HANDOFF shared-infra notice for the linux_gate.py (+9,667) and linux_si9_root_control.py (+5,084) composition.",
+    "Run the full pre-gate on that clean head (about 20 min). Expect GREEN: f069's only RED was the 2 mypy errors fixed in ec08. Record the affected B/A lists.",
+    "Run one x86 diagnostic of about 144 known nodes: the 6 ec08 cases, the 125 B130 failures not re-measured since 9174, and the 13 measured at 2b8f. Repair measured causes only, and finish the approved Part B, adv12 and bench deletions with their MANIFEST rows and pins.",
+    "Decide PR239 placement: carry it in PR217 and close it with ancestry proof at the merge (recommended), or qualify it on main first.",
+    "Before the formal leg, measure the B130 slowdown: run the affected B, or the whole gate since affected is about 82% of the suite, with no other x86 slot busy and with load recorded. P5's whole B did 59,384 items in 12,464 s alone; B130 did about 53k items in more than 21,600 s with up to 4 overlapping runs. Do not raise PYTEST_TIMEOUT_S.",
+    "Whole-gate cost on x86 (P6 whole B about 66,800 items from the test-function ratio): tools about 100 s; A (fixed subset, about 2,030 items) about 400 s; B about 14,000 s (3.9 h) at the idle P5 rate, or 26,000-27,000 s at B130's contended rate, which would exceed the 21,600 s ceiling.",
+    "Native cost on test: A about 1,900 s plus B about 38,900 s (about 10.8 h) in 3 or more serial shards, each under 21,600 s. Add about 20 min for each pre-gate."
+   ]
+  },
+  {
+   "area": "Phase 6 native work on test (172.31.0.3). Covers P6S-21 calibration of the five timing constants, the ARM64 IMAGE build route (IMAGE6e63 / 06bc session 81723), the activation-calibration cycle (canonical workflow 1c77/11b80, pre-gate base 44ade, Gate b4aa79fa), the failed native run DIAG-P6-ACTIVATION-CAL-296F, and the installed-role / metadata / gate-read cases. Read-only reconciliation done on 2026-12-03 against origin/main 636292117b, PR217 9174a9ebde, the impact branch 1406de5961 (latest Codex work) and the canonical .cache.",
+   "facts": [
+    {
+     "fact": "The five production timing values are still None on the latest head: START_CHECK_MS, BUILD_JOB_MS, EXPORT_JOB_MS and RETIRE_JOB_MS. Timing.production() raises SBOX_ACTIVATION_TIMING_UNQUALIFIED. TLS_INIT_MS is also None, and the sbox_tls_control main refuses while it is None. So first-slot activation, approval-key init and sbweb TLS cannot run in production.",
+     "source": "1406de5961:deploy/router/sbox_release.py:59-62,84-87; 1406de5961:deploy/router/sbox_tls_control.py:26,201"
+    },
+    {
+     "fact": "The activation-calibration native case exists only on the impact branch (296f and 1406 carry the same linux_gate.py, sha256 b4aa79fa...). PR217 9174 has p6-native-image-build but 0 occurrences of p6-native-activation-calibration. origin/main has neither P6 native case. 296f is not an ancestor of PR217, and origin/main 636292117b is not merged into 1406.",
+     "source": "git show <ref>:scripts/linux_gate.py | grep -c; git merge-base --is-ancestor; sha256 of 1406 linux_gate.py = carrier-400c pin in C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/calibration-workflow-carrier-20261203/carrier-400c0b52-ready.json"
+    },
+    {
+     "fact": "The canonical workflow is qualify.py sha 1c77adb7... and run_with_receipt.py sha 11b80bd4...; pregate.py 5ff22e45 is unchanged. It was adopted through QUAL-P6-CAL-WORKFLOW-400C-XB and -XA, both GREEN (archives eed0dd9a and ee320133; pre-gate base 44ade95548). All four P6 native cases (capabilities, engine-prerequisite, image-build, activation-calibration) map to target test and are DIAGNOSTIC_NOT_QUALIFYING. They require --diagnostic and --router-reason, and take no --base.",
+     "source": "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py:29-49; qualify.py:119-121,160-165; C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/activation-calibration-workflow-adoption-20261203/ADOPTION.json"
+    },
+    {
+     "fact": "DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203 ended INFRA/UNQUALIFIED with exit 3 on clean, unchanged 296f, with 0 timing samples. The local courier refused before the census and mkrun: InfraError 'installed-role current producer source binding refused' at linux_gate.py:5327 (_role_courier_inputs:9662 -> _role_prepare_courier:5851 -> _role_fresh_artifacts). The packet it selected is bound to c6215877fa. No native role started. Lock release and cleanup are not proven. The frozen worktree is retained and locked.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203/run-0001/summary.json; C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203.json; C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/activation-calibration-296f-local-refusal-20261203/association.json (sha ca9d83ca) and owner-disposition.json"
+    },
+    {
+     "fact": "Cause in code: calibration and sbox-installed-role both fall into the default branch of _role_courier_inputs, which calls _role_fresh_artifacts(source, cache) on the fixed packet .cache/p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1 (metadata uses packet-arm-metadata-current-v1). That function requires record.source_head == HEAD, the git-archive zip sha, the inventory sha, an exact input census, and that the pure wheel equals builder.distribution(current source). Both packet records have source_head c6215877fa.",
+     "source": "1406de5961:scripts/linux_gate.py:9647-9663, 5265-5341, 5211-5222; C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-{namespace,metadata}-current-v1/ARTIFACT_PACKET.json"
+    },
+    {
+     "fact": "The c621 packets came from C:/Users/NSDAA/CRYPTO/.cache/integration/p6-current-installed-role-context-01a20b61/v1/cohort-c621/prepare_context.py plus publish_context.py. That producer hard-codes HEAD c621 and reuses a retained bootstrap wheel built at 2d850c3e by a laptop-only workflow (DELIVERY.json shows products_imported_executed_tests_native_target_SSH_sync 0). src/trader_safebox differs in 69 paths from c621 to 296f and 77 paths from 82da06 to 1406, so the retained wheel cannot bind any current head.",
+     "source": "cohort-c621/prepare_context.py:21-27,79-170; C:/Users/NSDAA/CRYPTO/.cache/integration/p6-current-tls-bootstrap-build-01a20b61/v1/DELIVERY.json; git diff --name-only c6215877fa 296f1e46ed -- src/trader_safebox"
+    },
+    {
+     "fact": "Gate-read and gate-write build their packet through _role_gate_current_packet. That function pins the raw origin head 82da06718e (raw-build-82da06) and requires the raw wheel to equal builder.distribution(current). With 77 SafeBox paths changed, it will refuse on 1406 before mkrun. This is derived from the code; the case was not run. Gate-read also requires the cached App venv: its key is sha256 over requirements.lock and requirements-dev.lock, both unchanged ae8e->1406->main, so the key is 996f67ac... (built on test by DIAG-P6-NATIVE-VENV-GATE-A-AE8E-01A23026 at /data/test-venv/996f67ac...). Whether it survived the container restart is not measured. The c621 gate-read earlier ended RED 'Gate requires the existing complete official cached App venv' with ROOT_ROLE_CLEANUP_UNCONFIRMED.",
+     "source": "1406de5961:scripts/linux_gate.py:5384-5452, 10217-10229, 10309-10314, 181, 2715-2720; C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126.stdout.txt; diagnostics/DIAG-P6-NATIVE-VENV-GATE-A-AE8E-01A23026/diagnostic.stdout.txt"
+    },
+    {
+     "fact": "Role timers: role_seconds is 5400 for the image case, 1200 for the TTL case and 180 for every other case, so calibration runs inside 180 s. BUILD_TIMEOUT_S is 5400 and ROUTER_MARGIN_S is 300.",
+     "source": "1406de5961:scripts/linux_gate.py:6380, 411, 817"
+    },
+    {
+     "fact": "A calibration receipt holds exactly one COLD and one WARM cycle, and production_timing_accepted must be False. Each cycle records per-stage records (START_CHECK, BUILD_CHECK_SLOT/BUILD_INITIAL, EXPORT_SERVICE/EXPORT_PUBLISH, RETIRE_*; setup TLS_INIT and EXPORT_APPROVAL_INITIALIZE; at most 64 records) and getloadavg load triples. It uses the throwaway vector tests/fixtures/vault/linux_vault_v1.json, so no user key is involved. No elapsed sample becomes a budget by itself.",
+     "source": "1406de5961:scripts/linux_gate.py:10795-10800, 10908-11000, 11113-11166; 1406de5961:scripts/linux_si9_root_control.py:2592-2800, 3109-3111"
+    },
+    {
+     "fact": "The approved P6S-21 also requires the SI10 figures: bench sign and gate latency, sbox and sbweb RSS, VmData and threads, the C-SB14 remount, U26 and memory.events, band_tol_bps, and the source address sbweb sees. The implemented case measures none of these (no VmData, band_tol or memory.events in the gate or SI9 code). Values must be set in one commit as the measured maxima plus a margin, and must fit the healthcheck and the 60 s RouterOS window (C-SB23).",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p6-simplify-20261127/SIMPLIFY-PROPOSAL-P6.md:159-164; TIME-CALIBRATION-ALL-PHASES-20261127 in origin/main docs/spec/readme-answers.md"
+    },
+    {
+     "fact": "Other Phase 6 time values have never been measured on the router: portal_tls OPERATION_TIMEOUT_NS 5 s and RETIREMENT_TIMEOUT_NS 1 s, trader_dash/app.py _BODY_TIMEOUT_S 5, pairing.py IO_TIMEOUT_S 1, http_market_stream _RECHECK_S 1.0, brain_canary _CEILING_S 300, and the 500 ms stop-note window.",
+     "source": "1406de5961:deploy/router/portal_tls.py:56-57; src/trader_dash/app.py:53; src/trader_dash/pairing.py:43; src/trader_dash/http_market_stream.py:29; src/trader/sys/service/brain_canary.py:50; C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p6-remaining-20261129/REMAINING.md:669-671"
+    },
+    {
+     "fact": "IMAGE route on test, as implemented: the courier packs the public docker-29.10.1.tgz and buildx-v0.39.1 (staged and pinned), the 4 locked ARM wheels and the source. The root role runs dockerd with the VFS driver; its data root is the role base /scratch/linux-gate-installed-role/<run>/p6-image-engine-data, in the test container's own network namespace. It runs buildx --platform linux/arm64 --network host --load, then image save and prune. The host reads the tar back to .cache/integration/p6-image-results/<run>/p6-image.tar. That results folder does not exist, so no IMAGE has ever been produced.",
+     "source": "1406de5961:scripts/linux_gate.py:5511-5520, 5682-5800, 8330-8360; scripts/linux_p6_engine_probe.py:438-540; scripts/linux_p6_image_subject.py:257-377; C:/Users/NSDAA/CRYPTO/.cache/integration/p6-engine-public-01a23026; C:/Users/NSDAA/CRYPTO/.cache/integration/p6-image-public-inputs-01a23026-r2/wheels"
+    },
+    {
+     "fact": "Builder discovery a0281287 (DIAG-P6-NATIVE-BUILDER-A028-01A23026, DIAGNOSTIC_COMPLETE, exit 0) found no docker, buildah or podman on test. The bundled-engine route was then proven: DIAG-P6-NATIVE-ENGINE-CGROUP-PARENT-01A23026 at head bce4234604, DIAGNOSTIC_COMPLETE, exit 0, archive fc357411, owned cleanup done. IMAGE6e63 x86 DIAG passed 259 (DIAG-P6-IMAGE-6E63-X86-01A23026 GREEN) and its workflow controls passed 7 plus 27 subtests.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P6-NATIVE-BUILDER-A028-01A23026, DIAG-P6-NATIVE-ENGINE-CGROUP-PARENT-01A23026/result.json, DIAG-P6-IMAGE-6E63-X86-01A23026; p6-resume-20261130/image-workflow-adoption-20261202/adoption.json"
+    },
+    {
+     "fact": "IMAGE81723 is DIAG-P6-NATIVE-IMAGE-06BC-01A23026 (session 81723). The receipt ended TERMINAL with exit 1; source 06bc is clean and unchanged; the worktree is locked. root-role.log shows census ADMITTED, then 'client_loop: send disconnect: Connection reset' about 27 minutes after role start (08:09Z -> 08:36Z). Prefix recovery then hit a check_target SSH banner timeout.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/DIAG-P6-NATIVE-IMAGE-06BC-01A23026.json and .stderr.txt; C:/Users/NSDAA/CRYPTO/.cache/linux-gate/DIAG-P6-NATIVE-IMAGE-06BC-01A23026/run-0001/root-role.log, creation.json"
+    },
+    {
+     "fact": "The recovered 06bc build log prefix (217060 bytes, sha 91e5c732) has measured timings. The base pull of python:3.14-slim-trixie@sha256:7f47... finished in 11.0 s and apt in 98.8 s (deb.debian.org reached), so the test container's egress works. The 36 completed steps sum to 5209.4 s, and single COPY layer commits took 80-729 s each. The log stops at the start of step 33/33 (COPY entrypoint.sh), which never completes; export, load and save were never reached. The role timer is 5400 s. The build therefore needs more than 5400 s on this route; that is a measured lower bound, not a complete measurement.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/native-image-06bc-resume-prefix-20261202/p6-image-prefix-build.log and p6-image-prefix-transfer.json"
+    },
+    {
+     "fact": "The 06bc disposition is EXTERNALLY_ABORTED_BY_CONFIRMED_PARENT_RESET: the user confirmed the container restart (message 01a2376b). The IMAGE verdict stays UNKNOWN_UNACCEPTED; namespace and cgroup removal are UNPROVEN; receipt, frozen source and locks are retained. The owner comparison at 2026-12-02 14:28Z found boot_matches false, while the role directory (dev 19 / ino 46792705, payload head 06bc) was still readable. So /scratch survived the restart, and the 06bc VFS data root probably still occupies disk on test.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/native-image-06bc-parent-reset-disposition-20261203/association.json (sha 296b3617); native-image-06bc-owner-comparison-753-20261202/result.json; origin/main docs/HANDOFF.md:100"
+    },
+    {
+     "fact": "trader-test has memory-max 6 GiB, and the router containers reach the internet. Target test is shared under ONE official job lock with P11 (P11-RESUME-TEST-ONLY-20261202) and P14 (P14-CONTINUE-TEST-20261202). The global limit is three native jobs, one per target.",
+     "source": "origin/main docs/spec/operations.md:39,42,52,55,58"
+    },
+    {
+     "fact": "Installed-case evidence so far (all DIAGNOSTIC_NOT_QUALIFYING): sbox-installed-role B346 GREEN, 18 assertions (b346b4e457); sbox-installed-metadata C621 GREEN; gate-read C621 RED (infra: no cached venv); role D134 RED (SI9_ROOT_CONTROL_REFUSED). The sbox-installed-* cases are not in the workflow NATIVE_CASE_TARGETS, and run_with_receipt refuses --root-control in qualifying scope. The only route for them is a run_with_receipt --diagnostic receipt.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/DIAG-P6-SBOX-{ROLE-B346,META-C621,GATE-READ-C621,ROLE-D134}-TEST-2026112*.json; C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py:315-327, 885-905"
+    },
+    {
+     "fact": "release-native-observe-hold (the P6-07 install/release observation) has never run natively: no receipt exists. No C-SB5 or C-SB24 executor (slot not writable by service identities; kill -9 at each slot step) exists in scripts, tests, deploy or src at 1406.",
+     "source": "grep of C:/Users/NSDAA/CRYPTO/.cache/integration/receipts; git grep -i 'C-SB24|CSB5|kill-point' 1406de5961"
+    },
+    {
+     "fact": "PR217 9174 formal B130 is TERMINALITY_OR_IDENTITY_UNPROVEN with exit 3 (it hit the 21600 s ceiling at 97 percent; archive 410e69fd; worktree not removed). The rate/custody carrier 2b8f B is also exit 3 (stopped; archive 22d58a1d). There is no qualified carrier yet.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-P6-N13-JOIN-9174-XB/result.json; QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203/result.json"
+    },
+    {
+     "fact": "Codex's handover line is not on origin/main 636292117b or the impact branch 1406; only Claude's request is (main HANDOFF:145). P6-TO-CLAUDE-FULL-CLOSURE-20261203 forbids editing PR217 or PR239 files before that line. P6 holds the publication lease on both installed-role packet directories.",
+     "source": "origin/main docs/HANDOFF.md:141,145,196; docs/spec/readme-answers.md:2926; 1406de5961:docs/HANDOFF.md:249"
+    }
+   ],
+   "open_items": [
+    {
+     "item": "P6S-21 activation calibration on test (cold and warm samples under recorded load)",
+     "status": "RED/UNKNOWN natively: 296f INFRA with 0 samples. Component only: x86 E994 DIAG 212 pass / 4 fail, then REPAIR1 86 GREEN; workflow 400C B34/A34 GREEN.",
+     "remaining": "(a) Freeze a carrier that contains the calibration code and the final SafeBox/activation source. (b) Publish the namespace-current packet for that exact head. (c) Run the calibration DIAG: qualify.py <frozen> <label> --leg B --target test --native-case p6-native-activation-calibration --diagnostic --router-reason TEXT. Each run gives one COLD and one WARM cycle and must finish inside the 180 s role timer. (d) Choose values as measured maxima plus margin, fitting the healthcheck and the 60 s window. (e) Commit the five constants and requalify the affected tests.",
+     "first_blocker": "Measured: packet-arm-namespace-current-v1 is bound to c6215877fa, so _role_fresh_artifacts refuses at linux_gate.py:5327 before mkrun. Its producer (cohort-c621/prepare_context.py) hard-codes HEAD c621 and reuses the stale 2d850c3e bootstrap wheel. A new head-bound pure wheel build plus a packet publish is required, without relaxing any binding check.",
+     "depends_on": "Codex handover line. Carrier composition first, because the packet binds the exact head: impact 1406 repairs into PR217, current main merged, and the approved P6S-15..20 deletions. Free test lock (shared with P11/P14). The P6 packet lease.",
+     "user_only": false,
+     "source": "activation-calibration-296f-local-refusal-20261203/association.json; linux_gate.py@1406:5265-5341,9647-9663,6380"
+    },
+    {
+     "item": "SI10 figures and the other P6 time values (portal TLS 5 s/1 s, app body 5 s, pairing 1 s, market recheck 1.0 s, canary 300 s, 500 ms stop note)",
+     "status": "NOT STARTED: the implemented calibration case does not measure any of them",
+     "remaining": "Extend the native measurement, or add a bounded measurement for RSS, VmData, threads, bench latency, the C-SB14 remount, memory.events/U26, band_tol_bps and the sbweb source address, plus per-operation timings for the listed values. Then set each value from the maxima plus a documented margin.",
+     "first_blocker": "There is no executor in linux_si9_root_control.py or linux_gate.py at 1406; grep finds none of these measurements.",
+     "depends_on": "The same frozen carrier and packet as the calibration run; ideally the same native session.",
+     "user_only": false,
+     "source": "SIMPLIFY-PROPOSAL-P6.md:159-164; REMAINING.md:669-671; TIME-CALIBRATION-ALL-PHASES-20261127"
+    },
+    {
+     "item": "ARM64 IMAGE build on test (IMAGE6e63 route); build once from the frozen qualified carrier (P6S-44/45)",
+     "status": "RED/UNKNOWN: 06bc (session 81723) produced no output. No IMAGE exists; p6-image-results is absent. The engine route is proven (bce), and base pull plus apt egress work.",
+     "remaining": "One complete build with export, load and save inside its ceiling; tar readback with sha256 recorded; then the C3 static matrix from the tar on x86 (that executor is not written yet).",
+     "first_blocker": "Measured: under VFS on test, 32 of 33 steps took 5209.4 s of serial step time (COPY layers 80-729 s each); step 33 and the export never finished, against the fixed role timer role_seconds=5400 (linux_gate.py:6380). The SSH session also reset about 27 min into the build, with sshd banner timeouts afterwards. Why the layer commits are so slow (I/O or memory pressure under memory-max 6 GiB) and why the transport was lost are both UNMEASURED. Per AGENTS rule 4 and TIME-CALIBRATION, the next step is measuring that pressure, not a bigger timer.",
+     "depends_on": "The final frozen carrier for the accepted build. A duration and pressure diagnostic may use an interim head. A free shared test lock: a build of 1.5 h or more blocks P11/P14. The disk taken by the retained 06bc VFS data root on /scratch.",
+     "user_only": false,
+     "source": "native-image-06bc-resume-prefix-20261202/p6-image-prefix-build.log; DIAG-P6-NATIVE-IMAGE-06BC-01A23026 root-role.log; operations.md:55"
+    },
+    {
+     "item": "Old IMAGE81723 / 06bc disposition and test-side retained debt",
+     "status": "UNKNOWN_UNACCEPTED. Reservation EXTERNALLY_ABORTED_BY_CONFIRMED_PARENT_RESET; namespace and cgroup removal UNPROVEN.",
+     "remaining": "Prove ownership, then remove the 06bc role directory, including p6-image-engine-data, on test (root by hand is allowed in test containers). Then retire the locked frozen worktrees of 06bc, 296f and C621 gate-read through their owner cleanup. The receipts are never rewritten.",
+     "first_blocker": "The current /scratch and lock state after the restart is unmeasured; the last observation was 2026-12-02 14:28Z.",
+     "depends_on": "A read-only inventory session on test",
+     "user_only": false,
+     "source": "native-image-06bc-parent-reset-disposition-20261203/association.json; native-image-06bc-owner-comparison-753-20261202/result.json"
+    },
+    {
+     "item": "Installed role and metadata cases on the final head (C4 roles, C-SB1/3, L9)",
+     "status": "Component only: B346 role GREEN and C621 metadata GREEN on old heads, both DIAG. They must rerun on the final image source (P6S-27 / P6S-16).",
+     "remaining": "Rerun sbox-installed-role and sbox-installed-metadata on the frozen head, adding the C3/C4 runtime assertions, C-SB1/3/10 and U26.",
+     "first_blocker": "The same c621-bound packets (namespace-current and metadata-current). There is also no qualifying workflow route for --root-control installed cases: they are absent from NATIVE_CASE_TARGETS, and command_leg refuses --root-control.",
+     "depends_on": "Packet republish for the head; a qualify.py/run_with_receipt change if qualifying credit is needed (shared infrastructure, needs a HANDOFF notice and review); the calibration constants commit (P6S-27 runs after it).",
+     "user_only": false,
+     "source": "run_with_receipt.py:29-49,315-327; receipts DIAG-P6-SBOX-ROLE-B346 and META-C621"
+    },
+    {
+     "item": "Gate-read / gate-write installed case (C-SB6, UID1001->UID1010, NOT_READY KEY_MISSING)",
+     "status": "RED (C621: missing cached venv); not run since",
+     "remaining": "An ordinary native leg A on test for the head's lock key (tests/safebox/gate), then the gate-read case on the same head and lock key.",
+     "first_blocker": "Derived from code, not run: _role_gate_current_packet pins raw-build-82da06 and requires its wheel to equal current builder output, while 77 SafeBox paths differ. This needs a linux_gate.py change or a new raw build (shared-infrastructure notice). Whether venv 996f67ac survived the restart is unmeasured.",
+     "depends_on": "A test inventory read; a frozen carrier; the gate change plus its review and requalification.",
+     "user_only": false,
+     "source": "linux_gate.py@1406:5384-5452,10217-10229"
+    },
+    {
+     "item": "First-slot activation and update route checks (C-SB5, C-SB24, C-SB25/28 init chain with STUCK and no re-init)",
+     "status": "NOT STARTED natively; no C-SB5/24 executor in source",
+     "remaining": "Write the executors, run them in the native packet, and record the results.",
+     "first_blocker": "Timing.production() refuses until the five constants are set, and no C-SB5/24 executor code exists.",
+     "depends_on": "The P6S-21 constants commit",
+     "user_only": false,
+     "source": "sbox_release.py@1406:84-87; git grep 1406de5961"
+    },
+    {
+     "item": "Native release observation (P6-07, release-native-observe-hold)",
+     "status": "NOT STARTED: no receipt ever",
+     "remaining": "One release install observation on test from the frozen head, inside P6S-27.",
+     "first_blocker": "No qualifying workflow mapping for root-control or public native cases; the release courier route on the current head is untested.",
+     "depends_on": "Frozen carrier; P6S-36 SchemaFact/VERSION chain",
+     "user_only": false,
+     "source": "linux_si9_root_control.py@1406 RELEASE_CASE; receipts grep"
+    },
+    {
+     "item": "Phase 6 ownership handover from Codex 01a23026",
+     "status": "PENDING",
+     "remaining": "Codex writes its handover line in HANDOFF: heads, worktrees, held runs and locks on test, leases, and RELEASED for its P6 claims.",
+     "first_blocker": "The line is missing on origin/main 636292117b and on impact 1406.",
+     "depends_on": "Codex",
+     "user_only": false,
+     "source": "origin/main docs/HANDOFF.md:145; readme-answers P6-TO-CLAUDE-FULL-CLOSURE-20261203"
+    },
+    {
+     "item": "Image deployment, container recreation (V6) and keyless visit A",
+     "status": "NOT STARTED",
+     "remaining": "Upload the image tar, run the RouterOS kit to recreate trader-vps and create trader-sbox, then visit A rows: C-SB2/20/21/23/27, PA-1, H3-G06, U26, pairing, mail and HUMAN5000.",
+     "first_blocker": "No qualified IMAGE tar exists yet.",
+     "depends_on": "Final train GREEN, merge, and the image built once",
+     "user_only": true,
+     "source": "report.md P6S-45 and visit A section; operations.md:59"
+    }
+   ],
+   "next_steps": [
+    "0. Record Codex's handover line, then claim P6 in HANDOFF, including the packet-directory lease. Edit no PR217 or PR239 file before that line.",
+    "1. One read-only SSH session on test (root by hand is allowed there). Measure: boot id, the /data/test-runs/.runner.lock holder, the /data/test-venv/996f67ac marker, the /scratch/linux-gate-installed-role entries and their sizes (the 06bc p6-image-engine-data), df, and the container cgroup memory.max, memory.events and pressure files. This settles venv presence for gate-read and the disk and memory facts for the IMAGE run. Announce on the shared test lock (P11/P14) before any native job.",
+    "2. Compose the carrier: impact 1406 repairs into PR217, then current main, then the P6S-15..20 deletions. Keep the calibration code (Gate b4aa79fa). If linux_gate.py changes, move the workflow fixture pins with it (tests/fixtures/workflow/p6_activation_calibration/manifest.json and test_p6_activation_calibration_gate.py). Run affected qualify.py legs on x86 until GREEN.",
+    "3. On the frozen calibration head H: build the pure SafeBox bootstrap wheel and census on the laptop with builder.distribution (pattern of p6-current-tls-bootstrap-build). Then run a reviewed copy of the cohort-c621 prepare/publish producer with HEAD=H to republish packet-arm-namespace-current-v1 and packet-arm-metadata-current-v1, keeping the c621 originals.",
+    "4. Native calibration DIAG on test: qualify.py <frozen H> DIAG-P6-ACTIVATION-CAL-<H>-NATIVE --leg B --target test --native-case p6-native-activation-calibration --diagnostic --router-reason '<P6S-21 measurement>'. Decide the bounded number of runs beforehand; each run gives one COLD plus one WARM sample with getloadavg. Measure the SI10 figures and the portal/app/pairing/canary/stop-note times too, after building those measurements; or ask the user with a cost estimate if one is not worth its cost.",
+    "5. One commit sets START_CHECK_MS, BUILD_JOB_MS, EXPORT_JOB_MS, RETIRE_JOB_MS and TLS_INIT_MS (sbox_release.py:59-62, sbox_tls_control.py:26) from the measured maxima plus margin, stated in the commit message, fitting the healthcheck and the 60 s RouterOS window. Requalify the affected tests.",
+    "6. IMAGE: before any rerun, measure why VFS layer commits take 80-729 s and why SSH dropped (resource pressure on trader-test with memory-max 6 GiB) with a bounded diagnostic. Only then fix the measured cause, for example fewer Dockerfile layers or a ceiling sized from a complete measured build. Never guess a larger timer. Retire the 06bc /scratch debt with ownership proof first.",
+    "7. Fix gate-read: replace the raw-build-82da06 pin in _role_gate_current_packet (shared-infrastructure HANDOFF notice, review, requalify). Decide whether the installed root-control cases need a qualifying qualify.py/run_with_receipt mapping or stay DIAG inside the final native packet.",
+    "8. P6S-27 native packet on test, after the constants commit: ordinary leg A tests/safebox/gate (lock-key venv), installed-role, metadata, first slot with C-SB5/24, Root init STUCK/no re-init, gate-read, C3/C4 runtime, U26, release-native-observe-hold, router mutants, /proc cmdline.",
+    "9. Final train on one frozen commit: x86 whole gate plus router A/B on test, and one integrated review. Then merge PR217 with --match-head-commit, build the IMAGE once from that commit, record the tar sha256 and verify it on receipt, and run the C3 static matrix from the tar on x86.",
+    "10. User-only acts: image upload and RouterOS kit (V6 recreation, trader-sbox), then keyless visit A rows."
+   ]
+  },
+  {
+   "area": "Phase 6: recovery of a filled position whose original PRIMARY record is lost (P5S06-ORPHAN-POSITION-AUTO-20261127 plus its 2026-12-01 clarification, ADDENDUM P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127, P6-ORPHAN-TEMP-PROTECT-BRAIN-REVIEW-20261201) and recovery of the shared AI harness (RC-FT27). Both moved from Phase 5 to Phase 6. Native target: test 172.31.0.3 only.",
+   "facts": [
+    {
+     "fact": "The rules in force. 1) A position on the bot-dedicated account gets an exchange-side reduce-only stop at once. 2) The bot treats that position as its own without needing an entry client-id prefix, and rebuilds the durable record from the exchange's real orders and fills. 3) New entries stay blocked until the records are coherent. 4) The Risk computes a TEMPORARY stop inside the approved limits. It must not invent a price or reuse an unrelated old declaration; a genuinely linked surviving stop may be reused. 5) The brains then choose: keep the stop, close, or re-study. 6) A missing record alone never closes the position automatically. 7) Full fill, partial fill, management after recovery and restart must all be proved without keys before any exchange key is entered.",
+     "source": "origin/main:docs/spec/readme-answers.md:2632-2636 and :2812-2814; .cache/si-design/PLAN.md:3922-3926 and :3936"
+    },
+    {
+     "fact": "Phase 6 now belongs to Claude 85437152. Claude edits no PR217/PR239 file until P6 Root Codex 01a23026 writes its handover line. That line does not exist yet: main HANDOFF:145 is the request and board row :196 says 'Handover from Codex pending'. The decision keeps leases granted to P5/7/8/9 in force. It does not mention the separate release P6 gave P11, which still stands in HANDOFF:58: recovered_management_execution.py and recovered_account_management.py plus their direct tests. The P9 lease on the brain management codecs is at HANDOFF:110.",
+     "source": "origin/main:docs/spec/readme-answers.md:2926-2928; origin/main:docs/HANDOFF.md:58,110,145,196"
+    },
+    {
+     "fact": "The branch codex/p6-lost-primary-01a23026 (head 4ab7bd15ca, 2026-12-01) is fully contained in PR217 9174a9ebde and in impact-repairs 1406de5961; git merge-base of the branch with impact-repairs is 4ab7bd15ca itself. Its three code commits are e32496cd22, 0aa26c67e0 and 4ab7bd15ca; none is on main. The decision commit ec3eb9b012 is on main.",
+     "source": "git merge-base origin/codex/p6-lost-primary-01a23026 origin/codex/p6-impact-repairs-20261203 = 4ab7bd15ca; git merge-base --is-ancestor 4ab7bd15ca origin/codex/p6-phase-join-01a20b61 -> 0"
+    },
+    {
+     "fact": "About 25 more lost-PRIMARY and recovered-management commits after 4ab7 exist only in PR217 (for example 6dca7436cb, f8fb0c2d85, 7858ebbbd9 temporary stop, 4253d8ea98, 14492c7b39, 681cf3c6ba). On the lost-PRIMARY paths checked, impact-repairs is byte-identical to PR217 9174; between them only src/trader/execution/rate.py and tests/hardening/h2/test_power_cut.py change.",
+     "source": "git log origin/codex/p6-impact-repairs-20261203 -- recovered/position_risk files; git diff --stat 9174a9ebde origin/codex/p6-impact-repairs-20261203 -- guard/recon/execution/recovered paths"
+    },
+    {
+     "fact": "Account adoption is IMPLEMENTED with component evidence only. Commit 4ab7bd15ca gives recovered positions an explicit RECOVERED_ACCOUNT origin and joins them by scope/key/order_id, with no invented SENT/PRIMARY/client identity. The N13 OWN binding stays restricted to ORIGINAL_PRIMARY. Supporting files: src/trader_domain/recovered_primary.py, src/trader/store/repos/primary_recovery.py, recon_runtime.py and oms.py. DIAG-P6-ACCOUNT-N13-AFTER-COLD-BEFORE-01A23026 at 0aa26c (10 uncommitted files) passed 56 and failed 1, covering full and partial external-client recovery (archive fa97188d...). DIAG-P6-CURRENT-STOP-AFTER-01A23026 at 3780cefa0d (8 uncommitted files) passed 79.",
+     "source": ".cache/integration/diagnostics/DIAG-P6-ACCOUNT-N13-AFTER-COLD-BEFORE-01A23026/archive.json; DIAG-P6-CURRENT-STOP-AFTER-01A23026/diagnostic.stdout.txt; HANDOFF line in commit 4ab7bd15ca"
+    },
+    {
+     "fact": "The temporary exchange-side stop is IMPLEMENTED in the SafeBox Guard, with component evidence only. src/trader_safebox/guard/position_risk.py has temporary_stop at :192 (exact rational W, cap=min(cap,step), canary, B4 liquidation buffer) and temporary_price_valid at :331. Wiring in guard/shell.py: :3791, rechecks before ACK at :3810 and :3838, and events GUARD_TEMP_STOP_RISK_RECHECK / W_OVER_BUDGET / W_UNKNOWN / LIQ_BUFFER_BREACH at :3846-3866. Stops are closePosition MARK_PRICE reduce-only, so they cover the actual filled quantity. When W cannot be proven or exceeds the budget, the stop is still placed at the nearest risk-reducing tick, the event is recorded, and the position is not closed automatically.",
+     "source": "origin/codex/p6-impact-repairs-20261203:src/trader_safebox/guard/position_risk.py:192,331; src/trader_safebox/guard/shell.py:3791-3866; commit 7858ebbbd9 body"
+    },
+    {
+     "fact": "The original P5 witness, DIAG-P5-LOST-PRIMARY-3328115-XB (head 3328115a05), is RED: 2 failed, 1 passed. In the filled-no-stop case the error is P5S06_OWN_FILLED_POSITION_LEFT_UNPROTECTED for quantity 0.030, with D2 MISMATCH RC-O07 and D9 UNKNOWN RC-P02, and both entries were refused RISK.STATE_NOT_RESTORED. The resting case failed only on a fixture Pydantic serializer warning. It was re-run as DIAG-P6-LOST-PRIMARY-ORIGINAL-01A22E-XB at b65b0b865a: still RED (archive de1efda3...). The case MANIFEST pins the old test file sha256 900b270e...",
+     "source": ".cache/integration/diagnostics/DIAG-P5-LOST-PRIMARY-3328115-XB/diagnostic.stdout.txt; .cache/integration/diagnostics/DIAG-P6-LOST-PRIMARY-ORIGINAL-01A22E-XB/archive.json; .cache/integration/p5-to-p6-lost-primary-20261127/MANIFEST.json"
+    },
+    {
+     "fact": "The filled-no-stop node no longer exists in the code. On main and on impact-repairs, tests/hardening/h2/test_lost_primary_commit.py:132 parametrizes only ['filled-stop','resting']; the docstring at :7-8 says the case is deferred to P6. It was removed in d4a74526ab. No partial-fill case was ever added to that file.",
+     "source": "origin/main:tests/hardening/h2/test_lost_primary_commit.py:7-8,132; git log origin/main -- that file (d4a74526ab)"
+    },
+    {
+     "fact": "DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026 (head 05c510249a, 2 uncommitted test files): 3 failed, 1 passed, archive b8ed592248...f35. First cause: a pending ENTRY query made protect exit before placing the stop. Second cause: an external-client signed position was excluded because recovery accepted only OWN/ENT/SENT. Both unknown-type STOP duplicate controls passed. DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026: 1 failed, 2 passed, archive 6ff73784...a24; even with the original GUARD_ENTRY, the pending order query still blocked the STOP. Repair 0aa26c67e0 fixed the first cause and 4ab7bd15ca the second. DIAG-P6-ORPHAN-ADOPTION-PROTECT-AFTER passed 44 and failed 2 (only RECON_CLIENT_ID at recon.py:1507; archive 6d1860de). After 4ab7, the N13 run passed 56. Every one of these is a non-qualifying DIAG.",
+     "source": ".cache/integration/diagnostics/DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026/archive.json; .../DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026/archive.json; .../DIAG-P6-ORPHAN-ADOPTION-PROTECT-AFTER-01A23026/archive.json"
+    },
+    {
+     "fact": "Cold startup facts: at 0aa26c, the cold production test failed with 'the signed position has no instrument terms'. Catalog terms decoding was then added: protection_terms in position_risk.py:48, commit 7858ebbbd9. DIAG-P6-COLD-TEMP-COLLISION-FIRST-01A23026 (4ab7 plus 15 uncommitted files) passed 22, including the cold production test; it failed 4 in test_observed_stop_safety (archive e3582069).",
+     "source": ".cache/integration/diagnostics/DIAG-P6-COLD-TEMP-COLLISION-FIRST-01A23026/diagnostic.stdout.txt; DIAG-P6-ACCOUNT-N13-AFTER-COLD-BEFORE-01A23026"
+    },
+    {
+     "fact": "Partial fill has component witnesses only. tests/unit/service/test_lost_primary_native.py:1326-1331 runs a fill of 0.005 against an order of 0.01 (the order size is in tests/contract/venue/fixtures.py:161), with the Guard on, Core FULL reconstruction, a reopened Store and exactly one venue order. Its Guard case, however, uses a RETAINED declared stop: signed_baseline sets declared_stop at lost_primary_guard_support.py:151. The temporary path without a declaration (test_lost_primary_cold_production.py:107) covers a single full position only. test_lost_primary_recovery.py:127 checks 1 and 0.5 with a retained declaration. No single witness yet covers: partial fill + temporary stop + restart + one send + management.",
+     "source": "origin/codex/p6-impact-repairs-20261203 test files at those lines"
+    },
+    {
+     "fact": "Brain review routing and manage/reduce/close are component-only: they are not wired into production. ReconRuntime.capture_management_pack (recon_runtime.py:629) and transact (:922) are called only from tests (tests/unit/service/test_recovered_management.py:1218,1243,1261). No src module imports src/trader/sys/service/recovered_management_execution.py. RecoveredAccountManagement (execution/recovered_account_management.py, 406 lines) is used only by that module. Many management DIAGs passed (for example LATE-RISK-AFTER: 103 passed at fbe2c703d3 with 4 uncommitted files), all non-qualifying.",
+     "source": "git grep capture_management_pack/transact/recovered_management_execution on origin/codex/p6-impact-repairs-20261203; .cache/integration/diagnostics/DIAG-P6-MANAGEMENT-*"
+    },
+    {
+     "fact": "GO LIVE is already refused today by the general phase lock in the backend (src/trader/sys/control/live_gate.py:4,209) and in the start package (golive_package.py:293), until phase_gate rows 1..19 pass. There is no Phase 6 exit name dedicated to lost-PRIMARY or RC-FT27 (keys.py:197-209 lists P6-01..11). Neither item has a P6S row in the report.",
+     "source": "origin/codex/p6-impact-repairs-20261203:src/trader/sys/control/live_gate.py, golive_package.py:293, src/trader/config/keys.py:197-209; docs/evidence/phase-6/report.md:108-109"
+    },
+    {
+     "fact": "The only qualification attempt that included this code is QUAL-P6-N13-JOIN-9174-XB on 9174 (B130 scope, which includes tests/safebox, tests/hardening, tests/unit/service, recon, execution, risk, brain and store). Its status is TERMINALITY_OR_IDENTITY_UNPROVEN: gate_exit 3, it hit the 21600 s ceiling at about 97%, archive 410e69fd. Of its 232 failure-progress entries, none is in a lost-PRIMARY, Guard-recovery, position_risk, temporary_risk or recovered_management test. It does show two brain failures with fingerprint fd18d48e ('OSError: synthetic uncertain delivery'): test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart and test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot.",
+     "source": ".cache/integration/qualifications/QUAL-P6-N13-JOIN-9174-XB/result.json; .cache/integration/run-logs/QUAL-P6-N13-JOIN-9174-XB.zip:linux-gate/run-0001/pytest-B.log"
+    },
+    {
+     "fact": "P9 already measured and repaired the fd18d48e fixture: commit 75d2113a03, 'test(brain): reuse measured session and outage cleanup fixture corrections'. DIAG-P9-MGT-ROUTE-75D2-FIXTURE-XB passed 3. That commit is NOT in PR217 or p9-ensemble; it is on origin/codex/p9-final-routing-source and on the p9-management-* branches.",
+     "source": ".cache/integration/diagnostics/DIAG-P9-MGT-ROUTE-75D2-FIXTURE-XB; git merge-base --is-ancestor 75d2113a03 origin/codex/p6-phase-join-01a20b61 -> 1"
+    },
+    {
+     "fact": "RC-FT27 is NOT STARTED: no test, no receipt and no code dedicated to it. The requirement row is RECONCILIATION.md:426: 'CLI killed with a write tool in flight -> tree killed; UNKNOWN_OUTCOME; QUICK before the next ENTRY cycle; no resend'. P5 moved it to P6 (p5-design/PLAN.md:129; tables/README.md:223 marks it 'P6 / NOT_APPLICABLE' for P5). The P6 report row :109 rewords it for the current harness. Present today: brain uncertain delivery that never mints a second id (agent/brain/runtime.py:706, budget.py:3); fake-CLI process-group kill fixtures (tests/unit/brain/test_fakecli.py:423,458); OMS no-resend RC-FT01/03/20 (tests/unit/execution/test_rc_ft.py:81,133,185,293,314); the recon INDETERMINATE QUICK loop (recon/recon.py:1179-1185); the RC-FT22 harness-kill test (tests/unit/control/test_emergency_sim.py:166). Today's CLIs have no write tool (registry.py:266 'no write tool exists').",
+     "source": "origin/codex/p6-impact-repairs-20261203:docs/RECONCILIATION.md:426; .cache/p5-design/PLAN.md:129; .cache/p5-design/tables/README.md:223; files cited"
+    },
+    {
+     "fact": "Ownership overlap on the brain management files. Both P9 (codex/p9-ensemble, 0902633bfe) and P11 (codex/p11-position-management, ddaf4d87d3) change src/trader/agent/brain/management.py against main, and P9 also changes brain_management.py, brain_management_context.py and manage_review.py. Both phases were paused on 2026-12-03.",
+     "source": "git diff --name-only origin/main...origin/codex/p9-ensemble and ...p11-position-management"
+    }
+   ],
+   "open_items": [
+    {
+     "item": "Handover from P6 Root Codex before any PR217/PR239 edit",
+     "status": "OPEN: requested, no reply",
+     "remaining": "Codex 01a23026 writes the handover line in HANDOFF: heads and worktrees, held runs, locks on test, leases, open receipts, RELEASED. After that, continue on codex/p6-impact-repairs-20261203 (1406de5961), whose lost-PRIMARY sources equal PR217 9174.",
+     "first_blocker": "The handover line is missing (main HANDOFF:145 request; :196 'Handover from Codex pending'). This is a decision condition (P6-TO-CLAUDE-FULL-CLOSURE-20261203), not something measured in code.",
+     "depends_on": "Codex 01a23026",
+     "user_only": false,
+     "source": "origin/main:docs/HANDOFF.md:145,196; readme-answers.md:2926"
+    },
+    {
+     "item": "End-to-end keyless SI9 witness for lost PRIMARY: full fill and partial fill, each lost before the stop",
+     "status": "NOT STARTED as a composed witness. Component witnesses exist (DIAG only). The original P5 RED is retained, but its node was deleted from the test file.",
+     "remaining": "Write one regression that composes the production Guard (compose_guard, no declared star) with the loopback venue (GuardExchange/OneWayGate) and Core recon (NativeLocalStateSource). Cases: order 0.01 filled 0.01, and filled 0.005; the PRIMARY rows/journal are lost before any stop. Assert: (a) entries are refused (STATE_NOT_RESTORED / SYMBOL_FROZEN) until coherent; (b) exactly one MARK_PRICE reduce-only/closePosition stop is placed by the TEMPORARY path, covering abs(position), on the loss side of mark, with a GUARD_TEMP_STOP_RISK_RECHECK event and W <= equity*min(cap,step) when the entry basis is proven; (c) Core FULL rebuilds the RECOVERED_ACCOUNT exposure from venue orders and fills with no client prefix; (d) after restart (reopened Store, new Guard boot) the same exposure is back and the stop count is still 1; (e) the venue holds exactly one non-reduce-only PRIMARY order (no resend). Reuse test_lost_primary_native.py:1331 (switch its guard case to the temporary path) together with test_lost_primary_cold_production.py:107. Record it in the report as the replacement for node [filled-no-stop], keeping RED 3328115 as history.",
+     "first_blocker": "Not measured yet: the witness does not exist. The first step is to write it and run an x86 DIAG BEFORE any code change. Known gap: today's partial-fill Guard case uses a retained declaration (lost_primary_guard_support.py:151), not the temporary stop.",
+     "depends_on": "handover; new safebox test rows in MANIFEST (pregate refuses without them)",
+     "user_only": false,
+     "source": "report.md:108,120-129; test_lost_primary_commit.py:132; test_lost_primary_native.py:1326-1560"
+    },
+    {
+     "item": "Production wiring of brain review routing and normal manage/reduce/close/restart for recovered positions",
+     "status": "Components only, not composed. Production has no caller.",
+     "remaining": "In the native service composition: when a recon FULL yields a RECOVERED_ACCOUNT exposure, issue a ManagementOperationHorizonV1 and run ReconRuntime.capture_management_pack with RecoveredManagementPackSource. Then the P9 management call (ManagementReviewDelivery), then ReconRuntime.transact, then RecoveredManagementExecution/RecoveredAccountManagement: the normal RiskEngine verdict, a KernelGuard recheck, SystemWriter reduce-only, ProtectionDesk move for TIGHTEN_STOP, and the RE_STUDY lifecycle. The outstanding request and horizon must survive a restart. Add a composed test (HOLD, REDUCE, CLOSE, TIGHTEN_STOP, RE_STUDY, then restart) behind the SI9 witness above.",
+     "first_blocker": "Measured by git grep: capture_management_pack and transact are called only from tests/unit/service/test_recovered_management.py:1218,1243,1261. recovered_management_execution.py has no importer in src.",
+     "depends_on": "P11 release of recovered_management_execution.py and recovered_account_management.py (HANDOFF:58), and the P9 lease on brain management codecs (HANDOFF:110). Both phases are paused, so RELEASED must be asked in HANDOFF first. Also depends on the brain uncertain-delivery item below.",
+     "user_only": false,
+     "source": "recon_runtime.py:629,922; recovered_management_execution.py; HANDOFF:58,110; report.md:235-244"
+    },
+    {
+     "item": "Brain uncertain-delivery RED (fingerprint fd18d48e) on 9174/1406",
+     "status": "RED inside an incomplete B130 run",
+     "remaining": "Adopt the P9 test-only fixture repair 75d2113a03 by content, then re-run the two nodes on x86: test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart and test_runtime.py::...uncertain_delivery_keeps_slot.",
+     "first_blocker": "Measured: 'OSError: synthetic uncertain delivery' raised from runtime.py:1022 _send (stack in DIAG-P9-MGT-ROUTE-EEE7). The repair exists only on P9 branches.",
+     "depends_on": "handover; P9 ownership of tests/unit/brain (paused)",
+     "user_only": false,
+     "source": "QUAL-P6-N13-JOIN-9174-XB.zip pytest-B.log; DIAG-P9-MGT-ROUTE-75D2-FIXTURE-XB"
+    },
+    {
+     "item": "RC-FT27 harness recovery witness",
+     "status": "NOT STARTED",
+     "remaining": "Write an RC-FT27 test on SimExchange with the fake CLI. The provider process group is SIGKILLed while the Core ENTRY POST of that cycle is in flight with a dropped response. Assert: no survivor left in the group or session; AI call recorded as uncertain/UNKNOWN (charged, no second request_id); Core order is UNKNOWN_OUTCOME with the same client id; a QUICK pass for that scope completes before the next ENTRY dispatch; a retry of the same decision reuses ti_/client id (DUPLICATE_INTENT or adoption); exactly one venue POST. Add an entry hold until that QUICK only if the witness shows the hold is missing. In the current design 'write tool' means the Core write of that cycle, because CLIs have no write tools; the report row :109 already says this, so no user question is needed. Declaring the row NOT_APPLICABLE would need the user's decision.",
+     "first_blocker": "Not measured: no witness exists. Step one is writing it and running an x86 DIAG. Prerequisite: the fd18d48e uncertain-delivery fixture RED.",
+     "depends_on": "brain uncertain-delivery item; harness supervisor owner (P7 lane for trader_harness files, if touched)",
+     "user_only": false,
+     "source": "RECONCILIATION.md:426; report.md:109; p5-design/PLAN.md:129"
+    },
+    {
+     "item": "Qualifying the lost-PRIMARY repairs and the new witnesses",
+     "status": "No qualifying receipt. All evidence is DIAG, mostly on uncommitted sources. The only formal run (9174 B130) is TERMINALITY_OR_IDENTITY_UNPROVEN.",
+     "remaining": "Run qualify.py focused legs on an exact clean head: pre-gate, affected B plus the leg-A subset, on x86. The report requires 'Keep these RED packets and qualify their actual repairs before native proof'. Then one independent integrated review of the real source change.",
+     "first_blocker": "Depends on the witness and wiring code above. Note that the last affected-B attempt took more than 6 h and ended exit 3, so keep the focused scope selected by the tool.",
+     "depends_on": "items above",
+     "user_only": false,
+     "source": ".cache/integration/qualifications/QUAL-P6-N13-JOIN-9174-XB/result.json; report.md:244"
+    },
+    {
+     "item": "Native proof on test 172.31.0.3, then final train and report rows",
+     "status": "NOT STARTED",
+     "remaining": "Include the SI9 witness, the management witness and RC-FT27 in the P6 final train: one x86 whole gate plus one router run on test, full leg B plus the leg-A subset, on the same frozen commit (linux_gate.py router-pytest --target test). Record the results in report.md rows :108-109 and in the exit evidence. GO LIVE then stays locked by phase_gate until P6 passes.",
+     "first_blocker": "The test container was reset and recreated (association 296b3617...). Fresh native work needs the official target lock and admission plus the current identity; there is no override.",
+     "depends_on": "qualification; P6 final train; test container running",
+     "user_only": false,
+     "source": "HANDOFF impact-repairs NATIVE DISPOSITION 2026-12-03; AGENTS rule 6/11"
+    }
+   ],
+   "next_steps": [
+    "Wait for the Codex 01a23026 handover line. Meanwhile ask in HANDOFF, as one batched line, for RELEASED from P11 (recovered_management_execution.py, recovered_account_management.py and their direct tests) and from P9 (brain/management.py, brain_management*.py, manage_review.py, tests/unit/brain fixtures).",
+    "Take codex/p6-impact-repairs-20261203 (1406de5961) as the carrier; its lost-PRIMARY sources equal PR217 9174. Retire origin/codex/p6-lost-primary-01a23026 later with the containment note 'git merge-base --is-ancestor 4ab7bd15ca origin/codex/p6-phase-join-01a20b61 -> 0'.",
+    "Adopt the P9 fixture fix 75d2113a03 by content. Run an x86 DIAG on the two fd18d48e nodes.",
+    "Write the SI9 lost-PRIMARY witness (full 0.01 and partial 0.005, temporary stop with no declaration, restart, one send, entry hold). Add its MANIFEST rows. Run an x86 DIAG BEFORE any code change to measure the first real failure.",
+    "Write the composed management witness (HOLD/REDUCE/CLOSE/TIGHTEN_STOP/RE_STUDY, then restart). Wire the production composition: recon FULL, then capture_management_pack, then brain delivery, then transact, then RecoveredAccountManagement through the normal RiskEngine/KernelGuard/SystemWriter path. Fix only what the DIAG measures.",
+    "Write the RC-FT27 witness (fake-CLI group SIGKILL during an in-flight ENTRY POST) and run an x86 DIAG. Add a QUICK-before-ENTRY hold only if the witness shows it is missing.",
+    "Static checks (ruff, format, strict mypy), pre-gate GREEN, then qualify.py focused B plus the A subset on the exact clean head. One integrated independent review.",
+    "Fold all three witnesses into the P6 final train (x86 whole gate plus a router run on test 172.31.0.3). Update report.md:108-109 and :235-244 with receipts and keep the original RED packets. GO LIVE stays refused by the phase_gate lock until the P6 exits pass. No user act is needed for this keyless part; keys come later in the P7/P8 portal session."
+   ]
+  },
+  {
+   "area": "Phase 6: installed checks (P6S-25), keyless deployment route (P6S-45), V0 and visit A, portal certificate renewal flags (C-SB29/native942c), P6-07 release observation. Read-only reconciliation on 2026-12-03 against origin/codex/p6-impact-repairs-20261203 (1406de5961), origin/main (636292117b) and the canonical .cache.",
+   "facts": [
+    {
+     "fact": "The latest saved Phase 6 branch codex/p6-impact-repairs-20261203 (head 1406de5961) contains PR217 head 9174a9ebde and PR239 head bb9a717de9. It is 1418 commits ahead of origin/main and 3 commits behind it. Codex's last commits record that source, helpers, review and tests are 'paused until explicit resume'.",
+     "source": "git merge-base --is-ancestor; git rev-list --count; report.md:13 on 1406de5961"
+    },
+    {
+     "fact": "The Codex handover line that P6-TO-CLAUDE-FULL-CLOSURE-20261203 requires is still missing on main. The board row says 'Handover from Codex pending'. Under that decision Claude edits no PR217/PR239 file until the line exists.",
+     "source": "origin/main:docs/HANDOFF.md:141,145,196; origin/main:docs/spec/readme-answers.md:2926-2928"
+    },
+    {
+     "fact": "The canonical deploy manifest has 25 entries, auto_deploy=false, host trader@172.31.0.2, identity ~/.ssh/trader_vps_ed25519. Every entry is a data tool (recorder, public-market, history, venues, mirror, kraken_key_check, retired archive copies). It has no Core, Portal or SafeBox release entry. inventory.json (2026-12-03 10:58) lists only /data/recorder, /data/ollama metadata and /home/trader/kraken_key_check.py.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/sync-router/manifest.json; C:/Users/NSDAA/CRYPTO/.cache/sync-router/inventory.json"
+    },
+    {
+     "fact": "scripts/sync_state.py deploy only copies single files. It scp's each src to <dst>.sync-new as the manifest host (trader@trader-vps), then runs mv/chmod, an optional 'after' check with rollback, and a restart argv. The scp timeout is 120 s. It cannot pipe a bundle into a ForceCommand intake. There is one host per manifest, so trader-sbox has no deploy route.",
+     "source": "origin/main:scripts/sync_state.py:131,3342-3497"
+    },
+    {
+     "fact": "trader_release.py is the ForceCommand for SSH user 'deploy' (UID 1003; sshd_config 'Match User deploy / ForceCommand /usr/local/sbin/trader-release'). The install verb reads an L10 wheel bundle (at most 512 MiB, 120 s input limit) from stdin and can reach INSTALLED/VERIFIED. activate/rollback/logs/backup/pair/prune return {state:HOLD, reason:NATIVE_RUNTIME_VERB_UNAVAILABLE}. The docstring says 'activation and native broker composition remain HELD'.",
+     "source": "origin/codex/p6-impact-repairs-20261203:deploy/router/trader_release.py:2,41,44,123,1223-1243,1386-1407; deploy/router/sshd_config (Match User deploy); deploy/router/release_manifest.py:32; origin/main:deploy/router/trader_release.py:875"
+    },
+    {
+     "fact": "The image supervisor runs Core and Portal only from /data/releases/current. Without it, release_services() returns None, which means 'SSH with Core/portal HELD'. No code creates 'current': activate is HOLD, and core_service's only caller is release_services. The supervisor.py docstring says 'release selection belongs to the future caller'. So no current route reaches the visit-A requirement 'Core in PAPER, /healthz 200'.",
+     "source": "origin/codex/p6-impact-repairs-20261203:deploy/router/supervisor_image.py:3-13,598-604,638-650,2084-2092; deploy/router/supervisor.py:327-341"
+    },
+    {
+     "fact": "The deploy account's public key comes only from the container env DEPLOY_KEY (entrypoint.sh:584-602). V0 recorded that trader-vps env list 'vps' holds only AUTHORIZED_KEY, so the deploy account has no key today.",
+     "source": "origin/codex/p6-impact-repairs-20261203:deploy/router/entrypoint.sh:584-602; C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/V0-OBSERVATION.json"
+    },
+    {
+     "fact": "AUTOSTART is not carried into the P6 product image. deploy/router/entrypoint.sh (766 lines), Dockerfile, supervisor.py, supervisor_image.py, wrappers.sh and health.sh contain no recorder, start-recorder, start-venues, boot.log or autostart reference. Production trader-vps runs 0.1.2-autostart.1, whose only change is the autostart-services.sh hook after sshd (starts /data/recorder/start-recorder.sh and /data/archive/start-venues.sh as trader). Recreating trader-vps from the current P6 image would therefore drop the data services.",
+     "source": "git grep on origin/codex/p6-impact-repairs-20261203 (empty result); origin/main:scripts/router_autostart_image.py:1-41; origin/main:deploy/router/autostart-services.sh; origin/main:docs/spec/operations.md:53"
+    },
+    {
+     "fact": "No RouterOS kit exists in tracked source. The latest tree has 0 files matching routeros or .rsc, and no trader-vps-check-nokey, trader-vps-retire-vault, sbox-rollback.rsc or test_routeros_static.py. The only .rsc files in .cache are the P0 PA-1 hardware kits (p0a/p0b paired test containers, 2026-10-31 and 2026-11-05), not the SI9 switch-over kit.",
+     "source": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/tree_latest.txt; git grep nokey; C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/p0-native-router-kit-20261105/hardware-kit/01-setup.rsc"
+    },
+    {
+     "fact": "The kit specification is si-design PLAN.md:2104-2116 (routeros/sbox.rsc, V0-V8, sbox-rollback.rsc, the start-trader-vps interim edit, the 172.31.0.2 relay-rule removal, the /16 local rule plus the 172.31.2.2 src rule, the WireGuard phone peer). Because V0 found no legacy vault (KEYLESS_PRODUCT_NO_LEGACY_VAULT_IMPORT), P6S-24 voids V2's key move, V3's sbox-import mount, V4 and V8.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md:2104-2116,2165-2172; C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p6-simplify-20261127/SIMPLIFY-PROPOSAL-P6.md:179-183"
+    },
+    {
+     "fact": "V0 is done (2026-11-30, user-run, names only): trader-vps env list 'vps' keys = [AUTHORIZED_KEY]; /data/vault ABSENT; legacy env lists si9b-sbox/si9b-ws/si9b-wsk exist and are preserved, pending a separate disposition. No credential values were requested or received.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/V0-OBSERVATION.json"
+    },
+    {
+     "fact": "The legacy import machinery is still in source: prepare-sbox-import / import-legacy are referenced in SI9_SOURCE_PREPARATION.md, safebox_state.py, supervisor.py, supervisor_image.py, src/trader/admin/vault/vault_commands.py and others. src/trader/admin/vault has 16 files on both main and latest. P6S-24 makes the import producer dead code once V0 shows no vault.",
+     "source": "git grep prepare-sbox-import|import-legacy on 1406de5961; tree_latest.txt"
+    },
+    {
+     "fact": "With no legacy key, trader-sbox must create its first empty vault through `trader-safebox init`, using a tvk1 (TRADER_VAULT_KEY) from RouterOS env list=sbox. There is no automatic key generation, and an empty mount gives STUCK (C-SB28). readme-answers has no tvk1 decision (0 hits). P6S-24 says this tvk1's source 'needs his word'.",
+     "source": "origin/codex/p6-impact-repairs-20261203:src/trader_safebox/vault/init_owner.py:1-25,383-412; C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md:296,369,2108,2152; readme-answers.md grep"
+    },
+    {
+     "fact": "P6S-21 is still unmeasured: START_CHECK_MS, BUILD_JOB_MS, EXPORT_JOB_MS, RETIRE_JOB_MS and TLS_INIT_MS are all None. Timing.production raises SBOX_ACTIVATION_TIMING_UNQUALIFIED, and sbox_tls_control main returns 78 (TLS_CONTROL_TIMING_UNQUALIFIED). As a result the sbweb page (https://172.31.2.2:844), approval-key init and activation all refuse until the constants are measured.",
+     "source": "origin/codex/p6-impact-repairs-20261203:deploy/router/sbox_release.py:59-62,87,1018,1047; deploy/router/sbox_tls_control.py:26,201-203"
+    },
+    {
+     "fact": "The first native calibration attempt DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203 ended INFRA/UNKNOWN with 0 samples and no new native role. The measured first refusal: the selected installed-role packet (.cache/p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1/ARTIFACT_PACKET.json) is bound to source c6215877fa, not 296f. The original producer must build a packet for the current source.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/activation-calibration-296f-local-refusal-20261203/association.json (SHA ca9d83ca...), owner-disposition.json"
+    },
+    {
+     "fact": "No P6 product ARM image exists. .cache/router holds only trader-vps-0.1.2, 0.1.2-autostart.1, the rehearsal 0.2.1-si9b-8e96edfe/c4cfe124 (2026-11-10), test and P0 tars. The native IMAGE attempt DIAG-P6-NATIVE-IMAGE-06BC-01A23026 is UNKNOWN_HELD: root-control connection reset, inner build status UNKNOWN, cleanup unconfirmed. Its reservation is EXTERNALLY_ABORTED_BY_CONFIRMED_PARENT_RESET; a fresh run needs the official lock, current identity and source readiness. Four public ARM wheels are staged.",
+     "source": "ls C:/Users/NSDAA/CRYPTO/.cache/router/*.tar; C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/native-image-06bc-terminal-observation.json; native-image-06bc-parent-reset-disposition-20261203/association.json (SHA 296b3617...); C:/Users/NSDAA/CRYPTO/.cache/integration/p6-image-public-inputs-01a23026-r2/wheels"
+    },
+    {
+     "fact": "The installed-role native B346 (DIAG-P6-SBOX-ROLE-B346-TEST-20261126, archive 8d738b23) is component-only: status ROOT_SBOX_BOOTSTRAP_ONLY_PASS with final_arm_image_accepted=false, product_runtime_creation_accepted=false and slot_or_initialization_accepted=false. The x86 QUAL-P6-ROLE-B346-A-20261126 is GREEN, tool-scope only.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/DIAG-P6-SBOX-ROLE-B346-TEST-20261126.stdout.txt; .cache/integration/qualifications/QUAL-P6-ROLE-B346-A-20261126/result.json"
+    },
+    {
+     "fact": "The installed gate-read DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126 is TERMINAL exit 3 at c6215877fa, diagnostic only (RED/blocked). The amendment attributes the c621 blocker to a missing test-container environment.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126.json; .cache/si-design/PLAN.md:3930"
+    },
+    {
+     "fact": "native942c (DIAG-P6-CORE-PORTAL-942C-TEST-20261126, head 942cbbdf, PROVEN_CLEAN_AND_UNCHANGED, wrapper exit 1) records native_renewal_calendar_accepted=false and native_inflight_cancel_accepted=false. The control's closed grammar REQUIRES installed_image_accepted, native_renewal_calendar_accepted and native_inflight_cancel_accepted to be False (scope 'verified-bound-native-mechanism-only'). The existing packet therefore cannot produce acceptance; a new acceptance scope or control is needed.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.stdout.txt; origin/codex/p6-impact-repairs-20261203:scripts/linux_default_ca_control.py:269-293"
+    },
+    {
+     "fact": "P6-07: linux_gate.py defines RELEASE_NATIVE_CASE='release-native-observe-hold', but no receipt or diagnostic is labelled for a native run of it. The report says 'No accepted current evidence'.",
+     "source": "origin/codex/p6-impact-repairs-20261203:scripts/linux_gate.py:497,10194; ls .cache/integration/{receipts,diagnostics,qualifications}; report.md:46"
+    },
+    {
+     "fact": "The C3/C4 executor still refuses on every available host: container_checks raises REMOTE_DOCKER_REFUSED and NATIVE_ARCHITECTURE_REQUIRED. linux_p6_image_subject.py borrows only container_checks' 4 GiB raw limit and runs no C3 scan. P6S-25 prescribes an x86 static read of the ARM tar (router_test_image reader) plus runtime facts in the P6S-27 installed-role case.",
+     "source": "origin/codex/p6-impact-repairs-20261203:scripts/container_checks.py:1756-1817,2029-2048; scripts/linux_p6_image_subject.py:22; SIMPLIFY-PROPOSAL-P6.md:185-190"
+    },
+    {
+     "fact": "C-SB4/7/8/8b/9 source receipts exist: FORMAL206-armA-ba89f2ecc.json, FORMAL206-armB-41a7dcedf.json and DIAG-P5-H3-KEYED-69A5FD-NATIVE (json and zip). P6S-27 allows credit without rerun only if the gate source is unchanged.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/{receipts,qualifications,run-logs}; SIMPLIFY-PROPOSAL-P6.md:200"
+    },
+    {
+     "fact": "The CSB10 offer is preserved: manifest SHA c31cbe56ac2160d63d4b880b6c51e25d2706f8dd5fec77e5103f54cd1dd87498 (verified), independent review CLOSED0, runtime UNRUN (old test3 target).",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/p5-os-layout-proof-20261127/manifest.json, independent-review.json"
+    },
+    {
+     "fact": "Test container: initial inventory (2026-11-30) shows only .runner.lock in /data/test-runs and one venv key (de24d827...). The P6S-01 marker read (2026-12-01) shows risk venv key 996f67ac... and native_jobs_started=false. The Phase 6 native target is trader-test 172.31.0.3 only.",
+     "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-resume-20261130/TEST-INITIAL-INVENTORY.json, P6S01-TEST-MARKER-READ-20261201.json; origin/main:docs/spec/operations.md:55"
+    },
+    {
+     "fact": "Deploy delegation (2026-11-05): assistants may deploy without asking each time, but only through the official tools (sync_state.py deploy and the planned release tooling with self-check and rollback) and only on source whose gates are GREEN. Creating, starting or stopping containers, network changes and uploaded .tar images are the user's RouterOS acts, and the commands must be handed over in a standalone UTF-8 file.",
+     "source": "origin/main:docs/spec/readme-answers.md:1756-1770; origin/main:docs/spec/operations.md:60"
+    },
+    {
+     "fact": "operations.md lists no trader-brain container (only trader-vps, the test containers and four stopped trader-si9b-*). Kit step V7 ('re-create trader-brain') would therefore be a creation. B12 step 3 assigns release push to the assistant and RouterOS container creation to the user.",
+     "source": "origin/main:docs/spec/operations.md:51-57; .cache/si-design/PLAN.md:2113; .cache/brain-design/PLAN.md (P6-BRAIN/B12/USER-STEPS)"
+    },
+    {
+     "fact": "The binding visit-A list (P6S-30 (A), amendment decisions 3 and 4) covers: V0 (done), V1, V3/V5, V6 with check-nokey OK = C-SB2, V7; C-SB6/13 (PA-1) and H3-G06 on the real vps/sbox pair; C-SB11, 12, 14 (remount), 20(a,b), 21, 23, 27; U26; the gate-egress spy at 0; C3/C4; sbox READY with KEY_MISSING; phone at 172.31.2.2:844 over WireGuard (source 10.77.0.2); pairing and phrase; mail set plus test mail; sign-out of the trial CLI logins in trader-vps; the data services verified after V6; /healthz 200 with Core PAPER; the HUMAN5000 read (P5S-11: confirm no explicit 5000 protect.verify_deadline_ms row or emergency snapshot).",
+     "source": "SIMPLIFY-PROPOSAL-P6.md:218-224,314-319; .cache/si-design/PLAN.md:3930; report.md:183-188; .cache/claude-85437152/p5-simplify-20261127/SIMPLIFY-PROPOSAL-P5.md:96-100"
+    }
+   ],
+   "open_items": [
+    {
+     "item": "P6S-45a Core/Portal release activation (creating /data/releases/current) in trader-vps",
+     "status": "NOT STARTED. Source gap: activate is HOLD and nothing creates 'current'.",
+     "remaining": "Implement and test the activate/rollback verbs (or the planned native broker) so that an INSTALLED/VERIFIED release becomes current, after which supervisor_image starts Core and Portal. Then observe it natively on test in P6S-27, which also gives P6-07.",
+     "first_blocker": "trader_release.py:1407 returns HOLD NATIVE_RUNTIME_VERB_UNAVAILABLE for activate/rollback. supervisor_image.release_services needs /data/releases/current (598-604, 2084-2092).",
+     "depends_on": "Codex handover line; P6-03 schema facts; installed IMAGE on test.",
+     "user_only": false,
+     "source": "deploy/router/trader_release.py:1386-1407; deploy/router/supervisor_image.py:3-13,2084-2092"
+    },
+    {
+     "item": "P6S-45b Deploy machinery: sync_state.py deploy cannot deliver a bundle to the trader_release ForceCommand; manifest has no Core/Portal/SafeBox entries",
+     "status": "NOT STARTED",
+     "remaining": "Choose and build the route: either a release-entry kind in sync_state.py deploy that pipes the bundle to `ssh deploy@172.31.0.2 install` and then checks status/list (shared infrastructure, so announce in HANDOFF first, plus tests), or a documented equivalent official tool. Then add explicit manifest entries for the Core/Portal bundle. SafeBox ships as the read-only IMAGE (P6S-22 update route), not as a sync_state entry, because the manifest has a single host.",
+     "first_blocker": "sync_state.py:3399-3438 only does scp + mv/chmod as trader@trader-vps. The deploy user needs a DEPLOY_KEY env, which V0 shows absent.",
+     "depends_on": "P6S-45a; the kit adding DEPLOY_KEY; the final qualified commit.",
+     "user_only": false,
+     "source": "scripts/sync_state.py@main:3342-3497; deploy/router/entrypoint.sh:584-602; .cache/sync-router/manifest.json"
+    },
+    {
+     "item": "AUTOSTART preservation in the P6 image",
+     "status": "NOT STARTED (gap measured)",
+     "remaining": "Add the autostart-services hook (after sshd, privilege-dropped, non-blocking) to the P6 image entrypoint/supervisor, with its static/boot test, before the final image build. After V6, check /data/boot.log for the recorder, public-market and history services.",
+     "first_blocker": "The P6 entrypoint.sh, Dockerfile and supervisor have no recorder/autostart reference (git grep empty), while production relies on the 0.1.2-autostart.1 hook.",
+     "depends_on": "Codex handover (entrypoint/IMAGE paths are PR217); announce in HANDOFF before V6 (Codex notice).",
+     "user_only": false,
+     "source": "deploy/router/entrypoint.sh@1406de5961; scripts/router_autostart_image.py@main; HANDOFF latest:181"
+    },
+    {
+     "item": "RouterOS kit (P6S-23) plus trader-vps-check-nokey",
+     "status": "NOT STARTED (0 .rsc files, no nokey command)",
+     "remaining": "Build the sbox and kit blocks per si-design 2104-2116 without the void V2/V3-import/V4/V8 steps. Build the trader-vps-check-nokey image command (C-SB2), sbox-rollback.rsc, the start-trader-vps interim edit (start sbox, wait healthy, then vps) and a static kit test. Hand each block to the user as a standalone UTF-8 file to check with /console/inspect on RouterOS 7.25.",
+     "first_blocker": "No source exists. The values depend on the final image tar (name, size, SHA256) and the SI10 memory measurements (P6S-21).",
+     "depends_on": "Final ARM tar; P6S-21 measurements; decisions on tvk1 and trader-brain.",
+     "user_only": false,
+     "source": ".cache/si-design/PLAN.md:2104-2116; SIMPLIFY-PROPOSAL-P6.md:172-177"
+    },
+    {
+     "item": "P6S-21 activation and TLS budgets (prerequisite for the sbweb page, approval-key init, activation and P6S-27)",
+     "status": "RED/UNKNOWN: 5 constants None; attempt 296f INFRA with 0 samples",
+     "remaining": "Produce a current-source ARM installed-role packet with the original producer. Run the bounded cold/warm native calibration on test under recorded load, with SI10 figures (RSS/VmData for the MX-2 caps, C-SB14 remount, memory.events). Commit the five constants with the measured maxima.",
+     "first_blocker": "The installed-role ARTIFACT_PACKET is bound to c6215877fa, not the current source (local courier refusal before mkrun).",
+     "depends_on": "Codex handover; current source pre-gate GREEN; official test lock.",
+     "user_only": false,
+     "source": ".cache/integration/p6-resume-20261130/activation-calibration-296f-local-refusal-20261203/association.json; sbox_release.py:59-62"
+    },
+    {
+     "item": "ARM product IMAGE (diagnostic on test now; final build once from the frozen qualified commit)",
+     "status": "UNKNOWN (06bc attempt UNKNOWN_HELD); no product tar exists",
+     "remaining": "Fresh official IMAGE run on test (owned engine, staged wheels). Record the tar SHA256 and verify it at receipt and again before activation. Final build only after the final train, from the frozen commit, retained through the merge.",
+     "first_blocker": "The last attempt ended with a root-control connection reset and inner build status UNKNOWN. A fresh run needs the official lock, current identity and source readiness. Base/apt availability is unmeasured.",
+     "depends_on": "Current source pre-gate; AUTOSTART hook; activation source; kit-facing commands.",
+     "user_only": false,
+     "source": ".cache/integration/p6-resume-20261130/native-image-06bc-terminal-observation.json; report.md:233-247"
+    },
+    {
+     "item": "P6S-25 C3 static image facts (C3_IMAGE, C3_ARTIFACTS) and C4 file modes, setuid and file caps from the ARM tar",
+     "status": "NOT STARTED",
+     "remaining": "An x86 reader of the ARM tar (router_test_image indexed manifest/layers) that applies the container_checks fact sets without Docker. Run it on the final archive; also check C-SB26 (no rehearsal-origin file or env switch).",
+     "first_blocker": "No final archive. container_checks refuses on x86 (NATIVE_ARCHITECTURE_REQUIRED).",
+     "depends_on": "ARM IMAGE",
+     "user_only": false,
+     "source": "scripts/container_checks.py:2029-2048; report.md:143-145,154"
+    },
+    {
+     "item": "P6S-27 native packet on test: C3 runtime/data, C4 roles, C-SB1/3, C-SB5/24 first slot, C-SB10, C-SB25/28 init STUCK/no re-init, the gate-read (C-SB6 single-container part), single-container U26, B10 C8-14 subset, release-native-observe-hold (P6-07), router-specific SI9 mutants, HB1",
+     "status": "Component-only: B346 has false accepted flags; gate-read c621 exit 3; CSB10 offer UNRUN",
+     "remaining": "One frozen root-control session on test (172.31.0.3) with a receipt and load samples. Fix only measured failures and rerun only those. Credit C-SB4/7/8/8b/9 by source association if the gate source is unchanged.",
+     "first_blocker": "Needs the P6S-21 constants commit and an installed current IMAGE on test (both missing).",
+     "depends_on": "P6S-21; IMAGE; activation source (for P6-07).",
+     "user_only": false,
+     "source": "SIMPLIFY-PROPOSAL-P6.md:198-203; receipts DIAG-P6-SBOX-ROLE-B346-TEST-20261126, DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126"
+    },
+    {
+     "item": "C-SB29 portal certificate: native calendar renewal (URGENT mail at notAfter minus 21 days), the no-CA-regeneration mutant and actual in-flight cancellation (native942c flags false)",
+     "status": "Component-only (mechanism scope)",
+     "remaining": "Add an acceptance scope or case beside the closed mechanism-only grammar that can observe renewal and cancellation natively on test, and run it on the installed image.",
+     "first_blocker": "linux_default_ca_control.valid_report hard-requires native_renewal_calendar_accepted, native_inflight_cancel_accepted and installed_image_accepted to be False (lines 284-291).",
+     "depends_on": "Installed IMAGE on test; Codex handover (PR217 paths).",
+     "user_only": false,
+     "source": "scripts/linux_default_ca_control.py:269-293; receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.stdout.txt"
+    },
+    {
+     "item": "P6S-24 consequence: delete the dead legacy-import producer (prepare-sbox-import, import-legacy, retire-vault path) now that no vault exists",
+     "status": "NOT STARTED (references remain)",
+     "remaining": "Delete with tests and MANIFEST rows in the deletion series, keeping the AEAD and no-overwrite rules for any remaining path.",
+     "first_blocker": "Codex handover (PR217 files).",
+     "depends_on": "Handover line",
+     "user_only": false,
+     "source": "git grep on 1406de5961; SIMPLIFY-PROPOSAL-P6.md:181"
+    },
+    {
+     "item": "tvk1 for trader-sbox's first empty vault",
+     "status": "OPEN product and credential question",
+     "remaining": "The user decides how the vault key is created. Recommended: he generates it in his password manager and types it into one RouterOS env line for list=sbox, never printed and never seen by an assistant. Record the decision in readme-answers.",
+     "first_blocker": "No decision recorded (0 tvk1 hits). init_owner needs the key, otherwise STUCK.",
+     "depends_on": "User decision",
+     "user_only": true,
+     "source": "src/trader_safebox/vault/init_owner.py:1-25; SIMPLIFY-PROPOSAL-P6.md:181; si-design PLAN.md:2108,2152"
+    },
+    {
+     "item": "Scope of V7 (trader-brain) and B10 C8-14 cross-container cases at visit A",
+     "status": "OPEN (ambiguous)",
+     "remaining": "Decide whether visit A creates trader-brain (no such container exists today) or defers it to the P7/P8 portal session. Recommend according to B12 and the P7 dependency.",
+     "first_blocker": "operations.md lists no trader-brain, so V7 is a creation, not a re-creation.",
+     "depends_on": "Plan reading or a user answer if unresolved",
+     "user_only": false,
+     "source": "operations.md@main:51-57; si-design PLAN.md:2113"
+    },
+    {
+     "item": "Visit A: the user's RouterOS kit and keyless acceptance",
+     "status": "NOT STARTED (V0 done)",
+     "remaining": "The user uploads the final tar; runs V1, V3/V5 (trader-sbox), V6 (recreate trader-vps with the same mounts and DEPLOY_KEY), the routing, firewall and WireGuard blocks and the start-script edit. Then: check-nokey OK; phone page over WireGuard; pairing and phrase; mail set plus test mail; U26 readlink; sign-out of the trial CLI logins. Claude then runs the deploy, the health read, the HUMAN5000 read, and the PA-1/H3-G06/C-SB rows on the real pair (if PA-1 fails, build PA-2 before any key).",
+     "first_blocker": "No final image, kit or activation path exists yet.",
+     "depends_on": "Every item above; final train, review, merge.",
+     "user_only": true,
+     "source": "SIMPLIFY-PROPOSAL-P6.md:205-224; report.md:168-188"
+    },
+    {
+     "item": "P6-11 deployment and P6-07 closure evidence",
+     "status": "OPEN",
+     "remaining": "Deploy the approved source through the official tools after a GREEN final train on the exact source; record the release observation and the post-deploy health.",
+     "first_blocker": "No approved release exists (the final train has not run).",
+     "depends_on": "Final train, P6S-45a/b, visit A",
+     "user_only": false,
+     "source": "report.md:37-47"
+    }
+   ],
+   "next_steps": [
+    "1. Get Codex's handover line in HANDOFF (or apply the 6-hour takeover rule with a note) before editing any PR217/PR239 file. Meanwhile do only .cache-side drafting (kit skeleton, tar-reader design).",
+    "2. Merge the 3 newer main commits into a Claude carrier branched from 1406de5961 and run the official pre-gate there.",
+    "3. Build the missing source, each piece with focused qualify.py legs: (a) Core/Portal activate/rollback creating /data/releases/current; (b) the AUTOSTART hook in the P6 image entrypoint plus its test (HANDOFF notice before V6); (c) the trader-vps-check-nokey image command; (d) a DefaultCA renewal/in-flight acceptance scope; (e) the CSB10 adaptation to the role case; (f) deletion of the dead legacy-import producer; (g) the sync_state.py release-entry route to the deploy ForceCommand (shared-infrastructure HANDOFF notice first).",
+    "4. Produce a current-source ARM installed-role packet, run the P6S-21 native calibration on test (172.31.0.3) and commit the five constants with measured maxima.",
+    "5. Run a fresh diagnostic IMAGE build on test, then the single P6S-27 native packet (installed role, metadata, gate-read, first slot, init STUCK, C3/C4 runtime, U26, release-native-observe-hold, router mutants, HB1). Add the x86 C3/C4 static read of the tar.",
+    "6. Final train (one x86 whole gate plus one router A/B run on test), one integrated review, an exact-head merge, then the final ARM tar from the frozen commit with SHA256 recorded and checked at receipt and before activation.",
+    "7. Write the kit as standalone UTF-8 files from the final tar facts. Contents: upload instructions with name, size and SHA256; a V0 recheck block (names only, plus /console/inspect for envs set and the WireGuard peer); V1 stop with restart-policy=no first; the V3/V5 trader-sbox block with br-sbox 172.31.2.1/24 and veth 172.31.2.2, firewall, mounts list=sbox (nvme1/sbox/data to /data/sb), the env line where the user types TRADER_VAULT_KEY himself, healthcheck, on-failure 30 s, stop-time 20 s, SI10 memory, then trader-safebox init; V6 recreate trader-vps keeping the vps mounts including /history, memory 14G, cpu 2-15, a new root-dir, the DEPLOY_KEY public-key line and the rollback definition kept; routing (/16 local rule, 172.31.2.2 src rule, removal of the 172.31.0.2 relay rule); the WireGuard phone-peer lines; the start-trader-vps edit; sbox-rollback.rsc; and the acceptance checklist.",
+    "8. Ask the user before the kit: (a) the tvk1 source (recommend generating it in his password manager and typing it in one RouterOS line); (b) whether DEPLOY_KEY reuses the existing agent key's public half (no new identity) or a new key (creating a key needs his approval); (c) whether trader-brain is created at visit A, unless the plan settles it.",
+    "9. After the user runs the kit: deploy through the official tools; read the health (Core PAPER, /healthz 200, sbox READY with KEY_MISSING) and the HUMAN5000 read; run the PA-1/H3-G06 and C-SB rows on the real pair; confirm the data services in /data/boot.log; record the exits and close the phase."
+   ]
+  },
+  {
+   "area": "Phase 6 exits P6-01..P6-11, the Phase 5 transfers, external components (P6-09), the brain-design P6 closing amendment items and the P6S-01..51 items of SIMPLIFY-P6-CLOSURE-20261127. This was a read-only reconciliation on 2026-12-03 against origin/main 636292117b and Codex's latest P6 tip origin/codex/p6-impact-repairs-20261203 1406de5961. Native target: test / 172.31.0.3 only.",
+   "facts": [
+    {
+     "fact": "Codex's latest P6 tip 1406de5961 contains PR217's head 9174a9ebde and PR239's head bb9a717de9. It is only 3 docs commits behind main (b38b50b777, 0024c71457, 636292117b), so main has already been merged into the successor carrier. PR217 and PR239 are both still OPEN Draft and CONFLICTING with main. PR239 is not on main.",
+     "source": "git merge-base --is-ancestor; git log 1406de5961..origin/main; gh pr view 217/239 (mergeable CONFLICTING)"
+    },
+    {
+     "fact": "No Codex handover line to Claude exists, neither on main nor on the tip's HANDOFF. Codex's last act is a stop/save only: the manifest scope reads 'P6 USER_STOP SAVE_SYNC only; no source/tests/review resume', code_head 4fa543f3ca. P6-TO-CLAUDE forbids editing any PR217/PR239 file before that line.",
+     "source": "origin/main docs/HANDOFF.md:145,196; .cache/integration/p6-resume-20261130/stop-save-sync-20261203/manifest.json; readme-answers.md:2928"
+    },
+    {
+     "fact": "14 non-sync codex/p6-* branches have commits that are not ancestors of the tip. A blob comparison shows four of them fully identical to the tip: stress-fixture e1c37a564f, prepared-fixture-f2a cae8d10602, rate-cancel-f069 9672e4c2b8 and paper-startup-7f274 55556f06c3. paper-operation-owner b7f618a8f8 has its source identical and only its test different. These still differ from the tip and need content reconciliation before anyone calls them superseded: startup-current 24a82a27d7 (19 files differ), startup-ack-fixture 2009f4e203 (17), rate-retirement 5947bde391 (19), native-image-build dbc0ebd541 and engine-vfs f9c88351ab (7 each), calibration-gate-2357 3aa549a8ec (2), and p8-p6-fixture-repairs-492b 6b6abab35b (15, owned by P8). Uncontained sync-wip refs also exist for the release-schema-native and default-ca-calendar-d551 branches.",
+     "source": "git cherry and git diff --name-only <branch> 1406de5961 -- <files touched by unique commits>"
+    },
+    {
+     "fact": "Under PHASE-EXIT-DEPENDENCY-ONLY-20261202 the formal Phase 6 exit requires only Phase 5, which is CLOSED (PR216 69fb46ff018b is on main). Phase 7 no longer waits for Phase 6. LIVE still requires phases 1-19.",
+     "source": "origin/main readme-answers.md:49-73 (row '6 | 5')"
+    },
+    {
+     "fact": "Prerequisites verified on main: PR203 ca17c2cd19, PR206 4714d494a5, the SchemaFact producer 30b9211b9b and PR216 69fb46ff018b.",
+     "source": "git merge-base --is-ancestor <commit> origin/main"
+    },
+    {
+     "fact": "The 11 P6 exit names plus the 3 common names are registered on the tip; no result is recorded.",
+     "source": "1406de5961 src/trader/config/keys.py:146,197-215; docs/evidence/phase-6/exit-checks-proposed.md"
+    },
+    {
+     "fact": "The risk limits are 0.20 / 0.25 / BLOCK_ONLY on the tip but still 0.02 / 0.10 / FLATTEN on main. The risk/HUMAN-WAITS prerequisite (PR239: 131 files; HUMAN-WAITS in risk/resume.py and resume_model.py) has not landed on main.",
+     "source": "1406de5961 keys.py:1680-1691; origin/main keys.py:1661-1675"
+    },
+    {
+     "fact": "PR239 test status: whole affected B on 52bf72685b is RED with 373 findings; leg A on the same head is GREEN (exit 0); the successor bb9 passed 3 affected controls. The integrated review lists material findings: economic prefix, flow valuation and stale UTC midnight.",
+     "source": ".cache/integration/receipts/QUAL-P6-RISK-52BF72-XB.json; qualifications/QUAL-P6-REPAIR-52BF72-XA/result.json; .cache/integration/p6-resume-20261130/integrated-review.md"
+    },
+    {
+     "fact": "PR217 formal affected B on 9174 (QUAL-P6-N13-JOIN-9174-XB) ended TERMINAL exit 3: it was killed at the 21600 s ceiling at about 97%. It produced 232 failure-progress lines, which are not a terminal total. Largest groups: test_brain_version_startup 39, test_brain_root_policy 23, test_brain_account_operation_policy 15, test_safebox_init_custody 13, test_adv12_* 20, h5 test_mutation_round 12, plus many risk leverage fixtures. The P6 affected B therefore already exceeds one 6-hour run.",
+     "source": ".cache/integration/receipts/QUAL-P6-N13-JOIN-9174-XB.json and .stdout.txt"
+    },
+    {
+     "fact": "QUAL-P6-RATE-CUSTODY-2B8F2B10-XB was deliberately stopped (pytest exit 137 at about 19%, receipt exit 3). It gives no qualification credit.",
+     "source": ".cache/integration/receipts/QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203.json and .stdout.txt"
+    },
+    {
+     "fact": "Latest x86 diagnostics (none qualifying): DIAG-P6-PAPER-COMPLETE-START-F2A7 passed 3; DIAG-P6-RATE-CANCEL-9672 passed 2; DIAG-P6-REVIEW-PAPER-334F is RED with 4 findings.",
+     "source": ".cache/integration/diagnostics/<label>/diagnostic.stdout.txt"
+    },
+    {
+     "fact": "The native IMAGE build has never completed. DIAG-P6-NATIVE-IMAGE-06BC (head 06bc235c8e) ended exit 1 UNKNOWN after an SSH reset. Its reservation was closed as EXTERNALLY_ABORTED_BY_CONFIRMED_PARENT_RESET because the user recreated trader-test. Namespace and cgroup removal are null (unproven).",
+     "source": ".cache/integration/p6-resume-20261130/native-image-06bc-parent-reset-disposition-20261203/association.json"
+    },
+    {
+     "fact": "The native activation calibration has never produced a sample. DIAG-P6-ACTIVATION-CAL-296F-NATIVE ended INFRA with 0 samples. The first measured refusal is linux_gate.py:5327 'installed-role current producer source binding refused': the selected ARM role ARTIFACT_PACKET is bound to c6215877fa, not the run head.",
+     "source": ".cache/integration/p6-resume-20261130/activation-calibration-296f-local-refusal-20261203/{association.json,owner-disposition.json,offline-reproduction.stderr.txt}"
+    },
+    {
+     "fact": "All five activation timing constants are still None on the tip: START_CHECK_MS at sbox_release.py:59 (with BUILD/EXPORT/RETIRE beside it) and TLS_INIT_MS at sbox_tls_control.py:26. The calibration workflow controller alone is qualified (QUAL-P6-CAL-WORKFLOW-400C XB and XA, exit 0).",
+     "source": "git grep on 1406de5961; qualifications/QUAL-P6-CAL-WORKFLOW-400C-X{A,B}-20261203/result.json"
+    },
+    {
+     "fact": "The P6S-01 marker read on test (2026-12-01) found only venv de24d827 present. Key 996f67ac was absent, confirming H1, and the historical c621/6648 folders were absent. trader-test was recreated afterwards, so the current venv state on test is unknown.",
+     "source": ".cache/integration/p6-resume-20261130/P6S01-TEST-MARKER-READ-20261201.json; TEST-INITIAL-INVENTORY.json"
+    },
+    {
+     "fact": "V0 is complete: product /data/vault is ABSENT and the vps env keys are only AUTHORIZED_KEY, giving KEYLESS_PRODUCT_NO_LEGACY_VAULT_IMPORT. The stopped legacy env lists si9b-sbox/ws/wsk are present and need the user's RouterOS disposition.",
+     "source": ".cache/integration/p6-resume-20261130/V0-OBSERVATION.json"
+    },
+    {
+     "fact": "P6S-15, 19 and 20 deletions are done on the tip: the AnyIO drafts, the d856 and CLI-incident retire tools and the claude bundle scripts are absent. P6S-16 is partial: INIT_PIN_IDS/ADV12_PEERS are gone from peerauth, but deploy/router/adv12_keyowner.py, adv12_pins.py and their tests remain. The route B harness also remains (test_si9_route_b_controls.py, build_si9b_no_healthcheck.py, si9b-prepare cases); by P6S-18 it may go only after the native init-chain proof.",
+     "source": "scratch presence.sh (git ls-tree and git grep on 1406de5961)"
+    },
+    {
+     "fact": "The SI9 switch-over (P6S-23) is not built on the tip: 0 .rsc files; no check-nokey, retire-vault or sbox-rollback; 25 src/deploy files import trader.admin.vault; entrypoint.sh has 7 TRADER_VAULT_KEY lines; the prepare-sbox-import producer still has 4 refs (voided by V0); no BinanceUserStream is constructed under src/trader/sys.",
+     "source": "scratch si9.sh (git grep on 1406de5961)"
+    },
+    {
+     "fact": "The B6 static rules are not built: PRV-02 is still a Deferred row ('The harness is empty') and chatgpt/prep.py:18 says 'AR-B-11-SPAWN lands with task B6'. HB1 has no P6-sink tests; only P5's tests/hardening/h3/test_secret_canary.py exists. canary_schedule_history.py:4 still re-proves the source hash chain on every read, and no 90/365-day projection measurement exists.",
+     "source": "1406de5961 tests/architecture/rules/contracts.py:704-710; src/trader_harness/providers/chatgpt/prep.py:18; src/trader/agent/brain/canary_schedule_history.py:4"
+    },
+    {
+     "fact": "P6S-31 is fixed in source: test_safebox_role.py:142-145 now asserts exit 0, then keys._closed and a zeroed payload (commits 1a2c2d1983 and 69caa10e63). It is not yet qualified.",
+     "source": "git show 1406de5961:tests/unit/deploy/test_safebox_role.py"
+    },
+    {
+     "fact": "There are 20 recorded MUT-P6 kill directories, including the six activation kills ACT-CENSUS/FD/FOREIGN/RETAIN/TLS/WEB (base 3a1850653a), TIMER0940, JOURNAL-DEADLINE and OMB9863. 11 commits have touched sbox_release.py, sbox_tls_control.py or test_sbox_release.py since 3a1850653a, so the activation kills need a subject/killing-test recheck. No B6/B10/B11/SI9 mutation catalogue exists in the tree.",
+     "source": ".cache/integration/diagnostics/MUT-P6-*; git rev-list --count 3a1850653a..1406de5961 -- <files>"
+    },
+    {
+     "fact": "Component native and x86 evidence whose source is an ancestor of the tip: native942c portal (DIAG-P6-CORE-PORTAL-942C-TEST-20261126, wrapper exit 1 after native success; renewal-calendar and in-flight-cancel flags false); x86 98632 A/B GREEN; STATUSFIX b5f7f9c1de; Trade COIN-M removal 96259d82fc; audit fixes c7cf03613e. The installed-role run is QUAL-P6-ROLE-B346-A (exit 0, 18 assertions); its image changed since.",
+     "source": "git merge-base --is-ancestor; receipts and qualifications named"
+    },
+    {
+     "fact": "P6-09 evidence hashes verified: OpenMausBot 8a7abf0f…, Cryptofeed af85e9bb… and matrix 5f1b121e…. The exit audit RESULT.json 36aefa1a… and SIMPLIFY-PROPOSAL-P6.md 8d9ae9a7… also match.",
+     "source": "sha256sum of the .cache/external-components-20261107 and p6-full-closure files"
+    },
+    {
+     "fact": "Dead-code and doc items are still present on the tip: posture.py and to_docker_archive.py; COIN_M refs in 85 src files (84 on main); README.md:221 and ARCHITECTURE.md:375 still say 'ChatGPT provider', 'Job Object supervisor' and auth_soak_days.",
+     "source": "git ls-tree and git grep on 1406de5961"
+    },
+    {
+     "fact": "Superseded-PR closures under P6S-14: #171 and #188 are already CLOSED; #166, #173, #177, #179, #70 and #129 are still OPEN.",
+     "source": "gh pr list --state open/closed"
+    },
+    {
+     "fact": "Target test is shared under one official one-job lock with P11 (P11-RESUME-TEST-ONLY), P14 and P13. Global router capacity is three jobs. test3 is not available to P6, so the P6S-51 second shard is void.",
+     "source": "origin/main docs/spec/operations.md:39,42,58; readme-answers.md:37,41; HANDOFF.md:117; brain-design PLAN.md:2073"
+    }
+   ],
+   "open_items": [
+    {
+     "item": "Formal handover from P6 Root Codex 01a23026 (precondition for any PR217/PR239 file edit)",
+     "status": "BLOCKED",
+     "remaining": "One HANDOFF line from Codex: branch heads and worktrees, running or held runs, locks and namespaces on test, leases granted, open receipts and reviews, and RELEASED for its P6 claims. Claude then claims in HANDOFF and syncs.",
+     "first_blocker": "The line is absent on main and on the tip's HANDOFF; Codex wrote only the stop/save manifest.",
+     "depends_on": "Codex 01a23026",
+     "user_only": false,
+     "source": "readme-answers.md:2928; main HANDOFF.md:145,196; stop-save-sync-20261203/manifest.json"
+    },
+    {
+     "item": "Reconcile the 14 uncontained codex/p6-* side branches into one carrier",
+     "status": "OPEN",
+     "remaining": "Content-diff startup-current/startup-ack-fixture, rate-retirement, native-image-build/engine-vfs, calibration-gate-2357, release-schema-native and default-ca-calendar-d551 against 1406de5961. Adopt or record each as superseded. Leave P8's 492b branch to P8.",
+     "first_blocker": "Files still differ from the tip (19/17/19/7/2 files). Composition is unproven.",
+     "depends_on": "Codex handover line",
+     "user_only": false,
+     "source": "scratch blob2.sh and cherry.sh outputs"
+    },
+    {
+     "item": "Risk-limits / HUMAN-WAITS prerequisite (PR239) on main",
+     "status": "RED",
+     "remaining": "Resolve the integrated-review findings. Requalify the affected scope on the current composed head (failed tests plus importers, B and the A subset). Merge to main or carry it inside the P6 carrier per the approved sequence.",
+     "first_blocker": "QUAL-P6-RISK-52BF72-XB RED with 373 findings; PR239 CONFLICTING with main.",
+     "depends_on": "Handover; current-main composition",
+     "user_only": false,
+     "source": "receipts QUAL-P6-RISK-52BF72-XB; p6-resume-20261130/integrated-review.md"
+    },
+    {
+     "item": "P6-01 phase5_default_path_pass, and the transfer 'default PAPER path on release source'",
+     "status": "COMPONENT-ONLY",
+     "remaining": "The same P5S-39 E2E nodes (start, one PAPER order, durable FULL, restart/recovery) must pass natively on test on the final frozen P6 head, credited from the final router run. No separate packet.",
+     "first_blocker": "No green affected scope on the current head: 9174 B timed out with failures and 334F is RED with 4 findings. No native lane on test for the current head yet.",
+     "depends_on": "Affected qualification; final train",
+     "user_only": false,
+     "source": "report.md:38,110; diagnostics F2A7/334F; P6S-34"
+    },
+    {
+     "item": "P6-02 shared_203_206_prerequisites_pass",
+     "status": "DONE",
+     "remaining": "Record True at closure from PR203 ca17c2cd19 and PR206 4714d494a5.",
+     "first_blocker": "none",
+     "depends_on": "evaluate_phase_exit(6) at closure",
+     "user_only": false,
+     "source": "report.md:39; P6S-35; git ancestry"
+    },
+    {
+     "item": "P6-03 schema_startup_binding_pass and P6-07 version_cohort_schema_release_pass (one chain)",
+     "status": "OPEN",
+     "remaining": "Reconcile the startup consumers of the SchemaFact producer (30b9 is on main). Prove VERSION/cohort compatibility, with unknown kept as HOLD. Observe one native release install (the release-native-observe-hold case exists on the tip) inside the P6S-27 packet on test.",
+     "first_blocker": "No qualified IMAGE, and the installed-role producer packet is bound to c6215877fa. The release-schema-native sync-wip work is uncontained.",
+     "depends_on": "IMAGE build; role-producer rebuild; P6S-27",
+     "user_only": false,
+     "source": "report.md:40,44; P6S-36; linux_gate.py:5327 refusal"
+    },
+    {
+     "item": "P6-04 early_portal_security_reads_pass",
+     "status": "COMPONENT-ONLY",
+     "remaining": "Final-train requalification of the changed portal code (P6S-20 removals, TLS fallback retirement bff). DefaultCA native renewal calendar with URGENT mail at notAfter minus 21 days, the no-CA-regeneration mutant and actual in-flight cancellation. A post-deploy /healthz check and test-device pairing.",
+     "first_blocker": "native942c has native_renewal_calendar_accepted and native_inflight_cancel_accepted false; the d551 calendar work is uncontained.",
+     "depends_on": "Final train; deploy",
+     "user_only": false,
+     "source": "report.md:41,66,297-299; P6S-37"
+    },
+    {
+     "item": "P6-05 trade_market_streams_pass",
+     "status": "COMPONENT-ONLY",
+     "remaining": "Credit from 942c plus the final train, scoped to USDT/USDC perpetuals only. Real-account cards show the no-key state.",
+     "first_blocker": "Final train not run",
+     "depends_on": "Final train",
+     "user_only": false,
+     "source": "report.md:42; P6S-38; 96259d82fc in the tip"
+    },
+    {
+     "item": "P6-06 provider_mechanisms_pass, B6/CANARY and B6 scope rules",
+     "status": "COMPONENT-ONLY",
+     "remaining": "(1) Requalify P6C-12/13, which are static only. (2) Measure the canary/schedule projection on test at projected 90- and 365-day journals; switch to writer-maintained due state only if the cost is material. (3) Add SCOPE-PROVCRED (narrowed to open/read, or one lstat row per AUTH_FILE_NAME), SCOPE-ENV (also covering src/trader_safebox/attestd), AR-B-11-SPAWN, and remove the PRV-02 Deferred row. Real sign-ins and canaries are VOID for P6.",
+     "first_blocker": "No projection measurement and no static rules exist on the tip (contracts.py:704-710; canary_schedule_history.py:4).",
+     "depends_on": "Handover; native test slot",
+     "user_only": false,
+     "source": "report.md:43,304; brain-design SIMPLIFY-PROPOSAL-P6-P8 l.140-157; P6S-39"
+    },
+    {
+     "item": "P6-08 lockdown_violations: IMAGE, installed roles, SI9 native packet (P6S-27), and the transfer 'first Core install + C3/C4'",
+     "status": "NOT STARTED",
+     "remaining": "Build the ARM IMAGE once from the frozen carrier and record the tar sha256. One native packet on test: a small ordinary leg to build the venv, installed-role and metadata cases (rerun), first slot and hash check, the Root init chain with STUCK and no re-init (C-SB28; required before route B may be deleted), gate-read, C3/C4 runtime facts per the report.md:131-157 executor map, U26, router mutants, and the /proc cmdline check. Plus the C3 static inspection of the ARM tar on x86 (a full layers/config/history/artifact matrix, beyond router_test_image.py).",
+     "first_blocker": "IMAGE never built (06bc UNKNOWN). The role ARTIFACT_PACKET is bound to c6215877fa, refused at linux_gate.py:5327, and must be rebuilt for the current head.",
+     "depends_on": "Carrier freeze candidate; P6S-23 switch-over code; P6S-21 constants; test one-job lock shared with P11/P13/P14",
+     "user_only": false,
+     "source": "report.md:45,107,131-166; P6S-25/27; activation-calibration-296f-local-refusal association.json"
+    },
+    {
+     "item": "P6S-21 activation and TLS calibration (5 constants)",
+     "status": "NOT STARTED",
+     "remaining": "One diagnostic router-pytest on test with cold and warm repetitions, load samples and the SI10 figures (RSS, threads, remount, band_tol_bps source). Then one commit setting START_CHECK_MS, BUILD_JOB_MS, EXPORT_JOB_MS, RETIRE_JOB_MS and TLS_INIT_MS, with the margin stated in the message.",
+     "first_blocker": "DIAG-P6-ACTIVATION-CAL-296F-NATIVE gave 0 samples: the installed-role producer source binding was refused before mkrun.",
+     "depends_on": "Role-producer rebuild for the current head; venv for the current lock key on test",
+     "user_only": false,
+     "source": "sbox_release.py:59; sbox_tls_control.py:26; owner-disposition.json"
+    },
+    {
+     "item": "SI9 switch-over code and RouterOS kit (P6S-23), update route (P6S-22), throwaway-key x86 packet (P6S-29)",
+     "status": "NOT STARTED",
+     "remaining": "Build: nokey check, retire command, core vault removal (25 importers, entrypoint TRADER_VAULT_KEY), and the relayed BinanceUserStream reaching Recon after FULL. Remove the CP-SBX write.status path. Write the standalone UTF-8 .rsc kit, checked with /console/inspect, including sbox-rollback. Delete prepare-sbox-import (voided by V0). Build the pre-GO-LIVE IMAGE update route in the STATE machinery. Run one x86 throwaway-key packet: zero signed or non-GET egress, zero categorical refusals, the relayed stream only after FULL, plus the Binance switch variants.",
+     "first_blocker": "Absent on the tip: 0 .rsc, no check-nokey, 25 admin.vault importers, no update-route code found.",
+     "depends_on": "Handover; must land before the native packet and the IMAGE build",
+     "user_only": false,
+     "source": "scratch si9.sh; P6S-22/23/24/29; si-design PLAN.md:3932-3936"
+    },
+    {
+     "item": "Transfer: lost-PRIMARY recovery (full and partial fill), a GO LIVE blocker",
+     "status": "RED",
+     "remaining": "Temporary risk-governed exchange stop, then brain review (no automatic close), account adoption from venue orders and fills, manage/reduce/close and restart, durable reconstruction, entry sent once. Write the partial-fill witness. Native keyless proof before any key.",
+     "first_blocker": "DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026 has 3 failures and 1 pass; DIAG-P6-GUARD-TYPED-ENTRY-BEFORE has 1 failure and 2 passes. The partial-fill witness does not exist.",
+     "depends_on": "Handover; P9 review routing lease; final train",
+     "user_only": false,
+     "source": "report.md:108,120-129,235-244; readme-answers.md:2812-2814"
+    },
+    {
+     "item": "Transfer: shared AI harness recovery RC-FT27",
+     "status": "UNKNOWN",
+     "remaining": "Show that a CLI death during an in-flight write records UNKNOWN_OUTCOME, retires the process tree, completes QUICK recon before the next entry, and that a retry keeps the order identity with no second send.",
+     "first_blocker": "No P6 receipt or test names RC-FT27 on the tip or in the report evidence.",
+     "depends_on": "Handover",
+     "user_only": false,
+     "source": "report.md:109; git grep RC-FT27 (no hit)"
+    },
+    {
+     "item": "P6-09 selected_projects_reconciled",
+     "status": "COMPONENT-ONLY",
+     "remaining": "One 17-row table in three states: OpenMausBot REFERENCE_ONLY (OMB-P6-01, mutant ff96806d killed), Cryptofeed REFERENCE_ONLY as a consumed prerequisite, 15 not allocated to P6. Confirm on the final source and close at the integrated review.",
+     "first_blocker": "Final source and integrated review not reached",
+     "depends_on": "P6-10",
+     "user_only": false,
+     "source": "report.md:74-86; P6S-40; hashes verified"
+    },
+    {
+     "item": "Phase 6 mutations still to run or recheck",
+     "status": "OPEN",
+     "remaining": "Map every plan mutant to a recorded kill, then run each unmapped mutant once on x86 leg B. Router-specific mutants run once in P6S-27. B6: M14-M29, M35-M37, M58-M68, M73 (P7 reuses them; M27, M61 and M68 counted once). B10: M82-M84, 'runner without --no-new-privs', 'cli-activate without canary' (on x86 synthetic image controls). B11: M80, 'portal route reaches a runner', 'write route without CSRF'. E17-CSRF-REMOVED (from P5). SI9: key env left in trader-vps; dumpable 1; core still imports trader.admin.vault; 172.31.0.2 relay rule kept; /16 rule after the sbox src rule; state in root-dir; re-init of an empty state; CA re-created in trader-vps (C-SB29); staging fsync skipped; tries not written; boot rule (e) removed. 'Core write targets non-empty' is credited from the H3/H5 kill. Recheck the six activation kills (11 commits changed their files). Reuse TIMER0940, JOURNAL-DEADLINE and OMB9863 unless their inputs changed. Retire fence-only mutants.",
+     "first_blocker": "No B6/B10/B11/SI9 mutation catalogue or mapping exists; the SI9 subjects (switch-over code) are not built yet.",
+     "depends_on": "P6S-23 code; P6S-27 for router-specific mutants",
+     "user_only": false,
+     "source": "P6S-26; brain-design PLAN.md:2001,2034,2041,2045; si-design PLAN.md:3813; diagnostics MUT-P6-*"
+    },
+    {
+     "item": "P6S-33 HB1 secret canaries for the P6 sinks",
+     "status": "NOT STARTED",
+     "remaining": "Plant tvk1, Binance-shaped, PEM, base64, hex, e-mail and OAuth canaries into portal JSON/SSE, the sbox page, pairing responses, brain read routes, account/STATUS journal and DEBUG logs inside existing tests, plus the /proc cmdline check in P6S-27. One reviewer maps every HB case before the freeze.",
+     "first_blocker": "Only P5's h3/test_secret_canary.py exists on the tip.",
+     "depends_on": "Handover",
+     "user_only": false,
+     "source": "P6S-33; brain-design SIMPLIFY-PROPOSAL-P6-P8 l.237-241"
+    },
+    {
+     "item": "P6S-16 residue and P6S-18 route B; P6S-32 stop-note diagnostic",
+     "status": "OPEN",
+     "remaining": "Remove the remaining adv12_keyowner.py/adv12_pins.py consumers and tests, keeping the empty PA-1 pins.json and pins_sha256 valid; 20 adv12 failures appear in the 9174 run. Remove route B only after P6S-27 proves the Root init chain. Run a bounded diagnostic of test_control_runtime stop-note (CONTROL_FALLBACK_HELD) with load samples and the inner exception; never widen the 500 ms budget.",
+     "first_blocker": "adv12 files still on the tip; no P6S-32 receipt found.",
+     "depends_on": "Handover; P6S-27",
+     "user_only": false,
+     "source": "scratch presence.sh; report.md:70; P6S-16/18/32"
+    },
+    {
+     "item": "Dead code and the four documents (post-P5 sequence items)",
+     "status": "NOT STARTED",
+     "remaining": "Delete posture.py, to_docker_archive.py, the keys/vocab/deferred/linux_gate dead items and COIN-M trading code (85 src files reference COIN_M) with their tests. Align ARCHITECTURE, GLOSSARY, EXECUTION and RISK_PORTFOLIO, plus README row 6 and AR-P-06, to 'shared AI harness'.",
+     "first_blocker": "Still present on the tip (README.md:221, ARCHITECTURE.md:375).",
+     "depends_on": "Handover",
+     "user_only": false,
+     "source": "HANDOVER-TO-CODEX.md:24-29; main HANDOFF.md:216; P6S-46"
+    },
+    {
+     "item": "P6-10 final_train_integrated_acceptance_pass",
+     "status": "NOT STARTED",
+     "remaining": "Freeze the carrier with the pre-gate GREEN. Run one x86 whole gate and one router run on test (full leg B plus the leg-A subset) on the same commit, in serial shards because affected B already exceeds 21600 s. One integrated review of the recomputed delta. Delta rule on RED.",
+     "first_blocker": "Every item above is still open; measured: the 9174 affected B timed out at 97%.",
+     "depends_on": "All P6-01..09 work items",
+     "user_only": false,
+     "source": "report.md:47; P6S-41/42; QUAL-P6-N13-JOIN-9174-XB"
+    },
+    {
+     "item": "P6-11 deployment_run_sync_pass, merge and IMAGE",
+     "status": "NOT STARTED",
+     "remaining": "Merge with --match-head-commit and verify the merged tree. Close #166, #173, #177, #179 and #70/#129 with containment notes. Build the IMAGE once (tar sha checked at receipt and before activation). Write the deploy line: Core/Portal/SafeBox manifest entries (the sync-router manifest lists only data tools), trader_release intake, AUTOSTART services retained. Deploy through sync_state.py deploy. Post-deploy health read: PAPER, /healthz 200, sbox READY with KEY_MISSING, HUMAN5000.",
+     "first_blocker": "No final train; release entries and the installation/rollback kit are not written.",
+     "depends_on": "P6-10; user's RouterOS kit run",
+     "user_only": false,
+     "source": "report.md:48,168-188; P6S-43/44/45"
+    },
+    {
+     "item": "Keyless visit A: RouterOS kit, cross-container rows, CLI sign-out",
+     "status": "NOT STARTED",
+     "remaining": "The user runs the kit, creating trader-sbox and recreating trader-vps (V1, V3/V5, V6 nokey C-SB2, V7). Assistant observations: PA-1 C-SB6/13 and H3-G06 on the real pair (PA-2 only if PA-1 fails), C-SB11/12/14/20/21/23/27, U26, gate-egress spy at 0, installed C3/C4, phone pairing, phrase and mail, sign-out of the trial CLI logins, disposition of the si9b env lists.",
+     "first_blocker": "Needs the deployed qualified image and the kit (not written).",
+     "depends_on": "P6-11 deploy",
+     "user_only": true,
+     "source": "P6S-28/30(A); report.md:117-118,186-188; V0-OBSERVATION.json"
+    },
+    {
+     "item": "VOID obligations: do not perform",
+     "status": "VOID",
+     "remaining": "None for Phase 6. Voided items and the decision that voids each: real provider sign-ins, captures and account canaries (to P7/P8: SIGNIN-AT-P7-P8, BUILD-ALL-THEN-PORTAL-SIGNIN); the keyed SI9 part (key entry, key-id listing, recon MATCH, keyed P5S-14/16, band_tol_bps, sbweb source address: P6S-30(B)); V2/V3/V4/V8 legacy import/retire and the 'legacy vault left' mutant (V0 found no vault); Part B sbgk/bench/workshop, C-SB15-19/22, the slot protocol and 'unpacks from sb-inbox' (SIMPLIFY-SI, P6S-16); the adv12 native run (P6S-17); disposition programs, per-run wrappers, c621 reruns, a separate H3 run and RETURN/WIP4/HYG3/PPS (P6S-04/06/07/12); the 10-day auth soak and PRB probes (VOID-SOAK-GATES-STRUCK); COIN-M/quarterly Trade families (COIN-M-REMOVED, FUTURES-ONLY-BUILD); emulated gate (b)/(c) and arm64 emulation; the B10 double build; the B11 compare page, tiles, sign-in modal, discussion and decision log (to P7/P9/P17, P6S-48); a second image build; a separate P6 PAPER/restart packet or P6-04 rerun; the test3 shard (P6S-51, P6 keeps test only); U13 (to P20 DR1); HSI1-7, SI-V2, SI6A, SI4 and SI7 (before GO LIVE, not P6 exits, P6S-49); the Claude-merge-with-Codex-ACK wording (superseded by P6-TO-CLAUDE); the Phase 7 wait on Phase 6 (PHASE-EXIT-DEPENDENCY-ONLY).",
+     "first_blocker": "n/a",
+     "depends_on": "n/a",
+     "user_only": false,
+     "source": "readme-answers.md:49-95,2133,2520,2536-2542,2638-2640,2928; SIMPLIFY-PROPOSAL-P6.md:395; si-design PLAN.md:3798,3936"
+    }
+   ],
+   "next_steps": [
+    "Get Codex 01a23026's handover line in HANDOFF; if Codex stays silent, ask the user to prompt it. Until then, only read-only work and Claude's own non-P6 files.",
+    "After the handover: claim in HANDOFF, then base work on 1406de5961 (main already merged except 3 docs commits) rather than PR217 9174. Reconcile the uncontained side branches at content level first (startup-current/ack-fixture, rate-retirement, native-image-build/engine-vfs, calibration-gate-2357, release-schema-native, default-ca-calendar-d551).",
+    "Fix the measured RED in the affected scope on the current head: the 334F PAPER fixtures, the PR239 review findings, the 9174 failure groups (brain_version_startup, brain_root_policy, account_operation_policy, safebox_init_custody, adv12 residue, h5 anchors, leverage fixtures). Then run official affected B plus the A subset on x86. Plan serial shards, because one affected B exceeded 21600 s.",
+    "Build the missing SI9 pieces before any image (P6S-23 nokey/retire/core-vault removal/relayed stream/.rsc kit, P6S-22 update route, prepare-sbox-import deletion), then the B6 static rules and the HB1 canaries. Run the P6S-29 throwaway-key x86 packet.",
+    "Rebuild the installed-role ARM artifact packet for the current head (the linux_gate.py:5327 refusal). Build the IMAGE once on test under the official lock shared with P11/P13/P14. Run the P6S-21 calibration, commit the five constants, then run the one P6S-27 native packet, including the canary projection measurement and router mutants.",
+    "Map and run the mutations once (B6, B10, B11, SI9, E17-CSRF-REMOVED). Recheck the six activation kills, whose files changed in 11 commits.",
+    "Delete the dead code and the adv12/route B residue (route B only after the native init proof). Align the four documents and README/AR-P-06.",
+    "Final train on test (sharded), integrated review, exact-head merge, closure of the superseded PRs, image hash, deploy line, and deploy through sync_state.py. Then the user's RouterOS kit and keyless visit A. Run evaluate_phase_exit(6) only once every row has evidence."
+   ]
+  }
+ ],
+ "critic": {
+  "missing": [
+   "CLAIM WRONG (area 6): it says PR239 leg A on 52bf is GREEN. It is not. QUAL-P6-REPAIR-52BF72-XA/result.json has status NOT_REQUIRED: it was a delta against ea44 with an empty required list. The last real A run against main was ea44 XA, which was RED with 10 failures. No qualification run exists on bb9a717de9.",
+   "CLAIM WRONG (area 6): it says the claude bundle scripts are already deleted. They are present at 1406de5961: scripts/deploy/build_claude_bundle.py and verify_claude_bundle.py, per git ls-tree. The one-builder change 3f4fc8bb1c ('one CLI bundle builder; retire per-provider builders') is on neither main nor 1406; it is on PR205 (P8). report.md:326-327 says the bundle scripts still have live consumers. So P6S-20 and P6-BRAIN/B10/CLI-BUNDLES need coordination with the P8 owner, not a plain delete.",
+   "CLAIM WRONG (area 2): it lists src/trader_safebox/gate/bench.py for deletion. That file is the SI5 Perf gate-latency bench (its docstring cites p99 5 ms / p99.9 10 ms), and P6S-21 (SB-A/SI10) still needs that router measurement. P6S-16 removes only the bench PEER identity and pin (INIT_PIN_IDS sbgk/bench), not the latency tool.",
+   "CLAIM WRONG (area 6): it says to remove the CP-SBX write.status path. The si-design closing amendment ('Phase 5 transfer checks at SI9', PLAN.md:3934) REQUIRES the CP-SBX write.status receipt in the P6S-29 throwaway-key packet. It is a witness to keep, not a path to delete.",
+   "VOIDED ITEM STILL LISTED (area 3): its SI10 list includes band_tol_bps and the source address sbweb sees. P6S-30(B) and si-design PLAN.md:3936 move both to the user's keyed P7/P8 portal session. sbgk RSS is also not measured any more, because it is Part B.",
+   "STALE (area 6): it says target test is shared with P13. Under P13-RESUME-TEST3-20261202, P13 now uses test3 (operations.md). test is shared only with P11 (P11-RESUME-TEST-ONLY) and P14. The P6S-51 test3 second shard is void in practice, because test3 now serves P8 and P13.",
+   "STALE (area 5, and report.md:213): it says base image and apt availability are unmeasured. The recovered 06bc build log measured the base pull at 11.0 s and apt at 98.8 s, so egress from test works (native-image-06bc-resume-prefix-20261202/p6-image-prefix-build.log).",
+   "NO EXIT MAPPING: lost-PRIMARY recovery and RC-FT27 are Phase 6 transfer obligations, but none of P6-01..11 names them (keys.py:197-209; report.md:108-109 are transfer rows only). P5S06-ORPHAN-POSITION-AUTO requires GO LIVE to refuse until the fix and its test pass. Their evidence must be tied to an exit row (P6-08 or P6-10) so that evaluate_phase_exit(6) cannot pass without it.",
+   "REPORT OPEN WORK WITH NO MAP ITEM: (a) journal tail d116: one maintained projection production binding and the actual private response are open (report.md:223, P6-06). (b) App runtime HALT 5cc: seed/session/registry wiring and native service lifetime are unfinished (report.md:262). (c) Root4053: producer transfer and financial FULL/CAS/Risk/OMS are open (report.md:263). (d) Scoped stream: configured custody is missing and a failed or partial packet is unmeasured (report.md:277-282). This feeds the relayed-stream witness of P5S-14/P6S-29; native_venue_stream.py only accepts a BinanceUserStream and constructs none. (e) P18 prctl bridge: native UID1010/1120 and the affected ownership readers are UNRUN (report.md:20), and 'UID reply content remains UNKNOWN' (report.md:254). (f) The H5 anchors and the removal of the Protected counterfeit marker need affected Linux qualification (report.md:16).",
+   "TIME-CALIBRATION GAPS: area 3's list leaves out src/trader_dash/core.py:42 _TIMEOUT_S 5.0 (used at 179/252/312/375; native run 6648 failed with PORTAL_TLS_DEADLINE) and the router figure for the gate bench p99/p99.9.",
+   "HB1 GAP: area 6 covers only the P6S-33 portal sinks. Brain amendment P6-BRAIN/HB1-HB5 also requires canaries in the harness sinks Phase 6 adds (CLI argv/env/stdin, the sign-in relay ring, the sign-in and account journal records) and one reviewer's map from HB1-HB5 to existing tests before the freeze.",
+   "L12 VENUE CARDS: LX AMENDMENT 5 (linux-design PLAN.md:787) says 'the early portal shows the three venue cards read-only'. At 1406 nothing in src/trader_dash mentions Bybit, OKX or Kraken. Either build the no-key cards or record a disposition before P6-04/P6-05 are credited.",
+   "DOCS ITEM WITH NO OWNER ROW: brain ADDENDUM PHASE-1-4-GAPS item 1 changes the quorum-one wording in GLOSSARY and in ARCHITECTURE AR-P-08/AR-D-05, together with tests/unit/brain/test_provider_doc_alignment.py (MG6), 'in one commit after PR216 and PR217 merge'. The MG6 test makes this a substantive input, not prose only.",
+   "DEPLOY RESOURCES: no map covers nvme1 headroom (the tar plus the new trader-vps and trader-sbox root-dirs and data), trader-sbox memory-high/max taken from the SI10 RSS, or the 16 GiB total (trader-vps 14G=max since 2026-11-29, test 6G, test2/test3 4G). The kit needs these numbers (REMAINING.md critic list; operations.md Router).",
+   "BRANCH DISPOSITION BEYOND AREA 6's 14: commits not in 1406 by rev-list: claude/p6-base 1, claude/p6-router-targets 2, claude/p6-version 1, codex/p6-default-portal-causal-01a20b61 2, codex/p6-si9-failed2-observation 2, codex/p6-worker-parent-death 4, kimi/p6-si5-admission-review 6, kimi/p6-si5-transport-review 9. Each needs adoption or a superseded note before retirement (rule 10).",
+   "PR #70 and #129: decision 5 of SIMPLIFY-P6-CLOSURE needs the owner's ACK (Codex 01a187fc, idle since 2026-10-29). If no ACK comes, the user settles it (REMAINING.md PR70/PR129). Area 6 lists them as plain closures.",
+   "V7 CONFLICT LEFT OPEN: P6S-30(A) lists V7 (re-create trader-brain), but P6S-48 puts the B12 brain rollout and C10/C11 at the shared P7/P8 exit, and operations.md lists no trader-brain container. This needs one recorded resolution (recommended: defer to B12) before the kit is written.",
+   "VOIDED LINE STILL IN THE REPORT: report.md:290 'P5-owned HYG findings' was cancelled by P6S-12 (the HYG3 request) and by P7-BRAIN/CP-HYG8-DEBT (removing the fences removes the inherited HYG findings). Delete the line, or measure the finding if a real one remains.",
+   "CLOSING HOUSEKEEPING UNDER-LISTED: 20 P6 frozen worktrees are retained in .cache/integration/frozen (296F, BOUNDARY, COMPLETION, CAP-F0CD, IMAGE-06BC, OUTCOMES, PEAK, POSTFULL, PROFILE, R3-FILL, GATE-READ-C621, P6-RISK-EA44AB8 (locked), two RISK-PREGATE, PRE-P6V-4C2-B, two PREP-CORE-PORTAL, N13-JOIN-9174, RATE-CUSTODY-2B8F, TOOL-P6-TARGET-WITNESS). Rule 7 deletes receipts and logs at phase close; rule 11 requires a memory update; rule 9 removes the HANDOFF row in the merge commit. The maps name only six of these.",
+   "LAPTOP DOCKER EXCLUSIVITY: operations.md says a full gate runs alone, announced in HANDOFF. B130 overlapped up to 4 other x86 runs, and its slowdown (0.39 against 0.21 s/item) is unmeasured. Running alone with recorded load is that measurement; raising PYTEST_TIMEOUT_S 21600 (linux_gate.py:408) is forbidden.",
+   "POST-CLOSURE ITEM WITH NO ROW: if PA-1 is GREEN on the real pair, PA-2 (peer-key pins, PEER_PINS export) is dead code and goes in one commit (si-design SIMPLIFY-PROPOSAL SB-A/SI9/PEER-PINS). It is not a closure condition."
+  ],
+  "ordered": [
+   {
+    "id": "P6R-01",
+    "item": "Get the P6 handover line from Codex 01a23026 in HANDOFF: heads and worktrees; held or frozen runs (P6-RISK-EA44AB8-XB locked; 06bc, 296f, c621, 9174 and 2b8f retained); locks and namespaces on test; the lease on the installed-role packet directories; leases to P5/7/8/9/P11; open receipts and reviews; RELEASED.",
+    "owner": "Codex 01a23026 (the USER prompts Codex, or explicitly waives the wait if it stays silent)",
+    "first_blocker": "Measured: there is no handover line on origin/main 636292117b (HANDOFF:145 is the request, :196 says 'Handover from Codex pending') or on 1406de5961. Codex stopped at 1406 (03:55:56Z). The 6-hour stale-claim rule does not override the later, specific P6-TO-CLAUDE condition.",
+    "depends_on": "none",
+    "source": "origin/main docs/HANDOFF.md:145,196; readme-answers.md:2926-2928; .cache/integration/p6-resume-20261130/stop-save-sync-20261203/manifest.json",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-02",
+    "item": "Read-only preparation that touches no PR217/PR239 file, allowed now. (a) One read-only SSH inventory on test 172.31.0.3: boot id, the /data/test-runs/.runner.lock holder, the /data/test-venv keys (is 996f67ac present?), the sizes under /scratch/linux-gate-installed-role (06bc p6-image-engine-data), df, and cgroup memory.max/memory.events/pressure. (b) .cache drafts: the P6S-25 row-to-executor table, the P6S-26 mutant-to-kill map, the HB1-HB5 map, the P6S-45 deploy line (artifact, tools, containers, AUTOSTART route, disk and memory headroom) and a kit skeleton.",
+    "owner": "Claude",
+    "first_blocker": "None for the drafts. The SSH read needs trader-test running; the user starts it if it is stopped. Test state is unmeasured since 2026-12-02 14:28Z (owner comparison 753).",
+    "depends_on": "none",
+    "source": "native-image-06bc-owner-comparison-753-20261202/result.json; P6S-01/P6S-05; operations.md Router; REMAINING.md critic list",
+    "critical_path": false
+   },
+   {
+    "id": "P6R-03",
+    "item": "Claim Phase 6 and compose Claude's carrier from 1406de5961. Ordinary merge of origin/main (3 docs commits; one HANDOFF conflict, the Phase 6 row: take main's Claude row). Remove the duplicate readme-answers P6-FULL-CLOSURE section (1406 lines 2395/2405/2420/2421). Write the shared-infra notice for linux_gate.py (+9,667) and linux_si9_root_control.py (+5,084). Fast-forward PR217 (9174 is an ancestor of 1406) or open a successor PR with a containment note. Reconcile uncontained work by content: release-schema-native c3cc59986f (P6-07), default-CA calendar 3e8f6fa2b0 (C-SB29), startup-current 24a82a27d7, startup-ack-fixture 2009f4e203, rate-retirement 5947bde391, native-image-build dbc0ebd541, engine-vfs f9c88351ab, calibration-gate-2357 3aa549a8ec, and the claude/kimi/codex P6 branches listed under missing. P8's 492b stays with P8. Ask in HANDOFF for RELEASED from P11 (recovered_management_execution.py, recovered_account_management.py; HANDOFF:58) and from P9 (brain management codecs and tests/unit/brain fixtures; HANDOFF:110).",
+    "owner": "Claude",
+    "first_blocker": "P6R-01: no PR217/PR239 file may be edited before the handover line.",
+    "depends_on": "P6R-01",
+    "source": "git merge-tree 067f524 1406de5961 origin/main (only the HANDOFF conflict); git rev-list counts; origin/main HANDOFF:58,110",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-04",
+    "item": "PR239 route (risk limits plus HUMAN-WAITS-ONLY). The recorded sequence is PR239 on main first; the alternative is to carry bb9a inside the P6 carrier and close PR239 with `git merge-base --is-ancestor bb9a717 <merged>`. If separate: ordinary merge of main into PR239; merge codex/p6-risk-fixture-repair-01a23026 (0abb, about 251 failures repaired); port ctl/risk.py 49f02697b2+ca767e1f1a with test_risk_command.py and limits_user_example.json; port the portable test repairs f069/ec08/e1c3/43d4/f2a7; DIAG; qualify.py B (81 paths took 18,183 s) plus A (about 1 h); review delta; merge with --match-head-commit. In both routes the per-venue closed-net RK-L11 RISK_PORTFOLIO row must land with the code (main:151 still has the old text).",
+    "owner": "Claude (the USER confirms if the recorded PR239-first sequence is changed; recommended: train route with a containment close)",
+    "first_blocker": "Measured: no GREEN on any PR239 head. 52bf B is RED (371 failed plus 1 error); the 52bf 'A' is NOT_REQUIRED (delta vs ea44); ea44 A is RED with 10 failures; nothing has run on bb9a. HANDOVER-TO-CODEX step 1 and P6-TO-CLAUDE ('in that sequence') conflict with operations.md:70 ONE-FINAL-TRAIN.",
+    "depends_on": "P6R-01, P6R-03",
+    "source": "qualifications/QUAL-P6-RISK-52BF72-XB, QUAL-P6-REPAIR-52BF72-XA, P6-RISK-EA44AB8-XA result.json; HANDOVER-TO-CODEX.md:7-20; RISK-LIMITS-USER-20261127",
+    "critical_path": false
+   },
+   {
+    "id": "P6R-05",
+    "item": "Approved deletions before the affected set is measured and before image inputs are fixed. Delete: adv12_keyowner.py and adv12_pins.py with their tests (keep pins.json and pins_sha256 valid for an empty PA-1 table); the sbgk/bench PIN expectations (test_safebox_init_custody, 13 B130 failures); posture.py; to_docker_archive.py with its README/ARCHITECTURE:211 mention; the keys/vocab/deferred/linux_gate dead items; the COIN-M trading code (85 src files); the dead legacy-import producer (prepare-sbox-import/import-legacy; voided by V0). Retire the claude bundle scripts only through the P8 one-builder change 3f4fc8bb1c (coordinate with the PR205 owner). KEEP gate/bench.py (the SI10 latency bench). Keep route B until P6S-27 proves the Root init chain. MANIFEST rows and pins change in the same commit.",
+    "owner": "Claude",
+    "first_blocker": "P6R-01 (all PR217 paths). The pins.json producer contract for an empty PA-1 table must be read first (P6S-16 risk note).",
+    "depends_on": "P6R-03",
+    "source": "tree of 1406 (scratchpad tree1406.txt: adv12, posture, to_docker_archive and claude_bundle present); SIMPLIFY-PROPOSAL-P6.md P6S-16/18/20/24; HANDOVER-TO-CODEX.md 1.3; git merge-base --is-ancestor 3f4fc8bb1c (main no, 1406 no)",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-06",
+    "item": "Full pre-gate on the composed carrier (about 20 min; confirm pregate.py is still 5ff22e45; R3 is P12/P19, not P6). Record the affected B and A selectors. B130 had 130 B and 138 A paths.",
+    "owner": "Claude",
+    "first_blocker": "Not run on ec08 or 1406. The last full static, f069, was RED only on 2 mypy errors at test_default_paper_execution.py:1665/1668, which ec08 fixed.",
+    "depends_on": "P6R-03, P6R-05",
+    "source": ".cache/full-static-f069/result.json; git show ec08ce1006",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-07",
+    "item": "One x86 DIAG of every known failed node on the composed head, then repairs of measured causes only. Nodes: the 6 ec08 cases; the 125 B130 failures not re-measured since 9174; the 13 measured at 2b8f; the about 43 unmeasured PR239-origin failures; the 334F findings; brain fd18d48e. Known causes to fix: MOJ-1 'أ©' in test_custody_inventory.py; VEN-1 at gate/verbs.py GateRead.__call__; tripwires e7/e8 and 5 shared_face; h1 gate_path/m09; h2 midnight power cut (33/1003 vs 46/1003); h3 venue-echo; adopt the P9 fixture 75d2113a03 by content for fd18d48e. Also: the P6S-32 stop note with load samples and the inner exception (never widen 500 ms); H5 anchors and the Protected marker; the P6S-31 key-wipe oracle.",
+    "owner": "Claude",
+    "first_blocker": "Not launched. Causes are measured only for the 2b8f and B130 failure lines; the B130 nodes may already be fixed by later source (78fde3489b, 2fd11e9cef, f605978643).",
+    "depends_on": "P6R-06 (and P9 RELEASED for the tests/unit/brain fixture)",
+    "source": "receipts/QUAL-P6-N13-JOIN-9174-XB.stdout.txt; receipts/QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203.stdout.txt; receipts/QUAL-P6-RISK-52BF72-XB.stdout.txt; diagnostics/DIAG-P9-MGT-ROUTE-75D2-FIXTURE-XB",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-08",
+    "item": "Image-affecting SI9, release and AUTOSTART source, built before any IMAGE so that it runs once on the deployed image. trader-vps-check-nokey (C-SB2). Remove core vault custody (25 trader.admin.vault importers; 7 TRADER_VAULT_KEY lines in entrypoint.sh). Relayed BinanceUserStream with configured custody, reaching Recon only after FULL (report.md:277-282), plus the CP-SBX write.status witness. P6S-22 IMAGE update route. Core/Portal activate/rollback creating /data/releases/current. AUTOSTART services in the P6 image: entrypoint or supervisor, or a derivative built with router_autostart_image.py from the P6 tar. C-SB5/C-SB24 executors. P6-03/P6-07 SchemaFact startup consumers plus the c3cc witness. A C-SB29 acceptance scope beside the closed mechanism-only grammar. CSB10 adapted to the role case.",
+    "owner": "Claude",
+    "first_blocker": "Measured absent at 1406: no nokey (git grep), 0 .rsc files; trader_release.py:1386-1407 activate/rollback return HOLD; supervisor_image.py:2084-2092 needs 'current'; entrypoint, Dockerfile and supervisor have no autostart reference; linux_default_ca_control.py:269-293 forces the acceptance flags False.",
+    "depends_on": "P6R-03, P6R-05",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-22/23/25/29; si-design PLAN.md:3934; deploy/router/trader_release.py, supervisor_image.py at 1406; HANDOVER-TO-CODEX.md section 5 (AUTOSTART)",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-09",
+    "item": "Lost-PRIMARY keyless SI9 recovery. (1) Write one composed witness: order 0.01 filled 0.01 and filled 0.005, the PRIMARY lost before the stop; temporary stop with no declaration; entries held; Core FULL rebuilds RECOVERED_ACCOUNT with no client prefix; restart; still one stop; one PRIMARY send. Add MANIFEST rows and run an x86 DIAG BEFORE any code change. (2) Production wiring: recon FULL -> capture_management_pack -> brain delivery -> transact -> RecoveredAccountManagement through RiskEngine/KernelGuard/SystemWriter (HOLD/REDUCE/CLOSE/TIGHTEN_STOP/RE_STUDY, restart). (3) Map the evidence to a P6 exit row.",
+    "owner": "Claude",
+    "first_blocker": "Measured: the witness does not exist. The partial-fill Guard case uses a retained declaration (lost_primary_guard_support.py:151). capture_management_pack/transact are called only from test_recovered_management.py:1218,1243,1261, and recovered_management_execution.py has no src importer. The original RED (3328115) node [filled-no-stop] was deleted from test_lost_primary_commit.py:132.",
+    "depends_on": "P6R-03; RELEASED from P11 (HANDOFF:58) and P9 (HANDOFF:110); the fd18 repair in P6R-07",
+    "source": "readme-answers.md:2812-2814, :2632-2636; si-design PLAN.md:3922-3926; report.md:108,120-129,235-244; diagnostics DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026 (3F/1P)",
+    "critical_path": false
+   },
+   {
+    "id": "P6R-10",
+    "item": "RC-FT27 harness recovery witness on SimExchange with the fake CLI: SIGKILL of the provider process group during an in-flight ENTRY POST with a dropped response. Expect: no survivor; the AI call uncertain with no second request_id; Core UNKNOWN_OUTCOME with the same client id; QUICK before the next ENTRY; a retry reuses the identity; exactly one venue POST. x86 DIAG first; add an entry hold only if it is measured missing. Map it to a P6 exit row.",
+    "owner": "Claude",
+    "first_blocker": "Measured: no test, receipt or code names RC-FT27 at 1406. Prerequisite: the fd18d48e uncertain-delivery fixture RED.",
+    "depends_on": "P6R-07",
+    "source": "RECONCILIATION.md:426 at 1406; report.md:109; .cache/p5-design/PLAN.md:129",
+    "critical_path": false
+   },
+   {
+    "id": "P6R-11",
+    "item": "Final-train source that does not affect the image: HB1 canaries for the portal JSON/SSE, the sbox page, pairing, brain reads, the STATUS journal and DEBUG logs, and for the harness CLI argv/env/stdin, the sign-in relay and the journal, with one reviewer map. B6 static rules: SCOPE-PROVCRED narrowed; SCOPE-ENV including attestd; AR-B-11-SPAWN as one line; remove the PRV-02 Deferred row at contracts.py:704-710. Requalify P6C-12/13. The report's open items d116 (maintained projection binding and private response), 5cc (seed/session/registry wiring and native service lifetime) and 4053 (producer transfer, financial FULL/CAS/Risk/OMS). L12 venue cards in their no-key state, or a recorded disposition. The four documents (ARCHITECTURE, GLOSSARY, EXECUTION, RISK_PORTFOLIO), and README row 6 / AR-P-06 changed to 'shared AI harness'.",
+    "owner": "Claude",
+    "first_blocker": "Measured absent: only tests/hardening/h3/test_secret_canary.py exists; the PRV-02 row is still Deferred; no Bybit, OKX or Kraken in src/trader_dash; README.md:221 and ARCHITECTURE.md:375 are stale.",
+    "depends_on": "P6R-03",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-33/39/46; brain-design PLAN.md P6-BRAIN/HB1-HB5, B6/SCOPE-RULES; report.md:223,262,263; linux-design PLAN.md:787",
+    "critical_path": false
+   },
+   {
+    "id": "P6R-12",
+    "item": "Affected qualification on the composed, repaired head: qualify.py focused B plus the A subset on x86. The whole-gate form is allowed, because the affected set is about 82% of the suite. Run it with the laptop Docker exclusive (HANDOFF announcement) and record the load; do not raise PYTEST_TIMEOUT_S. Then one integrated independent review of the real source delta, reusing CLOSED reviews for unchanged blobs.",
+    "owner": "Claude",
+    "first_blocker": "Measured: B130 was killed at 21600 s at 97% while overlapping up to 4 x86 runs (0.39 s/item against 0.21 alone); 2b8f was stopped at 19%. The repairs of P6R-07/08 are not done.",
+    "depends_on": "P6R-07, P6R-08 (P6R-09/10/11 may join if ready)",
+    "source": "qualifications/QUAL-P6-N13-JOIN-9174-XB/result.json; P5-FINAL-B04924DE-20261130-X86 runner-summary; scripts/linux_gate.py:408; operations.md (full gate runs alone)",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-13",
+    "item": "Test-side debt and venv on test 172.31.0.3. Prove ownership, then remove by hand as root the 06bc role directory and its p6-image-engine-data. Retire the locked frozen worktrees of 06bc, 296f, c621 gate-read, ea44, 9174 and 2b8f through their owner cleanup. Announce on the shared test lock (P11/P14). Run one small ordinary leg A of tests/safebox/gate on test to build the lock-key venv.",
+    "owner": "Claude",
+    "first_blocker": "Unmeasured: the /scratch, lock and venv state after the trader-test recreation. The 06bc reservation is EXTERNALLY_ABORTED with namespace and cgroup removal unproven.",
+    "depends_on": "P6R-01, P6R-02, P6R-12 (exact head)",
+    "source": "native-image-06bc-parent-reset-disposition-20261203/association.json (296b3617); P6S-03/P6S-05; operations.md test lock",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-14",
+    "item": "Rebuild the installed-role ARM packets (packet-arm-namespace-current-v1 and packet-arm-metadata-current-v1) for the frozen head H with the original producer: a reviewed copy of cohort-c621 prepare/publish with HEAD=H, the pure wheel equal to builder.distribution(H), the binding checks kept. Move the workflow fixture pins if linux_gate.py changes. Replace the raw-build-82da06 pin in _role_gate_current_packet so that gate-read can run (shared-infra notice plus review).",
+    "owner": "Claude",
+    "first_blocker": "Measured: DIAG-P6-ACTIVATION-CAL-296F-NATIVE refused at linux_gate.py:5327, because the packet source_head is c6215877fa. The producer hard-codes c621 and reuses the 2d850c3e wheel. 77 SafeBox paths differ between 82da06 and 1406.",
+    "depends_on": "P6R-12",
+    "source": "activation-calibration-296f-local-refusal-20261203/association.json (ca9d83ca); linux_gate.py@1406:5265-5341, 5384-5452, 9647-9663; cohort-c621/prepare_context.py:21-27",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-15",
+    "item": "IMAGE route on test 172.31.0.3. First a bounded pressure diagnostic: why the VFS COPY layer commits take 80-729 s, why SSH reset after about 27 min, under memory-max 6 GiB (memory.events/pressure). Fix only the measured cause, for example fewer layers, never a larger timer. Then one complete diagnostic ARM build (export, load, save) inside the ceiling, with tar readback and sha256. The first slot in P6S-27 needs it.",
+    "owner": "Claude",
+    "first_blocker": "Measured: 06bc completed 32 of 33 steps in 5209.4 s against role_seconds 5400 (linux_gate.py:6380); step 33 and the export never finished; .cache/integration/p6-image-results does not exist.",
+    "depends_on": "P6R-08, P6R-12, P6R-13",
+    "source": "native-image-06bc-resume-prefix-20261202/p6-image-prefix-build.log (sha 91e5c732); DIAG-P6-NATIVE-IMAGE-06BC-01A23026 root-role.log; DIAG-P6-NATIVE-ENGINE-CGROUP-PARENT-01A23026 GREEN",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-16",
+    "item": "P6S-21 calibration on test 172.31.0.3: qualify.py <frozen H> --leg B --target test --native-case p6-native-activation-calibration --diagnostic --router-reason. Fix the number of cold and warm cycles beforehand, each with getloadavg. Add the SI10 figures: sbox/sbweb RSS, VmData and threads for MX-2; the C-SB14 remount; U26/memory.events; gate bench sign and latency. Add the TIME-CALIBRATION values: portal_tls 5 s/1 s, app body 5 s, core.py 5.0 s, pairing 1 s, market recheck 1.0 s, canary 300 s, the 500 ms stop note. Exclude band_tol_bps and the sbweb source address (P6S-30 B). Then one commit setting START_CHECK_MS/BUILD_JOB_MS/EXPORT_JOB_MS/RETIRE_JOB_MS (sbox_release.py:59-62) and TLS_INIT_MS (sbox_tls_control.py:26) to the measured maxima plus a stated margin, fitting the healthcheck and the 60 s window. Requalify the affected tests.",
+    "owner": "Claude",
+    "first_blocker": "The P6R-14 packet refusal. No SI10 or time-value executor exists in linux_gate.py or linux_si9_root_control.py at 1406. The role timer is 180 s per run.",
+    "depends_on": "P6R-13, P6R-14",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-21; TIME-CALIBRATION-ALL-PHASES-20261127; linux_gate.py@1406:6380,10795-11166; QUAL-P6-CAL-WORKFLOW-400C-XA/XB GREEN (controller only)",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-17",
+    "item": "The one P6S-27 native packet on test 172.31.0.3, from a frozen worktree with a receipt and load samples. Contents: small leg A; installed-role and metadata reruns; first slot and hash check with the IMAGE; C-SB5/24; the Root init chain STUCK/no re-init (C-SB25/28); gate-read (the single-container C-SB6 part); C3/C4 runtime facts; C-SB1/3/10; U26; the applicable B10 C8-14 subset; release-native-observe-hold (P6-07); C-SB29 renewal and in-flight cancel; P18 UID1010/1120 ownership readers; router-specific mutants; HB1 /proc cmdline; the canary projection at 90/365-day journals. Credit C-SB4/7/8/8b/9 by source association. Delete route B (P6S-18) once the init chain is proven.",
+    "owner": "Claude",
+    "first_blocker": "Timing.production() refuses while the constants are None (sbox_release.py:84-87), and no current IMAGE exists. The installed root-control cases have no qualifying workflow mapping (run_with_receipt.py:315-327); they stay DIAG inside the packet unless the workflow is changed with review.",
+    "depends_on": "P6R-15, P6R-16",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-25/27; report.md:131-166; receipts DIAG-P6-SBOX-ROLE-B346 (component), DIAG-P6-SBOX-GATE-READ-C621 (exit 3)",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-18",
+    "item": "P6S-29 throwaway-key x86 packet: the gate spy counts 0 signed or non-GET requests; the gate journal counts 0 categorical refusals; the relayed stream is released only after the post-outage FULL; the CP-SBX write.status receipt; the Binance switch variants.",
+    "owner": "Claude",
+    "first_blocker": "Configured custody for the relayed stream is missing (report.md:277-282); it is built in P6R-08.",
+    "depends_on": "P6R-08",
+    "source": "si-design PLAN.md:3934; SIMPLIFY-PROPOSAL-P6.md P6S-29",
+    "critical_path": false
+   },
+   {
+    "id": "P6R-19",
+    "item": "P6S-26 mutation round. Map every plan mutant to a recorded kill. Run each unmapped one once on x86 leg B: B6 M14-29/M35-37/M58-68/M73; B10 M82-84, no-new-privs, cli-activate without canary; B11 M80, portal route reaching a runner, write route without CSRF; E17-CSRF-REMOVED; the SI9 list, including 'core imports trader.admin.vault' and 'CA re-created in trader-vps'. Recheck the six activation kills (11 commits since 3a1850653a touched their files). Reuse TIMER0940, JOURNAL-DEADLINE and OMB9863 if their inputs are unchanged. Retire fence-only mutants. Router-specific mutants run in P6R-17.",
+    "owner": "Claude",
+    "first_blocker": "No B6/B10/B11/SI9 mutant-to-kill map exists, and the SI9 subjects are not built yet.",
+    "depends_on": "P6R-08, P6R-11",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-26; .cache/integration/diagnostics/MUT-P6-* (20 dirs)",
+    "critical_path": false
+   },
+   {
+    "id": "P6R-20",
+    "item": "Final train on one frozen carrier on current main, with PR239 merged or carried. Pre-gate GREEN. ONE serial x86 whole gate with the laptop exclusive (about 66,800 B items, about 3.9 h idle) and ONE router run on test 172.31.0.3: A about 1,900 s plus B about 38,900 s in 3 or more serial shards, each under 21,600 s (test only). ONE integrated review of the recomputed delta. The delta rule applies on RED.",
+    "owner": "Claude",
+    "first_blocker": "Every preceding item is open. Measured risk: a contended affected B already exceeded 21,600 s.",
+    "depends_on": "P6R-04, P6R-09, P6R-10, P6R-11, P6R-17, P6R-18, P6R-19",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-41/42; operations.md:70-72; P5 timing receipts P5-FINAL-B04924DE-20261130-*",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-21",
+    "item": "Merge PR217 (or its successor) with --match-head-commit, verify the merged tree and sync. Close #166, #173, #177 and #179 with containment notes. Close #70 and #129 with Codex 01a187fc's ACK, or the user's word. Close PR239 with an ancestry proof if the train route was taken. Retire contained branches (for example codex/p6-lost-primary-01a23026) with notes. Remove the P6 board rows in the merge commit.",
+    "owner": "Claude",
+    "first_blocker": "The final train is not GREEN. The ACK for #70/#129 is from an idle owner.",
+    "depends_on": "P6R-20",
+    "source": "gh pr view (70, 129, 166, 173, 177, 179, 217 and 239 OPEN; 171 and 188 CLOSED); SIMPLIFY-P6-CLOSURE decision 5; REMAINING.md PR70/PR129",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-22",
+    "item": "Build the final ARM IMAGE once from the frozen merged commit on test 172.31.0.3. Record the commit, tree and tar SHA256, and verify the tar at receipt and again before activation. Run the x86 C3/C4 static reader of the tar (C3_IMAGE/C3_ARTIFACTS over every layer, config, history and artifact; file modes, setuid and file caps; C-SB26: the rehearsal-origin file and env switch absent).",
+    "owner": "Claude",
+    "first_blocker": "No tar-reading C3/C4 executor exists: container_checks.py:2029-2048 refuses with NATIVE_ARCHITECTURE_REQUIRED, and router_test_image.py reads layers but does not check the matrix. The IMAGE route also depends on P6R-15.",
+    "depends_on": "P6R-21, P6R-15",
+    "source": "report.md:143-145,154,170-173; SIMPLIFY-PROPOSAL-P6.md P6S-25/44",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-23",
+    "item": "USER decisions needed before the kit: (a) the tvk1 source for the first empty sbox vault (recommended: he generates it in his password manager and types it once into the RouterOS env list=sbox; an assistant never sees it); (b) DEPLOY_KEY: the existing agent key's public half, or a new key (a new key needs his approval); (c) V7 trader-brain at visit A, or B12 at P7/P8 (recommended: defer, per P6S-48); (d) disposition of the legacy si9b env lists and the 4 stopped trader-si9b-* containers.",
+    "owner": "USER",
+    "first_blocker": "No decision is recorded: readme-answers has 0 tvk1 hits, and P6S-30(A) and P6S-48 conflict on V7. init_owner.py needs the key; without it the vault is STUCK (C-SB28).",
+    "depends_on": "none (can be asked early with recommendations)",
+    "source": "src/trader_safebox/vault/init_owner.py:1-25 at 1406; SIMPLIFY-PROPOSAL-P6.md P6S-24/30/48; V0-OBSERVATION.json; operations.md:51-57",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-24",
+    "item": "Deploy machinery and kit. A sync_state.py release-entry route to the trader_release ForceCommand (shared-infra notice), Core/Portal manifest entries, and the DEPLOY_KEY env. Router resources: nvme1 headroom, trader-sbox memory from SI10, total memory 16 GiB or less. Standalone UTF-8 .rsc kit, checked with /console/inspect, containing: V1 (restart-policy=no first); V3/V5 trader-sbox (br-sbox 172.31.2.1/24, veth 172.31.2.2, mounts list=sbox, the tvk1 env line he types himself, healthcheck, on-failure 30 s, stop-time 20 s, init); V6 recreating trader-vps (the same mounts including /history, 14G, a new root-dir, DEPLOY_KEY); the /16 local rule and the 172.31.2.2 src rule; removal of the 172.31.0.2 relay rule; the WireGuard phone peer (172.31.0.2/32,172.31.2.2/32) and the forward rule for tcp/844 before the WG drop; the start-trader-vps edit; sbox-rollback.rsc; the acceptance checklist; a static kit test. Write a HANDOFF line before V6 (the recorders hold production data).",
+    "owner": "Claude",
+    "first_blocker": "Measured: sync_state.py:3399-3438 is scp+mv only, for trader@trader-vps; the manifest has data tools only (.cache/sync-router/manifest.json); there are no .rsc files; the kit values depend on the final tar and the SI10 maxima.",
+    "depends_on": "P6R-16, P6R-22, P6R-23",
+    "source": "si-design PLAN.md:2104-2116; report.md:168-188; scripts/sync_state.py@main:3342-3497; entrypoint.sh:584-602; HANDOVER-TO-CODEX.md section 2 (trader-vps notice)",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-25",
+    "item": "Visit A, the user's RouterOS acts: upload the final tar (name, size, SHA256); run V1, V3/V5, V6 (check-nokey OK = C-SB2), the routing, firewall and WireGuard blocks and the start-script edit; type tvk1; on the phone over WireGuard (172.31.2.2:844 from 10.77.0.2), do the pairing and the anti-phishing phrase; set mail and send the test mail; sign out the trial CLI logins in trader-vps.",
+    "owner": "USER",
+    "first_blocker": "No final tar or kit exists yet.",
+    "depends_on": "P6R-24",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-30(A); SIMPLIFY-P6-CLOSURE decisions 3-4; readme-answers 1756-1770 (RouterOS acts are the user's)",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-26",
+    "item": "After the kit: deploy the approved release through sync_state.py deploy. Health read: Core PAPER, /healthz 200, sbox READY with KEY_MISSING. The HUMAN5000 read. PA-1 C-SB6/13 and H3-G06 on the real vps/sbox pair; if PA-1 fails, build PA-2 before any key. C-SB11/12/14 (remount)/20(a,b)/21/23/27, U26, the gate-egress spy at 0, the installed C3/C4. The AUTOSTART services present in /data/boot.log. Record P6-11 and the P6-01 E2E credit from the final router run.",
+    "owner": "Claude",
+    "first_blocker": "Waits on P6R-25.",
+    "depends_on": "P6R-25",
+    "source": "report.md:186-188; SIMPLIFY-PROPOSAL-P6.md P6S-28/45; P5S-11",
+    "critical_path": true
+   },
+   {
+    "id": "P6R-27",
+    "item": "Closure. Report rows and the P6-09 17-row table (OpenMausBot and Cryptofeed REFERENCE_ONLY; hashes verified). The quorum-one GLOSSARY/AR-P-08/AR-D-05 commit with the MG6 test (after PR217 merges). evaluate_phase_exit(6), with the 14 names shown to the user in Arabic (approval is delegated since 2026-11-05). HANDOFF and memory update. Delete receipts and logs, and clean the 20 P6 frozen worktrees through their owner tools. Record the post-closure PA-2 drop if PA-1 was GREEN.",
+    "owner": "Claude",
+    "first_blocker": "Every P6-01..11 row still lacks evidence (exit-checks-proposed.md records nothing).",
+    "depends_on": "P6R-26",
+    "source": "SIMPLIFY-PROPOSAL-P6.md P6S-40/46/47; brain-design PLAN.md ADDENDUM PHASE-1-4-GAPS item 1; AGENTS rules 7, 11, 12; ls .cache/integration/frozen",
+    "critical_path": true
+   }
+  ],
+  "user_acts": [
+   "Get Codex 01a23026 to write its P6 handover line in HANDOFF, or explicitly waive that wait. Under P6-TO-CLAUDE-FULL-CLOSURE-20261203 Claude may not edit any PR217/PR239 file before it.",
+   "Confirm the PR239 route if the recorded 'PR239 on main first' sequence is changed. Recommended: carry it in the single P6 train and close PR239 with an ancestry proof.",
+   "Decide where tvk1 comes from (recommended: generate it in his password manager), then type it himself into the RouterOS env list=sbox. No assistant ever sees it.",
+   "Choose DEPLOY_KEY: the existing agent key's public half, or a new key (creating a key needs his approval). Put its public line into the V6 trader-vps env.",
+   "Decide whether trader-brain (V7) is created at visit A or deferred to B12 at P7/P8 (recommended: defer).",
+   "Decide what happens to the legacy si9b env lists and the 4 stopped trader-si9b-* containers (RouterOS act).",
+   "Start trader-test (/container/start) whenever it is stopped.",
+   "Upload the final image tar and check its name, size and SHA256. Run the kit: V1, V3/V5 (trader-sbox), V6 (recreate trader-vps with the same mounts, check-nokey), the routing, firewall and WireGuard phone-peer blocks, the start-trader-vps edit; keep sbox-rollback.rsc.",
+   "On the phone over WireGuard (https://172.31.2.2:844): pairing, the anti-phishing phrase, mail set and the test mail.",
+   "Sign out the old trial CLI logins in trader-vps before any exchange key enters it.",
+   "Settle the closure of PR #70 and #129 if their owner Codex 01a187fc gives no ACK.",
+   "After Phase 6 closes (not a P6 exit), in the P7/P8 portal session before any order or LIVE: key entry on the SafeBox page, the key-ID listing, recon MATCH through the gate, the P5S-14/16 keyed witnesses, band_tol_bps and the sbweb source address (P6S-30 B)."
+  ]
+ }
+}

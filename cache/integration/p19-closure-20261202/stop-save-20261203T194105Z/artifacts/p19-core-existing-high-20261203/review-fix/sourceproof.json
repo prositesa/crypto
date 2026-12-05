@@ -1,0 +1,131 @@
+{
+  "status": "SOURCE_AND_CAUSAL_TEST_CANDIDATE_FROZEN_STATIC_ONLY",
+  "claim": "cc85768cc05dc1db54c700db17bb6d761ee9b1e8; new staged test reserved by Root claim36ca824a482f52d7910d0aaaf00d12213b27421c before actual apply",
+  "receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO",
+  "base_product_full": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "files": {
+    "src/trader/store/reader_thread.py": {
+      "before": {
+        "sha256": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+        "bytes": 6528,
+        "lines": 160
+      },
+      "candidate": {
+        "sha256": "be7b01c2f73ffb078d13ffa10ca2aa56a045aa015f8b9ecc1f2d287eed2e41dd",
+        "bytes": 14209,
+        "lines": 354
+      },
+      "changed_existing_methods": [
+        "__init__",
+        "run",
+        "_work",
+        "owns_current_thread",
+        "close"
+      ],
+      "new_methods": [
+        "_read_check",
+        "_claim_work",
+        "_check_database",
+        "_collect_previous_existing_read",
+        "_retain_existing_error",
+        "_work_existing_core",
+        "_snapshot_result",
+        "existing_core_debt",
+        "_close_existing_core",
+        "_raise_existing_retirement_error"
+      ],
+      "original_executor_constructor_count_unchanged": 1
+    },
+    "src/trader/store/writer_thread.py": {
+      "before": {
+        "sha256": "07fd7caa08019afb4be18c914803c5999328efac6cde95b9fbe45e8f162cd086",
+        "bytes": 21456,
+        "lines": 492
+      },
+      "candidate": {
+        "sha256": "bc003bcfe79c98f75f19f81ac91f4e165b2a4116173b570f6245f5037ff654d1",
+        "bytes": 22220,
+        "lines": 510
+      },
+      "changed_existing_methods": [
+        "_make_reader",
+        "existing_core_debt",
+        "_close_existing_core"
+      ],
+      "new_methods": [
+        "_retire_existing_reader"
+      ],
+      "original_executor_constructor_count_unchanged": 1
+    },
+    "tests/unit/store/test_existing_core_reader_retirement.py": {
+      "new_file": true,
+      "candidate": {
+        "sha256": "b5bf93b905b1aae81de42f8fa4b708d3bb10b7cfe575cf7e8b2784cab7770732",
+        "bytes": 13606,
+        "lines": 357
+      },
+      "declared_parameter_cases": 5,
+      "runtime": "UNRUN",
+      "embedded_child_strings": 0,
+      "child_self_module_AST_compile": "PASS"
+    }
+  },
+  "actual_receiver_low_pins_for_final_focused_typecheck": {
+    "src/trader/store/store.py": "2a448f808b9552f3bb3b9085e34790d974b7b96f404e7e89bb1c08f3530e2c5c",
+    "src/trader/store/connection.py": "bdb250820d60ed3c61cd042883deeb0ff4020abf7454d249e740886f4f697718",
+    "src/trader/store/writer_lock.py": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\review-fix\\reader-retirement.patch",
+    "sha256": "85f89d985d9ea9c0531101d29e262a21703bfa91575f141680a4f5e0c54fa0db",
+    "bytes": 33389,
+    "lines": 817
+  },
+  "measured_problem": "Same review CoreOPEN3: WriterThread caught reader.close failure but still closed mutable Store/raw/pin/lock; ReaderThread dropped native Future/outcome and independent Store/SQLite cleanup failure after cancelled observers. Original ReaderConnection snapshot/close could perform post-fatal rollback/close or discard uncertain raw refs; low owner repairs that original span.",
+  "actual_binding": {
+    "constructor": "ReaderThread optional existing_core_writer receives the original WriterConnection directly from the fixed existing-Core WriterThread; default None keeps ordinary reader API/close behavior.",
+    "read_admission": "Retain original per-job Event/Future before native worker I/O. The worker takes original _state before native setup; no extra executor or actor is created.",
+    "factory": "Original dedicated Store.open_existing_core_reader(settings, writer=same_native_writer, check=original_read_check, deadline_ns=original_read_deadline); never parent startup check/deadline or writer SQL on reader thread.",
+    "snapshot": "Original read-only authorizer/schema comparison/Audit prefix and immutable read checks reused; normal native snapshot helper shared with legacy path.",
+    "error": "Actual low reader records native error before cursor/progress/rollback/close. High also records actual file/callback/Store cleanup errors and retains exact Future, result, Store, Reader and errors after observer cancellation.",
+    "close": "Reader original pool shutdown(wait=True) physically joins; retained native Future is observed. Reader and reader-Store raw debt remain distinct from closed. Ordinary control-check expiry remains on its original Future without becoming an independent shutdown failure.",
+    "writer": "The existing-Core close checks actual reader pool/raw/Store custody before any dependent mutable Store.close; unresolved reader skips mutable Store/raw/pin/lock closure while original writer pool is joined. Actual read error reaches original low writer latch before later app mutation/close.",
+    "runtime": "No runtime.py change required; existing physical-debt propagation retains unresolved original owner."
+  },
+  "causal_controls": [
+    "IOERR and FULL: original SQLite execute/cursor close delegated; real reader worker barrier; async observer cancelled; driver reports late VFS-like failure; original Future/error/raw/FD/kernel custody remains; writer mutation and dependent Store.close attempts refused.",
+    "Native progress-retirement EIO after delegating set_progress_handler(None): no later SQL/raw close; parent writer stays held.",
+    "Native reader close EIO after delegated native close: conservative UNKNOWN read raw outcome retained; no claim that delegated RO FD remains live; parent writer/raw/pin/kernel stay held.",
+    "Healthy actual read after advancing past prior Core startup deadline: independent per-read budget succeeds, original read/writer close complete, no residual debt."
+  ],
+  "test_custody": "Existing run_owned owns child/session/pipes; all waits use FUNCTIONAL_JOURNAL_WAIT_MS. Fatal children leave actual custody to kernel os._exit, then parent cold original Store/migrate/full Audit/quick_check verifies one seed and no attempted forbidden audit. Explicit local_disk_mounts seam used for both child original native reader Stores and parent Store, no Docker-root/NVMe claim. A delegating original Store.close observer causally catches unsafe attempted dependent close even if low backstop would refuse it.",
+  "static": {
+    "AST_compile_3": "PASS",
+    "Ruff_lint_3": "PASS",
+    "Ruff_format_3": "PASS",
+    "git_apply_check_actual_receiver": "PASS",
+    "strict_focused_actual_shadow_mypy_3": {
+      "status": "PASS",
+      "stdout": "Success: no issues found in 3 source files",
+      "flags": [
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul"
+      ],
+      "targets": [
+        "src/trader/store/reader_thread.py",
+        "src/trader/store/writer_thread.py",
+        "tests/unit/store/test_existing_core_reader_retirement.py"
+      ],
+      "shadows": {
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO\\src\\trader\\store\\reader_thread.py": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\review-fix\\src\\trader\\store\\reader_thread.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO\\src\\trader\\store\\writer_thread.py": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\review-fix\\src\\trader\\store\\writer_thread.py"
+      },
+      "context": "Actual receiver contains final frozen low Store2a448/connectionbdb and unchanged writer_lock4ede; no lower shadows, fabricated APIs or stubs."
+    }
+  },
+  "custody": "Only two source candidate copies, one NEW test candidate, patch and proof written under allowed e4de cache. No receiver/outside source/test/HANDOFF/Git writes; no runtime.py or old tests edited. Root applies through AUTO_REVIEW and runs combined static/review.",
+  "limits": "All five behavior cases, product imports/SQL/tests/child execution/pytest/Linux/Docker/SSH/sync/push UNRUN. VFS-like controlled driver failures are not actual disk-capacity or hardware failure evidence. Not independent review/C0/qualification, PAPER/S11/protection proof, or Phase19 GREEN."
+}

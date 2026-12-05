@@ -1,0 +1,40 @@
+{
+  "format": "p9.pre-final-clock.control/v1",
+  "head": "2c7889379ded090de53aee9ca0bdbca7a41decd6",
+  "base_frozen_product": "bd6ae8c14503a1fc9e5cac437d148732d5d8df8f",
+  "product_src_tree": "08e76072600582786d721b44927fec8e2eec4fd1",
+  "product_delta": "0; no Engine/Budget/records/transport/publisher/Actor edits",
+  "scope": [
+    "tests/unit/brain/test_pre_final_clock.py"
+  ],
+  "case_count": 4,
+  "case_order": [
+    "baseline",
+    "forward",
+    "rollback",
+    "expired"
+  ],
+  "fault_placement": "After actual durable RISK and all issued advisor PARSED calls; before original FINAL Plan/debit/INV; actual production_world and original_native_request owner chain",
+  "fault_magnitude": "Opening.deadline_utc_ns-current host UTC+1ns, forward/back; same actual observations owner offset compensates; baseline retains current original MONO with real existing margins; expired arm advances to saved scope expiry",
+  "oracle": "No-step baseline and live-step arms require actual FINAL frame, PARSED receipt and durable Decision3; expired arm requires no FINAL debit. No forced expected error; real canary/route/source/AAL/Engine first veto remains visible",
+  "functional": "ALL UNRUN including baseline; actual baseline admissibility must be established on Linux before interpreting step arms",
+  "static": {
+    "ast": "PASS",
+    "ruff": "PASS after unused import/noqa removal",
+    "format": "PASS",
+    "strict_normal_imports": "PASS 1 file"
+  },
+  "source_first_gates_read_only": [
+    "DiscussionEngine._call_deadline raw UTC > issued original UTC deadline",
+    "DiscussionEngine._attempt raw UTC-derived timeout",
+    "Budget._now/_ledger real UTC/AAL checks preserved; may veto before later Engine seam"
+  ],
+  "constructor_scope_clarification": "Frozen bd6 AiDispatchRecordV3 rawdeadline<at constructor waiver is unconditional allV3, including coordinator/unpaired DATA; actual consumer guards do not make decoder unchanged. Disclosed to SAME reviewer; not repaired here.",
+  "unit_data_limit": "Synthetic provider output and original terminal companion UNIT DATA; no native custody/physical/financial/phase grant",
+  "patch": {
+    "name": "source.patch",
+    "bytes": 11950,
+    "sha256": "38c9f0868d51fb7f5fc356f645068cc07ccfb0859d4e32f74b7fccfa4be4fe29"
+  },
+  "test_sha256": "e0d6730a5e2f59f591609f28777eb19ea65933799abba8c9a93d478804d9ba03"
+}

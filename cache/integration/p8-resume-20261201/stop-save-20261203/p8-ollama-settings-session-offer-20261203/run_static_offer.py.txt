@@ -1,0 +1,31 @@
+"""Authorized artifact broker; analyzer itself stays read-only on P16 source."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+out = Path(__file__).resolve().parent
+result = subprocess.run(
+    [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe", "-I", "-B",
+        str(out / "check_offer.py.txt"),
+        *sys.argv[1:],
+    ],
+    cwd="C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO",
+    capture_output=True, text=True, encoding="utf-8",
+)
+if result.stderr:
+    (out / "static-tool.stderr.txt").write_text(result.stderr, encoding="utf-8", newline="\n")
+try:
+    report = json.loads(result.stdout)
+except ValueError:
+    print(result.stdout)
+    print(result.stderr)
+    raise SystemExit(result.returncode or 1) from None
+for relative, text in report["writes"].items():
+    destination = (out / relative).resolve()
+    destination.relative_to(out.resolve())
+    destination.write_text(text, encoding="utf-8", newline="\n")
+print("\n".join(report["logs"]))
+raise SystemExit(report["exit"])

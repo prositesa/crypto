@@ -1,0 +1,41 @@
+{
+  "before_contract_sha256": "335ed9ad749ca71c17003347589acb760f4998f766e089dfbea4a7a9017dc72c",
+  "cli_statics": "NOT_RUN_CHILD_FORBIDDEN",
+  "compile_units": 2,
+  "definitions": {
+    "decode_paper_account_cut": {
+      "line": 240,
+      "source_sha256": "d953f45cd30666e4c2e1e614f8e119e887bb7a1ed31c2e99cb5ad6477710ce52"
+    },
+    "paper_account_cut_sha256": {
+      "line": 185,
+      "source_sha256": "3ebb1b1df9d0025243bdb738f5ec8bf01d8985f4e2c8825345b8651a89b8c3e8"
+    }
+  },
+  "encoding_example_sha256": "368e9e07f3003e255afc37149878b6b3352633c9c9688b4da54a252361ad51a5",
+  "errors": "Envelope/body expected digest mismatch is invalid transport ValueError. Repo current native-verified cut vs requested digest remains its separate typed CursorChanged409 AFTER native validation.",
+  "files": [
+    {
+      "after_sha256": "3dba61c2887a97d9b8cac6dae3fe7a89cdaefd281072bb7f7a96da57a237575a",
+      "before_sha256": "335ed9ad749ca71c17003347589acb760f4998f766e089dfbea4a7a9017dc72c",
+      "bytes": 10120,
+      "path": "src/trader_domain/paper_account_read.py"
+    },
+    {
+      "after_sha256": "cb121cbeb2dad34db6b68831fd689946a4d69daee02de00bc619d036a27e77d7",
+      "before_sha256": null,
+      "bytes": 6735,
+      "path": "tests/unit/domain/test_paper_account_cut_codec.py"
+    }
+  ],
+  "independence": "No budget dependency, no Store/Repo/Gateway/notification/Author edits; prior 6-file account and primitive packets untouched.",
+  "normalization": "Only the two existing SourceRef dataclasses in source_identity become existing asdict/plain_object wire objects; original canonical_bytes and sha256 only. No new fields or authority.",
+  "original_class_tail_bytes_preserved": true,
+  "original_classes_AST_equal": 10,
+  "patch_sha256": "b5abfb5bd856e9a7ce36b85a15e907d444497beebee82561915dda9b421ab148",
+  "review": "PENDING_ROOT_SAME_REVIEWER",
+  "status": "FROZEN_ISOLATED_CODEC_READY_FOR_ROOT_REVIEW_STATIC",
+  "test_cases": 37,
+  "test_functions": 9,
+  "tests": "UNRUN"
+}

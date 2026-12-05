@@ -1,0 +1,58 @@
+{
+  "status": "PAUSED_P17_USER_STOP__WIP_UNREVIEWED_UNRUN",
+  "scope": "P17-requested additional PAPER account reader only; independent P13 work remains with Root",
+  "files": [
+    {
+      "path": "src/trader/store/repos/paper_account.py",
+      "change": "NEW",
+      "before_sha256": null,
+      "after_sha256": "7d84b0b3c36e8d01de57549e126f7569e26a9e888fde5e54c060c7106877fe8a",
+      "after_bytes": 28020,
+      "before_snapshot": null,
+      "after_snapshot": "after\\src\\trader\\store\\repos\\paper_account.py"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "change": "MODIFIED",
+      "before_sha256": "b5ca2ab74c33609595eae5f4965470144995bbf285f4b7300562835b616f876a",
+      "after_sha256": "5e934fb43c2b4e92f0b4107812c8f70047a928b9405194b7e3bd4f6a5749299d",
+      "after_bytes": 236727,
+      "before_snapshot": "before\\src\\trader\\store\\repos\\paper.py",
+      "after_snapshot": "after\\src\\trader\\store\\repos\\paper.py"
+    },
+    {
+      "path": "src/trader_domain/paper_account_read.py",
+      "change": "MODIFIED",
+      "before_sha256": "06402a1c681bf02128d698ea66eaaf46ec526be652233dc5bf4139ab446a5911",
+      "after_sha256": "db715e3e78a7c1a2e0c169e127c2d23ca35d0c5062f0fa83e7bfb32c4925b7c8",
+      "after_bytes": 11528,
+      "before_snapshot": "before\\src\\trader_domain\\paper_account_read.py",
+      "after_snapshot": "after\\src\\trader_domain\\paper_account_read.py"
+    }
+  ],
+  "patch": "reader-v2-WIP.patch",
+  "patch_sha256": "62b859c6d2fb021e70204cf8e7075c1a1cc583b73cad1d42ee10ba71a3d408bf",
+  "author_mutations": false,
+  "runtime_tests_executed": false,
+  "cli_checks_executed": false,
+  "native_controls_written": false,
+  "previous_validation": "Own isolated helper and Repo afterimage were AST compiled during construction; no product imports or runtime/checkers were run.",
+  "dependencies": {
+    "writer_run_read": "7008e159fb7ac6138a023bf3d9661ef135269840; owner afterimage b82fbfdd358cd1a039942498e446f4653334bc3259c77372bac3015da0c3e524",
+    "raw_read_admission": "Root C0 original primitive a8a9068a13b11b94a698b74a2b9e0282cdd782aa38b34483a36be7a3ccc2d998",
+    "raw_hook_successor": "Root reported C0 successor manifest ff464a5f; audit18ac09d6/events72756016/base7015daf9/protection627c685b. No acceptance inherited.",
+    "public_codec_basis": "Existing codec V2 source 06402a1c681bf02128d698ea66eaaf46ec526be652233dc5bf4139ab446a5911; included L0 afterimage is ONE budget_basis literal delta only. Do not replace newer Root codec.",
+    "public_port": "Original neutral port55f28f80606497f6ca49ac36d74ca8ef24be512202a97004f497e1f5e55c0700; Root later public e016 publication retained separately."
+  },
+  "open_issues": [
+    "Integrated review and every static/runtime check remain unperformed for this reader.",
+    "Actual native FULL source-budget controls using original initial_inputs/_actual_v2_source or actual setting chain are NOT WRITTEN.",
+    "Causal queue/expiry/cancellation/late-read settlement controls are NOT WRITTEN for account_page/admitted_scopes.",
+    "Frame size-only estimator and pre-allocation enforcement require integrated source review and actual boundary/native controls; no bounded public transport acceptance claimed.",
+    "Type/style follow-up remains OPEN, including dataclass fields() typing in _FrameSize._object and overall helper complexity.",
+    "No production P17 service/runtime/CoreHTTP/SSE binding or notification writer was built.",
+    "Old six-file account proposal remains CHANGES_REQUIRED; this WIP does not qualify or adopt it.",
+    "The L0 budget basis delta must be applied by content only to the latest public codec; all existing public codec functions are preserved in this isolated basis proposal."
+  ],
+  "resume_requirements": "Explicit P17 user resume or a new independently authorized P13 use from Root before further work on this additional account-reader task."
+}

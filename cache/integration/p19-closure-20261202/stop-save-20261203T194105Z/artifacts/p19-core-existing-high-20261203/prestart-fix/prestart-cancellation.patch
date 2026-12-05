@@ -1,0 +1,152 @@
+diff --git a/src/trader/store/reader_thread.py b/src/trader/store/reader_thread.py
+--- a/src/trader/store/reader_thread.py
++++ b/src/trader/store/reader_thread.py
+@@ -176,7 +176,11 @@
+ 
+     def _claim_work(self, cancelled: Event) -> None:
+         with self._state:
+-            if self._active is not cancelled or self._failed or cancelled.is_set():
++            if self._active is not cancelled or self._failed:
++                raise TimeoutError("ADMIN_READER_UNAVAILABLE")
++            if cancelled.is_set():
++                if self._existing_core_writer is not None:
++                    raise _ExistingReadExpiredError("ADMIN_READER_UNAVAILABLE")
+                 raise TimeoutError("ADMIN_READER_UNAVAILABLE")
+             self._worker = current_thread()
+             if self._existing_core_writer is not None:
+diff --git a/tests/unit/store/test_existing_core_reader_retirement.py b/tests/unit/store/test_existing_core_reader_retirement.py
+--- a/tests/unit/store/test_existing_core_reader_retirement.py
++++ b/tests/unit/store/test_existing_core_reader_retirement.py
+@@ -29,8 +29,9 @@
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
+ from tests.support.owned_subprocess import run_owned  # noqa: E402
++from tests.unit.store.runtime_support import Background  # noqa: E402
+ from tests.unit.store.support import STEP_1B_NS, local_disk_mounts  # noqa: E402
+-from trader.store import Store, core_database_settings  # noqa: E402
++from trader.store import Store, WriterLock, core_database_settings  # noqa: E402
+ from trader.store.audit_db import AuditContext, AuditLog  # noqa: E402
+ from trader.store.migrate import migrate  # noqa: E402
+ from trader.store.writer_thread import WriterThread  # noqa: E402
+@@ -38,6 +39,7 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
++    from concurrent.futures import Future
+     from sqlite3 import _Parameters
+ 
+     from trader.store.connection import ReaderConnection, Row, WriterConnection
+@@ -284,6 +286,93 @@
+     assert all(connection.native_close_completed for connection in state.readers + state.writers)
+ 
+ 
++def _prestart_child(data: Path, clock: ManualClock, state: NativeBoundary) -> None:
++    """Queue behind the actual reader worker, then cancel/close before native claim."""
++    owner = _open_owner(data, clock)
++    reader_owner = owner._reader
++    assert reader_owner is not None
++    state.armed = True
++    entered, release, admitted, closing = (threading.Event() for _ in range(4))
++
++    def hold_worker() -> None:
++        entered.set()
++        if not release.wait(WAIT_S):
++            raise TimeoutError("original reader pool was not released")
++
++    pool = reader_owner._executor
++    held = pool.submit(hold_worker)
++    assert entered.wait(WAIT_S)
++    native_submit, native_shutdown = pool.submit, pool.shutdown
++
++    def submit[T, **P](fn: Callable[P, T], /, *args: P.args, **kwargs: P.kwargs) -> Future[T]:
++        future = native_submit(fn, *args, **kwargs)
++        admitted.set()
++        return future
++
++    def shutdown(wait: bool = True, *, cancel_futures: bool = False) -> None:
++        closing.set()
++        native_shutdown(wait=wait, cancel_futures=cancel_futures)
++
++    async def scenario() -> None:
++        with patch.object(pool, "submit", submit), patch.object(pool, "shutdown", shutdown):
++            task = asyncio.create_task(
++                owner.read_snapshot(
++                    lambda reader, _check: reader.query(MARKER),
++                    timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                )
++            )
++            try:
++                assert await asyncio.to_thread(admitted.wait, WAIT_S)
++                if state.mode == "prestart_cancel":
++                    task.cancel()
++                    with pytest.raises(asyncio.CancelledError):
++                        await task
++                closer = Background(owner.close, name="close-before-reader-claim")
++                assert await asyncio.to_thread(closing.wait, WAIT_S)
++                job = reader_owner._existing_job
++                assert job is not None
++                assert job.future is not None
++                assert not job.future.done()
++                assert job.reader is None
++                assert job.store is None
++            finally:
++                release.set()
++            held.result(timeout=WAIT_S)
++            closer.result()
++            if state.mode == "prestart_close":
++                with pytest.raises(TimeoutError, match="ADMIN_READER_UNAVAILABLE"):
++                    await task
++
++    asyncio.run(scenario())
++    _assert_prestart_retired(owner, reader_owner, data, clock, state)
++
++
++def _assert_prestart_retired(
++    owner: WriterThread,
++    reader_owner: ReaderThread,
++    data: Path,
++    clock: ManualClock,
++    state: NativeBoundary,
++) -> None:
++    job = reader_owner._existing_job
++    assert job is not None
++    assert job.future is not None
++    with pytest.raises(TimeoutError, match="ADMIN_READER_UNAVAILABLE"):
++        job.future.result(timeout=WAIT_S)
++    assert job.reader is None
++    assert job.store is None
++    assert not reader_owner.existing_core_debt
++    assert not owner.existing_core_debt
++    assert state.readers == []
++    assert state.violations == []
++    lock = WriterLock(core_database_settings(data).path, clock)
++    try:
++        lock.acquire(create_database=False)
++        assert lock.verify_still_held()
++    finally:
++        lock.release()
++
++
+ def _run_child(data: Path, mode: str) -> None:
+     clock = ManualClock(STEP_1B_NS)
+     _seed(data, clock)
+@@ -312,6 +401,8 @@
+     ):
+         if mode == "healthy":
+             _healthy_child(data, clock, state)
++        elif mode in {"prestart_cancel", "prestart_close"}:
++            _prestart_child(data, clock, state)
+         else:
+             _failed_child(data, clock, state)
+     sys.stdout.write(json.dumps({"mode": mode, "native_component_assertions": "completed"}) + "\n")
+@@ -320,7 +411,9 @@
+     os._exit(0)
+ 
+ 
+-@pytest.mark.parametrize("mode", ["ioerr", "full", "progress", "close", "healthy"])
++@pytest.mark.parametrize(
++    "mode", ["ioerr", "full", "progress", "close", "healthy", "prestart_cancel", "prestart_close"]
++)
+ def test_actual_existing_core_reader_retirement_prefix(tmp_path: Path, mode: str) -> None:
+     data = tmp_path / "data"
+     data.mkdir(mode=0o700)

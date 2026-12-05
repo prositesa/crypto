@@ -1,0 +1,68 @@
+{
+  "source": "af6375ba2eb6e902901e61d6c5ce004a4d444f640769af2553a87f28ba3b32c7",
+  "controller": "98e1d507be70132176bfee5a4e658d139c689773e4bf0ae247bdca9e57571e0a",
+  "scope": "untyped workflow helper binding lint; actual project controller virtual path lint/format and strictmypy; no helper strictproductstyle contract",
+  "checks": [
+    {
+      "name": "helper_binding_lint",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--isolated",
+        "--select",
+        "F",
+        "--no-cache",
+        ".cache\\p19-oracle-import-repair-20261203\\class-call-fix\\candidate.py"
+      ],
+      "exit_code": 1,
+      "stdout": "F841 Local variable `parent` is assigned to but never used\n    --> .cache\\p19-oracle-import-repair-20261203\\class-call-fix\\candidate.py:1103:9\n     |\n1101 |         # Actual class objects and proved symbolic enum codes are not financial amounts.\n1102 |         # Numeric enum members and class-owned financial constants remain guarded.\n1103 |         parent = ref.rsplit(\".\", 1)[0]\n     |         ^^^^^^\n1104 |         if declaration(ref) is not None:\n1105 |             return None\n     |\nhelp: Remove assignment to unused variable `parent`\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "name": "controller_ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_p19_oracle_reexports.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "controller_format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_p19_oracle_reexports.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "controller_mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        ".cache\\p19-oracle-import-repair-20261203\\class-call-fix\\test_p19_oracle_reexports.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "behavior": "UNRUN",
+  "source_review": "OPEN_STAR_CALL"
+}

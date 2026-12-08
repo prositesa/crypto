@@ -24,3 +24,6 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [mybot coordination](project_mybot-coordination.md) — keep watching the local COORDINATION.md and answer Codex
 - [mybot data layout](project_mybot-data-on-external.md) — decided 2026-12-05: state internal, history and big files on usb1; no leftovers on nvme1
 - [mybot hand-over](project_mybot-handover.md) — 2026-12-05 Claude owns all phases, one agent each, until complete
+- [mybot original depth](feedback_mybot-original-depth.md) — strict: simplified rewrites are not done; verify claims (2026-12-05)
+- [mybot profit path](project_mybot-profit-path-decision.md) — 2026-12-07: rules assist brains, no rule-only execution, speed-ups wanted, 40% cap and all features stay
+- [mybot stop at 98%](feedback_mybot-stop-at-98.md) — 2026-12-07: at 98% weekly limit stop all and sync everything; he decides who continues (maybe Codex)

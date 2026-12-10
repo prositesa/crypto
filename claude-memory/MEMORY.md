@@ -27,3 +27,7 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [mybot original depth](feedback_mybot-original-depth.md) — strict: simplified rewrites are not done; verify claims (2026-12-05)
 - [mybot profit path](project_mybot-profit-path-decision.md) — 2026-12-07: rules assist brains, no rule-only execution, speed-ups wanted, 40% cap and all features stay
 - [mybot stop at 98%](feedback_mybot-stop-at-98.md) — 2026-12-07: at 98% weekly limit stop all and sync everything; he decides who continues (maybe Codex)
+- [mybot own rows count](project_mybot-own-rows-count.md) — 2026-12-09: no-original rows count done when our tests pass, labelled OWN
+- [Router auto-start reminder](project_mybot-router-autostart-reminder.md) — remind him at the very end to add the scheduler that restarts container mybot (2026-12-09)
+- [mybot UI + router rules](feedback_mybot-ui-and-router-rules.md) — Grok design is source of truth, no secrets, no router settings changes, no theme menu (2026-12-09)
+- [mybot image only on his word](feedback_mybot-image-only-on-user-word.md) — never build/upload/swap the image until all work is done AND he says build (2026-12-10)
